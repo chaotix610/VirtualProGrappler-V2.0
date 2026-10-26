@@ -1,0 +1,80 @@
+import type { AnimationTiming } from "../../data/combat/types";
+import type { AttackCatalog } from "./attackSelection";
+import type { ClipLibrary } from "./animation";
+import { Guard } from "./guard";
+import type { GuardOptions } from "./guard";
+import type { Locomotion } from "./locomotion";
+import type { PairedMoveOptions } from "./pairedMoves";
+import { Reactions } from "./reactions";
+import type { ReactionOptions } from "./reactions";
+import { StrikeCounters } from "./strikeCounters";
+import { StrikeInput } from "./strikeInput";
+import type { DefenseActions, MatInputActions, StandingTauntActions } from "./strikeInput";
+import { Strikes } from "./strikes";
+import type { StrikeOptions } from "./strikes";
+import type { Wrestler } from "./Wrestler";
+import type { PairedMove } from "./pairedMoves";
+import type { MoveEnding } from "./moveEndings";
+import type { Match } from "./Match";
+
+export type HoldEnding=Extract<MoveEnding,{kind:"hold"|"pin"}>;
+export type DeferredEnding=Extract<MoveEnding,{kind:"lockup"|"link"}>;
+
+export interface StrikeCombatOptions {
+  readonly motion:Locomotion;
+  readonly clips:ClipLibrary;
+  readonly catalog:AttackCatalog;
+  readonly timings:ReadonlyMap<number,AnimationTiming>;
+  readonly placement:PairedMoveOptions["placement"];
+  readonly radii:(w:Wrestler)=>readonly number[];
+  readonly condition:ReactionOptions["condition"];
+  readonly injury:GuardOptions["injury"];
+  readonly companion:(w:Wrestler)=>boolean;
+  readonly strikeDamage:ReactionOptions["damage"];
+  readonly pairedDamage:PairedMoveOptions["damage"];
+  readonly receiverEnd:PairedMoveOptions["receiverEnd"];
+  readonly reactionEnd?:ReactionOptions["receiverEnd"];
+  readonly freshCut:ReactionOptions["freshCut"];
+  readonly blockSpirit:GuardOptions["blockSpirit"];
+  readonly tauntSpirit?:StrikeOptions["tauntSpirit"];
+  readonly grab?:(w:Wrestler,match:Match)=>boolean;
+  readonly taunt?:StandingTauntActions;
+  readonly defense?:DefenseActions;
+  readonly mat?:MatInputActions;
+  readonly gettingUpTaunt?:ReactionOptions["gettingUpTaunt"];
+  /** Milestone 8 owns hold playback, pin/wrench/escape timers and submission resolution. */
+  readonly prepareHold:(move:PairedMove,end:HoldEnding,match:Match)=>(()=>void)|null;
+  /** Milestones 5/9 own lock-ups and positional links outside strike counters. */
+  readonly prepareOtherLink:(move:PairedMove,end:DeferredEnding,match:Match)=>(()=>void)|null;
+}
+
+/** Composes milestone 4 without implementing the later damage, Spirit or mat regions. */
+export class StrikeCombat {
+  readonly guard:Guard;
+  readonly reactions:Reactions;
+  readonly counters:StrikeCounters;
+  readonly strikes:Strikes;
+  readonly input:StrikeInput;
+  constructor(options:StrikeCombatOptions) {
+    const states=options.motion.states,afterUpdate=options.motion.physics.bind(options.motion);
+    this.guard=new Guard({states,clips:options.clips,faceFocus:(w,m)=>options.motion.faceFocus(w,m),injury:options.injury,blockSpirit:options.blockSpirit,afterUpdate});
+    this.reactions=new Reactions({states,clips:options.clips,condition:options.condition,damage:options.strikeDamage,freshCut:options.freshCut,receiverEnd:options.reactionEnd,gettingUpTaunt:options.gettingUpTaunt,afterUpdate});
+    this.counters=new StrikeCounters({states,clips:options.clips,catalog:options.catalog,placement:options.placement,damage:options.pairedDamage,
+      receiverEnd:options.receiverEnd,afterUpdate,special:w=>options.condition(w).special,
+      prepareEnd:(move,end,match)=>{
+        const pair=move.actor.engagement!;
+        if(end.kind==="release") {
+          if(match.states.get(end.actorState).paired || match.states.get(end.receiverState).paired)throw new Error("Move release requires unpaired destinations");
+          return ()=>match.release(pair,end.actorState,end.receiverState);
+        }
+        if(end.kind==="strike")return this.strikes.prepareLinked(move.actor,move.owner,move.receiver,pair,match,end.state,end.slot,end.receiverState);
+        if(end.kind==="counter")return this.counters.moves.prepare(move.owner,end.slot,move.actor,move.receiver,match,100,101,pair);
+        if(end.kind==="hold" || end.kind==="pin")return options.prepareHold(move,end,match);
+        return options.prepareOtherLink(move,end,match);
+      }});
+    this.strikes=new Strikes({states,clips:options.clips,catalog:options.catalog,timings:options.timings,reactions:this.reactions,guard:this.guard,radii:options.radii,
+      guardStatus:w=>({...options.condition(w),companion:options.companion(w),location:w.body!.loc.bits}),
+      counter:this.counters.counter.bind(this.counters),tauntSpirit:options.tauntSpirit,afterUpdate});
+    this.input=new StrikeInput(options.motion,this.strikes,this.guard,options.grab,options.taunt,options.defense,options.mat);
+  }
+}

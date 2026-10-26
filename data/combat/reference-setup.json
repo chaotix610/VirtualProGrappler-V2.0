@@ -1,0 +1,610 @@
+{
+  "schemaVersion": 1,
+  "description": "Temporary reference setup lookups approved for milestone 3. Fixed masters and continuation-parent masters observed in nm-resolved-movesets.csv; stored roster remains the moveset input. Continuations allocate in ascending parent-slot order, reserving empty slots for the eight pin-ending masters whose next family member is absent.",
+  "fixedSlots": [
+    {
+      "slot": 154,
+      "master": 4540
+    },
+    {
+      "slot": 159,
+      "master": 4550
+    },
+    {
+      "slot": 161,
+      "master": 4560
+    },
+    {
+      "slot": 220,
+      "master": 12960
+    },
+    {
+      "slot": 221,
+      "master": 12970
+    },
+    {
+      "slot": 237,
+      "master": 11720
+    },
+    {
+      "slot": 239,
+      "master": 11730
+    },
+    {
+      "slot": 241,
+      "master": 11950
+    },
+    {
+      "slot": 243,
+      "master": 11960
+    },
+    {
+      "slot": 245,
+      "master": 12080
+    },
+    {
+      "slot": 247,
+      "master": 12090
+    },
+    {
+      "slot": 249,
+      "master": 16170
+    },
+    {
+      "slot": 251,
+      "master": 16190
+    }
+  ],
+  "continuationParents": [
+    320,
+    330,
+    392,
+    394,
+    396,
+    402,
+    404,
+    406,
+    418,
+    420,
+    424,
+    432,
+    440,
+    480,
+    512,
+    522,
+    532,
+    572,
+    582,
+    590,
+    602,
+    604,
+    606,
+    654,
+    660,
+    664,
+    676,
+    700,
+    710,
+    720,
+    730,
+    740,
+    744,
+    754,
+    780,
+    792,
+    794,
+    796,
+    800,
+    806,
+    816,
+    830,
+    834,
+    840,
+    850,
+    854,
+    860,
+    864,
+    870,
+    874,
+    880,
+    884,
+    922,
+    924,
+    926,
+    930,
+    948,
+    950,
+    960,
+    962,
+    964,
+    966,
+    970,
+    980,
+    984,
+    1030,
+    1044,
+    1048,
+    1054,
+    1064,
+    1070,
+    1090,
+    1110,
+    1118,
+    1120,
+    1126,
+    1150,
+    1170,
+    1210,
+    1216,
+    1270,
+    1300,
+    1430,
+    1560,
+    1670,
+    1740,
+    1900,
+    2020,
+    2040,
+    2050,
+    2490,
+    2600,
+    2650,
+    2670,
+    2680,
+    2700,
+    2710,
+    2850,
+    2860,
+    2880,
+    2890,
+    2920,
+    2960,
+    2970,
+    3010,
+    3030,
+    3050,
+    3132,
+    3202,
+    3232,
+    3242,
+    3252,
+    3322,
+    3362,
+    3422,
+    3482,
+    3742,
+    3752,
+    3760,
+    3762,
+    3770,
+    3772,
+    3782,
+    3790,
+    3792,
+    3810,
+    3812,
+    3820,
+    3822,
+    3830,
+    3832,
+    3840,
+    3842,
+    3850,
+    3852,
+    3860,
+    3862,
+    3872,
+    3882,
+    3892,
+    3902,
+    3912,
+    3922,
+    3932,
+    3942,
+    3952,
+    3962,
+    3972,
+    3982,
+    3992,
+    4002,
+    4012,
+    4022,
+    4030,
+    4050,
+    4090,
+    4110,
+    4360,
+    4370,
+    4690,
+    4710,
+    5350,
+    5360,
+    5570,
+    6032,
+    6192,
+    6292,
+    6482,
+    6622,
+    6832,
+    6852,
+    6882,
+    6902,
+    6912,
+    6922,
+    6942,
+    6952,
+    6962,
+    7002,
+    7012,
+    7052,
+    7072,
+    7082,
+    7152,
+    7212,
+    7222,
+    7272,
+    7342,
+    7352,
+    7470,
+    7550,
+    7610,
+    7640,
+    7650,
+    11500,
+    11510,
+    11520,
+    11530,
+    11560,
+    11590,
+    11600,
+    11630,
+    11660,
+    11670,
+    11680,
+    11690,
+    11710,
+    11760,
+    11800,
+    11810,
+    11820,
+    11830,
+    11850,
+    11860,
+    11870,
+    11880,
+    11890,
+    11910,
+    11930,
+    11940,
+    11970,
+    11980,
+    11990,
+    12000,
+    12010,
+    12020,
+    12030,
+    12040,
+    12050,
+    12060,
+    12070,
+    12110,
+    16260,
+    16278,
+    16302,
+    16304,
+    16306,
+    16322,
+    16324,
+    16326,
+    16344,
+    16354,
+    16420,
+    16430,
+    16440,
+    16496,
+    16506,
+    16516,
+    16522,
+    16524,
+    16526,
+    16542,
+    16544,
+    16546,
+    16550,
+    16570,
+    16578,
+    16588,
+    16590,
+    16640,
+    16650,
+    16680,
+    16700,
+    16710,
+    16720,
+    16730,
+    16740,
+    16760,
+    16770,
+    16780,
+    16790,
+    16800,
+    16810
+  ],
+  "emptyContinuationParents": [
+    12320,
+    12420,
+    12440,
+    12470,
+    12480,
+    12490,
+    12520,
+    12530
+  ],
+  "storedSlotRepairs": [
+    {
+      "wrestlerId": "kane",
+      "slot": 172,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "steven-richards",
+      "slot": 173,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "steven-richards",
+      "slot": 177,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "shawn-michaels",
+      "slot": 172,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "shawn-michaels",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "triple-h",
+      "slot": 172,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "mr-ass",
+      "slot": 172,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "mr-ass",
+      "slot": 177,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "chris-benoit",
+      "slot": 173,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "chris-benoit",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "dean-malenko",
+      "slot": 172,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "dean-malenko",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "perry-saturn",
+      "slot": 172,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "perry-saturn",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "chris-jericho",
+      "slot": 173,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "chris-jericho",
+      "slot": 177,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "tazz",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "test",
+      "slot": 173,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "godfather",
+      "slot": 172,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "godfather",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "d-lo-brown",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "val-venis",
+      "slot": 172,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "val-venis",
+      "slot": 177,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "grand-master-sexay",
+      "slot": 173,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "grand-master-sexay",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "scotty-too-hotty",
+      "slot": 173,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "edge",
+      "slot": 172,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "edge",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "christian",
+      "slot": 172,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "matt-hardy",
+      "slot": 173,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "jeff-hardy",
+      "slot": 173,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "faarooq",
+      "slot": 173,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "bradshaw",
+      "slot": 173,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "bradshaw",
+      "slot": 177,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "hardcore-holly",
+      "slot": 172,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "crash",
+      "slot": 172,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "al-snow",
+      "slot": 173,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "al-snow",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "steve-blackman",
+      "slot": 173,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "steve-blackman",
+      "slot": 177,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "british-bulldog",
+      "slot": 173,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "british-bulldog",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "mark-henry",
+      "slot": 173,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "essa-rios",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "taka-michinoku",
+      "slot": 177,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "terri",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "trish-stratus",
+      "slot": 172,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "trish-stratus",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "ivory",
+      "slot": 172,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "ivory",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "mae-young",
+      "slot": 176,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "earl-hebner",
+      "slot": 173,
+      "master": 4760
+    },
+    {
+      "wrestlerId": "jim-ross",
+      "slot": 172,
+      "master": 4760
+    }
+  ]
+}

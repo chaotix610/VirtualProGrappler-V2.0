@@ -1,0 +1,703 @@
+# Combat implementation decisions
+
+Updated **2026-10-26**. The tick/input foundation, ring locomotion, reference
+data pipeline, milestone 6's condition/Spirit/ring-taunt owners and milestone 7's
+lock-up/grapple reversals and running Roll/Cartwheel are implemented. Milestone 4
+has strike, reaction, guard, counter and virtual-pad handlers with a development
+preview. Strike-counter placement is reviewed for 18 of 20 preview receiver
+files; two remain unresolved, and the milestone is not declared complete.
+Milestone 5's timer/recovery and grapple handlers are installed with required
+selectors; missing contact/setup/release or recovery choices still pause the
+preview. Milestone 5 is not complete. Milestone 8 now has ground grapple,
+rollover, pin and submission handlers, escape timers, wrench damage and defeat
+callbacks. Missing production selectors/referee integration and unresolved
+cross-spec questions keep that milestone incomplete.
+
+For a new session, use [the project handoff](../HANDOFF.md) for the exact preview
+registry, current validation, source-input checklist and ordered next steps.
+**Sections 1–4 describe current decisions/gaps; §§5–19 are dated
+checkpoints**, with test counts and module availability at that point in time.
+The latest suite reports **367 passed (30 files)** on 2026-10-26, after the
+§19 test-setup fix. Typecheck, production build and sandbox SSR pass. Browser
+input and WebGL remain untested interactively.
+
+This records the kickoff decisions and the remaining questions. The owning specs
+contain the agreed rules: [HFSM-BLUEPRINT.md](HFSM-BLUEPRINT.md),
+[MOVE-SYSTEM.md](MOVE-SYSTEM.md), [MOVEMENT.md](MOVEMENT.md) and
+[REVERSALS.md](REVERSALS.md). User-approved VPG rules take precedence over the
+original No Mercy behavior. They are labeled **VPG design**, not **[Confirmed]**
+research findings. Research CSVs and catalog input prose still describe the
+exported No Mercy behavior; they are not executable chooser rules.
+
+**Current authorization:** implement the HFSM in Blueprint §10's build order.
+The match director and CPU remain hooks pending their specifications. Resolve
+unspecified behavior before implementing it.
+
+The separate [save-system plan](../settings/save-file-plan.md) and
+[handoff persistence roadmap](../HANDOFF.md#persistence-roadmap) schedule
+application tasks S1–S5. They preserve this combat order and do not authorize
+inventing future wrestler/progress/director behavior. No persistence
+implementation has started.
+
+## 1. Settled decisions
+
+|Area|Decision|Owner|
+|---|---|---|
+|Player numbering|Zero-based internal indices; index 0 is displayed as player 1. Player 1 starts the first tick; rotate the starting index after each tick.|Blueprint §2|
+|Random numbers|PCG32 XSH-RR, an unsigned 64-bit seed and one fixed stream; use rejection sampling for uniform integers 0–999. Verify against the reference generator.|MOVE-SYSTEM §2|
+|Virtual stick|Integer axes −80 through +80; scale normalized device axes into that range. A digital stick binding supplies full deflection (±80). Tilted means an absolute axis value greater than 41.|MOVE-SYSTEM §3.2|
+|Opposing D-pad inputs|Most recently pressed held direction wins independently on each axis.|MOVE-SYSTEM §3.2|
+|Short presses|Latch observed press edges until the next simulation sample, even when the button has already been released. `pressed` can be set while `down` is clear.|MOVE-SYSTEM §3.2|
+|Tap/hold|Eight consecutive held samples classify a hold. C-Up uses the same 8-update threshold as A/B.|MOVE-SYSTEM §3.3|
+|Focus|Keep the selected opponent until the player changes focus. C-Right cycles opponents by horizontal distance, nearest through farthest and back, with player index breaking ties. Focus can change while climbing or perched.|MOVEMENT §2.7|
+|Focus turning|A C-Right focus change while standing/walking uses the normal turn of up to 30° per update; it does not enter state 2.|MOVEMENT §§2.7, 3.3, 8|
+|Focus lifecycle|Initially choose nearest; if the target becomes unavailable choose nearest remaining; process C-Right before movement.|MOVEMENT §2.7|
+|Corner walking speed|Preserve the unit direction `(dx, dz)` and use the scalar speed `dx² × xSpeed + dz² × zSpeed`, with each axis's toward/away choice.|MOVEMENT §3.3|
+|Run restart|After a voluntary stop, require a new Run press. Held Run cannot restart; diagonal slide-in continuation is an explicit exception.|MOVEMENT §§4.2, 4.7|
+|States 2 and 48 provisionally|Enter 2 only through an explicit transition supplying left/right turn; use the corresponding ±90° clip. State 48 plays file 12519 for one update, then 1.|MOVEMENT §8|
+|Corner approach/contact|Aim diagonals at (±200, ±200); keep physical corners at (±230, ±230). Animated bounds can block that aim point, so touching both adjacent ropes ends a diagonal run without rebounding.|MOVEMENT §§2.3–2.4, 5.1|
+|Wall radius stand-in|Use a minimum radius of 30 for all six locomotion leaves, retaining an `UNVERIFIED` comment for the untraced original selector.|MOVEMENT §5.1|
+|Walking clips|Use the nearest of 0°, +45°, +90°, 180°, −45°, −90° in the six-clip style group. Retain an `UNVERIFIED` comment for the original thresholds and side ordering.|MOVEMENT §3.4|
+|Exact body overlap|Lower player index separates west; higher index east. Retain an `UNVERIFIED` comment for the original tie direction.|MOVEMENT §5.2|
+|Immediate voluntary stop|A fresh D-pad/Run press returns a voluntary runner immediately to 1; the source stop-animation path is not used.|MOVEMENT §4.2|
+|Rebound motion|Five in-updates hold position; all thirteen out-updates move inward at full code-driven run speed.|MOVEMENT §4.3|
+|Runner reaction ownership|A match-owned collision API atomically sets both runners to 5 without creating an engagement.|Blueprint §1.7; MOVEMENT §4.6|
+|Collision clip stand-in|Use file 11860 for state 5 until its original variant selector is traced.|MOVEMENT §4.6|
+|Sideways walking placeholder|Use the level's away speed on an axis with no opponent gap. Keep an `UNVERIFIED` comment because the original behavior remains untraced.|MOVEMENT §§3.3, 9|
+|Runner-collision placeholder|State 5 lasts 45 updates, then returns to 1. Keep an `UNVERIFIED` comment because the original choice between 53 and 1 remains untraced.|MOVEMENT §§4.6, 9|
+|Gameplay animation timing|Use the research CSV length for gameplay. Sample the GLB at the normal rate and hold its final sample for any extra gameplay update; do not stretch the clip.|MOVE-SYSTEM §§2, 13.2|
+|Timer rounding|Floor the final stun/get-up duration, then clamp to zero. Retain intermediate fractions and apply any get-up location multiplier before rounding. This does not settle pin/submission termination below zero.|Blueprint §§7.1–7.2|
+|Special stun timers|In Special!, types 2, 4, 5, 7 and 10 are zero; type 3 remains 60. This resolves the source-table omission against MOVE-SYSTEM's blanket Special! summary.|Blueprint §7.1; MOVE-SYSTEM §8.5|
+|Special-move get-up adjustment|Subtract 2 only from K used for that get-up calculation. The stored consecutive-knockdown count increases by 1 on each real entry to 49 and resets on state-1 updates.|Blueprint §7.2|
+|Recovery selectors|Use required selection hooks for the missing animations and 79-versus-153 choice. Keep the preview paused wherever a needed choice is missing.|Blueprint §7.2|
+|Untraced lying rules|Expose the force-15 flag and lying-entry type-7 success through explicit hooks. Do not invent a packed flag or success action; roll once per real entry and consume no draw when P is zero.|Blueprint §7.2|
+|Lock-up diagonals|Up/Down takes priority over Left/Right in front-table diagonal inputs. Opposing directions are resolved by the virtual pad before classification.|REVERSALS §4.2; Blueprint §8|
+|Lock-up pick timer|Give all six positioning updates first, then count the full 150/210/90-update picking window. Input on the final update can still pick.|Blueprint §5.3|
+|Lock-up simultaneous inputs|Eligible finisher steal first, then Run → L → C-Up → C-Right → A → B. L applies only from the front; R alone breaks off. This allows Run while A remains held from the grab.|Blueprint §5.3; REVERSALS §4.2|
+|Grab contact|Use a required contact hook for the missing exact joints, radius/reach definitions and candidate order. Null reports a gap; an empty ordered result means no contact. Preview pauses at the contact frame while geometry is missing.|Blueprint §5.2|
+|Missed grab|Provisionally finish the weak/strong 22/34-update attempt through state 48. Mark `UNVERIFIED`; source end codes are missing.|Blueprint §5.2; REVERSALS §4.1|
+|Animation motion|GLB joint/root samples govern motion, even where CSV travel summaries disagree. Do not rescale the trajectory to the summary.|MOVEMENT §5.3|
+|Setup reference lookups|Use the 13 invariant fixed masters and 273 observed filled-continuation parents. Eight additional pin-ending parents reserve empty slots. Allocate in ascending parent-slot order, preserving duplicate masters and holes.|MOVE-SYSTEM §4.2|
+|Capabilities|Use numeric base-slot availability instead of inventing missing legacy capability bit positions.|MOVE-SYSTEM §4.2; PARAMETERS §6|
+|Roster repairs|Apply 53 explicit wrestler-id/slot → master 4760 repairs for assigned Chop 01 entries with null `animationFile`. Preserve the master's no-animation sentinel; never guess from names or fabricate a GLB. Leave the reference roster unchanged.|MOVE-SYSTEM §4.3|
+|Dazed weak-strike row|For health 32–63 use the provisional light/stagger/heavy row 500/200/300, assigning the otherwise missing 100 to heavy. The original 500/200/200 row totals 900 and remains a recorded source contradiction.|MOVE-SYSTEM §10.2|
+|Strike reaction ownership|A match-owned strike-reaction API sets the target's reaction; damage still dispatches in the target's own turn. Implemented and tested; the damage calculation remains milestone 6.|Blueprint §1.7; MOVE-SYSTEM §10|
+|Quick recovery placeholder|The user requested a different existing chance type until type 6 is sourced. Use type 7's lying-down probability as the temporary stand-in, marked `UNVERIFIED`; do not invent a profile-field-7 table.|REVERSALS §8; Blueprint §7.2|
+|Quick recovery success|On success, skip the lying timer and enter state 78 with file 12153 for 33 updates, then follow its end code to 48. Implemented provisionally in the reaction module; the preview's effect probe does not generate KO/cut outcomes.|REVERSALS §8; Blueprint §7.3; MOVE-SYSTEM §6.3|
+|No-animation attacks|An attack assigned the 13090/13091 sentinel is unavailable. The attack lookup returns no move and preserves its resolved assignment, including all 53 repaired Chop 01 entries. An unavailable standing attack returns to state 1.|MOVE-SYSTEM §4.3|
+|Knocked-flat fallback|States 46 and 47 both use file 12603 for 45 updates, then enter 49 face up; 47 also carries the fresh-cut effect. Approved provisional selector, marked `UNVERIFIED`; consume no RNG draw to choose this clip.|Blueprint §4; MOVE-SYSTEM §6.3; DAMAGE-SYSTEM §8|
+|Strike candidate order|Search candidates in ascending player index and stop at the first hit.|MOVE-SYSTEM §10.1|
+|Initial strike filter|Restrict milestone 4's initial candidates to its implemented/tested states. Keep the two unnamed excluded postures as a source gap; do not assume every other state is eligible.|MOVE-SYSTEM §10.1|
+|Model hit bounds|Provisionally use vertices rigidly assigned to each bone in the model's bind pose, including skin inverse-bind and parent transforms and model scale. Defer blended skin weights. Mark `UNVERIFIED`.|MOVE-SYSTEM §10.1|
+|Running at a striker|Provisionally require the runner's travel direction to point into the half-plane toward the striker: angle strictly less than 90°. Mark `UNVERIFIED`.|Blueprint §6.1|
+|Reaction health sample|Choose the ordinary reaction clip using health at connect, including the heavy below-100 variant. Keep that clip when step-0 damage changes health, except for a KO/cut transition.|MOVE-SYSTEM §10.2|
+|Kick-catch placeholder|States 105/106 provisionally hold the contact poses for the documented 90/30-update decision window, until the catch animation identities/timing are reconciled. Implemented and tested.|REVERSALS §6|
+|Kick-catch A+B|Simultaneous A and B press edges choose A, slot 183.|REVERSALS §6|
+|Paired playback|Advance each member's clip only in his own turn, at most once per tick; complete atomically after both halves have fewer than two updates remaining.|Blueprint §§2, 5.4|
+|Running strike flag|Provisionally use 0x8 for ordinary running strikes until the per-slot 0x10 selector is traced; mark `UNVERIFIED`.|MOVE-SYSTEM §10.1|
+|Pending standing strike|Retain the initial target situation and distance while state 34 waits for B tap/hold. Use current D-pad/A inputs when the decision resolves.|Blueprint §6.1|
+|Observed automatic counter|Supplied original-game footage confirms Austin's weak-arm-strike counter automatically links slot 180 to his own slot 188 (Austin Punch). A clothesline counter enters a ground submission using its allocated continuation. No new placement values were established.|REVERSALS §6; MOVE-SYSTEM §6.4|
+|Movement directions|Cardinal D-pad directions are world-relative. Inside the ring, a diagonal travels directly toward its corresponding corner. Outside the ring, diagonals are ordinary NE/NW/SE/SW directions.|MOVEMENT §§2.3, 3.3, 4.1|
+|Running|Face the travel direction and continue after releasing controls. A fresh D-pad or Run press stops a voluntary run; changing D-pad direction while Run remains held stops rather than steers.|MOVEMENT §4.2|
+|Ropes/corners|Walking stops at the boundary. Running rebounds perpendicular to ropes, including an oblique no-D-pad approach. A diagonal run reaching a corner stops normally unless Run remains held, which starts climbing.|MOVEMENT §§4.3, 4.6, 7.1|
+|Running defenses|R plays the wrestler's Roll or Cartwheel (state 6, slot 208). L is a separate duck-around running evade; its numeric state/animation mapping is still missing.|REVERSALS §7.5|
+|Apron corners|Keep holding the tangential direction to continue onto the adjacent apron. South apron + Right through the SE corner continues onto the east apron. Holding Run at the corner mounts the turnbuckle.|MOVEMENT §6.4|
+|Ring/table transit|C-Up tap stops on the apron; C-Up hold continues between ring and floor. Running C-Up at the ropes leads to the apron. Run held into the ring skirt slides into the ring. Run held into a climbable table climbs onto it.|MOVEMENT §§4.7, 6.1|
+|Diagonal slide-in continuation|After a diagonal outside run slides into the ring (155) and gets up, Run still held automatically resumes 3. Preserve the approach's diagonal direction and aim directly at its corresponding ring corner from the new position. Ordinary running stop and corner-climb rules then apply.|MOVEMENT §4.7; Blueprint §6.2|
+|Climb release|If Run is released during climbing with A/B released, finish the climb, then jump.|MOVEMENT §7.1|
+|Perching|A, B or Run held maintains the perch. A/B can take over by being held before Run is released. Keep the 150-update maximum perch time; at the limit, jump.|MOVEMENT §7.2|
+|Canceling an aerial|R pressed any time from climb start until the aerial begins cancels it. Return to the ring or apron according to the climb's origin.|MOVEMENT §§7.1–7.2|
+|Aerial target|Use the existing focused opponent. Pick the dive slot and aim point at launch from that opponent's situation; no fresh target-selection action is required.|MOVEMENT §§7.2–7.3|
+|Roster input|Use `data/reference/no-mercy/_all-wrestlers.json` in place of the missing `_all-wrestlers_min.json`.|Blueprint §9; MOVE-SYSTEM §4.3|
+|State-1 condition/Spirit clocks|Reset consecutive state-1 regeneration (60/90 updates) and Spirit drift (120 updates) counters whenever leaving state 1. Use `w.body?.focus` for the in-ring vs. opponent-outside −8 Spirit drift rule.|DAMAGE-SYSTEM §1.1; MOVE-SYSTEM §8.1|
+|Bleeding Spirit bonus|Provisionally map profile field 5 (`0..3`) as `[0, 1, 2, 3] -> [-1, 0, +1, +1]`, added to non-zero event/record Spirit gains and drains while bleeding. Mark `UNVERIFIED`.|DAMAGE-SYSTEM §5.4; PARAMETERS §6|
+|KO vs. bleeding precedence|On strike reactions (45/53 step 0), KO (46) takes state precedence over fresh cut (47) while setting both `ko` and `bleeding` flags when both rolls pass. Paired move completions set `ko` and `bleeding` flags without entering strike-only states 46/47. Update attacker's `previousRecord` whenever a move, strike or taunt record applies.|DAMAGE-SYSTEM §§4.1, 8; MOVE-SYSTEM §10.2|
+|Taunt timing and mock taunt|Start `Special!` at taunt entry (step 0) when Spirit is `Full` for slot 230 and corner 232; apply `ownSpiritGain`, `theirSpiritChange` (on `w.body?.focus`) and `previousRecord` at taunt completion, and apply −10 Spirit if interrupted in state 27. Map verified GLB 12168 for stick-down 10-update kneel → 48. Support 7-update (`w.frame < 7`) ≥135° opposite-stick mock taunt in 27 (opponent's 230 if in `Special!`, else uniform random from 227/228/229/231). Defer apron (234), top-rope (233) and winner (235) chooser triggers to milestone 9 / director.|MOVE-SYSTEM §§8.3–8.4, 10.2; Blueprint §§6.1, 6.3|
+|Special grapple reversibility|Treat all special-requested moves (`70, 81, 128, 138, 147, 151`, stolen finishers and `specialRequested` strong `Special!` picks) as non-reversible even when both wrestlers are in `Special!` (VPG design): clear `pair.reversal.reversed = false` and play the special move normally. Also validate `slotDefinition.fill === "derived" && slotDefinition.base === baseSlot` on front/turnbuckle swaps.|REVERSALS §3.4; MOVE-SYSTEM §4.2|
+|Front / turnbuckle swap at `t9`|Preflight both the attacker move and the reversal move (including strict receiver placement) before starting 85/86; swap roles atomically via `PairedMoves` when actor (`85`) reaches `w.frame >= Math.max(1, t9)`, preserving per-member `lastTick` guards so neither wrestler advances twice on the swap tick or on reruns.|REVERSALS §§3.1–3.2; Blueprint §5.4|
+|Standing grapple defense (`107 -> 108/109`)|Map the six verified embedded-GLB shared clips (`11858, 11859, 11879–11882`); play provisional `11878` for standing `L` (`107`, `UNVERIFIED: REVERSALS §4.1`); require an explicit `grabCounter` selector/placement hook for paired `108/109` until the `#1/#2` variant selector and `11859`/`11882` placement are supplied.|REVERSALS §4.1; Blueprint §5.2|
+|Milestone 7 feature slice|Wire voluntary running `R` in the ring area (`loc.bits & 0x3C5` -> state `6`, slot `208` Roll/Cartwheel) and automatic giant `type 8` reversal rolls on chained grapple links (`73–80` and `108–123`); export `type 0` and `type 3` probability helpers. Ground grapples were deferred to M8 and now have a mat implementation with required setup hooks. Whips/carries (`M9`), dazed-counter animations and the unmapped running `L` evade remain hooks.|REVERSALS §§2.6, 7.1–7.5; Blueprint §6.2|
+
+The 47-update state 2 has an explicit transition with supplied turn direction;
+C-Right does not invoke it. C-Right's untraced lock-up option remains separate from the agreed focus
+cycling while free to act, climbing or perched.
+
+## 2. Milestones 1–3
+
+The build order remains Blueprint §10. All combat state/slot keys are numbers,
+the simulation is plain TypeScript under `src/game/`, and states read virtual
+pad words rather than devices. Extend `src/game/VirtualController.ts` and reuse
+`src/data/controls.ts`; preserve the existing menu input API.
+
+|Milestone|Planned files and integration|
+|---|---|
+|1 — Tick/input — complete|`src/game/combat/{types,Match,Wrestler,stateRegistry,Engagement,hooks,fixedTick,rng}.ts`; `src/game/combat/input/{buttons,inputWords}.ts`; extended `src/game/VirtualController.ts`; `src/ui/CombatSandbox.vue` and development entry wiring; `tests/combat/{tick,input,rng}.test.ts`. Engagements supply scheduling and atomic transition contracts, not grapple logic.|
+|2 — Locomotion — implemented|`src/game/combat/{body,locomotion,location,geometry,collision,animation}.ts`; `src/data/combat/{researchCsv,movement}.ts`; locomotion animation/clip loading; `src/renderer/CombatDebugScene.ts`; `tests/combat/{locomotion,location,collision,animations}.test.ts`. States 1, 2, 48, 3, 4 and 5 only; outside/apron geometry, full transit, turnbuckle and dive behavior remains milestone 9.|
+|3 — Data — implemented|`src/data/combat/{types,slots,records,masters,movesets,profiles,timing,animations,clips,catalog}.ts`; `referenceExpectations.ts` is a test-only oracle adapter; `data/animations/animation-file-map.json` and `data/combat/reference-setup.json` have schemas under `data/schemas/`; `tests/combat/{catalog,movesets,animations}.test.ts`.|
+
+The sandbox exposes tick/pad inspection, then controllable locomotion, then
+resolved data and clip inspection. The renderer reads simulation output.
+Authoritative joint/root-motion samples must be numeric data available without
+a Babylon dependency in the simulation. Do not invent a linear motion curve
+from a clip's total-travel summary.
+
+Every milestone must pass **`npm test`** and **`npm run typecheck`**. Test the
+spec's numbers and boundaries: rotating and paired turn order, no duplicate
+normal turns, reference RNG sequences and bounded draws, 10 input samples,
+8-sample holds, latched press edges, speed tables, 5/13-update rebounds and
+45-update runner collisions. Milestone checks are recorded in §§6–8.
+
+## 3. Data loading and animation joins
+
+Only `src/data/` may read the reference CSVs or the reference roster JSON.
+Import CSV text through Vite's raw-import mechanism, parse and normalize there,
+then supply typed catalogs to `src/game/`. Preserve the exports unchanged during
+the kickoff build; the eventual migration policy is Blueprint §9.
+
+`_all-wrestlers.json` contains 64 wrestlers, each with 49 `profile.allParams`
+fields and 157 `moveset.slots` entries, including null/empty assignments.
+`costumeIndices` cover the 256 entries used by the reference CSVs. The four
+costume entries for each wrestler have identical resolved movesets.
+
+Load stored slots, resolve authoritative masters, fill the 13 fixed and 95
+derived slots, append hold continuations, and compute capabilities. Preserve
+**master → record** identity; multiple masters may share a record. Treat the
+master's no-animation pair 13090/13091 as a sentinel before resolving clips.
+Keep `nm-resolved-movesets.csv` as the expected result, including continuation
+slot numbers and empty slots; do not use it to replace the stored roster input.
+
+For move clips, join `animations[].moves[]` by **record and actor/target role**
+to `nm-move-data.csv`'s attacker/receiver animation file. The inspected data
+supplies 3,126 unambiguous file-number → GLB-id mappings. Preserve masters'
+animation files when joining masters to records.
+
+For shared clips, use reviewed explicit mappings in the animation-file map.
+Initial name matching identified 306 of 393 engine rows uniquely; 87 needed
+explicit reconciliation before file 12519 was reviewed. These 393 rows are only a subset of the 828
+shared catalog clips. Name matching helps prepare the map; it must not become a
+runtime guess. Resolve URLs with `requireAsset('assets/animations/' + path)`
+through the existing asset registry, and convert metre-based samples/placement
+to game units at the data boundary.
+
+The explicit shared map now has **319** identities: 306 unique normalized
+name joins, the reviewed file-12519 stance mapping, and file 12544 verified
+against all decoded joint samples of its catalogued identical clip, plus eleven
+identities from both embedded GLB source fields: **11892/11893** (attempts),
+**11905/11906** (base lock-up actor/target), **12168** (going down on one
+knee) and **11858/11859, 11879–11882** (grapple defense/counter clips, using
+their engine-timing rows; `11859`/`11882` lack static placement). Attempts use spec clocks and the
+approved missed-grab fallback; the two lock-up identities still lack gameplay
+timing and cannot load for gameplay. Identity does not establish positioning or
+variant selection. The complete **63**-file
+locomotion subset loads eagerly only when requested. Move record/role joins add
+**3,126** file identities; other move clips load on demand. **78** engine rows
+still need reconciliation. The runtime reports the **20** master-used receiver
+files with no verified identity; file **17524** also has no timing row.
+
+The fixed/continuation lookups and 53 approved roster repairs live in
+`data/combat/reference-setup.json`. Empty continuation allocations are real:
+Steve Austin's 321 is empty, and 322 holds master 16517. Reference JSON and CSV
+inputs remain unchanged. `referenceExpectations.ts` is used only by tests;
+production catalog loading never imports the resolved-results export.
+
+## 4. Questions still open
+
+These remain visible rather than being resolved by assumption. Milestone 1's
+tick/input choices are settled; resolve a question before implementing the
+behavior it affects.
+
+|When needed|Question or missing source|Owning section|
+|---|---|---|
+|Outside geometry|`nm-ring-geometry.csv` has 27 summary rows rather than all individual quads. Some corner-piece coordinates, steps' height bands and per-face flags are missing. Milestone 2 uses the four complete ring quads. The original minimum-radius states and body-overlap +20 case remain untraced; use the approved radius stand-in for the six locomotion states.|MOVEMENT §§2.6, 5.1–5.2, 10|
+|Data|Twenty non-sentinel file numbers used by masters lack a record-link mapping; several corresponding assets exist under `unidentified/`. File 17524 also has no move-timing row. Complete the shared-file map without guessing aliases.|MOVE-SYSTEM §13.3|
+|Data|Original category/index setup tables and legacy capability bit positions are absent. The approved reference lookup and numeric availability API cover milestone 3. Eight missing continuation family members remain explicit empty slots; do not invent their records.|MOVE-SYSTEM §4.2; PARAMETERS §6|
+|Profile styles|The full movement-style bit decoding in field 45 is not specified. Body setup accepts an explicit style 0–6; the sandbox currently selects style 0. Preserve the source profile fields without inventing their decoding.|PARAMETERS §6; MOVEMENT §3.4|
+|Paired combat|Approved counter playback advances each half in its member's own turn and completes atomically after both have fewer than two updates left. Implemented with per-member tick guards, including `t9` swaps; mat handlers also guard their per-member advances. Preserve these guarantees during selector integration.|Blueprint §§2, 5.4, 8|
+|Paired-state source coverage|State 80 is solo until contact. Pairs 66/67, 151/152 and 160/161 remain absent from §5.1's list. The match-owned collision and strike-reaction API exceptions are implemented; the missing pair identities still need reconciliation before those later handlers are built.|Blueprint §§1.7, 4, 5.1–5.2; MOVE-SYSTEM §10|
+|Whips|The reference clears whipped bit `0x20` on each rebound. Decide when a previously whipped runner gains the voluntary stopping controls. Do not silently extend forced running or infer eligibility solely from a cleared bit.|MOVEMENT §§4.3–4.5; REVERSALS §7.3|
+|Running evade|The L duck-around behavior is agreed, but no numeric state/slot/clip mapping has been identified. R remains state 6/slot 208. Timing, displacement and counter windows for L still need tracing/specification.|REVERSALS §7.5|
+|Transit / apron|Identify clips for the tap/hold transit paths, the held-Run table climb and continuous apron-corner traversal. Reconcile the four disconnected reference apron boxes with the agreed corner travel; apron facing and input behavior after changing sides still need exact rules.|MOVEMENT §§2.6, 6.1–6.4|
+|Timers / mat|Blueprint §7 floors timers at zero, but submission escape and pin kick-out require going below zero. The submission prose says lower health shortens escape while its formula gives a longer initial timer. Rope break “within 230 units of the ropes” appears to cover the whole ring. The mat core currently uses strict `<0` expiry, the written health formula at hold entry and ring-rope contact checks. Those implementation choices do not resolve or approve the cross-spec contradictions; review them before declaring M8 complete.|Blueprint §7; DAMAGE-SYSTEM §7; PARAMETERS §5; MOVE-SYSTEM §9|
+|Mat integration / validation|The preview leaves `MatOptions.refereeCount`, `pinPlayback`, `releasePlayback`, `submissionCrawl`, `groundSetup`, `groundDrag` and `rollover` missing. Headless tests supply fixture plans, not recovered source rules.|Blueprint §§5.5, 6.4; MOVE-SYSTEM §9; DAMAGE-SYSTEM §7|
+|Ground-target eligibility|Blueprint §6.1 allows a ground grapple on "a lying opponent within 100" and a rollover on an "opponent lying, within 100". `Mat.requestGroundGrapple` and `requestRollover` test `posture.lying`, which stays true through **79/153** until the get-up clip finishes, so a wrestler who is already getting up or rolling away can still be grabbed or rolled. The rollover test currently succeeds against a target in 79. Decide whether eligibility means state 49 only or the lying posture, then tighten the gate and tests accordingly.|Blueprint §§6.1, 6.4, 7.2; `src/game/combat/mat.ts`|
+|Recovery source data|Animation selectors, 79-versus-153 selection, lying-entry type-7 success and the force-15 flag remain untraced. Their required hooks are approved and implemented. Last-damage/special-move context and blocker queries must come from the condition/world owners; the preview reports missing inputs rather than choosing outcomes. Effective K and Special! timer overrides are settled in §1.|Blueprint §7.2|
+|Lock-up source data|Embedded GLB metadata identifies base 11905/11906 but supplies no gameplay timing, placement, variant or release selectors. The core requires explicit setup/release plans. The preview reports gaps; fixture plans are not production defaults. Exact grab geometry/order is behind the approved required contact hook.|Blueprint §§5.2–5.3|
+|Move-end flags|The runtime `0x400` end flag is not exported separately. Record 828 has flags 0x2000 and link 188; supplied footage confirms that link executes. Do not gate every link on the move-record 0x400 bit. The current ending resolver follows Blueprint §8's nonzero-link dispatch, marked UNVERIFIED for the untraced runtime gate. Submission/pin record bits classify hold handoffs separately.|MOVE-SYSTEM §6.4; Blueprint §§5.4–5.5, 8|
+|Damage / reactions|The source dazed weak-strike row totals 900; the approved provisional row is 500/200/300. Type 6's formula is absent; use type 7's existing probability temporarily as approved. Engine damage-record numbering is separate from move-record numbering, and a complete engine-record table is still missing.|MOVE-SYSTEM §10.2; REVERSALS §8; DAMAGE-SYSTEM §5.2|
+|Knocked-flat reactions|The original selector remains untraced. The approved shared file-12603 fallback covers 46/47; retain its `UNVERIFIED` marker. Other mapped clips in 12611–12618 begin near the mat and cannot be assumed to be initial falls.|Blueprint §4; MOVE-SYSTEM §6.3; DAMAGE-SYSTEM §8|
+|Strike integration|Use approved provisional 0x8 for ordinary running strikes; retain initial target context during state 34's tap/hold decision. Both are implemented. The original per-slot 0x10 selector remains untraced.|MOVE-SYSTEM §§3.3, 10.1; Blueprint §6.1|
+|Counter placement|The initial four roster profiles' 60 counter assignments use 20 receiver files with no recoverable source placement. A Blender mesh-contact review (2026-10-23) added visually inferred placement to 18 receiver entries (39 assignments; 8 `likely`, 10 `hypothesis`, no `raw`). Files 15021 and 15347 (21 assignments) remain unresolved; the preview still reports them and stops rather than fabricating an offset. No contact-transform fallback is used.|MOVE-SYSTEM §6.2; [placement review](../animations/strike-counter-placement-review.md)|
+|Kick-catch data|Shared catch GLBs exist without a verified numeric file/timing join. Timing rows 13577/13578 have catch names but join by record 170 to Powerbomb Pin 07 continuation assets. Do not alias those files to the shared catch clips. Use the approved contact-pose placeholder pending reconciliation.|MOVE-SYSTEM §13.3; REVERSALS §6|
+
+Other unverified behavior and scope questions remain in the owning specs. Keep
+their placeholders explicit and name the spec section in `// UNVERIFIED:`
+comments. This log does not approve new damage formulas, timers, states, slots,
+CPU logic or director behavior.
+
+## 5. Documentation-pass validation
+
+Historical baseline checked on **2026-10-21**, before combat implementation.
+The Monday Nitro mismatch below was fixed in §6; it is not a current failure.
+
+- Local documentation links/anchors, fenced blocks and introduced whitespace
+  pass validation. Source, data and test files are unchanged from the start of
+  this documentation pass.
+- **`npm run typecheck` passes.**
+- **`npm test`: 37 passed, 1 failed.** The failure is the existing stage
+  compatibility check for `data/environments/arenas/mondaynitro.json`
+  (`tests/data.test.ts:40`). Its `outer` is
+  `assets/environments/arenas/shared/models/outer/nitro_outer.glb`, while stage
+  `monday_nitro` in `data/environments/stages.json` allows only
+  `assets/environments/arenas/shared/models/outer/arena_outer.glb`.
+  Both data files are unchanged by this work. Resolve that baseline mismatch
+  before claiming a future milestone passes the full suite.
+
+## 6. Milestone 1 implementation and validation
+
+Completed **2026-10-21**:
+
+- The engine advances at 30 Hz, with rotating turns, engaged pairs first and
+  actor before receiver. Each member completes its own CPU/input/state/regions
+  sequence. Mid-pass pairing cannot give an already-run player another normal
+  turn. Explicit reruns perform at most one extra state pass and reuse sampled
+  input; their source behavior remains marked `UNVERIFIED`.
+- Numeric leaf registration, hierarchical enter/update/exit, same-leaf steps,
+  and atomic pair/release transitions are in place. Only state 0 (pre-bell) has
+  a gameplay handler; unimplemented leaves fail explicitly when requested.
+- PCG32, unbiased 0–999 draws, input history, tap/hold, analog scaling,
+  D-pad precedence and between-sample press latching have tests. Director,
+  CPU, gameplay regions and pose sampling are interfaces only.
+- Open **Combat sandbox** from the development menu shortcut, or append
+  `?combat=1` to the development URL. It exposes four virtual pads, fixed-tick
+  run/pause/step, seed reset, player order and input words. It is not a playable
+  wrestling match.
+- Fixed the pre-existing Monday Nitro compatibility failure by allowing the
+  existing `nitro_outer.glb` in stage `monday_nitro`. The arena's selected outer
+  and the stage's existing default remain unchanged. Research inputs were not
+  edited.
+- **`npm test`: 79 passed (6 files). `npm run typecheck`: passed.
+  `npm run build`: passed.** A server-rendering smoke check also constructed
+  the sandbox, four players and input histories. Browser input and WebGL have
+  not been exercised interactively.
+
+## 7. Milestone 2 implementation and validation
+
+- Registered numeric leaves **1, 2, 48, 3, 4, 5**, with full-speed first-update
+  walking/running, leg/Special! speed levels, focus lifecycle and 30° turning,
+  persistent runs, immediate voluntary stops, perpendicular rebounds and
+  match-owned atomic runner collisions.
+- Ring geometry comes through `src/data/`; wall displacement uses sampled
+  joint bounds. Body radius 33, walk/run divisor 4 and the 15 → 7.5 push cap
+  have boundary tests. Root travel is extracted once; rendering interpolates
+  immutable numeric tick poses.
+- **Load ring locomotion** opens the Babylon debug skeleton view. The engine
+  has no Babylon dependency. The preview currently uses movement style 0;
+  source movement-style decoding and hurt-pose selection remain future work.
+- Tests include actual GLB joint bounds reaching a corner, both-rope corner
+  contact, 5/13 rebound phases, 6-update rope-start turn, 45-update collisions,
+  47-update turns and identical movement at 30/60/144 render FPS.
+- The initial locomotion suite passed **108 tests** and typecheck. The subsequent
+  milestone-3 checkpoint passed **121 tests (12 files)** and typecheck.
+  Browser input and WebGL have not been exercised interactively.
+
+## 8. Milestone 3 implementation and validation
+
+- Loaded **2,136 records**, **2,875 masters**, **3,145 move timing files** and
+  all **64 profiles**, preserving 49 source fields while computing the integer
+  weight factor and weight class at setup.
+- Built each moveset from its 157 stored entries, approved numeric repairs,
+  fixed/derived masters and ordered continuations. Tests reproduce every
+  filled/empty slot for **all 256 costume entries**, including continuation
+  numbering and empty allocation holes.
+- Joined **3,126 move files** by record and role plus **307 explicit shared
+  identities**. Tests load real move and locomotion GLBs into 19-joint numeric
+  samples, verify parent transforms, root extraction and endpoint holds.
+- **Inspect combat data** exposes roster/slot selection, master/record identity,
+  gameplay timing, source gaps and an on-demand clip sample scrubber.
+- The 20 unresolved master receiver files, missing 17524 timing and eight
+  missing continuation family members remain reported data gaps. No aliases,
+  animations, probabilities or fallback moves have been invented for them.
+- **`npm test`: 121 passed. `npm run typecheck`: passed. `npm run build`:
+  passed**, with Vite's large-chunk warning. The sandbox server-rendering smoke
+  check passed with four initial players, pad histories, locomotion controls and
+  the data-inspector entry. Browser input and WebGL were not tested interactively.
+
+At the milestone-3 checkpoint the sandbox registered only 0, 1, 2, 3, 4, 5 and
+48. Later modules now register their own leaves when installed; see the handoff
+for the current exact preview registry. This is not the full combat system.
+Director/CPU and future condition/Spirit implementations remain hooks.
+
+## 9. Milestone 4 progress — not complete
+
+- `src/game/combat/reactions.ts` registers 45, 53, 46, 47 and 78 into a supplied
+  registry. `Match.reactToStrike` owns receiver transitions; a fresh same-leaf
+  hit restarts its animation and step-0 damage dispatch. The module copies the
+  move record and does not apply damage on connect.
+- States 46/47 use approved file 12603 for 45 updates, then hand off to 49 face
+  up. State 47 dispatches the fresh-cut effect. State 46 permits one recovery
+  attempt; success enters 78 with file 12153 for 33 updates, then 48. Actual
+  GLB root samples and CSV clocks are verified. Both provisional selectors
+  retain `UNVERIFIED` comments.
+- `reactionRules.ts` holds the documented health/hit-count tables and end-code
+  rules. `strikeGeometry.ts` holds hit windows, bone-radius multipliers,
+  head/pelvis contact, the 180-unit height band, and the 460-unit candidate
+  boundary. The initial candidate states are explicitly 1, 2, 3, 4, 5, 7, 9,
+  34, 35, 36, 37, 45, 53, 76 and 77; lying/unavailable/engaged candidates are
+  excluded, except for state 9's documented posture exception. Search order
+  is ascending player index.
+- `attackSelection.ts` resolves available attacks and numeric standing/running
+  choices. `strikes.ts` registers 34–37 and 7, advances hit windows, connects once,
+  dispatches guard/counter/reaction outcomes, and returns from a finished strike.
+  `strikeInput.ts` extends locomotion through sampled pad words. State 34 retains
+  its initial target context, resolves at B release or eight held samples, and
+  selects variants with current D-pad/A. Ordinary running strikes use provisional
+  0x8. `strikeCombat.ts` composes the modules and world physics. `no_return_to_stance` is
+  normalized from the record's named flags in `src/data/`.
+- `guard.ts` registers 76/77 with a five-update guard minimum, six-update
+  release and four-update block. Its required Spirit callback receives +1 at
+  block completion; it never confuses engine record 3 with move record 3.
+  After a block, age 5 represents the source's high age for both the <3 counter
+  window and >=5 release gate. `guardRules.ts` supplies counter/clip choices.
+- `src/data/combat/hitRadii.ts` computes provisional rigid-bone bounds from
+  supplied GLBs, using an explicit model-to-catalog bone-name map and glTF
+  skin bind transforms. Tests catch inverse-bind scale compensation, unit
+  conversion, and rejection of blended weights. Both supplied rigid wrestler
+  models load; no extra radius is invented for an empty bone mesh.
+- At this milestone-4 checkpoint reaction destinations 49/51 still required
+  milestone 5's handlers (now registered with required selectors in §12). Damage,
+  fresh-cut condition effects and condition queries are required integration
+  callbacks, not fabricated implementations of milestone 6. The development
+  `src/ui/combat/strikePreview.ts` probe counts effect callbacks and pauses at
+  the mat-state handoff. `CombatSandbox.vue` exposes **Load strike preview**;
+  it reports simulation/resource failures and requires Reset to continue.
+- `pairedMoves.ts` and `strikeCounters.ts` implement 100/101 and 105/106:
+  own/incoming moveset ownership, per-member clips and root motion, atomic
+  release, frozen contact poses, 90/30-update catch timers, A/B follow-ups,
+  A-over-B priority, own-slot-182 timeout and Special slot 185.
+- Runner/guard contact atomically changes states to 5/77. A collision restarts
+  an already active block; the new four-update clip dispatches +1 Spirit once.
+  Attack body push uses divisor 2; paired partners do not push each other apart.
+- `src/data/combat/strikeClips.ts` loads solo actor clips and both counter halves
+  for supplied numeric movesets. Solo receiver files 15257/15295 are not needed
+  for generic strike reactions. They remain identity gaps for later paired use.
+- Counter placement: 18 of 20 preview receiver files now carry reviewed,
+  visually inferred placement; 15021 and 15347 remain open. No universal
+  distance or turn is assumed. **`npm test`: 191 passed (20 files).
+  `npm run typecheck`: passed. `npm run build`: passed.** The real-GLB preview
+  test lands a strike, dispatches its effect in the receiver's turn and reaches
+  the documented stagger/mat handoff. A server-rendering smoke check verifies
+  the strike loader, four pad cards and tick controls. Edited documentation
+  links, fences and whitespace pass. Browser input and WebGL remain untested.
+
+## 10. Resumed counter completion — 2026-10-25
+
+- `moveEndings.ts` classifies release, automatic strike/counter links, holds,
+  lock-ups and later positional links. `pairedMoves.ts` preflights the next
+  handler before effects, applies completion effects once, and preserves each
+  member's tick guard across linked counter phases.
+- `strikes.ts` arms an automatic follow-up with the original moveset owner,
+  aims at the former receiver and begins advancing on the next update. It uses
+  the normal hit/reaction path. Only that linked target gets the additional
+  standing-stun 50/51 eligibility; ordinary candidate filtering stays intact.
+- The development preview allows the automatic punch to resolve before
+  stopping at a mat handoff. It atomically enters 72/73 for a submission or
+  74/75 for a pin-type hold, exposing the allocated continuation and pausing.
+  These are explicitly development handoffs, not milestone-8 hold gameplay.
+- `strikeClips.ts` additionally loads the counter's available hold continuation
+  clips. The Rock's 191 resolves to continuation 312 / record 887 / 15022–15023.
+  The two missing placement entries remain missing; tests use fixture alignment
+  and do not present it as recovered data. No reference exports or GLBs changed.
+- **Validation:** `npm test`: **196 passed (21 files)**; `npm run typecheck`:
+  passed; `npm run build`: passed. A sandbox SSR smoke check and edited-doc
+  links/fences/whitespace checks pass. New tests exercise the automatic punch,
+  owner preservation across linked counters, same-tick reruns, atomic 72/73
+  handoff with continuation 312, unavailable-link preflight and the narrow
+  linked-target eligibility exception. Browser input/WebGL remain untested.
+  Milestone 4 remains incomplete while placement 15021/15347 is unresolved.
+  Timer rounding was subsequently approved: floor the final result and clamp
+  to zero, as recorded above.
+
+## 11. Milestone 5 timer core — not complete
+
+- `timerRules.ts` implements the six documented stun formulas, get-up B4,
+  location multipliers and the lying-entry type-7 probability. Only duration
+  expressions are floored; the probability retains its fractional threshold.
+  The existing provisional quick-recovery rule now shares that probability
+  function. No additional RNG draw or recovery action is introduced.
+- `countdown.ts` accepts sampled A/B/L/R edges at most every three updates,
+  subtracts an extra update on every fourth accepted press and clamps at zero.
+  A repeated tick cannot decrement again, including after a restart. It is
+  for stun/get-up clocks; pin/submission escape termination remains unresolved.
+- `combatTimers.ts` supplies per-wrestler clocks, a timer-region callback,
+  consecutive-knockdown bookkeeping and the climb extension API. Locomotion
+  can reset the streak at the beginning of state 1, before Run or another
+  input transitions away. Reaction completion has an integration hook for
+  starting type-2 stun after damage and before destination entry.
+- At this timer-core checkpoint the sandbox still paused at mat handoffs;
+  states 49–52/79 and the remaining grappling handlers were not installed.
+  The subsequent decisions and recovery implementation are recorded below.
+- **Validation:** `npm test`: **224 passed (22 files)**; `npm run typecheck`:
+  passed. Numeric tests cover all six formulas, intermediate fractions,
+  location multipliers, zero clamps, probability thresholds, three-update
+  press acceptance, fourth-press reductions, latched taps, held buttons,
+  reruns, region order and post-damage reaction handoff. State-1 reset is
+  checked on an update that immediately starts running. Edited documentation
+  fences and trailing whitespace pass. No browser/WebGL checks were run for
+  this engine-only change.
+
+## 12. Recovery handlers and settled timer decisions
+
+- Applied the approved Special! overrides and special-move effective-K rule.
+  Stored knockdowns remain unchanged by the −2 calculation adjustment.
+- `recovery.ts` registers **49, 50, 51, 52, 79 and 153**. It counts each real
+  lying entry once, rolls type 7 once, initializes get-up time with the 180
+  last-damage override after 46/47 or a supplied submission context, and holds
+  an expired clock while the virtual stick is tilted or a blocker query says
+  obstructed, taunted-at or approached by a runner.
+- Tree-of-woe entry uses type 7 with the supplied weak/strong hold context.
+  Standing-stun states play supplied waiting/recovery clips; get-up and roll
+  playback uses supplied clips and their numeric end codes. End turn, posture
+  and location apply once. Reruns do not advance either phase twice.
+- Missing animation/context/selection hooks report a specific gap. The force-15
+  flag and type-7 success remain explicit hooks with no invented behavior.
+  Selector fixtures in tests are not production defaults or recovered source.
+- The strike preview now installs these handlers and wires the timer region
+  into each wrestler. Reaction and paired-move completion start type-2 stun
+  from the current condition. It retains the automatic linked-strike handoff
+  behavior and shows the specific missing recovery choice when pausing.
+- **At this checkpoint milestone 5 remained incomplete:** grapple handlers
+  80 → 81/82 → 85/86 and runtime chooser integration were still pending (now
+  implemented in §13 with the missing source inputs kept explicit).
+  CPU/director, condition/Spirit effects and hold resolution remain hooks.
+
+`grappleRules.ts` now supplies the independent numeric table for front/back,
+turnbuckle and apron holds, including all Special! gates, plus the 22/34-update
+grab timings, inclusive 13–14/20–21 windows and 150/210/90 pick durations.
+At this checkpoint it took an explicit direction category; virtual-pad
+classification and runtime integration followed in §13 after the user's answers.
+
+**Validation:** `npm test`: **277 passed (24 files)**; `npm run typecheck`:
+passed. The production build passes with the existing large-chunk warning;
+sandbox SSR and edited-doc links/fences/whitespace checks pass. Recovery tests
+cover 49-entry counting, effective K, the 180 override, blockers, hook gaps,
+type-7 thresholds and once-only effects, same-tick reruns, numeric 79/153
+selection and end metadata. The new grab/table tests cover every documented
+hold row, Special! gate, window and pick duration. Browser input and WebGL
+remain untested interactively.
+
+## 13. Grapple and lock-up flow — source inputs still required
+
+- `grapples.ts` registers solo **80**, paired **81/82** and **85/86**. State 80
+  snapshots Special! at entry, resolves the virtual-pad eight-update A decision,
+  diverts A+B to the strike owner, and checks only frames 13–14 or 20–21.
+  Missing geometry holds the contact frame without extra input samples or drawing
+  random numbers. Ordinary contact preflights setup before atomically pairing;
+  grapple blocks and role swaps call the milestone-7 response hook.
+- Lock-ups position each member in his own turn for six updates, then preserve
+  the full 150/210/90 picking clock. The chooser implements vertical diagonal
+  priority and the approved simultaneous-input priority. It retains moveset
+  ownership for finisher steal, checks numeric slot availability, substitutes
+  159/161 for giant-incompatible records and exposes later reversal/outside/
+  positional owners through hooks. Named giant/reversible flags are normalized
+  only in `src/data/`; no new packed capability assignments were invented.
+- D-pad held seven samples uses MOVEMENT §3.7's shared walking stand-in, once
+  per member per tick. Timeout or R alone starts the supplied release clips,
+  then releases both through 48 without move damage. Missing release data holds
+  the pair rather than skipping that animation.
+- Ordinary moves reuse counter playback's per-member guards and ending
+  resolver. Both halves finish atomically; an end-code-6 lock-up preflights
+  its setup before effects and reuses the same engagement. Missing setup can
+  be supplied later without applying completion effects twice.
+- Added four reviewed file-map entries from embedded GLB source metadata;
+  weak/strong attempts use spec clocks with the approved 48 fallback, marked
+  `UNVERIFIED`. Base lock-up 11905/11906 remain identity-only. The research
+  roster, CSVs, GLBs and existing placement values are unchanged.
+- **Load strike preview** now accepts A tap/hold and plays the real attempts
+  until the first missing contact query. A+B uses the existing strike pipeline.
+  **Milestone 5 remains incomplete:** contact geometry, lock-up timing/
+  positioning/variant/release rules and recovery selectors still need source
+  inputs. CPU/director, condition effects, reversals and mat/position options
+  remain with their scheduled owners.
+
+**Validation:** `npm test`: **322 passed (25 files)**; `npm run typecheck`:
+passed. Production build and sandbox SSR smoke pass; the existing large-chunk
+warning remains. Edited-document links/fences/whitespace pass. Added coverage
+checks virtual-pad diagonal/opposing inputs, simultaneous priorities and
+Special!/companion gates; grab clocks, contact/setup gaps and atomic pairing;
+six-update positioning and full pick windows; release, ownership, availability,
+giant/outside/reversal dispatch, per-member walking and end-code-6 preflight.
+Real GLB tests verify the four embedded identities and the preview's weak/strong
+contact pauses and A+B diversion. Browser input and WebGL remain untested
+interactively.
+
+## 14. Documentation handoff — 2026-10-26
+
+- Audited every repository Markdown file against the current runtime/data/test
+  composition. Added [HANDOFF.md](../HANDOFF.md) with the installed state list,
+  milestone boundaries, source-input contracts, file map, controls, known data
+  holes and ordered next steps. README and all domain guides link to it.
+- Corrected stale future-tense loader/player/grapple claims and distinguished
+  historic checkpoints from current status. The nested project README now
+  redirects to the real root. Spec formulas, settled behavior, reference data,
+  runtime code, tests and placement evidence were not changed by this pass.
+- The next work remains source review for 15021/15347 and milestone 5's required
+  contact/setup/release/recovery inputs, then production grapple resource loading
+  and browser verification. Follow Blueprint §10 after those slices are complete;
+  director/CPU still require their own specifications.
+- Re-ran **322 tests in 25 files**, typecheck and production build: all pass,
+  retaining the existing Vite chunk warning. Sandbox SSR and runtime registry/
+  catalog inspection pass. All **14 Markdown files** pass local link/anchor,
+  fence and trailing-whitespace checks. No interactive browser/WebGL or new
+  Blender placement review was performed.
+
+## 15. Milestone 6: Damage, condition, Spirit and ring taunts — 2026-10-26
+
+- `damageRules.ts` implements four-factor main health damage, modes 0/1/2,
+  max-health decay floored at 64, tenths-rounded five-part joint stamina with
+  held-limb selection (`< 15`), KO/bleed probability tables, low-health `+3`
+  attacker Spirit bonus, the provisional field-5 bleeding Spirit bonus
+  (`UNVERIFIED: DAMAGE-SYSTEM §5.4`) and the 30-second `DamageLog`.
+- `spirit.ts` owns per-wrestler Spirit (`0..100`, initial `50`, companion cap
+  `99`), frozen `Empty` (`300 -> 40`), `Full` (`600 -> 70`) and `Special!`
+  (`600 -> 60`, `−60` per special attack), consecutive 120-update state-1 drift
+  with the in-ring vs. outside-opponent `−8` rule, and `w.body.special` sync.
+- `condition.ts` owns health/max health, joints, `heldLimb`, `bleeding`, `ko`,
+  `lastDamage`, `lastMoveSpecial`, `afterSubmission`, `previousRecord`, 60/90
+  state-1 health regeneration, strike reactions (`46` over `47`), paired move
+  completions, taunt completion/interruption (`−10`) and block Spirit (`+1`).
+  Locomotion and guard select hurt stand (`11746 + limb`), hurt walk
+  (`11797 + 6 * limb + selected`) and hurt guard/block (`base + 2 + limb`),
+  and `w.body.leg` halves walking/running speed when leg stamina drops below 15.
+- `taunts.ts` registers **27** (`taunt`) and **28** (`corner taunt`) under
+  `Match.Taunting`, adds verified file **12168** (`going-down-on-one-knee-12168`)
+  to `animation-file-map.json`, wires standing (`227–230` / `12168`), corner
+  (`232`), getting-up (`231` from `78`/`79`) and 7-update ≥135° mock taunts,
+  and exposes `isTaunting` to recovery's get-up blocker. Apron (`234`), top-rope
+  (`233`) and winner (`235`) triggers remain with milestone 9 and the director.
+- `strikePreview.ts` and `CombatSandbox.vue` now run live condition, Spirit and
+  taunt regions and display HP/MaxHP, Spirit/phase, joint stamina and flags.
+- **Validation:** `npm test`: **337 passed (28 files)**; `npm run typecheck`:
+  passed; `npm run build`: passed. New tests in
+  `tests/combat/{damage,spirit,taunts}.test.ts` cover every damage factor, mode,
+  joint/held-limb threshold, KO/bleed precedence, regen, Spirit phases/drift and
+  taunt/mock/kneel/interruption paths.
+
+## 16. Milestone 7: Reversals, grapple defense and running evade — 2026-10-26
+
+- `src/data/combat/reversalVariants.ts` loads all **2,136** rows of
+  `nm-reversal-variants.csv` (`record`, `reversible`, `styles[0..5]`), validates
+  parity with `moveRecords`, and exposes `reversalVariants` on `combatCatalog`.
+- `data/animations/animation-file-map.json` adds six embedded-GLB-verified
+  grapple-defense/counter shared identities (**11858, 11859, 11879–11882**),
+  raising explicit shared coverage to **319** (**78** engine rows remaining).
+  `strikeClips.ts` loads slot **208** (`Roll` / `Cartwheel`) and `11858–11859`,
+  `11877–11882`.
+- `reversalRules.ts` implements `type 0` (`spiritReversalChance`), `type 1` /
+  `type 8` (`lockupReversalChance`, `giantReversalChance`, weight bonus, strong-grab
+  health/max-health scaling), `type 3` (`whipCounterChance`), `nm-reversal-variants`
+  offset selection (`n = 0` for `130–136`, `159/161`, `287`), effective `t9`
+  (`Math.max(1, t9 ?? 0)`) and non-reversible special-choice filtering.
+- `pairedMoves.ts` adds `PendingMoveSwap` (`swapFrame`, `activate`) and swaps
+  actor/receiver atomically when actor (`85`) reaches `t9`, capturing current
+  per-member `lastTick` guards at swap time so neither member advances twice.
+- `reversals.ts` registers **6** (`Moving.Running`), **107** (`Control.Defending`)
+  and paired **108/109** (`Engaged.Grab`), wiring lock-up reversal rolls (one
+  press per lock-up, no-draw `Special!` gate, companion restriction except for
+  automatic giant rolls), back/apron immediate counters (`84/85/162/148/152`),
+  front/turnbuckle `t9` swaps (including `131` chaining into defender's `85`),
+  chained grapple links (`73–80` uniform 4-way random, `108–123`, direct links)
+  with automatic giant rolls, standing `L` (`107`, 5-update window -> `108/109`
+  behind `grabCounter`), simultaneous-grab role swap (`80` step 4 `< 3` updates)
+  and voluntary running `R` (`loc.bits & 0x3C5` -> `6`, slot `208`, `+1` Spirit).
+- **Validation:** `npm test`: **346 passed (29 files)**; `npm run typecheck`:
+  passed; `npm run build`: passed. New tests in `tests/combat/reversals.test.ts`
+  cover every probability band/modifier, variant table lookup, Special!/companion/
+  giant roll rules, `t9` front swap with reruns, back/apron/turnbuckle-back
+  chains, `107 -> 108/109` 5-update boundary, simultaneous-grab role swap and
+  running `R`/`L` rules.
+
+## 17. Mat implementation and documentation review — 2026-10-26
+
+- Reviewed the current source after the milestone-7 checkpoint. `matRules.ts`
+  and `mat.ts` now implement ground grapples **70/71**, rollover **54/55**,
+  pins **68/69**, submissions **72/73** and pin-type holds **74/75**. The core
+  includes posture/head-or-feet slot selection, Special! replacement/steal,
+  type-0 ground reversals, sampled pin/escape timers, 31-update wrench damage,
+  tap-out checks, rope-contact checks and pinfall/submission defeat callbacks.
+- `StrikePreview` installs `Mat` on the same registry and `PairedMoves`
+  instance as strikes/grapples/counters. Available hold continuations play
+  without a stop-only 72/73 handoff. Ground setup/drag, rollover, pin cover,
+  hold release, submission crawl and referee count remain missing selectors.
+  The current preview has **50 registered leaves**. Ground slots **236–251**
+  and **155–158**, including available hold/pin continuations, are preloaded;
+  ordinary standing-grapple coverage is still incomplete.
+- **Milestone 8 is not complete.** The current negative-expiry timers,
+  submission health formula and ring-rope-contact implementation need review
+  against §4's unresolved questions. This documentation update records the
+  code's behavior without approving new design rules or promoting fixtures to
+  production defaults. Director/CPU remain hooks pending their specifications.
+- **Latest validation:** `npm test` reports **366 passed, 1 failed, 367 total
+  in 30 files**; the new mat file has **20 passing and 1 failing** tests. Its
+  ground-grapple range test fails at `tests/combat/mat.test.ts:921`: expected
+  lying state **49**, received get-up state **79** after one update. The cause
+  has not been resolved. Typecheck and production build pass (build output was
+  directed to `/tmp`, preserving `dist/`); the Babylon core chunk remains
+  large. Preview registry inspection and sandbox SSR pass. Browser input,
+  WebGL, skinned alignment and a new Blender placement review were not run.
+- Updated README, handoff and relevant domain guides to match that baseline,
+  preserve historical checkpoints, and identify source/selector work and the
+  failing test as open work. This pass changes documentation only; runtime,
+  tests, reference data, animation placement and assets are unchanged.
+- All **14 Markdown files** pass local link/anchor (**104 links**), fence and
+  trailing-whitespace checks. Design equations and checkpoints §§5–16 are
+  unchanged.
+
+## 18. Save-system design and scheduling — 2026-10-26
+
+- Recorded the agreed design in [save-file-plan.md](../settings/save-file-plan.md):
+  IndexedDB owns normal saves/autosaves for settings, custom arenas, created
+  wrestlers and imported image bytes as their features become available;
+  `.vpg` is a portable backup rather than the live save mechanism.
+- Scheduled S1–S2 as the next application milestone after investigation/repair
+  of the known mat-test failure. It covers the existing settings/arena tools
+  plus tested backup/restore. It does not wait for all combat milestones or
+  untraced animation placement and does not renumber the HFSM build order.
+- S3 must land before player texture-image import; S4 accompanies approved
+  Create-a-Wrestler data/UI; S5 accompanies playable-mode progress/result rules.
+  No wrestler schema, unlock condition or director behavior was invented here.
+- Replaced the original required first-launch file dialog and live ZIP-save
+  assumptions with automatic local saves, optional global-settings restore,
+  atomic backup import and reminders through an explicit in-game Exit action.
+  Browser-tab closure cannot reliably run a backup download.
+- This pass updates documentation only. Runtime, tests, dependencies, bundled
+  assets and source data are unchanged. The previous source-review test/build
+  baseline remains recorded; runtime checks were not rerun for this planning
+  pass. Documentation links/anchors, fences and whitespace are checked, with
+  design equations and historical checkpoints §§5–17 preserved.
+
+## 19. Mat test baseline repair — 2026-10-26
+
+- **Cause of the §17 failure:** the ground-grapple range test put a fresh
+  wrestler (Health 255, Spirit 50, LastDamage 0) into 49, with K = 1 after
+  the entry. Blueprint §7.2 gives `B4 = 180 − 152.5 − 80 = −52.5`, which floors
+  to a **0** get-up timer, so the recovery handler correctly moved the target
+  to 79 on its first update. The engine matched the spec; the test never held
+  its target down.
+- **Fix:** `tests/combat/mat.test.ts` now calls
+  `h.timers.extendGetUp(target, 20)` immediately after `setState(target, 49)`.
+  This follows the existing `recovery.test.ts` pattern. The test spans six
+  updates. No runtime source, data or other assertion changed.
+- **Observation, not a decision:** tracing the other ground tests showed that
+  the rollover test's successful rollover begins with its target in **79**.
+  The mat gates check `posture.lying`, which remains true until the get-up clip
+  finishes. This is recorded as the open "Ground-target eligibility" question
+  in §4; the gate and test were left unchanged pending that decision.
+- **Validation:** `npm test` reports **367 passed (30 files)**, including all
+  21 mat tests. `vue-tsc --noEmit` and `vite build` pass, with build output in
+  a temporary directory so `dist/` stays unchanged; the Babylon core chunk is
+  still about 5.53 MB. Sandbox SSR and the 50-leaf registry check were not
+  rerun because no runtime source changed since §17.
+- Updated README, handoff, blueprint status, the save-system plan and the
+  animation guides to the green baseline. Persistence S1–S2 is now unblocked.
+  The handoff records the 49-entry test pitfall and the nested Git checkout's
+  actual contents. Design equations and checkpoints §§5–18 are unchanged.

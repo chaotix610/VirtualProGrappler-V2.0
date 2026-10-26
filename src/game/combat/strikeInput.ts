@@ -1,0 +1,63 @@
+import { runningStrikeSlot } from "./attackSelection";
+import { BUTTON } from "./input/buttons";
+import type { Guard } from "./guard";
+import type { Locomotion } from "./locomotion";
+import type { Match } from "./Match";
+import type { Strikes } from "./strikes";
+import type { Wrestler } from "./Wrestler";
+
+export interface StandingTauntActions {
+  readonly corner?: (w: Wrestler, match: Match) => boolean;
+  readonly standing?: (w: Wrestler, match: Match) => boolean;
+}
+
+export interface DefenseActions {
+  readonly grappleBlock?: (w: Wrestler, match: Match) => boolean;
+  readonly runningEvadeR?: (w: Wrestler, match: Match) => boolean;
+  readonly runningEvadeL?: (w: Wrestler, match: Match) => boolean;
+}
+
+export interface MatInputActions {
+  readonly rollover?: (w: Wrestler, match: Match) => boolean;
+}
+
+/** Blueprint §6: a milestone-4 extension of the existing locomotion handlers. */
+export class StrikeInput {
+  constructor(
+    motion:Locomotion,
+    private readonly strikes:Strikes,
+    private readonly guard:Guard,
+    private readonly grab?:(w:Wrestler,match:Match)=>boolean,
+    private readonly taunt?:StandingTauntActions,
+    private readonly defense?:DefenseActions,
+    private readonly mat?:MatInputActions,
+  ) {
+    motion.setActions({standing:(w,m)=>this.standing(w,m),running:(w,m)=>this.running(w,m),blockedCollision:w=>guard.restartBlock(w)});
+  }
+  private standing(w:Wrestler,match:Match):boolean {
+    if(this.taunt?.corner?.(w,match))return true;
+    if(w.pad.down&BUTTON.R){this.guard.start(w,match);return true;}
+    if(w.pad.pressed&BUTTON.A && this.grab?.(w,match))return true;
+    if((w.pad.down|w.pad.pressed)&BUTTON.B)return this.strikes.requestStanding(w,match);
+    if(w.pad.pressed&BUTTON.L && this.defense?.grappleBlock?.(w,match))return true;
+    if(w.pad.pressed&BUTTON.C_LEFT && this.mat?.rollover?.(w,match))return true;
+    if(this.taunt?.standing?.(w,match))return true;
+    return false;
+  }
+  private running(w:Wrestler,match:Match):boolean {
+    const body=w.body!;
+    if(body.run.bits&0x20)return false;
+    if((w.pad.down|w.pad.pressed)&BUTTON.B) {
+      const target=body.focus;
+      if(!target?.body || target.posture.lying)return false; // Ground-strike states have their own later chooser.
+      const corner=target.state===24 || [3,4].includes(target.state) && (target.body.run.bits&0x28)===0x28;
+      const slot=runningStrikeSlot(w.pad,body.run.bits,corner,target.state===52);
+      if(!this.strikes.start(w,match,7,slot))return false;
+      this.strikes.advanceStarted(w,match);
+      return true;
+    }
+    if(w.pad.pressed&BUTTON.R && this.defense?.runningEvadeR?.(w,match))return true;
+    if(w.pad.pressed&BUTTON.L && this.defense?.runningEvadeL?.(w,match))return true;
+    return false;
+  }
+}

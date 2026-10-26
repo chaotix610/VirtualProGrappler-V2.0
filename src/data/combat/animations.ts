@@ -1,0 +1,112 @@
+import catalog from "#data/animations/animations.json";
+import fileMap from "#data/animations/animation-file-map.json";
+import engineText from "#data/reference/no-mercy/nm-engine-animations.csv?raw";
+import { requireAsset } from "../assets";
+import type { AnimationClip, ClipLibrary } from "@/game/combat/animation";
+import type { Vec3 } from "@/game/combat/geometry";
+import { numericClip } from "./clips";
+import { csvNumber, researchCsv } from "./researchCsv";
+import { moveRecords } from "./records";
+import { animationTimings } from "./timing";
+import type { AnimationTiming } from "./types";
+
+const byId=new Map(catalog.animations.map(clip=>[clip.id,clip]));
+const identities=new Map<number,string>();
+function identify(file:number,id:string):void {
+  const previous=identities.get(file);
+  if (previous && previous!==id) throw new Error(`Ambiguous animation file ${file}: ${previous}/${id}`);
+  if (!byId.has(id)) throw new Error(`Animation file ${file} refers to missing catalog id ${id}`);
+  identities.set(file,id);
+}
+for (const entry of fileMap.animations) {
+  if (identities.has(entry.file)) throw new Error(`Duplicate explicit animation file ${entry.file}`);
+  identify(entry.file,entry.clipId);
+}
+let linkedMoveFiles=0;
+for (const clip of catalog.animations) for (const use of clip.moves ?? []) {
+  const record=moveRecords.get(use.record);
+  if (!record) throw new Error(`Clip ${clip.id} refers to missing record ${use.record}`);
+  const file=use.role==="actor" ? record.actorFile : record.receiverFile;
+  if (file===null) throw new Error(`No ${use.role} file for record ${use.record}`);
+  if (!identities.has(file)) linkedMoveFiles++;
+  identify(file,clip.id);
+}
+export const moveFileMappingCount=linkedMoveFiles;
+export const animationFileIds:ReadonlyMap<number,string>=identities;
+const engineTiming=new Map(researchCsv(engineText).map(row=>[csvNumber(row,"anim_id"),row]));
+// UNVERIFIED: HFSM-BLUEPRINT §5.2: source timing rows are absent. Spec clocks and the
+// approved missed-grab -> 48 stand-in; end code 1 encodes that fallback, with no added end turn.
+const grabFallbackLengths:ReadonlyMap<number,number>=new Map([[11892,22],[11893,34]]);
+const jointNames=catalog.skeleton.map(joint=>joint.node);
+export const jointParents:readonly number[]=Object.freeze(catalog.skeleton.map(joint=>joint.parent===null ? -1 : jointNames.indexOf(joint.parent)));
+export const locomotionFiles:readonly number[]=Object.freeze([
+  ...Array.from({length:7},(_,i)=>11737+i),...Array.from({length:42},(_,i)=>11752+i),
+  11795,11796,11835,11836,11839,11840,11841,11842,11846,11847,11860,11953,11954,12519,
+]);
+
+export interface ClipDefinition {
+  readonly file:number;
+  readonly id:string;
+  readonly path:string;
+  readonly playedHalfFrames:number;
+  readonly length:number;
+  readonly endCode:number;
+  readonly endTurn:number;
+  readonly locationCode:number|null;
+  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback";
+  readonly events:AnimationTiming|null;
+  readonly placement:{ readonly translation:Vec3; readonly yaw:number; readonly status:string }|null;
+}
+
+export function clipDefinition(file:number):ClipDefinition {
+  const id=identities.get(file);
+  if (!id) throw new Error(`Animation file ${file} has no verified GLB identity`);
+  const clip=byId.get(id)!;
+  const moveTiming=animationTimings.get(file),engine=engineTiming.get(file);
+  const fallback=grabFallbackLengths.get(file);
+  if (!moveTiming && !engine && fallback===undefined) throw new Error(`Animation file ${file} has no gameplay timing`);
+  const p=clip.placement;
+  return Object.freeze({
+    file,id,path:`assets/animations/${clip.path}`,playedHalfFrames:clip.played_half_frames,
+    length:moveTiming?.length ?? (engine ? csvNumber(engine,"length_updates") : fallback!),
+    endCode:moveTiming?.endCode ?? (engine ? csvNumber(engine,"end_code") : 1),
+    endTurn:moveTiming?.endTurn ?? (engine ? csvNumber(engine,"end_turn_units")*360/4096 : 0),
+    locationCode:moveTiming?.locationCode ?? null,
+    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : "grab-fallback",
+    events:moveTiming ?? null,
+    placement:p ? Object.freeze({translation:Object.freeze({x:p.translation_m[0]*100,y:p.translation_m[1]*100,z:p.translation_m[2]*100}),yaw:p.yaw_degrees,status:p.status}) : null,
+  });
+}
+
+export type ClipBytes=(repoPath:string)=>Promise<ArrayBuffer>;
+async function fetchClip(repoPath:string):Promise<ArrayBuffer> {
+  const response=await fetch(requireAsset(repoPath));
+  if (!response.ok) throw new Error(`Cannot load ${repoPath}: ${response.status}`);
+  return response.arrayBuffer();
+}
+
+export function clipLoader(bytes:ClipBytes=fetchClip):(file:number)=>Promise<AnimationClip> {
+  const cache=new Map<number,Promise<AnimationClip>>();
+  return file=>{
+    let pending=cache.get(file);
+    if (!pending) {
+      const definition=clipDefinition(file);
+      pending=bytes(definition.path).then(buffer=>numericClip(buffer,definition,jointNames));
+      cache.set(file,pending);
+      pending.catch(()=>cache.delete(file));
+    }
+    return pending;
+  };
+}
+
+/** Explicit file identities only; no runtime name matching or guessed aliases. */
+export async function loadLocomotionClips(bytes:ClipBytes=fetchClip):Promise<ClipLibrary> {
+  const load=clipLoader(bytes);
+  const clips=await Promise.all(locomotionFiles.map(async file=>[file,await load(file)] as const));
+  const loaded=new Map<number,AnimationClip>(clips);
+  return {get(file) {
+    const clip=loaded.get(file);
+    if (!clip) throw new Error(`Animation file ${file} is not loaded`);
+    return clip;
+  }};
+}

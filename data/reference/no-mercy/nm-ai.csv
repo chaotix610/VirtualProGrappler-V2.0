@@ -1,0 +1,167 @@
+difficulty,value,meaning
+Beginner,0,level: CPU level set from the Difficulty option (same for every CPU wrestler; special mode forces 3)
+Easy,1,level: CPU level set from the Difficulty option (same for every CPU wrestler; special mode forces 3)
+Normal,2,level: CPU level set from the Difficulty option (same for every CPU wrestler; special mode forces 3)
+Hard,3,level: CPU level set from the Difficulty option (same for every CPU wrestler; special mode forces 3)
+Expert,4,level: CPU level set from the Difficulty option (same for every CPU wrestler; special mode forces 3)
+Beginner,100,skill_base: skill base in thousandths before the per-match random adjustment
+Easy,300,skill_base: skill base in thousandths before the per-match random adjustment
+Normal,500,skill_base: skill base in thousandths before the per-match random adjustment
+Hard,750,skill_base: skill base in thousandths before the per-match random adjustment
+Expert,1000,skill_base: skill base in thousandths before the per-match random adjustment
+Beginner,80,skill_min: lowest per-match skill (base - 20)
+Easy,280,skill_min: lowest per-match skill (base - 20)
+Normal,480,skill_min: lowest per-match skill (base - 20)
+Hard,730,skill_min: lowest per-match skill (base - 20)
+Expert,980,skill_min: lowest per-match skill (base - 20)
+Beginner,119,"skill_max: highest per-match skill (base + 19, clamped to 990)"
+Easy,319,"skill_max: highest per-match skill (base + 19, clamped to 990)"
+Normal,519,"skill_max: highest per-match skill (base + 19, clamped to 990)"
+Hard,769,"skill_max: highest per-match skill (base + 19, clamped to 990)"
+Expert,990,"skill_max: highest per-match skill (base + 19, clamped to 990)"
+Beginner,5.0,"perception_error_k0.1: half-width of the perception error in % of the true value (own HP, own spirit, height difference, own joints)"
+Easy,5.0,"perception_error_k0.1: half-width of the perception error in % of the true value (own HP, own spirit, height difference, own joints)"
+Normal,5.0,"perception_error_k0.1: half-width of the perception error in % of the true value (own HP, own spirit, height difference, own joints)"
+Hard,5.0,"perception_error_k0.1: half-width of the perception error in % of the true value (own HP, own spirit, height difference, own joints)"
+Expert,0.5,"perception_error_k0.1: half-width of the perception error in % of the true value (own HP, own spirit, height difference, own joints)"
+Beginner,10.0,"perception_error_k0.2: half-width of the perception error in % of the true value (opponent spirit, distance)"
+Easy,10.0,"perception_error_k0.2: half-width of the perception error in % of the true value (opponent spirit, distance)"
+Normal,10.0,"perception_error_k0.2: half-width of the perception error in % of the true value (opponent spirit, distance)"
+Hard,10.0,"perception_error_k0.2: half-width of the perception error in % of the true value (opponent spirit, distance)"
+Expert,0.5,"perception_error_k0.2: half-width of the perception error in % of the true value (opponent spirit, distance)"
+Beginner,15.0,"perception_error_k0.3: half-width of the perception error in % of the true value (opponent HP, opponent stun timer)"
+Easy,15.0,"perception_error_k0.3: half-width of the perception error in % of the true value (opponent HP, opponent stun timer)"
+Normal,15.0,"perception_error_k0.3: half-width of the perception error in % of the true value (opponent HP, opponent stun timer)"
+Hard,12.5,"perception_error_k0.3: half-width of the perception error in % of the true value (opponent HP, opponent stun timer)"
+Expert,0.5,"perception_error_k0.3: half-width of the perception error in % of the true value (opponent HP, opponent stun timer)"
+Beginner,100,react_gate: per-update chance (thousandths) that a skill-gated reaction happens this update
+Easy,300,react_gate: per-update chance (thousandths) that a skill-gated reaction happens this update
+Normal,500,react_gate: per-update chance (thousandths) that a skill-gated reaction happens this update
+Hard,750,react_gate: per-update chance (thousandths) that a skill-gated reaction happens this update
+Expert,990,react_gate: per-update chance (thousandths) that a skill-gated reaction happens this update
+Beginner,9.0,react_gate_mean_wait: mean extra updates before a skill-gated reaction succeeds ((1-p)/p)
+Easy,2.33,react_gate_mean_wait: mean extra updates before a skill-gated reaction succeeds ((1-p)/p)
+Normal,1.0,react_gate_mean_wait: mean extra updates before a skill-gated reaction succeeds ((1-p)/p)
+Hard,0.33,react_gate_mean_wait: mean extra updates before a skill-gated reaction succeeds ((1-p)/p)
+Expert,0.01,react_gate_mean_wait: mean extra updates before a skill-gated reaction succeeds ((1-p)/p)
+Beginner,100,"lockup_def_press_hp128plus: lock-up defender A+B+L+R press chance per update (thousandths), seen own HP >= 128, F33 = 0 and F34 = 2"
+Easy,300,"lockup_def_press_hp128plus: lock-up defender A+B+L+R press chance per update (thousandths), seen own HP >= 128, F33 = 0 and F34 = 2"
+Normal,500,"lockup_def_press_hp128plus: lock-up defender A+B+L+R press chance per update (thousandths), seen own HP >= 128, F33 = 0 and F34 = 2"
+Hard,750,"lockup_def_press_hp128plus: lock-up defender A+B+L+R press chance per update (thousandths), seen own HP >= 128, F33 = 0 and F34 = 2"
+Expert,990,"lockup_def_press_hp128plus: lock-up defender A+B+L+R press chance per update (thousandths), seen own HP >= 128, F33 = 0 and F34 = 2"
+Beginner,1.15,lockup_def_hp_mult_65_127: lock-up defender multiplier when seen own HP is 65-127
+Easy,1.15,lockup_def_hp_mult_65_127: lock-up defender multiplier when seen own HP is 65-127
+Normal,1.15,lockup_def_hp_mult_65_127: lock-up defender multiplier when seen own HP is 65-127
+Hard,1.2,lockup_def_hp_mult_65_127: lock-up defender multiplier when seen own HP is 65-127
+Expert,1.2,lockup_def_hp_mult_65_127: lock-up defender multiplier when seen own HP is 65-127
+Beginner,1.25,lockup_def_hp_mult_under65: lock-up defender multiplier when seen own HP is under 65
+Easy,1.25,lockup_def_hp_mult_under65: lock-up defender multiplier when seen own HP is under 65
+Normal,1.25,lockup_def_hp_mult_under65: lock-up defender multiplier when seen own HP is under 65
+Hard,1.3,lockup_def_hp_mult_under65: lock-up defender multiplier when seen own HP is under 65
+Expert,1.3,lockup_def_hp_mult_under65: lock-up defender multiplier when seen own HP is under 65
+Beginner,115,"lockup_def_press_hp65_127: lock-up defender press chance per update (thousandths), seen own HP 65-127, F33 = 0 and F34 = 2"
+Easy,345,"lockup_def_press_hp65_127: lock-up defender press chance per update (thousandths), seen own HP 65-127, F33 = 0 and F34 = 2"
+Normal,575,"lockup_def_press_hp65_127: lock-up defender press chance per update (thousandths), seen own HP 65-127, F33 = 0 and F34 = 2"
+Hard,900,"lockup_def_press_hp65_127: lock-up defender press chance per update (thousandths), seen own HP 65-127, F33 = 0 and F34 = 2"
+Expert,1000,"lockup_def_press_hp65_127: lock-up defender press chance per update (thousandths), seen own HP 65-127, F33 = 0 and F34 = 2"
+Beginner,125,"lockup_def_press_hpunder65: lock-up defender press chance per update (thousandths), seen own HP under 65, F33 = 0 and F34 = 2"
+Easy,375,"lockup_def_press_hpunder65: lock-up defender press chance per update (thousandths), seen own HP under 65, F33 = 0 and F34 = 2"
+Normal,625,"lockup_def_press_hpunder65: lock-up defender press chance per update (thousandths), seen own HP under 65, F33 = 0 and F34 = 2"
+Hard,975,"lockup_def_press_hpunder65: lock-up defender press chance per update (thousandths), seen own HP under 65, F33 = 0 and F34 = 2"
+Expert,1000,"lockup_def_press_hpunder65: lock-up defender press chance per update (thousandths), seen own HP under 65, F33 = 0 and F34 = 2"
+Beginner,65.1,"lockup_def_pressed_within_10: % chance the CPU defender has pressed within 10 updates (full HP, F33 = 0, F34 = 2); a CPU attacker picks after 10-19 updates"
+Easy,97.2,"lockup_def_pressed_within_10: % chance the CPU defender has pressed within 10 updates (full HP, F33 = 0, F34 = 2); a CPU attacker picks after 10-19 updates"
+Normal,99.9,"lockup_def_pressed_within_10: % chance the CPU defender has pressed within 10 updates (full HP, F33 = 0, F34 = 2); a CPU attacker picks after 10-19 updates"
+Hard,100.0,"lockup_def_pressed_within_10: % chance the CPU defender has pressed within 10 updates (full HP, F33 = 0, F34 = 2); a CPU attacker picks after 10-19 updates"
+Expert,100.0,"lockup_def_pressed_within_10: % chance the CPU defender has pressed within 10 updates (full HP, F33 = 0, F34 = 2); a CPU attacker picks after 10-19 updates"
+Beginner,55,"mash_press_f0.55: mash (pin, submission, hold, down) A+B+L+R press chance per update (thousandths), seen own HP >= 129, seen spirit 50"
+Easy,165,"mash_press_f0.55: mash (pin, submission, hold, down) A+B+L+R press chance per update (thousandths), seen own HP >= 129, seen spirit 50"
+Normal,275,"mash_press_f0.55: mash (pin, submission, hold, down) A+B+L+R press chance per update (thousandths), seen own HP >= 129, seen spirit 50"
+Hard,413,"mash_press_f0.55: mash (pin, submission, hold, down) A+B+L+R press chance per update (thousandths), seen own HP >= 129, seen spirit 50"
+Expert,545,"mash_press_f0.55: mash (pin, submission, hold, down) A+B+L+R press chance per update (thousandths), seen own HP >= 129, seen spirit 50"
+Beginner,65,"mash_press_f0.65: mash (pin, submission, hold, down) A+B+L+R press chance per update (thousandths), seen own HP 65-128, seen spirit 50"
+Easy,195,"mash_press_f0.65: mash (pin, submission, hold, down) A+B+L+R press chance per update (thousandths), seen own HP 65-128, seen spirit 50"
+Normal,325,"mash_press_f0.65: mash (pin, submission, hold, down) A+B+L+R press chance per update (thousandths), seen own HP 65-128, seen spirit 50"
+Hard,488,"mash_press_f0.65: mash (pin, submission, hold, down) A+B+L+R press chance per update (thousandths), seen own HP 65-128, seen spirit 50"
+Expert,644,"mash_press_f0.65: mash (pin, submission, hold, down) A+B+L+R press chance per update (thousandths), seen own HP 65-128, seen spirit 50"
+Beginner,75,"mash_press_f0.75: mash (pin, submission, hold, down) A+B+L+R press chance per update (thousandths), seen own HP under 65, seen spirit 50"
+Easy,225,"mash_press_f0.75: mash (pin, submission, hold, down) A+B+L+R press chance per update (thousandths), seen own HP under 65, seen spirit 50"
+Normal,375,"mash_press_f0.75: mash (pin, submission, hold, down) A+B+L+R press chance per update (thousandths), seen own HP under 65, seen spirit 50"
+Hard,563,"mash_press_f0.75: mash (pin, submission, hold, down) A+B+L+R press chance per update (thousandths), seen own HP under 65, seen spirit 50"
+Expert,743,"mash_press_f0.75: mash (pin, submission, hold, down) A+B+L+R press chance per update (thousandths), seen own HP under 65, seen spirit 50"
+Beginner,8,mash_spirit_swing: change in the mash press chance (thousandths) between spirit 50 and spirit 0 (minus) or 100 (plus)
+Easy,24,mash_spirit_swing: change in the mash press chance (thousandths) between spirit 50 and spirit 0 (minus) or 100 (plus)
+Normal,40,mash_spirit_swing: change in the mash press chance (thousandths) between spirit 50 and spirit 0 (minus) or 100 (plus)
+Hard,60,mash_spirit_swing: change in the mash press chance (thousandths) between spirit 50 and spirit 0 (minus) or 100 (plus)
+Expert,79,mash_spirit_swing: change in the mash press chance (thousandths) between spirit 50 and spirit 0 (minus) or 100 (plus)
+Beginner,1.7,"mash_presses_per_second_fullhp: average mash presses per second at full HP, spirit 50"
+Easy,5.0,"mash_presses_per_second_fullhp: average mash presses per second at full HP, spirit 50"
+Normal,8.2,"mash_presses_per_second_fullhp: average mash presses per second at full HP, spirit 50"
+Hard,12.4,"mash_presses_per_second_fullhp: average mash presses per second at full HP, spirit 50"
+Expert,16.3,"mash_presses_per_second_fullhp: average mash presses per second at full HP, spirit 50"
+Beginner,50,"whip_counter_press_fullhp: whipped-runner counter press chance per update (thousandths), seen own HP >= 129, spirit 50 (skill x factor, then a 900 roll)"
+Easy,149,"whip_counter_press_fullhp: whipped-runner counter press chance per update (thousandths), seen own HP >= 129, spirit 50 (skill x factor, then a 900 roll)"
+Normal,248,"whip_counter_press_fullhp: whipped-runner counter press chance per update (thousandths), seen own HP >= 129, spirit 50 (skill x factor, then a 900 roll)"
+Hard,371,"whip_counter_press_fullhp: whipped-runner counter press chance per update (thousandths), seen own HP >= 129, spirit 50 (skill x factor, then a 900 roll)"
+Expert,490,"whip_counter_press_fullhp: whipped-runner counter press chance per update (thousandths), seen own HP >= 129, spirit 50 (skill x factor, then a 900 roll)"
+Beginner,68,"whip_counter_press_lowhp: whipped-runner counter press chance per update (thousandths), seen own HP under 65, spirit 50"
+Easy,203,"whip_counter_press_lowhp: whipped-runner counter press chance per update (thousandths), seen own HP under 65, spirit 50"
+Normal,338,"whip_counter_press_lowhp: whipped-runner counter press chance per update (thousandths), seen own HP under 65, spirit 50"
+Hard,506,"whip_counter_press_lowhp: whipped-runner counter press chance per update (thousandths), seen own HP under 65, spirit 50"
+Expert,668,"whip_counter_press_lowhp: whipped-runner counter press chance per update (thousandths), seen own HP under 65, spirit 50"
+Beginner,55,"dazed_press_fullhp: dazed / doubled / staggering counter press chance per update (thousandths), seen own HP >= 129, spirit 50"
+Easy,165,"dazed_press_fullhp: dazed / doubled / staggering counter press chance per update (thousandths), seen own HP >= 129, spirit 50"
+Normal,275,"dazed_press_fullhp: dazed / doubled / staggering counter press chance per update (thousandths), seen own HP >= 129, spirit 50"
+Hard,413,"dazed_press_fullhp: dazed / doubled / staggering counter press chance per update (thousandths), seen own HP >= 129, spirit 50"
+Expert,545,"dazed_press_fullhp: dazed / doubled / staggering counter press chance per update (thousandths), seen own HP >= 129, spirit 50"
+Beginner,115,"dazed_right_button: chance (thousandths) that a dazed press uses the button that fits the opponent (A/L vs grabber, R vs striker) instead of B"
+Easy,345,"dazed_right_button: chance (thousandths) that a dazed press uses the button that fits the opponent (A/L vs grabber, R vs striker) instead of B"
+Normal,575,"dazed_right_button: chance (thousandths) that a dazed press uses the button that fits the opponent (A/L vs grabber, R vs striker) instead of B"
+Hard,862,"dazed_right_button: chance (thousandths) that a dazed press uses the button that fits the opponent (A/L vs grabber, R vs striker) instead of B"
+Expert,1000,"dazed_right_button: chance (thousandths) that a dazed press uses the button that fits the opponent (A/L vs grabber, R vs striker) instead of B"
+Beginner,100,"timed_counter_success: chance (thousandths) that a strike counter, timed grapple block or counter-grab waits for the opponent's window (else it presses at once: plain block)"
+Easy,300,"timed_counter_success: chance (thousandths) that a strike counter, timed grapple block or counter-grab waits for the opponent's window (else it presses at once: plain block)"
+Normal,500,"timed_counter_success: chance (thousandths) that a strike counter, timed grapple block or counter-grab waits for the opponent's window (else it presses at once: plain block)"
+Hard,750,"timed_counter_success: chance (thousandths) that a strike counter, timed grapple block or counter-grab waits for the opponent's window (else it presses at once: plain block)"
+Expert,990,"timed_counter_success: chance (thousandths) that a strike counter, timed grapple block or counter-grab waits for the opponent's window (else it presses at once: plain block)"
+Beginner,120,"neutral_attack: chance (thousandths) per decision to attack a standing opponent within 170, F34 = 1, no modifiers"
+Easy,360,"neutral_attack: chance (thousandths) per decision to attack a standing opponent within 170, F34 = 1, no modifiers"
+Normal,600,"neutral_attack: chance (thousandths) per decision to attack a standing opponent within 170, F34 = 1, no modifiers"
+Hard,900,"neutral_attack: chance (thousandths) per decision to attack a standing opponent within 170, F34 = 1, no modifiers"
+Expert,1000,"neutral_attack: chance (thousandths) per decision to attack a standing opponent within 170, F34 = 1, no modifiers"
+Beginner,180,neutral_attack_full_spirit: as neutral_attack with own spirit full (x1.5)
+Easy,540,neutral_attack_full_spirit: as neutral_attack with own spirit full (x1.5)
+Normal,900,neutral_attack_full_spirit: as neutral_attack with own spirit full (x1.5)
+Hard,1000,neutral_attack_full_spirit: as neutral_attack with own spirit full (x1.5)
+Expert,1000,neutral_attack_full_spirit: as neutral_attack with own spirit full (x1.5)
+Beginner,210,neutral_attack_special: as neutral_attack in Special! (x1.75)
+Easy,630,neutral_attack_special: as neutral_attack in Special! (x1.75)
+Normal,1000,neutral_attack_special: as neutral_attack in Special! (x1.75)
+Hard,1000,neutral_attack_special: as neutral_attack in Special! (x1.75)
+Expert,1000,neutral_attack_special: as neutral_attack in Special! (x1.75)
+Beginner,25,weak_strike_combo: chance (thousandths) to follow a weak strike with another (skill roll then 250 roll)
+Easy,75,weak_strike_combo: chance (thousandths) to follow a weak strike with another (skill roll then 250 roll)
+Normal,125,weak_strike_combo: chance (thousandths) to follow a weak strike with another (skill roll then 250 roll)
+Hard,188,weak_strike_combo: chance (thousandths) to follow a weak strike with another (skill roll then 250 roll)
+Expert,248,weak_strike_combo: chance (thousandths) to follow a weak strike with another (skill roll then 250 roll)
+Beginner,180,"defend_striker_gate: chance (thousandths) per update to react to a close striker (skill + seen spirit 50) x 1.2, F34 = 2"
+Easy,420,"defend_striker_gate: chance (thousandths) per update to react to a close striker (skill + seen spirit 50) x 1.2, F34 = 2"
+Normal,660,"defend_striker_gate: chance (thousandths) per update to react to a close striker (skill + seen spirit 50) x 1.2, F34 = 2"
+Hard,960,"defend_striker_gate: chance (thousandths) per update to react to a close striker (skill + seen spirit 50) x 1.2, F34 = 2"
+Expert,1000,"defend_striker_gate: chance (thousandths) per update to react to a close striker (skill + seen spirit 50) x 1.2, F34 = 2"
+Beginner,120,defend_grabber_gate: chance (thousandths) to take the grab-defence branch against a normal grab (x0.8 instead against a special grab)
+Easy,360,defend_grabber_gate: chance (thousandths) to take the grab-defence branch against a normal grab (x0.8 instead against a special grab)
+Normal,600,defend_grabber_gate: chance (thousandths) to take the grab-defence branch against a normal grab (x0.8 instead against a special grab)
+Hard,900,defend_grabber_gate: chance (thousandths) to take the grab-defence branch against a normal grab (x0.8 instead against a special grab)
+Expert,1000,defend_grabber_gate: chance (thousandths) to take the grab-defence branch against a normal grab (x0.8 instead against a special grab)
+Beginner,0,drag_to_centre: 1 = drags a downed man away from the ropes before a pin or posture ground grapple (rope breaks on)
+Easy,0,drag_to_centre: 1 = drags a downed man away from the ropes before a pin or posture ground grapple (rope breaks on)
+Normal,1,drag_to_centre: 1 = drags a downed man away from the ropes before a pin or posture ground grapple (rope breaks on)
+Hard,1,drag_to_centre: 1 = drags a downed man away from the ropes before a pin or posture ground grapple (rope breaks on)
+Expert,1,drag_to_centre: 1 = drags a downed man away from the ropes before a pin or posture ground grapple (rope breaks on)
+Beginner,0,"whipper_style_catch: 1 = may use the style catch (L, state 29) on the returning runner after a whip"
+Easy,0,"whipper_style_catch: 1 = may use the style catch (L, state 29) on the returning runner after a whip"
+Normal,1,"whipper_style_catch: 1 = may use the style catch (L, state 29) on the returning runner after a whip"
+Hard,1,"whipper_style_catch: 1 = may use the style catch (L, state 29) on the returning runner after a whip"
+Expert,1,"whipper_style_catch: 1 = may use the style catch (L, state 29) on the returning runner after a whip"
+note,,skill-dependent values use nominal skill 100/300/500/750/990 (Expert clamps at 990); the real per-match skill varies -20..+19. Rows that also depend on profile fields fix them at the neutral value (factor 1.0) as stated. Chances above 1000 are shown as 1000 (always). Values that depend on the opponent (human attacker pick timing) or on the unread range table could not be given per difficulty and are left out.

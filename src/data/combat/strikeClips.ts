@@ -1,0 +1,45 @@
+import { clipLoader, locomotionFiles } from "./animations";
+import type { ClipBytes } from "./animations";
+import type { ClipLibrary } from "@/game/combat/animation";
+import type { AttackCatalog } from "@/game/combat/attackSelection";
+import { availableAttack } from "@/game/combat/attackSelection";
+import type { ResolvedMoveset } from "./types";
+
+export const soloStrikeSlots:readonly number[]=Object.freeze([172,173,174,175,186,188,190,192,194,196,198,200,202,204,205,217]);
+export const strikeCounterSlots:readonly number[]=Object.freeze([180,181,182,183,184,185,187,189,191,193,195,197,199,201,203]);
+export const groundGrappleSlots:readonly number[]=Object.freeze([...Array.from({length:16},(_,i)=>236+i),155,156,157,158]);
+export const tauntSlots:readonly number[]=Object.freeze([227,228,229,230,231,232,233,234,235]);
+export const evasionSlots:readonly number[]=Object.freeze([208]);
+const sharedFiles=[...locomotionFiles,11858,11859,11877,11878,11879,11880,11881,11882,11892,11893,
+  11746,11747,11748,11749,...Array.from({length:24},(_,i)=>11797+i),
+  ...Array.from({length:6},(_,i)=>11863+i),...Array.from({length:6},(_,i)=>11870+i),
+  ...Array.from({length:10},(_,i)=>12531+i),12575,12576,12543,12544,
+  ...Array.from({length:10},(_,i)=>12565+i),...Array.from({length:10},(_,i)=>12579+i),12603,12153,12168];
+
+export function strikeClipFiles(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog):readonly number[] {
+  const files=new Set(sharedFiles);
+  for(const moveset of movesets) {
+    for(const slot of [...soloStrikeSlots,...tauntSlots,...evasionSlots]) {
+      const move=availableAttack(moveset,slot,catalog);
+      // MOVE-SYSTEM §§8.4, 10: solo strikes and taunts use only the actor file.
+      if(move)files.add(move.master.actorFile);
+    }
+    for(const slot of [...strikeCounterSlots,...groundGrappleSlots]) {
+      const move=availableAttack(moveset,slot,catalog);
+      if(move){
+        files.add(move.master.actorFile);files.add(move.master.receiverFile);
+        if(move.record.flags&0x600 || move.record.endsInPin) {
+          const continuationSlot=moveset.slots.get(slot)?.continuationSlot;
+          const continuation=continuationSlot?availableAttack(moveset,continuationSlot,catalog):null;
+          if(continuation){files.add(continuation.master.actorFile);files.add(continuation.master.receiverFile);}
+        }
+      }
+    }
+  }
+  return Object.freeze([...files].sort((a,b)=>a-b));
+}
+export async function loadStrikeClips(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog,bytes?:ClipBytes):Promise<ClipLibrary> {
+  const load=clipLoader(bytes),entries=await Promise.all(strikeClipFiles(movesets,catalog).map(async file=>[file,await load(file)] as const));
+  const clips=new Map(entries);
+  return {get:file=>{const clip=clips.get(file);if(!clip)throw new Error(`Animation file ${file} is not loaded for these movesets`);return clip;}};
+}

@@ -1,0 +1,164 @@
+import { existsSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import movesFile from "../data/combat/moves.json";
+import slotsFile from "../data/combat/move-slots.json";
+import animationsFile from "../data/animations/animations.json";
+
+interface Animation {
+  id: string;
+  filename: string;
+  directory: string;
+  path: string;
+  group: string;
+  role: string | null;
+  samples: number;
+  played_half_frames: number;
+  duration_seconds: number;
+  category_ids?: number[];
+  moves?: { category_id: number | null; move_ids: string[] }[];
+  pair?: { actor_id?: string; actor_path?: string; target_id?: string; target_path?: string };
+  identical_to?: { id: string; path: string }[];
+}
+
+const moves = movesFile.moves;
+const slots = slotsFile.slots;
+const animations: Animation[] = animationsFile.animations;
+const slotsById = new Map(slots.map((slot) => [slot.slot_id, slot]));
+const movesById = new Map(moves.map((move) => [move.move_id, move]));
+const animationsById = new Map(animations.map((animation) => [animation.id, animation]));
+const animationsByFilename = new Map(animations.map((animation) => [animation.filename, animation]));
+const groups = new Set(slots.map((slot) => slot.group));
+const categories: Record<string, { id: number; vpg_slot_ids: string[]; vpg_groups: string[] }> = animationsFile.categories;
+const splitIds = (value: string) => value.split(",");
+
+describe("combat and animation catalog integrity", () => {
+  it("has unique slot IDs, move IDs, animation IDs, filenames, and paths", () => {
+    for (const values of [
+      slots.map((slot) => slot.slot_id),
+      moves.map((move) => move.move_id),
+      animations.map((animation) => animation.id),
+      animations.map((animation) => animation.filename),
+      animations.map((animation) => animation.path),
+    ]) {
+      const seen = new Set<string>();
+      const duplicates = values.filter((value) => {
+        if (seen.has(value)) return true;
+        seen.add(value);
+        return false;
+      });
+      expect(duplicates).toEqual([]);
+    }
+  });
+
+  it("maps moves to existing slots with matching positions and groups", () => {
+    const errors: string[] = [];
+    for (const move of moves) {
+      const ids = splitIds(move.slot_ids);
+      const moveGroups = splitIds(move.groups);
+      if (new Set(ids).size !== ids.length) errors.push(`${move.move_id}: duplicate slots`);
+      if (new Set(moveGroups).size !== moveGroups.length) errors.push(`${move.move_id}: duplicate groups`);
+      for (const group of moveGroups) {
+        if (!groups.has(group)) errors.push(`${move.move_id}: unknown group ${group}`);
+      }
+      for (const id of ids) {
+        const slot = slotsById.get(id);
+        if (!slot) errors.push(`${move.move_id}: unknown slot ${id}`);
+        else {
+          if (slot.position !== move.position) errors.push(`${move.move_id}: position differs from ${id}`);
+          if (slot.group === null || !moveGroups.includes(slot.group)) {
+            errors.push(`${move.move_id}: missing group ${slot.group} for ${id}`);
+          }
+        }
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+
+  it("resolves move animations and override slots with the correct animation roles", () => {
+    const errors: string[] = [];
+    const checkAnimation = (move: string, filename: string, role?: string) => {
+      if (filename === "null") return;
+      const animation = animationsByFilename.get(filename);
+      if (!animation) errors.push(`${move}: unknown animation ${filename}`);
+      else if (role && animation.role !== role) errors.push(`${move}: ${filename} must have role ${role}`);
+    };
+    for (const move of moves) {
+      checkAnimation(move.move_id, move.actor_animation_id, "actor");
+      checkAnimation(move.move_id, move.target_animation_id, "target");
+      const overridden = new Set<string>();
+      for (const override of move.slot_animation_overrides.split(";").filter(Boolean)) {
+        const [slot, filename] = override.split(":");
+        if (!splitIds(move.slot_ids).includes(slot)) errors.push(`${move.move_id}: override outside assigned slots ${slot}`);
+        if (overridden.has(slot)) errors.push(`${move.move_id}: duplicate override ${slot}`);
+        overridden.add(slot);
+        checkAnimation(move.move_id, filename);
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+
+  it("resolves animation move, category, pair, and identical-animation references", () => {
+    const errors: string[] = [];
+    for (const animation of animations) {
+      for (const category of animation.category_ids ?? []) {
+        if (!categories[category]) errors.push(`${animation.id}: unknown category ${category}`);
+      }
+      for (const use of animation.moves ?? []) {
+        if (use.category_id !== null && !categories[use.category_id]) errors.push(`${animation.id}: unknown move category ${use.category_id}`);
+        for (const move of use.move_ids) {
+          if (!movesById.has(move)) errors.push(`${animation.id}: unknown move ${move}`);
+        }
+      }
+      if (animation.pair) {
+        const id = animation.pair.actor_id ?? animation.pair.target_id;
+        const other = id ? animationsById.get(id) : undefined;
+        if (!other) errors.push(`${animation.id}: unknown pair ${id}`);
+        else {
+          if ((animation.pair.actor_path ?? animation.pair.target_path) !== other.path) errors.push(`${animation.id}: pair path mismatch`);
+          const expectedRole = animation.role === "actor" ? "target" : "actor";
+          if (other.role !== expectedRole) errors.push(`${animation.id}: pair must have role ${expectedRole}`);
+        }
+      }
+      for (const identical of animation.identical_to ?? []) {
+        const other = animationsById.get(identical.id);
+        if (!other || other.path !== identical.path) errors.push(`${animation.id}: invalid identical reference ${identical.id}`);
+      }
+    }
+    for (const [key, category] of Object.entries(categories)) {
+      if (key !== String(category.id)) errors.push(`category ${key}: ID mismatch`);
+      for (const slot of category.vpg_slot_ids) {
+        if (!slotsById.has(slot)) errors.push(`category ${key}: unknown slot ${slot}`);
+      }
+      for (const group of category.vpg_groups) {
+        if (!groups.has(group)) errors.push(`category ${key}: unknown group ${group}`);
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+
+  it("has consistent animation paths and existing GLB files", () => {
+    const errors: string[] = [];
+    for (const animation of animations) {
+      if (animation.filename !== `${animation.id}.glb`) errors.push(`${animation.id}: filename mismatch`);
+      if (animation.path !== `${animation.directory}/${animation.filename}`) errors.push(`${animation.id}: path mismatch`);
+      if (!animation.directory.startsWith(`${animation.group}/`)) errors.push(`${animation.id}: directory/group mismatch`);
+      // The schema prohibits traversal; check disk presence independently of
+      // the runtime bundler so missing files are reported by catalog path.
+      if (!existsSync(new URL(`../assets/animations/${animation.path}`, import.meta.url))) errors.push(`${animation.id}: missing GLB ${animation.path}`);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  it("matches sample counts, rounded durations, and directory totals", () => {
+    const errors: string[] = [];
+    const counts: Record<string, number> = {};
+    for (const animation of animations) {
+      counts[animation.directory] = (counts[animation.directory] ?? 0) + 1;
+      if (animation.samples !== animation.played_half_frames + 1) errors.push(`${animation.id}: sample count mismatch`);
+      // Authored durations are rounded to four decimal places at 30 fps.
+      if (Math.abs(animation.duration_seconds - animation.played_half_frames / 30) > 0.00005) errors.push(`${animation.id}: duration mismatch`);
+    }
+    expect(errors).toEqual([]);
+    expect(counts).toEqual(animationsFile.directories);
+  });
+});

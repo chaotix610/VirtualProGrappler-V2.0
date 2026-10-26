@@ -1,0 +1,1282 @@
+{
+  "schemaVersion": 1,
+  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905/11906 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata.",
+  "animations": [
+    {
+      "file": 11737,
+      "clipId": "standing-movement-style-0"
+    },
+    {
+      "file": 11738,
+      "clipId": "standing-movement-style-1"
+    },
+    {
+      "file": 11739,
+      "clipId": "standing-movement-style-2"
+    },
+    {
+      "file": 11740,
+      "clipId": "standing-movement-style-3"
+    },
+    {
+      "file": 11741,
+      "clipId": "standing-movement-style-4"
+    },
+    {
+      "file": 11742,
+      "clipId": "standing-movement-style-5"
+    },
+    {
+      "file": 11743,
+      "clipId": "standing-movement-style-6"
+    },
+    {
+      "file": 11746,
+      "clipId": "standing-hurt-in-the-head"
+    },
+    {
+      "file": 11747,
+      "clipId": "standing-hurt-in-the-body"
+    },
+    {
+      "file": 11748,
+      "clipId": "standing-hurt-in-the-arms"
+    },
+    {
+      "file": 11749,
+      "clipId": "standing-hurt-in-the-legs"
+    },
+    {
+      "file": 11752,
+      "clipId": "walk-forward-movement-style-0"
+    },
+    {
+      "file": 11753,
+      "clipId": "walk-half-turned-one-side-movement-style-0"
+    },
+    {
+      "file": 11754,
+      "clipId": "walk-sideways-one-side-movement-style-0"
+    },
+    {
+      "file": 11755,
+      "clipId": "walk-backward-movement-style-0"
+    },
+    {
+      "file": 11756,
+      "clipId": "walk-half-turned-other-side-movement-style-0"
+    },
+    {
+      "file": 11757,
+      "clipId": "walk-sideways-other-side-movement-style-0"
+    },
+    {
+      "file": 11758,
+      "clipId": "walk-forward-movement-style-1"
+    },
+    {
+      "file": 11759,
+      "clipId": "walk-half-turned-one-side-movement-style-1"
+    },
+    {
+      "file": 11760,
+      "clipId": "walk-sideways-one-side-movement-style-1"
+    },
+    {
+      "file": 11761,
+      "clipId": "walk-backward-movement-style-1"
+    },
+    {
+      "file": 11762,
+      "clipId": "walk-half-turned-other-side-movement-style-1"
+    },
+    {
+      "file": 11763,
+      "clipId": "walk-sideways-other-side-movement-style-1"
+    },
+    {
+      "file": 11764,
+      "clipId": "walk-forward-movement-style-2"
+    },
+    {
+      "file": 11765,
+      "clipId": "walk-half-turned-one-side-movement-style-2"
+    },
+    {
+      "file": 11766,
+      "clipId": "walk-sideways-one-side-movement-style-2"
+    },
+    {
+      "file": 11767,
+      "clipId": "walk-backward-movement-style-2"
+    },
+    {
+      "file": 11768,
+      "clipId": "walk-half-turned-other-side-movement-style-2"
+    },
+    {
+      "file": 11769,
+      "clipId": "walk-sideways-other-side-movement-style-2"
+    },
+    {
+      "file": 11770,
+      "clipId": "walk-forward-movement-style-3"
+    },
+    {
+      "file": 11771,
+      "clipId": "walk-half-turned-one-side-movement-style-3"
+    },
+    {
+      "file": 11772,
+      "clipId": "walk-sideways-one-side-movement-style-3"
+    },
+    {
+      "file": 11773,
+      "clipId": "walk-backward-movement-style-3"
+    },
+    {
+      "file": 11774,
+      "clipId": "walk-half-turned-other-side-movement-style-3"
+    },
+    {
+      "file": 11775,
+      "clipId": "walk-sideways-other-side-movement-style-3"
+    },
+    {
+      "file": 11776,
+      "clipId": "walk-forward-movement-style-4"
+    },
+    {
+      "file": 11777,
+      "clipId": "walk-half-turned-one-side-movement-style-4"
+    },
+    {
+      "file": 11778,
+      "clipId": "walk-sideways-one-side-movement-style-4"
+    },
+    {
+      "file": 11779,
+      "clipId": "walk-backward-movement-style-4"
+    },
+    {
+      "file": 11780,
+      "clipId": "walk-half-turned-other-side-movement-style-4"
+    },
+    {
+      "file": 11781,
+      "clipId": "walk-sideways-other-side-movement-style-4"
+    },
+    {
+      "file": 11782,
+      "clipId": "walk-forward-movement-style-5"
+    },
+    {
+      "file": 11783,
+      "clipId": "walk-half-turned-one-side-movement-style-5"
+    },
+    {
+      "file": 11784,
+      "clipId": "walk-sideways-one-side-movement-style-5"
+    },
+    {
+      "file": 11785,
+      "clipId": "walk-backward-movement-style-5"
+    },
+    {
+      "file": 11786,
+      "clipId": "walk-half-turned-other-side-movement-style-5"
+    },
+    {
+      "file": 11787,
+      "clipId": "walk-sideways-other-side-movement-style-5"
+    },
+    {
+      "file": 11788,
+      "clipId": "walk-forward-movement-style-6"
+    },
+    {
+      "file": 11789,
+      "clipId": "walk-half-turned-one-side-movement-style-6"
+    },
+    {
+      "file": 11790,
+      "clipId": "walk-sideways-one-side-movement-style-6"
+    },
+    {
+      "file": 11791,
+      "clipId": "walk-backward-movement-style-6"
+    },
+    {
+      "file": 11792,
+      "clipId": "walk-half-turned-other-side-movement-style-6"
+    },
+    {
+      "file": 11793,
+      "clipId": "walk-sideways-other-side-movement-style-6"
+    },
+    {
+      "file": 11795,
+      "clipId": "turning-to-face-another-wrestler-kind-2"
+    },
+    {
+      "file": 11796,
+      "clipId": "turning-to-face-another-wrestler-kind-1"
+    },
+    {
+      "file": 11797,
+      "clipId": "walk-forward-hurt-in-the-head"
+    },
+    {
+      "file": 11798,
+      "clipId": "walk-half-turned-one-side-hurt-in-the-head"
+    },
+    {
+      "file": 11799,
+      "clipId": "walk-sideways-one-side-hurt-in-the-head"
+    },
+    {
+      "file": 11800,
+      "clipId": "walk-backward-hurt-in-the-head"
+    },
+    {
+      "file": 11801,
+      "clipId": "walk-half-turned-other-side-hurt-in-the-head"
+    },
+    {
+      "file": 11802,
+      "clipId": "walk-sideways-other-side-hurt-in-the-head"
+    },
+    {
+      "file": 11803,
+      "clipId": "walk-forward-hurt-in-the-body"
+    },
+    {
+      "file": 11804,
+      "clipId": "walk-half-turned-one-side-hurt-in-the-body"
+    },
+    {
+      "file": 11805,
+      "clipId": "walk-sideways-one-side-hurt-in-the-body"
+    },
+    {
+      "file": 11806,
+      "clipId": "walk-backward-hurt-in-the-body"
+    },
+    {
+      "file": 11807,
+      "clipId": "walk-half-turned-other-side-hurt-in-the-body"
+    },
+    {
+      "file": 11808,
+      "clipId": "walk-sideways-other-side-hurt-in-the-body"
+    },
+    {
+      "file": 11809,
+      "clipId": "walk-forward-hurt-in-the-arms"
+    },
+    {
+      "file": 11810,
+      "clipId": "walk-half-turned-one-side-hurt-in-the-arms"
+    },
+    {
+      "file": 11811,
+      "clipId": "walk-sideways-one-side-hurt-in-the-arms"
+    },
+    {
+      "file": 11812,
+      "clipId": "walk-backward-hurt-in-the-arms"
+    },
+    {
+      "file": 11813,
+      "clipId": "walk-half-turned-other-side-hurt-in-the-arms"
+    },
+    {
+      "file": 11814,
+      "clipId": "walk-sideways-other-side-hurt-in-the-arms"
+    },
+    {
+      "file": 11815,
+      "clipId": "walk-forward-hurt-in-the-legs"
+    },
+    {
+      "file": 11816,
+      "clipId": "walk-half-turned-one-side-hurt-in-the-legs"
+    },
+    {
+      "file": 11817,
+      "clipId": "walk-sideways-one-side-hurt-in-the-legs"
+    },
+    {
+      "file": 11818,
+      "clipId": "walk-backward-hurt-in-the-legs"
+    },
+    {
+      "file": 11819,
+      "clipId": "walk-half-turned-other-side-hurt-in-the-legs"
+    },
+    {
+      "file": 11820,
+      "clipId": "walk-sideways-other-side-hurt-in-the-legs"
+    },
+    {
+      "file": 11835,
+      "clipId": "run-start"
+    },
+    {
+      "file": 11836,
+      "clipId": "run-start-movement-style-6"
+    },
+    {
+      "file": 11837,
+      "clipId": "run-start-during-a-move-kind-1"
+    },
+    {
+      "file": 11838,
+      "clipId": "run-start-during-a-move-kind-2"
+    },
+    {
+      "file": 11839,
+      "clipId": "run-movement-styles-0-to-3"
+    },
+    {
+      "file": 11840,
+      "clipId": "run-movement-style-4"
+    },
+    {
+      "file": 11841,
+      "clipId": "run-movement-style-5"
+    },
+    {
+      "file": 11842,
+      "clipId": "run-movement-style-6"
+    },
+    {
+      "file": 11843,
+      "clipId": "run-during-a-move-kind-1"
+    },
+    {
+      "file": 11844,
+      "clipId": "run-during-a-move-kind-2"
+    },
+    {
+      "file": 11845,
+      "clipId": "run-stop-kind-2"
+    },
+    {
+      "file": 11846,
+      "clipId": "run-stop"
+    },
+    {
+      "file": 11847,
+      "clipId": "run-stop-movement-style-6"
+    },
+    {
+      "file": 11848,
+      "clipId": "run-stop-during-a-move-kind-1"
+    },
+    {
+      "file": 11849,
+      "clipId": "run-stop-during-a-move-kind-2"
+    },
+    {
+      "file": 11852,
+      "clipId": "rolling-under-the-ropes-kind-1"
+    },
+    {
+      "file": 11853,
+      "clipId": "rolling-under-the-ropes-kind-2"
+    },
+    {
+      "file": 11855,
+      "clipId": "rolling-under-the-ropes-kind-3"
+    },
+    {
+      "file": 11857,
+      "clipId": "rolling-under-the-ropes-kind-4"
+    },
+    {
+      "file": 11858,
+      "clipId": "countering-a-grapple-attempt-11858"
+    },
+    {
+      "file": 11859,
+      "clipId": "grapple-attempt-countered-11859"
+    },
+    {
+      "file": 11860,
+      "clipId": "running-into-each-other-kind-1"
+    },
+    {
+      "file": 11861,
+      "clipId": "running-into-each-other-kind-2"
+    },
+    {
+      "file": 11862,
+      "clipId": "running-into-each-other"
+    },
+    {
+      "file": 11863,
+      "clipId": "guard-movement-styles-0-4-5-and-6"
+    },
+    {
+      "file": 11864,
+      "clipId": "guard-movement-styles-1-to-3"
+    },
+    {
+      "file": 11865,
+      "clipId": "guard-hurt-in-the-head"
+    },
+    {
+      "file": 11866,
+      "clipId": "guard-hurt-in-the-body"
+    },
+    {
+      "file": 11867,
+      "clipId": "guard-hurt-in-the-arms"
+    },
+    {
+      "file": 11868,
+      "clipId": "guard-hurt-in-the-legs"
+    },
+    {
+      "file": 11869,
+      "clipId": "guard-guarding"
+    },
+    {
+      "file": 11870,
+      "clipId": "guard-taking-a-blocked-strike-movement-styles-0-4-5-and-6"
+    },
+    {
+      "file": 11871,
+      "clipId": "guard-taking-a-blocked-strike-movement-styles-1-to-3"
+    },
+    {
+      "file": 11872,
+      "clipId": "guard-taking-a-blocked-strike-hurt-in-the-head"
+    },
+    {
+      "file": 11873,
+      "clipId": "guard-taking-a-blocked-strike-hurt-in-the-body"
+    },
+    {
+      "file": 11874,
+      "clipId": "guard-taking-a-blocked-strike-hurt-in-the-arms"
+    },
+    {
+      "file": 11875,
+      "clipId": "guard-taking-a-blocked-strike-hurt-in-the-legs"
+    },
+    {
+      "file": 11877,
+      "clipId": "blocking-a-grapple-attempt-kind-2"
+    },
+    {
+      "file": 11878,
+      "clipId": "blocking-a-grapple-attempt-kind-1"
+    },
+    {
+      "file": 11879,
+      "clipId": "blocking-a-grapple-attempt-11879"
+    },
+    {
+      "file": 11880,
+      "clipId": "blocking-a-grapple-attempt-11880"
+    },
+    {
+      "file": 11881,
+      "clipId": "countering-a-grapple-attempt-11881"
+    },
+    {
+      "file": 11882,
+      "clipId": "grapple-attempt-countered-11882"
+    },
+    {
+      "file": 11892,
+      "clipId": "grapple-attempt-weak"
+    },
+    {
+      "file": 11893,
+      "clipId": "grapple-attempt-strong"
+    },
+    {
+      "file": 11905,
+      "clipId": "lock-up-actor"
+    },
+    {
+      "file": 11906,
+      "clipId": "lock-up-target"
+    },
+    {
+      "file": 11953,
+      "clipId": "bouncing-off-the-ropes-into-them"
+    },
+    {
+      "file": 11954,
+      "clipId": "bouncing-off-the-ropes-out-of-them"
+    },
+    {
+      "file": 11956,
+      "clipId": "bouncing-off-the-ropes-out-of-them-kind-2"
+    },
+    {
+      "file": 11958,
+      "clipId": "bouncing-off-the-ropes-kind-3"
+    },
+    {
+      "file": 11979,
+      "clipId": "stepping-over-a-wrestler-on-the-mat"
+    },
+    {
+      "file": 11980,
+      "clipId": "running-up-to-a-wrestler-on-the-mat"
+    },
+    {
+      "file": 12003,
+      "clipId": "running-into-the-ring-steps-kind-3"
+    },
+    {
+      "file": 12004,
+      "clipId": "running-into-the-ring-steps-kind-2"
+    },
+    {
+      "file": 12005,
+      "clipId": "running-into-the-ring-steps-kind-1"
+    },
+    {
+      "file": 12050,
+      "clipId": "stuck-in-the-corner-kind-1"
+    },
+    {
+      "file": 12051,
+      "clipId": "stuck-in-the-corner-kind-1-other-side"
+    },
+    {
+      "file": 12056,
+      "clipId": "stuck-in-the-corner-kind-2"
+    },
+    {
+      "file": 12057,
+      "clipId": "stuck-in-the-corner-kind-2-other-side"
+    },
+    {
+      "file": 12058,
+      "clipId": "stuck-in-the-corner-kind-3"
+    },
+    {
+      "file": 12059,
+      "clipId": "stuck-in-the-corner-kind-3-other-side"
+    },
+    {
+      "file": 12060,
+      "clipId": "stuck-in-the-corner-stumbling-out"
+    },
+    {
+      "file": 12062,
+      "clipId": "hit-by-a-strike-other-reaction-kind-1"
+    },
+    {
+      "file": 12064,
+      "clipId": "hit-by-a-strike-other-reaction-kind-2"
+    },
+    {
+      "file": 12079,
+      "clipId": "hit-by-a-strike-other-reaction-kind-3"
+    },
+    {
+      "file": 12080,
+      "clipId": "hit-by-a-strike-other-reaction-kind-4"
+    },
+    {
+      "file": 12084,
+      "clipId": "springing-onto-the-turnbuckle-kind-1"
+    },
+    {
+      "file": 12085,
+      "clipId": "springing-onto-the-turnbuckle-kind-2"
+    },
+    {
+      "file": 12086,
+      "clipId": "springing-onto-the-turnbuckle-kind-3"
+    },
+    {
+      "file": 12087,
+      "clipId": "springing-onto-the-turnbuckle-kind-4"
+    },
+    {
+      "file": 12089,
+      "clipId": "springing-onto-the-turnbuckle-getting-down-kinds-3-and-4"
+    },
+    {
+      "file": 12090,
+      "clipId": "springing-onto-the-turnbuckle-getting-down-kinds-1-and-2"
+    },
+    {
+      "file": 12092,
+      "clipId": "springing-onto-the-turnbuckle-crouching-on-top"
+    },
+    {
+      "file": 12094,
+      "clipId": "springing-onto-the-turnbuckle-from-outside-the-ring-kind-1"
+    },
+    {
+      "file": 12096,
+      "clipId": "springing-onto-the-turnbuckle-from-outside-the-ring-kind-2"
+    },
+    {
+      "file": 12097,
+      "clipId": "springing-onto-the-turnbuckle-getting-down-from-outside-the-ring-kind-2"
+    },
+    {
+      "file": 12098,
+      "clipId": "springing-onto-the-turnbuckle-getting-down-from-outside-the-ring-kind-1"
+    },
+    {
+      "file": 12103,
+      "clipId": "walk-forward"
+    },
+    {
+      "file": 12106,
+      "clipId": "hit-while-lying-on-the-mat-by-a-splash"
+    },
+    {
+      "file": 12107,
+      "clipId": "hit-while-lying-on-the-mat-kind-1"
+    },
+    {
+      "file": 12108,
+      "clipId": "hit-while-lying-on-the-mat-other-side"
+    },
+    {
+      "file": 12109,
+      "clipId": "leaving-the-ring-kind-1"
+    },
+    {
+      "file": 12110,
+      "clipId": "leaving-the-ring-kind-1-second-step"
+    },
+    {
+      "file": 12111,
+      "clipId": "leaving-the-ring-kind-1-second-step-other-form"
+    },
+    {
+      "file": 12112,
+      "clipId": "leaving-the-ring-kind-2"
+    },
+    {
+      "file": 12113,
+      "clipId": "leaving-the-ring-kind-2-second-step"
+    },
+    {
+      "file": 12114,
+      "clipId": "leaving-the-ring-kind-2-second-step-other-form"
+    },
+    {
+      "file": 12115,
+      "clipId": "leaving-the-ring-kind-3"
+    },
+    {
+      "file": 12116,
+      "clipId": "leaving-the-ring-kind-3-second-step"
+    },
+    {
+      "file": 12117,
+      "clipId": "leaving-the-ring-kind-3-second-step-other-form"
+    },
+    {
+      "file": 12119,
+      "clipId": "on-the-apron-kind-1"
+    },
+    {
+      "file": 12120,
+      "clipId": "on-the-apron-kind-1-second-step"
+    },
+    {
+      "file": 12121,
+      "clipId": "on-the-apron-kind-1-second-step-other-form"
+    },
+    {
+      "file": 12122,
+      "clipId": "on-the-apron-kind-2"
+    },
+    {
+      "file": 12123,
+      "clipId": "on-the-apron-kind-3"
+    },
+    {
+      "file": 12124,
+      "clipId": "on-the-apron-kind-4"
+    },
+    {
+      "file": 12125,
+      "clipId": "on-the-apron-kind-5"
+    },
+    {
+      "file": 12126,
+      "clipId": "on-the-apron-kind-6"
+    },
+    {
+      "file": 12127,
+      "clipId": "on-the-apron-kind-7"
+    },
+    {
+      "file": 12128,
+      "clipId": "leaving-the-ring-kind-4"
+    },
+    {
+      "file": 12129,
+      "clipId": "leaving-the-ring-kind-5"
+    },
+    {
+      "file": 12132,
+      "clipId": "on-the-apron-kind-8"
+    },
+    {
+      "file": 12135,
+      "clipId": "rolling-sideways-on-the-mat-one-way"
+    },
+    {
+      "file": 12136,
+      "clipId": "rolling-sideways-on-the-mat-one-way-other-side"
+    },
+    {
+      "file": 12137,
+      "clipId": "rolling-sideways-on-the-mat-other-way"
+    },
+    {
+      "file": 12138,
+      "clipId": "rolling-sideways-on-the-mat-other-way-other-side"
+    },
+    {
+      "file": 12139,
+      "clipId": "rolling-sideways-on-the-mat-rolling-on-one-way"
+    },
+    {
+      "file": 12140,
+      "clipId": "rolling-sideways-on-the-mat-rolling-on-other-way"
+    },
+    {
+      "file": 12143,
+      "clipId": "falling-over-the-top-rope-kind-1"
+    },
+    {
+      "file": 12144,
+      "clipId": "falling-over-the-top-rope-kind-2"
+    },
+    {
+      "file": 12145,
+      "clipId": "falling-over-the-top-rope-kind-3"
+    },
+    {
+      "file": 12146,
+      "clipId": "falling-over-the-top-rope-kind-4"
+    },
+    {
+      "file": 12147,
+      "clipId": "leaning-in-the-corner-kind-1"
+    },
+    {
+      "file": 12148,
+      "clipId": "leaning-in-the-corner-kind-2"
+    },
+    {
+      "file": 12149,
+      "clipId": "leaning-in-the-corner-kind-3"
+    },
+    {
+      "file": 12150,
+      "clipId": "leaning-in-the-corner-kind-4"
+    },
+    {
+      "file": 12151,
+      "clipId": "falling-over-the-top-rope-kind-5"
+    },
+    {
+      "file": 12152,
+      "clipId": "falling-over-the-top-rope-kind-6"
+    },
+    {
+      "file": 12153,
+      "clipId": "getting-up-kind-1"
+    },
+    {
+      "file": 12154,
+      "clipId": "getting-up-kind-1-step-2"
+    },
+    {
+      "file": 12155,
+      "clipId": "getting-up-kind-1-step-3"
+    },
+    {
+      "file": 12156,
+      "clipId": "getting-up-kind-1-step-4"
+    },
+    {
+      "file": 12157,
+      "clipId": "getting-up-kind-2"
+    },
+    {
+      "file": 12158,
+      "clipId": "getting-up-kind-3"
+    },
+    {
+      "file": 12159,
+      "clipId": "getting-up-kind-3-step-2"
+    },
+    {
+      "file": 12160,
+      "clipId": "getting-up-kind-3-step-3"
+    },
+    {
+      "file": 12161,
+      "clipId": "getting-up-kind-3-step-4"
+    },
+    {
+      "file": 12166,
+      "clipId": "getting-up-kind-8"
+    },
+    {
+      "file": 12168,
+      "clipId": "going-down-on-one-knee-12168"
+    },
+    {
+      "file": 12171,
+      "clipId": "getting-up-kind-4"
+    },
+    {
+      "file": 12172,
+      "clipId": "getting-up-kind-5"
+    },
+    {
+      "file": 12204,
+      "clipId": "rolling-on-the-mat-kind-1"
+    },
+    {
+      "file": 12218,
+      "clipId": "rolling-on-the-mat-kind-2"
+    },
+    {
+      "file": 12229,
+      "clipId": "rolling-on-the-mat-kind-3"
+    },
+    {
+      "file": 12243,
+      "clipId": "rolling-on-the-mat-kind-4"
+    },
+    {
+      "file": 12519,
+      "clipId": "back-to-a-stance-after-an-action-stances"
+    },
+    {
+      "file": 12531,
+      "clipId": "hit-by-a-strike-strike-reaction-0"
+    },
+    {
+      "file": 12532,
+      "clipId": "hit-by-a-strike-strike-reaction-0-alternate"
+    },
+    {
+      "file": 12533,
+      "clipId": "hit-by-a-strike-strike-reaction-1"
+    },
+    {
+      "file": 12534,
+      "clipId": "hit-by-a-strike-strike-reaction-1-alternate"
+    },
+    {
+      "file": 12535,
+      "clipId": "hit-by-a-strike-strike-reaction-2"
+    },
+    {
+      "file": 12536,
+      "clipId": "hit-by-a-strike-strike-reaction-2-alternate"
+    },
+    {
+      "file": 12537,
+      "clipId": "hit-by-a-strike-strike-reaction-3"
+    },
+    {
+      "file": 12538,
+      "clipId": "hit-by-a-strike-strike-reaction-3-alternate"
+    },
+    {
+      "file": 12539,
+      "clipId": "hit-by-a-strike-strike-reaction-5"
+    },
+    {
+      "file": 12540,
+      "clipId": "hit-by-a-strike-strike-reaction-5-alternate"
+    },
+    {
+      "file": 12541,
+      "clipId": "staggering-backward-kind-1"
+    },
+    {
+      "file": 12542,
+      "clipId": "staggering-backward-kind-2"
+    },
+    {
+      "file": 12543,
+      "clipId": "staggering-backward-kind-3"
+    },
+    {
+      "file": 12544,
+      "clipId": "staggering-backward-kind-2"
+    },
+    {
+      "file": 12545,
+      "clipId": "staggering-backward-kind-4"
+    },
+    {
+      "file": 12556,
+      "clipId": "dazed-on-the-feet-kind-1"
+    },
+    {
+      "file": 12557,
+      "clipId": "dazed-on-the-feet-kind-2"
+    },
+    {
+      "file": 12558,
+      "clipId": "dazed-on-the-feet-kind-3"
+    },
+    {
+      "file": 12559,
+      "clipId": "dazed-on-the-feet-kind-4"
+    },
+    {
+      "file": 12562,
+      "clipId": "doubled-over-after-a-move"
+    },
+    {
+      "file": 12563,
+      "clipId": "doubled-over-after-a-move-straightening-up"
+    },
+    {
+      "file": 12565,
+      "clipId": "hit-by-a-strike-special-reaction-1"
+    },
+    {
+      "file": 12566,
+      "clipId": "hit-by-a-strike-special-reaction-2"
+    },
+    {
+      "file": 12567,
+      "clipId": "hit-by-a-strike-special-reaction-3"
+    },
+    {
+      "file": 12568,
+      "clipId": "hit-by-a-strike-special-reaction-4"
+    },
+    {
+      "file": 12569,
+      "clipId": "hit-by-a-strike-special-reaction-5"
+    },
+    {
+      "file": 12570,
+      "clipId": "hit-by-a-strike-special-reaction-6"
+    },
+    {
+      "file": 12571,
+      "clipId": "hit-by-a-strike-special-reaction-7"
+    },
+    {
+      "file": 12572,
+      "clipId": "hit-by-a-strike-special-reaction-8"
+    },
+    {
+      "file": 12573,
+      "clipId": "hit-by-a-strike-special-reaction-9"
+    },
+    {
+      "file": 12574,
+      "clipId": "hit-by-a-strike-special-reaction-10"
+    },
+    {
+      "file": 12575,
+      "clipId": "hit-by-a-strike-strike-reaction-4"
+    },
+    {
+      "file": 12576,
+      "clipId": "hit-by-a-strike-strike-reaction-4-alternate"
+    },
+    {
+      "file": 12579,
+      "clipId": "hit-by-a-strike-special-reaction-1-health-below-100"
+    },
+    {
+      "file": 12580,
+      "clipId": "hit-by-a-strike-special-reaction-2-health-below-100"
+    },
+    {
+      "file": 12581,
+      "clipId": "hit-by-a-strike-special-reaction-3-health-below-100"
+    },
+    {
+      "file": 12582,
+      "clipId": "hit-by-a-strike-special-reaction-4-health-below-100"
+    },
+    {
+      "file": 12583,
+      "clipId": "hit-by-a-strike-special-reaction-5-health-below-100"
+    },
+    {
+      "file": 12584,
+      "clipId": "hit-by-a-strike-special-reaction-6-health-below-100"
+    },
+    {
+      "file": 12585,
+      "clipId": "hit-by-a-strike-special-reaction-7-health-below-100"
+    },
+    {
+      "file": 12586,
+      "clipId": "hit-by-a-strike-special-reaction-8-health-below-100"
+    },
+    {
+      "file": 12587,
+      "clipId": "hit-by-a-strike-special-reaction-9-health-below-100"
+    },
+    {
+      "file": 12588,
+      "clipId": "hit-by-a-strike-special-reaction-10-health-below-100"
+    },
+    {
+      "file": 12602,
+      "clipId": "knocked-flat-kind-1"
+    },
+    {
+      "file": 12603,
+      "clipId": "knocked-flat-kind-2"
+    },
+    {
+      "file": 12611,
+      "clipId": "knocked-flat-kind-3"
+    },
+    {
+      "file": 12612,
+      "clipId": "knocked-flat-kind-4"
+    },
+    {
+      "file": 12613,
+      "clipId": "lying-on-the-mat-pose-29"
+    },
+    {
+      "file": 12614,
+      "clipId": "lying-on-the-mat-pose-30"
+    },
+    {
+      "file": 12615,
+      "clipId": "knocked-flat-kind-5"
+    },
+    {
+      "file": 12616,
+      "clipId": "knocked-flat-kind-6"
+    },
+    {
+      "file": 12617,
+      "clipId": "knocked-flat-kind-7"
+    },
+    {
+      "file": 12618,
+      "clipId": "knocked-flat-kind-8"
+    },
+    {
+      "file": 12621,
+      "clipId": "writhing-on-the-mat-after-a-move-kind-1"
+    },
+    {
+      "file": 12622,
+      "clipId": "writhing-on-the-mat-after-a-move-kind-2"
+    },
+    {
+      "file": 12623,
+      "clipId": "writhing-on-the-mat-after-a-move-sitting-up"
+    },
+    {
+      "file": 12624,
+      "clipId": "writhing-on-the-mat-after-a-move-sitting-up-other-side"
+    },
+    {
+      "file": 12626,
+      "clipId": "hit-by-a-strike-other-reaction-kind-5"
+    },
+    {
+      "file": 12628,
+      "clipId": "hit-by-a-strike-other-reaction-kind-9"
+    },
+    {
+      "file": 12629,
+      "clipId": "hit-by-a-strike-other-reaction-kind-6"
+    },
+    {
+      "file": 12743,
+      "clipId": "guard-taking-a-blocked-strike"
+    },
+    {
+      "file": 12803,
+      "clipId": "leaving-the-ring-kind-6"
+    },
+    {
+      "file": 12805,
+      "clipId": "on-the-apron-kind-9"
+    },
+    {
+      "file": 12867,
+      "clipId": "staggering-backward-kind-5"
+    },
+    {
+      "file": 12868,
+      "clipId": "hit-by-a-strike-other-reaction-kind-7"
+    },
+    {
+      "file": 12877,
+      "clipId": "lying-on-the-mat-pose-1"
+    },
+    {
+      "file": 12878,
+      "clipId": "lying-on-the-mat-pose-2"
+    },
+    {
+      "file": 12879,
+      "clipId": "lying-on-the-mat-pose-3"
+    },
+    {
+      "file": 12880,
+      "clipId": "lying-on-the-mat-pose-4"
+    },
+    {
+      "file": 12881,
+      "clipId": "lying-on-the-mat-pose-5"
+    },
+    {
+      "file": 12882,
+      "clipId": "lying-on-the-mat-pose-6"
+    },
+    {
+      "file": 12883,
+      "clipId": "lying-on-the-mat-pose-7"
+    },
+    {
+      "file": 12884,
+      "clipId": "lying-on-the-mat-pose-8"
+    },
+    {
+      "file": 12885,
+      "clipId": "lying-on-the-mat-pose-9"
+    },
+    {
+      "file": 12886,
+      "clipId": "lying-on-the-mat-pose-10"
+    },
+    {
+      "file": 12887,
+      "clipId": "lying-on-the-mat-pose-11"
+    },
+    {
+      "file": 12888,
+      "clipId": "lying-on-the-mat-pose-12"
+    },
+    {
+      "file": 12889,
+      "clipId": "lying-on-the-mat-pose-13"
+    },
+    {
+      "file": 12890,
+      "clipId": "lying-on-the-mat-pose-14"
+    },
+    {
+      "file": 12891,
+      "clipId": "lying-on-the-mat-pose-15"
+    },
+    {
+      "file": 12892,
+      "clipId": "lying-on-the-mat-pose-16"
+    },
+    {
+      "file": 12893,
+      "clipId": "lying-on-the-mat-pose-17"
+    },
+    {
+      "file": 12894,
+      "clipId": "lying-on-the-mat-pose-18"
+    },
+    {
+      "file": 12895,
+      "clipId": "lying-on-the-mat-pose-19"
+    },
+    {
+      "file": 12896,
+      "clipId": "lying-on-the-mat-pose-20"
+    },
+    {
+      "file": 12897,
+      "clipId": "lying-on-the-mat-pose-21"
+    },
+    {
+      "file": 12898,
+      "clipId": "lying-on-the-mat-pose-22"
+    },
+    {
+      "file": 12899,
+      "clipId": "lying-on-the-mat-pose-23"
+    },
+    {
+      "file": 12900,
+      "clipId": "lying-on-the-mat-pose-24"
+    },
+    {
+      "file": 12901,
+      "clipId": "hit-while-lying-on-the-mat-by-a-ground-attack-kind-1"
+    },
+    {
+      "file": 12902,
+      "clipId": "hit-while-lying-on-the-mat-by-a-ground-attack-kind-2"
+    },
+    {
+      "file": 12903,
+      "clipId": "hit-while-lying-on-the-mat-by-a-ground-attack-kind-3"
+    },
+    {
+      "file": 12904,
+      "clipId": "hit-while-lying-on-the-mat-by-a-ground-attack-other-side-kind-1"
+    },
+    {
+      "file": 12905,
+      "clipId": "hit-while-lying-on-the-mat-by-a-ground-attack-other-side-kind-2"
+    },
+    {
+      "file": 12906,
+      "clipId": "hit-while-lying-on-the-mat-by-a-ground-attack-other-side-kind-3"
+    },
+    {
+      "file": 12907,
+      "clipId": "hit-by-a-strike-other-reaction-kind-8"
+    },
+    {
+      "file": 12908,
+      "clipId": "falling-over-the-top-rope-kind-7"
+    },
+    {
+      "file": 12909,
+      "clipId": "falling-over-the-top-rope-kind-8"
+    },
+    {
+      "file": 12911,
+      "clipId": "falling-over-the-top-rope-kind-9"
+    },
+    {
+      "file": 13016,
+      "clipId": "on-the-apron-kind-10"
+    },
+    {
+      "file": 13017,
+      "clipId": "leaving-the-ring-kind-7"
+    },
+    {
+      "file": 13018,
+      "clipId": "rolling-under-the-ropes-kind-5"
+    },
+    {
+      "file": 13019,
+      "clipId": "rolling-under-the-ropes-kind-6"
+    }
+  ]
+}

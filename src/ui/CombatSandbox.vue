@@ -1,0 +1,410 @@
+<template>
+  <main class="sandbox">
+    <header>
+      <div><p class="eyebrow">Virtual Pro Grappler · Development</p><h1>Combat state machine</h1></div>
+      <button @click="$emit('back')">Back to menus</button>
+    </header>
+    <p class="intro">{{ strikePreview ? 'Combat preview · Strikes, reactions, guard, counters, condition, Spirit and taunts.' : movement ? 'Milestone 2 · Ring locomotion, focus, rebounds and body collision.' : 'Milestone 1 · Fixed tick and virtual input. Wrestlers remain in pre-bell state 0.' }}</p>
+
+    <section class="toolbar" aria-label="Simulation controls">
+      <label>64-bit seed <input v-model="seed" spellcheck="false" aria-label="Match seed" /></label>
+      <button @click="reset">Reset</button>
+      <button :disabled="handoff !== null || simulationFailed" @click="toggleRunning">{{ running ? 'Pause' : 'Run' }}</button>
+      <button :disabled="running || handoff !== null || simulationFailed" @click="step">Step one update</button>
+      <button v-if="!movement" :disabled="loading" @click="loadMovement">{{ loading ? 'Loading locomotion…' : 'Load ring locomotion' }}</button>
+      <button v-else @click="showInputOnly">Input only</button>
+      <button v-if="!strikePreview" :disabled="loading" @click="loadStrikes">{{ loading ? 'Loading…' : 'Load strike preview' }}</button>
+      <button v-if="!catalog" :disabled="catalogLoading" @click="loadCatalog">{{ catalogLoading ? 'Loading data…' : 'Inspect combat data' }}</button>
+      <span class="tick">Tick <strong>{{ tick }}</strong> · 30 Hz</span>
+    </section>
+    <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <p v-if="handoff !== null" role="status">Player {{ handoff + 1 }} reached state {{ strikePreview?.handoffState }}<template v-if="strikePreview?.nextSlot">, next slot {{ strikePreview.nextSlot }}</template>. Preview paused: {{ strikePreview?.handoffReason ?? 'hold or positional gameplay is not implemented yet' }}. Reset to restart.</p>
+    <p v-if="strikePreview" class="motion">Effect dispatches: strikes {{ effects.strikes }} · counters {{ effects.counters }} · blocks {{ effects.blocks }} · cuts {{ effects.cuts }}. Debug skeletons use AKI Man hit bounds.</p>
+    <section v-if="movement" class="ring-view" aria-label="Locomotion preview">
+      <canvas ref="sceneCanvas" aria-label="Ring and animated wrestler skeletons"></canvas>
+      <p>D-pad walks · C-Down starts a run · fresh D-pad/C-Down stops it · C-Right cycles focus. Drag to orbit; scroll to zoom. Corners stop here; climbing and ring transit are milestone 9.</p>
+      <p v-if="strikePreview">Tap B for a weak strike; hold B for 8 updates for a strong strike at close range. D-pad and A select variants. Tap/hold A starts a weak/strong grab; its preview pauses at the missing contact selector. R guards while standing; a fresh guard counters. B strikes while running. Stick ↑/←/→ taunts (or mocks on an opposite swing within 7 updates), Stick ↓ kneels, D-pad into a corner + Stick taunts in 28, and Stick when Full starts Special!. Switch Human pad to control a defender.</p>
+    </section>
+    <section class="trace" aria-label="Tick ordering">
+      <span>Last player pass <strong>{{ turnOrder }}</strong></span>
+      <span>Next starting player <strong>{{ nextStart }}</strong></span>
+      <span>Interpolation <strong>{{ alpha }}</strong></span>
+    </section>
+
+    <section class="players" aria-label="Wrestlers">
+      <article v-for="row in rows" :key="row.index" :class="{ selected: selected === row.index }">
+        <div class="player-heading"><h2>Player {{ row.index + 1 }}<span v-if="row.name"> · {{ row.name }}</span></h2><button :aria-pressed="selected === row.index" @click="selected = row.index">{{ selected === row.index ? 'Human pad' : 'Control' }}</button></div>
+        <p class="state">State <strong>{{ row.state }}</strong> · step {{ row.step }}</p>
+        <p v-if="row.position" class="motion">{{ row.position }} · focus {{ row.focus }}<br />animation {{ row.animation }} · {{ row.location }}</p>
+        <p v-if="row.condition" class="motion">{{ row.condition }}<br />{{ row.joints }}</p>
+        <dl>
+          <dt>Down</dt><dd>{{ row.down }}</dd>
+          <dt>Pressed</dt><dd>{{ row.pressed }}</dd>
+          <dt>Recent</dt><dd>{{ row.recent }}</dd>
+          <dt>Stick</dt><dd>{{ row.stick }}</dd>
+        </dl>
+        <div class="decisions"><span>A: {{ row.a }}</span><span>B: {{ row.b }}</span><span>C-Up: {{ row.cUp }}</span></div>
+        <p class="history-label">10 samples · newest first</p>
+        <div class="history"><code v-for="(sample, index) in row.history" :key="index">{{ sample }}</code></div>
+      </article>
+    </section>
+
+    <section v-if="catalog" class="data-panel" aria-label="Combat data inspector">
+      <h2>Milestone 3 · Resolved combat data</h2>
+      <p>{{ catalog.wrestlers.length }} wrestlers · {{ catalog.records.size }} records · {{ catalog.masters.size }} masters · {{ catalog.animationFiles.size }} verified animation identities.</p>
+      <div class="data-controls">
+        <label>Wrestler <select v-model.number="inspectRoster"><option v-for="(w,index) in catalog.wrestlers" :key="w.profile.id" :value="index">{{ w.profile.name }}</option></select></label>
+        <label>Slot <input v-model.number="inspectSlot" type="number" min="1" :max="inspectedWrestler?.moveset.slots.size ?? 291" /></label>
+      </div>
+      <p v-if="inspectedWrestler">Speed {{ inspectedWrestler.profile.parameters[0] }} · {{ inspectedWrestler.profile.weightLb }} lb · weight factor {{ inspectedWrestler.profile.weightFactor }} · {{ inspectedWrestler.moveset.continuations.size }} allocated continuations.</p>
+      <template v-if="inspectedEntry && inspectedMaster && inspectedRecord">
+        <p>Slot {{ inspectedEntry.slot }} → master {{ inspectedMaster.id }} → record {{ inspectedRecord.id }} · {{ inspectedRecord.name }} · {{ inspectedEntry.filledBy }}<span v-if="inspectedEntry.continuationSlot"> · continuation {{ inspectedEntry.continuationSlot }}</span></p>
+        <p v-if="inspectedMaster.noAnimation">No-animation sentinel 13090/13091.</p>
+        <div v-else class="clip-list">
+          <div v-for="clip in inspectedClips" :key="clip.role">
+            <strong>{{ clip.role }}</strong> · file {{ clip.file }}
+            <template v-if="clip.definition"> · {{ clip.definition.id }} · {{ clip.definition.length }} updates<template v-if="clip.definition.timingSource === 'grab-fallback'"> · provisional grab timing</template> <button :disabled="previewLoading" @click="loadPreview(clip.file)">Load samples</button></template>
+            <span v-else class="error"> · {{ clip.error }}</span>
+          </div>
+        </div>
+      </template>
+      <p v-else>This slot is empty.</p>
+      <div v-if="previewClip" class="clip-preview">
+        <label>{{ previewClip.id }} · update {{ previewFrame }}/{{ previewClip.length }} <input v-model.number="previewFrame" type="range" min="0" :max="previewClip.length" step="1" /></label>
+        <p>Pelvis: {{ previewPelvis }} game units · {{ previewClip.frames.length }} GLB samples, 19 joints each. Extra CSV updates hold the final sample.</p>
+      </div>
+      <p class="data-gaps">{{ catalog.rosterRepairs.length }} explicit reference-roster repairs applied. Source gaps: {{ catalog.issues.length }} master-used files have no verified GLB identity; file 17524 also lacks gameplay timing. {{ catalog.continuationGaps.length }} pin-ending masters reserve empty continuation slots. Missing data is reported when requested.</p>
+    </section>
+
+    <section class="pad-panel" aria-label="Virtual input controls">
+      <h2>Player {{ selected + 1 }} virtual pad</h2>
+      <p>Use your saved keyboard/mouse bindings or gamepad 1. Hold the buttons below to send virtual input directly. The control mapper remains available from the menus.</p>
+      <div class="virtual-buttons">
+        <button v-for="control in controls" :key="control.input"
+          @pointerdown.prevent="press($event, control.input)" @pointerup="release"
+          @pointercancel="release" @lostpointercapture="release">{{ control.label }}</button>
+      </div>
+      <p class="rng">Independent PCG32 preview for this seed: <code>{{ preview }}</code></p>
+    </section>
+  </main>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
+import { VirtualPad, connectVirtualController } from "@/game/VirtualController";
+import type { VirtualInput } from "@/game/VirtualController";
+import { Match } from "@/game/combat/Match";
+import { FixedTick } from "@/game/combat/fixedTick";
+import { BUTTON } from "@/game/combat/input/buttons";
+import { SeededRng } from "@/game/combat/rng";
+import type { Locomotion } from "@/game/combat/locomotion";
+import type { CombatDebugScene } from "@/renderer/CombatDebugScene";
+import type { AnimationClip } from "@/game/combat/animation";
+import type { combatCatalog as CombatCatalog } from "@/data/combat/catalog";
+import type { StrikePreview } from "./combat/strikePreview";
+
+defineEmits<{ back: [] }>();
+const seed = ref("42");
+const selected = ref(0);
+const running = ref(true);
+const error = ref("");
+const tick = ref(0);
+const nextStart = ref(1);
+const turnOrder = ref("—");
+const alpha = ref("0.00");
+const preview = ref("");
+const movement = ref(false);
+const loading = ref(false);
+const sceneCanvas = ref<HTMLCanvasElement>();
+let motion: Locomotion | undefined;
+const strikePreview = shallowRef<StrikePreview | null>(null);
+const handoff = ref<number|null>(null);
+const simulationFailed = ref(false);
+const effects = shallowRef({strikes:0,counters:0,blocks:0,cuts:0});
+let debugScene: CombatDebugScene | undefined;
+let disposed = false;
+const catalog = shallowRef<typeof CombatCatalog | null>(null);
+const catalogLoading = ref(false);
+const inspectRoster = ref(0);
+const inspectSlot = ref(1);
+const previewLoading = ref(false);
+const previewClip = shallowRef<AnimationClip | null>(null);
+const previewFrame = ref(0);
+let loadClip: ((file:number) => Promise<AnimationClip>) | undefined;
+let previewRequest = 0;
+const inspectedWrestler = computed(() => catalog.value?.wrestlers[inspectRoster.value]);
+const inspectedEntry = computed(() => inspectedWrestler.value?.moveset.slots.get(inspectSlot.value));
+const inspectedMaster = computed(() => inspectedEntry.value ? catalog.value?.masters.get(inspectedEntry.value.master) : undefined);
+const inspectedRecord = computed(() => inspectedEntry.value ? catalog.value?.records.get(inspectedEntry.value.record) : undefined);
+const inspectedClips = computed(() => {
+  const master = inspectedMaster.value;
+  if (!master || !catalog.value || master.noAnimation) return [];
+  return [{role:'actor',file:master.actorFile},{role:'receiver',file:master.receiverFile}].map(entry => {
+    try { return {...entry,definition:catalog.value!.clip(entry.file),error:''}; }
+    catch (reason) { return {...entry,definition:null,error:reason instanceof Error ? reason.message : String(reason)}; }
+  });
+});
+const previewPelvis = computed(() => {
+  const clip=previewClip.value;
+  if (!clip) return '—';
+  const joint=clip.frames[Math.min(previewFrame.value,clip.playedHalfFrames)][0];
+  return `(${joint.x.toFixed(2)}, ${joint.y.toFixed(2)}, ${joint.z.toFixed(2)})`;
+});
+const pads = Array.from({ length: 4 }, () => new VirtualPad());
+let match: Match;
+let clock: FixedTick;
+let frame = 0;
+let lastTime: number | null = null;
+let disconnect: (() => void) | undefined;
+
+const hex = (word: number) => word.toString(16).padStart(4, "0").toUpperCase();
+const limbNames = ["head", "body", "arms", "legs"] as const;
+function snapshot() {
+  const probe = strikePreview.value;
+  return match.wrestlers.map(w => {
+    const cond = probe?.condition.snapshot(w);
+    const sp = probe?.spirit.snapshot(w);
+    const flags = cond ? [
+      cond.heldLimb !== null ? `hold ${limbNames[cond.heldLimb]}` : null,
+      cond.bleeding ? 'bleeding' : null,
+      cond.ko ? 'KO' : null,
+    ].filter(Boolean).join(' · ') : '';
+    return {
+      index: w.index, state: w.state, step: w.step,
+      name: w.profile?.name ?? '',
+      position: w.body ? `x ${w.body.position.x.toFixed(1)} · z ${w.body.position.z.toFixed(1)} · yaw ${w.body.yaw.toFixed(1)}°` : null,
+      focus: w.body?.focus ? `P${w.body.focus.index + 1}` : '—',
+      animation: w.body?.animation ? `${w.body.animation.clip.file} / ${w.frame}` : '—',
+      location: w.body ? `location ${w.body.loc.bits}` : '',
+      condition: cond && sp
+        ? `HP ${cond.health}/${cond.maxHealth} · Spirit ${sp.spirit} (${sp.mode}${sp.timer ? ` ${sp.timer}` : ''}) · last ${cond.lastDamage}`
+        : null,
+      joints: cond
+        ? `joints [${cond.joints.map(j => j.toFixed(1)).join(', ')}]${flags ? ` · ${flags}` : ''}`
+        : '',
+      down: hex(w.pad.down), pressed: hex(w.pad.pressed), recent: hex(w.pad.recent),
+      stick: `${w.pad.stick.x}, ${w.pad.stick.y}${w.pad.stick.tilted ? ' · tilted' : ''}`,
+      a: w.pad.tapHold(BUTTON.A), b: w.pad.tapHold(BUTTON.B), cUp: w.pad.tapHold(BUTTON.C_UP),
+      history: w.input.history.map(sample => hex(sample.down)),
+    };
+  });
+}
+const rows = shallowRef<ReturnType<typeof snapshot>>([]);
+
+const controls: { input: VirtualInput; label: string }[] = [
+  { input: "up", label: "↑" }, { input: "down", label: "↓" },
+  { input: "left", label: "←" }, { input: "right", label: "→" },
+  { input: "a", label: "A" }, { input: "b", label: "B" },
+  { input: "l", label: "L" }, { input: "r", label: "R" },
+  { input: "cUp", label: "C-Up" }, { input: "cDown", label: "C-Down" },
+  { input: "cLeft", label: "C-Left" }, { input: "cRight", label: "C-Right" },
+  { input: "stickUp", label: "Stick ↑" }, { input: "stickDown", label: "Stick ↓" },
+  { input: "stickLeft", label: "Stick ←" }, { input: "stickRight", label: "Stick →" },
+  { input: "z", label: "Z" }, { input: "start", label: "Start" },
+];
+
+function refresh() {
+  const strike=strikePreview.value;
+  handoff.value=strike?.handoff ?? null;
+  effects.value={strikes:strike?.strikeEffects ?? 0,counters:strike?.pairedEffects ?? 0,blocks:strike?.blockEffects ?? 0,cuts:strike?.freshCuts ?? 0};
+  tick.value = match.tick;
+  nextStart.value = match.start + 1;
+  turnOrder.value = match.lastTurnOrder.map(index => index + 1).join(" → ") || "—";
+  alpha.value = clock.alpha.toFixed(2);
+  rows.value = snapshot();
+}
+
+function reset(): boolean {
+  try {
+    const value = seed.value.trim();
+    if (!value) throw new Error("Enter an unsigned 64-bit seed.");
+    strikePreview.value?.reset();simulationFailed.value=false;
+    const activeMotion = movement.value ? motion : undefined;
+    const next = new Match({ seed: BigInt(value), states: activeMotion?.states, animation: activeMotion });
+    const positions = [{ x:-110,z:110 },{ x:110,z:110 },{ x:-110,z:-110 },{ x:110,z:-110 }];
+    for (const [index,pad] of pads.entries()) {
+      pad.clear();
+      const data=catalog.value?.wrestlers[index];
+      next.addWrestler({ source: pad, state: activeMotion ? 1 : 0,
+        regions: strikePreview.value ? strikePreview.value.regions : undefined,
+        profile:data?.profile,moveset:data?.moveset,
+        body: activeMotion ? { position: { ...positions[index], y:90 }, yaw:0, speed:(data?.profile.parameters[0] ?? 2) as 1|2|3, movementStyle:0 } : undefined });
+    }
+    activeMotion?.initializeFocus(next);
+    match = next;
+    clock = new FixedTick(updateSimulation);
+    const probe = new SeededRng(match.rng.seed);
+    preview.value = Array.from({ length: 6 }, () => probe.draw()).join(", ");
+    lastTime = null;
+    error.value = "";
+    refresh();
+    return true;
+  } catch (reason) {
+    error.value = reason instanceof Error ? reason.message : String(reason);
+    return false;
+  }
+}
+
+async function loadMovement() {
+  loading.value = true;
+  const previousMotion=motion,previousStrike=strikePreview.value,previousMovement=movement.value;
+  try {
+    const [{ loadLocomotionClips, jointParents }, { movementData, ringGeometry }, { Locomotion }, { CombatDebugScene }] = await Promise.all([
+      import("@/data/combat/animations"), import("@/data/combat/movement"), import("@/game/combat/locomotion"), import("@/renderer/CombatDebugScene"),
+    ]);
+    const clips = await loadLocomotionClips();
+    if (disposed) return;
+    motion = new Locomotion({ data:movementData, geometry:ringGeometry, clips });
+    strikePreview.value=null;
+    movement.value = true;
+    if (!reset()) { motion=previousMotion;strikePreview.value=previousStrike;movement.value=previousMovement;return; }
+    await nextTick();
+    if (!disposed && sceneCanvas.value) debugScene = new CombatDebugScene(sceneCanvas.value,ringGeometry,jointParents,() => match);
+  } catch (reason) {
+    debugScene?.dispose(); debugScene = undefined;
+    movement.value = false;
+    reset();
+    error.value = reason instanceof Error ? reason.message : String(reason);
+  } finally { loading.value = false; }
+}
+
+function showInputOnly() {
+  const previousStrike=strikePreview.value;
+  strikePreview.value=null;
+  movement.value = false;
+  if (!reset()) { movement.value=true;strikePreview.value=previousStrike;return; }
+  debugScene?.dispose(); debugScene = undefined;
+}
+
+async function loadStrikes() {
+  loading.value=true;
+  const previousMotion=motion,previousStrike=strikePreview.value,previousMovement=movement.value;
+  try {
+    const [{combatCatalog},{loadStrikeClips},{loadModelHitRadii},{StrikePreview},{jointParents},{ringGeometry},{CombatDebugScene}]=await Promise.all([
+      import("@/data/combat/catalog"),import("@/data/combat/strikeClips"),import("@/data/combat/hitRadii"),import("./combat/strikePreview"),
+      import("@/data/combat/animations"),import("@/data/combat/movement"),import("@/renderer/CombatDebugScene"),
+    ]);
+    const [clips,radii]=await Promise.all([
+      loadStrikeClips(combatCatalog.wrestlers.slice(0,4).map(w=>w.moveset),combatCatalog),
+      loadModelHitRadii("assets/characters/models/aki_man.glb"),
+    ]);
+    if(disposed)return;
+    const probe=new StrikePreview(clips,radii,file=>{
+      const placement=combatCatalog.clip(file).placement;
+      if(!placement)throw new Error(`Counter file ${file} lacks paired placement (MOVE-SYSTEM §6.2). Reset to restart the preview.`);
+      return placement;
+    });
+    catalog.value=combatCatalog;
+    const {clipLoader}=await import("@/data/combat/animations");loadClip=clipLoader();
+    strikePreview.value=probe;motion=probe.motion;movement.value=true;
+    if(!reset()){motion=previousMotion;strikePreview.value=previousStrike;movement.value=previousMovement;return;}
+    await nextTick();
+    if(!disposed && sceneCanvas.value && !debugScene)debugScene=new CombatDebugScene(sceneCanvas.value,ringGeometry,jointParents,()=>match);
+  } catch(reason) {error.value=reason instanceof Error?reason.message:String(reason);}
+  finally {loading.value=false;}
+}
+
+async function loadCatalog() {
+  catalogLoading.value=true;
+  try {
+    const [{combatCatalog},{clipLoader}]=await Promise.all([import("@/data/combat/catalog"),import("@/data/combat/animations")]);
+    if (disposed) return;
+    catalog.value=combatCatalog; loadClip=clipLoader(); reset();
+  } catch (reason) { error.value=reason instanceof Error ? reason.message : String(reason); }
+  finally { catalogLoading.value=false; }
+}
+
+async function loadPreview(file:number) {
+  if (!loadClip) return;
+  const request=++previewRequest;
+  previewLoading.value=true;
+  try {
+    const clip=await loadClip(file);
+    if (!disposed && request===previewRequest) { previewClip.value=clip; previewFrame.value=0; }
+  } catch (reason) { if (!disposed && request===previewRequest) error.value=reason instanceof Error ? reason.message : String(reason); }
+  finally { if (request===previewRequest) previewLoading.value=false; }
+}
+watch([inspectRoster,inspectSlot],()=>{ previewRequest++; previewLoading.value=false; previewClip.value=null; });
+
+function toggleRunning() { running.value = !running.value; clock.reset(); lastTime = null; }
+function updateSimulation() {
+  if((strikePreview.value && strikePreview.value.handoff!==null) || simulationFailed.value)return;
+  try {
+    match.update();
+    if(strikePreview.value && strikePreview.value.handoff!==null)running.value=false;
+  } catch(reason) {
+    running.value=false;simulationFailed.value=true;
+    error.value=reason instanceof Error?reason.message:String(reason);
+  }
+}
+function step() { if (!running.value) { updateSimulation(); refresh(); } }
+function press(event: PointerEvent, input: VirtualInput) {
+  (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+  pads[selected.value].setInput(input, true, `screen:${event.pointerId}`);
+}
+function release(event: PointerEvent) {
+  for (const pad of pads) pad.releaseSource(`screen:${event.pointerId}`);
+}
+function visibility() {
+  for (const pad of pads) pad.clear();
+  clock.reset();
+  lastTime = null;
+}
+
+reset();
+watch(selected, () => {
+  disconnect?.();
+  disconnect = connectVirtualController(pads[selected.value]);
+});
+onMounted(() => {
+  disconnect = connectVirtualController(pads[selected.value]);
+  document.addEventListener("visibilitychange", visibility);
+  const render = (time: number) => {
+    if (lastTime !== null && running.value && !document.hidden) clock.advance(time - lastTime);
+    if(!running.value)clock.reset();
+    lastTime = time;
+    refresh();
+    debugScene?.render(running.value ? clock.alpha : 1);
+    frame = requestAnimationFrame(render);
+  };
+  frame = requestAnimationFrame(render);
+});
+onBeforeUnmount(() => {
+  disposed = true;
+  debugScene?.dispose();
+  cancelAnimationFrame(frame);
+  disconnect?.();
+  document.removeEventListener("visibilitychange", visibility);
+});
+</script>
+
+<style scoped>
+.sandbox { height: 100%; overflow: auto; box-sizing: border-box; padding: clamp(1rem, 3vw, 2.5rem); background: #11151c; color: #e9edf5; font-family: system-ui, sans-serif; }
+header, .toolbar, .trace, .player-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.3rem); } h2 { font-size: 1rem; margin: 0; }
+.eyebrow { color: #d0aa72; text-transform: uppercase; letter-spacing: .13em; font-size: .7rem; }
+.intro, .pad-panel p, .history-label { color: #a5b1c3; line-height: 1.6; }
+.ring-view { margin: 1rem 0; border: 1px solid #303b49; border-radius: .5rem; overflow: hidden; }
+.ring-view canvas { display: block; width: 100%; height: clamp(20rem, 48vh, 34rem); touch-action: none; }
+.ring-view p { margin: .7rem 1rem; color: #a5b1c3; font-size: .85rem; line-height: 1.5; }
+.motion { color: #a5b1c3; font: .75rem/1.6 ui-monospace, monospace; }
+.data-panel { margin: 1.5rem 0; padding: 1rem; border: 1px solid #405168; border-radius: .5rem; font-size: .85rem; line-height: 1.6; }
+.data-controls { display: flex; gap: 1rem; flex-wrap: wrap; }
+.data-controls input { width: 5rem; }
+select { font: inherit; color: inherit; background: #202936; padding: .5rem; border: 1px solid #405168; border-radius: .4rem; }
+.clip-list > div { margin: .5rem 0; overflow-wrap: anywhere; }
+.clip-preview input { display: block; width: min(100%,40rem); margin: .7rem 0; }
+.data-gaps { color: #a5b1c3; }
+button, input { font: inherit; color: inherit; background: #202936; border: 1px solid #405168; border-radius: .4rem; padding: .55rem .85rem; }
+button { cursor: pointer; } button:hover { border-color: #d0aa72; } button:disabled { opacity: .45; cursor: default; } button:focus-visible, input:focus-visible { outline: 2px solid #d0aa72; outline-offset: 3px; }
+input { width: 11rem; margin-left: .4rem; } .toolbar { justify-content: flex-start; margin: 1.5rem 0; } .tick { margin-left: auto; }
+.trace { justify-content: flex-start; gap: 2rem; font-size: .85rem; border-block: 1px solid #303b49; padding: 1rem 0; }
+.trace strong { margin-left: .4rem; font-variant-numeric: tabular-nums; }
+.players { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin: 1.5rem 0; }
+article { background: #19212c; border: 1px solid #303b49; border-radius: .65rem; padding: 1rem; min-width: 0; } article.selected { border-color: #d0aa72; }
+.player-heading button { font-size: .75rem; } .state { color: #d0aa72; } dl { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; font-size: .85rem; } dd { margin: 0; font-family: monospace; text-align: right; }
+.decisions { display: flex; justify-content: space-between; gap: .4rem; font-size: .7rem; color: #b3c2d5; } .history-label { margin-bottom: .4rem; font-size: .65rem; }
+.history { display: flex; flex-wrap: wrap; gap: .35rem; } .history code { font-size: .65rem; background: #101720; padding: .2rem; border-radius: .2rem; }
+.pad-panel { border-top: 1px solid #303b49; padding-top: 1rem; } .pad-panel p { font-size: .8rem; } .virtual-buttons { display: flex; flex-wrap: wrap; gap: .5rem; } .virtual-buttons button { touch-action: none; user-select: none; min-width: 3rem; } .virtual-buttons button:active { background: #665036; }
+.error { color: #ffb7ae; } .rng { margin-top: 1.5rem; } .rng code { color: #e9edf5; }
+</style>

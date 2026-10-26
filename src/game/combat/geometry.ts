@@ -1,0 +1,52 @@
+/** Game units and world axes: +y up, +z north; yaw 0 faces north. */
+export interface Vec2 { x: number; z: number }
+export interface Vec3 extends Vec2 { y: number }
+export interface Wall {
+  readonly id: number;
+  readonly side: number;
+  readonly a: Vec2;
+  readonly b: Vec2;
+  /** Unit normal pointing into the walkable area. */
+  readonly normal: Vec2;
+  readonly yMin: number;
+  readonly yMax: number;
+  readonly location: number;
+  readonly type: number;
+  readonly flags: number;
+}
+export interface RingGeometry {
+  readonly corners: readonly Vec3[];
+  readonly walls: readonly Wall[];
+  readonly matHeight: number;
+}
+
+export const DEGREES = Math.PI / 180;
+export function length(v: Vec2): number { return Math.hypot(v.x, v.z); }
+export function distance(a: Vec2, b: Vec2): number { return Math.hypot(a.x - b.x, a.z - b.z); }
+export function unit(v: Vec2): Vec2 {
+  const size = length(v);
+  return size ? { x: v.x / size, z: v.z / size } : { x: 0, z: 0 };
+}
+export function bearing(v: Vec2): number { return Math.atan2(v.x, v.z) / DEGREES; }
+export function heading(yaw: number): Vec2 { return { x: Math.sin(yaw * DEGREES), z: Math.cos(yaw * DEGREES) }; }
+export function angleDifference(target: number, current: number): number {
+  return ((target - current + 180) % 360 + 360) % 360 - 180;
+}
+export function turnToward(current: number, target: number, limit: number): number {
+  return current + Math.max(-limit, Math.min(limit, angleDifference(target, current)));
+}
+export function rotate(v: Vec3, yaw: number): Vec3 {
+  const h = heading(yaw);
+  return { x: v.x * h.z + v.z * h.x, y: v.y, z: v.z * h.z - v.x * h.x };
+}
+
+/** MOVEMENT §2.3: sector numbers north/east/south/west. Centre ties use north. */
+export function sideOf(point: Vec2): number {
+  if (Math.abs(point.z) >= Math.abs(point.x)) return point.z >= 0 ? 0 : 2;
+  return point.x >= 0 ? 1 : 3;
+}
+
+/** Reachable approach point; physical corner coordinates remain unchanged. */
+export function cornerApproach(corner: Vec2, clearance: number): Vec2 {
+  return { x: corner.x - Math.sign(corner.x) * clearance, z: corner.z - Math.sign(corner.z) * clearance };
+}

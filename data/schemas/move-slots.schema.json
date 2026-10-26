@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vpg-engine.local/schemas/move-slots.schema.json",
+  "title": "VPG Engine — Move Slots",
+  "description": "Schema for the move slot catalog, keyed by WWF No Mercy's moveset slot numbers. Version 3 replaces v2's 138 input/state combinations with No Mercy's 291 slots. The 138 v2 slot_ids are kept on their matching slots, so moves.json slot_ids stay valid. v2's actor_state, target_state, range, input_pattern and category_id are gone: inputs and conditions are prose from the slot map, and the state machine resolves slots per state.",
+  "type": "object",
+  "required": ["schema_version", "source", "slots"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": {
+      "description": "Increment when the schema shape changes in a breaking way. 3 keys slots by No Mercy slot number.",
+      "type": "integer",
+      "const": 3
+    },
+    "description": { "type": "string" },
+    "source": {
+      "type": "object",
+      "required": ["game", "generated_from"],
+      "additionalProperties": false,
+      "properties": {
+        "game": { "type": "string" },
+        "generated_from": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "generated": { "type": "string", "format": "date" }
+      }
+    },
+    "field_definitions": {
+      "description": "Human-readable documentation of each field. Not validated structurally.",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "slots": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/slot" }
+    }
+  },
+  "$defs": {
+    "slot_id_string": {
+      "description": "snake_case identifier: lowercase letters, digits, and underscores.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "position": {
+      "description": "Must mirror the position enum in moves.schema.json. Null only for unused slots.",
+      "enum": [
+        "grappling",
+        "standing",
+        "running",
+        "ground",
+        "turnbuckle",
+        "ringside",
+        "apron",
+        "irish_whip",
+        "taunt",
+        "double_team",
+        null
+      ]
+    },
+    "slot": {
+      "type": "object",
+      "required": [
+        "slot",
+        "slot_id",
+        "slot_display_name",
+        "position",
+        "group",
+        "fill",
+        "assignable",
+        "trigger",
+        "played_from",
+        "requires_special",
+        "roster_count",
+        "v2_match",
+        "v2_note",
+        "nm_category",
+        "states",
+        "input",
+        "conditions",
+        "nm_filled_from",
+        "tag",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "slot": {
+          "description": "No Mercy moveset slot number. Unique; the primary key.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 291
+        },
+        "slot_id": { "$ref": "#/$defs/slot_id_string" },
+        "slot_display_name": { "type": "string", "minLength": 1 },
+        "position": { "$ref": "#/$defs/position" },
+        "group": {
+          "description": "Eligibility group for assignable slots; null otherwise.",
+          "oneOf": [{ "$ref": "#/$defs/slot_id_string" }, { "type": "null" }]
+        },
+        "fill": {
+          "type": "string",
+          "enum": ["stored", "combo_only", "derived", "fixed", "unused"]
+        },
+        "assignable": { "type": "boolean" },
+        "trigger": {
+          "type": "string",
+          "enum": ["input", "reversal", "counter", "follow_up", "automatic", "entrance", "not_played"]
+        },
+        "played_from": {
+          "enum": ["own", "opponent", null]
+        },
+        "requires_special": { "type": "boolean" },
+        "nm_categories": {
+          "description": "No Mercy move categories the style list allows in this slot, main first.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "derived_from": {
+          "type": "object",
+          "required": ["base_slot", "variant"],
+          "additionalProperties": false,
+          "properties": {
+            "base_slot": { "type": "integer", "minimum": 1, "maximum": 291 },
+            "variant": { "type": "integer", "minimum": 1, "maximum": 4 }
+          }
+        },
+        "fixed_move": {
+          "type": "object",
+          "required": ["category", "index"],
+          "additionalProperties": false,
+          "properties": {
+            "category": { "type": "integer", "minimum": 0 },
+            "index": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "roster_count": {
+          "description": "How many of the 64 roster wrestlers have a move here; null when unknown.",
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 64
+        },
+        "v2_match": {
+          "enum": ["exact", "inferred", null]
+        },
+        "v2_note": { "type": ["string", "null"] },
+        "nm_category": { "type": "string" },
+        "states": { "type": "string" },
+        "input": { "type": "string" },
+        "conditions": { "type": "string" },
+        "nm_filled_from": { "type": "string" },
+        "tag": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "description": "Stored and combo-only slots are assignable and list their categories.",
+          "if": { "properties": { "fill": { "enum": ["stored", "combo_only"] } } },
+          "then": {
+            "required": ["nm_categories"],
+            "properties": { "assignable": { "const": true } },
+            "allOf": [
+              { "not": { "required": ["derived_from"] } },
+              { "not": { "required": ["fixed_move"] } }
+            ]
+          },
+          "else": {
+            "properties": { "assignable": { "const": false }, "group": { "type": "null" } },
+            "not": { "required": ["nm_categories"] }
+          }
+        },
+        {
+          "description": "Derived slots name their base slot.",
+          "if": { "properties": { "fill": { "const": "derived" } } },
+          "then": { "required": ["derived_from"] },
+          "else": { "not": { "required": ["derived_from"] } }
+        },
+        {
+          "description": "Fixed slots name the move every wrestler gets.",
+          "if": { "properties": { "fill": { "const": "fixed" } } },
+          "then": { "required": ["fixed_move"] },
+          "else": { "not": { "required": ["fixed_move"] } }
+        },
+        {
+          "description": "Unused slots have no position, are never played, and belong to no one.",
+          "if": { "properties": { "fill": { "const": "unused" } } },
+          "then": {
+            "properties": {
+              "position": { "const": null },
+              "trigger": { "const": "not_played" },
+              "played_from": { "const": null },
+              "requires_special": { "const": false }
+            }
+          },
+          "else": {
+            "properties": {
+              "position": { "not": { "const": null } },
+              "played_from": { "not": { "const": null } }
+            }
+          }
+        },
+        {
+          "description": "A v2 match always has a v2 slot_id behind it; inferred matches explain themselves.",
+          "if": { "properties": { "v2_match": { "const": "inferred" } } },
+          "then": { "properties": { "v2_note": { "type": "string" } } }
+        }
+      ]
+    }
+  }
+}

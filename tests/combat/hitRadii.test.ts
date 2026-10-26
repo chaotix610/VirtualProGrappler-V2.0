@@ -1,0 +1,48 @@
+import { readFile } from "node:fs/promises";
+import { describe, expect, it } from "vitest";
+import catalog from "../../data/animations/animations.json";
+import { loadModelHitRadii, numericHitRadii } from "../../src/data/combat/hitRadii";
+
+function fixture(blended=false,inverseBindScale=1):ArrayBuffer {
+  const binary=new ArrayBuffer(64),v=new DataView(binary);
+  [1,0,0,3,0,1].forEach((x,i)=>v.setFloat32(i*4,x,true));
+  // Two zero-filled VEC4 unsigned-short joint arrays both assign the pelvis.
+  const data=new Uint8Array(72+19*64);data.set(new Uint8Array(binary,0,40));
+  const weights=new DataView(data.buffer);weights.setFloat32(40,blended?0.5:1,true);weights.setFloat32(56,1,true);
+  if(blended)weights.setFloat32(44,0.5,true);
+  for(let i=0;i<19;i++)for(let j=0;j<4;j++)weights.setFloat32(72+i*64+j*20,j===3?1:inverseBindScale,true);
+  const g={asset:{version:"2.0"},buffers:[{byteLength:data.byteLength}],
+    bufferViews:[{buffer:0,byteOffset:0,byteLength:24},{buffer:0,byteOffset:24,byteLength:16},{buffer:0,byteOffset:40,byteLength:32},{buffer:0,byteOffset:72,byteLength:19*64}],
+    accessors:[{bufferView:0,componentType:5126,count:2,type:"VEC3"},{bufferView:1,componentType:5123,count:2,type:"VEC4"},{bufferView:2,componentType:5126,count:2,type:"VEC4"},{bufferView:3,componentType:5126,count:19,type:"MAT4"}],
+    nodes:[{name:"root",scale:[2,2,2],children:Array.from({length:20},(_,i)=>i+1)},{name:"mesh",mesh:0,skin:0,scale:[4,1,1]},...catalog.skeleton.map(j=>({name:j.node}))],
+    skins:[{joints:Array.from({length:19},(_,i)=>i+2),inverseBindMatrices:3}],meshes:[{primitives:[{attributes:{POSITION:0,JOINTS_0:1,WEIGHTS_0:2}}]}]};
+  const text=new TextEncoder().encode(JSON.stringify(g)),padded=Math.ceil(text.length/4)*4;
+  const result=new ArrayBuffer(12+8+padded+8+data.byteLength),view=new DataView(result),out=new Uint8Array(result);
+  view.setUint32(0,0x46546c67,true);view.setUint32(4,2,true);view.setUint32(8,result.byteLength,true);
+  view.setUint32(12,padded,true);view.setUint32(16,0x4e4f534a,true);out.fill(32,20,20+padded);out.set(text,20);
+  view.setUint32(20+padded,data.byteLength,true);view.setUint32(24+padded,0x004e4942,true);out.set(data,28+padded);return result;
+}
+const bytes=async(path:string)=>{
+  const b=await readFile(new URL(`../../${path}`,import.meta.url));return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength) as ArrayBuffer;
+};
+describe("model bone hit-radii boundary",()=>{
+  it("uses glTF skin bind transforms, converts metres once, and preserves empty bone bounds",()=>{
+    const radii=numericHitRadii(fixture());
+    // Pelvis x extent = (3 - 1) * joint-parent scale 2 * 100 = 400.
+    // The mesh-node transform cancels in skinning; it must not multiply this again.
+    expect(radii[0]).toBeCloseTo(520);expect(radii.slice(1)).toEqual(Array(18).fill(0));expect(Object.isFrozen(radii)).toBe(true);
+    expect(numericHitRadii(fixture(false,0.5))[0]).toBeCloseTo(260);
+  });
+  it("rejects blended weights instead of assigning a guessed dominant bone",()=>{
+    expect(()=>numericHitRadii(fixture(true))).toThrow("Blended skin weights");
+    expect(()=>numericHitRadii(new ArrayBuffer(20))).toThrow("Invalid model GLB");
+  });
+  it("loads both supplied rigid wrestler models and reports model-specific radii",async()=>{
+    const [aki,austin]=await Promise.all(["aki_man","steve_austin"].map(id=>loadModelHitRadii(`assets/characters/models/${id}.glb`,bytes)));
+    for(const radii of [aki,austin]) {
+      expect(radii).toHaveLength(19);expect(radii.every(r=>Number.isFinite(r)&&r>=0)).toBe(true);
+      expect(radii[4]).toBeGreaterThan(5);expect(radii[4]).toBeLessThan(100);
+    }
+    expect(aki).not.toEqual(austin);expect(aki[3]).toBe(0);
+  });
+});

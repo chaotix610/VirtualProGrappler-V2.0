@@ -1,0 +1,71 @@
+import { readFile } from "node:fs/promises";
+import { describe, expect, it } from "vitest";
+import { combatCatalog } from "../../src/data/combat/catalog";
+import { animationFileIds, clipDefinition, clipLoader, moveFileMappingCount } from "../../src/data/combat/animations";
+
+describe("normalized combat data", () => {
+  it("loads all records, masters and timings with numeric keys", () => {
+    expect(combatCatalog.records.size).toBe(2136); expect(combatCatalog.masters.size).toBe(2875); expect(combatCatalog.timings.size).toBe(3145);
+    for (const master of combatCatalog.masters.values()) expect(combatCatalog.records.has(master.record)).toBe(true);
+    expect(combatCatalog.records.get(18)).toMatchObject({name:"Headlock and Punch",actorFile:13201,receiverFile:13202,baseDamage:8});
+  });
+
+  it("exposes named giant/reversal flags and all 2136 reversal variant rows without inventing capability bit positions",()=>{
+    expect(combatCatalog.reversalVariants.size).toBe(2136);
+    expect(combatCatalog.records.get(1)).toMatchObject({name:"Arm Drag",worksOnGiant:false,reversible:false});
+    expect(combatCatalog.records.get(18)).toMatchObject({worksOnGiant:true,reversible:false});
+    expect(combatCatalog.records.get(32)).toMatchObject({name:"Bearhug",reversible:true});
+    expect(combatCatalog.reversalVariants.get(54)).toEqual({record:54,reversible:true,styles:[1,0,0,2,3,0]});
+    expect(combatCatalog.reversalVariants.get(87)).toEqual({record:87,reversible:true,styles:[1,0,1,0,0,0]});
+  });
+
+  it("joins 3126 move files by record and role, plus 319 explicit shared identities", () => {
+    expect(moveFileMappingCount).toBe(3126); expect(animationFileIds.size).toBe(3126+319);
+    expect(clipDefinition(13201)).toMatchObject({id:"headlock-and-punch",path:"assets/animations/moves/grappling/front-grapple/headlock-and-punch.glb"});
+    expect(clipDefinition(13202).id).toBe("headlock-and-punch-target");
+    const target=clipDefinition(13202);
+    expect(target.placement).not.toBeNull(); expect(target.placement!.translation.z).toBe(63);
+    for (const file of animationFileIds.keys()) {
+      if(file===11905 || file===11906){expect(()=>clipDefinition(file)).toThrow("no gameplay timing");continue;}
+      expect(clipDefinition(file).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("preserves effective timing windows, raw bytes and one-update endpoint holds", () => {
+    const timing=combatCatalog.timings.get(13225)!;
+    expect(timing).toMatchObject({length:36,windowBegin:1,windowEnd:1,reversalFrame:1,endTurn:180});
+    expect(timing.rawBytes).toHaveLength(20);
+    expect(clipDefinition(11752)).toMatchObject({length:25,playedHalfFrames:24,events:null});
+    expect(combatCatalog.records.get(1534)).toMatchObject({baseDamage:5,jointDamage:[0,0,0,3,3]});
+    expect(combatCatalog.records.get(1535)).toMatchObject({baseDamage:2,jointDamage:[0,0,0,2,2]});
+  });
+
+  it("reports every unmapped master file and the missing 17524 timing without guessing aliases", () => {
+    expect(combatCatalog.issues.map(issue=>issue.file)).toEqual([14793,14903,15014,15019,15076,15096,15099,15102,15114,15127,15247,15257,15286,15292,15295,15311,15334,15338,16871,17524]);
+    expect(combatCatalog.issues.every(issue=>!issue.hasIdentity)).toBe(true);
+    expect(combatCatalog.issues.filter(issue=>!issue.hasTiming).map(issue=>issue.file)).toEqual([17524]);
+    expect(() => clipDefinition(14793)).toThrow("no verified GLB identity");
+    expect(() => clipDefinition(13090)).toThrow("no verified GLB identity");
+  });
+
+  it("loads an actual move clip on demand and shares its cached numeric samples", async () => {
+    let calls=0;
+    const load=clipLoader(async path=>{
+      calls++; const bytes=await readFile(new URL(`../../${path}`,import.meta.url));
+      return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer;
+    });
+    const [a,b]=await Promise.all([load(13201),load(13201)]);
+    expect(a).toBe(b); expect(calls).toBe(1); expect(a.frames[0]).toHaveLength(19); expect(a.id).toBe("headlock-and-punch");
+  });
+
+  it("loads all 49 profile fields and computes integer weight factor and class at setup", () => {
+    const profiles=combatCatalog.wrestlers.map(w=>w.profile);
+    for (const profile of profiles) {
+      expect(profile.parameters).toHaveLength(49); expect(profile.sourceParameters).toHaveLength(49);
+      expect(profile.parameters[21]).toBe(Math.floor((profile.weightLb-100)/42));
+      expect(profile.parameters[45]&0x1c00).toBe(profile.weightClass);
+    }
+    expect(profiles[0]).toMatchObject({weightLb:275,weightFactor:4,weightClass:0x800});
+    expect(profiles.filter(profile=>profile.weightClass===0x1000).map(profile=>profile.id).sort()).toEqual(["andre-the-giant","mark-henry","rikishi","viscera"]);
+  });
+});

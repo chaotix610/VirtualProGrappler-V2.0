@@ -1,0 +1,49 @@
+import type { Vec3 } from "./geometry";
+
+/** Numeric samples supplied by src/data; joint order is catalog skeleton index + 1. */
+export interface AnimationClip {
+  readonly file: number;
+  readonly id: string;
+  readonly length: number;
+  readonly playedHalfFrames: number;
+  readonly endTurn: number;
+  readonly endCode: number;
+  /** Null/absent for engine exports without a traced location byte. */
+  readonly locationCode?: number | null;
+  readonly frames: readonly (readonly Vec3[])[];
+}
+
+export interface ClipLibrary { get(file: number): AnimationClip }
+
+export class AnimationPlayer {
+  elapsed = 0;
+  constructor(readonly clip: AnimationClip, readonly loop: boolean, readonly rootMotion: boolean) {
+    if (!Number.isInteger(clip.length) || clip.length < 1 || clip.frames.length !== clip.playedHalfFrames + 1) {
+      throw new Error(`Invalid numeric animation: ${clip.file}`);
+    }
+  }
+
+  get frame(): number { return this.loop ? this.elapsed % this.clip.length : Math.min(this.elapsed, this.clip.length); }
+  get joints(): readonly Vec3[] { return this.sample(this.frame); }
+  get done(): boolean { return !this.loop && this.elapsed >= this.clip.length; }
+
+  /** CSV clock; clamp sampling to the GLB endpoint, without time stretching. */
+  sample(frame: number): readonly Vec3[] {
+    return this.clip.frames[Math.max(0, Math.min(Math.floor(frame), this.clip.playedHalfFrames))];
+  }
+
+  advance(): Vec3 {
+    const previous = this.joints[0];
+    this.elapsed++;
+    const next = this.joints[0];
+    return this.rootMotion ? { x: next.x - previous.x, y: 0, z: next.z - previous.z } : { x: 0, y: 0, z: 0 };
+  }
+
+  /** Extracted root travel must not be applied again to the rendered skeleton. */
+  localJoints(): readonly Vec3[] {
+    const joints = this.joints;
+    if (!this.rootMotion) return joints;
+    const first = this.clip.frames[0][0], root = joints[0];
+    return joints.map(j => ({ x: j.x - root.x + first.x, y: j.y, z: j.z - root.z + first.z }));
+  }
+}

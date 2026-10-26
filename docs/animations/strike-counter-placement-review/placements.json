@@ -1,0 +1,171 @@
+{
+  "description": "Strike-counter target placement decisions from the Blender MCP review (2026-10-23). Every value is visually inferred from mesh contact checks; none is a recovered source value, so no `raw` is written. translation_m is in the actor frame (engine/glTF metres, +Y up, actor faces +Z); yaw_degrees uses the engine geometry.rotate convention. `band` records the placements that also satisfied the reviewed contacts.",
+  "status_rule": {
+    "likely": "Two or more distinct contact events (different body parts or moments) agree on one static placement, the distance band is about 0.15 m or narrower, the mesh shows no torso/head/upper-leg interpenetration (or only incidental grounded contact), and the reading is unambiguous from several viewpoints.",
+    "hypothesis": "Plausible and penetration-free, but constrained by a single contact event, a broad band, or a yaw/lateral ridge where rotation trades against sideways offset."
+  },
+  "entries": [
+    {
+      "file": 15021, "id": "standing-clothesline-01-strong-strike-counter-part-1-target", "decision": "unresolved",
+      "frames": [0, 5, 10, 14, 18, 22, 27, 35],
+      "candidates": [
+        {"translation_m": [0.05, 0, 0.97], "yaw_degrees": 180, "why_rejected": "End arm hold reads well (frames 22-35) but torso/head interpenetrate on frames 2-22 (up to 87 core face pairs)."},
+        {"translation_m": [-0.35, 0, 0.5], "yaw_degrees": 180, "why_rejected": "Only penetration-free family near 180 degrees; limbs overlap through frames 0-6 and the late reach (19-21) never becomes the sustained hold the actor's end pose implies."},
+        {"translation_m": [-0.3, 0, -0.4], "yaw_degrees": 75, "why_rejected": "Best hold score in a full 360-degree search, but the clothesline arrives from the side/behind and frame 0 visibly overlaps."}
+      ],
+      "concern": "No static transform satisfies both the opening clothesline exchange and the closing arm hold. Part-1 segment; the hold may continue into part 2. Needs the source placement or a reviewed multi-part rule."
+    },
+    {
+      "file": 15032, "id": "throat-thrust-01-counter-target", "decision": "repair", "status": "hypothesis",
+      "translation_m": [0, 0, 1.4], "yaw_degrees": 180,
+      "frames": [0, 3, 6, 7],
+      "evidence": "Target lunges with a throat thrust; fingertips reach the actor's throat on frame 0 without penetration and the actor's left hand closes on the thrusting right hand on frame 6. Frames 0-5 have no other contact.",
+      "band": "distance 1.35-1.45 m; yaw 160-195 degrees with compensating lateral offset -0.3..0.3 m",
+      "concern": "Six-frame lead-in that links to slot 180; one contact event; yaw/lateral loosely constrained."
+    },
+    {
+      "file": 15048, "id": "spinning-back-kick-04-counter-target", "decision": "repair", "status": "hypothesis",
+      "translation_m": [0, 0, 1.45], "yaw_degrees": 180,
+      "frames": [0, 2, 4, 6],
+      "evidence": "The kicking right foot extends along the target's own +Z at hand height; at 1.45 m it lightly touches the actor's chest (frame 0) and head (frame 2) and is trapped by the actor's hands on frames 5-6.",
+      "band": "distance 1.4-1.5 m at 180 degrees; contact-only search admits yaw 165-195 with lateral -0.4..0.2 m",
+      "concern": "Six-frame lead-in that links to slot 183; contact is a single catch."
+    },
+    {
+      "file": 15108, "id": "mongolian-chop-strong-strike-counter-target", "decision": "repair", "status": "hypothesis",
+      "translation_m": [0, 0, 0.8], "yaw_degrees": 180,
+      "frames": [0, 1, 2, 6, 14],
+      "evidence": "Target's raised hands meet the actor's guarding forearms on frames 0-1 (blocked chop); target then doubles over and holds while the actor lowers its guard. No core penetration on any update.",
+      "band": "distance 0.7-0.9 m; yaw 160-200 degrees; lateral -0.3..0.3 m",
+      "concern": "Single block contact; the segment does not show what causes the double-over."
+    },
+    {
+      "file": 15122, "id": "roundhouse-middle-kick-01-counter-part-1-target", "decision": "repair", "status": "likely",
+      "translation_m": [0, 0, 1.2], "yaw_degrees": 180,
+      "frames": [0, 6, 8, 12, 16, 20, 24, 28, 33],
+      "evidence": "Actor holds the raised left foot continuously on frames 0-16 (joint fit residual <= 0.06 m), twists at 20 and takes the target down keeping the leg through 33. Contact on all 34 updates, zero core penetration.",
+      "band": "distance 1.15-1.3 m; yaw 165-200 degrees",
+      "concern": "Part-1 segment; judged on the supplied frames only."
+    },
+    {
+      "file": 15229, "id": "diving-spinning-lariat-counter-target", "decision": "repair", "status": "hypothesis",
+      "translation_m": [0.05, 0, 1.35], "yaw_degrees": 180,
+      "frames": [0, 2, 4, 6, 8, 10, 14, 21],
+      "evidence": "Diving target's head meets the actor's left arm (frames 0-2) and the actor's hands drive its back down (3-8) before it lands in front of the actor. No core penetration.",
+      "band": "distance 1.25-1.35 m along a ridge where yaw 150-200 degrees trades against lateral -0.55..0.6 m",
+      "concern": "Arm-into-head overlap on frame 0 stays 87-110 face pairs anywhere on the ridge; yaw is not independently constrained. Actor and target samples are identical to 15232's pair."
+    },
+    {
+      "file": 15232, "id": "diving-shoulder-block-counter-target", "decision": "repair", "status": "hypothesis",
+      "translation_m": [0.05, 0, 1.35], "yaw_degrees": 180,
+      "frames": [0, 2, 4, 6, 8, 10, 14, 21],
+      "evidence": "Actor and target clips are sample-for-sample identical to the 15228/15229 pair (catalog identical_to), so the 15229 review applies unchanged.",
+      "band": "as 15229",
+      "concern": "As 15229."
+    },
+    {
+      "file": 15255, "id": "shoulder-block-running-strike-counter-target", "decision": "repair", "status": "hypothesis",
+      "translation_m": [0.2, 0, 1.25], "yaw_degrees": 180,
+      "frames": [0, 4, 7, 10, 13, 18, 26, 40],
+      "evidence": "Actor drops sideways in front of the runner; their legs tangle on frames 4-14 and the runner pitches forward, landing across the actor's legs. Zero core penetration on all 41 updates.",
+      "band": "distance 1.1-1.3 m; ridge of yaw 140-180 degrees with lateral -0.2..0.3 m",
+      "concern": "Reads as a trip, but whether the actor's legs hook the ankles (toe-hold) or the runner falls over the body is ambiguous; yaw/lateral form a ridge."
+    },
+    {
+      "file": 15347, "id": "strong-attack-d-pad-b-target", "decision": "unresolved",
+      "frames": [0, 4, 7, 9, 12, 16, 20, 26],
+      "candidates": [
+        {"translation_m": [0.65, 0, 0.5], "yaw_degrees": 180, "why_rejected": "Only placements where the actor's sweeping left hand meets the target's head on frames 6-9; the target stands beside the actor facing about 50 degrees away, and the contacts are arm-into-head, fingers-into-pelvis and hand-into-arm rather than a strike."}
+      ],
+      "concern": "The target's head is driven sideways on frames 7-12 at the actor's hand height, but no placement where that happens has the target facing within 39 degrees of the actor (full 360-degree search). Pairing and roles are as catalogued; the interaction does not resolve to one static transform."
+    },
+    {
+      "file": 15403, "id": "front-special-grapple-special-counter-punch-target", "decision": "repair", "status": "likely",
+      "translation_m": [0.15, 0, 1.25], "yaw_degrees": 180,
+      "frames": [0, 3, 6, 9, 12, 14, 16, 18],
+      "evidence": "Target reaches in; its hand is parried on the actor's left arm (frames 6-7), then the actor's left fist lands on and stays at the target's face on frames 15-18 (hand and head heights 1.37/1.38-1.41 m). Zero core penetration.",
+      "band": "distance 1.15-1.3 m; yaw 160-200 degrees; lateral -0.1..0.25 m",
+      "concern": "Lateral/yaw tolerance is moderate."
+    },
+    {
+      "file": 15407, "id": "dragon-screw-counter-02-target", "decision": "repair", "status": "likely",
+      "translation_m": [0.1, 0, 1.2], "yaw_degrees": 180,
+      "frames": [0, 8, 12, 16, 24, 30, 32, 36, 40, 44, 64],
+      "evidence": "Actor holds the raised right leg on frames 0-24, drops into the screw holding it through frame 43, and both end apart. Zero core penetration on all 66 updates.",
+      "band": "distance 1.0-1.25 m; yaw 175-200 degrees; lateral 0.0..0.3 m",
+      "concern": "None beyond the moderate yaw band."
+    },
+    {
+      "file": 15411, "id": "standing-clothesline-01-counter-kick-target", "decision": "repair", "status": "hypothesis",
+      "translation_m": [-0.1, 0, 1.35], "yaw_degrees": 180,
+      "frames": [0, 12, 18, 22, 25, 28, 34, 46],
+      "evidence": "Actor's hands touch the raised leg (frames 6, 12-14), the clothesline arm passes at the actor's neck height without contact, and the actor's lunging right arm drives into the midsection on frames 26-28 as the target's torso accelerates. No core penetration.",
+      "band": "contacts alone admit 0.9-1.5 m; the clothesline miss needs >= 1.2 m, leaving about 1.2-1.45 m; lateral -0.3..0.0 m",
+      "concern": "Broad band; the catalogued name says kick but the actor's feet stay below 0.3 m, so the impact is read as an arm strike."
+    },
+    {
+      "file": 15415, "id": "elbow-crush-counter-target", "decision": "repair", "status": "likely",
+      "translation_m": [0.1, 0, 1.15], "yaw_degrees": 190,
+      "frames": [0, 16, 30, 44, 58, 72, 78, 90, 108],
+      "evidence": "Actor holds the raised right leg through the takedown (frames 0-60, 15 of 16 sampled), raises and drops the elbow onto the leg (frames 66-84), then both lie apart. Only incidental grounded core contact on frames 89-90 (up to 8 face pairs).",
+      "band": "distance 1.1-1.15 m; yaw 180-210 degrees with lateral 0.0..0.3 m",
+      "concern": "Yaw chosen as 190 degrees because it had the least interpenetration on the ridge; 180 also holds 14 of 16 frames."
+    },
+    {
+      "file": 15417, "id": "pushing-takedown-counter-target", "decision": "repair", "status": "hypothesis",
+      "translation_m": [0.35, 0, 1.15], "yaw_degrees": 205,
+      "frames": [0, 4, 8, 12, 16, 20, 28, 39],
+      "evidence": "Actor's hands hold the raised right leg on frames 0-12, push it at 16 and the target falls back and lies away from the actor. Zero core penetration.",
+      "band": "yaw 190-220 degrees; lateral 0.05..0.5 m; distance 0.85-1.35 m",
+      "concern": "Broad region. The shared raised-kick start pose is itself turned about 22 degrees, which is a plausible reason the best yaw is off 180."
+    },
+    {
+      "file": 15421, "id": "leg-push-takedown-counter-target", "decision": "repair", "status": "hypothesis",
+      "translation_m": [-0.15, 0, 1.0], "yaw_degrees": 180,
+      "frames": [0, 6, 12, 16, 20, 24, 30, 37],
+      "evidence": "Actor holds the raised right leg on frames 0-16 and drives it upward (17-22); the target falls back away from the actor. Zero core penetration.",
+      "band": "hold alone admits yaw 150-230 degrees and 0.7-1.2 m; requiring the push narrows 180-degree solutions to 0.85-1.05 m at lateral -0.2..0.05 m",
+      "concern": "Broad region."
+    },
+    {
+      "file": 15423, "id": "manhattan-drop-counter-target", "decision": "repair", "status": "hypothesis",
+      "translation_m": [-0.15, 0, 1.3], "yaw_degrees": 180,
+      "frames": [0, 6, 14, 22, 30, 36, 42, 62],
+      "evidence": "Kick caught on frames 0-6; the actor works in under the target with the target's arms over its head and shoulders (14-30), drops to a knee with the target's hips on it (30-42), and the target falls away. No core penetration.",
+      "band": "yaw 165-195 degrees; distance 1.3-1.4 m",
+      "concern": "Sustained arm-into-head overlap (up to 172 face pairs at this placement, frames 8-38) at every candidate; the clinch geometry may exceed what static placement can fit with this bulky mesh."
+    },
+    {
+      "file": 15433, "id": "low-blow-counter-03-target", "decision": "repair", "status": "likely",
+      "translation_m": [0, 0, 0.95], "yaw_degrees": 180,
+      "frames": [0, 8, 14, 20, 26, 32, 44, 70, 104],
+      "evidence": "The high kick passes over the ducking actor, brushing it (frames 6-14); the actor's low blow lands on the target's pelvis on frames 20-30; the target doubles over and collapses beside the actor. Zero core penetration on all 106 updates.",
+      "band": "distance 0.9-1.0 m; yaw 170-190 degrees; lateral -0.2..0.2 m",
+      "concern": "None significant."
+    },
+    {
+      "file": 15451, "id": "counter-stunner-target", "decision": "repair", "status": "likely",
+      "translation_m": [0.1, 0, 1.1], "yaw_degrees": 180,
+      "frames": [0, 12, 24, 36, 46, 54, 60, 75, 102],
+      "evidence": "Kick caught (0-23), gut kick contact (40), the actor grabs the head (50-54) and drops with the target's jaw on its shoulder (56-68). Zero core penetration on all 103 updates.",
+      "band": "distance 1.0-1.1 m; yaw 170-240 degrees with lateral 0.1..0.4 m",
+      "concern": "Yaw/lateral ridge; distance is tight."
+    },
+    {
+      "file": 15453, "id": "special-back-grapple-target", "decision": "repair", "status": "likely",
+      "translation_m": [0, 0, 1.15], "yaw_degrees": 180,
+      "frames": [0, 6, 10, 14, 18, 22, 26, 29],
+      "evidence": "Actor holds the raised right leg (frames 0-10, 11 of 11), spins the target to face away (14-20), then clamps on from behind at the waist (22-29, 8 of 8) ready for linked slot 81. Zero core penetration.",
+      "band": "distance 1.05-1.2 m; yaw 170-200 degrees; lateral -0.1..0.15 m",
+      "concern": "None significant."
+    },
+    {
+      "file": 15455, "id": "enzuigiri-kick-reversal-target", "decision": "repair", "status": "likely",
+      "translation_m": [0.15, 0, 0.95], "yaw_degrees": 180,
+      "frames": [0, 8, 14, 17, 20, 26, 40, 56],
+      "evidence": "Here the actor starts in the raised-kick pose: the target holds the actor's right leg (frames 0-14), the actor leaps and its left foot meets the target's head on frames 20-21, then lands while the target falls. Zero core penetration.",
+      "band": "hold alone admits 0.8-1.2 m; the head kick requires 0.85-1.0 m at lateral 0.05..0.2 m",
+      "concern": "Head-kick contact is three frames."
+    }
+  ]
+}

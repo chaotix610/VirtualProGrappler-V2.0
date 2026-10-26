@@ -1,0 +1,152 @@
+import { AnimationPlayer } from "./animation";
+import type { AnimationClip, ClipLibrary } from "./animation";
+import { availableAttack } from "./attackSelection";
+import type { AttackCatalog, AttackMove } from "./attackSelection";
+import type { Engagement } from "./Engagement";
+import type { EngagementKind } from "./Engagement";
+import { rotate } from "./geometry";
+import type { Vec3 } from "./geometry";
+import type { Match } from "./Match";
+import { endPosture } from "./reactionRules";
+import { moveEnding } from "./moveEndings";
+import type { MoveEnding } from "./moveEndings";
+import type { Wrestler } from "./Wrestler";
+
+export interface PairPlacement { readonly translation:Vec3; readonly yaw:number }
+export interface PendingMoveSwap {
+  readonly swapFrame:number;
+  readonly activate:()=>Engagement;
+}
+export interface PairedMove {
+  readonly owner:Wrestler;
+  readonly move:AttackMove;
+  readonly actor:Wrestler;
+  readonly receiver:Wrestler;
+  readonly actorClip:AnimationClip;
+  readonly receiverClip:AnimationClip;
+  readonly swap:PendingMoveSwap|null;
+  readonly lastTick:[number,number];
+  readonly complete:[boolean,boolean];
+  frame:number;
+  finished:boolean;
+}
+export interface PairedMoveOptions {
+  readonly catalog:AttackCatalog;
+  readonly clips:ClipLibrary;
+  readonly placement:(receiverFile:number)=>PairPlacement;
+  /** Called once at move completion, unlike the strike's receiver-turn damage hook. */
+  readonly damage:(move:PairedMove,match:Match)=>void;
+  readonly receiverEnd:(move:PairedMove,next:number,match:Match)=>void;
+  /** Validate destination/resources before effects; the returned operation owns the atomic handoff. */
+  readonly prepareEnd:(move:PairedMove,end:MoveEnding,match:Match)=>(()=>void)|null;
+  readonly afterUpdate:(w:Wrestler,match:Match)=>void;
+}
+
+/** Blueprint §§2,5.4: each half advances in its own turn; completion is atomic. */
+export class PairedMoves {
+  private readonly active=new WeakMap<Wrestler,PairedMove>();
+  private readonly processedAt=new WeakMap<Wrestler,number>();
+  constructor(private readonly options:PairedMoveOptions) {}
+
+  hasUpdated(w:Wrestler,tick:number):boolean {return this.processedAt.get(w)===tick;}
+
+  start(owner:Wrestler,slot:number,actor:Wrestler,receiver:Wrestler,match:Match,actorState:number,receiverState:number,existing?:Engagement,kind:EngagementKind="counter"):Engagement {
+    return this.prepare(owner,slot,actor,receiver,match,actorState,receiverState,existing,kind)();
+  }
+
+  prepare(
+    owner:Wrestler,
+    slot:number,
+    actor:Wrestler,
+    receiver:Wrestler,
+    match:Match,
+    actorState:number,
+    receiverState:number,
+    existing?:Engagement,
+    kind:EngagementKind="counter",
+    swap:PendingMoveSwap|null=null,
+  ):()=>Engagement {
+    if(!owner.moveset || !actor.body || !receiver.body)throw new Error("Paired moves require a moveset and two bodies");
+    for(const w of [owner,actor,receiver])if(match.wrestlers[w.index]!==w)throw new Error("Move members belong to another match");
+    if(actor===receiver || !match.states.get(actorState).paired || !match.states.get(receiverState).paired)throw new Error("Paired moves require distinct members and paired states");
+    if(existing && (!match.engagements.includes(existing) || ![existing.a,existing.b].includes(actor) || ![existing.a,existing.b].includes(receiver)))throw new Error("Cannot reuse another engagement");
+    if((actor.engagement && actor.engagement!==existing) || (receiver.engagement && receiver.engagement!==existing))throw new Error("Release the previous engagement first");
+    if(swap && (!Number.isInteger(swap.swapFrame) || swap.swapFrame<1))throw new RangeError("Reversal swap frame must be >= 1");
+    const move=availableAttack(owner.moveset,slot,this.options.catalog);
+    if(!move)throw new Error(`Counter slot ${slot} is unavailable`);
+    const actorClip=this.options.clips.get(move.master.actorFile),receiverClip=this.options.clips.get(move.master.receiverFile);
+    const placement=this.options.placement(move.master.receiverFile);
+    if(![placement.translation.x,placement.translation.y,placement.translation.z,placement.yaw].every(Number.isFinite))throw new Error("Invalid paired placement");
+    const instance:PairedMove={owner,move,actor,receiver,actorClip,receiverClip,swap,lastTick:[-1,-1],complete:[false,false],frame:0,finished:false};
+    return ()=>{
+      instance.lastTick[0]=this.processedAt.get(actor)??-1;
+      instance.lastTick[1]=this.processedAt.get(receiver)??-1;
+      const offset=rotate(placement.translation,actor.body!.yaw);
+      const actorWasSame=actor.state===actorState,receiverWasSame=receiver.state===receiverState;
+      this.active.set(actor,instance);this.active.set(receiver,instance);
+      receiver.body!.position.x=actor.body!.position.x+offset.x;
+      receiver.body!.position.y=actor.body!.position.y+offset.y;
+      receiver.body!.position.z=actor.body!.position.z+offset.z;
+      receiver.body!.yaw=actor.body!.yaw+placement.yaw;
+      const pair=match.pair(kind,actor,actorState,receiver,receiverState,existing);
+      pair.move=instance;
+      if(actorWasSame)this.enter(actor);if(receiverWasSame)this.enter(receiver);
+      return pair;
+    };
+  }
+
+  enter(w:Wrestler):void {
+    const move=this.instance(w),clip=w===move.actor?move.actorClip:move.receiverClip;
+    w.body!.animation=new AnimationPlayer(clip,false,true);w.frame=0;
+  }
+
+  update(w:Wrestler,match:Match):void {
+    const move=this.instance(w),index=w===move.actor?0:1;
+    if(move.finished || move.lastTick[index]===match.tick)return;
+    move.lastTick[index]=match.tick;
+    this.processedAt.set(w,match.tick);
+    if(!move.complete[index]) {
+      const b=w.body!,animation=b.animation!;
+      b.previousPosition={...b.position};b.previousYaw=b.yaw;
+      const delta=rotate(animation.advance(),b.yaw);
+      b.position.x+=delta.x;b.position.z+=delta.z;w.frame=animation.frame;
+      if(index===0 && move.swap && w.frame>=move.swap.swapFrame) {
+        const pair=w.engagement;
+        if(!pair || pair!==move.receiver.engagement || pair.move!==move)throw new Error("Paired move ownership changed during playback");
+        move.finished=true;
+        const swapped=move.swap.activate();
+        swapped.reversal.frontPending=false;
+        swapped.reversal.swapDone=true;
+        swapped.hold.swapped=!swapped.hold.swapped;
+        this.options.afterUpdate(w,match);
+        return;
+      }
+      // The source ends a move when fewer than two half-frames remain.
+      if(animation.clip.length-animation.frame<2) {
+        move.complete[index]=true;
+        b.yaw+=animation.clip.endTurn;b.loc.applyCode(animation.clip.locationCode??0,b.position);
+        w.posture=endPosture(animation.clip.endCode);
+      }
+    }
+    move.frame=Math.min(move.actor.frame,move.receiver.frame);
+    this.options.afterUpdate(w,match);
+    if(move.complete[0] && move.complete[1])this.finish(move,match);
+  }
+
+  instance(w:Wrestler):PairedMove {
+    const move=this.active.get(w);if(!move)throw new Error("No active paired move");return move;
+  }
+
+  private finish(move:PairedMove,match:Match):void {
+    const pair=move.actor.engagement;
+    if(!pair || pair!==move.receiver.engagement || pair.move!==move)throw new Error("Paired move ownership changed during playback");
+    const end=moveEnding(move,this.options.catalog),transition=this.options.prepareEnd(move,end,match);
+    if(!transition)return;
+    move.finished=true;
+    this.options.damage(move,match);
+    if(end.kind==="release" || end.kind==="strike")this.options.receiverEnd(move,end.receiverState,match);
+    if(move.actor.engagement!==pair || move.receiver.engagement!==pair)throw new Error("Move effect hooks must preserve engagement ownership");
+    transition();
+    if(move.actor.engagement===pair && pair.move===move)throw new Error("Move completion must release or replace the finished move");
+  }
+}

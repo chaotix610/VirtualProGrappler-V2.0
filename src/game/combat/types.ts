@@ -1,0 +1,37 @@
+import type { Match } from "./Match";
+import type { Wrestler } from "./Wrestler";
+
+/** Leaf identities are No Mercy numbers. Parent names only organize shared rules. */
+export type StateId = number;
+export const STATE = {
+  PRE_BELL: 0, STANDING: 1, TURNING: 2, RUNNING: 3,
+  REBOUND: 4, RUNNER_COLLISION: 5, EVADE_ROLL: 6, RUNNING_STRIKE: 7,
+  TAUNT: 27, CORNER_TAUNT: 28,
+  WEAK_STRIKE: 34, STRONG_STRIKE: 35, STRIKE_AT_RUNNER: 36, RECOVERING_ATTACK: 37,
+  STRIKE_REACTION: 45, KNOCKED_FLAT: 46, FRESH_CUT: 47, BACK_TO_STANCE: 48,
+  LYING: 49, DAZED: 50, DOUBLED_OVER: 51, TREE_OF_WOE: 52, STAGGERING: 53,
+  ROLLOVER_ACTOR: 54, ROLLOVER_RECEIVER: 55,
+  PIN_ACTOR: 68, PIN_RECEIVER: 69, GROUND_GRAPPLE_ACTOR: 70, GROUND_GRAPPLE_RECEIVER: 71,
+  SUBMISSION_ACTOR: 72, SUBMISSION_RECEIVER: 73, PIN_HOLD_ACTOR: 74, PIN_HOLD_RECEIVER: 75,
+  GUARD: 76, BLOCK: 77, QUICK_RECOVERY: 78, GETTING_UP: 79, MAT_ROLL: 153,
+  GRAPPLE_ATTEMPT: 80, LOCKUP_ACTOR: 81, LOCKUP_RECEIVER: 82, MOVE_ACTOR: 85, MOVE_RECEIVER: 86,
+  GRAPPLE_BLOCK: 107, GRAB_COUNTER_ACTOR: 108, GRAB_COUNTER_RECEIVER: 109,
+} as const;
+
+export interface StateDef {
+  readonly id: StateId;
+  readonly name: string;
+  readonly parent: string;
+  readonly paired?: boolean;
+  enter?(wrestler: Wrestler, match: Match): void;
+  update(wrestler: Wrestler, match: Match): void;
+  exit?(wrestler: Wrestler, match: Match): void;
+}
+
+export interface SuperstateDef {
+  readonly name: string;
+  readonly parent: string | null;
+  enter?(wrestler: Wrestler, match: Match): void;
+  update?(wrestler: Wrestler, match: Match): void;
+  exit?(wrestler: Wrestler, match: Match): void;
+}

@@ -1,0 +1,393 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vpg-engine.local/schemas/animations.schema.json",
+  "title": "VPG Engine — Animations",
+  "description": "Schema for the animation catalog. Each entry describes one skinned GLB animation clip: where it lives, how long it plays, the moves and wrestlers that use it, and how to place a target clip against its actor clip.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "conventions",
+    "skeleton",
+    "categories",
+    "animations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "description": "Increment when the schema shape changes in a breaking way.",
+      "type": "integer",
+      "const": 1
+    },
+    "catalog": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "field_definitions": {
+      "description": "Human-readable documentation of each field. Not validated structurally.",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "conventions": {
+      "description": "How the GLBs are built (units, axes, sampling, root motion, pairing, skinning, naming). Prose, keyed by topic.",
+      "type": "object",
+      "required": ["units", "axes", "sampling"],
+      "additionalProperties": { "type": "string" }
+    },
+    "skeleton": {
+      "description": "The 19 joints shared by every GLB, in skin joint order.",
+      "type": "array",
+      "minItems": 19,
+      "maxItems": 19,
+      "items": { "$ref": "#/$defs/joint" }
+    },
+    "directories": {
+      "description": "Number of animations in each directory.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/directory" },
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "categories": {
+      "description": "Move categories, keyed by category id as a string. category_ids and moves[].category_id refer to these keys.",
+      "type": "object",
+      "propertyNames": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+      "additionalProperties": { "$ref": "#/$defs/category" }
+    },
+    "animations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/animation" }
+    }
+  },
+  "$defs": {
+    "animation_id": {
+      "description": "Animation identifier: the GLB filename without its .glb extension. Lowercase letters, digits, and hyphens.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "filename": {
+      "description": "GLB filename. Must mirror the animation_id pattern in moves.schema.json.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*\\.glb$"
+    },
+    "directory": {
+      "type": "string",
+      "pattern": "^(moves|shared)(/[a-z0-9][a-z0-9-]*)+$"
+    },
+    "path": {
+      "description": "Path of the GLB inside the export: directory + '/' + filename.",
+      "type": "string",
+      "pattern": "^(moves|shared)(/[a-z0-9][a-z0-9-]*)+/[a-z0-9][a-z0-9-]*\\.glb$"
+    },
+    "move_id": {
+      "description": "Must mirror the move_id pattern in moves.schema.json.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]*$"
+    },
+    "slot_id": {
+      "description": "Must mirror slot_id_string in move-slots.schema.json.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "vector3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "number" }
+    },
+    "joint": {
+      "type": "object",
+      "required": ["index", "node", "parent", "rest_offset_m"],
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "description": "Joint index in the GLB skin (and in the game's bone stream).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18
+        },
+        "node": {
+          "description": "glTF node name of the joint.",
+          "type": "string",
+          "pattern": "^[a-z][a-z-]*$"
+        },
+        "parent": {
+          "description": "Node name of the parent joint, or null for the root (pelvis).",
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z-]*$"
+        },
+        "rest_offset_m": {
+          "description": "Joint position in the model's rest space, in metres (before the rest pose is lifted to stand on y = 0).",
+          "$ref": "#/$defs/vector3"
+        }
+      }
+    },
+    "category": {
+      "type": "object",
+      "required": ["id", "label", "directory", "vpg_slot_ids", "vpg_groups"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "integer", "minimum": 0 },
+        "label": {
+          "description": "Category label.",
+          "type": "string"
+        },
+        "directory": {
+          "description": "Directory this category's move animations are filed under.",
+          "$ref": "#/$defs/directory"
+        },
+        "vpg_slot_ids": {
+          "description": "VPG slots this category maps to (empty when none fits).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/slot_id" }
+        },
+        "vpg_groups": {
+          "description": "Slot groups of vpg_slot_ids.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/slot_id" }
+        }
+      }
+    },
+    "excluded_move": {
+      "type": "object",
+      "required": ["record", "key", "name", "category_id", "category", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "record": { "type": "integer", "minimum": 1 },
+        "key": { "type": "string" },
+        "name": { "type": "string" },
+        "category_id": { "type": "integer", "minimum": 0 },
+        "category": { "type": "string" },
+        "reason": { "type": "string" }
+      }
+    },
+    "move_use": {
+      "description": "A move record that plays this animation.",
+      "type": "object",
+      "required": ["record", "key", "name", "role", "category_id", "move_ids"],
+      "additionalProperties": false,
+      "properties": {
+        "record": {
+          "description": "Index of the move record in the game's move table.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "key": {
+          "description": "The record's AKI key (encodes move family and stage).",
+          "type": "string"
+        },
+        "rom_move_name": {
+          "description": "The record's name as stored in the game.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Display name of this stage of the move (e.g. part 2, reversal 1 of 4).",
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "description": "Which wrestler this animation drives in the record.",
+          "type": "string",
+          "enum": ["actor", "target"]
+        },
+        "category_id": {
+          "description": "Category of the record's move family, or null for leftover records with no category.",
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "move_ids": {
+          "description": "moves.json entries this record belongs to. Empty when the move has no VPG slot. Cross-file integrity requires separate validation.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/move_id" }
+        }
+      }
+    },
+    "pair_of_target": {
+      "type": "object",
+      "required": ["actor_id", "actor_path"],
+      "additionalProperties": false,
+      "properties": {
+        "actor_id": { "$ref": "#/$defs/animation_id" },
+        "actor_path": { "$ref": "#/$defs/path" }
+      }
+    },
+    "pair_of_actor": {
+      "type": "object",
+      "required": ["target_id", "target_path"],
+      "additionalProperties": false,
+      "properties": {
+        "target_id": { "$ref": "#/$defs/animation_id" },
+        "target_path": { "$ref": "#/$defs/path" }
+      }
+    },
+    "placement": {
+      "description": "Transform of the target root relative to the actor root: translate by translation_m, then rotate by yaw_degrees about +Y (rotation_xyzw is the same rotation as a quaternion).",
+      "type": "object",
+      "required": ["translation_m", "yaw_degrees", "rotation_xyzw", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "translation_m": { "$ref": "#/$defs/vector3" },
+        "yaw_degrees": { "type": "number" },
+        "rotation_xyzw": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "type": "number" }
+        },
+        "raw": {
+          "description": "The same placement in game units: turn in 1/1024ths of a circle, distance in game units.",
+          "type": "object",
+          "required": ["turn_units", "distance_units"],
+          "additionalProperties": false,
+          "properties": {
+            "turn_units": { "type": "integer" },
+            "distance_units": { "type": "integer" }
+          }
+        },
+        "status": {
+          "description": "How the placement is known: Confidence (likely, hypothesis), inferred from the move's category, or assumed from spot checks.",
+          "type": "string",
+          "enum": [
+            "likely",
+            "hypothesis",
+            "inferred from category (front grapple)",
+            "inferred from category (back grapple)",
+            "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+          ]
+        }
+      }
+    },
+    "identical": {
+      "type": "object",
+      "required": ["id", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/animation_id" },
+        "path": { "$ref": "#/$defs/path" }
+      }
+    },
+    "animation": {
+      "type": "object",
+      "required": [
+        "id",
+        "path",
+        "filename",
+        "name",
+        "group",
+        "directory",
+        "role",
+        "keyframes",
+        "played_half_frames",
+        "samples",
+        "duration_seconds"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/animation_id" },
+        "path": { "$ref": "#/$defs/path" },
+        "filename": { "$ref": "#/$defs/filename" },
+        "name": {
+          "description": "Display name; also the glTF animation name inside the GLB.",
+          "type": "string",
+          "minLength": 1
+        },
+        "group": {
+          "type": "string",
+          "enum": ["moves", "shared"]
+        },
+        "directory": { "$ref": "#/$defs/directory" },
+        "role": {
+          "type": ["string", "null"],
+          "enum": ["actor", "target", null]
+        },
+        "keyframes": { "type": "integer", "minimum": 1 },
+        "played_half_frames": { "type": "integer", "minimum": 0 },
+        "samples": { "type": "integer", "minimum": 1 },
+        "duration_seconds": { "type": "number", "minimum": 0 },
+        "moves": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/move_use" }
+        },
+        "category_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "wrestlers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "shared_by_all_wrestlers": {
+          "type": "boolean",
+          "const": true
+        },
+        "pair": {
+          "oneOf": [
+            { "$ref": "#/$defs/pair_of_target" },
+            { "$ref": "#/$defs/pair_of_actor" }
+          ]
+        },
+        "placement": { "$ref": "#/$defs/placement" },
+        "identical_to": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/identical" }
+        },
+        "notes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
+      },
+      "allOf": [
+        {
+          "description": "Move animations list their moves, categories, and wrestlers and always have a role.",
+          "if": { "properties": { "group": { "const": "moves" } }, "required": ["group"] },
+          "then": {
+            "required": ["moves", "category_ids", "wrestlers"],
+            "properties": { "role": { "enum": ["actor", "target"] } },
+            "not": { "required": ["shared_by_all_wrestlers"] }
+          }
+        },
+        {
+          "description": "Shared animations belong to every wrestler and to no single move.",
+          "if": { "properties": { "group": { "const": "shared" } }, "required": ["group"] },
+          "then": {
+            "required": ["shared_by_all_wrestlers"],
+            "properties": { "role": { "const": null } },
+            "allOf": [
+              { "not": { "required": ["moves"] } },
+              { "not": { "required": ["pair"] } },
+              { "not": { "required": ["placement"] } }
+            ]
+          }
+        },
+        {
+          "description": "A target animation always names its actor; only targets carry a placement.",
+          "if": { "properties": { "role": { "const": "target" } }, "required": ["role"] },
+          "then": {
+            "required": ["pair"],
+            "properties": { "pair": { "$ref": "#/$defs/pair_of_target" } }
+          },
+          "else": {
+            "not": { "required": ["placement"] }
+          }
+        },
+        {
+          "description": "An actor animation's pair, when present, names its target.",
+          "if": { "properties": { "role": { "const": "actor" } }, "required": ["role"] },
+          "then": {
+            "properties": { "pair": { "$ref": "#/$defs/pair_of_actor" } }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,69 @@
+import type { Wrestler } from "./Wrestler";
+import type { Vec2, Vec3 } from "./geometry";
+import { rotate } from "./geometry";
+import { Location } from "./location";
+import type { AnimationPlayer } from "./animation";
+
+export interface BodySetup {
+  readonly position: Vec3;
+  readonly yaw: number;
+  readonly speed: 1 | 2 | 3;
+  readonly movementStyle: number;
+}
+
+export interface Run {
+  direction: Vec2;
+  corner: number | null;
+  bits: number;
+  ropes: number;
+  reboundsLeft: number;
+  startedAt: number;
+  reboundSide: number;
+  turnFrom: number;
+  timer: number;
+}
+
+/** Spatial state only. Condition/Spirit implementations will supply leg/Special!. */
+export class Body {
+  readonly position: Vec3;
+  previousPosition: Vec3;
+  yaw: number;
+  previousYaw: number;
+  readonly loc = new Location();
+  readonly speed: 1 | 2 | 3;
+  readonly movementStyle: number;
+  leg = 50;
+  special = false;
+  available = true;
+  focus: Wrestler | null = null;
+  animation: AnimationPlayer | null = null;
+  pose: readonly Vec3[] = [];
+  previousPose: readonly Vec3[] = [];
+  turnDirection: -1 | 1 | null = null;
+  readonly run: Run = {
+    direction: { x: 0, z: 0 }, corner: null, bits: 0, ropes: 0,
+    reboundsLeft: -1, startedAt: -1, reboundSide: 0, turnFrom: 0, timer: 0,
+  };
+
+  constructor(setup: BodySetup) {
+    if (![setup.position.x, setup.position.y, setup.position.z, setup.yaw].every(Number.isFinite)) throw new Error("Nonfinite wrestler transform");
+    if (![1,2,3].includes(setup.speed) || !Number.isInteger(setup.movementStyle) || setup.movementStyle < 0 || setup.movementStyle > 6) {
+      throw new Error("Unsupported locomotion profile");
+    }
+    this.position = { ...setup.position };
+    this.previousPosition = { ...setup.position };
+    this.yaw = this.previousYaw = setup.yaw;
+    this.speed = setup.speed;
+    this.movementStyle = setup.movementStyle;
+  }
+
+  get joints(): readonly Vec3[] {
+    if (!this.animation) throw new Error("Locomotion requires a sampled animation");
+    return this.animation.localJoints().map(joint => {
+      const v = rotate(joint, this.yaw);
+      return { x: this.position.x + v.x, y: this.position.y + v.y, z: this.position.z + v.z };
+    });
+  }
+
+  get pelvis(): Vec3 { return this.joints[0]; }
+}

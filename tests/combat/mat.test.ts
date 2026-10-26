@@ -1,0 +1,1075 @@
+import { describe, expect, it, vi } from "vitest";
+import { combatCatalog } from "../../src/data/combat/catalog";
+import { movementData, ringGeometry } from "../../src/data/combat/movement";
+import type { MoveRecord, Profile, ResolvedMoveset } from "../../src/data/combat/types";
+import { VirtualPad } from "../../src/game/VirtualController";
+import type { AnimationClip, ClipLibrary } from "../../src/game/combat/animation";
+import { availableAttack } from "../../src/game/combat/attackSelection";
+import type { AttackCatalog, AttackMove } from "../../src/game/combat/attackSelection";
+import { CombatTimers } from "../../src/game/combat/combatTimers";
+import { CombatCondition } from "../../src/game/combat/condition";
+import { Grapples } from "../../src/game/combat/grapples";
+import { lockupPick } from "../../src/game/combat/grappleRules";
+import { BUTTON } from "../../src/game/combat/input/buttons";
+import { LOCATION } from "../../src/game/combat/location";
+import { Locomotion } from "../../src/game/combat/locomotion";
+import { Match } from "../../src/game/combat/Match";
+import { Mat } from "../../src/game/combat/mat";
+import type {
+  GroundGrappleSetup,
+  MatDefeat,
+  MatReleasePlan,
+  MatReleaseReason,
+  PinCoverPlan,
+  RolloverPlan,
+} from "../../src/game/combat/mat";
+import {
+  canRopeBreakPin,
+  canRopeBreakSubmission,
+  chooseGroundGrapple,
+  groundGrappleBaseSlot,
+  groundGrappleSpecialSlot,
+  HOLD_WRENCH_INTERVAL,
+  initialPinTimer,
+  initialSubmissionEscapeTimer,
+  pinLastDamageTerm,
+  pinMashBonus,
+  shouldTapOut,
+  stepPinTimer,
+  stepSubmissionTimer,
+} from "../../src/game/combat/matRules";
+import type { PinTimerState, RefereeCount, SubmissionTimerState } from "../../src/game/combat/matRules";
+import { moveEnding } from "../../src/game/combat/moveEndings";
+import { Recovery } from "../../src/game/combat/recovery";
+import { Reversals } from "../../src/game/combat/reversals";
+import { CombatSpirit } from "../../src/game/combat/spirit";
+import { StrikeCombat } from "../../src/game/combat/strikeCombat";
+import { STATE } from "../../src/game/combat/types";
+import type { Vec2 } from "../../src/game/combat/geometry";
+
+function makeProfile(base: Profile, overrides: Partial<Record<number, number>> = {}): Profile {
+  const parameters = [...base.parameters];
+  for (let i = 10; i <= 19; i++) parameters[i] = 3;
+  parameters[2] = 0; // disable random bleed unless requested
+  parameters[3] = 4;
+  parameters[4] = 2;
+  parameters[5] = 1;
+  parameters[22] = 1;
+  for (const [k, v] of Object.entries(overrides)) {
+    if (v !== undefined) parameters[Number(k)] = v;
+  }
+  return { ...base, parameters: Object.freeze(parameters) };
+}
+
+interface HarnessOptions {
+  readonly profiles?: readonly [Profile, Profile];
+  readonly movesets?: readonly [ResolvedMoveset, ResolvedMoveset];
+  readonly catalog?: AttackCatalog;
+  readonly ropeBreakEnabled?: () => boolean;
+}
+
+function createHarness(options: HarnessOptions = {}) {
+  const catalog = options.catalog ?? combatCatalog;
+  const clipLengths = new Map<number, number>();
+  const clips: ClipLibrary = {
+    get(file: number): AnimationClip {
+      let length = clipLengths.get(file);
+      let endCode = 2;
+      let endTurn = 0;
+      let locationCode: number | null = 0;
+      if (length === undefined) {
+        try {
+          const def = combatCatalog.clip(file);
+          length = def.length;
+          endCode = def.endCode;
+          endTurn = def.endTurn;
+          locationCode = def.locationCode;
+        } catch {
+          length = 6;
+        }
+      }
+      return {
+        file,
+        id: `clip-${file}`,
+        length,
+        playedHalfFrames: length,
+        endCode,
+        endTurn,
+        locationCode,
+        frames: Array.from({ length: length + 1 }, () => [
+          { x: 0, y: 20, z: 0 }, // 0: pelvis
+          { x: 0, y: 20, z: 10 },
+          { x: 0, y: 20, z: 25 },
+          { x: 0, y: 20, z: 35 },
+          { x: 0, y: 20, z: 45 }, // 4: head (+z in local space)
+          { x: -10, y: 20, z: -20 },
+          { x: -10, y: 20, z: -10 },
+          { x: -10, y: 20, z: -45 }, // 7: left foot (-z in local space)
+          ...Array.from({ length: 6 }, () => ({ x: 0, y: 20, z: 0 })),
+          { x: 10, y: 20, z: -45 }, // 14: right foot (-z in local space)
+          ...Array.from({ length: 4 }, () => ({ x: 0, y: 20, z: 0 })),
+        ]),
+      };
+    },
+  };
+
+  const spirit = new CombatSpirit();
+  const condition = new CombatCondition({
+    spirit,
+    isSpecialSlot: slot => Boolean(combatCatalog.slots.get(slot)?.special),
+  });
+  const timerCondition = (w: Parameters<CombatCondition["timerCondition"]>[0]) => condition.timerCondition(w);
+  const timers = new CombatTimers(timerCondition);
+  const regions = Object.freeze({
+    spirit: spirit.region,
+    condition: condition.region,
+    timers: timers.region,
+  });
+
+  const motion = new Locomotion({
+    data: movementData,
+    geometry: ringGeometry,
+    clips,
+    injury: w => condition.injury(w),
+    standingUpdate: w => timers.standingUpdate(w),
+  });
+
+  const recovery = new Recovery({
+    states: motion.states,
+    clips,
+    timers,
+    condition: timerCondition,
+    stunPlayback: () => ({
+      waiting: { file: 11737, loop: true, rootMotion: false },
+      recovering: { file: 12153, loop: false, rootMotion: false },
+    }),
+    lyingPlayback: () => ({ file: 11737, loop: true, rootMotion: false }),
+    recoveryPlayback: () => ({ file: 12153, loop: false, rootMotion: false }),
+    lyingContext: w => condition.lyingContext(w),
+    treeOfWoeStrong: () => false,
+    selectGetUp: () => 79,
+    blockers: () => ({ obstructed: false, opponentTaunting: false, opponentRunningAtYou: false }),
+    forceFifteen: () => false,
+    prepareLyingEntrySuccess: () => () => {},
+    missing: () => {},
+    afterUpdate: (w, m) => motion.physics(w, m),
+  });
+
+  let refCount: RefereeCount | null = 0;
+  let pinCover: PinCoverPlan | null = {
+    actor: { file: 11737, loop: true, rootMotion: false },
+    receiver: { file: 11738, loop: true, rootMotion: false },
+    placement: { translation: { x: 0, y: 0, z: 0 }, yaw: 0 },
+  };
+  let releasePlan: ((reason: MatReleaseReason) => MatReleasePlan | null) = reason => ({
+    kind: "immediate",
+    actorState: 48,
+    receiverState: reason === "kickOut" ? 48 : 49,
+  });
+  let crawlPlan: Vec2 | false | null = false;
+  let groundSetupPlan: GroundGrappleSetup | null = {
+    actor: { file: 11737, loop: false, rootMotion: false },
+    receiver: { file: 11738, loop: false, rootMotion: false },
+  };
+  let dragPlan: (() => void) | null = null;
+  let rolloverPlan: RolloverPlan | null = null;
+  const defeats: MatDefeat[] = [];
+  const missingGaps: string[] = [];
+
+  clipLengths.set(11737, 4);
+  clipLengths.set(11738, 4);
+
+  let mat!: Mat;
+  let grapples!: Grapples;
+  let reversals!: Reversals;
+
+  const combat = new StrikeCombat({
+    motion,
+    clips,
+    catalog,
+    timings: combatCatalog.timings,
+    placement: () => ({ translation: { x: 0, y: 0, z: 0 }, yaw: 0 }),
+    radii: () => Array(19).fill(30),
+    condition: timerCondition,
+    injury: w => condition.injury(w),
+    companion: w => spirit.isCompanion(w),
+    grab: (w, m) => grapples.request(w, m),
+    defense: {
+      grappleBlock: (w, m) => reversals.requestGrappleBlock(w, m),
+      runningEvadeR: (w, m) => reversals.requestRunningEvadeR(w, m),
+      runningEvadeL: (w, m) => reversals.requestRunningEvadeL(w, m),
+    },
+    mat: { rollover: (w, m) => mat.requestRollover(w, m) },
+    strikeDamage: (target, hit, m) => condition.applyStrikeHit(target, hit, m),
+    pairedDamage: (move, m) => { condition.applyPairedHit(move, m); },
+    receiverEnd: move => timers.startStun(move.receiver, { type: 2 }),
+    reactionEnd: w => timers.startStun(w, { type: 2 }),
+    freshCut: w => condition.markBleeding(w),
+    blockSpirit: w => condition.blockSpirit(w),
+    prepareHold: (move, end, m) => mat.prepareHold(move, end, m),
+    prepareOtherLink: (move, end, m) => {
+      if (end.kind === "lockup") {
+        return grapples.prepareLockup(move.actor, move.receiver, { ...move.actor.engagement!.hold }, m, move.actor.engagement!);
+      }
+      return reversals.prepareChainedLink(move, end.slot, m);
+    },
+  });
+
+  mat = new Mat({
+    states: motion.states,
+    clips,
+    catalog,
+    moves: combat.counters.moves,
+    placement: () => ({ translation: { x: 0, y: 0, z: 0 }, yaw: 0 }),
+    spirit,
+    condition,
+    walls: ringGeometry.walls,
+    ropeBreakEnabled: options.ropeBreakEnabled,
+    refereeCount: () => refCount,
+    pinPlayback: () => pinCover,
+    releasePlayback: (_pair, reason) => releasePlan(reason),
+    submissionCrawl: () => crawlPlan,
+    groundSetup: () => groundSetupPlan,
+    groundDrag: () => dragPlan,
+    rollover: () => rolloverPlan,
+    onDefeat: outcome => { defeats.push(outcome); },
+    missing: (_w, gap) => { missingGaps.push(gap); },
+    afterUpdate: (w, m) => { if (!mat.pending(w)) motion.physics(w, m); },
+  });
+
+  reversals = new Reversals({
+    states: motion.states,
+    clips,
+    catalog,
+    timings: combatCatalog.timings,
+    variants: combatCatalog.reversalVariants,
+    moves: combat.counters.moves,
+    grapples: () => grapples,
+    condition: w => {
+      const c = condition.snapshot(w), s = spirit.snapshot(w);
+      return { health: c.health, maxHealth: c.maxHealth, spirit: s.spirit, special: s.special };
+    },
+    companion: w => spirit.isCompanion(w),
+    blockPlayback: () => ({ file: 11878 }),
+    grabCounter: () => null,
+    afterUpdate: (w, m) => { if (!reversals.pending(w)) motion.physics(w, m); },
+  });
+
+  grapples = new Grapples({
+    states: motion.states,
+    clips,
+    catalog,
+    moves: combat.counters.moves,
+    special: w => spirit.snapshot(w).special,
+    contacts: () => [],
+    lockup: () => ({
+      actor: { file: 11905, loop: true, rootMotion: false },
+      receiver: { file: 11906, loop: true, rootMotion: false },
+      position: () => {},
+    }),
+    release: () => ({
+      actor: { file: 11737, loop: false, rootMotion: false },
+      receiver: { file: 11738, loop: false, rootMotion: false },
+    }),
+    pick: pair => lockupPick(pair, pair.actor.pad, spirit.isCompanion(pair.receiver)),
+    grabResponse: (w, c, m) => reversals.grabResponse(w, c, m),
+    checkReversal: (d, p, m) => reversals.checkLockupReversal(d, p, m),
+    reversedMove: (p, c, m) => reversals.reversedMove(p, c, m),
+    option: () => null,
+    walkDelta: pair => motion.lockupWalkDelta(pair.actor, pair.receiver),
+    outsideSlot: () => null,
+    divertToStrike: (w, m) => { m.setState(w, 1); combat.strikes.requestStanding(w, m); },
+    groundGrapple: (actor, target, m) => mat.requestGroundGrapple(actor, target, m),
+    missing: (_w, gap) => { missingGaps.push(gap); },
+    afterUpdate: (w, m) => { if (!grapples.pending(w)) motion.physics(w, m); },
+  });
+
+  const roster = combatCatalog.wrestlers;
+  const profiles = options.profiles ?? [makeProfile(roster[0].profile), makeProfile(roster[1].profile)];
+  const movesets = options.movesets ?? [roster[0].moveset, roster[1].moveset];
+  const pads = [new VirtualPad(), new VirtualPad()];
+  const match = new Match({ seed: 12345n, states: motion.states, animation: motion });
+  const players = pads.map((source, index) =>
+    match.addWrestler({
+      source,
+      state: STATE.STANDING,
+      regions,
+      profile: profiles[index],
+      moveset: movesets[index],
+      body: { position: { x: 0, y: 90, z: index === 0 ? 40 : 0 }, yaw: 0, speed: 2, movementStyle: 0 },
+    }),
+  );
+  motion.initializeFocus(match);
+
+  return {
+    match,
+    pads,
+    players,
+    spirit,
+    condition,
+    timers,
+    recovery,
+    combat,
+    mat,
+    grapples,
+    clipLengths,
+    defeats,
+    missingGaps,
+    setRefereeCount: (value: RefereeCount | null) => { refCount = value; },
+    setPinCover: (value: PinCoverPlan | null) => { pinCover = value; },
+    setReleasePlan: (fn: (reason: MatReleaseReason) => MatReleasePlan | null) => { releasePlan = fn; },
+    setCrawlPlan: (value: Vec2 | false | null) => { crawlPlan = value; },
+    setGroundSetup: (value: GroundGrappleSetup | null) => { groundSetupPlan = value; },
+    setDragPlan: (value: (() => void) | null) => { dragPlan = value; },
+    setRolloverPlan: (value: RolloverPlan | null) => { rolloverPlan = value; },
+    ticks: (n: number) => { for (let i = 0; i < n; i++) match.update(); },
+  };
+}
+
+describe("Milestone 8 — Pure pin kick-out formulas (MOVE-SYSTEM §9)", () => {
+  it("maps lastDamage across all four T_last buckets", () => {
+    expect(pinLastDamageTerm(0)).toBe(10);
+    expect(pinLastDamageTerm(15)).toBe(10);
+    expect(pinLastDamageTerm(16)).toBe(15);
+    expect(pinLastDamageTerm(30)).toBe(15);
+    expect(pinLastDamageTerm(31)).toBe(20);
+    expect(pinLastDamageTerm(45)).toBe(20);
+    expect(pinLastDamageTerm(46)).toBe(25);
+    expect(pinLastDamageTerm(120)).toBe(25);
+  });
+
+  it("retains intermediate fractions, floors once, caps R>=90 at 87 when Spirit>=90, and clamps at 15", () => {
+    // 53/5 (10.6) + 20 + 95 + 2*3 (6) - (40/3 (13.3333) + 101/2 (50.5)) + (22.5 - 15 (7.5))
+    // = 131.6 - 63.8333... + 7.5 = 75.2666... -> floor = 75
+    expect(initialPinTimer({
+      pinnerSpirit: 53,
+      lastDamage: 35,
+      timesPinnedBefore: 3,
+      spirit: 40,
+      health: 101,
+      avgDamage30s: 22.5,
+    })).toBe(75);
+
+    // Fresh wrestler: 50/5 + 10 + 95 + 0 - (50/3 + 255/2) + 0 = 115 - 144.166... = -29.166 -> floor -30 -> max(15, R) = 15
+    expect(initialPinTimer({
+      pinnerSpirit: 50,
+      lastDamage: 10,
+      timesPinnedBefore: 0,
+      spirit: 50,
+      health: 255,
+      avgDamage30s: 12,
+    })).toBe(15);
+
+    // High R with Spirit >= 90 caps at 87 so he always kicks out on update 88 (< 90 count-3).
+    expect(initialPinTimer({
+      pinnerSpirit: 100,
+      lastDamage: 50,
+      timesPinnedBefore: 5,
+      spirit: 90,
+      health: 10,
+      avgDamage30s: 35,
+    })).toBe(87);
+
+    // Same setup at Spirit = 89 does NOT get the 87 cap.
+    expect(initialPinTimer({
+      pinnerSpirit: 100,
+      lastDamage: 50,
+      timesPinnedBefore: 5,
+      spirit: 89,
+      health: 10,
+      avgDamage30s: 35,
+    })).toBeGreaterThan(90);
+  });
+
+  it("applies referee-count mash bonuses, 3-update press spacing, tilted-stick hold at 0, and <0 kick-out", () => {
+    expect(pinMashBonus(0, 1, 0)).toBe(0);
+    expect(pinMashBonus(0, 2, 0)).toBe(1);
+    expect(pinMashBonus(1, 1, 0)).toBe(1);
+    expect(pinMashBonus(2, 1, 0)).toBe(2);
+    expect(pinMashBonus(2, 1, 15)).toBe(2);
+    expect(pinMashBonus(2, 1, 16)).toBe(3);
+
+    let state: PinTimerState = {
+      remaining: 2,
+      lastTick: -1,
+      lastPress: -Infinity,
+      acceptedPresses: 0,
+      updatesAtTwo: 0,
+    };
+    // Tick 0: no mash -> 2 -> 1 (not kicked out)
+    let res = stepPinTimer(state, { tick: 0, pressed: 0, stickTilted: false, refereeCount: 0 });
+    state = res.state;
+    expect(state.remaining).toBe(1);
+    expect(res.kickedOut).toBe(false);
+
+    // Tick 1: remaining 1 -> 0 (still NOT kicked out; kick-out requires < 0!)
+    res = stepPinTimer(state, { tick: 1, pressed: 0, stickTilted: false, refereeCount: 0 });
+    state = res.state;
+    expect(state.remaining).toBe(0);
+    expect(res.kickedOut).toBe(false);
+
+    // Tick 2: stick tilted holds countdown at 0 instead of dropping to -1
+    res = stepPinTimer(state, { tick: 2, pressed: 0, stickTilted: true, refereeCount: 0 });
+    state = res.state;
+    expect(state.remaining).toBe(0);
+    expect(res.kickedOut).toBe(false);
+
+    // Tick 3: stick released -> 0 - 1 = -1 < 0 -> kicks out!
+    res = stepPinTimer(state, { tick: 3, pressed: 0, stickTilted: false, refereeCount: 0 });
+    expect(res.kickedOut).toBe(true);
+  });
+
+  it("tracks the 16-update count-2 mash escalation from -2 to -3", () => {
+    let state: PinTimerState = {
+      remaining: 100,
+      lastTick: -1,
+      lastPress: -Infinity,
+      acceptedPresses: 0,
+      updatesAtTwo: 0,
+    };
+    // Tick 0 (updatesAtTwo = 0 < 16): press A -> -1 base - 2 bonus = 97
+    let res = stepPinTimer(state, { tick: 0, pressed: BUTTON.A, stickTilted: false, refereeCount: 2 });
+    state = res.state;
+    expect(state.remaining).toBe(97);
+    expect(state.updatesAtTwo).toBe(1);
+
+    // Ticks 1..15 (15 more updates at count 2 -> updatesAtTwo reaches 16)
+    for (let t = 1; t <= 15; t++) {
+      res = stepPinTimer(state, { tick: t, pressed: 0, stickTilted: false, refereeCount: 2 });
+      state = res.state;
+    }
+    expect(state.updatesAtTwo).toBe(16);
+    expect(state.remaining).toBe(82);
+
+    // Tick 16 (updatesAtTwo = 16 >= 16): press A -> -1 base - 3 bonus = 78
+    res = stepPinTimer(state, { tick: 16, pressed: BUTTON.A, stickTilted: false, refereeCount: 2 });
+    expect(res.state.remaining).toBe(78);
+  });
+});
+
+describe("Milestone 8 — Pure submission & tap-out formulas (DAMAGE-SYSTEM §7)", () => {
+  it("computes initial submission escape countdown with Special!=60 and (-Health) term", () => {
+    expect(initialSubmissionEscapeTimer({ attackerSpirit: 90, spirit: 10, health: 20, special: true })).toBe(60);
+    // (300 + 80/2 - 40/4 - 200) / 2 = (300 + 40 - 10 - 200) / 2 = 65
+    expect(initialSubmissionEscapeTimer({ attackerSpirit: 80, spirit: 40, health: 200, special: false })).toBe(65);
+    // Lower health produces a longer initial countdown per traced formula:
+    // (300 + 40 - 10 - 50) / 2 = 140
+    expect(initialSubmissionEscapeTimer({ attackerSpirit: 80, spirit: 40, health: 50, special: false })).toBe(140);
+  });
+
+  it("steps submission escape timer with 4th-press bonus and strictly <0 termination", () => {
+    let state: SubmissionTimerState = {
+      remaining: 13,
+      lastTick: -1,
+      lastPress: -Infinity,
+      acceptedPresses: 0,
+    };
+    // Press every 3 updates: ticks 0 (press 1), 3 (press 2), 6 (press 3), 9 (press 4 -> extra -1!)
+    for (let t = 0; t <= 9; t++) {
+      const pressed = t % 3 === 0 ? BUTTON.A : 0;
+      const res = stepSubmissionTimer(state, { tick: t, pressed });
+      state = res.state;
+      expect(res.escaped).toBe(false);
+    }
+    // 10 updates (-10) + 1 fourth-press bonus (-1) -> remaining = 2
+    expect(state.acceptedPresses).toBe(4);
+    expect(state.remaining).toBe(2);
+
+    // Tick 10 -> 1, Tick 11 -> 0 (not escaped yet!), Tick 12 -> -1 (escaped!)
+    state = stepSubmissionTimer(state, { tick: 10, pressed: 0 }).state;
+    expect(state.remaining).toBe(1);
+    const atZero = stepSubmissionTimer(state, { tick: 11, pressed: 0 });
+    expect(atZero.state.remaining).toBe(0);
+    expect(atZero.escaped).toBe(false);
+    const belowZero = stepSubmissionTimer(atZero.state, { tick: 12, pressed: 0 });
+    expect(belowZero.escaped).toBe(true);
+  });
+
+  it("gates tap-out on submission flag, Spirit <= 90, and targeted partHit joint === 0", () => {
+    expect(shouldTapOut({
+      recordSubmission: true,
+      defenderSpirit: 90,
+      joints: [50, 50, 50, 0, 50],
+      partHit: "legs",
+    })).toBe(true);
+    // Spirit 91 resists tap-out
+    expect(shouldTapOut({
+      recordSubmission: true,
+      defenderSpirit: 91,
+      joints: [50, 50, 50, 0, 50],
+      partHit: "legs",
+    })).toBe(false);
+    // Non-submission 0x400 hold never taps out
+    expect(shouldTapOut({
+      recordSubmission: false,
+      defenderSpirit: 20,
+      joints: [0, 0, 0, 0, 0],
+      partHit: "head",
+    })).toBe(false);
+    // Depleted non-targeted joint does not tap out
+    expect(shouldTapOut({
+      recordSubmission: true,
+      defenderSpirit: 40,
+      joints: [0, 50, 50, 0.3, 0],
+      partHit: "legs",
+    })).toBe(false);
+  });
+});
+
+describe("Milestone 8 — Worked example: Figure 4 Leg Lock (DAMAGE-SYSTEM §9)", () => {
+  it.each([
+    { special: false, openHealth: 7, openMax: 1, wrenchHealth: 4, wrenchMax: 1 },
+    { special: true, openHealth: 9, openMax: 2, wrenchHealth: 6, wrenchMax: 1 },
+  ])("reproduces exact opening and 31-update wrench math for Special!=$special", ({
+    special,
+    openHealth,
+    openMax,
+    wrenchHealth,
+    wrenchMax,
+  }) => {
+    // Find a wrestler with Figure 4 Leg Lock (master 11760 -> record 1534, continuation 11761 -> record 1535)
+    const flairLike = combatCatalog.wrestlers.find(w =>
+      [...w.moveset.slots.values()].some(s => s?.master === 11760),
+    )!;
+    const figure4Slot = [...flairLike.moveset.slots.values()].find(s => s?.master === 11760)!;
+    expect(figure4Slot.record).toBe(1534);
+    expect(figure4Slot.continuationSlot).not.toBeNull();
+
+    const expert = makeProfile(flairLike.profile, { 22: 0 }); // Expert
+    const novice = makeProfile(combatCatalog.wrestlers[1].profile, { 22: 2 }); // Novice
+    const h = createHarness({
+      profiles: [expert, novice],
+      movesets: [flairLike.moveset, combatCatalog.wrestlers[1].moveset],
+    });
+    const [attacker, defender] = h.players;
+    h.clipLengths.set(16380, 4);
+    h.clipLengths.set(16381, 4);
+
+    // Attacker legs = 35.0, Spirit = 84, Defender Spirit = 20 (gap = 64)
+    h.condition.set(attacker, { joints: [50, 50, 50, 35, 50] });
+    h.spirit.set(attacker, { spirit: 84, mode: special ? "special" : "normal", timer: special ? 600 : 0 });
+    h.spirit.set(defender, { spirit: 20 });
+
+    h.combat.counters.moves.start(attacker, figure4Slot.slot, attacker, defender, h.match, 85, 86, undefined, "move");
+    // PairedMoves finishes a 4-frame clip after 3 advances (length - frame = 4 - 3 < 2)
+    h.ticks(3);
+
+    // Opening move completed -> atomically entered 72/73!
+    expect([attacker.state, defender.state]).toEqual([72, 73]);
+    const afterOpen = h.condition.snapshot(defender);
+    expect(255 - afterOpen.health).toBe(openHealth);
+    expect(255 - afterOpen.maxHealth).toBe(openMax);
+    expect(afterOpen.lastDamage).toBe(openHealth);
+    // No submission skill bonus on opening move (defender was in 86): 3 legs, 3 flying
+    expect(afterOpen.joints).toEqual([50, 50, 50, 47, 47]);
+    // Mode 0 logged in 30s DamageLog
+    expect(h.condition.damageLog(defender, h.match.tick)).toEqual({ hits: 1, damage: openHealth, average: openHealth });
+
+    // Lock Spirits back to 84 vs 20 before wrench #1 to verify exact §9 wrench factors
+    h.spirit.set(attacker, { spirit: 84, mode: special ? "special" : "normal", timer: special ? 600 : 0 });
+    h.spirit.set(defender, { spirit: 20 });
+
+    // 30 updates: no wrench yet
+    h.ticks(HOLD_WRENCH_INTERVAL - 1);
+    expect(h.mat.submissionSnapshot(defender)?.wrenches).toBe(0);
+    expect(h.condition.snapshot(defender).joints).toEqual([50, 50, 50, 47, 47]);
+
+    // 31st update: wrench #1 hits in Mode 1 + Expert-vs-Novice (+1.0) skill bonus!
+    h.ticks(1);
+    expect(h.mat.submissionSnapshot(defender)?.wrenches).toBe(1);
+    const afterWrench = h.condition.snapshot(defender);
+    expect(afterOpen.health - afterWrench.health).toBe(wrenchHealth);
+    expect(afterOpen.maxHealth - afterWrench.maxHealth).toBe(wrenchMax);
+    // Mode 1: NOT logged in 30s DamageLog, and lastDamage from opening move is preserved!
+    expect(h.condition.damageLog(defender, h.match.tick)).toEqual({ hits: 1, damage: openHealth, average: openHealth });
+    expect(afterWrench.lastDamage).toBe(openHealth);
+    // Joint damage: 2 + 1.0 = 3.0 legs, 2 + 1.0 = 3.0 flying -> 44.0, 44.0
+    expect(afterWrench.joints).toEqual([50, 50, 50, 44, 44]);
+  });
+
+  it("raises a submission defeat on a 31-update wrench when targeted joint reaches 0 at Spirit <= 90, and sets afterSubmission=true on escape", () => {
+    const flairLike = combatCatalog.wrestlers.find(w =>
+      [...w.moveset.slots.values()].some(s => s?.master === 11760),
+    )!;
+    const figure4Slot = [...flairLike.moveset.slots.values()].find(s => s?.master === 11760)!;
+    const continuation = availableAttack(flairLike.moveset, figure4Slot.continuationSlot!, combatCatalog)!;
+
+    const h = createHarness({
+      profiles: [makeProfile(flairLike.profile, { 22: 0 }), makeProfile(combatCatalog.wrestlers[1].profile, { 22: 2 })],
+      movesets: [flairLike.moveset, combatCatalog.wrestlers[1].moveset],
+    });
+    const [attacker, defender] = h.players;
+
+    // Case A: Escape sets LastDamage = 180 on state 49 get-up
+    h.condition.set(defender, { health: 255, lastDamage: 10 });
+    h.spirit.set(attacker, { spirit: 0 });
+    h.spirit.set(defender, { spirit: 100 });
+    // (300 + 0 - 25 - 255) / 2 = 10 updates -> escapes on update 11!
+    h.mat.startSubmission(attacker, continuation, attacker, defender, h.match);
+    expect(h.mat.submissionSnapshot(defender)?.remaining).toBe(10);
+    h.ticks(11);
+    expect([attacker.state, defender.state]).toEqual([48, 49]);
+    expect(h.condition.snapshot(defender).afterSubmission).toBe(true);
+    // LastDamage=180 override -> B4 = 3*180 + 180 - (255+100)/2 - 80*1 = 720 - 177.5 - 80 = 462.5 -> floor = 462 (ticks once on entry turn -> 461)
+    expect(h.timers.snapshot(defender).getUp).toBeGreaterThan(400);
+
+    // Case B: Tap-out at wrench #1 when legs drops to 0 and Spirit <= 90
+    h.match.setState(attacker, 1);
+    h.match.setState(defender, 1);
+    h.condition.set(defender, { health: 40, joints: [50, 50, 50, 2.5, 50] });
+    h.spirit.set(attacker, { spirit: 80 });
+    h.spirit.set(defender, { spirit: 85 });
+    h.mat.startSubmission(attacker, continuation, attacker, defender, h.match);
+    h.ticks(HOLD_WRENCH_INTERVAL);
+    expect(h.defeats).toHaveLength(1);
+    expect(h.defeats[0]).toMatchObject({ kind: "submission", winner: attacker, loser: defender });
+    expect(h.condition.snapshot(defender).joints[3]).toBe(0);
+  });
+
+  it("does not apply submission skill bonus or tap-out to non-submission 0x400 holds", () => {
+    // Find a 0x400 hold whose record.submission is false (e.g. Head Pound / Choke Takedown)
+    let nonSubOwner = combatCatalog.wrestlers[0];
+    let nonSubCont: AttackMove | null = null;
+    for (const w of combatCatalog.wrestlers) {
+      for (const s of w.moveset.slots.values()) {
+        if (!s || s.slot < 292) continue;
+        const move = availableAttack(w.moveset, s.slot, combatCatalog);
+        if (move && !move.record.submission && (combatCatalog.records.get(w.moveset.slots.get(s.parentSlot!)!.record)!.flags & 0x400)) {
+          if (move.record.jointDamage.some(d => d > 0)) {
+            nonSubOwner = w;
+            nonSubCont = move;
+            break;
+          }
+        }
+      }
+      if (nonSubCont) break;
+    }
+    expect(nonSubCont).not.toBeNull();
+    const h = createHarness({
+      profiles: [makeProfile(nonSubOwner.profile, { 22: 0 }), makeProfile(combatCatalog.wrestlers[1].profile, { 22: 2 })],
+      movesets: [nonSubOwner.moveset, combatCatalog.wrestlers[1].moveset],
+    });
+    const [attacker, defender] = h.players;
+    h.condition.set(defender, { health: 20, joints: [0.5, 0.5, 0.5, 0.5, 0.5] });
+    h.spirit.set(defender, { spirit: 20 });
+    h.mat.startSubmission(attacker, nonSubCont!, attacker, defender, h.match);
+    h.ticks(HOLD_WRENCH_INTERVAL);
+    expect(h.mat.submissionSnapshot(defender)?.wrenches).toBe(1);
+    expect(h.defeats).toHaveLength(0);
+  });
+});
+
+describe("Milestone 8 — Pins (68/69), empty-continuation dive pins, pin-type holds (74/75), and rope breaks", () => {
+  it("routes ends_in_a_pin (0x200) moves into 68/69, tracks TimesPinnedBefore, and resolves kick-out vs count-3 pinfall", () => {
+    // Find a wrestler with a ground/grapple pin move (0x200 without 0x400, e.g. Mahistrol Cradle / Cocky Pin)
+    let pinOwner = combatCatalog.wrestlers[0];
+    let pinSlot = 0;
+    for (const w of combatCatalog.wrestlers) {
+      for (const s of w.moveset.slots.values()) {
+        if (!s || s.slot > 291 || s.continuationSlot === null) continue;
+        const move = availableAttack(w.moveset, s.slot, combatCatalog);
+        const cont = availableAttack(w.moveset, s.continuationSlot, combatCatalog);
+        if (move && cont && move.record.endsInPin && !(move.record.flags & 0x400)) {
+          pinOwner = w;
+          pinSlot = s.slot;
+          break;
+        }
+      }
+      if (pinSlot) break;
+    }
+    expect(pinSlot).toBeGreaterThan(0);
+
+    const h = createHarness({ movesets: [pinOwner.moveset, combatCatalog.wrestlers[1].moveset] });
+    const [attacker, defender] = h.players;
+    const attack = availableAttack(pinOwner.moveset, pinSlot, combatCatalog)!;
+    h.clipLengths.set(attack.master.actorFile, 4);
+    h.clipLengths.set(attack.master.receiverFile, 4);
+
+    // 1st pin on fresh defender: kicks out after 16 updates (15 -> ... -> 0 -> -1)
+    h.combat.counters.moves.start(attacker, pinSlot, attacker, defender, h.match, 85, 86, undefined, "move");
+    expect(moveEnding(attacker.engagement!.move!, combatCatalog)).toMatchObject({
+      kind: "pin",
+      actorState: 68,
+      receiverState: 69,
+    });
+    h.ticks(3);
+    expect([attacker.state, defender.state]).toEqual([68, 69]);
+    expect(h.condition.snapshot(defender).timesPinned).toBe(1);
+    expect(h.mat.pinSnapshot(defender)?.remaining).toBe(15);
+
+    h.ticks(15);
+    expect([attacker.state, defender.state]).toEqual([68, 69]);
+    expect(h.mat.pinSnapshot(defender)?.remaining).toBe(0);
+    h.ticks(1);
+    expect([attacker.state, defender.state]).toEqual([48, 48]);
+
+    // 2nd pin on weakened defender: TimesPinnedBefore = 1 (+2 updates), referee reaches 3 -> pinfall!
+    h.match.setState(attacker, 1);
+    h.match.setState(defender, 1);
+    h.condition.set(defender, { health: 20, lastDamage: 50 });
+    h.spirit.set(attacker, { spirit: 80 });
+    h.spirit.set(defender, { spirit: 15 });
+    const firstExpected = initialPinTimer({
+      pinnerSpirit: 80,
+      lastDamage: 50,
+      timesPinnedBefore: 1,
+      spirit: 15,
+      health: 20,
+      avgDamage30s: h.condition.damageLog(defender, h.match.tick).average,
+    });
+    h.mat.startPin(attacker, defender, h.match);
+    expect(h.condition.snapshot(defender).timesPinned).toBe(2);
+    expect(h.mat.pinSnapshot(defender)?.remaining).toBe(firstExpected);
+
+    h.setRefereeCount(1);
+    h.ticks(5);
+    h.setRefereeCount(2);
+    h.ticks(5);
+    expect(h.defeats).toHaveLength(0);
+    h.setRefereeCount(3);
+    h.ticks(1);
+    expect(h.defeats).toHaveLength(1);
+    expect(h.defeats[0]).toMatchObject({ kind: "pinfall", winner: attacker, loser: defender });
+  });
+
+  it("handles empty-continuation splash pins via pinPlayback hook and reports missing gap when absent", () => {
+    // Find one of the 8 empty-continuation pin parents (e.g. Frog Splash / 450 Splash)
+    let splashOwner = combatCatalog.wrestlers[0];
+    let splashSlot = 0;
+    for (const w of combatCatalog.wrestlers) {
+      for (const s of w.moveset.slots.values()) {
+        if (!s || s.slot > 291 || s.continuationSlot === null) continue;
+        if (w.moveset.slots.get(s.continuationSlot) === null) {
+          const move = availableAttack(w.moveset, s.slot, combatCatalog);
+          if (move && move.record.endsInPin) {
+            splashOwner = w;
+            splashSlot = s.slot;
+            break;
+          }
+        }
+      }
+      if (splashSlot) break;
+    }
+    expect(splashSlot).toBeGreaterThan(0);
+
+    const h = createHarness({ movesets: [splashOwner.moveset, combatCatalog.wrestlers[1].moveset] });
+    const [attacker, defender] = h.players;
+    const splash = availableAttack(splashOwner.moveset, splashSlot, combatCatalog)!;
+    h.clipLengths.set(splash.master.actorFile, 4);
+    h.clipLengths.set(splash.master.receiverFile, 4);
+
+    // Without pinPlayback hook, preflight holds safely at end of 85/86 and reports "pin playback"
+    h.setPinCover(null);
+    h.combat.counters.moves.start(attacker, splashSlot, attacker, defender, h.match, 85, 86, undefined, "move");
+    expect(moveEnding(attacker.engagement!.move!, combatCatalog)).toEqual({
+      kind: "pin",
+      actorState: 68,
+      receiverState: 69,
+      continuation: null,
+    });
+    h.ticks(4);
+    expect([attacker.state, defender.state]).toEqual([85, 86]);
+    expect(h.mat.pending(attacker)).toBe("pin playback");
+
+    // Supplying pinPlayback resumes atomic handoff into 68/69
+    h.setPinCover({
+      actor: { file: 11737, loop: true, rootMotion: false },
+      receiver: { file: 11738, loop: true, rootMotion: false },
+      placement: { translation: { x: 0, y: 0, z: 0 }, yaw: 0 },
+    });
+    h.ticks(1);
+    expect([attacker.state, defender.state]).toEqual([68, 69]);
+    expect(h.mat.pending(attacker)).toBeNull();
+  });
+
+  it("runs pin-type holds (74/75) with shared pin kick-out plus 31-update mode-1 damage ticks", () => {
+    const flairLike = combatCatalog.wrestlers.find(w =>
+      [...w.moveset.slots.values()].some(s => s?.master === 11760),
+    )!;
+    const figure4Slot = [...flairLike.moveset.slots.values()].find(s => s?.master === 11760)!;
+    const cont = availableAttack(flairLike.moveset, figure4Slot.continuationSlot!, combatCatalog)!;
+
+    const h = createHarness({
+      profiles: [makeProfile(flairLike.profile, { 22: 0 }), makeProfile(combatCatalog.wrestlers[1].profile, { 22: 2 })],
+      movesets: [flairLike.moveset, combatCatalog.wrestlers[1].moveset],
+    });
+    const [attacker, defender] = h.players;
+    h.condition.set(defender, { health: 40, lastDamage: 50 });
+    h.spirit.set(attacker, { spirit: 80 });
+    h.spirit.set(defender, { spirit: 20 });
+
+    h.mat.startPinHold(attacker, cont, attacker, defender, h.match);
+    expect([attacker.state, defender.state]).toEqual([74, 75]);
+    const hpBefore = h.condition.snapshot(defender).health;
+
+    h.ticks(HOLD_WRENCH_INTERVAL);
+    expect(h.mat.pinSnapshot(defender)?.wrenches).toBe(1);
+    const afterTick = h.condition.snapshot(defender);
+    expect(afterTick.health).toBeLessThan(hpBefore);
+    // State 75 does NOT add state-73 submission skill (+1.0): record 1535 leg damage is 2.0, not 3.0!
+    expect(afterTick.joints[3]).toBe(48);
+  });
+
+  it("triggers rope break on ±230 ring-rope contact in pins and submissions, and crawls toward ropes when allowed", () => {
+    const flairLike = combatCatalog.wrestlers.find(w =>
+      [...w.moveset.slots.values()].some(s => s?.master === 11760),
+    )!;
+    const figure4Slot = [...flairLike.moveset.slots.values()].find(s => s?.master === 11760)!;
+    const cont = availableAttack(flairLike.moveset, figure4Slot.continuationSlot!, combatCatalog)!;
+    expect(canRopeBreakSubmission(cont.record)).toBe(true);
+    expect(canRopeBreakPin(cont.record)).toBe(true);
+
+    let ropeRule = true;
+    const h = createHarness({
+      movesets: [flairLike.moveset, combatCatalog.wrestlers[1].moveset],
+      ropeBreakEnabled: () => ropeRule,
+    });
+    const [attacker, defender] = h.players;
+
+    // Place pair near north rope (z = 180; head/feet reach +-45 -> z_max = 225, 5 units short of 230)
+    attacker.body!.position.z = 180;
+    defender.body!.position.z = 180;
+    h.setCrawlPlan({ x: 0, z: 6 }); // One press crawls +6z -> z = 186, z_max = 231 >= 230!
+    h.mat.startSubmission(attacker, cont, attacker, defender, h.match);
+
+    // Without pressing, 180 + 45 = 225 < 230 -> no rope break
+    h.ticks(1);
+    expect([attacker.state, defender.state]).toEqual([72, 73]);
+
+    // Press A -> crawls +6z into north rope -> immediate rope break!
+    h.pads[1].setInput("a", true);
+    h.pads[1].setInput("a", false);
+    h.ticks(1);
+    expect([attacker.state, defender.state]).toEqual([48, 49]);
+
+    // With rope-break rule disabled, touching z=190 (190+45=235 >= 230) does NOT break pin
+    ropeRule = false;
+    h.match.setState(attacker, 1);
+    h.match.setState(defender, 1);
+    attacker.body!.position.z = 190;
+    defender.body!.position.z = 190;
+    h.mat.startPin(attacker, defender, h.match);
+    h.ticks(2);
+    expect([attacker.state, defender.state]).toEqual([68, 69]);
+
+    // Re-enabling rope-break rule breaks the pin on the next update!
+    ropeRule = true;
+    h.ticks(1);
+    expect([attacker.state, defender.state]).toEqual([48, 49]);
+  });
+
+  it("skips submission crawl when record has noCrawlToTheRopes", () => {
+    const flairLike = combatCatalog.wrestlers[0];
+    // Find any record with noCrawlToTheRopes or clone record 1535 with noCrawlToTheRopes=true
+    const baseRec = combatCatalog.records.get(1535)!;
+    const noCrawlRec: MoveRecord = Object.freeze({ ...baseRec, noCrawlToTheRopes: true });
+    const records = new Map(combatCatalog.records);
+    records.set(1535, noCrawlRec);
+    const customCatalog: AttackCatalog = { masters: combatCatalog.masters, records };
+
+    const owner = combatCatalog.wrestlers.find(w =>
+      [...w.moveset.slots.values()].some(s => s?.master === 11760),
+    )!;
+    const slot = [...owner.moveset.slots.values()].find(s => s?.master === 11760)!;
+    const cont = availableAttack(owner.moveset, slot.continuationSlot!, customCatalog)!;
+
+    const h = createHarness({
+      catalog: customCatalog,
+      movesets: [owner.moveset, flairLike.moveset],
+    });
+    const [attacker, defender] = h.players;
+    h.setCrawlPlan(null); // Would report "submission crawl" gap if crawl were attempted!
+    h.mat.startSubmission(attacker, cont, attacker, defender, h.match);
+    h.pads[1].setInput("a", true);
+    h.pads[1].setInput("a", false);
+    h.ticks(1);
+    expect(h.mat.pending(defender)).toBeNull();
+    expect([attacker.state, defender.state]).toEqual([72, 73]);
+  });
+});
+
+describe("Milestone 8 — Ground grapples (70/71), Special! steal, type-0 reversal, and rollover (54/55)", () => {
+  it("maps all 8 posture/end base slots (236..250) and 4 Special! lying slots (155..158)", () => {
+    expect(groundGrappleBaseSlot(true, false, false)).toBe(236);
+    expect(groundGrappleBaseSlot(true, false, true)).toBe(238);
+    expect(groundGrappleBaseSlot(false, false, false)).toBe(240);
+    expect(groundGrappleBaseSlot(false, false, true)).toBe(242);
+    expect(groundGrappleBaseSlot(true, true, false)).toBe(244);
+    expect(groundGrappleBaseSlot(true, true, true)).toBe(246);
+    expect(groundGrappleBaseSlot(false, true, false)).toBe(248);
+    expect(groundGrappleBaseSlot(false, true, true)).toBe(250);
+
+    expect(groundGrappleSpecialSlot(true, false)).toBe(155);
+    expect(groundGrappleSpecialSlot(true, true)).toBe(156);
+    expect(groundGrappleSpecialSlot(false, false)).toBe(157);
+    expect(groundGrappleSpecialSlot(false, true)).toBe(158);
+  });
+
+  it("enters 70/71 on standing A within <100 of a lying opponent, and falls back to 80 at >=100", () => {
+    const h = createHarness();
+    const [actor, target] = h.players;
+    h.match.setState(target, 49);
+    // A fresh Health-255 target's get-up formula floors to 0; keep it down for this test.
+    h.timers.extendGetUp(target, 20);
+    target.posture = { lying: true, faceDown: false, sitting: false };
+
+    // Distance = 100 (>= 100) -> ordinary grab 80, NOT 70/71!
+    actor.body!.position.z = 100;
+    target.body!.position.z = 0;
+    h.pads[0].setInput("a", true);
+    h.pads[0].setInput("a", false);
+    h.ticks(1);
+    expect(actor.state).toBe(80);
+    expect(target.state).toBe(49);
+
+    // Distance = 60 (< 100) at head (+z relative to yaw=0 target) -> enters 70/71 -> plays 236 in 85/86!
+    h.match.setState(actor, 1);
+    actor.body!.position.z = 60;
+    h.pads[0].setInput("a", true);
+    h.pads[0].setInput("a", false);
+    h.ticks(1);
+    expect([actor.state, target.state]).toEqual([70, 71]);
+    expect(actor.engagement?.kind).toBe("ground");
+
+    h.ticks(4);
+    expect([actor.state, target.state]).toEqual([85, 86]);
+    expect(actor.engagement!.move!.move.slot).toBe(236);
+    expect(actor.engagement!.move!.owner).toBe(actor);
+  });
+
+  it("supports own Special! (155..158), A+B opponent Special! steal, and sitting non-replacement", () => {
+    // Find a wrestler with slot 155 filled (e.g. Rock's People's Elbow or Undertaker's Pin)
+    const with155 = combatCatalog.wrestlers.find(w => w.moveset.capabilities.has(155))!;
+    const without155 = combatCatalog.wrestlers.find(w => !w.moveset.capabilities.has(155))!;
+    const h = createHarness({
+      profiles: [makeProfile(without155.profile), makeProfile(with155.profile)],
+      movesets: [without155.moveset, with155.moveset],
+    });
+    const [actor, target] = h.players;
+
+    // Actor in Special!, presses A+B -> steals target's slot 155!
+    const stealChoice = chooseGroundGrapple({
+      actor,
+      receiver: target,
+      atHead: true,
+      sitting: false,
+      faceDown: false,
+      actorSpecial: true,
+      stealRequested: true,
+      receiverCompanion: false,
+      catalog: combatCatalog,
+    });
+    expect(stealChoice).toEqual({
+      owner: target,
+      slot: 155,
+      baseSlot: 236,
+      reversalSlot: 237,
+      stolen: true,
+    });
+
+    // Companion target blocks A+B steal -> falls back to actor's baseSlot 236
+    expect(chooseGroundGrapple({
+      actor,
+      receiver: target,
+      atHead: true,
+      sitting: false,
+      faceDown: false,
+      actorSpecial: true,
+      stealRequested: true,
+      receiverCompanion: true,
+      catalog: combatCatalog,
+    }).slot).toBe(236);
+
+    // Sitting posture ignores 155..158 even in Special! -> chooses 244
+    expect(chooseGroundGrapple({
+      actor: target,
+      receiver: actor,
+      atHead: true,
+      sitting: true,
+      faceDown: false,
+      actorSpecial: true,
+      stealRequested: false,
+      receiverCompanion: false,
+      catalog: combatCatalog,
+    }).slot).toBe(244);
+  });
+
+  it("rolls type-0 Spirit-only reversal on 71's first A/B/L/R press and plays defender's own baseSlot+1 even against 155..158", () => {
+    const with155 = combatCatalog.wrestlers.find(w => w.moveset.capabilities.has(155))!;
+    const other = combatCatalog.wrestlers[1];
+    const h = createHarness({
+      profiles: [makeProfile(with155.profile), makeProfile(other.profile)],
+      movesets: [with155.moveset, other.moveset],
+    });
+    const [actor, defender] = h.players;
+    h.match.setState(defender, 49);
+    defender.posture = { lying: true, faceDown: false, sitting: false };
+    actor.body!.position.z = 50;
+
+    // Gate check: actor in Special! and defender NOT in Special! -> cannot reverse!
+    h.spirit.set(actor, { spirit: 80, mode: "special", timer: 500 });
+    h.spirit.set(defender, { spirit: 100, mode: "normal" });
+    const drawSpy = vi.spyOn(h.match.rng, "draw").mockReturnValue(0);
+
+    h.pads[0].setInput("a", true);
+    h.pads[0].setInput("a", false);
+    h.ticks(1);
+    expect([actor.state, defender.state]).toEqual([70, 71]);
+
+    h.pads[1].setInput("a", true);
+    h.pads[1].setInput("a", false);
+    h.ticks(4);
+    // Gate blocked reversal -> actor executes own Special! slot 155!
+    expect([actor.state, defender.state]).toEqual([85, 86]);
+    expect(actor.engagement!.move!.move.slot).toBe(155);
+    expect(drawSpy).not.toHaveBeenCalled();
+
+    // Now BOTH in Special!: gate passes! Defender presses B, rolls type 0 (P=500 at Spirit 100),
+    // and reverses actor's 155 into defender's OWN fixed regular reversal 237!
+    h.match.release(actor.engagement!, 1, 49);
+    defender.posture = { lying: true, faceDown: false, sitting: false };
+    h.spirit.set(actor, { spirit: 80, mode: "special", timer: 500 });
+    h.spirit.set(defender, { spirit: 100, mode: "special", timer: 500 });
+    drawSpy.mockReturnValue(500); // exact boundary <= 500 succeeds!
+
+    h.pads[0].setInput("a", true);
+    h.pads[0].setInput("a", false);
+    h.ticks(1);
+    expect([actor.state, defender.state]).toEqual([70, 71]);
+
+    h.pads[1].setInput("b", true);
+    h.pads[1].setInput("b", false);
+    h.ticks(4);
+    // Swapped! Defender is now actor (85) playing slot 237 from defender's own moveset!
+    expect([defender.state, actor.state]).toEqual([85, 86]);
+    expect(defender.engagement!.move!.owner).toBe(defender);
+    expect(defender.engagement!.move!.move.slot).toBe(237);
+    expect(drawSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("runs standing C-Left rollover (54/55) when supplied and flips lying faceDown posture", () => {
+    const h = createHarness();
+    const [actor, target] = h.players;
+    h.match.setState(target, 49);
+    target.posture = { lying: true, faceDown: false, sitting: false };
+    actor.body!.position.z = 50;
+
+    // Missing rollover plan reports "rollover" gap without entering 80
+    h.pads[0].setInput("cLeft", true);
+    h.pads[0].setInput("cLeft", false);
+    h.ticks(1);
+    expect(h.mat.pending(actor)).toBe("rollover");
+    expect(actor.state).toBe(1);
+
+    // Supplied rollover plan plays 54/55 and flips faceDown false -> true
+    h.setRolloverPlan({
+      actor: { file: 11737, loop: false, rootMotion: false },
+      receiver: { file: 11738, loop: false, rootMotion: false },
+    });
+    h.pads[0].setInput("cLeft", true);
+    h.pads[0].setInput("cLeft", false);
+    h.ticks(4);
+    expect([actor.state, target.state]).toEqual([48, 49]);
+    expect(target.posture).toEqual({ lying: true, faceDown: true, sitting: false });
+  });
+});

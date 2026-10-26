@@ -1,0 +1,300 @@
+import { AnimationPlayer } from "./animation";
+import type { ClipLibrary } from "./animation";
+import { availableAttack } from "./attackSelection";
+import type { AttackCatalog } from "./attackSelection";
+import type { Engagement } from "./Engagement";
+import { distance, rotate } from "./geometry";
+import type { Vec2 } from "./geometry";
+import { grabTiming, inGrabWindow, lockupPickDuration } from "./grappleRules";
+import type { LockupMoveChoice, LockupPick } from "./grappleRules";
+export type { LockupPick } from "./grappleRules";
+import { BUTTON, DPAD } from "./input/buttons";
+import type { Match } from "./Match";
+import type { PairedMoves } from "./pairedMoves";
+import { endPosture } from "./reactionRules";
+import type { StateRegistry } from "./stateRegistry";
+import type { Wrestler } from "./Wrestler";
+
+export type HoldBits = Engagement["hold"];
+export type ContactHold = Pick<HoldBits, "back" | "turnbuckle" | "defenderOnApron" | "attackerOnApron">;
+export interface GrabContact { readonly target: Wrestler; readonly hold: ContactHold }
+export interface LockupPlayback { readonly file: number; readonly loop: boolean; readonly rootMotion: boolean }
+export interface LockupSetup {
+  readonly actor: LockupPlayback;
+  readonly receiver: LockupPlayback;
+  /** Each member is positioned in his own turn; progress is 1..6 during positioning. */
+  readonly position: (member: Wrestler, pair: Engagement, progress: number, match: Match) => void;
+}
+export interface LockupRelease { readonly actor: LockupPlayback; readonly receiver: LockupPlayback }
+export type GrappleGap = "grab contact" | "grab response" | "lock-up setup" | "lock-up release" |
+  "lock-up option" | "lock-up walking" | "outside substitution" | "lock-up reversal" | "ground grapple";
+
+export interface GrappleOptions {
+  readonly states: StateRegistry;
+  readonly clips: ClipLibrary;
+  readonly catalog: AttackCatalog;
+  readonly moves: PairedMoves;
+  readonly special: (w: Wrestler) => boolean;
+  /** Null = missing geometry; [] = verified search with no contact. Array order is supplied, not invented. */
+  readonly contacts: (grabber: Wrestler, match: Match) => readonly GrabContact[] | null;
+  readonly lockup: (actor: Wrestler, receiver: Wrestler, hold: Readonly<HoldBits>, match: Match) => LockupSetup | null;
+  readonly release: (pair: Engagement, match: Match) => LockupRelease | null;
+  readonly pick: (pair: Engagement, match: Match) => LockupPick;
+  /** Milestone 7 owns counter rolls and exceptional/role-swapped grab connections. */
+  readonly grabResponse: (grabber: Wrestler, contact: GrabContact, match: Match) => (() => void) | false | null;
+  readonly checkReversal: (defender: Wrestler, pair: Engagement, match: Match) => void;
+  readonly reversedMove: (pair: Engagement, choice: LockupMoveChoice, match: Match) => (() => void) | false | null;
+  readonly option: (pair: Engagement, pick: Extract<LockupPick, {kind:"option"}>, match: Match) => (() => void) | null;
+  /** MOVEMENT §3.7 stand-in: a shared translation at the attacker's walking speed. */
+  readonly walkDelta: (pair: Engagement, match: Match) => Vec2 | null;
+  readonly outsideSlot: (pair: Engagement, choice: LockupMoveChoice, match: Match) => number | null;
+  readonly divertToStrike: (w: Wrestler, match: Match) => void;
+  readonly groundGrapple?: (actor: Wrestler, target: Wrestler, match: Match) => boolean;
+  readonly missing: (w: Wrestler, gap: GrappleGap, match: Match) => void;
+  readonly afterUpdate?: (w: Wrestler, match: Match) => void;
+}
+
+interface Grab {
+  readonly specialAtGrab: boolean;
+  strong: boolean | null;
+  windowAt: number | null;
+  contactPending: boolean;
+}
+interface Lockup {
+  readonly setup: LockupSetup;
+  readonly createdAt: number;
+  positionAge: number;
+  phase: "positioning" | "picking" | "releasing";
+  releaseDone: [boolean, boolean];
+  walk: Vec2;
+  walkTick: number;
+}
+
+function freshHold(): HoldBits {
+  return {strong:false,back:false,turnbuckle:false,defenderOnApron:false,attackerOnApron:false,
+    specialAtGrab:false,specialRequested:false,swapped:false,whipMode:false};
+}
+
+/** Blueprint §§5.2–5.4: ordinary grab -> lock-up -> numeric move, with explicit later-owner hooks. */
+export class Grapples {
+  private readonly grabs = new WeakMap<Wrestler, Grab>();
+  private readonly locks = new WeakMap<Engagement, Lockup>();
+  private readonly prepared = new WeakMap<Wrestler, {setup: LockupSetup; actor: Wrestler}>();
+  private readonly processedAt = new WeakMap<Wrestler, number>();
+  private readonly gaps = new WeakMap<Wrestler, GrappleGap>();
+
+  constructor(private readonly options: GrappleOptions) {
+    options.states.define({id:80,name:"grapple attempt",parent:"Engaged.Grab",enter:(w,m)=>{
+      this.assertReady(w);
+      this.grabs.set(w,{specialAtGrab:options.special(w),strong:null,windowAt:null,contactPending:false});
+      m.setState(w,80,1);
+    },update:(w,m)=>{this.grab(w,m);options.afterUpdate?.(w,m);},exit:w=>{this.grabs.delete(w);this.gaps.delete(w);}});
+    for(const [id,name] of [[81,"lock-up attacker"],[82,"lock-up defender"]] as const) {
+      options.states.define({id,name,parent:"Engaged.LockUp",paired:true,enter:w=>{
+        const prepared=this.prepared.get(w);
+        if(!prepared)throw new Error("Enter lock-ups through Grapples.prepareLockup");
+        this.play(w,w===prepared.actor?prepared.setup.actor:prepared.setup.receiver);
+        this.prepared.delete(w);
+      },update:(w,m)=>{this.locked(w,m);options.afterUpdate?.(w,m);},exit:w=>{this.gaps.delete(w);}});
+    }
+    for(const [id,name] of [[85,"performing a move"],[86,"receiving a move"]] as const) {
+      options.states.define({id,name,parent:"Engaged.Move",paired:true,enter:w=>options.moves.enter(w),update:(w,m)=>{
+        if(!this.once(w,m))return;
+        options.moves.update(w,m);
+      },exit:w=>{this.gaps.delete(w);}});
+    }
+  }
+
+  pending(w: Wrestler): GrappleGap | null { return this.gaps.get(w) ?? null; }
+
+  grabAttempt(w: Wrestler): { readonly strong: boolean | null; readonly specialAtGrab: boolean; readonly windowAt: number | null } | null {
+    const grab = this.grabs.get(w);
+    return grab ? { strong: grab.strong, specialAtGrab: grab.specialAtGrab, windowAt: grab.windowAt } : null;
+  }
+
+  request(w: Wrestler, match: Match): boolean {
+    if(w.state!==1 || w.engagement)return false;
+    const target=w.body?.focus;
+    if(target?.posture.lying && !target.engagement && target.body?.available && w.body && Boolean(w.body.loc.bits&target.body.loc.bits) && distance(w.body.pelvis,target.body.pelvis)<100) {
+      if(this.options.groundGrapple)return this.options.groundGrapple(w,target,match);
+      this.missing(w,"ground grapple",match);return true; // Milestone 8 owns 70/71.
+    }
+    match.setState(w,80);
+    this.grab(w,match);
+    return true;
+  }
+
+  prepareLockup(actor: Wrestler, receiver: Wrestler, hold: Readonly<HoldBits>, match: Match, existing?: Engagement): (() => Engagement) | null {
+    this.assertReady(actor);this.assertReady(receiver);
+    for(const w of [actor,receiver])if(match.wrestlers[w.index]!==w)throw new Error("Lock-up members belong to another match");
+    if(actor===receiver || (actor.engagement && actor.engagement!==existing) || (receiver.engagement && receiver.engagement!==existing))throw new Error("Lock-up requires two available members");
+    const setup=this.options.lockup(actor,receiver,hold,match);
+    if(!setup){this.missing(actor,"lock-up setup",match);return null;}
+    this.player(setup.actor);this.player(setup.receiver);
+    return ()=>{
+      this.prepared.set(actor,{setup,actor});this.prepared.set(receiver,{setup,actor});
+      const pair=match.pair("lockup",actor,81,receiver,82,existing);
+      Object.assign(pair.hold,hold);
+      Object.assign(pair.reversal,{rolled:false,reversed:false,frontPending:false,swapDone:false});
+      pair.move=null;pair.pickTimer=lockupPickDuration(hold.strong,this.options.special(receiver));
+      const alreadyUpdated=this.processedAt.get(actor)===match.tick || this.options.moves.hasUpdated(actor,match.tick);
+      this.locks.set(pair,{setup,createdAt:alreadyUpdated?match.tick:-1,positionAge:0,phase:"positioning",releaseDone:[false,false],walk:{x:0,z:0},walkTick:-1});
+      this.gaps.delete(actor);this.gaps.delete(receiver);
+      return pair;
+    };
+  }
+
+  private grab(w: Wrestler, match: Match): void {
+    if(!this.once(w,match))return;
+    const grab=this.grabs.get(w);if(!grab)throw new Error("Missing grapple attempt");
+    if(grab.strong===null) {
+      if((w.pad.down|w.pad.pressed)&BUTTON.B){this.options.divertToStrike(w,match);return;}
+      const decision=w.pad.tapHold(BUTTON.A);
+      if(decision==="pending")return;
+      grab.strong=decision==="hold";
+      const file=grab.strong?11893:11892,clip=this.options.clips.get(file);
+      if(clip.length!==grabTiming(grab.strong).length)throw new Error("Grab animation clock contradicts Blueprint §5.2");
+      this.play(w,{file,loop:false,rootMotion:true});match.setState(w,80,3);
+    }
+    if(!grab.contactPending)this.advance(w);
+    if(inGrabWindow(grab.strong,w.frame)) {
+      if(grab.windowAt===null)grab.windowAt=match.tick;
+      match.setState(w,80,4);
+      grab.contactPending=true;
+      const contacts=this.options.contacts(w,match);
+      if(contacts===null){this.missing(w,"grab contact",match);return;}
+      this.gaps.delete(w);
+      for(const contact of contacts) {
+        const target=contact.target;
+        if(target===w || match.wrestlers[target.index]!==target || target.engagement || !target.body?.available)continue;
+        const other=this.grabs.get(target);
+        const exceptional=target.state===107 || [50,51,53].includes(target.state) &&
+          (target.pad.pressAge(BUTTON.L)<3 || target.pad.pressAge(BUTTON.A)<3) ||
+          target.state===80 && target.step===4 && other?.windowAt!==null && other?.windowAt!==undefined && match.tick-other.windowAt<3;
+        if(exceptional) {
+          const response=this.options.grabResponse(w,contact,match);
+          if(response===null){if(!this.pending(w) && !this.pending(target))this.missing(w,"grab response",match);return;}
+          if(response){response();return;}
+        }
+        const hold={...freshHold(),...contact.hold,strong:grab.strong,specialAtGrab:grab.specialAtGrab};
+        const start=this.prepareLockup(w,target,hold,match);
+        if(!start)return;
+        start();return;
+      }
+      grab.contactPending=false;
+    }
+    else if(w.step===4)match.setState(w,80,3);
+    if(w.body!.animation!.done) {
+      // UNVERIFIED: HFSM-BLUEPRINT §5.2: approved missed-grab fallback through state 48.
+      const clip=w.body!.animation!.clip;
+      w.body!.yaw+=clip.endTurn;w.body!.loc.applyCode(clip.locationCode??0,w.body!.position);
+      w.posture=Object.freeze(endPosture(clip.endCode));match.setState(w,48);
+    }
+  }
+
+  private locked(w: Wrestler, match: Match): void {
+    if(!this.once(w,match))return;
+    const pair=w.engagement!,lock=this.locks.get(pair);
+    if(!lock)throw new Error("Missing lock-up clock");
+    const actor=w===pair.actor,index=actor?0:1;
+    if(lock.phase==="releasing") {
+      if(!lock.releaseDone[index] && this.advance(w)) {
+        lock.releaseDone[index]=true;
+        const clip=w.body!.animation!.clip;
+        w.body!.yaw+=clip.endTurn;w.body!.loc.applyCode(clip.locationCode??0,w.body!.position);w.posture=endPosture(clip.endCode);
+      }
+      if(lock.releaseDone[0] && lock.releaseDone[1])match.release(pair,48,48);
+      return;
+    }
+    if(!actor)this.options.checkReversal(w,pair,match);
+    if(lock.phase==="positioning") {
+      if(match.tick===lock.createdAt)return;
+      if(actor)lock.positionAge++;
+      lock.setup.position(w,pair,lock.positionAge,match);
+      this.advance(w);
+      if(!actor && lock.positionAge===6)lock.phase="picking";
+      return;
+    }
+    if(actor) {
+      this.gaps.delete(w);
+      const revision=w.stateRevision;
+      if(pair.pickTimer===0){this.beginRelease(pair,lock,match);return;}
+      const pick=this.options.pick(pair,match);
+      if(pick.kind==="release"){pair.pickTimer=0;this.beginRelease(pair,lock,match);return;}
+      if(pick.kind==="option") {
+        const action=this.options.option(pair,pick,match);
+        if(!action){this.missing(w,"lock-up option",match);return;}
+        action();return;
+      }
+      if(pick.kind==="move") {
+        const action=this.prepareMove(pair,pick.choice,match);
+        if(action){action();return;}
+        if(this.pending(w))return;
+      }
+      if(w.stateRevision!==revision)return;
+      // UNVERIFIED: MOVEMENT §3.7: approved pair-walking stand-in; shared delta, no guessed speed.
+      if((w.pad.down&DPAD) && [BUTTON.UP,BUTTON.DOWN,BUTTON.LEFT,BUTTON.RIGHT].some(bit=>Boolean(w.pad.down&bit) && w.pad.heldUpdates(bit)>=7)) {
+        const delta=this.options.walkDelta(pair,match);
+        if(!delta){this.missing(w,"lock-up walking",match);return;}
+        lock.walk=delta;lock.walkTick=match.tick;
+      }
+      pair.pickTimer--;
+      if(pair.pickTimer===0){this.beginRelease(pair,lock,match);return;}
+    }
+    this.advance(w);
+    if(lock.walkTick===match.tick){w.body!.position.x+=lock.walk.x;w.body!.position.z+=lock.walk.z;}
+  }
+
+  private prepareMove(pair: Engagement, choice: LockupMoveChoice, match: Match): (() => void) | null {
+    const lookup=(slot:number)=>choice.owner.moveset?.capabilities.has(slot)?availableAttack(choice.owner.moveset,slot,this.options.catalog):null;
+    let move=lookup(choice.slot);if(!move)return null;
+    if(pair.receiver.profile?.weightClass===0x1000 && !move.record.worksOnGiant) {
+      move=lookup(pair.hold.back?161:159);if(!move)return null;
+    }
+    if(!(pair.actor.body!.loc.bits&1)) {
+      const slot=this.options.outsideSlot(pair,{...choice,slot:move.slot},match);
+      if(slot===null){this.missing(pair.actor,"outside substitution",match);return null;}
+      move=lookup(slot);if(!move)return null;
+    }
+    if(pair.reversal.reversed && move.record.reversible) {
+      const action=this.options.reversedMove(pair,{...choice,slot:move.slot},match);
+      if(action===null){this.missing(pair.actor,"lock-up reversal",match);return null;}
+      if(action)return action;
+    }
+    const start=this.options.moves.prepare(choice.owner,move.slot,pair.actor,pair.receiver,match,85,86,pair,"move");
+    return ()=>{pair.reversal.reversed=false;start();};
+  }
+
+  private beginRelease(pair: Engagement, lock: Lockup, match: Match): void {
+    const plan=this.options.release(pair,match);
+    if(!plan){this.missing(pair.actor,"lock-up release",match);return;}
+    if(plan.actor.loop || plan.receiver.loop)throw new Error("Lock-up release clips must finish");
+    this.player(plan.actor);this.player(plan.receiver);
+    lock.phase="releasing";
+    for(const [w,playback] of [[pair.actor,plan.actor],[pair.receiver,plan.receiver]] as const) {
+      this.play(w,playback);match.setState(w,w.state,2);
+    }
+    this.gaps.delete(pair.actor);
+  }
+
+  private player(playback: LockupPlayback): AnimationPlayer {
+    return new AnimationPlayer(this.options.clips.get(playback.file),playback.loop,playback.rootMotion);
+  }
+  private play(w: Wrestler, playback: LockupPlayback): void {w.body!.animation=this.player(playback);w.frame=0;}
+  private advance(w: Wrestler): boolean {
+    const body=w.body!,player=body.animation!;
+    body.previousPosition={...body.position};body.previousYaw=body.yaw;
+    const delta=rotate(player.advance(),body.yaw);body.position.x+=delta.x;body.position.z+=delta.z;
+    w.frame=player.frame;return player.done;
+  }
+  private once(w: Wrestler, match: Match): boolean {
+    if(this.processedAt.get(w)===match.tick)return false;
+    this.processedAt.set(w,match.tick);return true;
+  }
+  private assertReady(w: Wrestler): void {
+    if(!w.body || !w.moveset || !w.profile)throw new Error("Grappling requires body, profile and resolved moveset");
+  }
+  private missing(w: Wrestler, gap: GrappleGap, match: Match): void {
+    if(this.gaps.get(w)!==gap){this.gaps.set(w,gap);this.options.missing(w,gap,match);}
+  }
+}
