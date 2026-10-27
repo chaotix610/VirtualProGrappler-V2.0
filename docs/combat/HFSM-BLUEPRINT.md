@@ -15,7 +15,7 @@ The wrestler state machine for VPG: its states, how they're grouped, how two wre
 >
 > **Time** is in **updates** (30 per second). **Distance** is in game units (1 unit = 0.01 m), **angles** in degrees.
 >
-> **Implementation status, 2026-10-26:** milestones 1–3, 6 and the milestone-7 reversal slice are implemented. Milestone 4's strike/guard/counter handlers and milestone 5's grappling/timer/recovery core retain source blockers: counter placement 15021/15347 and contact/lock-up/recovery selectors. Milestone 8 now has ground grapple, rollover, pin and submission handlers with timers, wrench damage and defeat callbacks, but production selectors/referee integration and cross-spec review remain. The full tree below is intended behavior, not a list of installed handlers. See the [project handoff](../HANDOFF.md) for the exact installed leaves, validation and next steps.
+> **Implementation status, 2026-10-26:** milestones 1–3, 6 and the milestone-7 reversal slice are implemented. Milestone 4's strike/guard/counter handlers and milestone 5's grappling/timer/recovery core retain source blockers: counter placement 15021 and contact/lock-up/recovery selectors. Milestone 8 now has ground grapple, rollover, pin and submission handlers with timers, wrench damage and defeat callbacks, but production selectors/referee integration and cross-spec review remain. The full tree below is intended behavior, not a list of installed handlers. See the [project handoff](../HANDOFF.md) for the exact installed leaves, validation and next steps.
 
 **Kickoff revision, 2026-10-21.** The agreed input, focus, movement and transit
 changes are **VPG design** rules, not new No Mercy research claims. They take
@@ -844,12 +844,11 @@ headless core tests pass; current status and next steps are in
 
 **Application work alongside this combat order:** the
 [save-system plan](../settings/save-file-plan.md#2-implementation-sequencing)
-defines S1–S2 (IndexedDB foundation, existing settings/arena integration and
-portable backup/restore) as the next application milestone; the test baseline
-it waited on is green again. It does not depend on completing combat
-milestones 4–5 or 8–10. Image persistence follows before imported textures are
-enabled; wrestler/progress persistence lands with the corresponding creation
-and gameplay features. These tasks do not renumber this HFSM list or put
+defines S1–S5. **S1–S3 are implemented** (IndexedDB foundation, existing
+settings/arena integration, portable backup/restore and imported texture
+images), without depending on combat milestones 4–5 or 8–10. Wrestler (S4) and
+progress (S5) persistence land with the corresponding creation and gameplay
+features. These tasks do not renumber this HFSM list or put
 database/archive I/O into the simulation. See the
 [handoff roadmap](../HANDOFF.md#persistence-roadmap) for release gates.
 
@@ -859,8 +858,9 @@ keeps the engine under `src/game/combat/`, reference adapters under
 `src/renderer/`. Each milestone needs tests of the spec's numbers and must pass
 **`npm test` and `npm run typecheck`** before being called complete. Director and
 CPU hooks remain unimplemented pending their specifications. The latest suite
-reports **367 passed (30 files)** on 2026-10-26. Typecheck and the production
-build pass; older checkpoints are in the decision log.
+reports **427 passed (34 files)** on 2026-10-26, including the 367-test combat
+baseline. Typecheck and the production build pass; older checkpoints are in the
+decision log.
 Open the development combat sandbox with `?combat=1` to inspect
 four pads and the fixed tick. Input-only mode holds state 0; **Load ring
 locomotion** enables states 1, 2, 48, 3, 4 and 5 with animated skeletons.
@@ -880,7 +880,7 @@ is not complete while those source inputs are absent. Milestone 8 registers **54
 rollover, pin-cover/release, submission crawl and referee-count hooks remain
 missing in the preview. Standing A near a lying opponent tries the ground
 path; C-Left requests a rollover. The preview reports missing counter placement
-(receiver files 15021 and 15347) instead of assuming a distance. See the handoff
+(receiver file 15021) instead of assuming a distance. See the handoff
 for all 50 installed leaves and the remaining mat rule questions.
 
 ---

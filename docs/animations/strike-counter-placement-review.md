@@ -1,25 +1,27 @@
 # Strike-counter placement review
 
-Current status checked **2026-10-26**: the 18 visually inferred placements and
-two missing entries below are unchanged. Milestone 4 still needs placement
-15021/15347; milestone 5's grapple/timer core and milestone 8's mat core now
-exist with required source hooks. See the [project handoff](../HANDOFF.md) for
-current implementation, validation and the next review tasks. The original
-Blender methods/evidence below describe the **2026-10-23 review**, not a new
-placement decision.
+Current status **2026-10-26**: 19 of the 20 receiver files have visually
+inferred placement. A footage-informed [second pass](#second-pass--2026-10-26)
+placed **15347** as a `hypothesis`; **15021** (17 assignments) is still
+unresolved, and its hold continuation 15023 stays unplaced with it. Milestone 4
+still needs placement 15021. See the [project handoff](../HANDOFF.md) for
+current implementation, validation and the next review tasks. The methods and
+per-file evidence below describe the **2026-10-23 review** unless they say
+otherwise.
 
 Reviewed **2026-10-23** with Blender 5.0.1 through Blender MCP (addon 1.8,
 protocol 14). This review covers the 20 receiver ("target") files used by the
 60 strike-counter assignments of the first four roster profiles: The Rock,
 Steve Austin, Undertaker and Kane.
 
-**Outcome:** 18 target entries in
-[`animations.json`](../../data/animations/animations.json) received
-`placement` (39 assignments; 8 `likely`, 10 `hypothesis`). Files **15021** and
-**15347** (21 assignments) stay without placement. That review changed no HFSM
-behaviour, combat rules, input, timing, pairings or root-motion extraction;
-subsequent engine work is recorded in the follow-up and handoff. Milestone 4
-is not declared complete.
+**Outcome:** the 2026-10-23 review gave 18 target entries in
+[`animations.json`](../../data/animations/animations.json) a `placement`
+(39 assignments; 8 `likely`, 10 `hypothesis`). The 2026-10-26 second pass added
+15347 (4 assignments, `hypothesis`), for **19 entries and 43 assignments**
+(8 `likely`, 11 `hypothesis`). File **15021** (17 assignments) stays without
+placement. Neither pass changed HFSM behaviour, combat rules, input, timing,
+pairings or root-motion extraction; subsequent engine work is recorded in the
+follow-up and handoff. Milestone 4 is not declared complete.
 
 ## What is source and what is inferred
 
@@ -114,7 +116,7 @@ adapters.
 | 15229 | `diving-spinning-lariat-counter-target` | [0.05, 0, 1.35] | 180 | [0, 1, 0, 0] | hypothesis | [sheet](strike-counter-placement-review/screenshots/15229_final.jpg) |
 | 15232 | `diving-shoulder-block-counter-target` | [0.05, 0, 1.35] | 180 | [0, 1, 0, 0] | hypothesis | [sheet](strike-counter-placement-review/screenshots/15232_final.jpg) |
 | 15255 | `shoulder-block-running-strike-counter-target` | [0.2, 0, 1.25] | 180 | [0, 1, 0, 0] | hypothesis | [sheet](strike-counter-placement-review/screenshots/15255_final.jpg) |
-| 15347 | `strong-attack-d-pad-b-target` | — | — | — | unresolved | [rejected 0](strike-counter-placement-review/screenshots/15347_rejected0.jpg) |
+| 15347 | `strong-attack-d-pad-b-target` | [0, 0, 1.1] | 180 | [0, 1, 0, 0] | hypothesis (2026-10-26) | [sheet](strike-counter-placement-review/screenshots/15347_final.jpg), [rejected 0](strike-counter-placement-review/screenshots/15347_rejected0.jpg) |
 | 15403 | `front-special-grapple-special-counter-punch-target` | [0.15, 0, 1.25] | 180 | [0, 1, 0, 0] | likely | [sheet](strike-counter-placement-review/screenshots/15403_final.jpg) |
 | 15407 | `dragon-screw-counter-02-target` | [0.1, 0, 1.2] | 180 | [0, 1, 0, 0] | likely | [sheet](strike-counter-placement-review/screenshots/15407_final.jpg) |
 | 15411 | `standing-clothesline-01-counter-kick-target` | [-0.1, 0, 1.35] | 180 | [0, 1, 0, 0] | hypothesis | [sheet](strike-counter-placement-review/screenshots/15411_final.jpg) |
@@ -141,6 +143,7 @@ leg-catch fits sit on a ridge off 180°.
 - **Rejected** `[-0.35, 0, 0.5]` m at 180°: Only penetration-free family near 180 degrees; limbs overlap through frames 0-6 and the late reach (19-21) never becomes the sustained hold the actor's end pose implies.
 - **Rejected** `[-0.3, 0, -0.4]` m at 75°: Best hold score in a full 360-degree search, but the clothesline arrives from the side/behind and frame 0 visibly overlaps.
 - **Exact uncertainty:** No static transform satisfies both the opening clothesline exchange and the closing arm hold. Part-1 segment; the hold may continue into part 2. Needs the source placement or a reviewed multi-part rule.
+- **2026-10-26 second pass:** the footage and the part-2 continuation confirm this finding; see [below](#15021-with-its-hold-continuation-15023-still-unresolved).
 
 ### 15032 — `throat-thrust-01-counter-target` (hypothesis)
 
@@ -198,11 +201,10 @@ leg-catch fits sit on a ridge off 180°.
 - **Tolerance:** distance 1.1-1.3 m; ridge of yaw 140-180 degrees with lateral -0.2..0.3 m.
 - **Concern:** Reads as a trip, but whether the actor's legs hook the ankles (toe-hold) or the runner falls over the body is ambiguous; yaw/lateral form a ridge.
 
-### 15347 — `strong-attack-d-pad-b-target` (unresolved, placement left absent)
+### 15347 — `strong-attack-d-pad-b-target` (hypothesis, placed by the 2026-10-26 second pass)
 
-- **Moments reviewed:** frames 0, 4, 7, 9, 12, 16, 20, 26.
-- **Rejected** `[0.65, 0, 0.5]` m at 180°: Only placements where the actor's sweeping left hand meets the target's head on frames 6-9; the target stands beside the actor facing about 50 degrees away, and the contacts are arm-into-head, fingers-into-pelvis and hand-into-arm rather than a strike.
-- **Exact uncertainty:** The target's head is driven sideways on frames 7-12 at the actor's hand height, but no placement where that happens has the target facing within 39 degrees of the actor (full 360-degree search). Pairing and roles are as catalogued; the interaction does not resolve to one static transform.
+- **2026-10-23 pass (superseded):** moments 0, 4, 7, 9, 12, 16, 20, 26. It looked for a strike that drives the target's head sideways on frames 7-12. It **rejected** `[0.65, 0, 0.5]` m at 180°, the only fit for that reading, because the target stood beside the actor facing about 50° away and the contacts were arm-into-head, fingers-into-pelvis and hand-into-arm. No placement for that reading had the target facing within 39° of the actor.
+- **Placement:** `[0, 0, 1.1]` m at 180°, read as a parry; see the [second pass](#15347-the-parry-before-austin-punch).
 
 ### 15403 — `front-special-grapple-special-counter-punch-target` (likely)
 
@@ -292,21 +294,99 @@ leg-catch fits sit on a ridge off 180°.
 - **Tolerance:** hold alone admits 0.8-1.2 m; the head kick requires 0.85-1.0 m at lateral 0.05..0.2 m.
 - **Concern:** Head-kick contact is three frames.
 
+## Second pass — 2026-10-26
+
+Blender 5.0.1 through Blender MCP (addon 1.8, protocol 14) with the supplied
+gameplay footage, as the open follow-up below asked: the parry checked
+separately from the Austin Punch that follows it, and the clothesline takedown
+together with its hold continuation. The harness above was reused unchanged in
+a separate scene holding only 15346/15347, 15020/15021 and 15022/15023. The
+acceptance rules and status definitions are those of the first pass. The
+footage gives sequences and facing only; no source offsets were recovered, and
+the new value carries no `raw`.
+
+### 15347: the parry before Austin Punch
+
+- **Footage:** `counters-1a.mp4`, about 56.8–59.5 s. That stretch is slowed
+  about 2.5×: roughly 7.5 distinct images per video second, about 12 updates.
+  Rock's punch reaches Austin's raised guard and Austin's arm deflects it. Rock
+  turns away and doubles over, and only then does Austin wind up the separate
+  Austin Punch. Both face each other throughout.
+- **Clips:** the target's right fist is already fully extended (0.73 m ahead,
+  1.36 m high) on frame 0, against the actor's raised left forearm. The
+  receiver ends doubled over (end code 3, state 51). Austin Punch's first
+  sample equals the parry actor's last sample: same hand position and the same
+  −44° hip turn. The link is authored to chain.
+- **Evidence:** at `[0, 0, 1.1]` m and 180°, the actor's left hand and forearm
+  meet the fist on frame 0 and stay on the fist and forearm while sweeping it
+  aside through frame 7. There is no contact after frame 7 and zero
+  torso/head/upper-leg overlap on all 26 updates. From behind the actor's right
+  shoulder (roughly the footage camera), the arm meeting, the wide sweep of the
+  actor's left arm and the doubled-over finish follow the video.
+- **Tolerance:** distance 1.04–1.22 m at 180°. Below 1.02 m the fist lands on the
+  actor's head; beyond 1.26 m it misses the guard on frame 0. The same contact
+  holds along a ridge from yaw 130° (lateral about −0.5 m) to 230° (about
+  +0.5 m). 180° follows the footage's face-to-face exchange.
+- **Second constraint tested:** the actor's right hand appears to reach Rock's
+  chest in the footage. In 3D it stays 0.28–0.6 m from the target's torso
+  (updates 8–24). That arm goes out to the actor's right side, and the apparent
+  reach is a camera overlap. With the engine's real clips, hit radii, counter
+  dispatch and strike test, the linked Austin Punch connected at every
+  distance tested from 0.8 to 1.8 m. Neither narrows the band.
+- **Status:** `hypothesis`: one contact event and a broad yaw/lateral ridge. The
+  first pass's strike reading is superseded rather than contradicted, and its
+  rejected candidate is kept in `placements.json`. The identical clips
+  `strong-attack-b-target` and `strong-attack-a-b-target` are outside this
+  scope and were not changed.
+- [Contact sheet](strike-counter-placement-review/screenshots/15347_final.jpg);
+  the full-clock check is in `verification.json`.
+
+### 15021 with its hold continuation 15023: still unresolved
+
+- **Footage:** `counters-1b.mp4`, about 13.4–16.0 s, real time. Rock lunges in
+  with the clothesline and passes alongside Austin. Austin catches the arm and
+  turns with him until both face the same way. He then drops to the mat and
+  holds the arm in the ground submission.
+- **Clips:** the target lunges about 1.05 m forward in its own frame, then falls
+  about 0.75 m to its right. The actor turns almost a full circle clockwise
+  (hip facing −6° → −341°) while dropping to the mat.
+- **Continuation:** part 2 (15022/15023, record 887) continues part 1 exactly.
+  The actor's part-2 first sample equals his part-1 last sample minus part-1
+  root travel `(0.32, 0, −0.03)` within 0.03 m. The engine's extracted root
+  motion therefore keeps him continuous. The target's part-2 first sample is its
+  part-1 last sample translated by `(0.70, 0, −1.38)` with unchanged
+  orientation. The hold placement is therefore not a free choice. A snap-free
+  hand-off needs `P2 = P1 − (0.32, 0, −0.03) − rotate((0.70, 0, −1.38), yaw)`
+  at the same yaw, which is `P1 + (0.38, 0, −1.35)` at 180°. With the
+  first pass's end-hold fit `[0.05, 0, 0.97]` at 180°, the derived
+  `[0.43, 0, −0.38]` holds the target's right arm on all 31 part-2 updates with
+  zero core overlap.
+- **Part 1 search:** a full 360° search (10°, 0.1 m; 17,784 candidates) found
+  11,056 core-free placements, none with the opening arm catch (frames 0–8).
+  Every placement with both the catch and the end hold has 26–48 core face pairs
+  on 10–27 updates. The best compromise, `[−0.1, 0, 0.8]` at 180°, overlaps
+  during the lunge (updates 0–8) and where the arm is clamped against the
+  actor's chest (27–32), up to 36 core face pairs.
+- **Outcome:** unresolved under the review's no-core-penetration rule. 15023
+  stays unplaced with it, because its placement follows from 15021's. Placing
+  both needs either source data or an approved rule that accepts this
+  interpenetration for multi-part counters.
+
 ## Review artefacts
 
 All under [`strike-counter-placement-review/`](strike-counter-placement-review/):
 
 | Path | Contents |
 | --- | --- |
-| `placements.json` | Decisions, evidence, tolerance bands and rejected candidates; the single input for the catalog edit and the renders |
-| `verification.json` | Mesh-overlap results for every gameplay update at each final placement |
-| `strike-counter-placement-review.blend` | The review scene: 20 pair collections, `T<file>_placement` empties at their final values (identity for the two unresolved) and decisions as custom properties. All collections sit at the origin; show one at a time. |
+| `placements.json` | Decisions, evidence, tolerance bands and rejected candidates, including the 15021 `second_pass` record; the single input for the catalog edit and the renders, and authoritative where the `.blend` differs |
+| `verification.json` | Mesh-overlap results for every gameplay update at each final placement (19 entries) |
+| `strike-counter-placement-review.blend` | The 2026-10-23 review scene: 20 pair collections, `T<file>_placement` empties at their final values (identity for the two then unresolved) and decisions as custom properties. All collections sit at the origin; show one at a time. Not updated by the second pass, so 15347 still shows identity there. |
 | `screenshots/<file>_final.jpg` | Contact sheets: side, front three-quarter and top views at each reviewed moment (blue actor, red target) |
-| `screenshots/<file>_rejected<n>.jpg` | The rejected candidates for 15021 and 15347 |
+| `screenshots/<file>_rejected<n>.jpg` | The candidates rejected by the first pass for 15021 and 15347 |
 | `scripts/pairs.py`, `fit.py`, `search.py`, `timeline.py`, `constrained.py`, `contact.py`, `firstpass.py` | Read-only GLB decoding (as `clips.ts`), joint-contact fits and capsule searches used for first passes |
 | `scripts/blender_review.py` | Blender harness: build the scene, mesh-overlap search, full-clock verification and evidence rendering |
 | `scripts/contact_sheets.py` | Combines rendered frames into the sheets |
-| `scripts/apply_placements.py` | Writes `repair` decisions onto their target entries only, preserving catalog formatting |
+| `scripts/apply_placements.py` | Writes `repair` decisions onto their target entries only, preserving catalog formatting; entries already placed must match their decision exactly and are left alone |
 
 The capsule model in `search.py` underestimates the bulky mesh, so final
 decisions rest on the Blender mesh checks only.
@@ -328,10 +408,16 @@ decisions rest on the Blender mesh checks only.
 - That review's catalog diff added 270 lines (18 `placement` blocks) and changed
   no other line.
 
-**Latest baseline (2026-10-26):** `npm test` reports **367 passed across 30
-files**. Typecheck, build and sandbox SSR pass. The placement expectations above remain in
-`strikeClips.test.ts`. No new Blender fit or interactive in-game skinned
-alignment validation was performed during the documentation pass.
+**Second pass (2026-10-26):** the catalog diff adds one 15-line `placement`
+block (15347) and changes no other line. `strikeClips.test.ts` now requires
+exactly {15021} missing (17 assignments) and 19 placed receivers, under the
+same per-entry checks. Two new real-clip cases cover the parry and the
+clothesline counter. With the production-style catalog lookup, counter 180
+places 15347 1.1 m ahead, turned to face Austin. It plays 15346/15347, hands
+off to 35/51 with Austin's slot 188 (file 15198) and lands that punch. Counter
+191 still throws for 15021 without creating an engagement. `npm test`: **427
+passed across 34 files**. Typecheck and the production build pass.
+Interactive in-game skinned alignment remains unvalidated.
 
 ## Open follow-up
 
@@ -349,22 +435,31 @@ or prove a static transform is impossible. The original rejected fits above
 remain the review's findings, not a newly approved dynamic-placement rule.
 
 The engine now dispatches the automatic strike and plays the available hold
-continuation through the mat module. Its tests use explicitly labeled fixture
-alignment. Production placement checks for these two missing entries remain
-strict; their metadata and the
-18 visually inferred entries are unchanged.
+continuation through the mat module. Production placement checks remain
+strict: CombatSandbox reads catalog placement only, with no fallback.
 
-The supplied videos are outside the repository at the paths above. A future
-session must check that they are available (both files existed on 2026-10-26;
-they were not re-reviewed in this documentation pass). No running Blender session is
-assumed. The `.blend`, JSON evidence, contact sheets and scripts in this folder
-are the portable review artifacts. Milestone 8 now supplies hold playback,
+The [second pass](#second-pass--2026-10-26) did this review on 2026-10-26.
+The parry read cleanly and 15347 received a `hypothesis` placement, so counter
+180 now plays with real clips into the automatic Austin Punch. The clothesline
+takedown does not fit a static placement, even with its continuation. The
+continuation's own placement is fully determined by part 1's.
+
+The supplied videos are outside the repository at the paths above. Both were
+available and reviewed on 2026-10-26; a future session must check they are
+still there. No running Blender session is assumed. The JSON evidence, contact
+sheets and scripts in this folder are the portable review artifacts; the
+`.blend` reflects the first pass only. Milestone 8 now supplies hold playback,
 wrench damage and escape/tap-out checks; missing crawl/release selectors and
-director integration still prevent a complete production flow. This does not
-resolve the two missing counter placements.
+director integration still prevent a complete production flow.
 
-- 15021 and 15347 need the original placement data, or a reviewed rule for
-  multi-part and sidestep counters. They must not get a guessed offset.
+- 15021, and with it 15023, needs the original placement data or an approved
+  rule for multi-part counters. One option for that decision: accept a static
+  placement with recorded lunge/clamp interpenetration (best compromise
+  `[−0.1, 0, 0.8]` at 180°). The continuation would then use the derived
+  `P1 + (0.38, 0, −1.35)`. Neither may be added without that approval or
+  without source values.
+- 15347 is a single-contact `hypothesis` on a broad yaw ridge; re-check it in
+  the in-engine paired player once skinned rendering exists.
 - `hypothesis` entries should be re-checked in the in-engine paired player once
   skinned rendering exists, especially 15229/15232 (ridge and arm/head
   overlap), 15255 (trip versus toe-hold) and 15423 (clinch overlap).

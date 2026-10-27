@@ -18,7 +18,7 @@ imported texture images, `.vpg` backup/restore and explicit Exit reminders.
    build order**; then all five companion specs linked there.
 3. [Settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions)
    and [open questions](combat/IMPLEMENTATION-DECISIONS.md#4-questions-still-open).
-   §§5–18 of that log are dated implementation/review checkpoints.
+   §§5–20 of that log are dated implementation/review checkpoints.
 4. [Resource layout](resource-layout.md), [animation guide](animations/README.md)
    and [counter placement review](animations/strike-counter-placement-review.md).
 5. [Save-system plan](settings/save-file-plan.md): agreed storage/backup
@@ -48,7 +48,7 @@ with export access. Multi Play/Single Play do not launch matches. There are
 |1 — Tick/input|Complete: fixed 30 Hz, PCG32, rotating/pairs-first turns, virtual input and HFSM ownership|Preserve determinism and the approved rerun stand-in|
 |2 — Locomotion|Complete for ring states 1/2/48/3/4/5, focus, walls and push-out|Full outside/apron geometry, transits, climbing and dives belong to 9; style decoding remains a source gap|
 |3 — Data|Complete reference adapters, moveset construction, numeric clip join and inspector|Known source holes remain explicit; migration off research exports is future work|
-|4 — Strikes|Handlers, hit/reaction tables, guard, counter/kick-catch playback and automatic links implemented|**Not complete:** placement 15021/15347 remains absent; approved placeholders and restricted target filter remain; browser validation pending|
+|4 — Strikes|Handlers, hit/reaction tables, guard, counter/kick-catch playback and automatic links implemented; parry 180 (15347, `hypothesis` placement) plays into the automatic Austin Punch|**Not complete:** placement 15021 (and its derived hold continuation 15023) remains absent pending source data or an approved multi-part rule; approved placeholders and restricted target filter remain; browser validation pending|
 |5 — Grappling/timers|80 → 81/82 → 85/86, numeric chooser, positioning/pick clocks, move endings, stun/get-up timers and recovery handlers implemented with hooks|**Not complete:** contact geometry, lock-up setup/release and recovery source choices; preview cannot play through an ordinary lock-up yet|
 |6 — Damage/Spirit|Health/max health/joints, damage log/formula, regeneration, bleeding/KO, Spirit/Special!, hurt locomotion/guard and ring taunts (27/28, kneel 12168, mock taunt)|Apron/top-rope/winner taunt triggers follow with 9/director; field-5 bleed Spirit bonus uses an approved UNVERIFIED stand-in|
 |7 — Reversals|Lock-up rolls/probability (`type 1`/`8`), `nm-reversal-variants.csv` loader, `t9` front/turnbuckle swaps, back/apron counters (`84/85/162/148/152`), chained grapple links (`73–80`, `108–123`) with automatic giant rolls, standing `L` (`107 -> 108/109`), simultaneous-grab swap and running `R` (`6`, slot `208`); ground Spirit-only reversals now live in the mat module|Whips/carries (`M9`), paired `108/109` selector/placement, dazed-counter animations and unmapped running `L` evade remain explicit hooks|
@@ -157,13 +157,17 @@ per-member tick guards; completion and linked-phase effects apply once.
    features. Extend the existing repository, workspace schema (v2) and backup
    format (v2) explicitly when they land. Combat work continues independently
    in the existing source-review order below.
-2. **Finish milestone 4's source placement review.** Files **15347** and
-   **15021** affect 21 of the first roster's 60 counter assignments. Revisit the
-   parry followed by automatic Austin Punch separately, and the clothesline
-   takedown together with its submission continuation. See the review's
-   [follow-up](animations/strike-counter-placement-review.md#open-follow-up).
-   Supplied original-game footage established the sequence, not an offset or
-   dynamic-placement rule. Keep the production missing-placement check strict.
+2. **Decide milestone 4's last counter placement.** The 2026-10-26
+   [second pass](animations/strike-counter-placement-review.md#second-pass--2026-10-26)
+   placed **15347**, the parry before Austin Punch, as a `hypothesis`. **15021**
+   remains, covering 17 of the first roster's 60 counter assignments. Its hold
+   continuation 15023 is exactly continuous with it, so 15023's placement
+   follows from 15021's: `P1 + (0.38, 0, −1.35)` at 180°. No static 15021
+   placement is free of core penetration while keeping both the arm catch and
+   the end hold. This needs source values or a user decision to accept the
+   recorded best compromise for multi-part counters. Do not add either
+   placement without one of those. Keep the production missing-placement check
+   strict.
 3. **Supply milestone 5's contact/setup/release data.** In `GrappleOptions`,
    `contacts` needs exact joint choices, radius/reach definitions and candidate
    order; `null` reports missing data and `[]` means a verified miss. `lockup`
@@ -259,7 +263,7 @@ on restore. Keep persistence APIs outside the deterministic combat engine.
 |11858/11859, 11879–11882|Embedded GLB IDs verified for grapple defense/counter clips; `11859`/`11882` lack static placement; `11878` plays provisionally for `107` (`UNVERIFIED`)|
 |20 master-used receiver identity gaps|14793, 14903, 15014, 15019, 15076, 15096, 15099, 15102, 15114, 15127, 15247, 15257, 15286, 15292, 15295, 15311, 15334, 15338, 16871, 17524; **17524 also lacks timing**|
 |Shared source coverage|78 of the 393 engine CSV rows still need reconciliation; the catalog has 828 shared clips, beyond that CSV's coverage|
-|Counter placements|18/20 preview receiver files placed visually: 8 likely, 10 hypothesis, no recovered raw values; **15021/15347 are identity-known but placement-missing**, a separate gap from the 20 files above|
+|Counter placements|19/20 preview receiver files placed visually (43 of 60 assignments): 8 likely, 11 hypothesis, no recovered raw values; **15021 (17 assignments) is identity-known but placement-missing**, as is its continuation 15023, a separate gap from the 20 files above|
 
 Do not edit the temporary reference roster/CSVs. The approved adapter lookups
 and repairs are explicit data, not runtime name guesses. Availability is keyed
@@ -279,15 +283,19 @@ cross-spec review, not newly approved design rules.
 Runtime validation was rerun on **2026-10-26** for persistence S3, after S1–S2
 and the earlier mat-test fix ([decision log §19](combat/IMPLEMENTATION-DECISIONS.md#19-mat-test-baseline-repair--2026-10-26)).
 Combat source/data are unchanged by the save implementation; the arena renderer
-gained only a texture-URL resolver.
+gained only a texture-URL resolver. The later counter-placement second pass
+([decision log §20](combat/IMPLEMENTATION-DECISIONS.md#20-counter-placement-second-pass--2026-10-26))
+changed catalog data and tests only, with no engine source change.
 
-- `npm test`: **425 passed across 34 files**: the original 367 combat tests,
-  29 S1–S2 save tests and 29 S3 image tests (headers, import processing,
-  library rules, sharing/deletion, quota, database upgrade, image backups).
-- Typecheck and production build: passed (`npm run build`, including
-  `vue-tsc --noEmit`). No build optimization was attempted; the Babylon
-  core chunk is about 5.53 MB before gzip, above the configured 4000 kB
-  warning threshold.
+- `npm test`: **427 passed across 34 files**: the original 367 combat tests,
+  29 S1–S2 save tests, 29 S3 image tests (headers, import processing,
+  library rules, sharing/deletion, quota, database upgrade, image backups) and
+  2 real-clip counter-placement cases from the second pass.
+- Typecheck and production build: passed (`vue-tsc --noEmit`, then
+  `vite build` into a temporary `--outDir` so the committed `dist/` stays
+  unchanged; see the Git note below). No build optimization was attempted; the
+  Babylon core chunk is about 5.53 MB before gzip, above the configured
+  4000 kB warning threshold.
 - Production Chromium checks: **13 passed**. The 9 S1–S2 checks cover real
   IndexedDB, tab ownership, temporary export, aborted writes, draft recovery,
   corrupt/cancelled import, restore rollback, mapped menu navigation and Exit.
@@ -304,7 +312,8 @@ gained only a texture-URL resolver.
 - Sandbox SSR smoke and the 50-leaf preview registry check passed in the prior
   combat source review. Save implementation did not change the combat modules.
 - Markdown links/anchors, fences and trailing whitespace are checked. Design
-  equations and dated decision-log checkpoints §§5–18 are unchanged.
+  equations and dated decision-log checkpoints §§5–19 are unchanged; §20 is
+  the second pass's new checkpoint.
 - Other browser engines, combat input/skinned alignment and combat WebGL remain
   unverified. Arena/menu persistence checks do not establish those properties.
 
@@ -329,14 +338,28 @@ npx vitest run tests/combat/counterEndings.test.ts tests/combat/strikeCounters.t
 ```
 
 The supplied videos live at `/home/chris/Videos/counters-1a.mp4` and
-`/home/chris/Videos/counters-1b.mp4`, outside the repo. Both were available on
-2026-10-26; their footage was not re-reviewed during this pass. Future sessions
+`/home/chris/Videos/counters-1b.mp4`, outside the repo. Both were available and
+reviewed for the 2026-10-26 counter-placement second pass. Future sessions
 must check availability.
 Blender review artifacts and scripts are repo-local files under
 `docs/animations/strike-counter-placement-review/`; no open Blender session is
-assumed. The nested `VirtualProGrappler-V2/` directory is a separate Git
-checkout of `github.com/chaotix610/VirtualProGrappler-V2` holding only an
-initial commit (`README.md`, `.gitattributes`); its README is a legacy stub with
-a local modification. The app root itself is **not** under Git, so there is no
-history or diff for the project files. Verify the actual checkout before relying
-on Git.
+assumed, and the review `.blend` reflects the first pass only (`placements.json`
+is authoritative). The 2026-10-26 pass used Blender 5.0.1 with MCP addon 1.8
+(protocol 14). The MCP server expects protocol 15 and suggests
+`uvx mcp-for-blender install-addon`; that update was not applied, and the
+review's calls worked on protocol 14.
+
+**Git:** the app root is a Git checkout (`main`, origin
+`github.com/chaotix610/VirtualProGrappler-V2.0`). Its first commits (2026-10-26)
+predate the counter-placement second pass; check `git status` and `git log`
+for what has been committed since. The nested `VirtualProGrappler-V2/`
+checkout mentioned in earlier notes is no longer present. The initial commit
+also tracks `dist/` (about 6,150 files) and `node_modules/` (about 20,150);
+the later `.gitignore` entry for `node_modules` does not untrack them. So
+`npm test` rewrites the tracked
+`node_modules/.vite/vitest/<hash>/results.json`, the dev server can rewrite
+`node_modules/.vite/deps/`, and `npm run build` / `npm run test:browser`
+regenerate `dist/`. Restore those with `git checkout --` (and remove new
+untracked `dist/` files) unless the change is intended, or check the build
+with `npx vite build --outDir <temporary dir> --emptyOutDir`. Whether to
+untrack them is a repository decision that has not been made.

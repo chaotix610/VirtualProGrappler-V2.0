@@ -22,8 +22,15 @@ beforeAll(async()=>{
   [clips,radii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),loadModelHitRadii("assets/characters/models/aki_man.glb",bytes)]);
 });
 
-function previewMatch() {
-  const preview=new StrikePreview(clips,radii,()=>{throw new Error("Missing source placement");});
+// Same strict lookup as CombatSandbox: catalog placement only, no fallback.
+const catalogPlacement=(file:number)=>{
+  const placement=combatCatalog.clip(file).placement;
+  if(!placement)throw new Error(`Counter file ${file} lacks paired placement`);
+  return placement;
+};
+
+function previewMatch(placement:ConstructorParameters<typeof StrikePreview>[2]=()=>{throw new Error("Missing source placement");}) {
+  const preview=new StrikePreview(clips,radii,placement);
   const match=new Match({seed:42n,states:preview.motion.states,animation:preview.motion}),pads=[new VirtualPad(),new VirtualPad()];
   const players=pads.map((source,index)=>match.addWrestler({source,...roster[index],state:1,
     regions:preview.regions,
@@ -56,11 +63,11 @@ describe("strike preview data boundary",()=>{
       (placement ? placed : missing).push(move.master.receiverFile);
     }
     expect(placed.length+missing.length).toBe(60);
-    // Strike-counter placement review: 18 receivers placed from Blender mesh-contact review (no source values).
-    // 15021 and 15347 stay unresolved: no single static transform fits their interaction.
-    expect([...new Set(missing)].sort()).toEqual([15021,15347]);
-    expect(missing).toHaveLength(21);
-    expect(new Set(placed).size).toBe(18);
+    // Strike-counter placement review: 19 receivers placed from Blender mesh-contact review (no source values);
+    // 15347 was added by the footage-informed second pass. 15021 stays unresolved: no static transform fits it.
+    expect([...new Set(missing)]).toEqual([15021]);
+    expect(missing).toHaveLength(17);
+    expect(new Set(placed).size).toBe(19);
     for(const file of new Set(placed)) {
       const definition=combatCatalog.clip(file),entry=animationById.get(definition.id)!.placement!;
       const [x,y,z]=entry.translation_m,[qx,qy,qz,qw]=entry.rotation_xyzw;
@@ -91,6 +98,29 @@ describe("strike preview data boundary",()=>{
     expect(players[0].input.sampleCount).toBe(match.tick);
     preview.reset();expect(preview.handoff).toBeNull();expect(preview.strikeEffects).toBe(0);
     expect(preview.condition.snapshot(players[1]).health).toBe(255);
+  });
+
+  it("plays Austin's reviewed parry 180 with real clips into his automatic Austin Punch",()=>{
+    const {preview,match,players}=previewMatch(catalogPlacement),[rock,austin]=players;
+    preview.combat.counters.counter(rock,austin,{kind:"counter",slot:180,owner:"defender",actorState:100,receiverState:101},match);
+    const move=austin.engagement!.move!;
+    expect([move.actorClip.file,move.receiverClip.file]).toEqual([15346,15347]);
+    // Reviewed hypothesis placement: 1.1 m along the actor's facing (yaw 180 faces -z), turned to face him.
+    expect(rock.body!.position.x-austin.body!.position.x).toBeCloseTo(0,6);
+    expect(rock.body!.position.z-austin.body!.position.z).toBeCloseTo(-110,6);
+    expect(((rock.body!.yaw-austin.body!.yaw)%360+360)%360).toBeCloseTo(180,6);
+    for(let i=0;i<40 && austin.state!==35;i++)match.update();
+    expect([austin.state,rock.state]).toEqual([35,51]);expect(preview.handoff).toBeNull();
+    expect(preview.combat.strikes.instance(austin).move.master.actorFile).toBe(15198);
+    for(let i=0;i<40 && preview.strikeEffects===0;i++)match.update();
+    expect(preview.strikeEffects).toBe(1);expect(preview.pairedEffects).toBe(1);
+  });
+
+  it("still rejects the clothesline counter whose receiver 15021 lacks placement",()=>{
+    const {preview,match,players}=previewMatch(catalogPlacement),[rock,austin]=players;
+    expect(()=>preview.combat.counters.counter(rock,austin,{kind:"counter",slot:191,owner:"attacker",actorState:100,receiverState:101},match))
+      .toThrow("Counter file 15021 lacks paired placement");
+    expect(match.engagements).toHaveLength(0);
   });
 
   it.each([[false,13,11892],[true,27,11893]] as const)("plays the real strong=%s grab, then pauses at its first missing contact query",(strong,ticks,file)=>{

@@ -97044,6 +97044,21 @@
         "actor_id": "strong-attack-d-pad-b",
         "actor_path": "moves/standing/counter-attacks/strong-attack-d-pad-b.glb"
       },
+      "placement": {
+        "translation_m": [
+          0,
+          0,
+          1.1
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      },
       "identical_to": [
         {
           "id": "strong-attack-b-target",

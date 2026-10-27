@@ -40,6 +40,7 @@ possible.
 │   ├── characters/       Character definitions
 │   ├── combat/           Moves, move slots, and combat configuration
 │   ├── environments/     Stages, arenas, and props
+│   ├── reference/        Temporary No Mercy research inputs (roster and CSVs; do not edit)
 │   ├── schemas/          JSON Schema files for validating data
 │   ├── settings/         User-facing and application settings
 │   └── ui/               Menu and interface definitions
@@ -52,16 +53,21 @@ possible.
 │   └── ui/               Fonts, audio, controller textures, and artwork
 ├── docs/                 Design notes and implementation documentation
 │   ├── animations/       Animation catalog and workflow notes
-│   ├── characters/       Character documentation
+│   ├── characters/       Character documentation (empty locally; not in Git)
 │   ├── combat/           Combat, movement, moves, and reversal specifications
-│   ├── settings/         Settings documentation
+│   ├── settings/         Save-system plan and storage contract
+│   ├── HANDOFF.md        Current status and next steps
 │   └── resource-layout.md
 ├── tests/                Vitest tests for data, controls, catalogs, and systems
+│   ├── combat/           Combat engine, data adapters, and preview tests
+│   ├── save/             Save repository, migration, image, and backup tests
+│   └── browser/          Playwright production-build persistence checks
 ├── tools/                Vite development-server extensions and tooling
 ├── index.html            Vite application entry HTML
 ├── package.json          npm scripts and dependencies
 ├── vite.config.ts        Vite configuration
 ├── vitest.config.ts      Vitest configuration
+├── playwright.config.ts  Playwright browser-test configuration
 └── tsconfig.json         TypeScript configuration
 ```
 
@@ -71,7 +77,9 @@ textures, audio, models, and animations. The app is built from `src/`, while
 `docs/` records the conventions and design work behind the data and systems.
 
 `dist/` is the generated production build and `node_modules/` contains npm
-dependencies; neither is source code that should be edited directly.
+dependencies; neither is source code that should be edited directly. Both are
+currently committed to Git, so builds and test runs change tracked files; see
+the [handoff's Git note](docs/HANDOFF.md#validation-and-session-notes).
 
 ## Current State
 
@@ -133,8 +141,8 @@ gaps. The tick/input foundation, ring locomotion, live condition/Spirit/ring
 taunts (milestone 6) and lock-up/grapple reversals and defenses (milestone 7) are
 implemented under `src/game/combat/`. Strike, reaction, guard and counter handlers
 are wired into the development sandbox. A Blender review supplied visually inferred
-placement for 18 of the preview roster's 20 strike-counter receiver files; 15021
-and 15347 remain reported gaps (see the
+placement for 19 of the preview roster's 20 strike-counter receiver files; 15021
+remains a reported gap (see the
 [placement review](docs/animations/strike-counter-placement-review.md)).
 The grappling and reversal modules register the solo attempt (80), lock-up
 (81/82), paired move (85/86) with `t9` front-reversal swaps, grapple block (107),
@@ -182,13 +190,14 @@ pauses at their missing selectors.
 Lock-up timing/positioning/release selectors are also required inputs. The pause
 message names the missing choice. Reset restarts it.
 Counter playback uses the catalog's reviewed
-placement; counters whose receiver still lacks placement (files 15021 and 15347)
+placement; counters whose receiver still lacks placement (file 15021)
 are reported instead of guessed. Browser/WebGL validation is still
 separate from the headless tests.
 
 Latest review, **2026-10-26**: the combat baseline's **367 tests** remains green
-within **425** passing tests, with persistence and production-browser coverage
-recorded in the [handoff](docs/HANDOFF.md#validation-and-session-notes).
+within **427** passing tests (34 files), with persistence, counter-placement and
+production-browser coverage recorded in the
+[handoff](docs/HANDOFF.md#validation-and-session-notes).
 Typecheck and production build pass. Arena save/reload/clean-profile restore,
 imported textures and WebGL loading pass in Chromium; combat browser validation
 remains pending. Milestones 1–3, 6 and the milestone-7 reversal slice

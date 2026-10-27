@@ -1,5 +1,5 @@
 {
-  "description": "Strike-counter target placement decisions from the Blender MCP review (2026-10-23). Every value is visually inferred from mesh contact checks; none is a recovered source value, so no `raw` is written. translation_m is in the actor frame (engine/glTF metres, +Y up, actor faces +Z); yaw_degrees uses the engine geometry.rotate convention. `band` records the placements that also satisfied the reviewed contacts.",
+  "description": "Strike-counter target placement decisions from the Blender MCP review (2026-10-23; second pass for 15021/15347 on 2026-10-26 using supplied gameplay footage). Every value is visually inferred from mesh contact checks; none is a recovered source value, so no `raw` is written. translation_m is in the actor frame (engine/glTF metres, +Y up, actor faces +Z); yaw_degrees uses the engine geometry.rotate convention. `band` records the placements that also satisfied the reviewed contacts.",
   "status_rule": {
     "likely": "Two or more distinct contact events (different body parts or moments) agree on one static placement, the distance band is about 0.15 m or narrower, the mesh shows no torso/head/upper-leg interpenetration (or only incidental grounded contact), and the reading is unambiguous from several viewpoints.",
     "hypothesis": "Plausible and penetration-free, but constrained by a single contact event, a broad band, or a yaw/lateral ridge where rotation trades against sideways offset."
@@ -13,7 +13,16 @@
         {"translation_m": [-0.35, 0, 0.5], "yaw_degrees": 180, "why_rejected": "Only penetration-free family near 180 degrees; limbs overlap through frames 0-6 and the late reach (19-21) never becomes the sustained hold the actor's end pose implies."},
         {"translation_m": [-0.3, 0, -0.4], "yaw_degrees": 75, "why_rejected": "Best hold score in a full 360-degree search, but the clothesline arrives from the side/behind and frame 0 visibly overlaps."}
       ],
-      "concern": "No static transform satisfies both the opening clothesline exchange and the closing arm hold. Part-1 segment; the hold may continue into part 2. Needs the source placement or a reviewed multi-part rule."
+      "concern": "No static transform satisfies both the opening clothesline exchange and the closing arm hold. Part-1 segment; the hold may continue into part 2. Needs the source placement or a reviewed multi-part rule.",
+      "second_pass": {
+        "date": "2026-10-26",
+        "footage": "/home/chris/Videos/counters-1b.mp4, about 13.4-16.0 s (real-time): Rock lunges in with the clothesline and passes alongside Austin; Austin catches the arm, turns with him until both face the same way, drops to the mat and holds the arm in the ground submission.",
+        "continuation": "Part 2 (15022/15023, record 887) continues part 1 exactly. The actor's part-2 first sample equals his part-1 last sample minus part-1 root travel (0.32, 0, -0.03) within 0.03 m, so the engine's extracted root motion keeps him continuous. The target's part-2 first sample is its part-1 last sample translated by (0.70, 0, -1.38) with the same orientation. A snap-free hand-off therefore requires P2 = P1 - (0.32, 0, -0.03) - rotate((0.70, 0, -1.38), yaw) at the same yaw, i.e. P2 = P1 + (0.38, 0, -1.35) at 180 degrees.",
+        "continuation_check": "With P1 [0.05, 0, 0.97] at 180 degrees the derived P2 [0.43, 0, -0.38] at 180 degrees holds the target's right arm on all 31 part-2 updates with zero core overlap.",
+        "search": "Full 360-degree part-1 search (10 degrees, 0.1 m; 17,784 candidates): 11,056 are core-free but none of them has the opening arm catch (frames 0-8); every candidate with both the catch (>= 3 of frames 0-8) and the end hold (>= 10 of frames 22-34) has 26-48 core face pairs on 10-27 updates.",
+        "best_compromise": {"translation_m": [-0.1, 0, 0.8], "yaw_degrees": 180, "core_frames": "0-8 (lunge) and 27-32 (arm clamped against the actor's chest)", "max_core": 36},
+        "outcome": "Still unresolved under the review's no-core-penetration rule; 15023 stays unplaced with it because its placement is derived from 15021's. Accepting the compromise needs an approved rule for multi-part counters."
+      }
     },
     {
       "file": 15032, "id": "throat-thrust-01-counter-target", "decision": "repair", "status": "hypothesis",
@@ -72,12 +81,15 @@
       "concern": "Reads as a trip, but whether the actor's legs hook the ankles (toe-hold) or the runner falls over the body is ambiguous; yaw/lateral form a ridge."
     },
     {
-      "file": 15347, "id": "strong-attack-d-pad-b-target", "decision": "unresolved",
-      "frames": [0, 4, 7, 9, 12, 16, 20, 26],
+      "file": 15347, "id": "strong-attack-d-pad-b-target", "decision": "repair", "status": "hypothesis",
+      "translation_m": [0, 0, 1.1], "yaw_degrees": 180,
+      "frames": [0, 3, 6, 9, 12, 16, 20, 25],
+      "evidence": "Second pass 2026-10-26, read as a parry from /home/chris/Videos/counters-1a.mp4 (about 56.8-59.5 s, slowed about 2.5x): Rock's punch reaches Austin's raised guard, Austin's arm deflects it, Rock turns away and ends doubled over (end code 3, state 51), then the linked Austin Punch (slot 188) follows. In the clips the target's right fist is fully extended on frame 0; the actor's raised left hand/forearm meets it on frame 0 and stays on the fist and forearm while sweeping it aside through frame 7. No contact after frame 7 and zero core penetration on all 26 updates. Austin Punch's first sample equals the parry actor's last sample.",
+      "band": "distance 1.04-1.22 m at 180 degrees (below 1.02 m the fist lands on the actor's head; beyond 1.26 m it misses the guard on frame 0); the same contact holds along a ridge from yaw 130 degrees (lateral about -0.5 m) to 230 degrees (lateral about +0.5 m)",
+      "concern": "One contact event and a broad yaw/lateral ridge; 180 degrees follows the footage's face-to-face exchange. The linked Austin Punch connects in the engine for every tested distance from 0.8 to 1.8 m, so it does not narrow the band. The 2026-10-23 pass looked for a strike rather than a parry and rejected the candidate below.",
       "candidates": [
         {"translation_m": [0.65, 0, 0.5], "yaw_degrees": 180, "why_rejected": "Only placements where the actor's sweeping left hand meets the target's head on frames 6-9; the target stands beside the actor facing about 50 degrees away, and the contacts are arm-into-head, fingers-into-pelvis and hand-into-arm rather than a strike."}
-      ],
-      "concern": "The target's head is driven sideways on frames 7-12 at the actor's hand height, but no placement where that happens has the target facing within 39 degrees of the actor (full 360-degree search). Pairing and roles are as catalogued; the interaction does not resolve to one static transform."
+      ]
     },
     {
       "file": 15403, "id": "front-special-grapple-special-counter-punch-target", "decision": "repair", "status": "likely",

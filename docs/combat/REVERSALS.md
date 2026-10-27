@@ -11,7 +11,7 @@ back/apron counters (`84/85/162/148/152`), chained grapple links (`73–80`,
 simultaneous-grab role swap and voluntary running Roll/Cartwheel (`6`, slot `208`)
 are implemented. Milestone 8's mat module also implements ground-grapple
 Spirit-only (`type 0`) reversal checks and fixed posture reversal selection.
-Ground setup/playback still needs production selectors. Counter placement 15021/15347 and paired
+Ground setup/playback still needs production selectors. Counter placement 15021 and paired
 `108/109` selector/placement remain missing; whip/carry reversals (`M9`),
 dazed-counter animations and the unmapped running `L` evade remain explicit
 hooks/future milestone slices. See the [project handoff](../HANDOFF.md) for
@@ -349,8 +349,8 @@ This placeholder is implemented. The catcher's input is read in his own turn;
 simultaneous A+B press edges choose **A → slot 183** (**VPG design**). Each
 member advances his own follow-up clip once per tick, and the engagement ends
 atomically after both halves have fewer than two updates left. Counter clip
-placement for the initial preview roster is reviewed for 18 of 20 receiver
-files; 15021 and 15347 remain missing (MOVE-SYSTEM §6.2).
+placement for the initial preview roster is reviewed for 19 of 20 receiver
+files; 15021 remains missing (MOVE-SYSTEM §6.2).
 
 The shared catalog contains `catching-a-kick` and `kick-caught-by-the-actor`,
 without verified numeric file/timing mappings. Although timing rows

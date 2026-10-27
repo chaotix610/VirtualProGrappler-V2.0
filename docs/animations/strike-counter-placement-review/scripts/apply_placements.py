@@ -20,8 +20,9 @@ def num(v):
 
 for d in review["entries"]:
     entry = by_id[d["id"]]
-    assert entry["role"] == "target" and "placement" not in entry, d["id"]
+    assert entry["role"] == "target", d["id"]
     if d["decision"] != "repair":
+        assert "placement" not in entry, d["id"]
         continue
     yaw = float(d["yaw_degrees"])
     half = math.radians(yaw) / 2
@@ -31,6 +32,9 @@ for d in review["entries"]:
         "rotation_xyzw": [0, round(math.sin(half), 6), 0, round(math.cos(half), 6)],
         "status": d["status"],
     }
+    if "placement" in entry:  # applied by an earlier pass; it must match the reviewed decision exactly
+        assert entry["placement"] == placement, d["id"]
+        continue
     rebuilt = {}
     for key, value in entry.items():  # place it straight after `pair`, as on existing entries
         rebuilt[key] = value

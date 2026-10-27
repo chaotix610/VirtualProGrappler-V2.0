@@ -4,8 +4,8 @@ Updated **2026-10-26**. The tick/input foundation, ring locomotion, reference
 data pipeline, milestone 6's condition/Spirit/ring-taunt owners and milestone 7's
 lock-up/grapple reversals and running Roll/Cartwheel are implemented. Milestone 4
 has strike, reaction, guard, counter and virtual-pad handlers with a development
-preview. Strike-counter placement is reviewed for 18 of 20 preview receiver
-files; two remain unresolved, and the milestone is not declared complete.
+preview. Strike-counter placement is reviewed for 19 of 20 preview receiver
+files; 15021 remains unresolved, and the milestone is not declared complete.
 Milestone 5's timer/recovery and grapple handlers are installed with required
 selectors; missing contact/setup/release or recovery choices still pause the
 preview. Milestone 5 is not complete. Milestone 8 now has ground grapple,
@@ -15,11 +15,12 @@ cross-spec questions keep that milestone incomplete.
 
 For a new session, use [the project handoff](../HANDOFF.md) for the exact preview
 registry, current validation, source-input checklist and ordered next steps.
-**Sections 1–4 describe current decisions/gaps; §§5–19 are dated
+**Sections 1–4 describe current decisions/gaps; §§5–20 are dated
 checkpoints**, with test counts and module availability at that point in time.
-The latest suite reports **367 passed (30 files)** on 2026-10-26, after the
-§19 test-setup fix. Typecheck, production build and sandbox SSR pass. Browser
-input and WebGL remain untested interactively.
+The latest suite reports **427 passed (34 files)** on 2026-10-26, after the
+persistence work and the §20 counter-placement second pass. Typecheck and the
+production build pass. Browser input and combat WebGL remain untested
+interactively.
 
 This records the kickoff decisions and the remaining questions. The owning specs
 contain the agreed rules: [HFSM-BLUEPRINT.md](HFSM-BLUEPRINT.md),
@@ -226,7 +227,7 @@ behavior it affects.
 |Damage / reactions|The source dazed weak-strike row totals 900; the approved provisional row is 500/200/300. Type 6's formula is absent; use type 7's existing probability temporarily as approved. Engine damage-record numbering is separate from move-record numbering, and a complete engine-record table is still missing.|MOVE-SYSTEM §10.2; REVERSALS §8; DAMAGE-SYSTEM §5.2|
 |Knocked-flat reactions|The original selector remains untraced. The approved shared file-12603 fallback covers 46/47; retain its `UNVERIFIED` marker. Other mapped clips in 12611–12618 begin near the mat and cannot be assumed to be initial falls.|Blueprint §4; MOVE-SYSTEM §6.3; DAMAGE-SYSTEM §8|
 |Strike integration|Use approved provisional 0x8 for ordinary running strikes; retain initial target context during state 34's tap/hold decision. Both are implemented. The original per-slot 0x10 selector remains untraced.|MOVE-SYSTEM §§3.3, 10.1; Blueprint §6.1|
-|Counter placement|The initial four roster profiles' 60 counter assignments use 20 receiver files with no recoverable source placement. A Blender mesh-contact review (2026-10-23) added visually inferred placement to 18 receiver entries (39 assignments; 8 `likely`, 10 `hypothesis`, no `raw`). Files 15021 and 15347 (21 assignments) remain unresolved; the preview still reports them and stops rather than fabricating an offset. No contact-transform fallback is used.|MOVE-SYSTEM §6.2; [placement review](../animations/strike-counter-placement-review.md)|
+|Counter placement|The initial four roster profiles' 60 counter assignments use 20 receiver files with no recoverable source placement. A Blender mesh-contact review (2026-10-23) added visually inferred placement to 18 receiver entries (39 assignments; 8 `likely`, 10 `hypothesis`, no `raw`). Its footage-informed second pass (§20) placed 15347 as a `hypothesis`, for 19 entries and 43 assignments. File 15021 (17 assignments) remains unresolved, together with its hold continuation 15023, whose placement follows exactly from 15021's. No static 15021 placement is core-free with both the arm catch and the end hold. Decide whether to accept the recorded best compromise for multi-part counters, or wait for source values. Until then the preview reports it and stops rather than fabricating an offset. No contact-transform fallback is used.|MOVE-SYSTEM §6.2; [placement review](../animations/strike-counter-placement-review.md)|
 |Kick-catch data|Shared catch GLBs exist without a verified numeric file/timing join. Timing rows 13577/13578 have catch names but join by record 170 to Powerbomb Pin 07 continuation assets. Do not alias those files to the shared catch clips. Use the approved contact-pose placeholder pending reconciliation.|MOVE-SYSTEM §13.3; REVERSALS §6|
 
 Other unverified behavior and scope questions remain in the owning specs. Keep
@@ -701,3 +702,39 @@ interactively.
   animation guides to the green baseline. Persistence S1–S2 is now unblocked.
   The handoff records the 49-entry test pitfall and the nested Git checkout's
   actual contents. Design equations and checkpoints §§5–18 are unchanged.
+
+## 20. Counter placement second pass — 2026-10-26
+
+- **Scope:** handoff item 2. Blender MCP review of the two unresolved counter
+  receivers against the supplied footage, using the 2026-10-23 harness and
+  acceptance rules unchanged. Evidence and values are in the
+  [placement review](../animations/strike-counter-placement-review.md#second-pass--2026-10-26)
+  and its `placements.json`. No engine source changed.
+- **15347 placed (`hypothesis`):** `[0, 0, 1.1]` m at 180°. The footage shows a
+  parry, not the head strike the first pass searched for. The actor's raised
+  left hand/forearm meets the target's extended fist on frame 0 and sweeps it
+  aside through frame 7, with zero core overlap on all 26 updates. The distance
+  band is 1.04–1.22 m, on a yaw ridge of 130–230° with compensating lateral
+  offset. That is a single contact event, hence `hypothesis`. The linked
+  Austin Punch connects across 0.8–1.8 m, so it does not narrow the band.
+  Identical sibling clips were not changed.
+- **15021 still unresolved:** the footage confirms a pass-by arm catch. Part 2
+  (15022/15023) is exactly continuous with part 1, so its placement is
+  `P1 + (0.38, 0, −1.35)` at the same 180° yaw. It is clean at the derived
+  value for the end-hold fit. A full 360° part-1 search found no core-free
+  placement with both the catch and the end hold; the best compromise
+  `[−0.1, 0, 0.8]` at 180° overlaps up to 36 core face pairs during the lunge
+  and the arm clamp. **Open decision:** accept that compromise under a new
+  multi-part counter rule, or keep waiting for source placement.
+- **Data and tooling:** `animations.json` gains one `placement` block (15
+  lines). `apply_placements.py` now skips entries already carrying exactly
+  their reviewed value and still refuses any other existing placement.
+  `verification.json` adds 15347, and a `15347_final.jpg` contact sheet was
+  added.
+- **Validation:** `npm test` reports **427 passed (34 files)**. That includes
+  the updated boundary expectation ({15021} missing, 17 assignments, 19 placed)
+  and two real-clip cases. Parry 180 plays with catalog placement into 35/51,
+  slot 188 (file 15198) and a connecting strike. Counter 191 still throws for
+  15021. `vue-tsc --noEmit` and `vite build` pass; the build wrote to a
+  temporary directory so `dist/` stays unchanged. Interactive WebGL alignment
+  was not run.

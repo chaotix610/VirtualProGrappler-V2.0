@@ -68,10 +68,11 @@ inputs, which remain unchanged; no migration/removal has taken place. The
 
 Milestone 3 uses `data/animations/animation-file-map.json` and
 `data/schemas/animation-file-map.schema.json` for No Mercy file numbers → GLB ids.
-The explicit shared map now contains 312 file identities, including 63
-locomotion clips and four grab/lock-up identities verified from GLB source
-metadata. Lock-up files 11905/11906 still lack gameplay timing. Move record/role
-joins supply 3,126 more identities.
+The explicit shared map now contains 319 file identities, including 63
+locomotion clips and eleven identities verified from embedded GLB source
+metadata: grabs 11892/11893, base lock-up 11905/11906, kneel 12168 and grapple
+defense/counter clips 11858/11859 and 11879–11882. Lock-up files 11905/11906
+still lack gameplay timing. Move record/role joins supply 3,126 more identities.
 `data/combat/reference-setup.json` holds the approved temporary fixed-master
 and continuation-parent lookups, with schema
 `data/schemas/reference-setup.schema.json`. The join, known gaps and implementation file plan
@@ -108,3 +109,5 @@ Created wrestlers follow with Create-a-Wrestler. See the
 
 Run `npm test` for all catalog schemas, arena discovery and asset resolution,
 combat/animation references, animation GLB existence, and timing metadata checks. Run `npm run build` to check types and production asset bundling.
+It regenerates the committed `dist/`; see the
+[handoff's Git note](HANDOFF.md#validation-and-session-notes) before committing.
