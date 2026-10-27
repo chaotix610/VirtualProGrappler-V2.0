@@ -7,6 +7,16 @@ open source contracts and the current uncommitted changes. This is a work
 allocation plan; future tasks and proposed rules below are not implemented or
 approved merely by appearing here.
 
+**Status 2026-10-27:** package A's integration gate has passed
+([decision log §22](combat/IMPLEMENTATION-DECISIONS.md#22-counter-handoff-validation--2026-10-27)).
+The handoff jump is authored in the source clips, and the test now checks it
+exactly; the full suite (431), typecheck and a temporary build pass. A's
+Blender evidence is done
+([§23](combat/IMPLEMENTATION-DECISIONS.md#23-blender-handoff-check--2026-10-27)):
+the 15023 hold's overlap at P2 is an accepted known limitation. Browser
+validation (F) stays open. Next: B (Opus) and C (coding). The starting point
+below records the plan's original 2026-10-26 state.
+
 ## Recommendation
 
 Use **GPT-6.1 Sol Extra High** for TypeScript integration, source-table joins,

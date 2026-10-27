@@ -1,13 +1,15 @@
 # Project handoff
 
-Reviewed **2026-10-26** against the current source, catalogs and test suite.
+Reviewed **2026-10-26** against the current source, catalogs and test suite;
+counter-slice status and the test baseline updated **2026-10-27**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. The last full baseline was **427 passing tests**,
-including the repaired 367-test combat baseline and persistence coverage.
-The current counter-placement worktree is not yet green; see
-[current work](#current-work-and-delegation) before relying on those results.
+review, with their dates. The last full baseline is **431 passing tests**
+(2026-10-27), including the repaired 367-test combat baseline, persistence
+coverage and the approved counter's real-clip handoff. The approved counter
+slice has passed its headless gate; browser validation remains (see
+[current work](#current-work-and-delegation)).
 The [persistence roadmap](#persistence-roadmap) now has **S1–S3 implemented**:
 IndexedDB settings/user arenas, recovery drafts, local save management,
 imported texture images, `.vpg` backup/restore and explicit Exit reminders.
@@ -52,7 +54,7 @@ with export access. Multi Play/Single Play do not launch matches. There are
 |1 — Tick/input|Complete: fixed 30 Hz, PCG32, rotating/pairs-first turns, virtual input and HFSM ownership|Preserve determinism and the approved rerun stand-in|
 |2 — Locomotion|Complete for ring states 1/2/48/3/4/5, focus, walls and push-out|Full outside/apron geometry, transits, climbing and dives belong to 9; style decoding remains a source gap|
 |3 — Data|Complete reference adapters, moveset construction, numeric clip join and inspector|Known source holes remain explicit; migration off research exports is future work|
-|4 — Strikes|Handlers, hit/reaction tables, guard, counter/kick-catch playback and automatic links implemented; parry 180 plays into Austin Punch; approved 15021 and derived 15023 placements are in the working catalog|**Not complete:** finish current real-clip handoff validation and browser validation; approved overlap/other placeholders and restricted target filter remain|
+|4 — Strikes|Handlers, hit/reaction tables, guard, counter/kick-catch playback and automatic links implemented; parry 180 plays into Austin Punch; approved 15021 and derived 15023 placements are in the catalog, and their real-clip 100/101 → 72/73 handoff passes headlessly|**Not complete:** browser/WebGL validation; approved overlap (including the 15023 hold's accepted overlap), other placeholders and restricted target filter remain|
 |5 — Grappling/timers|80 → 81/82 → 85/86, numeric chooser, positioning/pick clocks, move endings, stun/get-up timers and recovery handlers implemented with hooks|**Not complete:** contact geometry, lock-up setup/release and recovery source choices; preview cannot play through an ordinary lock-up yet|
 |6 — Damage/Spirit|Health/max health/joints, damage log/formula, regeneration, bleeding/KO, Spirit/Special!, hurt locomotion/guard and ring taunts (27/28, kneel 12168, mock taunt)|Apron/top-rope/winner taunt triggers follow with 9/director; field-5 bleed Spirit bonus uses an approved UNVERIFIED stand-in|
 |7 — Reversals|Lock-up rolls/probability (`type 1`/`8`), `nm-reversal-variants.csv` loader, `t9` front/turnbuckle swaps, back/apron counters (`84/85/162/148/152`), chained grapple links (`73–80`, `108–123`) with automatic giant rolls, standing `L` (`107 -> 108/109`), simultaneous-grab swap and running `R` (`6`, slot `208`); ground Spirit-only reversals now live in the mat module|Whips/carries (`M9`), paired `108/109` selector/placement, dazed-counter animations and unmapped running `L` evade remain explicit hooks|
@@ -165,14 +167,16 @@ ordinary grapple behavior.
    features. Extend the existing repository, workspace schema (v2) and backup
    format (v2) explicitly when they land. Combat work continues independently
    in the existing source-review order below.
-2. **Finish milestone 4's approved counter slice.** The user accepted
-   **15021** at `[-0.1, 0, 0.8]` m / 180°, including the recorded overlap,
-   and derived **15023** at `[0.28, 0, -0.55]` m / 180°. Both placements are
-   in the working catalog as `hypothesis`; do not request the same decision
-   again. Finish the real-clip continuity diagnostic and fresh validation
-   described [below](#current-work-and-delegation). Keep production
-   missing-placement checks strict for other files. This approval is specific
-   to the recorded compromise, not a general fallback.
+2. **Finish milestone 4's approved counter slice in the browser.** The user
+   accepted **15021** at `[-0.1, 0, 0.8]` m / 180°, including the recorded
+   overlap, and derived **15023** at `[0.28, 0, -0.55]` m / 180°. Both
+   placements are in the catalog as `hypothesis`; do not request the same
+   decision again. Its headless real-clip gate passed on 2026-10-27, and the
+   Blender check's hold overlap was accepted as a known limitation
+   ([below](#current-work-and-delegation)). A browser/WebGL walkthrough
+   remains. Keep production missing-placement checks strict for other files.
+   This approval is specific to the recorded compromise, not a general
+   fallback.
 3. **Supply milestone 5's contact/setup/release data.** In `GrappleOptions`,
    `contacts` needs exact joint choices, radius/reach definitions and candidate
    order; `null` reports missing data and `[]` means a verified miss. `lockup`
@@ -268,7 +272,7 @@ on restore. Keep persistence APIs outside the deterministic combat engine.
 |11858/11859, 11879–11882|Embedded GLB IDs verified for grapple defense/counter clips; `11859`/`11882` lack static placement; `11878` plays provisionally for `107` (`UNVERIFIED`)|
 |20 master-used receiver identity gaps|14793, 14903, 15014, 15019, 15076, 15096, 15099, 15102, 15114, 15127, 15247, 15257, 15286, 15292, 15295, 15311, 15334, 15338, 16871, 17524; **17524 also lacks timing**|
 |Shared source coverage|78 of the 393 engine CSV rows still need reconciliation; the catalog has 828 shared clips, beyond that CSV's coverage|
-|Counter placements|20/20 preview receiver files placed (60 assignments): 8 likely, 12 hypothesis, plus derived hold 15023; no recovered raw values. User-approved 15021 overlap compromise is in the working catalog; fresh integration validation remains incomplete|
+|Counter placements|20/20 preview receiver files placed (60 assignments): 8 likely, 12 hypothesis, plus derived hold 15023; no recovered raw values. User-approved 15021 overlap compromise is in the catalog; its real-clip handoff is validated headlessly and the derived hold's overlap is an accepted known limitation; browser validation remains|
 
 Do not edit the temporary reference roster/CSVs. The approved adapter lookups
 and repairs are explicit data, not runtime name guesses. Availability is keyed
@@ -286,29 +290,62 @@ cross-spec review, not newly approved design rules.
 ## Current work and delegation
 
 The user approved the reviewed 15021 compromise and derived 15023 placement
-on **2026-10-26**. The catalog, `placements.json`, placement review and
-`tests/combat/strikeClips.test.ts` have uncommitted changes. No engine source
-has changed. Implementation paused for the requested delegation planning.
+on **2026-10-26**; the catalog, `placements.json`, review and test changes are
+committed (`d3ddbbf5`). On **2026-10-27** the approved counter slice passed
+its headless gate (plan package A;
+[decision log §22](combat/IMPLEMENTATION-DECISIONS.md#22-counter-handoff-validation--2026-10-27)).
+No engine source changed.
 
-The new real-clip test currently fails a blanket **<3 cm all-joints** handoff
-assertion. At yaw 0 the receiver changes by at most **2.94 cm**, and the actor
-by **7.17 cm** with no actor body-position change. Both part-1 clips have
-gameplay length 35, 34 baked half-frames and transition at frame 34. Distinguish
-authored pose differences from placement error before changing the test or
-engine. The passing diagnostic run temporarily allowed a wider bound; it is
-not acceptance evidence, and that bound is no longer in the working test.
+The handoff jump is **authored in the source clips**; it is not a placement
+or engine error. Decoding the four GLBs shows:
 
-Sol owns this diagnosis, integration and fresh tests. A Blender-enabled Opus
-agent can independently review the same approved pair and collect milestone-5
-animation evidence. See the [implementation plan](IMPLEMENTATION-PLAN.md) for
-the first assignments, source/decision gates and file ownership. The external
-Opus agent has not been launched from this session.
+- **Receiver:** at the derived P2, 15023's root continues 15021's final root
+  horizontally to 0.00 cm. The 2.94 cm maximum is a 2-unit authored drop plus
+  pose differences up to 3.05 cm.
+- **Actor:** the body is not re-placed. The 7.17 cm maximum is a
+  `(2, −1, −3)`-unit root offset under MOVEMENT §5.3's pelvis-into-base rule
+  (part 2's raw frame 0 sits `(−30, −1, 0)` from part 1's last frame, while
+  the pelvis travels `(32, 0, −3)`), plus an authored pose change of up to
+  5.44 cm.
+- **Not timing or root motion:** CSV length 35 completes on the last of 34
+  baked half-frames; no other part-2 frame matches better, and playing the
+  hold with root motion gives the same frame-0 pose. Each jump is smaller than
+  that member's final in-clip step (10.25 / 6.28 cm).
+
+With the user's choice, `strikeClips.test.ts` now asserts that every joint
+moves by exactly the authored difference plus its body's re-placement, the
+actor body stays put and the receiver root lands within 0.1 cm horizontally,
+at yaws 0/90/180/275. Moving P2 by 1 cm or starting the hold one frame late
+makes all four cases fail. The application script reproduces the catalog
+unchanged.
+
+The same day's Blender check
+([decision log §23](combat/IMPLEMENTATION-DECISIONS.md#23-blender-handoff-check--2026-10-27))
+built both parts in the engine's world frame. 15021 at P1 reproduces the second
+pass (up to 36 core face pairs). The looping 15023 hold at P2 overlaps core on
+all 30 updates (actor upper body/pelvis into target upper body) and never
+shows the arm grip. A clean, gripping hold needs P2 moved 18–23 cm, which would
+pop the receiver at the handoff. The user kept the approved placement and
+accepted the hold overlap as a known limitation. Evidence and sheets are in the
+[placement review](animations/strike-counter-placement-review.md#blender-handoff-check--2026-10-27).
+
+Still open for this slice: the browser/WebGL walkthrough (package F). The next
+coding package is C, the ordinary-grapple resource audit and missing-contract
+table. See the
+[implementation plan](IMPLEMENTATION-PLAN.md) for assignments, gates and file
+ownership. On 2026-10-27 the user had a Claude Opus 5.5 session make the
+package-A change as the single writer; the external Blender agent has not
+been launched separately.
 
 ## Validation and session notes
 
-The results below are the **last full baseline**, before the current
-uncommitted approval/test changes. They are not a passing report for the
-current worktree. A fresh full suite, typecheck and build remain required.
+**Current baseline, 2026-10-27**, at `d3ddbbf5` plus the package-A test change:
+`npm test -- --maxWorkers=2` passed **431 tests in 34 files**; `npm run
+typecheck` passed; `npx vite build --outDir <temporary dir> --emptyOutDir`
+passed, with the same 5.53 MB Babylon core chunk warning. The default worker
+count can be OOM-killed on this machine; use `--maxWorkers=2`. The Chromium
+suites were not rerun: their persistence/arena paths did not change, and they
+do not cover combat. The 2026-10-26 runs below remain the browser baseline.
 
 Runtime validation was rerun on **2026-10-26** for persistence S3, after S1–S2
 and the earlier mat-test fix ([decision log §19](combat/IMPLEMENTATION-DECISIONS.md#19-mat-test-baseline-repair--2026-10-26)).
@@ -317,10 +354,12 @@ gained only a texture-URL resolver. The later counter-placement second pass
 ([decision log §20](combat/IMPLEMENTATION-DECISIONS.md#20-counter-placement-second-pass--2026-10-26))
 changed catalog data and tests only, with no engine source change.
 
-- `npm test`: **427 passed across 34 files**: the original 367 combat tests,
-  29 S1–S2 save tests, 29 S3 image tests (headers, import processing,
-  library rules, sharing/deletion, quota, database upgrade, image backups) and
-  2 real-clip counter-placement cases from the second pass.
+- `npm test`: **427 passed across 34 files** on 2026-10-26: the original 367
+  combat tests, 29 S1–S2 save tests, 29 S3 image tests (headers, import
+  processing, library rules, sharing/deletion, quota, database upgrade, image
+  backups) and 2 real-clip counter-placement cases from the second pass. The
+  2026-10-27 count of 431 replaces the single 15021 rejection case with four
+  approved-handoff headings plus a strict missing-placement rejection.
 - Typecheck and production build: passed (`vue-tsc --noEmit`, then
   `vite build` into a temporary `--outDir` so the committed `dist/` stays
   unchanged; see the Git note below). No build optimization was attempted; the
@@ -342,8 +381,8 @@ changed catalog data and tests only, with no engine source change.
 - Sandbox SSR smoke and the 50-leaf preview registry check passed in the prior
   combat source review. Save implementation did not change the combat modules.
 - Markdown links/anchors, fences and trailing whitespace are checked. Design
-  equations and dated decision-log checkpoints §§5–19 are unchanged; §20 is
-  the second pass's new checkpoint.
+  equations and dated decision-log checkpoints §§5–21 are unchanged; §22 is
+  the 2026-10-27 handoff-validation checkpoint.
 - Other browser engines, combat input/skinned alignment and combat WebGL remain
   unverified. Arena/menu persistence checks do not establish those properties.
 
@@ -380,12 +419,13 @@ is authoritative). The 2026-10-26 pass used Blender 5.0.1 with MCP addon 1.8
 review's calls worked on protocol 14.
 
 **Git:** the app root is a Git checkout (`main`, origin
-`github.com/chaotix610/VirtualProGrappler-V2.0`). Its first commits (2026-10-26)
-predate the counter-placement second pass; check `git status` and `git log`
-for what has been committed since. The nested `VirtualProGrappler-V2/`
+`github.com/chaotix610/VirtualProGrappler-V2.0`). Work through the 15021/15023
+approval and the delegation plan is committed (`d3ddbbf5`, 2026-10-26); check
+`git status` and `git log` for later commits. The nested `VirtualProGrappler-V2/`
 checkout mentioned in earlier notes is no longer present. The initial commit
 also tracks `dist/` (about 6,150 files) and `node_modules/` (about 20,150);
-the later `.gitignore` entry for `node_modules` does not untrack them. So
+`.gitignore` is currently empty (commit `0725ef11` removed its `node_modules`
+entry, which had not untracked them anyway). So
 `npm test` rewrites the tracked
 `node_modules/.vite/vitest/<hash>/results.json`, the dev server can rewrite
 `node_modules/.vite/deps/`, and `npm run build` / `npm run test:browser`

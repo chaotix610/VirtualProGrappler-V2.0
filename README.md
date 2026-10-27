@@ -145,7 +145,8 @@ implemented under `src/game/combat/`. Strike, reaction, guard and counter handle
 are wired into the development sandbox. A Blender review supplied visually inferred
 placement for 19 of the preview roster's 20 strike-counter receiver files.
 The user-approved 15021 overlap compromise and derived 15023 hold placement
-are now in the working catalog; their integration validation is unfinished (see the
+are in the catalog, and their real-clip handoff passes headlessly; browser
+validation remains (see the
 [placement review](docs/animations/strike-counter-placement-review.md)).
 The grappling and reversal modules register the solo attempt (80), lock-up
 (81/82), paired move (85/86) with `t9` front-reversal swaps, grapple block (107),
@@ -194,15 +195,15 @@ Lock-up timing/positioning/release selectors are also required inputs. The pause
 message names the missing choice. Reset restarts it.
 Counter playback uses the catalog's reviewed
 placement; missing receiver placement is reported explicitly. The approved
-15021/15023 change still needs its real-clip handoff diagnostic completed. Browser/WebGL validation is still
+15021/15023 counter plays into its hold with real clips; its handoff test
+checks the clips' authored pose jump exactly. Browser/WebGL validation is still
 separate from the headless tests.
 
-Last full baseline, **2026-10-26**: **427** passing tests (34 files), including
+Last full baseline, **2026-10-27**: **431** passing tests (34 files), including
 the 367-test combat baseline, with persistence, counter-placement and
 production-browser coverage recorded in the
 [handoff](docs/HANDOFF.md#validation-and-session-notes).
-Typecheck and production build passed at that checkpoint. The current
-uncommitted counter continuity test fails; see the handoff's current-work note.
+Typecheck and production build passed at that checkpoint.
 Arena save/reload/clean-profile restore,
 imported textures and WebGL loading pass in Chromium; combat browser validation
 remains pending. Milestones 1–3, 6 and the milestone-7 reversal slice

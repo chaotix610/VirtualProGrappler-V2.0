@@ -1,11 +1,15 @@
 # Strike-counter placement review
 
-Current status **2026-10-26**: all 20 receiver files have visually
+Current status **2026-10-27**: all 20 receiver files have visually
 inferred placement, covering all 60 preview counter assignments. After the
 footage-informed [second pass](#second-pass--2026-10-26), the user
 [approved the 15021 compromise and derived 15023 hold placement](#approved-compromise--2026-10-26).
-Both carry `hypothesis`, with the recorded overlap retained. Milestone 4
-still needs browser validation. See the [project handoff](../HANDOFF.md) for
+Both carry `hypothesis`, with the recorded overlap retained. Their real-clip
+handoff is validated headlessly ([handoff check](#validation)). The
+[Blender handoff check](#blender-handoff-check--2026-10-27) found that the
+derived 15023 hold overlaps on every update without showing the arm grip; the
+user kept the approved placement and accepted that as a known limitation.
+Milestone 4 still needs browser validation. See the [project handoff](../HANDOFF.md) for
 current implementation, validation and the next review tasks. The methods and
 per-file evidence below describe the **2026-10-23 review** unless they say
 otherwise.
@@ -399,6 +403,47 @@ hold check used a different P1, so it is not evidence of penetration-free mesh
 playback at this new P2. No new Blender overlap check or skinned browser review
 was performed for this approval.
 
+## Blender handoff check — 2026-10-27
+
+Blender 5.0.1 (MCP addon 1.8, protocol 14) in its own scene,
+**VPG Counter Handoff Check**, built by `scripts/handoff_check.py`. Both parts
+sit in the engine's world frame: 15020/15021 at P1, then the hold 15022/15023
+on a base at the actor's body after part 1 (pelvis travel `(0.32, 0, −0.03)` m,
+end turn 0) with 15023 at P2. Five pelvis positions match the engine decoder
+exactly. Results are in `handoff_check.json`; `verification.json` gains rows for
+15021 and 15023 in its existing format.
+
+| Clip at placement | Updates | Max core face pairs | Core updates | Notes |
+| --- | --- | --- | --- | --- |
+| 15021 at P1 `[-0.1, 0, 0.8]` | 35 | 36 | 0–8, 27–32 | Reproduces the second pass's measurement |
+| 15023 at P2 `[0.28, 0, -0.55]` | 30 (loop) | 23 | all 30 | Actor upper body/pelvis into target upper body; actor hands never touch the target's arm |
+
+- **Hold:** at P2 the hold continues part 1's late arm-clamp overlap for as
+  long as the submission loops, and the arm grip seen in the footage never
+  shows. The second pass's end-hold value P2′ `[0.43, 0, -0.38]` is core-free
+  with the grip on all 30 updates, but it is `(0.15, 0, 0.17)` m from P2, the
+  same offset as between the end-hold P1 fit and the approved P1. Using it would
+  pop the receiver's root 22.7 cm at the handoff. Of 169 offsets within
+  ±0.30 m, 76 are core-free; the nearest is 7 cm away without the grip, and the
+  nearest with the grip on every update is 18 cm away.
+- **Seam:** the processed-but-unshown part-1 frame 34 differs from hold frame 0
+  by up to 8.32 cm of mesh (actor right foot) and 3.82 cm (target left foot),
+  slightly more than the joint figures below. What the player sees is frame 33
+  then hold frame 0: a 19.9 cm actor step after a 14.1 cm one, settling to
+  3 cm per update in the hold. The hold's own loop wrap jumps 8.65 cm (actor
+  head) every 30 updates.
+- **Decision:** the user chose “Keep as approved.” The seamless handoff stays;
+  the continuous hold overlap and missing grip are a known limitation of the
+  15021 compromise, recorded on 15023 in `placements.json`. No catalog value
+  changed.
+
+Sheets: [15021_final](strike-counter-placement-review/screenshots/15021_final.jpg),
+[15023_final](strike-counter-placement-review/screenshots/15023_final.jpg),
+[handoff ticks and overlay](strike-counter-placement-review/screenshots/15021-15023_handoff.jpg)
+and [hold at P2 versus P2′](strike-counter-placement-review/screenshots/15023_p2_compare.jpg).
+The check scene was left in the open, unsaved Blender session and is
+reproducible from the script.
+
 ## Review artefacts
 
 All under [`strike-counter-placement-review/`](strike-counter-placement-review/):
@@ -406,13 +451,16 @@ All under [`strike-counter-placement-review/`](strike-counter-placement-review/)
 | Path | Contents |
 | --- | --- |
 | `placements.json` | Decisions, evidence, tolerance bands and rejected candidates, including the 15021 `second_pass`, later approval and derived 15023; the single input for the catalog edit and the renders, and authoritative where the `.blend` differs |
-| `verification.json` | Mesh-overlap results for every gameplay update at each final placement (19 entries) |
+| `verification.json` | Mesh-overlap results for every gameplay update at each final placement (21 entries; 15021 and 15023 added by the 2026-10-27 handoff check) |
+| `handoff_check.json` | 2026-10-27 handoff check: per-update overlap for 15021/15023, seam mesh jumps and the 15023 P2 offset search |
 | `strike-counter-placement-review.blend` | The 2026-10-23 review scene: 20 pair collections, `T<file>_placement` empties at their final values (identity for the two then unresolved) and decisions as custom properties. All collections sit at the origin; show one at a time. Not updated by the second pass, so 15347 still shows identity there. |
 | `screenshots/<file>_final.jpg` | Contact sheets: side, front three-quarter and top views at each reviewed moment (blue actor, red target) |
 | `screenshots/<file>_rejected<n>.jpg` | The candidates rejected by the first pass for 15021 and 15347 |
+| `screenshots/15021-15023_handoff.jpg`, `15023_p2_compare.jpg` | Handoff ticks with a seam overlay, and the hold at P2 versus the end-hold P2′ (same camera) |
 | `scripts/pairs.py`, `fit.py`, `search.py`, `timeline.py`, `constrained.py`, `contact.py`, `firstpass.py` | Read-only GLB decoding (as `clips.ts`), joint-contact fits and capsule searches used for first passes |
 | `scripts/blender_review.py` | Blender harness: build the scene, mesh-overlap search, full-clock verification and evidence rendering |
 | `scripts/contact_sheets.py` | Combines rendered frames into the sheets |
+| `scripts/handoff_check.py`, `handoff_sheet.py` | The 2026-10-27 handoff check in Blender (reuses `blender_review.py`), and its two sheets |
 | `scripts/apply_placements.py` | Writes `repair` decisions onto their target entries only, preserving catalog formatting; entries already placed must match their decision exactly and are left alone |
 
 The capsule model in `search.py` underestimates the bulky mesh, so final
@@ -445,6 +493,21 @@ off to 35/51 with Austin's slot 188 (file 15198) and lands that punch. Counter
 191 still throws for 15021 without creating an engagement. `npm test`: **427
 passed across 34 files**. Typecheck and the production build pass.
 Interactive in-game skinned alignment remains unvalidated.
+
+**Handoff check (2026-10-27):** after the approval, counter 191 plays
+15020/15021 into hold 15022/15023 with real clips at yaws 0/90/180/275. The
+split is not pose-continuous in the source clips, so the test now checks the
+authored jump exactly instead of a blanket tolerance
+([decision log §22](../combat/IMPLEMENTATION-DECISIONS.md#22-counter-handoff-validation--2026-10-27)):
+
+| Member | Max joint jump | Root | Authored pose change | Placement effect |
+| --- | --- | --- | --- | --- |
+| Actor 15020 → 15022 | 7.17 cm (right foot) | `(2, −1, −3)` units | up to 5.44 cm | none; the body is not re-placed |
+| Receiver 15021 → 15023 | 2.94 cm (left foot) | 0.00 horizontal, −2 vertical | up to 3.05 cm | P2 continues the root exactly |
+
+This confirms the 15023 derivation numerically. The mesh-overlap result is the
+separate [Blender handoff check](#blender-handoff-check--2026-10-27). `npm test`:
+**431 passed across 34 files**; typecheck and the production build pass.
 
 ## Open follow-up
 
@@ -482,7 +545,10 @@ director integration still prevent a complete production flow.
 
 - Re-check the approved 15021 compromise and derived 15023 in the in-engine
   paired player when skinned rendering exists, retaining the recorded overlap
-  as a known limitation rather than treating the placement as source data.
+  and the hold's continuous overlap/missing grip as known limitations rather
+  than treating the placement as source data. If source placement turns up,
+  revisit the trade-off measured in the
+  [Blender handoff check](#blender-handoff-check--2026-10-27).
 - 15347 is a single-contact `hypothesis` on a broad yaw ridge; re-check it in
   the in-engine paired player once skinned rendering exists.
 - `hypothesis` entries should be re-checked in the in-engine paired player once

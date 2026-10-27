@@ -10,7 +10,7 @@ import { Match } from "../../src/game/combat/Match";
 import { rotate } from "../../src/game/combat/geometry";
 import { VirtualPad } from "../../src/game/VirtualController";
 import animationCatalog from "../../data/animations/animations.json";
-import type { ClipLibrary } from "../../src/game/combat/animation";
+import type { AnimationClip, ClipLibrary } from "../../src/game/combat/animation";
 
 const animationById=new Map(animationCatalog.animations.map(clip=>[clip.id,clip]));
 const roster=combatCatalog.wrestlers.slice(0,4),movesets=roster.map(w=>w.moveset);
@@ -133,19 +133,40 @@ describe("strike preview data boundary",()=>{
     expect(holdPlacement.translation.z).toBeCloseTo(-55,6);
 
     // Observe both skeletons at the actual atomic handoff, after root motion and before any hold advance.
+    // The source split is not pose-continuous: 15022/15023 frame 0 differs from the root-extracted
+    // 15020/15021 endpoint (actor up to 7.17 cm, receiver 2.94 cm; placement review, handoff check).
+    // Each joint must move by exactly that authored difference plus its body's re-placement.
+    const extracted=(clip:AnimationClip,frame:number)=>{
+      const first=clip.frames[0][0],root=clip.frames[frame][0];
+      return clip.frames[frame].map(j=>({x:j.x-root.x+first.x,y:j.y,z:j.z-root.z+first.z}));
+    };
+    const halves=[{w:austin,from:move.actorClip,to:clips.get(15022),maxJump:7.17},{w:rock,from:move.receiverClip,to:clips.get(15023),maxJump:2.94}];
     const prepareHold=preview.mat.prepareHold.bind(preview.mat);
     const handoff=vi.spyOn(preview.mat,"prepareHold").mockImplementation((current,end,m)=>{
       const commit=prepareHold(current,end,m);
       expect(commit).not.toBeNull();
       return ()=>{
-        const before=players.map(w=>w.body!.joints);
-        const previous=players.map(w=>({position:{...w.body!.position},yaw:w.body!.yaw,frame:w.frame}));
+        const before=halves.map(({w})=>({joints:w.body!.joints,position:{...w.body!.position},yaw:w.body!.yaw,frame:w.frame}));
         commit!();
-        const diagnostics=players.map((w,index)=>{
-          const jumps=w.body!.joints.map((joint,j)=>Math.hypot(joint.x-before[index][j].x,joint.y-before[index][j].y,joint.z-before[index][j].z));
-          return {index,previous:previous[index],after:w.body!.position,jump:Math.max(...jumps),actorLength:move.actorClip.length,receiverLength:move.receiverClip.length,actorSamples:move.actorClip.playedHalfFrames,receiverSamples:move.receiverClip.playedHalfFrames};
+        expect(austin.body!.position).toEqual(before[0].position);
+        halves.forEach(({w,from,to,maxJump},i)=>{
+          const b=w.body!,{joints,position,yaw,frame}=before[i];
+          // CSV length 35 completes on the last of 34 baked half-frames, when fewer than two remain.
+          expect([from.length,from.playedHalfFrames,frame]).toEqual([35,34,34]);
+          expect(b.yaw).toBe(yaw);
+          const last=extracted(from,frame),start=to.frames[0];
+          const jumps=b.joints.map((joint,j)=>({x:joint.x-joints[j].x,y:joint.y-joints[j].y,z:joint.z-joints[j].z}));
+          jumps.forEach((jump,j)=>{
+            const authored=rotate({x:start[j].x-last[j].x,y:start[j].y-last[j].y,z:start[j].z-last[j].z},yaw);
+            expect(jump.x).toBeCloseTo(b.position.x-position.x+authored.x,6);
+            expect(jump.y).toBeCloseTo(b.position.y-position.y+authored.y,6);
+            expect(jump.z).toBeCloseTo(b.position.z-position.z+authored.z,6);
+          });
+          expect(Math.max(...jumps.map(v=>Math.hypot(v.x,v.y,v.z)))).toBeCloseTo(maxJump,2);
         });
-        expect(diagnostics.every(d=>d.jump<3),JSON.stringify(diagnostics)).toBe(true);
+        // The derived P2 continues the receiver's root horizontally; its 2-unit drop is authored.
+        const receiverRoot={x:rock.body!.joints[0].x-before[1].joints[0].x,z:rock.body!.joints[0].z-before[1].joints[0].z};
+        expect(Math.hypot(receiverRoot.x,receiverRoot.z)).toBeLessThan(0.1);
       };
     });
     for(let i=0;i<60 && austin.state===100;i++) {

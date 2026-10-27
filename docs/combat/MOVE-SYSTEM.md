@@ -276,7 +276,7 @@ Each animation has a block of timing bytes; `nm-move-timing.csv` lists them with
 - The actor (85) and receiver (86) each play their animation from frame 0, one half-frame per update.
 - **VPG scheduling:** each member advances only in his own CPU → input → state → regions turn. Each half advances at most once per tick; paired completion waits until both have fewer than two updates left, then releases both together (Blueprint §§2, 5.4).
 - The receiver is placed against the actor using the pair's placement (translation and turn, in `animations.json`).
-- **Strike-counter placement:** the first four roster profiles' 60 strike-counter assignments use 20 distinct receiver files. No source placement was recovered for them. The Blender review placed 19 entries; the user then approved **15021** at `[-0.1, 0, 0.8]` m / 180°, accepting its recorded lunge/clamp overlap, and derived **15023** at `[0.28, 0, -0.55]` m / 180°. These two `hypothesis` placements are in the working catalog, with integration validation unfinished. All 60 assignments now have placement, with no `raw`. This is a specific approved compromise; missing placement elsewhere must still be reported. See [the review](../animations/strike-counter-placement-review.md). Do not assume a universal grapple distance.
+- **Strike-counter placement:** the first four roster profiles' 60 strike-counter assignments use 20 distinct receiver files. No source placement was recovered for them. The Blender review placed 19 entries; the user then approved **15021** at `[-0.1, 0, 0.8]` m / 180°, accepting its recorded lunge/clamp overlap, and derived **15023** at `[0.28, 0, -0.55]` m / 180°. These two `hypothesis` placements are in the catalog; their real-clip handoff passes headlessly, with browser review pending. At P2 the looping hold overlaps torso-to-torso without showing the arm grip, an accepted known limitation of the compromise. All 60 assignments now have placement, with no `raw`. This is a specific approved compromise; missing placement elsewhere must still be reported. See [the review](../animations/strike-counter-placement-review.md). Do not assume a universal grapple distance.
 - The move ends when **fewer than 2 half-frames** remain. Then:
     - the record's damage is applied (DAMAGE-SYSTEM.md);
     - the actor goes back to stance (state 48), unless the record is flagged `no_return_to_stance`, in which case his own end code applies;
@@ -340,9 +340,10 @@ Milestone 8's `Mat` module now plays available hold continuations, applies
 31-update wrench damage and runs escape/tap-out checks. The preview no longer
 stops solely on entering 72/73; it stops when a required crawl/release or other
 selector is absent. The user-approved numerical placement for receiver file
-**15021** and derived continuation **15023** is now in the working catalog.
-The new real-clip handoff diagnostic is unfinished; see the handoff's
-current-work note before treating this as validated playback. The parry 180
+**15021** and derived continuation **15023** is in the catalog. The real-clip
+handoff into the hold passes headlessly; the clips' authored split is not
+pose-continuous, and the test checks that jump exactly (decision log §22).
+Browser review is still pending. The parry 180
 (15346/15347) now has a reviewed `hypothesis` placement and plays with real
 clips into the automatic Austin Punch.
 
