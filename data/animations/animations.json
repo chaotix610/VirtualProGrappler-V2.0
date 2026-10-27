@@ -86049,6 +86049,21 @@
       "pair": {
         "actor_id": "standing-clothesline-01-strong-strike-counter-part-1",
         "actor_path": "moves/standing/strikes/standing-clothesline-01-strong-strike-counter-part-1.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.1,
+          0,
+          0.8
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -86147,6 +86162,21 @@
       "pair": {
         "actor_id": "standing-clothesline-01-strong-strike-counter-part-2",
         "actor_path": "moves/standing/strikes/standing-clothesline-01-strong-strike-counter-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.28,
+          0,
+          -0.55
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {

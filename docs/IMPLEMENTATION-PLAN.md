@@ -1,0 +1,211 @@
+# Implementation and agent delegation plan
+
+Prepared **2026-10-26** from the [handoff](HANDOFF.md),
+[Blueprint §10](combat/HFSM-BLUEPRINT.md#10-build-order-vpg-design),
+[settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions),
+open source contracts and the current uncommitted changes. This is a work
+allocation plan; future tasks and proposed rules below are not implemented or
+approved merely by appearing here.
+
+## Recommendation
+
+Use **GPT-6.1 Sol Extra High** for TypeScript integration, source-table joins,
+deterministic tests and browser validation. Use **Claude Opus 5.5 Extra High
+with Blender MCP** for animation identity, mesh contact, placement and
+continuation reviews. This assignment follows the work and tool access; it
+does not depend on a comparative model benchmark.
+
+Keep one coding owner and one animation-evidence owner. Run their independent
+work in parallel, then integrate one reviewed packet at a time. Preserve
+Blueprint order: close the current strike-counter slice, then make ordinary
+grappling and recovery usable before expanding the mat and ring positions.
+
+The Sol review agent can run in this session. The described Claude/Blender
+agent is an external assignment: it is not an available model in this
+session's agent launcher, and has not been started here.
+
+## Actual starting point
+
+- Persistence **S1–S3 is implemented**. Do not restart it. S4 waits for an
+  approved Create-a-Wrestler contract; S5 waits for playable modes and their
+  result/director rules.
+- Combat milestones **1–3, 6 and the existing milestone-7 slice** are
+  implemented. Milestones 4, 5 and 8 have working cores with remaining
+  integration, source or validation gaps. No complete match runs yet.
+- The user has **approved** 15021's reviewed overlap compromise
+  `[-0.1, 0, 0.8]` m at 180° and the derived 15023 hold placement
+  `[0.28, 0, -0.55]` m at 180°. Both are already in the uncommitted catalog as
+  `hypothesis`. All 60 counter assignments for the first four profiles now
+  have placement. Do not ask for this approval again.
+- That change is **not yet validated as a complete slice**. The new
+  `strikeClips.test.ts` continuity test currently fails its blanket <3 cm
+  all-joints assumption. At yaw 0, the receiver changes by at most **2.94 cm**
+  and the actor by **7.17 cm** at the handoff; the actor body transform does
+  not move at the handoff. Both part-1 clips have gameplay length 35 and 34
+  baked half-frames, and transition at frame 34. Determine the source of the
+  pose difference before choosing the correct regression assertion. This is
+  an observation, not a reason to change approved placement or gameplay clocks.
+- **427 unit tests / 34 files and 13 production Chromium tests** are the last
+  documented full baseline, before this worktree change. They are not a fresh
+  pass for the current tree. The production browser tests cover persistence
+  and arenas; combat is development-only in `src/ui/App.vue`.
+
+## Work packages and dependencies
+
+|Order / package|Owner|Concrete deliverable|Dependency and completion gate|
+|---|---|---|---|
+|**A — Finish the approved counter slice**|Sol, with Opus evidence in parallel|Review and finish the uncommitted 15021/15023 catalog/test changes; record why the actor pose changes; update the current baseline and status docs|First integration gate: real-clip 100/101 → 72/73 handoff, rotated placement, one-time damage/wrenches, per-member tick guards and strict missing-data failures pass; full unit suite, typecheck and temporary production build pass|
+|**B — Grapple source packet**|Opus / Blender|Review 11892/11893 and 11905/11906 plus evidenced lock-up/release candidates; numeric identity, paired placement, root-motion/pose continuity and confidence report|May start alongside A. Missing gameplay timing, contacts, variants or release selection remain explicit. A source-backed or user-approved contract must exist before D enables ordinary grabs|
+|**C — Grapple loading and contract preparation**|Sol|Audit selected ordinary grapple, reversal and continuation resources; prepare explicit numeric loading/preflight and a precise missing-rule table|After A for coding ownership; may overlap B. Preparation must not enable a guessed contact/setup selector or eagerly load every catalog clip|
+|**D — First ordinary grapple flow**|Sol|Wire one supported in-ring front-lock-up slice: weak/strong grab → six positioning updates → pick → ordinary move or break-off; preserve reversals and end dispatch|A + B + C + required source/decision contract. Real resources and actual input path work; unsupported variants still report gaps. Headless fixtures alone do not satisfy this gate|
+|**E — Recovery packet and integration**|Opus reviews clips; Sol integrates|Waiting/recovering/lying/get-up identities and playbacks; explicit 79/153, force-15, entry-success, context and blocker contracts; actual return to control|Opus evidence can overlap C/D. Sol integrates after D, except source-backed shared preparation. Gate: repeated strike/grapple → stun/lying → recovery → control with real clips, deterministic timers and no invented selection rules|
+|**F — Combat browser gate**|Sol; Opus reviews visual evidence|Dev-server browser walkthrough/automation of strike/parry, approved takedown/hold, ordinary grabs, break-off and recovery; runtime errors, failed assets, transforms and input checked|Exercise currently reachable paths during A–E; close M4/M5 only after their relevant gates. Add a separate combat browser target because the existing production app hides the sandbox. Debug skeletons do not prove skinned mesh alignment|
+|**G — Mat integration**|Opus source review; Sol implementation|Ground setup/drag/rollover/cover/release/crawl packets, followed by production selectors and input integration|After D/E for implementation. First settle timer termination, submission-health wording, rope-break semantics and 79/153 target eligibility. Referee count stays a hook until the director contract exists; M8 remains incomplete without its release gates|
+|**H — Ring positions**|Opus source review; Sol implementation|Explicit geometry and numeric resources for transit/apron/corners, then climbs/dives, then whips/carries and related taunts|After prior usable slices. Break M9 into those separately reviewable increments; settle outside geometry/apron-facing and running-L mapping before their dependent code|
+
+The near-term goal is a **repeatable in-ring combat sandbox**: strike or grab,
+resolve the move, recover and act again. A complete wrestling match additionally
+needs approved director/result/referee rules. CPU, director implementation,
+created wrestlers and progress persistence stay outside these work packages
+until their feature contracts exist.
+
+## First parallel assignment
+
+Start with these two bounded tasks rather than sending both agents the entire
+remaining game.
+
+### Sol: stabilize A, then prepare C
+
+Read the handoff, Blueprint §§2/5/7/8/10, decisions §§1/4 and the placement
+review, then inspect the existing diff before editing. Finish the approved
+15021/15023 change. Distinguish the actor's authored pose difference from
+receiver-placement error using the real decoded samples. Do not silently
+increase the continuity tolerance or change the 30 Hz clock, completion rule,
+root extraction or approved offsets to make the test green. If a visual
+acceptance decision remains, return measured evidence and keep it explicit.
+
+Preserve one-time effects and at-most-one advance per member per tick,
+including same-tick reruns and hold entry. Confirm the application script
+reproduces the catalog unchanged on a second run. Keep missing placement strict.
+Run the relevant tests, then the full unit suite, typecheck and a build outside
+tracked `dist/`. Publish the results and remaining limitations. After A closes,
+prepare the ordinary-grapple resource audit and missing-contract table in C.
+
+Primary files:
+
+- `tests/combat/strikeClips.test.ts`, `counterEndings.test.ts`,
+  `strikeCounters.test.ts`, `mat.test.ts`, `animations.test.ts`.
+- `src/data/combat/{animations,strikeClips}.ts` and
+  `src/game/combat/{animation,pairedMoves,moveEndings,mat}.ts` for analysis;
+  change engine behavior only when a demonstrated bug and owning rule support it.
+- `data/animations/animations.json` and reviewed placement application, under
+  the single catalog-writer rule below.
+
+### Opus / Blender: verify A's evidence, then produce B
+
+Read the handoff, animation guide, placement review and its `placements.json`;
+inspect the existing review scripts before creating a new scene. Preserve
+the original review scene and evidence. Check source-video availability and
+the installed Blender/MCP protocol before relying on historical session notes.
+
+First inspect 15020/15021 → 15022/15023 at the **already approved** placements.
+Measure the actor/receiver root and joint differences at the exact gameplay
+handoff, and mesh overlap over the full clocks. Distinguish observations from
+new proposals. Do not repeat the search for a core-free 15021 transform as a
+prerequisite: its known overlap was accepted. Capture side, three-quarter and
+top views of the transition. Check the derived hold at its new placement;
+the old clean-hold check used a different P1 and does not validate this P2.
+
+Then investigate the ordinary-grapple source packet, beginning with
+11892/11893 and verified base identities 11905/11906. Deliver animation facts,
+placement candidates and explicit missing gameplay inputs. Do not substitute
+GLB sample counts for absent gameplay timing or treat plausible names as
+verified numeric identities. No engine, source-table, timing or selector edits.
+
+Owned output: new, task-specific evidence under `docs/animations/`, including
+machine-readable results, contact sheets and reproducible review instructions.
+Return proposed catalog changes as a narrow patch/manifest for Sol to apply.
+
+## Evidence contract between agents
+
+For each animation packet, deliver:
+
+1. **Identity:** numeric file, catalog ID, repository path, actor/receiver role
+   and evidence for the join (`extras.animation_file` and explicit record/file
+   mapping). A filename or resemblance alone is insufficient.
+2. **Timing and playback:** gameplay timing source and row, GLB sample count,
+   end/location/turn data where known, and the evidence for loop/root-motion
+   choices. Label missing values rather than filling them from sample counts.
+3. **Placement:** translation in metres in the actor frame, yaw about +Y,
+   quaternion, confidence, tested range and contact/overlap evidence. Never
+   add `raw` for inferred values. State any approved overlap exception.
+4. **Transitions:** exact outgoing/incoming samples, extracted root travel,
+   world-space continuity measurements and results at multiple headings. A
+   clean static pose does not prove a clean move-to-hold handoff.
+5. **Rule status:** distinguish recovered source facts, approved VPG design,
+   hypotheses and unresolved questions. Every required selector must identify
+   its source or the user approval needed before integration.
+
+For B specifically, the missing contract must address `GrappleOptions.contacts`
+(joint/radius/reach definitions, candidate order and target eligibility),
+`lockup` (numeric playbacks, variants and six-update positioning plan) and
+`release` (both playbacks and selection conditions). `null` means missing
+geometry; `[]` means a verified search with no contact. Blender contact fits
+cannot establish the gameplay search policy.
+
+## Decisions to request at their owning stage
+
+|Stage|Unresolved input|What the agents should present before asking|
+|---|---|---|
+|M5 grab / lock-up|Contact geometry/order, absent timing/variant selectors, setup and release rules|Exact missing hook fields, available source evidence and a narrowly scoped proposed stand-in only if recovery fails|
+|M5 recovery|79 versus 153, force-15 semantics, lying-entry type-7 success, tree-of-woe strength and blocker rules|Known clip facts separated from gameplay conditions; identify what condition/world owners already supply|
+|M8 mat|Strictly below-zero versus zero termination; submission-health wording versus formula; rope contact versus stated range; whether 79/153 remains ground-target eligible|Cross-spec citations, current behavior, concrete examples and test implications. Current implementation/tests are not approval|
+|Director / future features|Referee count, match results, mode lifecycle, CPU behavior and creation/progress contracts|Separate feature specification; never derive behavior from research filenames alone|
+
+Batch related questions after source review. The accepted 15021/15023 placement,
+six full positioning updates, 150/210/90 pick clocks, input priority, approved
+miss-to-48 rule and timer rounding are settled; do not reopen them routinely.
+
+## Integration and ownership
+
+- Use separate branches/worktrees or separate checkouts. Share an agreed base
+  and exchange focused patches/evidence packets; do not let independent agents
+  edit one live checkout concurrently without file ownership.
+- Sol is the **single writer** for `src/`, tests, catalogs and schemas. Opus
+  owns task-specific Blender scripts/results/screenshots. Coordinate changes
+  to the existing placement review instead of overwriting its historical
+  second-pass findings.
+- The coordinator publishes `docs/HANDOFF.md`, README status and current
+  sections of the decision log after each gate. Preserve dated historical
+  checkpoints. Record approvals once and link their evidence.
+- Keep the engine plain TypeScript. CSV/asset adapters belong in `src/data/`;
+  Babylon stays in the renderer. Persistence APIs stay outside combat.
+- Do not edit the reference roster/CSVs, promote fixture selectors into
+  production rules, broaden strike eligibility implicitly, or invent missing
+  state/slot identities. Keep approved stand-ins marked `UNVERIFIED`.
+- `dist/` and `node_modules/` are currently tracked. Build into a temporary
+  directory and remove only generated changes attributable to the task.
+  Untracking dependencies/build artifacts is a separate repository decision.
+
+## Verification and status reporting
+
+For each implementation packet, run focused meaningful checks, then the
+required full unit suite and typecheck before declaring a milestone complete.
+Build the integration candidate outside tracked `dist/`. Re-run browser suites
+when their runtime paths change; persistence checks and combat checks have
+different scope.
+
+For A, start with:
+
+```sh
+npx vitest run tests/combat/strikeClips.test.ts tests/combat/counterEndings.test.ts tests/combat/strikeCounters.test.ts tests/combat/mat.test.ts tests/combat/animations.test.ts
+npm test
+npm run typecheck
+npx vite build --outDir /tmp/vpg-integration-build --emptyOutDir
+```
+
+Report the exact tested revision/worktree, checks run, evidence files,
+remaining named gaps and whether validation used fixtures, real clips, debug
+skeletons, skinned meshes or a browser. Keep a milestone incomplete while a
+required source or integration gate remains unresolved. Preparation, passing
+core tests and a working browser renderer each establish different properties.

@@ -220,9 +220,10 @@ universal grapple distance.
 
 The strike-counter receivers used by the first four roster profiles had no
 source placement. A Blender mesh-contact review added visually inferred
-placement to 19 of those 20 entries; these carry `likely` or `hypothesis` and
-no `raw`, because `raw` is reserved for recovered source values. File 15021
-(with its hold continuation 15023) remains without placement. Distances range from 0.8 to 1.45 metres
+placement to 19 of those 20 entries. The user then approved the recorded
+15021 overlap compromise and derived hold 15023, now in the working catalog.
+All 20 counter receivers and this continuation carry `likely` or `hypothesis`
+and no `raw`, because `raw` is reserved for recovered source values. Counter distances range from 0.8 to 1.45 metres
 and turns from 180 to 205 degrees, so they confirm that no single counter
 offset applies. See the
 [strike-counter placement review](strike-counter-placement-review.md).
@@ -302,7 +303,7 @@ The [combat move system](../combat/MOVE-SYSTEM.md),
 [implementation decisions](../combat/IMPLEMENTATION-DECISIONS.md) define combat
 execution and the implemented numeric-file join. Use the animation JSON, its schema
 and this guide for the current storage format. Numeric clip loading, root-motion
-playback, the file map and the strike/grapple/mat core are implemented. Counter
-placement 15021, lock-up/recovery/mat selectors, referee integration,
+playback, the file map and the strike/grapple/mat core are implemented. The
+approved 15021/15023 integration diagnostic, lock-up/recovery/mat selectors, referee integration,
 skinned rendering and ring-position gameplay remain open. Follow
 [the handoff](../HANDOFF.md) for validation and how to resume.

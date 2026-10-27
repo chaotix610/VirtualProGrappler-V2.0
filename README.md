@@ -85,7 +85,9 @@ the [handoff's Git note](docs/HANDOFF.md#validation-and-session-notes).
 
 Reviewed **2026-10-26**. Start a future session with the
 [project handoff](docs/HANDOFF.md): current milestone status, source blockers,
-file map, validation baseline and ordered next steps. The six combat documents
+file map, validation baseline and ordered next steps. The
+[agent implementation plan](docs/IMPLEMENTATION-PLAN.md) divides upcoming work
+between Sol integration and Blender-enabled Opus evidence review. The six combat documents
 specify intended behavior; their state lists include handlers not yet built.
 
 What runs today:
@@ -141,8 +143,9 @@ gaps. The tick/input foundation, ring locomotion, live condition/Spirit/ring
 taunts (milestone 6) and lock-up/grapple reversals and defenses (milestone 7) are
 implemented under `src/game/combat/`. Strike, reaction, guard and counter handlers
 are wired into the development sandbox. A Blender review supplied visually inferred
-placement for 19 of the preview roster's 20 strike-counter receiver files; 15021
-remains a reported gap (see the
+placement for 19 of the preview roster's 20 strike-counter receiver files.
+The user-approved 15021 overlap compromise and derived 15023 hold placement
+are now in the working catalog; their integration validation is unfinished (see the
 [placement review](docs/animations/strike-counter-placement-review.md)).
 The grappling and reversal modules register the solo attempt (80), lock-up
 (81/82), paired move (85/86) with `t9` front-reversal swaps, grapple block (107),
@@ -190,15 +193,17 @@ pauses at their missing selectors.
 Lock-up timing/positioning/release selectors are also required inputs. The pause
 message names the missing choice. Reset restarts it.
 Counter playback uses the catalog's reviewed
-placement; counters whose receiver still lacks placement (file 15021)
-are reported instead of guessed. Browser/WebGL validation is still
+placement; missing receiver placement is reported explicitly. The approved
+15021/15023 change still needs its real-clip handoff diagnostic completed. Browser/WebGL validation is still
 separate from the headless tests.
 
-Latest review, **2026-10-26**: the combat baseline's **367 tests** remains green
-within **427** passing tests (34 files), with persistence, counter-placement and
+Last full baseline, **2026-10-26**: **427** passing tests (34 files), including
+the 367-test combat baseline, with persistence, counter-placement and
 production-browser coverage recorded in the
 [handoff](docs/HANDOFF.md#validation-and-session-notes).
-Typecheck and production build pass. Arena save/reload/clean-profile restore,
+Typecheck and production build passed at that checkpoint. The current
+uncommitted counter continuity test fails; see the handoff's current-work note.
+Arena save/reload/clean-profile restore,
 imported textures and WebGL loading pass in Chromium; combat browser validation
 remains pending. Milestones 1–3, 6 and the milestone-7 reversal slice
 are implemented; 4, 5 and 8 remain incomplete. Ring-position handlers and

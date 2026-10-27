@@ -1,19 +1,22 @@
 {
-  "description": "Strike-counter target placement decisions from the Blender MCP review (2026-10-23; second pass for 15021/15347 on 2026-10-26 using supplied gameplay footage). Every value is visually inferred from mesh contact checks; none is a recovered source value, so no `raw` is written. translation_m is in the actor frame (engine/glTF metres, +Y up, actor faces +Z); yaw_degrees uses the engine geometry.rotate convention. `band` records the placements that also satisfied the reviewed contacts.",
+  "description": "Strike-counter target placement decisions from the Blender MCP review (2026-10-23; second pass for 15021/15347 on 2026-10-26 using supplied gameplay footage; user-approved 15021 compromise and derived 15023 on 2026-10-26). Values are visually inferred or derived from clip continuity, not recovered source values, so no `raw` is written. translation_m is in the actor frame (engine/glTF metres, +Y up, actor faces +Z); yaw_degrees uses the engine geometry.rotate convention. `band` records the placements that also satisfied the reviewed contacts.",
   "status_rule": {
     "likely": "Two or more distinct contact events (different body parts or moments) agree on one static placement, the distance band is about 0.15 m or narrower, the mesh shows no torso/head/upper-leg interpenetration (or only incidental grounded contact), and the reading is unambiguous from several viewpoints.",
-    "hypothesis": "Plausible and penetration-free, but constrained by a single contact event, a broad band, or a yaw/lateral ridge where rotation trades against sideways offset."
+    "hypothesis": "Plausible and penetration-free, but constrained by a single contact event, a broad band, or a yaw/lateral ridge where rotation trades against sideways offset. Exception approved 2026-10-26: 15021 accepts the recorded lunge/clamp core overlap; its continuation 15023 is derived from clip continuity. This exception applies only to this pair."
   },
   "entries": [
     {
-      "file": 15021, "id": "standing-clothesline-01-strong-strike-counter-part-1-target", "decision": "unresolved",
+      "file": 15021, "id": "standing-clothesline-01-strong-strike-counter-part-1-target", "decision": "repair", "status": "hypothesis",
+      "translation_m": [-0.1, 0, 0.8], "yaw_degrees": 180,
+      "approval": {"date": "2026-10-26", "decision": "User: Accept the reviewed placement and its derived hold placement.", "scope": "Accept the recorded static compromise for 15021 and derive 15023 from it; no general permission to infer other missing placements."},
+      "evidence": "The second-pass best compromise preserves the opening arm catch and the end hold. User approved the known core overlap on updates 0-8 and 27-32 (up to 36 core face pairs).",
       "frames": [0, 5, 10, 14, 18, 22, 27, 35],
       "candidates": [
         {"translation_m": [0.05, 0, 0.97], "yaw_degrees": 180, "why_rejected": "End arm hold reads well (frames 22-35) but torso/head interpenetrate on frames 2-22 (up to 87 core face pairs)."},
         {"translation_m": [-0.35, 0, 0.5], "yaw_degrees": 180, "why_rejected": "Only penetration-free family near 180 degrees; limbs overlap through frames 0-6 and the late reach (19-21) never becomes the sustained hold the actor's end pose implies."},
         {"translation_m": [-0.3, 0, -0.4], "yaw_degrees": 75, "why_rejected": "Best hold score in a full 360-degree search, but the clothesline arrives from the side/behind and frame 0 visibly overlaps."}
       ],
-      "concern": "No static transform satisfies both the opening clothesline exchange and the closing arm hold. Part-1 segment; the hold may continue into part 2. Needs the source placement or a reviewed multi-part rule.",
+      "concern": "No core-free static transform preserves both the opening catch and closing hold. This approved compromise retains the documented body overlap; it is not a recovered source placement or a penetration-free fit.",
       "second_pass": {
         "date": "2026-10-26",
         "footage": "/home/chris/Videos/counters-1b.mp4, about 13.4-16.0 s (real-time): Rock lunges in with the clothesline and passes alongside Austin; Austin catches the arm, turns with him until both face the same way, drops to the mat and holds the arm in the ground submission.",
@@ -23,6 +26,14 @@
         "best_compromise": {"translation_m": [-0.1, 0, 0.8], "yaw_degrees": 180, "core_frames": "0-8 (lunge) and 27-32 (arm clamped against the actor's chest)", "max_core": 36},
         "outcome": "Still unresolved under the review's no-core-penetration rule; 15023 stays unplaced with it because its placement is derived from 15021's. Accepting the compromise needs an approved rule for multi-part counters."
       }
+    },
+    {
+      "file": 15023, "id": "standing-clothesline-01-strong-strike-counter-part-2-target", "decision": "repair", "status": "hypothesis",
+      "translation_m": [0.28, 0, -0.55], "yaw_degrees": 180,
+      "derived_from": 15021,
+      "derivation": "P2 = P1 - actor root travel (0.32, 0, -0.03) - rotate(target sample shift (0.70, 0, -1.38), 180 degrees) = P1 + (0.38, 0, -1.35). Approved P1 [-0.1, 0, 0.8] gives P2 [0.28, 0, -0.55].",
+      "evidence": "Part 2 continues part 1's poses and orientation. The offset is derived from the reviewed clip continuity and the user-approved part-1 placement, not independently fitted.",
+      "concern": "Inherits the provisional part-1 placement. The earlier penetration-free hold check used a different P1; it does not establish mesh-overlap results for this derived placement."
     },
     {
       "file": 15032, "id": "throat-thrust-01-counter-target", "decision": "repair", "status": "hypothesis",

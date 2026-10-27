@@ -15,7 +15,7 @@ The wrestler state machine for VPG: its states, how they're grouped, how two wre
 >
 > **Time** is in **updates** (30 per second). **Distance** is in game units (1 unit = 0.01 m), **angles** in degrees.
 >
-> **Implementation status, 2026-10-26:** milestones 1–3, 6 and the milestone-7 reversal slice are implemented. Milestone 4's strike/guard/counter handlers and milestone 5's grappling/timer/recovery core retain source blockers: counter placement 15021 and contact/lock-up/recovery selectors. Milestone 8 now has ground grapple, rollover, pin and submission handlers with timers, wrench damage and defeat callbacks, but production selectors/referee integration and cross-spec review remain. The full tree below is intended behavior, not a list of installed handlers. See the [project handoff](../HANDOFF.md) for the exact installed leaves, validation and next steps.
+> **Implementation status, 2026-10-26:** milestones 1–3, 6 and the milestone-7 reversal slice are implemented. Milestone 4's strike/guard/counter handlers need current 15021/15023 integration validation and browser review; the user-approved placements are in the working catalog. Milestone 5's grappling/timer/recovery core still needs contact/lock-up/recovery selectors. Milestone 8 now has ground grapple, rollover, pin and submission handlers with timers, wrench damage and defeat callbacks, but production selectors/referee integration and cross-spec review remain. The full tree below is intended behavior, not a list of installed handlers. See the [project handoff](../HANDOFF.md) for the exact installed leaves, validation and next steps.
 
 **Kickoff revision, 2026-10-21.** The agreed input, focus, movement and transit
 changes are **VPG design** rules, not new No Mercy research claims. They take
@@ -857,10 +857,11 @@ keeps the engine under `src/game/combat/`, reference adapters under
 `src/data/combat/`, a development sandbox in `src/ui/` and visualization in
 `src/renderer/`. Each milestone needs tests of the spec's numbers and must pass
 **`npm test` and `npm run typecheck`** before being called complete. Director and
-CPU hooks remain unimplemented pending their specifications. The latest suite
-reports **427 passed (34 files)** on 2026-10-26, including the 367-test combat
-baseline. Typecheck and the production build pass; older checkpoints are in the
-decision log.
+CPU hooks remain unimplemented pending their specifications. The last full
+baseline was **427 passed (34 files)** on 2026-10-26, including the 367-test
+combat baseline, with typecheck and production build passing then. The current
+uncommitted counter continuity test fails; fresh validation is required.
+Checkpoints are in the decision log.
 Open the development combat sandbox with `?combat=1` to inspect
 four pads and the fixed tick. Input-only mode holds state 0; **Load ring
 locomotion** enables states 1, 2, 48, 3, 4 and 5 with animated skeletons.
@@ -879,8 +880,9 @@ is not complete while those source inputs are absent. Milestone 8 registers **54
 72/73 and 74/75**. Available hold continuations now play; ground setup/drag,
 rollover, pin-cover/release, submission crawl and referee-count hooks remain
 missing in the preview. Standing A near a lying opponent tries the ground
-path; C-Left requests a rollover. The preview reports missing counter placement
-(receiver file 15021) instead of assuming a distance. See the handoff
+path; C-Left requests a rollover. The approved 15021 compromise and derived
+15023 hold placement are in the working catalog, with integration validation
+unfinished. Other missing placement still fails explicitly. See the handoff
 for all 50 installed leaves and the remaining mat rule questions.
 
 ---

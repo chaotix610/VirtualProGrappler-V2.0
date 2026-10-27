@@ -7,6 +7,7 @@ import { stunDuration } from "../../src/game/combat/timerRules";
 import { StrikePreview } from "../../src/ui/combat/strikePreview";
 import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { Match } from "../../src/game/combat/Match";
+import { rotate } from "../../src/game/combat/geometry";
 import { VirtualPad } from "../../src/game/VirtualController";
 import animationCatalog from "../../data/animations/animations.json";
 import type { ClipLibrary } from "../../src/game/combat/animation";
@@ -63,12 +64,12 @@ describe("strike preview data boundary",()=>{
       (placement ? placed : missing).push(move.master.receiverFile);
     }
     expect(placed.length+missing.length).toBe(60);
-    // Strike-counter placement review: 19 receivers placed from Blender mesh-contact review (no source values);
-    // 15347 was added by the footage-informed second pass. 15021 stays unresolved: no static transform fits it.
-    expect([...new Set(missing)]).toEqual([15021]);
-    expect(missing).toHaveLength(17);
-    expect(new Set(placed).size).toBe(19);
-    for(const file of new Set(placed)) {
+    // UNVERIFIED: MOVE-SYSTEM §6.2: 15021's reviewed overlap compromise and derived 15023
+    // were explicitly approved on 2026-10-26. All 60 assignments now have placement; none is raw source data.
+    expect(missing).toEqual([]);
+    expect(placed).toHaveLength(60);
+    expect(new Set(placed).size).toBe(20);
+    for(const file of new Set([...placed,15023])) {
       const definition=combatCatalog.clip(file),entry=animationById.get(definition.id)!.placement!;
       const [x,y,z]=entry.translation_m,[qx,qy,qz,qw]=entry.rotation_xyzw;
       expect([x,y,z,entry.yaw_degrees,qx,qy,qz,qw].every(Number.isFinite)).toBe(true);
@@ -116,8 +117,58 @@ describe("strike preview data boundary",()=>{
     expect(preview.strikeEffects).toBe(1);expect(preview.pairedEffects).toBe(1);
   });
 
-  it("still rejects the clothesline counter whose receiver 15021 lacks placement",()=>{
+  it.each([0,90,180,275])("plays the approved clothesline counter into its derived hold at yaw %s",yaw=>{
     const {preview,match,players}=previewMatch(catalogPlacement),[rock,austin]=players;
+    austin.body!.yaw=yaw;
+    const origin={...austin.body!.position},offset=rotate({x:-10,y:0,z:80},yaw);
+    preview.combat.counters.counter(rock,austin,{kind:"counter",slot:191,owner:"attacker",actorState:100,receiverState:101},match);
+    const pair=austin.engagement!,move=pair.move!;
+    expect([move.actorClip.file,move.receiverClip.file]).toEqual([15020,15021]);
+    expect(rock.body!.position.x).toBeCloseTo(origin.x+offset.x,6);
+    expect(rock.body!.position.z).toBeCloseTo(origin.z+offset.z,6);
+    expect(rock.body!.yaw).toBe(yaw+180);
+    const holdPlacement=combatCatalog.clip(15023).placement!;
+    expect(holdPlacement.status).toBe("hypothesis");expect(holdPlacement.yaw).toBe(180);
+    expect(holdPlacement.translation.x).toBeCloseTo(28,6);expect(holdPlacement.translation.y).toBe(0);
+    expect(holdPlacement.translation.z).toBeCloseTo(-55,6);
+
+    // Observe both skeletons at the actual atomic handoff, after root motion and before any hold advance.
+    const prepareHold=preview.mat.prepareHold.bind(preview.mat);
+    const handoff=vi.spyOn(preview.mat,"prepareHold").mockImplementation((current,end,m)=>{
+      const commit=prepareHold(current,end,m);
+      expect(commit).not.toBeNull();
+      return ()=>{
+        const before=players.map(w=>w.body!.joints);
+        const previous=players.map(w=>({position:{...w.body!.position},yaw:w.body!.yaw,frame:w.frame}));
+        commit!();
+        const diagnostics=players.map((w,index)=>{
+          const jumps=w.body!.joints.map((joint,j)=>Math.hypot(joint.x-before[index][j].x,joint.y-before[index][j].y,joint.z-before[index][j].z));
+          return {index,previous:previous[index],after:w.body!.position,jump:Math.max(...jumps),actorLength:move.actorClip.length,receiverLength:move.receiverClip.length,actorSamples:move.actorClip.playedHalfFrames,receiverSamples:move.receiverClip.playedHalfFrames};
+        });
+        expect(diagnostics.every(d=>d.jump<3),JSON.stringify(diagnostics)).toBe(true);
+      };
+    });
+    for(let i=0;i<60 && austin.state===100;i++) {
+      austin.rerun=true;rock.rerun=true;
+      match.update();
+    }
+    expect(handoff).toHaveBeenCalledTimes(1);
+    expect([austin.state,rock.state]).toEqual([72,73]);
+    expect(austin.engagement).toBe(pair);expect(rock.engagement).toBe(pair);expect(pair.kind).toBe("submission");
+    expect(pair.move).toBeNull();expect(move.finished).toBe(true);
+    expect(preview.handoff).toBeNull();expect(preview.nextSlot).toBe(312);
+    expect(preview.pairedEffects).toBe(1);expect(preview.wrenchEffects).toBe(0);
+    expect([austin.frame,rock.frame]).toEqual([0,0]);
+    expect([austin.body!.animation!.clip.file,rock.body!.animation!.clip.file]).toEqual([15022,15023]);
+    match.update();expect([austin.frame,rock.frame]).toEqual([1,1]);
+    for(let i=1;i<31;i++)match.update();
+    expect(preview.pairedEffects).toBe(1);expect(preview.wrenchEffects).toBe(1);
+    expect(preview.handoff).toBeNull();
+    expect(players.map(w=>w.input.sampleCount)).toEqual([match.tick,match.tick]);
+  });
+
+  it("still rejects a missing receiver placement before creating the counter",()=>{
+    const {preview,match,players}=previewMatch(()=>{throw new Error("Counter file 15021 lacks paired placement");}),[rock,austin]=players;
     expect(()=>preview.combat.counters.counter(rock,austin,{kind:"counter",slot:191,owner:"attacker",actorState:100,receiverState:101},match))
       .toThrow("Counter file 15021 lacks paired placement");
     expect(match.engagements).toHaveLength(0);

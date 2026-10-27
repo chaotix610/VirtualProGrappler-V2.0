@@ -10,7 +10,7 @@ This page owns the pieces no other document does: time, input, the slot and move
 >
 > **Naming.** States and slots by number, with a name beside them: "state 45 (hit by a strike)", "slot 205 (strike at a runner)".
 >
-> **Implementation status, 2026-10-26:** milestones 1–3, 6 and the milestone-7 reversal slice are implemented. Strike/reaction/guard/counter handlers, the grapple/timer/recovery core and lock-up/grapple reversals and running Roll/Cartwheel are built. Milestones 4–5 remain incomplete because placement 15021 and contact/lock-up/recovery source inputs are missing. Milestone 8 now has ground grapple/rollover/pin/submission handlers, hold playback, escape timers, wrench damage and defeat callbacks; missing production selectors/referee integration and cross-spec questions keep it incomplete. Paired 108/109 selector/placement, whip/carry reversals, running L evade and apron/top-rope/winner taunt triggers remain source/milestone-9/director work. See the [project handoff](../HANDOFF.md) for installed leaves, validation and next steps.
+> **Implementation status, 2026-10-26:** milestones 1–3, 6 and the milestone-7 reversal slice are implemented. Strike/reaction/guard/counter handlers, the grapple/timer/recovery core and lock-up/grapple reversals and running Roll/Cartwheel are built. Milestones 4–5 remain incomplete: the approved 15021/15023 placements need integration validation and browser review; contact/lock-up/recovery source inputs remain missing. Milestone 8 now has ground grapple/rollover/pin/submission handlers, hold playback, escape timers, wrench damage and defeat callbacks; missing production selectors/referee integration and cross-spec questions keep it incomplete. Paired 108/109 selector/placement, whip/carry reversals, running L evade and apron/top-rope/winner taunt triggers remain source/milestone-9/director work. See the [project handoff](../HANDOFF.md) for installed leaves, validation and next steps.
 
 **Kickoff revision, 2026-10-21.** User-approved controls and implementation
 choices are marked **VPG design**. They override exported No Mercy input prose;
@@ -276,7 +276,7 @@ Each animation has a block of timing bytes; `nm-move-timing.csv` lists them with
 - The actor (85) and receiver (86) each play their animation from frame 0, one half-frame per update.
 - **VPG scheduling:** each member advances only in his own CPU → input → state → regions turn. Each half advances at most once per tick; paired completion waits until both have fewer than two updates left, then releases both together (Blueprint §§2, 5.4).
 - The receiver is placed against the actor using the pair's placement (translation and turn, in `animations.json`).
-- **Strike-counter placement:** the first four roster profiles' 60 strike-counter assignments use 20 distinct receiver files. No source placement was recovered for them. A Blender mesh-contact review added visually inferred placement (status `likely` or `hypothesis`, no `raw`) to 19 of those receiver entries, covering 43 assignments (15347 was added by the 2026-10-26 footage-informed second pass). File **15021** (17 assignments) remains without placement because no single static transform fits its interaction; its hold continuation 15023 stays unplaced with it, since its placement follows exactly from 15021's. Callers must still report them rather than guess. See [the review](../animations/strike-counter-placement-review.md). Do not assume a universal grapple distance.
+- **Strike-counter placement:** the first four roster profiles' 60 strike-counter assignments use 20 distinct receiver files. No source placement was recovered for them. The Blender review placed 19 entries; the user then approved **15021** at `[-0.1, 0, 0.8]` m / 180°, accepting its recorded lunge/clamp overlap, and derived **15023** at `[0.28, 0, -0.55]` m / 180°. These two `hypothesis` placements are in the working catalog, with integration validation unfinished. All 60 assignments now have placement, with no `raw`. This is a specific approved compromise; missing placement elsewhere must still be reported. See [the review](../animations/strike-counter-placement-review.md). Do not assume a universal grapple distance.
 - The move ends when **fewer than 2 half-frames** remain. Then:
     - the record's damage is applied (DAMAGE-SYSTEM.md);
     - the actor goes back to stance (state 48), unless the record is flagged `no_return_to_stance`, in which case his own end code applies;
@@ -339,9 +339,10 @@ allocated continuation (slot **312** for The Rock's counter slot **191**).
 Milestone 8's `Mat` module now plays available hold continuations, applies
 31-update wrench damage and runs escape/tap-out checks. The preview no longer
 stops solely on entering 72/73; it stops when a required crawl/release or other
-selector is absent. Numerical placement for receiver file **15021** (and so its continuation
-15023) remains unresolved, so this specific counter still requires fixture
-alignment in headless tests before its hold can be reached. The parry 180
+selector is absent. The user-approved numerical placement for receiver file
+**15021** and derived continuation **15023** is now in the working catalog.
+The new real-clip handoff diagnostic is unfinished; see the handoff's
+current-work note before treating this as validated playback. The parry 180
 (15346/15347) now has a reviewed `hypothesis` placement and plays with real
 clips into the automatic Austin Punch.
 

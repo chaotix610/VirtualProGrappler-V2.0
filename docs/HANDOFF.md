@@ -4,9 +4,10 @@ Reviewed **2026-10-26** against the current source, catalogs and test suite.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. The repaired **367-test combat baseline** remains green;
-the persistence milestone adds transaction/archive and production-browser
-coverage (see [validation](#validation-and-session-notes)).
+review, with their dates. The last full baseline was **427 passing tests**,
+including the repaired 367-test combat baseline and persistence coverage.
+The current counter-placement worktree is not yet green; see
+[current work](#current-work-and-delegation) before relying on those results.
 The [persistence roadmap](#persistence-roadmap) now has **S1–S3 implemented**:
 IndexedDB settings/user arenas, recovery drafts, local save management,
 imported texture images, `.vpg` backup/restore and explicit Exit reminders.
@@ -18,12 +19,15 @@ imported texture images, `.vpg` backup/restore and explicit Exit reminders.
    build order**; then all five companion specs linked there.
 3. [Settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions)
    and [open questions](combat/IMPLEMENTATION-DECISIONS.md#4-questions-still-open).
-   §§5–20 of that log are dated implementation/review checkpoints.
+   §§5–21 of that log are dated implementation/review checkpoints.
 4. [Resource layout](resource-layout.md), [animation guide](animations/README.md)
    and [counter placement review](animations/strike-counter-placement-review.md).
 5. [Save-system plan](settings/save-file-plan.md): agreed storage/backup
    behavior, application tasks S1–S5 and feature release gates.
-   The [storage contract](settings/save-storage.md) records implemented v1 details.
+   The [storage contract](settings/save-storage.md) records the implemented v2
+   database/workspace/backup details and v1 compatibility.
+6. [Agent implementation plan](IMPLEMENTATION-PLAN.md): work packages,
+   Sol/Blender-enabled Opus assignments, dependencies and evidence gates.
 
 Use the agreed VPG rules in the specs/decision log over the unchanged No Mercy
 input prose in reference data. Ask about behavior that has no source or approved
@@ -48,7 +52,7 @@ with export access. Multi Play/Single Play do not launch matches. There are
 |1 — Tick/input|Complete: fixed 30 Hz, PCG32, rotating/pairs-first turns, virtual input and HFSM ownership|Preserve determinism and the approved rerun stand-in|
 |2 — Locomotion|Complete for ring states 1/2/48/3/4/5, focus, walls and push-out|Full outside/apron geometry, transits, climbing and dives belong to 9; style decoding remains a source gap|
 |3 — Data|Complete reference adapters, moveset construction, numeric clip join and inspector|Known source holes remain explicit; migration off research exports is future work|
-|4 — Strikes|Handlers, hit/reaction tables, guard, counter/kick-catch playback and automatic links implemented; parry 180 (15347, `hypothesis` placement) plays into the automatic Austin Punch|**Not complete:** placement 15021 (and its derived hold continuation 15023) remains absent pending source data or an approved multi-part rule; approved placeholders and restricted target filter remain; browser validation pending|
+|4 — Strikes|Handlers, hit/reaction tables, guard, counter/kick-catch playback and automatic links implemented; parry 180 plays into Austin Punch; approved 15021 and derived 15023 placements are in the working catalog|**Not complete:** finish current real-clip handoff validation and browser validation; approved overlap/other placeholders and restricted target filter remain|
 |5 — Grappling/timers|80 → 81/82 → 85/86, numeric chooser, positioning/pick clocks, move endings, stun/get-up timers and recovery handlers implemented with hooks|**Not complete:** contact geometry, lock-up setup/release and recovery source choices; preview cannot play through an ordinary lock-up yet|
 |6 — Damage/Spirit|Health/max health/joints, damage log/formula, regeneration, bleeding/KO, Spirit/Special!, hurt locomotion/guard and ring taunts (27/28, kneel 12168, mock taunt)|Apron/top-rope/winner taunt triggers follow with 9/director; field-5 bleed Spirit bonus uses an approved UNVERIFIED stand-in|
 |7 — Reversals|Lock-up rolls/probability (`type 1`/`8`), `nm-reversal-variants.csv` loader, `t9` front/turnbuckle swaps, back/apron counters (`84/85/162/148/152`), chained grapple links (`73–80`, `108–123`) with automatic giant rolls, standing `L` (`107 -> 108/109`), simultaneous-grab swap and running `R` (`6`, slot `208`); ground Spirit-only reversals now live in the mat module|Whips/carries (`M9`), paired `108/109` selector/placement, dazed-counter animations and unmapped running `L` evade remain explicit hooks|
@@ -151,23 +155,24 @@ per-member tick guards; completion and linked-phase effects apply once.
 
 ## Next work, in order
 
+Use the [delegation plan](IMPLEMENTATION-PLAN.md) for owners, parallel work and
+acceptance criteria. Finish the current counter slice before enabling new
+ordinary grapple behavior.
+
 1. **Persistence S1–S3 is complete.** S4 (created wrestlers) waits for an
    approved Create-a-Wrestler schema/UI and S5 for playable modes and their
    result/director rules; do not add wrestler/progress rules before those
    features. Extend the existing repository, workspace schema (v2) and backup
    format (v2) explicitly when they land. Combat work continues independently
    in the existing source-review order below.
-2. **Decide milestone 4's last counter placement.** The 2026-10-26
-   [second pass](animations/strike-counter-placement-review.md#second-pass--2026-10-26)
-   placed **15347**, the parry before Austin Punch, as a `hypothesis`. **15021**
-   remains, covering 17 of the first roster's 60 counter assignments. Its hold
-   continuation 15023 is exactly continuous with it, so 15023's placement
-   follows from 15021's: `P1 + (0.38, 0, −1.35)` at 180°. No static 15021
-   placement is free of core penetration while keeping both the arm catch and
-   the end hold. This needs source values or a user decision to accept the
-   recorded best compromise for multi-part counters. Do not add either
-   placement without one of those. Keep the production missing-placement check
-   strict.
+2. **Finish milestone 4's approved counter slice.** The user accepted
+   **15021** at `[-0.1, 0, 0.8]` m / 180°, including the recorded overlap,
+   and derived **15023** at `[0.28, 0, -0.55]` m / 180°. Both placements are
+   in the working catalog as `hypothesis`; do not request the same decision
+   again. Finish the real-clip continuity diagnostic and fresh validation
+   described [below](#current-work-and-delegation). Keep production
+   missing-placement checks strict for other files. This approval is specific
+   to the recorded compromise, not a general fallback.
 3. **Supply milestone 5's contact/setup/release data.** In `GrappleOptions`,
    `contacts` needs exact joint choices, radius/reach definitions and candidate
    order; `null` reports missing data and `[]` means a verified miss. `lockup`
@@ -263,7 +268,7 @@ on restore. Keep persistence APIs outside the deterministic combat engine.
 |11858/11859, 11879–11882|Embedded GLB IDs verified for grapple defense/counter clips; `11859`/`11882` lack static placement; `11878` plays provisionally for `107` (`UNVERIFIED`)|
 |20 master-used receiver identity gaps|14793, 14903, 15014, 15019, 15076, 15096, 15099, 15102, 15114, 15127, 15247, 15257, 15286, 15292, 15295, 15311, 15334, 15338, 16871, 17524; **17524 also lacks timing**|
 |Shared source coverage|78 of the 393 engine CSV rows still need reconciliation; the catalog has 828 shared clips, beyond that CSV's coverage|
-|Counter placements|19/20 preview receiver files placed visually (43 of 60 assignments): 8 likely, 11 hypothesis, no recovered raw values; **15021 (17 assignments) is identity-known but placement-missing**, as is its continuation 15023, a separate gap from the 20 files above|
+|Counter placements|20/20 preview receiver files placed (60 assignments): 8 likely, 12 hypothesis, plus derived hold 15023; no recovered raw values. User-approved 15021 overlap compromise is in the working catalog; fresh integration validation remains incomplete|
 
 Do not edit the temporary reference roster/CSVs. The approved adapter lookups
 and repairs are explicit data, not runtime name guesses. Availability is keyed
@@ -278,7 +283,32 @@ written submission formula without recalculating it on each wrench, and checks
 contact with the ring ropes. Record these as implementation choices awaiting
 cross-spec review, not newly approved design rules.
 
+## Current work and delegation
+
+The user approved the reviewed 15021 compromise and derived 15023 placement
+on **2026-10-26**. The catalog, `placements.json`, placement review and
+`tests/combat/strikeClips.test.ts` have uncommitted changes. No engine source
+has changed. Implementation paused for the requested delegation planning.
+
+The new real-clip test currently fails a blanket **<3 cm all-joints** handoff
+assertion. At yaw 0 the receiver changes by at most **2.94 cm**, and the actor
+by **7.17 cm** with no actor body-position change. Both part-1 clips have
+gameplay length 35, 34 baked half-frames and transition at frame 34. Distinguish
+authored pose differences from placement error before changing the test or
+engine. The passing diagnostic run temporarily allowed a wider bound; it is
+not acceptance evidence, and that bound is no longer in the working test.
+
+Sol owns this diagnosis, integration and fresh tests. A Blender-enabled Opus
+agent can independently review the same approved pair and collect milestone-5
+animation evidence. See the [implementation plan](IMPLEMENTATION-PLAN.md) for
+the first assignments, source/decision gates and file ownership. The external
+Opus agent has not been launched from this session.
+
 ## Validation and session notes
+
+The results below are the **last full baseline**, before the current
+uncommitted approval/test changes. They are not a passing report for the
+current worktree. A fresh full suite, typecheck and build remain required.
 
 Runtime validation was rerun on **2026-10-26** for persistence S3, after S1–S2
 and the earlier mat-test fix ([decision log §19](combat/IMPLEMENTATION-DECISIONS.md#19-mat-test-baseline-repair--2026-10-26)).

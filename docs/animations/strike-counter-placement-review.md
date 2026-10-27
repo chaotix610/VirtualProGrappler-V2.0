@@ -1,10 +1,11 @@
 # Strike-counter placement review
 
-Current status **2026-10-26**: 19 of the 20 receiver files have visually
-inferred placement. A footage-informed [second pass](#second-pass--2026-10-26)
-placed **15347** as a `hypothesis`; **15021** (17 assignments) is still
-unresolved, and its hold continuation 15023 stays unplaced with it. Milestone 4
-still needs placement 15021. See the [project handoff](../HANDOFF.md) for
+Current status **2026-10-26**: all 20 receiver files have visually
+inferred placement, covering all 60 preview counter assignments. After the
+footage-informed [second pass](#second-pass--2026-10-26), the user
+[approved the 15021 compromise and derived 15023 hold placement](#approved-compromise--2026-10-26).
+Both carry `hypothesis`, with the recorded overlap retained. Milestone 4
+still needs browser validation. See the [project handoff](../HANDOFF.md) for
 current implementation, validation and the next review tasks. The methods and
 per-file evidence below describe the **2026-10-23 review** unless they say
 otherwise.
@@ -18,8 +19,9 @@ Steve Austin, Undertaker and Kane.
 [`animations.json`](../../data/animations/animations.json) a `placement`
 (39 assignments; 8 `likely`, 10 `hypothesis`). The 2026-10-26 second pass added
 15347 (4 assignments, `hypothesis`), for **19 entries and 43 assignments**
-(8 `likely`, 11 `hypothesis`). File **15021** (17 assignments) stays without
-placement. Neither pass changed HFSM behaviour, combat rules, input, timing,
+(8 `likely`, 11 `hypothesis`). The later user-approved compromise adds
+**15021** (17 assignments, `hypothesis`) and its derived hold **15023**:
+**20 counter entries, plus one continuation**. Neither review pass changed HFSM behaviour, combat rules, input, timing,
 pairings or root-motion extraction; subsequent engine work is recorded in the
 follow-up and handoff. Milestone 4 is not declared complete.
 
@@ -39,6 +41,10 @@ schema's `status` enum is unchanged:
 - **`hypothesis`**: plausible and penetration-free, but constrained by one
   contact event, a broad band, or a ridge where turn trades against sideways
   offset.
+
+The later approval makes a specific exception for **15021**, accepting its
+documented lunge/clamp overlap as a `hypothesis`; **15023** is derived from it.
+This does not relax the review criteria for other files.
 
 Pairs were resolved only through each target's `pair.actor_id`/`actor_path`,
 which matched the actor's `pair.target_id`. The file identities match the GLB
@@ -108,7 +114,8 @@ adapters.
 
 | File | Target entry | `translation_m` | `yaw_degrees` | `rotation_xyzw` | Status | Sheet |
 | --- | --- | --- | --- | --- | --- | --- |
-| 15021 | `standing-clothesline-01-strong-strike-counter-part-1-target` | — | — | — | unresolved | [rejected 0](strike-counter-placement-review/screenshots/15021_rejected0.jpg), [rejected 1](strike-counter-placement-review/screenshots/15021_rejected1.jpg), [rejected 2](strike-counter-placement-review/screenshots/15021_rejected2.jpg) |
+| 15021 | `standing-clothesline-01-strong-strike-counter-part-1-target` | [-0.1, 0, 0.8] | 180 | [0, 1, 0, 0] | hypothesis, approved overlap | [approval](#approved-compromise--2026-10-26) |
+| 15023 | `standing-clothesline-01-strong-strike-counter-part-2-target` | [0.28, 0, -0.55] | 180 | [0, 1, 0, 0] | hypothesis, derived hold | [derivation](#approved-compromise--2026-10-26) |
 | 15032 | `throat-thrust-01-counter-target` | [0, 0, 1.4] | 180 | [0, 1, 0, 0] | hypothesis | [sheet](strike-counter-placement-review/screenshots/15032_final.jpg) |
 | 15048 | `spinning-back-kick-04-counter-target` | [0, 0, 1.45] | 180 | [0, 1, 0, 0] | hypothesis | [sheet](strike-counter-placement-review/screenshots/15048_final.jpg) |
 | 15108 | `mongolian-chop-strong-strike-counter-target` | [0, 0, 0.8] | 180 | [0, 1, 0, 0] | hypothesis | [sheet](strike-counter-placement-review/screenshots/15108_final.jpg) |
@@ -136,7 +143,7 @@ leg-catch fits sit on a ridge off 180°.
 
 ## Per-file evidence
 
-### 15021 — `standing-clothesline-01-strong-strike-counter-part-1-target` (unresolved, placement left absent)
+### 15021 — `standing-clothesline-01-strong-strike-counter-part-1-target` (first-pass finding)
 
 - **Moments reviewed:** frames 0, 5, 10, 14, 18, 22, 27, 35.
 - **Rejected** `[0.05, 0, 0.97]` m at 180°: End arm hold reads well (frames 22-35) but torso/head interpenetrate on frames 2-22 (up to 87 core face pairs).
@@ -144,6 +151,7 @@ leg-catch fits sit on a ridge off 180°.
 - **Rejected** `[-0.3, 0, -0.4]` m at 75°: Best hold score in a full 360-degree search, but the clothesline arrives from the side/behind and frame 0 visibly overlaps.
 - **Exact uncertainty:** No static transform satisfies both the opening clothesline exchange and the closing arm hold. Part-1 segment; the hold may continue into part 2. Needs the source placement or a reviewed multi-part rule.
 - **2026-10-26 second pass:** the footage and the part-2 continuation confirm this finding; see [below](#15021-with-its-hold-continuation-15023-still-unresolved).
+- **Later approval:** the user accepted the recorded compromise; see [below](#approved-compromise--2026-10-26). The rejected fits remain historical evidence.
 
 ### 15032 — `throat-thrust-01-counter-target` (hypothesis)
 
@@ -372,13 +380,32 @@ the new value carries no `raw`.
   both needs either source data or an approved rule that accepts this
   interpenetration for multi-part counters.
 
+## Approved compromise — 2026-10-26
+
+After the second pass, the user explicitly chose: “Accept the reviewed placement
+and its derived hold placement.” This authorizes this pair's recorded
+compromise, without a general fallback for other missing placements.
+
+- **15021:** `[-0.1, 0, 0.8]` m at 180°, `hypothesis`. This preserves the
+  opening arm catch and end hold, accepting the previously measured overlap
+  on updates 0–8 and 27–32 (up to 36 core face pairs).
+- **15023:** `[0.28, 0, -0.55]` m at 180°, `hypothesis`, derived by
+  `P2 = P1 + (0.38, 0, -1.35)`. No independent hold fit is introduced.
+
+The catalog adds only these two placement blocks (no `raw`). The approval and
+derivation are recorded in `placements.json`; the existing application script
+reproduces both. Production still requires catalog placement. The old clean
+hold check used a different P1, so it is not evidence of penetration-free mesh
+playback at this new P2. No new Blender overlap check or skinned browser review
+was performed for this approval.
+
 ## Review artefacts
 
 All under [`strike-counter-placement-review/`](strike-counter-placement-review/):
 
 | Path | Contents |
 | --- | --- |
-| `placements.json` | Decisions, evidence, tolerance bands and rejected candidates, including the 15021 `second_pass` record; the single input for the catalog edit and the renders, and authoritative where the `.blend` differs |
+| `placements.json` | Decisions, evidence, tolerance bands and rejected candidates, including the 15021 `second_pass`, later approval and derived 15023; the single input for the catalog edit and the renders, and authoritative where the `.blend` differs |
 | `verification.json` | Mesh-overlap results for every gameplay update at each final placement (19 entries) |
 | `strike-counter-placement-review.blend` | The 2026-10-23 review scene: 20 pair collections, `T<file>_placement` empties at their final values (identity for the two then unresolved) and decisions as custom properties. All collections sit at the origin; show one at a time. Not updated by the second pass, so 15347 still shows identity there. |
 | `screenshots/<file>_final.jpg` | Contact sheets: side, front three-quarter and top views at each reviewed moment (blue actor, red target) |
@@ -441,8 +468,9 @@ strict: CombatSandbox reads catalog placement only, with no fallback.
 The [second pass](#second-pass--2026-10-26) did this review on 2026-10-26.
 The parry read cleanly and 15347 received a `hypothesis` placement, so counter
 180 now plays with real clips into the automatic Austin Punch. The clothesline
-takedown does not fit a static placement, even with its continuation. The
-continuation's own placement is fully determined by part 1's.
+takedown has no core-free static fit preserving its catch and hold. The later
+[approval](#approved-compromise--2026-10-26) accepts the recorded overlap;
+the continuation's placement is fully determined by part 1's.
 
 The supplied videos are outside the repository at the paths above. Both were
 available and reviewed on 2026-10-26; a future session must check they are
@@ -452,12 +480,9 @@ sheets and scripts in this folder are the portable review artifacts; the
 wrench damage and escape/tap-out checks; missing crawl/release selectors and
 director integration still prevent a complete production flow.
 
-- 15021, and with it 15023, needs the original placement data or an approved
-  rule for multi-part counters. One option for that decision: accept a static
-  placement with recorded lunge/clamp interpenetration (best compromise
-  `[−0.1, 0, 0.8]` at 180°). The continuation would then use the derived
-  `P1 + (0.38, 0, −1.35)`. Neither may be added without that approval or
-  without source values.
+- Re-check the approved 15021 compromise and derived 15023 in the in-engine
+  paired player when skinned rendering exists, retaining the recorded overlap
+  as a known limitation rather than treating the placement as source data.
 - 15347 is a single-contact `hypothesis` on a broad yaw ridge; re-check it in
   the in-engine paired player once skinned rendering exists.
 - `hypothesis` entries should be re-checked in the in-engine paired player once
