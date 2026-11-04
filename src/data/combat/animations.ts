@@ -58,13 +58,19 @@ export interface ClipDefinition {
   readonly placement:{ readonly translation:Vec3; readonly yaw:number; readonly status:string }|null;
 }
 
+/** The reason clipDefinition would reject a file, without throwing. */
+export function clipGap(file:number):"identity"|"timing"|null {
+  if (!identities.has(file)) return "identity";
+  return animationTimings.has(file) || engineTiming.has(file) || grabFallbackLengths.has(file) ? null : "timing";
+}
+
 export function clipDefinition(file:number):ClipDefinition {
-  const id=identities.get(file);
-  if (!id) throw new Error(`Animation file ${file} has no verified GLB identity`);
-  const clip=byId.get(id)!;
+  const gap=clipGap(file);
+  if (gap==="identity") throw new Error(`Animation file ${file} has no verified GLB identity`);
+  if (gap==="timing") throw new Error(`Animation file ${file} has no gameplay timing`);
+  const id=identities.get(file)!,clip=byId.get(id)!;
   const moveTiming=animationTimings.get(file),engine=engineTiming.get(file);
   const fallback=grabFallbackLengths.get(file);
-  if (!moveTiming && !engine && fallback===undefined) throw new Error(`Animation file ${file} has no gameplay timing`);
   const p=clip.placement;
   return Object.freeze({
     file,id,path:`assets/animations/${clip.path}`,playedHalfFrames:clip.played_half_frames,

@@ -1,27 +1,31 @@
 # Combat implementation decisions
 
-Updated **2026-10-27**. The tick/input foundation, ring locomotion, reference
+Updated **2026-11-04**. The tick/input foundation, ring locomotion, reference
 data pipeline, milestone 6's condition/Spirit/ring-taunt owners and milestone 7's
 lock-up/grapple reversals and running Roll/Cartwheel are implemented. Milestone 4
 has strike, reaction, guard, counter and virtual-pad handlers with a development
 preview. All 20 preview receiver files now have placement: the user approved
 15021's recorded overlap compromise and derived hold 15023 (§21). Its real-clip
-handoff passed headless validation on 2026-10-27 (§22); browser validation
-remains, so the milestone is not declared complete.
+handoff passed headless validation on 2026-10-27 (§22), and the A-related
+package-F browser slice passed automated real-input Chromium/WebGL validation
+on 2026-11-04 (§24). Remaining placeholders, the restricted target filter and
+lack of skinned-mesh validation keep the milestone incomplete.
 Milestone 5's timer/recovery and grapple handlers are installed with required
 selectors; missing contact/setup/release or recovery choices still pause the
-preview. Milestone 5 is not complete. Milestone 8 now has ground grapple,
+preview. Package C's audit/resource draft and seven tests are present, but it
+has no production caller and awaits integration review. Milestone 5 is not
+complete. Milestone 8 now has ground grapple,
 rollover, pin and submission handlers, escape timers, wrench damage and defeat
 callbacks. Missing production selectors/referee integration and unresolved
 cross-spec questions keep that milestone incomplete.
 
 For a new session, use [the project handoff](../HANDOFF.md) for the exact preview
 registry, current validation, source-input checklist and ordered next steps.
-**Sections 1–4 describe current decisions/gaps; §§5–21 are dated
+**Sections 1–4 describe current decisions/gaps; §§5–24 are dated
 checkpoints**, with test counts and module availability at that point in time.
-The last full baseline is **431 passed (34 files)** on 2026-10-27, after the
-§22 handoff validation. Typecheck and the production build passed then.
-Browser input and combat WebGL remain untested interactively.
+The current integrated baseline is **438 unit tests passed in 35 files** on
+2026-11-04. Typecheck and a temporary-output production build pass; the
+separate headless combat Chromium target also passes.
 
 This records the kickoff decisions and the remaining questions. The owning specs
 contain the agreed rules: [HFSM-BLUEPRINT.md](HFSM-BLUEPRINT.md),
@@ -101,7 +105,7 @@ assignments without changing those boundaries.
 |Running strike flag|Provisionally use 0x8 for ordinary running strikes until the per-slot 0x10 selector is traced; mark `UNVERIFIED`.|MOVE-SYSTEM §10.1|
 |Pending standing strike|Retain the initial target situation and distance while state 34 waits for B tap/hold. Use current D-pad/A inputs when the decision resolves.|Blueprint §6.1|
 |Observed automatic counter|Supplied original-game footage confirms Austin's weak-arm-strike counter automatically links slot 180 to his own slot 188 (Austin Punch). A clothesline counter enters a ground submission using its allocated continuation. No new placement values were established.|REVERSALS §6; MOVE-SYSTEM §6.4|
-|Approved clothesline-counter placement|User approved the reviewed 15021 compromise `[-0.1, 0, 0.8]` m / 180°, retaining its known lunge/clamp overlap, and derived 15023 `[0.28, 0, -0.55]` m / 180°. Both carry `hypothesis`, no `raw`. This is specific to this pair; missing placement elsewhere remains strict. The real-clip handoff passes headlessly (§22); browser validation remains. At P2 the looping hold overlaps torso-to-torso on every update without showing the arm grip; the user kept the seamless placement and accepted that as a known limitation (§23).|MOVE-SYSTEM §6.2; placement review|
+|Approved clothesline-counter placement|User approved the reviewed 15021 compromise `[-0.1, 0, 0.8]` m / 180°, retaining its known lunge/clamp overlap, and derived 15023 `[0.28, 0, -0.55]` m / 180°. Both carry `hypothesis`, no `raw`. This is specific to this pair; missing placement elsewhere remains strict. The real-clip handoff passes headlessly (§22) and through automated real input in development Chromium (§24). At P2 the looping hold overlaps torso-to-torso on every update without showing the arm grip; the user kept the seamless placement and accepted that as a known limitation (§23).|MOVE-SYSTEM §6.2; placement review|
 |Split-clip handoff check|A move split across clips need not be pose-continuous at the split. Test the handoff against the authored discontinuity computed from the decoded samples (every joint moves by exactly that difference plus its body's re-placement), not a blanket tolerance. Do not change placement, timing or root extraction to hide an authored jump.|§22; Blueprint §5.4; MOVEMENT §5.3|
 |Movement directions|Cardinal D-pad directions are world-relative. Inside the ring, a diagonal travels directly toward its corresponding corner. Outside the ring, diagonals are ordinary NE/NW/SE/SW directions.|MOVEMENT §§2.3, 3.3, 4.1|
 |Running|Face the travel direction and continue after releasing controls. A fresh D-pad or Run press stops a voluntary run; changing D-pad direction while Run remains held stops rather than steers.|MOVEMENT §4.2|
@@ -232,7 +236,7 @@ behavior it affects.
 |Damage / reactions|The source dazed weak-strike row totals 900; the approved provisional row is 500/200/300. Type 6's formula is absent; use type 7's existing probability temporarily as approved. Engine damage-record numbering is separate from move-record numbering, and a complete engine-record table is still missing.|MOVE-SYSTEM §10.2; REVERSALS §8; DAMAGE-SYSTEM §5.2|
 |Knocked-flat reactions|The original selector remains untraced. The approved shared file-12603 fallback covers 46/47; retain its `UNVERIFIED` marker. Other mapped clips in 12611–12618 begin near the mat and cannot be assumed to be initial falls.|Blueprint §4; MOVE-SYSTEM §6.3; DAMAGE-SYSTEM §8|
 |Strike integration|Use approved provisional 0x8 for ordinary running strikes; retain initial target context during state 34's tap/hold decision. Both are implemented. The original per-slot 0x10 selector remains untraced.|MOVE-SYSTEM §§3.3, 10.1; Blueprint §6.1|
-|Counter validation|All 60 initial-profile counter assignments now have placement across 20 receiver files. The user accepted 15021's reviewed overlap compromise and derived 15023 (§21); source values remain unavailable. The real-clip handoff is validated headlessly against its authored discontinuity (§22), and the Blender check measured the derived hold's overlap, which the user accepted as a known limitation (§23). Browser alignment checks remain. No generic contact-transform fallback is approved.|MOVE-SYSTEM §6.2; [placement review](../animations/strike-counter-placement-review.md)|
+|Counter validation|All 60 initial-profile counter assignments now have placement across 20 receiver files. The user accepted 15021's reviewed overlap compromise and derived 15023 (§21); source values remain unavailable. The handoff is validated headlessly against its authored discontinuity (§22), the Blender check records the accepted hold overlap (§23), and automated real-input Chromium verifies the reviewed parry/counter/hold transforms (§24). Skinned-mesh alignment and other browser engines remain unverified. No generic contact-transform fallback is approved.|MOVE-SYSTEM §6.2; [placement review](../animations/strike-counter-placement-review.md)|
 |Kick-catch data|Shared catch GLBs exist without a verified numeric file/timing join. Timing rows 13577/13578 have catch names but join by record 170 to Powerbomb Pin 07 continuation assets. Do not alias those files to the shared catch clips. Use the approved contact-pose placeholder pending reconciliation.|MOVE-SYSTEM §13.3; REVERSALS §6|
 
 Other unverified behavior and scope questions remain in the owning specs. Keep
@@ -841,3 +845,38 @@ interactively.
   [placement review](../animations/strike-counter-placement-review.md#blender-handoff-check--2026-10-27).
 - **Still open:** browser/WebGL validation (package F); milestone 4 stays
   incomplete.
+
+## 24. Combat browser gate — 2026-11-04
+
+- **Scope:** the A-related slice of package F. A separate Playwright target
+  serves the development-only combat sandbox; the production persistence target
+  still serves the production app. It always starts a fresh strict-port server.
+  Browser output and Vite caches use the operating system's temporary directory
+  with per-process names, so concurrent runs do not reuse stale evidence or
+  write tracked `node_modules/.vite`/`dist/` output.
+- **Real input paths:** headless Chromium uses the saved default virtual-pad
+  bindings and the sandbox's one-update step control. It walks Rock into range,
+  drives weak slot 172 into Austin's fresh-guard parry 180, and verifies the
+  automatic slot-188 Austin Punch link. It separately holds B for eight updates
+  with A on the eighth to select Rock's slot 190, starts Austin's guard one
+  update before the hit window, observes 15020/15021 in states 100/101, then
+  advances exactly 34 updates into 15022/15023 in states 72/73.
+- **Runtime assertions:** the test rejects renderer alerts before and after
+  requiring a live WebGL2 context. It checks real GLB loads, exact reviewed
+  parry/counter/hold transforms, exactly one paired effect, five screenshots,
+  and no page errors, console errors, HTTP error responses or failed requests.
+  A real weak grab also reaches file 11892 update 13 and pauses with
+  `Missing grab contact`; the test does not fabricate the package-B/D selector.
+- **Result:** the hardened gate passed on 2026-11-04 with Playwright 1.64.1,
+  Chromium revision 1248 and Node 22.12.0. The tested integration candidate
+  comprised the package-C changes in `animations.ts`, `moveEndings.ts`,
+  `grappleResources.ts`, its test/audit, and the package-F script, configs and
+  browser spec on top of `04765075`. The full unit suite passed 438 tests in
+  35 files; typecheck and a production build outside tracked `dist/` passed.
+- **Boundary:** package A remains closed; this A-related F slice now passes.
+  Package C still awaits integration review. Package F remains open for
+  ordinary-grapple, break-off and recovery paths after B–E provide contracts.
+  `CombatDebugScene` renders numeric skeleton lines, so this validates browser
+  input, playback, placement and WebGL runtime behavior, not skinned-mesh
+  alignment. Other browser engines remain untested, and milestone 4 retains
+  its separately documented placeholders/restricted target filter.

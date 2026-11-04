@@ -61,13 +61,16 @@ possible.
 ├── tests/                Vitest tests for data, controls, catalogs, and systems
 │   ├── combat/           Combat engine, data adapters, and preview tests
 │   ├── save/             Save repository, migration, image, and backup tests
-│   └── browser/          Playwright production-build persistence checks
+│   ├── browser/          Playwright production-build persistence checks
+│   └── browser-combat/   Playwright development combat/WebGL gate
 ├── tools/                Vite development-server extensions and tooling
 ├── index.html            Vite application entry HTML
 ├── package.json          npm scripts and dependencies
 ├── vite.config.ts        Vite configuration
+├── vite.combat.config.ts Isolated development config for the combat gate
 ├── vitest.config.ts      Vitest configuration
 ├── playwright.config.ts  Playwright browser-test configuration
+├── playwright.combat.config.ts  Development combat-test configuration
 └── tsconfig.json         TypeScript configuration
 ```
 
@@ -145,8 +148,8 @@ implemented under `src/game/combat/`. Strike, reaction, guard and counter handle
 are wired into the development sandbox. A Blender review supplied visually inferred
 placement for 19 of the preview roster's 20 strike-counter receiver files.
 The user-approved 15021 overlap compromise and derived 15023 hold placement
-are in the catalog, and their real-clip handoff passes headlessly; browser
-validation remains (see the
+are in the catalog, and their real-clip handoff passes headlessly and through
+real virtual-pad input in automated development Chromium/WebGL (see the
 [placement review](docs/animations/strike-counter-placement-review.md)).
 The grappling and reversal modules register the solo attempt (80), lock-up
 (81/82), paired move (85/86) with `t9` front-reversal swaps, grapple block (107),
@@ -196,17 +199,19 @@ message names the missing choice. Reset restarts it.
 Counter playback uses the catalog's reviewed
 placement; missing receiver placement is reported explicitly. The approved
 15021/15023 counter plays into its hold with real clips; its handoff test
-checks the clips' authored pose jump exactly. Browser/WebGL validation is still
-separate from the headless tests.
+checks the clips' authored pose jump exactly. The separate combat browser gate
+also checks the reviewed parry and hold transforms, one-time counter effects,
+strict missing-grab boundary and absence of runtime/network failures.
 
-Last full baseline, **2026-10-27**: **431** passing tests (34 files), including
-the 367-test combat baseline, with persistence, counter-placement and
-production-browser coverage recorded in the
+Current integrated baseline, **2026-11-04**: **438** passing unit tests in
+**35 files**, including the package-C grapple-resource audit. Typecheck and a
+temporary-output production build pass. The separate package-F development
+Chromium gate also passes; validation details are recorded in the
 [handoff](docs/HANDOFF.md#validation-and-session-notes).
-Typecheck and production build passed at that checkpoint.
 Arena save/reload/clean-profile restore,
-imported textures and WebGL loading pass in Chromium; combat browser validation
-remains pending. Milestones 1–3, 6 and the milestone-7 reversal slice
+imported textures and WebGL loading pass in Chromium. The combat renderer gate
+proves debug-skeleton playback, not skinned-mesh alignment. Milestones 1–3, 6
+and the milestone-7 reversal slice
 are implemented; 4, 5 and 8 remain incomplete. Ring-position handlers and
 apron/top-rope taunts follow with milestone 9; winner taunts, CPU and director
 behavior await their specifications/integration.
@@ -317,13 +322,15 @@ Open `http://localhost:8080` (Vite reports an alternate port if 8080 is occupied
 | `npx vitest run tests/controls.test.ts` | Run only the controller and menu-input tests. |
 | `npm run test:watch` | Run Vitest in watch mode during development. |
 | `npm run test:browser` | Build and run production persistence tests in Chromium. Install its browser first with `npx playwright install chromium`. |
+| `npm run test:browser:combat` | Run the development-only combat input/WebGL gate in Chromium. |
 
 Vitest runs in Node and covers controller rebinding, catalogs, combat, save
 transactions/queues/migration, image import/library rules and archive
 validation. Playwright separately checks real IndexedDB, menu input, arena
 save/reload, imported textures, backup/restore and arena WebGL loading in a
-production build. These checks do not validate combat alignment or skinned
-character rendering.
+production build. Its combat target serves the development sandbox separately
+and exercises real input, reviewed paired transforms and strict missing-data
+stops. Neither target validates skinned-character alignment.
 
 Resource folders are organized by game domain in parallel `data/` and `assets/`
 trees. See [the resource layout guide](docs/resource-layout.md) for paths,

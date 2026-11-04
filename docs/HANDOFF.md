@@ -1,14 +1,14 @@
 # Project handoff
 
 Reviewed **2026-10-26** against the current source, catalogs and test suite;
-counter-slice status and the test baseline updated **2026-10-27**.
+integration status and the test baseline updated **2026-11-04**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. The last full baseline is **431 passing tests**
-(2026-10-27), including the repaired 367-test combat baseline, persistence
-coverage and the approved counter's real-clip handoff. The approved counter
-slice has passed its headless gate; browser validation remains (see
+review, with their dates. The last full baseline is **438 passing unit tests in
+35 files** (2026-11-04), including package C's resource audit. The separate
+package-F development-Chromium target also passes. The approved counter slice
+has passed its headless, Blender and automated browser gates (see
 [current work](#current-work-and-delegation)).
 The [persistence roadmap](#persistence-roadmap) now has **S1–S3 implemented**:
 IndexedDB settings/user arenas, recovery drafts, local save management,
@@ -21,7 +21,7 @@ imported texture images, `.vpg` backup/restore and explicit Exit reminders.
    build order**; then all five companion specs linked there.
 3. [Settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions)
    and [open questions](combat/IMPLEMENTATION-DECISIONS.md#4-questions-still-open).
-   §§5–21 of that log are dated implementation/review checkpoints.
+   §§5–24 of that log are dated implementation/review checkpoints.
 4. [Resource layout](resource-layout.md), [animation guide](animations/README.md)
    and [counter placement review](animations/strike-counter-placement-review.md).
 5. [Save-system plan](settings/save-file-plan.md): agreed storage/backup
@@ -54,7 +54,7 @@ with export access. Multi Play/Single Play do not launch matches. There are
 |1 — Tick/input|Complete: fixed 30 Hz, PCG32, rotating/pairs-first turns, virtual input and HFSM ownership|Preserve determinism and the approved rerun stand-in|
 |2 — Locomotion|Complete for ring states 1/2/48/3/4/5, focus, walls and push-out|Full outside/apron geometry, transits, climbing and dives belong to 9; style decoding remains a source gap|
 |3 — Data|Complete reference adapters, moveset construction, numeric clip join and inspector|Known source holes remain explicit; migration off research exports is future work|
-|4 — Strikes|Handlers, hit/reaction tables, guard, counter/kick-catch playback and automatic links implemented; parry 180 plays into Austin Punch; approved 15021 and derived 15023 placements are in the catalog, and their real-clip 100/101 → 72/73 handoff passes headlessly|**Not complete:** browser/WebGL validation; approved overlap (including the 15023 hold's accepted overlap), other placeholders and restricted target filter remain|
+|4 — Strikes|Handlers, hit/reaction tables, guard, counter/kick-catch playback and automatic links implemented; parry 180 plays into Austin Punch; approved 15021 and derived 15023 placements are in the catalog, and their real-clip 100/101 → 72/73 handoff passes headlessly and through automated real input in development Chromium/WebGL|**Not complete:** other placeholders and the restricted target filter remain, and the debug renderer does not prove skinned-mesh alignment. The 15023 overlap is an accepted documented limitation, not an open approval|
 |5 — Grappling/timers|80 → 81/82 → 85/86, numeric chooser, positioning/pick clocks, move endings, stun/get-up timers and recovery handlers implemented with hooks|**Not complete:** contact geometry, lock-up setup/release and recovery source choices; preview cannot play through an ordinary lock-up yet|
 |6 — Damage/Spirit|Health/max health/joints, damage log/formula, regeneration, bleeding/KO, Spirit/Special!, hurt locomotion/guard and ring taunts (27/28, kneel 12168, mock taunt)|Apron/top-rope/winner taunt triggers follow with 9/director; field-5 bleed Spirit bonus uses an approved UNVERIFIED stand-in|
 |7 — Reversals|Lock-up rolls/probability (`type 1`/`8`), `nm-reversal-variants.csv` loader, `t9` front/turnbuckle swaps, back/apron counters (`84/85/162/148/152`), chained grapple links (`73–80`, `108–123`) with automatic giant rolls, standing `L` (`107 -> 108/109`), simultaneous-grab swap and running `R` (`6`, slot `208`); ground Spirit-only reversals now live in the mat module|Whips/carries (`M9`), paired `108/109` selector/placement, dazed-counter animations and unmapped running `L` evade remain explicit hooks|
@@ -65,8 +65,9 @@ with export access. Multi Play/Single Play do not launch matches. There are
 The preview runs milestone 6's live condition and Spirit/Special! models (health
 **255**, max health **255**, five joints at **50.0**, Spirit **50**, movement
 style **0**), updating hurt locomotion/guard, KO/bleeding and ring taunts.
-The debug renderer shows 19-joint skeletons with AKI Man hit bounds; skinned
-character rendering, blending and interactive WebGL validation remain pending.
+The debug renderer shows 19-joint skeletons with AKI Man hit bounds. Its real
+input/playback path now passes in automated headless Chromium/WebGL; skinned
+character rendering, blending and mesh-alignment validation remain pending.
 
 ## Run and inspect
 
@@ -78,6 +79,7 @@ npm run dev
 npm test
 npm run typecheck
 npm run build
+npm run test:browser:combat
 ```
 
 The dev server defaults to `http://localhost:8080`. Open the **Combat sandbox**
@@ -158,8 +160,8 @@ per-member tick guards; completion and linked-phase effects apply once.
 ## Next work, in order
 
 Use the [delegation plan](IMPLEMENTATION-PLAN.md) for owners, parallel work and
-acceptance criteria. Finish the current counter slice before enabling new
-ordinary grapple behavior.
+acceptance criteria. Package A is closed. Review package C while package B
+supplies the source contract required before enabling ordinary grapple behavior.
 
 1. **Persistence S1–S3 is complete.** S4 (created wrestlers) waits for an
    approved Create-a-Wrestler schema/UI and S5 for playable modes and their
@@ -167,16 +169,17 @@ ordinary grapple behavior.
    features. Extend the existing repository, workspace schema (v2) and backup
    format (v2) explicitly when they land. Combat work continues independently
    in the existing source-review order below.
-2. **Finish milestone 4's approved counter slice in the browser.** The user
+2. **Keep milestone 4's approved counter browser gate green.** The user
    accepted **15021** at `[-0.1, 0, 0.8]` m / 180°, including the recorded
    overlap, and derived **15023** at `[0.28, 0, -0.55]` m / 180°. Both
    placements are in the catalog as `hypothesis`; do not request the same
    decision again. Its headless real-clip gate passed on 2026-10-27, and the
    Blender check's hold overlap was accepted as a known limitation
-   ([below](#current-work-and-delegation)). A browser/WebGL walkthrough
-   remains. Keep production missing-placement checks strict for other files.
-   This approval is specific to the recorded compromise, not a general
-   fallback.
+   ([below](#current-work-and-delegation)). The real-input Chromium/WebGL gate
+   passed on 2026-11-04 through 15020/15021 and its 15022/15023 handoff. Keep
+   production missing-placement checks strict for other files. This approval
+   is specific to the recorded compromise, not a general fallback; skinned
+   mesh alignment is still outside the current debug renderer.
 3. **Supply milestone 5's contact/setup/release data.** In `GrappleOptions`,
    `contacts` needs exact joint choices, radius/reach definitions and candidate
    order; `null` reports missing data and `[]` means a verified miss. `lockup`
@@ -272,7 +275,7 @@ on restore. Keep persistence APIs outside the deterministic combat engine.
 |11858/11859, 11879–11882|Embedded GLB IDs verified for grapple defense/counter clips; `11859`/`11882` lack static placement; `11878` plays provisionally for `107` (`UNVERIFIED`)|
 |20 master-used receiver identity gaps|14793, 14903, 15014, 15019, 15076, 15096, 15099, 15102, 15114, 15127, 15247, 15257, 15286, 15292, 15295, 15311, 15334, 15338, 16871, 17524; **17524 also lacks timing**|
 |Shared source coverage|78 of the 393 engine CSV rows still need reconciliation; the catalog has 828 shared clips, beyond that CSV's coverage|
-|Counter placements|20/20 preview receiver files placed (60 assignments): 8 likely, 12 hypothesis, plus derived hold 15023; no recovered raw values. User-approved 15021 overlap compromise is in the catalog; its real-clip handoff is validated headlessly and the derived hold's overlap is an accepted known limitation; browser validation remains|
+|Counter placements|20/20 preview receiver files placed (60 assignments): 8 likely, 12 hypothesis, plus derived hold 15023; no recovered raw values. User-approved 15021 overlap compromise is in the catalog; its real-clip handoff is validated headlessly and through real input in development Chromium, and the derived hold's overlap is an accepted known limitation|
 
 Do not edit the temporary reference roster/CSVs. The approved adapter lookups
 and repairs are explicit data, not runtime name guesses. Availability is keyed
@@ -329,17 +332,43 @@ pop the receiver at the handoff. The user kept the approved placement and
 accepted the hold overlap as a known limitation. Evidence and sheets are in the
 [placement review](animations/strike-counter-placement-review.md#blender-handoff-check--2026-10-27).
 
-Still open for this slice: the browser/WebGL walkthrough (package F). The next
-coding package is C, the ordinary-grapple resource audit and missing-contract
-table. See the
-[implementation plan](IMPLEMENTATION-PLAN.md) for assignments, gates and file
-ownership. On 2026-10-27 the user had a Claude Opus 5.5 session make the
-package-A change as the single writer; the external Blender agent has not
-been launched separately.
+On **2026-11-04** the separate package-F development-browser target passed
+the A-related browser/runtime slice
+([decision log §24](combat/IMPLEMENTATION-DECISIONS.md#24-combat-browser-gate--2026-11-04)).
+Real virtual-pad input reaches both the 180 parry/Austin Punch link and the
+15020/15021 → 15022/15023 handoff; WebGL startup, assets, transforms and
+one-time effects pass with no page/console errors, HTTP error responses or
+failed requests. A weak grab also stops
+strictly at `Missing grab contact`. Package F remains open for ordinary
+grapple, break-off and recovery flows after B–E; the current renderer proves
+debug-skeleton placement, not skinned-mesh alignment.
+
+Claude's package-C draft now provides the ordinary-grapple resource audit,
+explicit gap classification, 238-file initial-roster inventory, placement
+preflight and seven passing tests. It remains audit-only: production has no
+caller, one selected move must not eagerly load the whole inventory, and C
+awaits integration review of ending-resolver parity and error classification.
+Package B's source-backed contact/setup/release packet remains the hard blocker
+before D enables an ordinary grapple. See the
+[implementation plan](IMPLEMENTATION-PLAN.md) for the current assignments.
 
 ## Validation and session notes
 
-**Current baseline, 2026-10-27**, at `d3ddbbf5` plus the package-A test change:
+**Current baseline, 2026-11-04**, at `04765075` plus the current package-C/F
+integration diff (unrelated pre-existing dirty files excluded): the Node
+22.12.0 full run passed **438 tests in 35
+files**; `npm run typecheck` passed; and Vite 8.3.4 built into
+`/tmp/vpg-combat-integration-build`, leaving tracked `dist/` unchanged. The
+hardened headless development Chromium test passed with Playwright 1.64.1 and
+Chromium revision 1248. It always starts a fresh strict-port server and
+validates renderer startup/WebGL2, real input, exact parry/counter/hold
+transforms, one-time effects, strict missing-grab reporting, five screenshots,
+and absence of page/console errors, HTTP error responses and failed requests.
+Its browser artifacts and Vite cache use per-process operating-system temporary
+paths. Generated Vitest cache residue was removed from the worktree after the
+full run. The 13 production persistence/arena Chromium tests were not rerun.
+
+**Historical baseline, 2026-10-27**, at `d3ddbbf5` plus the package-A test change:
 `npm test -- --maxWorkers=2` passed **431 tests in 34 files**; `npm run
 typecheck` passed; `npx vite build --outDir <temporary dir> --emptyOutDir`
 passed, with the same 5.53 MB Babylon core chunk warning. The default worker
@@ -381,10 +410,11 @@ changed catalog data and tests only, with no engine source change.
 - Sandbox SSR smoke and the 50-leaf preview registry check passed in the prior
   combat source review. Save implementation did not change the combat modules.
 - Markdown links/anchors, fences and trailing whitespace are checked. Design
-  equations and dated decision-log checkpoints §§5–21 are unchanged; §22 is
-  the 2026-10-27 handoff-validation checkpoint.
-- Other browser engines, combat input/skinned alignment and combat WebGL remain
-  unverified. Arena/menu persistence checks do not establish those properties.
+  equations and dated decision-log checkpoints §§5–24 are preserved; §24 is
+  the 2026-11-04 combat-browser checkpoint.
+- Other browser engines and skinned-mesh alignment remain unverified. The
+  package-F target establishes combat input and WebGL debug-skeleton playback;
+  arena/menu persistence checks do not establish those properties.
 
 **Test-harness note:** a fresh wrestler (Health 255, Spirit 50, no damage)
 entering 49 gets `B4 = 180 − 152.5 − 80 < 0`, so the get-up timer is **0** and
@@ -399,6 +429,7 @@ Focused checks for implementation work:
 npx vitest run tests/save
 npx vitest run tests/save/images.test.ts tests/save/imageBackups.test.ts
 npm run test:browser
+npm run test:browser:combat
 npx vitest run tests/combat/mat.test.ts tests/combat/counterEndings.test.ts
 npx vitest run tests/combat/grappleRules.test.ts tests/combat/grapples.test.ts
 npx vitest run tests/combat/animations.test.ts tests/combat/strikeClips.test.ts

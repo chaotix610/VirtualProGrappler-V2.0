@@ -17,6 +17,23 @@ the 15023 hold's overlap at P2 is an accepted known limitation. Browser
 validation (F) stays open. Next: B (Opus) and C (coding). The starting point
 below records the plan's original 2026-10-26 state.
 
+**Status 2026-11-04:** package A remains closed, and its package-F
+browser/runtime slice now passes
+([decision log §24](combat/IMPLEMENTATION-DECISIONS.md#24-combat-browser-gate--2026-11-04)).
+The separate development-server Chromium target drives real virtual-pad input
+through the 180 parry into the automatic Austin Punch link, then the reviewed
+15020/15021 counter into 15022/15023 states 72/73. It checks WebGL startup,
+renderer startup, assets, exact reviewed transforms, one-time effects, network
+failures and the strict missing-grab boundary. This is package F's first slice;
+F remains open for the ordinary-grapple, break-off and recovery flows after
+B–E supply their missing
+contracts. The renderer still shows debug skeletons, so skinned-mesh alignment
+is not established. The current integrated worktree passes 438 unit tests in
+35 files, typecheck, a temporary production build and the hardened combat
+Chromium test. Package C's audit/resource draft and seven tests are present in
+that baseline; C still needs integration review and has no production caller.
+Package B's source-backed contact/setup/release packet remains the blocker for D.
+
 ## Recommendation
 
 Use **GPT-6.1 Sol Extra High** for TypeScript integration, source-table joins,
@@ -27,14 +44,18 @@ does not depend on a comparative model benchmark.
 
 Keep one coding owner and one animation-evidence owner. Run their independent
 work in parallel, then integrate one reviewed packet at a time. Preserve
-Blueprint order: close the current strike-counter slice, then make ordinary
-grappling and recovery usable before expanding the mat and ring positions.
+Blueprint order: review C while B produces the missing evidence, then make
+ordinary grappling and recovery usable before expanding the mat and ring
+positions.
 
-The Sol review agent can run in this session. The described Claude/Blender
-agent is an external assignment: it is not an available model in this
-session's agent launcher, and has not been started here.
+Claude's package-C draft is already in the shared worktree. Continue exchanging
+bounded review/evidence packets under the ownership rules below; package B
+still requires Blender-enabled animation review.
 
-## Actual starting point
+## Historical starting point (2026-10-26)
+
+This section preserves the baseline from which the packages were assigned.
+The live status above and dated decision-log checkpoints supersede it.
 
 - Persistence **S1–S3 is implemented**. Do not restart it. S4 waits for an
   approved Create-a-Wrestler contract; S5 waits for playable modes and their
@@ -64,12 +85,12 @@ session's agent launcher, and has not been started here.
 
 |Order / package|Owner|Concrete deliverable|Dependency and completion gate|
 |---|---|---|---|
-|**A — Finish the approved counter slice**|Sol, with Opus evidence in parallel|Review and finish the uncommitted 15021/15023 catalog/test changes; record why the actor pose changes; update the current baseline and status docs|First integration gate: real-clip 100/101 → 72/73 handoff, rotated placement, one-time damage/wrenches, per-member tick guards and strict missing-data failures pass; full unit suite, typecheck and temporary production build pass|
-|**B — Grapple source packet**|Opus / Blender|Review 11892/11893 and 11905/11906 plus evidenced lock-up/release candidates; numeric identity, paired placement, root-motion/pose continuity and confidence report|May start alongside A. Missing gameplay timing, contacts, variants or release selection remain explicit. A source-backed or user-approved contract must exist before D enables ordinary grabs|
-|**C — Grapple loading and contract preparation**|Sol|Audit selected ordinary grapple, reversal and continuation resources; prepare explicit numeric loading/preflight and a precise missing-rule table|After A for coding ownership; may overlap B. Preparation must not enable a guessed contact/setup selector or eagerly load every catalog clip|
+|**A — Finish the approved counter slice**|Complete|Reviewed 15021/15023 catalog/test changes, authored-jump explanation and dated status records|Closed 2026-10-27 by the headless/full-suite/typecheck/build gate; the A-related package-F browser slice passed 2026-11-04|
+|**B — Grapple source packet**|Opus / Blender|Review 11892/11893 and 11905/11906 plus evidenced lock-up/release candidates; numeric identity, paired placement, root-motion/pose continuity and confidence report|A is complete; B is now the source-evidence blocker. Missing gameplay timing, contacts, variants or release selection remain explicit. A source-backed or user-approved contract must exist before D enables ordinary grabs|
+|**C — Grapple loading and contract preparation**|Claude draft; Sol integration review|Audit selected ordinary grapple, reversal and continuation resources; prepare explicit numeric loading/preflight and a precise missing-rule table|Draft plus seven tests pass in the 438-test baseline. Before closure, confirm audit-only scope, ending-resolver parity and narrow error classification; do not enable guessed selectors or eagerly load every catalog clip|
 |**D — First ordinary grapple flow**|Sol|Wire one supported in-ring front-lock-up slice: weak/strong grab → six positioning updates → pick → ordinary move or break-off; preserve reversals and end dispatch|A + B + C + required source/decision contract. Real resources and actual input path work; unsupported variants still report gaps. Headless fixtures alone do not satisfy this gate|
 |**E — Recovery packet and integration**|Opus reviews clips; Sol integrates|Waiting/recovering/lying/get-up identities and playbacks; explicit 79/153, force-15, entry-success, context and blocker contracts; actual return to control|Opus evidence can overlap C/D. Sol integrates after D, except source-backed shared preparation. Gate: repeated strike/grapple → stun/lying → recovery → control with real clips, deterministic timers and no invented selection rules|
-|**F — Combat browser gate**|Sol; Opus reviews visual evidence|Dev-server browser walkthrough/automation of strike/parry, approved takedown/hold, ordinary grabs, break-off and recovery; runtime errors, failed assets, transforms and input checked|Exercise currently reachable paths during A–E; close M4/M5 only after their relevant gates. Add a separate combat browser target because the existing production app hides the sandbox. Debug skeletons do not prove skinned mesh alignment|
+|**F — Combat browser gate**|Sol; Opus reviews visual evidence|Dev-server browser automation of strike/parry, approved counter/hold, ordinary grabs, break-off and recovery; runtime errors, failed assets/requests, transforms and input checked|First slice passes for parry/link, counter/hold and strict missing-grab reporting. Broader F waits for B–E. Debug skeletons do not prove skinned-mesh alignment|
 |**G — Mat integration**|Opus source review; Sol implementation|Ground setup/drag/rollover/cover/release/crawl packets, followed by production selectors and input integration|After D/E for implementation. First settle timer termination, submission-health wording, rope-break semantics and 79/153 target eligibility. Referee count stays a hook until the director contract exists; M8 remains incomplete without its release gates|
 |**H — Ring positions**|Opus source review; Sol implementation|Explicit geometry and numeric resources for transit/apron/corners, then climbs/dives, then whips/carries and related taunts|After prior usable slices. Break M9 into those separately reviewable increments; settle outside geometry/apron-facing and running-L mapping before their dependent code|
 
@@ -79,62 +100,39 @@ needs approved director/result/referee rules. CPU, director implementation,
 created wrestlers and progress persistence stay outside these work packages
 until their feature contracts exist.
 
-## First parallel assignment
+## Current parallel assignment (2026-11-04)
 
-Start with these two bounded tasks rather than sending both agents the entire
-remaining game.
+Keep the two active tasks bounded and preserve the package-B/D dependency.
 
-### Sol: stabilize A, then prepare C
+### Sol: review C and keep the F gate green
 
-Read the handoff, Blueprint §§2/5/7/8/10, decisions §§1/4 and the placement
-review, then inspect the existing diff before editing. Finish the approved
-15021/15023 change. Distinguish the actor's authored pose difference from
-receiver-placement error using the real decoded samples. Do not silently
-increase the continuity tolerance or change the 30 Hz clock, completion rule,
-root extraction or approved offsets to make the test green. If a visual
-acceptance decision remains, return measured evidence and keep it explicit.
+Review Claude's `grappleResources.ts`, its seven real-resource tests and the
+grapple-contract audit as one package. Confirm that the 238-file inventory
+remains audit-only, that runtime ending resolution and the extracted data-only
+resolver agree across release/link/hold/pin/lock-up cases, and that unexpected
+errors are not mislabeled as continuation gaps. C must not gain a production
+caller or load the full audit set for one selected move.
 
-Preserve one-time effects and at-most-one advance per member per tick,
-including same-tick reruns and hold entry. Confirm the application script
-reproduces the catalog unchanged on a second run. Keep missing placement strict.
-Run the relevant tests, then the full unit suite, typecheck and a build outside
-tracked `dist/`. Publish the results and remaining limitations. After A closes,
-prepare the ordinary-grapple resource audit and missing-contract table in C.
+The first F slice is implemented in the separate combat Playwright target.
+Preserve its fresh-server isolation, per-run temporary caches, renderer-start
+check, exact parry/counter/hold transforms, one-time effect assertion, strict
+missing-grab stop, screenshots and page/console/HTTP/request failure checks.
+Extend it only when B–E make ordinary grapple, break-off and recovery paths
+genuinely reachable.
 
-Primary files:
+### Opus / Blender: produce B
 
-- `tests/combat/strikeClips.test.ts`, `counterEndings.test.ts`,
-  `strikeCounters.test.ts`, `mat.test.ts`, `animations.test.ts`.
-- `src/data/combat/{animations,strikeClips}.ts` and
-  `src/game/combat/{animation,pairedMoves,moveEndings,mat}.ts` for analysis;
-  change engine behavior only when a demonstrated bug and owning rule support it.
-- `data/animations/animations.json` and reviewed placement application, under
-  the single catalog-writer rule below.
+Read the handoff, animation guide and existing placement evidence before
+investigating the ordinary-grapple packet. Begin with 11892/11893 and verified
+base identities 11905/11906. Deliver numeric identities, gameplay timing or
+explicit timing gaps, contact/placement evidence, root-motion and handoff
+measurements, lock-up variants, release candidates and confidence. Do not
+substitute GLB sample counts for absent gameplay clocks or promote plausible
+names into verified selector rules.
 
-### Opus / Blender: verify A's evidence, then produce B
-
-Read the handoff, animation guide, placement review and its `placements.json`;
-inspect the existing review scripts before creating a new scene. Preserve
-the original review scene and evidence. Check source-video availability and
-the installed Blender/MCP protocol before relying on historical session notes.
-
-First inspect 15020/15021 → 15022/15023 at the **already approved** placements.
-Measure the actor/receiver root and joint differences at the exact gameplay
-handoff, and mesh overlap over the full clocks. Distinguish observations from
-new proposals. Do not repeat the search for a core-free 15021 transform as a
-prerequisite: its known overlap was accepted. Capture side, three-quarter and
-top views of the transition. Check the derived hold at its new placement;
-the old clean-hold check used a different P1 and does not validate this P2.
-
-Then investigate the ordinary-grapple source packet, beginning with
-11892/11893 and verified base identities 11905/11906. Deliver animation facts,
-placement candidates and explicit missing gameplay inputs. Do not substitute
-GLB sample counts for absent gameplay timing or treat plausible names as
-verified numeric identities. No engine, source-table, timing or selector edits.
-
-Owned output: new, task-specific evidence under `docs/animations/`, including
+Owned output remains task-specific evidence under `docs/animations/`, with
 machine-readable results, contact sheets and reproducible review instructions.
-Return proposed catalog changes as a narrow patch/manifest for Sol to apply.
+Return proposed catalog changes as a narrow manifest for the coding owner.
 
 ## Evidence contract between agents
 
@@ -205,13 +203,19 @@ Build the integration candidate outside tracked `dist/`. Re-run browser suites
 when their runtime paths change; persistence checks and combat checks have
 different scope.
 
-For A, start with:
+For the current C/F integration candidate, run:
 
 ```sh
-npx vitest run tests/combat/strikeClips.test.ts tests/combat/counterEndings.test.ts tests/combat/strikeCounters.test.ts tests/combat/mat.test.ts tests/combat/animations.test.ts
+npx vitest run \
+  tests/combat/grappleResources.test.ts tests/combat/animations.test.ts \
+  tests/combat/catalog.test.ts tests/combat/movesets.test.ts \
+  tests/combat/grappleRules.test.ts tests/combat/grapples.test.ts \
+  tests/combat/reversals.test.ts tests/combat/counterEndings.test.ts \
+  tests/combat/mat.test.ts tests/combat/strikeClips.test.ts
 npm test
 npm run typecheck
 npx vite build --outDir /tmp/vpg-integration-build --emptyOutDir
+npm run test:browser:combat
 ```
 
 Report the exact tested revision/worktree, checks run, evidence files,

@@ -11,6 +11,7 @@
     "test": "vitest run",
     "preview": "vite preview",
     "test:browser": "npm run build && playwright test",
+    "test:browser:combat": "playwright test --config playwright.combat.config.ts",
     "test:watch": "vitest"
   },
   "dependencies": {
