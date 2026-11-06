@@ -1,3 +1,10 @@
+/**
+ * Deterministic combat rule module. Teaching focus: how this part of the 30 Hz wrestling simulation turns explicit state and input into a reproducible result.
+ * File: src/game/combat/mat.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import type { MoveRecord } from "../../data/combat/types";
 import { AnimationPlayer } from "./animation";
 import type { AnimationClip, ClipLibrary } from "./animation";
@@ -790,6 +797,12 @@ export class Mat {
     active.lastTick[index] = match.tick;
     this.processedAt.set(w, match.tick);
 
+    // A pin is a shared clock, not two independent animations. Each member
+    // advances its own playback once, while the referee, rope, and escape
+    // decisions are made by the appropriate side of the pair. The per-member
+    // tick guard prevents either side from running twice in one simulation
+    // update when Match visits both wrestlers.
+
     if (active.releasing) {
       this.advanceRelease(w, index, pair, active.releasing, false, match, () => { active.finished = true; });
       return;
@@ -875,6 +888,11 @@ export class Mat {
     if (match.tick === active.createdAt || active.lastTick[index] === match.tick) return;
     active.lastTick[index] = match.tick;
     this.processedAt.set(w, match.tick);
+
+    // Submission escape is the mat system's other multi-update clock. It uses
+    // sampled defender input instead of a referee count, but follows the same
+    // paired lifecycle: play, wrench, request release, then play the release
+    // clips or transition immediately when no selector is available.
 
     const record = active.continuation.record;
     const isSubmissionRecord = record.submission;
@@ -990,6 +1008,11 @@ export class Mat {
     if (active.lastTick[index] === match.tick) return;
     active.lastTick[index] = match.tick;
     this.processedAt.set(w, match.tick);
+
+    // Ground setup is intentionally supplied by a hook because source data
+    // can identify a legal relationship without identifying every authored
+    // contact/placement clip. A missing hook is reported and the sandbox
+    // pauses instead of inventing a transform that would teach the wrong rule.
 
     if (index === 1) {
       this.checkGroundReversal(w, pair, match);

@@ -1,3 +1,10 @@
+/**
+ * Persistence module. Teaching focus: how browser storage is validated, migrated, serialized, and exposed without leaking storage details into gameplay.
+ * File: src/data/save/migrations.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import { AUDIO_STORAGE_KEY } from "../../audio/menuAudio";
 import { PAD_CONTROLS, STORAGE_KEY, defaultMapping } from "../controls";
 import { WORKSPACE_VERSION, copy, newSave, type GlobalSettings, type Workspace } from "./types";

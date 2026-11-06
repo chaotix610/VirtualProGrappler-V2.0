@@ -1,3 +1,4 @@
+/** Production-build browser tests: persistence and WebGL behavior at the app boundary. */
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({

@@ -1,3 +1,10 @@
+/**
+ * Persistence module. Teaching focus: how browser storage is validated, migrated, serialized, and exposed without leaking storage details into gameplay.
+ * File: src/data/save/images.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import { LIMITS, type ImageInfo, type ImageMime, type LibraryImage, type SaveRecord } from "./types";
 
 /**

@@ -1,3 +1,10 @@
+/**
+ * Deterministic combat rule module. Teaching focus: how this part of the 30 Hz wrestling simulation turns explicit state and input into a reproducible result.
+ * File: src/game/combat/rng.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 const MASK_64 = (1n << 64n) - 1n;
 const MASK_32 = (1n << 32n) - 1n;
 const MULTIPLIER = 6364136223846793005n;

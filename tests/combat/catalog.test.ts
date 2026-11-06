@@ -1,3 +1,10 @@
+/**
+ * Executable design note. Teaching focus: the smallest fixture and assertion that document this subsystem's intended behavior.
+ * File: tests/combat/catalog.test.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { combatCatalog } from "../../src/data/combat/catalog";

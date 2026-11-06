@@ -1,3 +1,10 @@
+/**
+ * Deterministic combat rule module. Teaching focus: how this part of the 30 Hz wrestling simulation turns explicit state and input into a reproducible result.
+ * File: src/game/combat/input/buttons.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 /** Numeric N64 pad bits. State handlers use these words, never device bindings. */
 export const BUTTON = {
   A: 0x8000,

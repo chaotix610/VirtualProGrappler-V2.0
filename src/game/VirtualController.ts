@@ -1,3 +1,10 @@
+/**
+ * Application entry module. Teaching focus: how this file connects one project boundary to the next.
+ * File: src/game/VirtualController.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import { PadControl, controlForBinding } from "../data/controls";
 import { BUTTON, stickAxis } from "./combat/input/buttons";
 import type { PadSnapshot, PadSource } from "./combat/input/inputWords";

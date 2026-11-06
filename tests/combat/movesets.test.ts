@@ -1,3 +1,10 @@
+/**
+ * Executable design note. Teaching focus: the smallest fixture and assertion that document this subsystem's intended behavior.
+ * File: tests/combat/movesets.test.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import { describe, expect, it } from "vitest";
 import Ajv from "ajv";
 import setup from "../../data/combat/reference-setup.json";

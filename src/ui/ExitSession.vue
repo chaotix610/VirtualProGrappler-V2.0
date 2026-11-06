@@ -1,3 +1,4 @@
+<!-- Vue presentation module. Teaching focus: how reactive screen state calls domain stores and presents results without owning gameplay rules. File: src/ui/ExitSession.vue -->
 <template>
   <div ref="root" class="exit-session">
     <h1>Exit</h1>

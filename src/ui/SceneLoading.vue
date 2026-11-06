@@ -1,3 +1,4 @@
+<!-- Vue presentation module. Teaching focus: how reactive screen state calls domain stores and presents results without owning gameplay rules. File: src/ui/SceneLoading.vue -->
 <template>
   <div class="scene-loading" :style="{ background }">
     <p class="scene-loading__label">Loading…</p>

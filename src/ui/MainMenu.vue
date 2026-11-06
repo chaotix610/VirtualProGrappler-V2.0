@@ -1,3 +1,4 @@
+<!-- Vue presentation module. Teaching focus: how reactive screen state calls domain stores and presents results without owning gameplay rules. File: src/ui/MainMenu.vue -->
 <template>
   <div class="menu" :style="backgroundStyle">
     <ControlMapper v-if="mapperOpen" @back="closeMapper" />

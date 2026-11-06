@@ -1,3 +1,4 @@
+/** Development browser configuration for the combat sandbox. */
 import { defineConfig, mergeConfig } from "vite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

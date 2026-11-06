@@ -1,3 +1,8 @@
+/**
+ * Main Vite configuration. Teaching focus: the browser build is responsible
+ * for bundling the Vue app and exposing the repository's data/assets aliases;
+ * gameplay modules should not contain bundler-specific path logic.
+ */
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";

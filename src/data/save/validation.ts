@@ -1,3 +1,10 @@
+/**
+ * Persistence module. Teaching focus: how browser storage is validated, migrated, serialized, and exposed without leaking storage details into gameplay.
+ * File: src/data/save/validation.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import Ajv2020, { type ValidateFunction } from "ajv/dist/2020.js";
 import arenaSchema from "#data/schemas/arenas.schema.json";
 import controlsSchema from "#data/schemas/control-mappings.schema.json";

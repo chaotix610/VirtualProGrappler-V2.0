@@ -1,4 +1,11 @@
 /**
+ * Browser audio module. Teaching focus: how saved audio preferences and layered menu cues are managed at the presentation boundary.
+ * File: src/audio/menuAudio.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
+/**
  * Menu sound effects.
  *
  * Sound effects and synchronized, layered menu music share one audio context

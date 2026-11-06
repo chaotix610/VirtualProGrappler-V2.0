@@ -1,3 +1,10 @@
+/**
+ * Vue presentation module. Teaching focus: how reactive screen state calls domain stores and presents results without owning gameplay rules.
+ * File: src/ui/combat/strikePreview.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import type { ClipLibrary } from "@/game/combat/animation";
 import { CombatCondition } from "@/game/combat/condition";
 import { CombatTimers } from "@/game/combat/combatTimers";

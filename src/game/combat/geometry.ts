@@ -1,3 +1,10 @@
+/**
+ * Deterministic combat rule module. Teaching focus: how this part of the 30 Hz wrestling simulation turns explicit state and input into a reproducible result.
+ * File: src/game/combat/geometry.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 /** Game units and world axes: +y up, +z north; yaw 0 faces north. */
 export interface Vec2 { x: number; z: number }
 export interface Vec3 extends Vec2 { y: number }

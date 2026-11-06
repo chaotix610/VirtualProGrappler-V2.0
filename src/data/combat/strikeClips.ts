@@ -1,3 +1,10 @@
+/**
+ * Combat data adapter. Teaching focus: how authored JSON, research CSV, and animation evidence become typed facts consumed by the runtime.
+ * File: src/data/combat/strikeClips.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import { clipLoader, locomotionFiles } from "./animations";
 import type { ClipBytes } from "./animations";
 import type { ClipLibrary } from "@/game/combat/animation";

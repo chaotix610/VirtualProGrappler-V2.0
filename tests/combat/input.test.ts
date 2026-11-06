@@ -1,3 +1,10 @@
+/**
+ * Executable design note. Teaching focus: the smallest fixture and assertion that document this subsystem's intended behavior.
+ * File: tests/combat/input.test.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bindInput, resetBindings } from "../../src/data/controls";
 import { VirtualPad, connectVirtualController } from "../../src/game/VirtualController";

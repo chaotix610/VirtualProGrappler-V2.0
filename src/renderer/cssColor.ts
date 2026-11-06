@@ -1,4 +1,11 @@
 /**
+ * Babylon.js renderer module. Teaching focus: how domain state and asset definitions become a scene while the simulation remains renderer-independent.
+ * File: src/renderer/cssColor.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
+/**
  * Parses the CSS colours used by the `*Color` keys in data/environments/arenas/*.json.
  *
  * Kept apart from the renderer so it can be tested without loading Babylon.

@@ -1,3 +1,7 @@
+/**
+ * Unit-test configuration. Keeping the same aliases as Vite lets tests import
+ * source modules exactly as the application does, without browser rendering.
+ */
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vitest/config";
 

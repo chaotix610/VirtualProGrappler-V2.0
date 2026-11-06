@@ -1,3 +1,10 @@
+/**
+ * Persistence module. Teaching focus: how browser storage is validated, migrated, serialized, and exposed without leaking storage details into gameplay.
+ * File: src/data/save/archive.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import JSZip from "jszip";
 import packageInfo from "../../../package.json";
 import { COMPONENTS, FORMAT_VERSION, LIMITS, copy, type BackupImageEntry, type BackupManifest, type BackupSnapshot, type Component, type ImageInfo, type LibraryImage } from "./types";

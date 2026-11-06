@@ -1,3 +1,10 @@
+/**
+ * Deterministic combat rule module. Teaching focus: how this part of the 30 Hz wrestling simulation turns explicit state and input into a reproducible result.
+ * File: src/game/combat/stateRegistry.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import type { Match } from "./Match";
 import type { Wrestler } from "./Wrestler";
 import { STATE } from "./types";
@@ -62,6 +69,10 @@ export class StateRegistry {
   update(wrestler: Wrestler, match: Match): void {
     const revision = wrestler.stateRevision;
     const definition = this.get(wrestler.state);
+    // Walk from the broadest superstate toward the leaf. A parent can provide
+    // shared rules (for example, all moving states) and a leaf can specialize
+    // them. If a parent transitions the wrestler, stop: the old leaf must not
+    // continue executing after its state has changed.
     for (const parent of this.path(definition.id)) {
       parent.update?.(wrestler, match);
       if (wrestler.stateRevision !== revision) return;
@@ -106,6 +117,9 @@ export class StateRegistry {
   private path(id: StateId): SuperstateDef[] {
     const result: SuperstateDef[] = [];
     let name: string | null = this.get(id).parent;
+    // Build root-to-leaf order even though each node stores only its parent.
+    // `prepare` uses the same path to find the lowest common ancestor and run
+    // only the exit/enter hooks that actually changed.
     while (name !== null) {
       const parent: SuperstateDef = this.parents.get(name)!;
       result.unshift(parent);

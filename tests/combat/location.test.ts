@@ -1,3 +1,10 @@
+/**
+ * Executable design note. Teaching focus: the smallest fixture and assertion that document this subsystem's intended behavior.
+ * File: tests/combat/location.test.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import { describe, expect, it } from "vitest";
 import { LOCATION, Location } from "../../src/game/combat/location";
 import { bearing, cornerApproach, heading, sideOf, turnToward } from "../../src/game/combat/geometry";

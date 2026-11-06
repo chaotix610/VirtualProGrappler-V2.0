@@ -1,3 +1,10 @@
+/**
+ * Executable design note. Teaching focus: the smallest fixture and assertion that document this subsystem's intended behavior.
+ * File: tests/combat/reactions.test.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import { readFile } from "node:fs/promises";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { clipLoader } from "../../src/data/combat/animations";

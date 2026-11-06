@@ -1,3 +1,4 @@
+<!-- Vue presentation module. Teaching focus: how reactive screen state calls domain stores and presents results without owning gameplay rules. File: src/ui/App.vue -->
 <template>
   <div v-if="!saves.status.ready" class="session-screen" role="status">Loading local save…</div>
   <ExitSession v-else-if="exitOpen" @cancel="exitOpen = false" @exit="exitOpen = false; ended = true" />
@@ -31,6 +32,9 @@ export default defineComponent({
     };
   },
   created() {
+    // Save startup is intentionally asynchronous. The template shows a
+    // loading screen until the coordinator has either opened IndexedDB or
+    // created a safe temporary workspace.
     void startSaves();
   },
 });

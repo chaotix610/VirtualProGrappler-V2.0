@@ -1,3 +1,10 @@
+/**
+ * Combat data adapter. Teaching focus: how authored JSON, research CSV, and animation evidence become typed facts consumed by the runtime.
+ * File: src/data/combat/slots.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import source from "#data/combat/move-slots.json";
 
 export interface SlotDefinition {

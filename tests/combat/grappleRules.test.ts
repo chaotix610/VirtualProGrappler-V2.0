@@ -1,3 +1,10 @@
+/**
+ * Executable design note. Teaching focus: the smallest fixture and assertion that document this subsystem's intended behavior.
+ * File: tests/combat/grappleRules.test.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import { describe, expect, it } from "vitest";
 import { grappleDirection, grabTiming, inGrabWindow, lockupMoveSlot, lockupPick, lockupPickDuration } from "../../src/game/combat/grappleRules";
 import type { GrappleDirection, LockupHold } from "../../src/game/combat/grappleRules";

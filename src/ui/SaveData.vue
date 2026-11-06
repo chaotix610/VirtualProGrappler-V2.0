@@ -1,3 +1,4 @@
+<!-- Vue presentation module. Teaching focus: how reactive screen state calls domain stores and presents results without owning gameplay rules. File: src/ui/SaveData.vue -->
 <template>
   <div ref="root" class="save-data">
     <header><h1>Save Data</h1><button @click="back">Back</button></header>

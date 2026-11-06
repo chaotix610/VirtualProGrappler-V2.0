@@ -11,15 +11,20 @@ The project is currently in an early engine and tooling phase.
 
 ## Contents
 
-1. [Project Structure](#project-structure)
-2. [Current State](#current-state)
-3. [Menus and Tools](#menus-and-tools)
+1. [Code Tour](docs/CODE-TOUR.md)
+2. [Project Structure](#project-structure)
+3. [Current State](#current-state)
+4. [Menus and Tools](#menus-and-tools)
    1. [Game Menus](#game-menus)
    2. [Control Mapper](#control-mapper)
    3. [Arena Viewer](#arena-viewer)
    4. [Arena Editor](#arena-editor)
-4. [Getting Started](#getting-started)
-5. [Development Commands](#development-commands)
+5. [Getting Started](#getting-started)
+6. [Development Commands](#development-commands)
+
+If you are reading the project to learn game development, start with the
+[code tour](docs/CODE-TOUR.md). It links the source comments to the input,
+fixed-tick combat, animation, rendering, UI, persistence, and testing flows.
 
 ## Project Structure
 

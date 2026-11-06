@@ -1,3 +1,4 @@
+<!-- Vue presentation module. Teaching focus: how reactive screen state calls domain stores and presents results without owning gameplay rules. File: src/ui/ArenaEditor.vue -->
 <template>
   <div class="editor">
     <!-- Pick what to work on. -->

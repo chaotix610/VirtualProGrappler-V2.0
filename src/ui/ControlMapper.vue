@@ -1,3 +1,4 @@
+<!-- Vue presentation module. Teaching focus: how reactive screen state calls domain stores and presents results without owning gameplay rules. File: src/ui/ControlMapper.vue -->
 <template>
   <div class="mapper">
     <h1 class="mapper__title">Controls</h1>

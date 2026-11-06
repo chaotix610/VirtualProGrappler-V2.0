@@ -1,3 +1,10 @@
+/**
+ * Executable design note. Teaching focus: the smallest fixture and assertion that document this subsystem's intended behavior.
+ * File: tests/browser/saves.spec.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import { test, expect } from "@playwright/test";
 import type { Workspace } from "../../src/data/save/types";
 import { commissioner, saveData, stored } from "./helpers";

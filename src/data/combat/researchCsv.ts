@@ -1,3 +1,10 @@
+/**
+ * Combat data adapter. Teaching focus: how authored JSON, research CSV, and animation evidence become typed facts consumed by the runtime.
+ * File: src/data/combat/researchCsv.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 /** The reference formats are temporary. Keep CSV parsing inside src/data/. */
 export function researchCsv(text: string): readonly Readonly<Record<string, string>>[] {
   const rows: string[][] = [];

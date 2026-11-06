@@ -1,3 +1,10 @@
+/**
+ * Deterministic combat rule module. Teaching focus: how this part of the 30 Hz wrestling simulation turns explicit state and input into a reproducible result.
+ * File: src/game/combat/input/inputWords.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import { BUTTON_BITS, STICK_LIMIT, STICK_TILT, assertButtonWord } from "./buttons";
 
 export const INPUT_HISTORY_LENGTH = 10;
@@ -49,6 +56,9 @@ export class InputHistory {
         throw new RangeError("Virtual stick axes must be integers in -80..80");
       }
     }
+    // Device adapters may report a held button without reporting an edge. The
+    // history repairs that missing edge by comparing consecutive down words,
+    // while `pressed` still preserves an explicitly latched edge from a pad.
     const previous = this.samples[0];
     const pressed = snapshot.pressed | (snapshot.down & ~previous.down);
     const current: PadSnapshot = Object.freeze({
@@ -61,6 +71,9 @@ export class InputHistory {
       const isDown = (current.down & bit) !== 0;
       const wasDown = (previous.down & bit) !== 0;
       const isPress = (pressed & bit) !== 0;
+      // `held` counts simulation updates, not milliseconds. That keeps tap /
+      // hold behavior identical on a fast and slow display as long as both
+      // use the same fixed 30 Hz update stream.
       const held = isDown ? (isPress ? 1 : (this.held.get(bit) ?? 0) + 1) : 0;
       this.held.set(bit, held);
       if (isPress) this.decisions.set(bit, isDown ? "pending" : "tap");
@@ -70,6 +83,8 @@ export class InputHistory {
       }
     }
 
+    // Store newest first so pressAge(0) means “pressed this update”. The
+    // bounded array is also why a missing press is reported as Infinity.
     this.samples = Object.freeze([current, ...this.samples.slice(0, INPUT_HISTORY_LENGTH - 1)]);
     this.count++;
     // Capture values so retaining old InputWords never exposes a later tick's data.

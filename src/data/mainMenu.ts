@@ -1,3 +1,10 @@
+/**
+ * Application data module. Teaching focus: how authored configuration is normalized into a small runtime API used by screens and game systems.
+ * File: src/data/mainMenu.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import menuJson from "#data/ui/main-menu.json";
 import { resolveAsset } from "./assets";
 

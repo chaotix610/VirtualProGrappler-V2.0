@@ -1,3 +1,10 @@
+/**
+ * Executable design note. Teaching focus: the smallest fixture and assertion that document this subsystem's intended behavior.
+ * File: tests/save/imageBackups.test.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { encodeBackup, decodeBackup } from "../../src/data/save/archive";

@@ -1,3 +1,10 @@
+/**
+ * Persistence module. Teaching focus: how browser storage is validated, migrated, serialized, and exposed without leaking storage details into gameplay.
+ * File: src/data/save/repository.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import { DATABASE_VERSION, copy, type StoredImage, type Workspace } from "./types";
 import { validateWorkspace } from "./validation";
 import { migrateWorkspace } from "./migrations";

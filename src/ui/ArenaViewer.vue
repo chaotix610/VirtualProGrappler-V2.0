@@ -1,3 +1,4 @@
+<!-- Vue presentation module. Teaching focus: how reactive screen state calls domain stores and presents results without owning gameplay rules. File: src/ui/ArenaViewer.vue -->
 <template>
   <div class="viewer">
     <canvas ref="canvas" class="viewer__canvas" :data-active="sceneOpen" />

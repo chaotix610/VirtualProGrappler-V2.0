@@ -1,3 +1,10 @@
+/**
+ * Persistence module. Teaching focus: how browser storage is validated, migrated, serialized, and exposed without leaking storage details into gameplay.
+ * File: src/data/save/coordinator.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import { reactive, shallowRef } from "vue";
 import type { ArenaData } from "../arenas";
 import { firstWorkspace } from "./migrations";
@@ -152,6 +159,10 @@ export class SaveCoordinator {
   /** `images` supplies bytes for library entries the mutation adds. */
   private change(mutate: (workspace: Workspace) => void, images: readonly StoredImage[] = []): Promise<void> {
     this.status.pending++;
+    // All writes join one promise tail. IndexedDB transactions are ordered,
+    // but callers can still request changes concurrently; serializing here
+    // means each mutation validates against the workspace produced by the
+    // previous mutation rather than racing a stale Vue snapshot.
     const operation = this.tail.then(async () => {
       if (!this.workspace.value) throw new Error("Saves have not loaded yet.");
       const current = this.workspace.value;
@@ -161,6 +172,9 @@ export class SaveCoordinator {
       this.applyPending(next, settings, drafts);
       mutate(next);
       next.revision++;
+      // Validation happens before the repository sees the new workspace. This
+      // keeps invalid application state out of both persistent IndexedDB and
+      // the temporary in-memory session.
       validateWorkspace(next);
       if (this.status.mode === "persistent") {
         if (!this.repository) throw new Error("Local storage is disconnected. Reload or export your changes.");

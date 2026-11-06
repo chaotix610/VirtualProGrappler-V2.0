@@ -1,3 +1,4 @@
+/** Development-only Chromium gate for real virtual-pad combat interactions. */
 import { defineConfig } from "@playwright/test";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

@@ -1,4 +1,11 @@
 /**
+ * Application data module. Teaching focus: how authored configuration is normalized into a small runtime API used by screens and game systems.
+ * File: src/data/assets.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
+/**
  * Maps domain-organized repository paths to Vite URLs. All runtime resources
  * are bundled; source files under a domain's source/ directory are excluded.
  */

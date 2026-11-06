@@ -1,3 +1,10 @@
+/**
+ * Deterministic combat rule module. Teaching focus: how this part of the 30 Hz wrestling simulation turns explicit state and input into a reproducible result.
+ * File: src/game/combat/Match.ts
+ *
+ * Read the public types and exported functions first; callers show how this
+ * module participates in the larger data → rules → presentation pipeline.
+ */
 import { Engagement } from "./Engagement";
 import type { EngagementKind } from "./Engagement";
 import type { AnimationHooks, DirectorHooks } from "./hooks";
@@ -148,6 +155,9 @@ export class Match {
 
   /** Existing engagements first, actor then receiver; otherwise rotating index order. */
   turnOrder(): readonly Wrestler[] {
+    // Rotating the first player prevents index zero from receiving every
+    // tie-breaker. Pair actors anchor their engagement in that rotation, then
+    // the receiver follows immediately so paired state updates stay adjacent.
     const rotated = [...this.players.slice(this.start), ...this.players.slice(0, this.start)];
     // UNVERIFIED: HFSM-BLUEPRINT §2: No Mercy's within-pair order is untraced;
     // VPG chooses actor first, with engagements anchored in the rotating actor order.
@@ -161,10 +171,16 @@ export class Match {
     this.updating = true;
     this.turns = [];
     try {
+      // The director gets the first and last word around wrestler turns. A
+      // future CPU or match-official system can use these hooks without
+      // smuggling a second update loop into individual state handlers.
       this.director.beforeWrestlers?.(this);
       this.inPlayerPass = true;
       for (const wrestler of this.players) wrestler.ranThisUpdate = false;
-      // Snapshot ordering; pairing later in this pass never gives an already-run player a second turn.
+      // Snapshot ordering is important: a wrestler may pair another wrestler
+      // while acting, but the new pair must not give an already-run player a
+      // second turn in this same tick. This is the simulation's turn-order
+      // equivalent of iterating over a stable event queue.
       for (const wrestler of this.turnOrder()) this.turn(wrestler);
       const reruns = this.players.filter(wrestler => wrestler.rerun);
       for (const wrestler of reruns) wrestler.rerun = false;
@@ -176,6 +192,10 @@ export class Match {
       }
       this.inPlayerPass = false;
       this.director.afterWrestlers?.(this);
+      // Animation sampling is deliberately after rules. A state handler can
+      // change pose, position, or engagement during the tick; the renderer
+      // should receive one coherent post-rule sample rather than an
+      // intermediate pose from halfway through the player pass.
       for (const wrestler of this.players) this.animation.samplePose?.(wrestler, this);
       this.completedUpdates++;
       if (this.players.length) this.startingPlayer = (this.startingPlayer + 1) % this.players.length;
