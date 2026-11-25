@@ -10,6 +10,9 @@ import type { ClipBytes } from "./animations";
 import type { ClipLibrary } from "@/game/combat/animation";
 import type { AttackCatalog } from "@/game/combat/attackSelection";
 import { availableAttack } from "@/game/combat/attackSelection";
+import { groundFiles } from "./ground";
+import { frontLockupFiles, frontLockupPreloadSlots } from "./lockup";
+import { recoveryFiles } from "./recovery";
 import type { ResolvedMoveset } from "./types";
 
 export const soloStrikeSlots:readonly number[]=Object.freeze([172,173,174,175,186,188,190,192,194,196,198,200,202,204,205,217]);
@@ -21,7 +24,7 @@ const sharedFiles=[...locomotionFiles,11858,11859,11877,11878,11879,11880,11881,
   11746,11747,11748,11749,...Array.from({length:24},(_,i)=>11797+i),
   ...Array.from({length:6},(_,i)=>11863+i),...Array.from({length:6},(_,i)=>11870+i),
   ...Array.from({length:10},(_,i)=>12531+i),12575,12576,12543,12544,
-  ...Array.from({length:10},(_,i)=>12565+i),...Array.from({length:10},(_,i)=>12579+i),12603,12153,12168];
+  ...Array.from({length:10},(_,i)=>12565+i),...Array.from({length:10},(_,i)=>12579+i),12603,12153,12168,...frontLockupFiles,...recoveryFiles,...groundFiles];
 
 export function strikeClipFiles(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog):readonly number[] {
   const files=new Set(sharedFiles);
@@ -31,7 +34,7 @@ export function strikeClipFiles(movesets:readonly ResolvedMoveset[],catalog:Atta
       // MOVE-SYSTEM §§8.4, 10: solo strikes and taunts use only the actor file.
       if(move)files.add(move.master.actorFile);
     }
-    for(const slot of [...strikeCounterSlots,...groundGrappleSlots]) {
+    for(const slot of [...strikeCounterSlots,...groundGrappleSlots,...frontLockupPreloadSlots]) {
       const move=availableAttack(moveset,slot,catalog);
       if(move){
         files.add(move.master.actorFile);files.add(move.master.receiverFile);

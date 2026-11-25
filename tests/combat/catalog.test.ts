@@ -26,14 +26,13 @@ describe("normalized combat data", () => {
     expect(combatCatalog.reversalVariants.get(87)).toEqual({record:87,reversible:true,styles:[1,0,1,0,0,0]});
   });
 
-  it("joins 3126 move files by record and role, plus 319 explicit shared identities", () => {
-    expect(moveFileMappingCount).toBe(3126); expect(animationFileIds.size).toBe(3126+319);
+  it("joins 3126 move files by record and role, plus 435 explicit shared identities (16 rollover files added 2026-11-24, 24 drag and 64 pick-up files 2026-11-25)", () => {
+    expect(moveFileMappingCount).toBe(3126); expect(animationFileIds.size).toBe(3126+435);
     expect(clipDefinition(13201)).toMatchObject({id:"headlock-and-punch",path:"assets/animations/moves/grappling/front-grapple/headlock-and-punch.glb"});
     expect(clipDefinition(13202).id).toBe("headlock-and-punch-target");
     const target=clipDefinition(13202);
     expect(target.placement).not.toBeNull(); expect(target.placement!.translation.z).toBe(63);
     for (const file of animationFileIds.keys()) {
-      if(file===11905 || file===11906){expect(()=>clipDefinition(file)).toThrow("no gameplay timing");continue;}
       expect(clipDefinition(file).length).toBeGreaterThan(0);
     }
   });

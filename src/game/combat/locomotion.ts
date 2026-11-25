@@ -97,8 +97,9 @@ export class Locomotion {
       enter: w => {
         const turn = this.body(w).turnDirection;
         if (turn === null) throw new Error("State 2 requires an explicit left/right turn");
-        // UNVERIFIED: MOVEMENT §8: approved explicit-entry provisional rule.
-        this.play(w, turn < 0 ? 11795 : 11796, false, true, true);
+        // UNVERIFIED: MOVEMENT §8: approved explicit-entry provisional rule. In engine yaw 11796 turns −90° and
+        // 11795 +90° (the CSV lists them as +90°/−90°; see engineYaw), so a negative turn plays 11796.
+        this.play(w, turn < 0 ? 11796 : 11795, false, true, true);
       },
       update: (w, m) => { if (this.advance(w)) { this.endTurn(w); this.body(w).turnDirection = null; m.setState(w, 1); } } });
     this.define({ id: 48, name: "back to stance", parent: "Control",
@@ -342,10 +343,11 @@ export class Locomotion {
     const divisor=[7,34,35,36,37].includes(w.state)?2:4;
     const push = bodyPush(b.pelvis, others.map(other => ({ center: other.body!.pelvis, radius: 33, tieDirection: w.index < other.index ? -1 : 1 })), divisor);
     b.position.x += push.x; b.position.z += push.z;
-    for (const wall of this.geometry.walls) {
+    const partner = this.pairPartner(w);
+    if (partner) this.pairWallPush(w, partner);
+    else for (const wall of this.geometry.walls) {
       if (!(wall.location & b.loc.bits)) continue;
-      const minimum=[1,2,3,4,5,48].includes(w.state)?this.minimumWallRadius:0;
-      const correction = wallPush(wallSphere(b.position, b.joints, minimum), wall);
+      const correction = wallPush(wallSphere(b.position, b.joints, this.wallRadius(w)), wall);
       if (correction) {
         b.position.x += correction.x; b.position.z += correction.z;
         b.loc.touch(wall.id);
@@ -371,6 +373,42 @@ export class Locomotion {
       if (wall) { b.run.reboundSide = wall.side; match.setState(w, 4); }
     }
     b.loc.updateSides(b.position, b.pelvis);
+  }
+
+  private wallRadius(w: Wrestler): number { return [1,2,3,4,5,48].includes(w.state) ? this.minimumWallRadius : 0; }
+
+  /** The other member of w's engagement, if he is engaged with w and has a sampled body. */
+  private pairPartner(w: Wrestler): Wrestler | null {
+    const pair = w.engagement;
+    if (!pair) return null;
+    const other = pair.actor === w ? pair.receiver : pair.actor;
+    return other !== w && other.engagement === pair && other.body?.animation ? other : null;
+  }
+
+  /**
+   * An engaged pair leaves walls as a unit: each wall moves both members by the larger of their two corrections, so
+   * the pair keeps its placement and both stay inside. Each member records the walls his own sphere touched, which rope
+   * breaks and transits read.
+   * UNVERIFIED: MOVEMENT §5.1 (drag source packet, decision 4, approved 2026-11-25).
+   */
+  private pairWallPush(w: Wrestler, partner: Wrestler): void {
+    const members = [w, partner].map(m => ({ body: this.body(m), minimum: this.wallRadius(m) }));
+    let moved = false;
+    for (const wall of this.geometry.walls) {
+      let push: Vec2 | null = null, size = 0;
+      for (const { body, minimum } of members) {
+        if (!(wall.location & body.loc.bits)) continue;
+        const correction = wallPush(wallSphere(body.position, body.joints, minimum), wall);
+        if (!correction) continue;
+        body.loc.touch(wall.id);
+        const amount = Math.hypot(correction.x, correction.z);
+        if (!push || amount > size) { push = correction; size = amount; }
+      }
+      if (!push) continue;
+      for (const { body } of members) { body.position.x += push.x; body.position.z += push.z; }
+      moved = true;
+    }
+    if (moved) { const p = this.body(partner); p.loc.updateSides(p.position, p.pelvis); }
   }
 
   private contactWalls(body: Body): readonly Wall[] {

@@ -1,0 +1,48 @@
+{
+  "packet": "recovery-source-packet",
+  "plan_package": "E",
+  "reviewed": "2026-11-23",
+  "approved": "2026-11-23",
+  "status": "Integrated 2026-11-23 (decision log §27). Every selector below is an approved UNVERIFIED stand-in unless marked source.",
+  "evidence": ["analysis_results.json", "scripts/analyze.mjs"],
+  "file_identities_added": [
+    { "file": 12202, "clipId": "lying-on-the-mat-pose-25", "role": "lying pose for end code 44" },
+    { "file": 12227, "clipId": "lying-on-the-mat-pose-26", "role": "lying pose for end code 45" },
+    { "file": 12520, "clipId": "lying-on-the-mat-pose-27", "role": "lying pose for end code 46" },
+    { "file": 12521, "clipId": "lying-on-the-mat-pose-28", "role": "lying pose for end code 47" },
+    { "file": 12220, "clipId": "getting-up-kind-6", "role": "get-up from sitting (44)" },
+    { "file": 12245, "clipId": "getting-up-kind-7", "role": "get-up from sitting face down (45)" }
+  ],
+  "fallback_timing": {
+    "source": "recovery-fallback",
+    "note": "No research timing rows. Lengths are the baked half-frames. End turns are stated in the research CSVs' sign convention and converted by engineYaw like every other end turn.",
+    "clips": [
+      { "file": 12202, "length": 42, "end_code": 44, "end_turn_csv_deg": 0 },
+      { "file": 12227, "length": 42, "end_code": 45, "end_turn_csv_deg": 0 },
+      { "file": 12520, "length": 30, "end_code": 46, "end_turn_csv_deg": 0 },
+      { "file": 12521, "length": 30, "end_code": 47, "end_turn_csv_deg": 0 },
+      { "file": 12220, "length": 30, "end_code": 2, "end_turn_csv_deg": 110 },
+      { "file": 12245, "length": 24, "end_code": 2, "end_turn_csv_deg": 0 }
+    ]
+  },
+  "selectors": {
+    "lying_49": { "rule": "loop lying pose (entry end code - 19); entry end code = end code of the clip that put him in 49", "files": "12877-12900 (poses 1-24), 12202, 12227, 12520, 12521 (poses 25-28)", "loop": true, "root_motion": false, "basis": "engine CSV 'end code = pose' for poses 1-24 (source); poses 25-28 measured" },
+    "get_up_79": { "rule": "phase 1 by posture flags: face up 12153, face down 12158, sitting 12220, sitting face down 12245; phase 2 kneel -> stand 12157", "loop": false, "root_motion": true, "unused": "step 2-4 variants (12154-12156, 12159-12161, 12221-12222, 12246-12247), kind 8 12166, travelling stand-up 12172" },
+    "select_79_or_153": { "rule": "always 79", "basis": "153 needs untraced flag +0x94&1; 153 playback stays a named gap" },
+    "dazed_50": { "waiting": { "file": 12558, "loop": true, "root_motion": false }, "recovering": { "file": 12559, "loop": false, "root_motion": true } },
+    "doubled_over_51": { "waiting": { "file": 12562, "loop": false, "root_motion": true }, "recovering": { "file": 12563, "loop": false, "root_motion": true }, "timing": "stun timer decides; 12562's final pose holds on long stuns" },
+    "tree_of_woe_52": { "rule": "gap kept", "basis": "strength context and clip timing (12076/12081 lack identity map and timing rows)" },
+    "blockers": { "obstructed": false, "opponent_taunting": "any other wrestler in 27/28 (isTaunting)", "opponent_running_at_you": "runningAt: 3/4 within the approved approaching half-plane" },
+    "force_fifteen": false,
+    "lying_entry_type7_success": "no effect; the roll is still consumed"
+  },
+  "engine_contract_changes": [
+    "RecoveryOptions.lyingPlayback receives the entry end code (third argument)",
+    "RecoveryOptions.recoveryPlayback may return ordered phases; each phase end applies its end turn, lying flags and location as a same-leaf step"
+  ],
+  "data_boundary_fix": {
+    "change": "engineYaw(csv) = -csv applied to every clip end turn in src/data/combat/animations.ts",
+    "evidence": "analysis_results.json end_turn_sign and end_turn_convention_check",
+    "follow_on": "state 2's provisional rule plays 11796 for a negative turn (engine -90) and 11795 for a positive one"
+  }
+}

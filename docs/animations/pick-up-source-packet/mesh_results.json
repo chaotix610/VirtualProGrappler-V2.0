@@ -1,0 +1,194 @@
+{
+ "generated": "2026-11-25",
+ "blender": "5.0.1",
+ "short_form_placements": {
+  "1": {
+   "0.06, 0, 0.76 m / 90": {
+    "S12206": {
+     "samples": 29,
+     "hand_contact": 23,
+     "leg_contact": 16,
+     "core_overlap": 0,
+     "deep_total": 72,
+     "deep_worst": 7
+    },
+    "S12210": {
+     "samples": 23,
+     "hand_contact": 23,
+     "leg_contact": 1,
+     "core_overlap": 0,
+     "deep_total": 49,
+     "deep_worst": 6
+    }
+   },
+   "0.09, 0, 0.76 m / 90": {
+    "S12206": {
+     "samples": 29,
+     "hand_contact": 23,
+     "leg_contact": 14,
+     "core_overlap": 0,
+     "deep_total": 77,
+     "deep_worst": 7
+    },
+    "S12210": {
+     "samples": 23,
+     "hand_contact": 23,
+     "leg_contact": 1,
+     "core_overlap": 0,
+     "deep_total": 32,
+     "deep_worst": 4
+    }
+   }
+  },
+  "2": {
+   "-0.06, 0, 0.76 m / 270": {
+    "S12208": {
+     "samples": 29,
+     "hand_contact": 19,
+     "leg_contact": 9,
+     "core_overlap": 0,
+     "deep_total": 40,
+     "deep_worst": 7
+    },
+    "S12212": {
+     "samples": 23,
+     "hand_contact": 11,
+     "leg_contact": 0,
+     "core_overlap": 0,
+     "deep_total": 19,
+     "deep_worst": 7
+    }
+   },
+   "-0.09, 0, 0.76 m / 270": {
+    "S12208": {
+     "samples": 29,
+     "hand_contact": 20,
+     "leg_contact": 1,
+     "core_overlap": 0,
+     "deep_total": 56,
+     "deep_worst": 7
+    },
+    "S12212": {
+     "samples": 23,
+     "hand_contact": 10,
+     "leg_contact": 0,
+     "core_overlap": 0,
+     "deep_total": 16,
+     "deep_worst": 3
+    }
+   }
+  },
+  "3": {
+   "-0.23, 0, 0.75 m / 90": {
+    "S12233": {
+     "samples": 25,
+     "hand_contact": 16,
+     "leg_contact": 25,
+     "core_overlap": 0,
+     "deep_total": 192,
+     "deep_worst": 18
+    },
+    "S12237": {
+     "samples": 23,
+     "hand_contact": 16,
+     "leg_contact": 11,
+     "core_overlap": 0,
+     "deep_total": 133,
+     "deep_worst": 17
+    }
+   },
+   "-0.52, 0, 0.75 m / 90": {
+    "S12233": {
+     "samples": 25,
+     "hand_contact": 15,
+     "leg_contact": 19,
+     "core_overlap": 11,
+     "deep_total": 122,
+     "deep_worst": 12
+    },
+    "S12237": {
+     "samples": 23,
+     "hand_contact": 23,
+     "leg_contact": 23,
+     "core_overlap": 23,
+     "deep_total": 224,
+     "deep_worst": 14
+    }
+   },
+   "-0.31, 0, 0.99 m / 90": {
+    "S12233": {
+     "samples": 25,
+     "hand_contact": 12,
+     "leg_contact": 1,
+     "core_overlap": 0,
+     "deep_total": 34,
+     "deep_worst": 5
+    },
+    "S12237": {
+     "samples": 23,
+     "hand_contact": 18,
+     "leg_contact": 7,
+     "core_overlap": 0,
+     "deep_total": 57,
+     "deep_worst": 10
+    }
+   }
+  },
+  "4": {
+   "0.22, 0, 0.76 m / 270": {
+    "S12231": {
+     "samples": 25,
+     "hand_contact": 16,
+     "leg_contact": 25,
+     "core_overlap": 0,
+     "deep_total": 168,
+     "deep_worst": 18
+    },
+    "S12235": {
+     "samples": 23,
+     "hand_contact": 19,
+     "leg_contact": 12,
+     "core_overlap": 0,
+     "deep_total": 119,
+     "deep_worst": 17
+    }
+   },
+   "0.51, 0, 0.76 m / 270": {
+    "S12231": {
+     "samples": 25,
+     "hand_contact": 17,
+     "leg_contact": 24,
+     "core_overlap": 3,
+     "deep_total": 164,
+     "deep_worst": 18
+    },
+    "S12235": {
+     "samples": 23,
+     "hand_contact": 23,
+     "leg_contact": 23,
+     "core_overlap": 22,
+     "deep_total": 250,
+     "deep_worst": 15
+    }
+   },
+   "0.31, 0, 0.99 m / 270": {
+    "S12231": {
+     "samples": 25,
+     "hand_contact": 16,
+     "leg_contact": 11,
+     "core_overlap": 0,
+     "deep_total": 81,
+     "deep_worst": 17
+    },
+    "S12235": {
+     "samples": 23,
+     "hand_contact": 21,
+     "leg_contact": 13,
+     "core_overlap": 0,
+     "deep_total": 138,
+     "deep_worst": 19
+    }
+   }
+  }
+ }
+}

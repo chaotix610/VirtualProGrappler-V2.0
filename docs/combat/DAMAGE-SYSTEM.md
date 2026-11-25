@@ -272,7 +272,8 @@ $$
 72/73 and runs the wrench, escape and tap-out paths below; pin-type holds use
 74/75. The preview supplies no crawl or release plan, so it pauses when those
 choices are needed. The core exposes a submission-defeat callback; match
-resolution remains with the director. The contradictions below are still open.
+resolution remains with the director. The three wording questions below were
+settled on 2026-11-24 (decision log §28).
 
 - **Wrench:** every **31 updates**, the continuation record hits the held wrestler (mode 1, plus the skill matrix).
 - **Tap-out:** at a wrench, if the record is a submission, the held wrestler's Spirit is **90 or less**, and the targeted joint is at **0**, he submits. **[Inferred]** The targeted joint is the record's part hit.
@@ -282,25 +283,25 @@ $$
 \left\lfloor \frac{300 + \text{AttackerSpirit}/2 - \text{Spirit}/4 - \text{Health}}{2} \right\rfloor \text{ updates} \qquad (60 \text{ in Special!})
 $$
 
-  and drops by 1 every update, plus 1 for every 4th accepted button press (presses count at most once every 3 updates). Below 0, he escapes.
-- **Rope break:** with the rope-break rule on and a record flagged `rope_break_applies`, a hold within 230 units of the ropes breaks. Unless the record is flagged `no_crawl_to_the_ropes`, the held wrestler crawls toward them on any press.
-- Offense parameters only shorten a submission through health damage, which lowers the escape timer (PARAMETERS.md).
+  and drops by 1 every update, plus 1 for every 4th accepted button press (presses count at most once every 3 updates). Below 0, he escapes. It is computed once, when the hold starts.
+- **Rope break:** with the rope-break rule on and a record flagged `rope_break_applies` (and not `ignores_the_ropes`), the hold breaks when the held wrestler, in the ring, touches an in-ring rope. Unless the record is flagged `no_crawl_to_the_ropes`, the held wrestler crawls toward them on any press.
+- Lower health and Spirit give a **longer** escape countdown, so a worn-down wrestler stays in the hold for more wrenches. Offense parameters matter only through health damage dealt before a hold starts (PARAMETERS.md §5).
 
-**Unresolved specification questions:**
+**Approved resolutions (2026-11-24, decision log §28):**
 
-- The formula subtracts health, so lower health yields a **longer initial
-  escape countdown**, contrary to the preceding prose and PARAMETERS.md §5.
-  Whether any later hit recalculates that timer is not specified.
-- Escape occurs **below 0**, whereas HFSM-BLUEPRINT.md §7 says timers floor at
-  0. Pin kick-out has the same termination issue (MOVE-SYSTEM.md §9).
-- A rope break “within 230 units of the ropes” appears to include the whole
-  ring. The intended distance/contact condition needs clarification.
-
-These notes preserve the existing formulas and identify questions; they do not
-approve new timer or rope-break behavior. The current mat implementation
-allows the escape timer to go below zero, uses the written health formula at
-hold entry without recomputing it on each wrench, and checks contact with ring
-ropes. These code choices still need review against the questions above.
+- **Health term:** the formula is the rule. It subtracts health, so lower
+  health gives a longer escape countdown. The earlier prose, which said lower
+  health shortens the escape, was a summary error. The timer is not
+  recalculated when a wrench lowers health. Examples: a fresh defender (255
+  health, 50 Spirit) against a 50-Spirit attacker gets 28 updates and escapes
+  before the first 31-update wrench. A worn defender (80 health, 30 Spirit)
+  against an 80-Spirit attacker gets 126 updates, about four wrenches.
+- **Termination:** escape happens strictly **below 0**, as for the pin
+  kick-out. HFSM-BLUEPRINT.md §7's floor at 0 covers the stun and get-up
+  clocks.
+- **Rope break:** contact with an in-ring rope. "230 units" is the ropes'
+  distance from ring centre (`nm-ring-geometry.csv`), not a range. The
+  match-rules table says the wrestler must be "touching the ropes".
 
 # 8. KO and Bleeding [Confirmed]
 

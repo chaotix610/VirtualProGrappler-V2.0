@@ -1,0 +1,69 @@
+{
+  "packet": "package B - grapple source packet",
+  "reviewed": "2026-11-23",
+  "status": "approved 2026-11-23: the user chose every recommended option; entries are approved VPG stand-ins (mark UNVERIFIED in code), not recovered source rules",
+  "evidence": "docs/animations/grapple-source-packet.md",
+  "entries": [
+    {
+      "id": "file-map-11907-11908",
+      "approval_required": false,
+      "kind": "identity",
+      "change": "Add {file: 11907, clipId: 'lock-up-actor-kind-2'} and {file: 11908, clipId: 'lock-up-target-kind-2'} to data/animations/animation-file-map.json, alongside 11905/11906, and extend its description's list of embedded-metadata verifications.",
+      "evidence": "asset.extras.animation_file and animation extras.file both equal the file number (analysis_results.json identities). Identity only: clipGap must still report 'timing' until a timing entry is approved.",
+      "rule_status": "recovered source fact (embedded GLB metadata)"
+    },
+    {
+      "id": "lockup-placement",
+      "approval_required": false,
+      "kind": "placement",
+      "change": "Lock-up receiver 11906 relative to actor 11905: translation_m [0, 0, 0.63], yaw_degrees 180, rotation_xyzw [0, 1, 0, 0], status 'likely', no raw. Preferably as catalog pair + placement on lock-up-target/lock-up-actor, read by the LockupSetup.position plan.",
+      "evidence": "All 241 catalog move pairs whose two halves start in the lock-up loop pose carry raw 63 units / turn 512; head-butt-02 at that placement meets head to head exactly on its impact frames 19-22 and misses at 0.80 m. Any other lock-up placement re-places the receiver at every move start.",
+      "rule_status": "inferred from recovered move placements; the lock-up's own placement value is not recorded in source",
+      "known_limitation": "At 0.63 m the clinch keeps heads pressed and upper arms interlocked on all 30 loop updates (max 66 core face pairs, all head/neck/shoulder, never torso-to-torso).",
+      "approved": "2026-11-23",
+      "chosen": "[0, 0, 0.63] m / 180 deg; clinch overlap accepted"
+    },
+    {
+      "id": "lockup-playback",
+      "approval_required": false,
+      "kind": "timing",
+      "change": "11905 and 11906: loop true, rootMotion false, loop period 30 updates (played_half_frames), endCode/endTurn unused while looping, locationCode null. Mark // UNVERIFIED: HFSM-BLUEPRINT \u00a75.3.",
+      "evidence": "No row in nm-engine-animations.csv or nm-move-timing.csv. Frame 30 matches frame 0 within 1.7 cm (largest in-clip step 3.5 cm); net root travel 0, maximum wander 1 cm. The lock-up's duration is set by the 6 + 150/210/90 pick clock, not by the clip.",
+      "rule_status": "GLB-derived stand-in requiring approval (no source timing)",
+      "approved": "2026-11-23",
+      "chosen": "30-update loop, no root motion"
+    },
+    {
+      "id": "front-release",
+      "approval_required": false,
+      "kind": "selector + timing",
+      "change": "LockupRelease for an in-ring front lock-up (pick timer expiry and R break-off): actor 11907, receiver 11908, loop false, rootMotion true, length 26 updates, endCode 1, endTurn 0, locationCode null; both members then go to 48 (existing beginRelease). Back/turnbuckle/apron holds keep returning null (gap). Mark // UNVERIFIED: HFSM-BLUEPRINT \u00a75.3.",
+      "evidence": "Only pair whose halves both start in the lock-up loop pose (1.8 / 2.3 cm mean) and end standing apart (pelvis 88/83 -> 90; 49 cm and 58 cm backward; final hip angle equals the grab attempts' ready stance). At 0.63 m it continues the clinch to update 10, separates by 14, never overlaps torso-to-torso, and ends about 1.70 m apart.",
+      "rule_status": "evidence-based selection; not traced in source; GLB length stand-in",
+      "approved": "2026-11-23",
+      "chosen": "11907/11908, switch immediately from the current loop phase"
+    },
+    {
+      "id": "positioning-plan",
+      "approval_required": false,
+      "kind": "design stand-in",
+      "change": "LockupSetup.position over progress 1..6, per member in its own turn. Options in the packet; no source describes the motion.",
+      "evidence": "Grab contact bands put the receiver 0.56-0.94 m ahead (up to about 0.4 m sideways) when the grab connects; the placement target is 0.63 m. The standing-to-11906 pose change is up to 79.9 cm, which is a renderer blending concern, not positioning.",
+      "rule_status": "VPG design required",
+      "approved": "2026-11-23",
+      "chosen": "Linearly over progress 1-6: the grabber turns to face the receiver; the receiver slides along the line between them to the approved placement and turns to face back. Each member moves in his own turn."
+    },
+    {
+      "id": "grab-contacts",
+      "approval_required": false,
+      "kind": "design stand-in",
+      "change": "GrappleOptions.contacts. Options in the packet; candidate order would follow the approved strike order (ascending player index).",
+      "evidence": "Mesh hand-on-upper-body contact without body overlap: 0.56-0.94 m ahead of the grabber pelvis at frames 13-14 / 20-21 (mesh_results.json grab_contact). Radius-based hand tests reach 1.04-1.25 m (hand_reach_results.json).",
+      "rule_status": "source meaning of radius/reach is unknown; Blender contact cannot establish the gameplay search policy",
+      "approved": "2026-11-23",
+      "chosen": "Candidate pelvis 0.56-0.94 m ahead of the grabber pelvis and within 0.3 m of his facing line, during the attempt window, in ascending player index"
+    }
+  ],
+  "decisions": "docs/combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions",
+  "integrated": "2026-11-23 by package D: src/data/combat/lockup.ts, src/game/combat/frontLockup.ts, animations.ts lockup-fallback, animation-file-map.json (decision log section 26)"
+}

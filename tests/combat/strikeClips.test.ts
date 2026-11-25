@@ -94,15 +94,19 @@ describe("strike preview data boundary",()=>{
     const {preview,match,pads,players}=previewMatch();
     vi.spyOn(match.rng,"draw").mockReturnValue(999); // Force the first weak hit's documented stagger branch.
     pads[0].setInput("b",true);pads[0].setInput("b",false);
-    for(let i=0;i<120 && preview.handoff===null;i++)match.update();
+    for(let i=0;i<120 && preview.handoff===null && players[1].state!==51;i++)match.update();
     expect(preview.strikeEffects).toBe(1);
     const defenderCondition=preview.condition.snapshot(players[1]);
     expect(defenderCondition.health).toBeLessThan(255);
     expect(defenderCondition.maxHealth).toBeLessThan(255);
-    expect(preview.handoff).toBe(1);expect([49,51]).toContain(players[1].state);
-    expect(preview.handoffReason).toMatch(/^Missing /);
-    expect(preview.recovery.pending(players[1])).not.toBeNull();
+    // The stagger ends doubled over; the approved package-E selectors play it instead of pausing.
+    expect(preview.handoff).toBeNull();expect(players[1].state).toBe(51);
+    expect(preview.recovery.pending(players[1])).toBeNull();expect(players[1].body!.animation!.clip.file).toBe(12562);
     expect(preview.timers.snapshot(players[1]).stun).toBe(stunDuration({type:2},preview.condition.timerCondition(players[1]))-1);
+    const played=[12562];
+    for(let i=0;i<120 && players[1].state!==1;i++){match.update();const file=players[1].body!.animation!.clip.file;if(played.at(-1)!==file)played.push(file);}
+    expect(preview.handoff).toBeNull();expect(players[1].state).toBe(1);
+    expect(played.slice(0,3)).toEqual([12562,12563,12519]); // straighten up, one-update 48, then standing
     expect(players[0].input.sampleCount).toBe(match.tick);
     preview.reset();expect(preview.handoff).toBeNull();expect(preview.strikeEffects).toBe(0);
     expect(preview.condition.snapshot(players[1]).health).toBe(255);
@@ -141,13 +145,16 @@ describe("strike preview data boundary",()=>{
 
     // Observe both skeletons at the actual atomic handoff, after root motion and before any hold advance.
     // The source split is not pose-continuous: 15022/15023 frame 0 differs from the root-extracted
-    // 15020/15021 endpoint (actor up to 7.17 cm, receiver 2.94 cm; placement review, handoff check).
+    // 15020/15021 endpoint (placement review, handoff check). Since continuation re-anchoring (2026-11-24) the
+    // actor's pelvis continues horizontally, which removes his authored root offset: actor up to 5.00 cm (was 7.17 cm
+    // with the base left in place); the receiver, placed by P2 from him, moves with that offset: up to 5.35 cm (was
+    // 2.94 cm). The pair keeps the reviewed relation exactly.
     // Each joint must move by exactly that authored difference plus its body's re-placement.
     const extracted=(clip:AnimationClip,frame:number)=>{
       const first=clip.frames[0][0],root=clip.frames[frame][0];
       return clip.frames[frame].map(j=>({x:j.x-root.x+first.x,y:j.y,z:j.z-root.z+first.z}));
     };
-    const halves=[{w:austin,from:move.actorClip,to:clips.get(15022),maxJump:7.17},{w:rock,from:move.receiverClip,to:clips.get(15023),maxJump:2.94}];
+    const halves=[{w:austin,from:move.actorClip,to:clips.get(15022),maxJump:5.00},{w:rock,from:move.receiverClip,to:clips.get(15023),maxJump:5.35}];
     const prepareHold=preview.mat.prepareHold.bind(preview.mat);
     const handoff=vi.spyOn(preview.mat,"prepareHold").mockImplementation((current,end,m)=>{
       const commit=prepareHold(current,end,m);
@@ -155,7 +162,16 @@ describe("strike preview data boundary",()=>{
       return ()=>{
         const before=halves.map(({w})=>({joints:w.body!.joints,position:{...w.body!.position},yaw:w.body!.yaw,frame:w.frame}));
         commit!();
-        expect(austin.body!.position).toEqual(before[0].position);
+        // Continuation re-anchoring (ground placement review decision 2, approved 2026-11-24): the actor's base moves
+        // so his pelvis continues horizontally (here by his authored (2, -3)-unit root offset), and the receiver is
+        // placed from him by the approved P2 exactly, so the pair keeps its reviewed relation.
+        const a=austin.body!.joints[0],q=before[0].joints[0];
+        expect(Math.hypot(a.x-q.x,a.z-q.z)).toBeLessThan(1e-6);
+        const shift={x:austin.body!.position.x-before[0].position.x,z:austin.body!.position.z-before[0].position.z};
+        expect(Math.hypot(shift.x,shift.z)).toBeCloseTo(Math.hypot(2,3),6);
+        const p2=rotate(holdPlacement.translation,austin.body!.yaw);
+        expect(rock.body!.position.x).toBeCloseTo(austin.body!.position.x+p2.x,6);
+        expect(rock.body!.position.z).toBeCloseTo(austin.body!.position.z+p2.z,6);
         halves.forEach(({w,from,to,maxJump},i)=>{
           const b=w.body!,{joints,position,yaw,frame}=before[i];
           // CSV length 35 completes on the last of 34 baked half-frames, when fewer than two remain.
@@ -171,9 +187,10 @@ describe("strike preview data boundary",()=>{
           });
           expect(Math.max(...jumps.map(v=>Math.hypot(v.x,v.y,v.z)))).toBeCloseTo(maxJump,2);
         });
-        // The derived P2 continues the receiver's root horizontally; its 2-unit drop is authored.
+        // P2 was derived to continue the receiver's root from the actor's old base; he now moves with the actor's
+        // re-anchoring shift, horizontally and no more. His 2-unit drop is authored.
         const receiverRoot={x:rock.body!.joints[0].x-before[1].joints[0].x,z:rock.body!.joints[0].z-before[1].joints[0].z};
-        expect(Math.hypot(receiverRoot.x,receiverRoot.z)).toBeLessThan(0.1);
+        expect(receiverRoot.x).toBeCloseTo(shift.x,1);expect(receiverRoot.z).toBeCloseTo(shift.z,1);
       };
     });
     for(let i=0;i<60 && austin.state===100;i++) {
@@ -202,14 +219,17 @@ describe("strike preview data boundary",()=>{
     expect(match.engagements).toHaveLength(0);
   });
 
-  it.each([[false,13,11892],[true,27,11893]] as const)("plays the real strong=%s grab, then pauses at its first missing contact query",(strong,ticks,file)=>{
+  it.each([[false,14,11892,150],[true,27,11893,210]] as const)("plays the real strong=%s grab and forms the approved front lock-up inside its window",(strong,ticks,file,pick)=>{
     const {preview,match,pads,players}=previewMatch();
     pads[0].setInput("a",true);if(!strong)pads[0].setInput("a",false);
-    for(let i=0;i<ticks && preview.handoff===null;i++)match.update();
-    expect(match.tick).toBe(ticks);expect(players[0].state).toBe(80);
-    expect(players[0].body!.animation!.clip.file).toBe(file);expect(players[0].frame).toBe(strong?20:13);
-    expect(preview.handoffReason).toBe("Missing grab contact");expect(preview.handoff).toBe(0);
-    expect(match.engagements).toHaveLength(0);expect(preview.pairedEffects).toBe(0);
+    for(let i=0;i<ticks-1;i++)match.update();
+    expect(players[0].state).toBe(80);expect(players[0].body!.animation!.clip.file).toBe(file);expect(players[0].frame).toBe(strong?19:13);
+    // Still in 80 on weak window frame 13: from 66 apart the lunge is short of the 56-unit near edge until frame 14.
+    match.update();
+    expect(match.tick).toBe(ticks);expect(preview.handoff).toBeNull();
+    expect(players.map(w=>w.state)).toEqual([81,82]);
+    expect(players.map(w=>w.body!.animation!.clip.file)).toEqual([11905,11906]);
+    expect(players[0].engagement!.pickTimer).toBe(pick);expect(preview.pairedEffects).toBe(0);
     expect(players[0].input.sampleCount).toBe(ticks);
   });
 

@@ -1,0 +1,2664 @@
+[
+ {
+  "record": 1491,
+  "name": "Armbar 02",
+  "slot": 236,
+  "group": "ground",
+  "continuation": 68,
+  "files": [
+   15739,
+   15740
+  ],
+  "loopSamples": 22,
+  "actorSameFrame": {
+   "meanCm": 78.5,
+   "maxCm": 80
+  },
+  "receiverSameFrame": {
+   "meanCm": 2.6,
+   "maxCm": 5.4
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -37,
+    0,
+    67
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 19.4,
+   "maxCm": 20.7
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0,
+    "maxCm": 0
+   },
+   "receiver": {
+    "meanCm": 0,
+    "maxCm": 0
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 3.5,
+    "maxCm": 7.7
+   },
+   "receiver": {
+    "meanCm": 2.6,
+    "maxCm": 5.4
+   }
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0.21,
+    0,
+    0.24
+   ],
+   "yaw_degrees": 0
+  }
+ },
+ {
+  "record": 1526,
+  "name": "Sitting Reverse Armbar",
+  "slot": 238,
+  "group": "ground",
+  "continuation": 1527,
+  "files": [
+   15977,
+   15978
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 2.2,
+   "maxCm": 3.5
+  },
+  "receiverSameFrame": {
+   "meanCm": 0.9,
+   "maxCm": 1.7
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -19,
+    0,
+    77
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 78.5,
+   "maxCm": 79.6
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.4,
+    "maxCm": 1.4
+   },
+   "receiver": {
+    "meanCm": 0.5,
+    "maxCm": 1.1
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.9,
+    "maxCm": 3.2
+   },
+   "receiver": {
+    "meanCm": 0.9,
+    "maxCm": 1.7
+   }
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    -0.01,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  }
+ },
+ {
+  "record": 1564,
+  "name": "Single Crab",
+  "slot": 242,
+  "group": "ground",
+  "continuation": 1565,
+  "files": [
+   16462,
+   16463
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 2.4,
+   "maxCm": 3.5
+  },
+  "receiverSameFrame": {
+   "meanCm": 1.2,
+   "maxCm": 2.4
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    2,
+    0,
+    118
+   ],
+   "receiver": [
+    0,
+    0,
+    -57
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 119.2,
+   "maxCm": 120
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.4,
+    "maxCm": 1.1
+   },
+   "receiver": {
+    "meanCm": 0.3,
+    "maxCm": 0.6
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 2,
+    "maxCm": 3
+   },
+   "receiver": {
+    "meanCm": 1.2,
+    "maxCm": 2.4
+   }
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.4
+   ],
+   "yaw_degrees": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.41
+   ],
+   "yaw_degrees": 0
+  }
+ },
+ {
+  "record": 1580,
+  "name": "Sleeper Hold",
+  "slot": 244,
+  "group": "ground",
+  "continuation": 1581,
+  "files": [
+   16055,
+   16056
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 1.2,
+   "maxCm": 3.9
+  },
+  "receiverSameFrame": {
+   "meanCm": 1.7,
+   "maxCm": 3.9
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    0,
+    27
+   ],
+   "receiver": [
+    0,
+    0,
+    3
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 26.4,
+   "maxCm": 27.5
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.2,
+    "maxCm": 0.6
+   },
+   "receiver": {
+    "meanCm": 0.3,
+    "maxCm": 0.9
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.2,
+    "maxCm": 3.9
+   },
+   "receiver": {
+    "meanCm": 1.7,
+    "maxCm": 4.8
+   }
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw_degrees": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.89
+   ],
+   "yaw_degrees": 0
+  }
+ },
+ {
+  "record": 1586,
+  "name": "Mahistrol Cradle",
+  "slot": 246,
+  "group": "ground",
+  "continuation": 1587,
+  "files": [
+   16135,
+   16136
+  ],
+  "loopSamples": 12,
+  "actorSameFrame": {
+   "meanCm": 1.2,
+   "maxCm": 2
+  },
+  "receiverSameFrame": {
+   "meanCm": 1.3,
+   "maxCm": 3.2
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -57,
+    0,
+    186
+   ],
+   "receiver": [
+    75,
+    0,
+    -42
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 195.3,
+   "maxCm": 195.8
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0,
+    "maxCm": 0
+   },
+   "receiver": {
+    "meanCm": 0.4,
+    "maxCm": 4.9
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.3,
+    "maxCm": 2.3
+   },
+   "receiver": {
+    "meanCm": 1.4,
+    "maxCm": 3.3
+   }
+  },
+  "part1Placement": {
+   "translation_m": [
+    -0.2,
+    0,
+    1.2
+   ],
+   "yaw_degrees": 180
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    -0.21,
+    0,
+    1.19
+   ],
+   "yaw_degrees": 180
+  }
+ },
+ {
+  "record": 1534,
+  "name": "Figure 4 Leg Lock",
+  "slot": 157,
+  "group": "ground",
+  "continuation": 1535,
+  "files": [
+   16382,
+   16383
+  ],
+  "loopSamples": 28,
+  "actorSameFrame": {
+   "meanCm": 0.7,
+   "maxCm": 1.3
+  },
+  "receiverSameFrame": {
+   "meanCm": 0.7,
+   "maxCm": 1.5
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -1,
+    0,
+    78
+   ],
+   "receiver": [
+    -1,
+    0,
+    26
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 78.2,
+   "maxCm": 79.3
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.1,
+    "maxCm": 1
+   },
+   "receiver": {
+    "meanCm": 0.3,
+    "maxCm": 1
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.7,
+    "maxCm": 1.3
+   },
+   "receiver": {
+    "meanCm": 0.7,
+    "maxCm": 1.5
+   }
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  }
+ },
+ {
+  "record": 1504,
+  "name": "Head Pound",
+  "slot": 236,
+  "group": "ground",
+  "continuation": 1505,
+  "files": [
+   15911,
+   15912
+  ],
+  "loopSamples": 12,
+  "actorSameFrame": {
+   "meanCm": 2.8,
+   "maxCm": 4.9
+  },
+  "receiverSameFrame": {
+   "meanCm": 3.2,
+   "maxCm": 6.5
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    46,
+    0,
+    107
+   ],
+   "receiver": [
+    -2,
+    0,
+    1
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 116.5,
+   "maxCm": 117.8
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 2.8,
+    "maxCm": 4.9
+   },
+   "receiver": {
+    "meanCm": 3.2,
+    "maxCm": 6.5
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 3,
+    "maxCm": 4.8
+   },
+   "receiver": {
+    "meanCm": 3.2,
+    "maxCm": 6.5
+   }
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.99
+   ],
+   "yaw_degrees": 0
+  }
+ },
+ {
+  "record": 1584,
+  "name": "Camel Clutch",
+  "slot": 246,
+  "group": "ground",
+  "continuation": 1585,
+  "files": [
+   16145,
+   16146
+  ],
+  "loopSamples": 32,
+  "actorSameFrame": {
+   "meanCm": 1.7,
+   "maxCm": 3.8
+  },
+  "receiverSameFrame": {
+   "meanCm": 1.2,
+   "maxCm": 2.5
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    0,
+    118
+   ],
+   "receiver": [
+    0,
+    0,
+    24
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 118.9,
+   "maxCm": 121.5
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.8,
+    "maxCm": 2
+   },
+   "receiver": {
+    "meanCm": 0.7,
+    "maxCm": 1.7
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.7,
+    "maxCm": 3.8
+   },
+   "receiver": {
+    "meanCm": 1.4,
+    "maxCm": 3.5
+   }
+  },
+  "part1Placement": {
+   "translation_m": [
+    -0.2,
+    0,
+    1.2
+   ],
+   "yaw_degrees": 180
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    -0.2,
+    0,
+    1.21
+   ],
+   "yaw_degrees": 180
+  }
+ },
+ {
+  "record": 1492,
+  "name": "Choke Hold",
+  "slot": 236,
+  "group": "ground",
+  "continuation": 1493,
+  "files": [
+   15861,
+   15862
+  ],
+  "loopSamples": 22,
+  "actorSameFrame": {
+   "meanCm": 1.8,
+   "maxCm": 4.4
+  },
+  "receiverSameFrame": {
+   "meanCm": 1.2,
+   "maxCm": 4.3
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -38,
+    0,
+    98
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 105.4,
+   "maxCm": 108.3
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 1.5,
+    "maxCm": 2.7
+   },
+   "receiver": {
+    "meanCm": 1.6,
+    "maxCm": 5.2
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 2.1,
+    "maxCm": 4.9
+   },
+   "receiver": {
+    "meanCm": 1.2,
+    "maxCm": 4.3
+   }
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    -0.01,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  }
+ },
+ {
+  "record": 1543,
+  "name": "Side Leg Lock",
+  "slot": 240,
+  "group": "ground",
+  "continuation": 1544,
+  "files": [
+   16292,
+   16293
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 1.8,
+   "maxCm": 4.7
+  },
+  "receiverSameFrame": {
+   "meanCm": 3.4,
+   "maxCm": 11.3
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    9,
+    0,
+    116
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 116.1,
+   "maxCm": 117.7
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.8,
+    "maxCm": 1.8
+   },
+   "receiver": {
+    "meanCm": 0.7,
+    "maxCm": 1.5
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.8,
+    "maxCm": 4.7
+   },
+   "receiver": {
+    "meanCm": 3.4,
+    "maxCm": 11.3
+   }
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  }
+ },
+ {
+  "record": 2115,
+  "name": "Undertaker's Pin",
+  "slot": 155,
+  "group": "ground",
+  "continuation": 2116,
+  "files": [
+   15947,
+   15948
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 1.2,
+   "maxCm": 2.3
+  },
+  "receiverSameFrame": {
+   "meanCm": 0.3,
+   "maxCm": 1
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    0,
+    40
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 38.4,
+   "maxCm": 39.5
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.2,
+    "maxCm": 1
+   },
+   "receiver": {
+    "meanCm": 0,
+    "maxCm": 0
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.8,
+    "maxCm": 1.7
+   },
+   "receiver": {
+    "meanCm": 0.3,
+    "maxCm": 1
+   }
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.98
+   ],
+   "yaw_degrees": 0
+  }
+ },
+ {
+  "record": 1519,
+  "name": "Camel Clutch",
+  "slot": 238,
+  "group": "ground",
+  "continuation": 1520,
+  "files": [
+   15967,
+   15968
+  ],
+  "loopSamples": 36,
+  "actorSameFrame": {
+   "meanCm": 124.5,
+   "maxCm": 125.5
+  },
+  "receiverSameFrame": {
+   "meanCm": 1.4,
+   "maxCm": 3
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    1,
+    0,
+    121
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 3.7,
+   "maxCm": 4.6
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.1,
+    "maxCm": 0.5
+   },
+   "receiver": {
+    "meanCm": 0.8,
+    "maxCm": 2.9
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.7,
+    "maxCm": 2.4
+   },
+   "receiver": {
+    "meanCm": 1.4,
+    "maxCm": 3
+   }
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.05
+   ],
+   "yaw_degrees": 180
+  }
+ },
+ {
+  "record": 2092,
+  "name": "rev 4/4 GG",
+  "slot": 19,
+  "group": "other preview hold",
+  "continuation": 48,
+  "files": [
+   13769,
+   13770
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 41,
+   "maxCm": 42.8
+  },
+  "receiverSameFrame": {
+   "meanCm": 34.6,
+   "maxCm": 35.3
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -30,
+    0,
+    -8
+   ],
+   "receiver": [
+    13,
+    0,
+    32
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 20,
+   "maxCm": 22.2
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0,
+    "maxCm": 0
+   },
+   "receiver": {
+    "meanCm": 0,
+    "maxCm": 0
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 2,
+    "maxCm": 4.2
+   },
+   "receiver": {
+    "meanCm": 1.4,
+    "maxCm": 3.1
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 47,
+  "name": "rev 1/2 GG",
+  "slot": 21,
+  "group": "other preview hold",
+  "continuation": 48,
+  "files": [
+   13769,
+   13770
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 59.7,
+   "maxCm": 60.9
+  },
+  "receiverSameFrame": {
+   "meanCm": 29,
+   "maxCm": 31.4
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -47,
+    0,
+    -11
+   ],
+   "receiver": [
+    0,
+    0,
+    41
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 11.5,
+   "maxCm": 12.8
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0,
+    "maxCm": 0
+   },
+   "receiver": {
+    "meanCm": 0,
+    "maxCm": 0
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.1,
+    "maxCm": 2.8
+   },
+   "receiver": {
+    "meanCm": 1.9,
+    "maxCm": 5.1
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 49,
+  "name": "rev 2/2 HH",
+  "slot": 22,
+  "group": "other preview hold",
+  "continuation": 50,
+  "files": [
+   13661,
+   13662
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 44.9,
+   "maxCm": 47.3
+  },
+  "receiverSameFrame": {
+   "meanCm": 145.5,
+   "maxCm": 154.3
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -11,
+    0,
+    -42
+   ],
+   "receiver": [
+    0,
+    0,
+    144
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 9.1,
+   "maxCm": 11.3
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 1.3,
+    "maxCm": 3
+   },
+   "receiver": {
+    "meanCm": 0.7,
+    "maxCm": 2.8
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 2.5,
+    "maxCm": 4.9
+   },
+   "receiver": {
+    "meanCm": 2.2,
+    "maxCm": 10.6
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 129,
+  "name": "Headlock",
+  "slot": 25,
+  "group": "other preview hold",
+  "continuation": 130,
+  "files": [
+   13781,
+   13782
+  ],
+  "loopSamples": 24,
+  "actorSameFrame": {
+   "meanCm": 2.1,
+   "maxCm": 3.9
+  },
+  "receiverSameFrame": {
+   "meanCm": 1.3,
+   "maxCm": 2.2
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    29,
+    0,
+    5
+   ],
+   "receiver": [
+    -3,
+    0,
+    14
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 29.2,
+   "maxCm": 30.7
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 1.9,
+    "maxCm": 4.6
+   },
+   "receiver": {
+    "meanCm": 1.7,
+    "maxCm": 3.8
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 2.1,
+    "maxCm": 3.7
+   },
+   "receiver": {
+    "meanCm": 1.5,
+    "maxCm": 2.6
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 201,
+  "name": "Small Package",
+  "slot": 40,
+  "group": "other preview hold",
+  "continuation": 50,
+  "files": [
+   13661,
+   13662
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 29.4,
+   "maxCm": 32.2
+  },
+  "receiverSameFrame": {
+   "meanCm": 156.5,
+   "maxCm": 165.3
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    1,
+    0,
+    -33
+   ],
+   "receiver": [
+    0,
+    0,
+    155
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 10.4,
+   "maxCm": 11.8
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 1.3,
+    "maxCm": 3
+   },
+   "receiver": {
+    "meanCm": 0.7,
+    "maxCm": 2.8
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 2.4,
+    "maxCm": 5.4
+   },
+   "receiver": {
+    "meanCm": 1.8,
+    "maxCm": 10.6
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 88,
+  "name": "rev 1/2 GG",
+  "slot": 51,
+  "group": "other preview hold",
+  "continuation": 48,
+  "files": [
+   13769,
+   13770
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 29.6,
+   "maxCm": 30.5
+  },
+  "receiverSameFrame": {
+   "meanCm": 72.6,
+   "maxCm": 75.9
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -13,
+    0,
+    -33
+   ],
+   "receiver": [
+    5,
+    0,
+    72
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 17.6,
+   "maxCm": 19.5
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0,
+    "maxCm": 0
+   },
+   "receiver": {
+    "meanCm": 0,
+    "maxCm": 0
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1,
+    "maxCm": 2.5
+   },
+   "receiver": {
+    "meanCm": 1.6,
+    "maxCm": 4.5
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 214,
+  "name": "Stalling Brainbuster",
+  "slot": 55,
+  "group": "other preview hold",
+  "continuation": 215,
+  "files": [
+   13869,
+   13870
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 0.4,
+   "maxCm": 1.1
+  },
+  "receiverSameFrame": {
+   "meanCm": 0.6,
+   "maxCm": 2
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -25,
+    0,
+    15
+   ],
+   "receiver": [
+    0,
+    0,
+    61
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 29.2,
+   "maxCm": 29.7
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.1,
+    "maxCm": 0.5
+   },
+   "receiver": {
+    "meanCm": 0,
+    "maxCm": 0.2
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.4,
+    "maxCm": 1.1
+   },
+   "receiver": {
+    "meanCm": 0.6,
+    "maxCm": 2
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 58,
+  "name": "rev 4/4 GG",
+  "slot": 59,
+  "group": "other preview hold",
+  "continuation": 48,
+  "files": [
+   13769,
+   13770
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 41.2,
+   "maxCm": 42.2
+  },
+  "receiverSameFrame": {
+   "meanCm": 41.3,
+   "maxCm": 44.1
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -30,
+    0,
+    8
+   ],
+   "receiver": [
+    17,
+    0,
+    37
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 10.3,
+   "maxCm": 11.1
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0,
+    "maxCm": 0
+   },
+   "receiver": {
+    "meanCm": 0,
+    "maxCm": 0
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1,
+    "maxCm": 2.5
+   },
+   "receiver": {
+    "meanCm": 1.6,
+    "maxCm": 4.5
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 406,
+  "name": "Surfboard Stretch",
+  "slot": 77,
+  "group": "other preview hold",
+  "continuation": 407,
+  "files": [
+   14406,
+   14407
+  ],
+  "loopSamples": 29,
+  "actorSameFrame": {
+   "meanCm": 1.4,
+   "maxCm": 7.9
+  },
+  "receiverSameFrame": {
+   "meanCm": 0.6,
+   "maxCm": 1.7
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    0,
+    51
+   ],
+   "receiver": [
+    -1,
+    0,
+    102
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 52.2,
+   "maxCm": 55.6
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 1.5,
+    "maxCm": 3.5
+   },
+   "receiver": {
+    "meanCm": 0.7,
+    "maxCm": 2
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.2,
+    "maxCm": 7.7
+   },
+   "receiver": {
+    "meanCm": 0.6,
+    "maxCm": 1.7
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 552,
+  "name": "Tilt A Whirl Driver",
+  "slot": 93,
+  "group": "other preview hold",
+  "continuation": 553,
+  "files": [
+   14910,
+   14911
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 0.5,
+   "maxCm": 1.1
+  },
+  "receiverSameFrame": {
+   "meanCm": 1.2,
+   "maxCm": 1.8
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -16,
+    0,
+    35
+   ],
+   "receiver": [
+    -2,
+    0,
+    12
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 38.5,
+   "maxCm": 39.2
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.3,
+    "maxCm": 1
+   },
+   "receiver": {
+    "meanCm": 1.2,
+    "maxCm": 1.8
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.5,
+    "maxCm": 1.1
+   },
+   "receiver": {
+    "meanCm": 1.2,
+    "maxCm": 1.8
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 654,
+  "name": "Shoulder Thrusts",
+  "slot": 108,
+  "group": "other preview hold",
+  "continuation": 655,
+  "files": [
+   15574,
+   15575
+  ],
+  "loopSamples": 22,
+  "actorSameFrame": {
+   "meanCm": 2.6,
+   "maxCm": 4.5
+  },
+  "receiverSameFrame": {
+   "meanCm": 1,
+   "maxCm": 2.3
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    0,
+    -27
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 29.3,
+   "maxCm": 31.1
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 2.6,
+    "maxCm": 4.5
+   },
+   "receiver": {
+    "meanCm": 1.1,
+    "maxCm": 2.8
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.5,
+    "maxCm": 3
+   },
+   "receiver": {
+    "meanCm": 1.2,
+    "maxCm": 2.6
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 638,
+  "name": "rev 1/4 HH",
+  "slot": 109,
+  "group": "other preview hold",
+  "continuation": 165,
+  "files": [
+   13599,
+   13600
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 92.9,
+   "maxCm": 93.5
+  },
+  "receiverSameFrame": {
+   "meanCm": 49.2,
+   "maxCm": 50.4
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    0,
+    96
+   ],
+   "receiver": [
+    0,
+    0,
+    -58
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 3.2,
+   "maxCm": 4
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.6,
+    "maxCm": 1.1
+   },
+   "receiver": {
+    "meanCm": 0.5,
+    "maxCm": 1.6
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.1,
+    "maxCm": 2
+   },
+   "receiver": {
+    "meanCm": 1.6,
+    "maxCm": 3.1
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 648,
+  "name": "Knee Strikes",
+  "slot": 113,
+  "group": "other preview hold",
+  "continuation": 649,
+  "files": [
+   15564,
+   15565
+  ],
+  "loopSamples": 42,
+  "actorSameFrame": {
+   "meanCm": 4.3,
+   "maxCm": 8.5
+  },
+  "receiverSameFrame": {
+   "meanCm": 1.2,
+   "maxCm": 2
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    0,
+    -47
+   ],
+   "receiver": [
+    0,
+    0,
+    1
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 44.6,
+   "maxCm": 48
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 4.7,
+    "maxCm": 9.2
+   },
+   "receiver": {
+    "meanCm": 0,
+    "maxCm": 0.2
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 4,
+    "maxCm": 6.2
+   },
+   "receiver": {
+    "meanCm": 1.2,
+    "maxCm": 2
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 645,
+  "name": "Foot Choke",
+  "slot": 118,
+  "group": "other preview hold",
+  "continuation": 646,
+  "files": [
+   15512,
+   15513
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 0.9,
+   "maxCm": 1.8
+  },
+  "receiverSameFrame": {
+   "meanCm": 1,
+   "maxCm": 2.3
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -45,
+    0,
+    1
+   ],
+   "receiver": [
+    0,
+    0,
+    16
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 45.3,
+   "maxCm": 46.1
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.9,
+    "maxCm": 1.7
+   },
+   "receiver": {
+    "meanCm": 0.7,
+    "maxCm": 2.5
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.9,
+    "maxCm": 1.8
+   },
+   "receiver": {
+    "meanCm": 1,
+    "maxCm": 2.3
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 886,
+  "name": "Unnamed N11011AC",
+  "slot": 191,
+  "group": "other preview hold",
+  "continuation": 887,
+  "files": [
+   15022,
+   15023
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 29.7,
+   "maxCm": 31.3
+  },
+  "receiverSameFrame": {
+   "meanCm": 154.7,
+   "maxCm": 155.4
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    32,
+    0,
+    -3
+   ],
+   "receiver": [
+    -92,
+    0,
+    105
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 4.9,
+   "maxCm": 7.2
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 1,
+    "maxCm": 2.1
+   },
+   "receiver": {
+    "meanCm": 0.8,
+    "maxCm": 2.1
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 2.1,
+    "maxCm": 5
+   },
+   "receiver": {
+    "meanCm": 1.6,
+    "maxCm": 2.9
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 1594,
+  "name": "(( no name OK ))Triangle Hold",
+  "slot": 253,
+  "group": "other preview hold",
+  "continuation": 1595,
+  "files": [
+   16270,
+   16271
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 0.9,
+   "maxCm": 2.1
+  },
+  "receiverSameFrame": {
+   "meanCm": 1.6,
+   "maxCm": 6.8
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -88,
+    0,
+    16
+   ],
+   "receiver": [
+    44,
+    0,
+    2
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 89.4,
+   "maxCm": 90.4
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.9,
+    "maxCm": 2.1
+   },
+   "receiver": {
+    "meanCm": 1.6,
+    "maxCm": 6.8
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.9,
+    "maxCm": 2.1
+   },
+   "receiver": {
+    "meanCm": 1.6,
+    "maxCm": 6.8
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 2081,
+  "name": "Shoulder Thrusts",
+  "slot": 10,
+  "group": "other preview hold",
+  "continuation": 2082,
+  "files": [
+   13967,
+   13968
+  ],
+  "loopSamples": 42,
+  "actorSameFrame": {
+   "meanCm": 1.9,
+   "maxCm": 3.3
+  },
+  "receiverSameFrame": {
+   "meanCm": 1.9,
+   "maxCm": 2.9
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    0,
+    -34
+   ],
+   "receiver": [
+    0,
+    0,
+    9
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 35.1,
+   "maxCm": 36.4
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 1.9,
+    "maxCm": 3.3
+   },
+   "receiver": {
+    "meanCm": 1.9,
+    "maxCm": 2.9
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.2,
+    "maxCm": 2
+   },
+   "receiver": {
+    "meanCm": 1.8,
+    "maxCm": 3.2
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 2059,
+  "name": "Knee Strikes 01",
+  "slot": 45,
+  "group": "other preview hold",
+  "continuation": 2060,
+  "files": [
+   13335,
+   13336
+  ],
+  "loopSamples": 18,
+  "actorSameFrame": {
+   "meanCm": 4,
+   "maxCm": 8.6
+  },
+  "receiverSameFrame": {
+   "meanCm": 2.8,
+   "maxCm": 6.2
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    19,
+    0,
+    28
+   ],
+   "receiver": [
+    -11,
+    0,
+    -15
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 36.2,
+   "maxCm": 42.2
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 3.4,
+    "maxCm": 8.4
+   },
+   "receiver": {
+    "meanCm": 1.1,
+    "maxCm": 3.1
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 3.8,
+    "maxCm": 7.6
+   },
+   "receiver": {
+    "meanCm": 2.2,
+    "maxCm": 5.8
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 397,
+  "name": "School Boy",
+  "slot": 77,
+  "group": "other preview hold",
+  "continuation": 398,
+  "files": [
+   14416,
+   14417
+  ],
+  "loopSamples": 15,
+  "actorSameFrame": {
+   "meanCm": 2.1,
+   "maxCm": 6.4
+  },
+  "receiverSameFrame": {
+   "meanCm": 0.9,
+   "maxCm": 3.8
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    17,
+    0,
+    -31
+   ],
+   "receiver": [
+    -6,
+    0,
+    -65
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 35.8,
+   "maxCm": 36.8
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.5,
+    "maxCm": 0.8
+   },
+   "receiver": {
+    "meanCm": 0.5,
+    "maxCm": 2.8
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.5,
+    "maxCm": 5.6
+   },
+   "receiver": {
+    "meanCm": 1,
+    "maxCm": 4.1
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 449,
+  "name": "Rear Naked Choke",
+  "slot": 81,
+  "group": "other preview hold",
+  "continuation": 450,
+  "files": [
+   14620,
+   14621
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 0.8,
+   "maxCm": 1.9
+  },
+  "receiverSameFrame": {
+   "meanCm": 1.2,
+   "maxCm": 4.4
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    19,
+    0,
+    20
+   ],
+   "receiver": [
+    39,
+    0,
+    -4
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 27.4,
+   "maxCm": 28.2
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.8,
+    "maxCm": 1.9
+   },
+   "receiver": {
+    "meanCm": 1.2,
+    "maxCm": 4.4
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.8,
+    "maxCm": 1.9
+   },
+   "receiver": {
+    "meanCm": 1.7,
+    "maxCm": 5.2
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 535,
+  "name": "Sleeper Hold",
+  "slot": 91,
+  "group": "other preview hold",
+  "continuation": 536,
+  "files": [
+   14855,
+   14856
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 0.6,
+   "maxCm": 1.4
+  },
+  "receiverSameFrame": {
+   "meanCm": 0.9,
+   "maxCm": 3.1
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -8,
+    0,
+    65
+   ],
+   "receiver": [
+    4,
+    0,
+    47
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 65.4,
+   "maxCm": 65.9
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.5,
+    "maxCm": 1.1
+   },
+   "receiver": {
+    "meanCm": 0.9,
+    "maxCm": 3.1
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.2,
+    "maxCm": 2.1
+   },
+   "receiver": {
+    "meanCm": 0.9,
+    "maxCm": 3.1
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 504,
+  "name": "Lou Thesz Press Knuckle",
+  "slot": 93,
+  "group": "other preview hold",
+  "continuation": 505,
+  "files": [
+   14985,
+   14986
+  ],
+  "loopSamples": 20,
+  "actorSameFrame": {
+   "meanCm": 3.2,
+   "maxCm": 12
+  },
+  "receiverSameFrame": {
+   "meanCm": 2.2,
+   "maxCm": 12.1
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    14,
+    0,
+    80
+   ],
+   "receiver": [
+    1,
+    0,
+    -34
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 81.8,
+   "maxCm": 84.7
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 3,
+    "maxCm": 12.1
+   },
+   "receiver": {
+    "meanCm": 2.2,
+    "maxCm": 11.9
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 3.2,
+    "maxCm": 12
+   },
+   "receiver": {
+    "meanCm": 2.2,
+    "maxCm": 12.1
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 660,
+  "name": "10 Punch",
+  "slot": 113,
+  "group": "other preview hold",
+  "continuation": 661,
+  "files": [
+   15522,
+   15523
+  ],
+  "loopSamples": 20,
+  "actorSameFrame": {
+   "meanCm": 1.1,
+   "maxCm": 3.6
+  },
+  "receiverSameFrame": {
+   "meanCm": 0.1,
+   "maxCm": 0.5
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    0,
+    43
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 43.3,
+   "maxCm": 44.8
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0,
+    "maxCm": 0
+   },
+   "receiver": {
+    "meanCm": 0,
+    "maxCm": 0
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.3,
+    "maxCm": 4.3
+   },
+   "receiver": {
+    "meanCm": 0.1,
+    "maxCm": 0.5
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 869,
+  "name": "Unnamed N11531AC",
+  "slot": 199,
+  "group": "other preview hold",
+  "continuation": 870,
+  "files": [
+   13165,
+   13166
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 21,
+   "maxCm": 22
+  },
+  "receiverSameFrame": {
+   "meanCm": 52.3,
+   "maxCm": 54
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -20,
+    0,
+    11
+   ],
+   "receiver": [
+    -3,
+    0,
+    52
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 3,
+   "maxCm": 4.2
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 1.2,
+    "maxCm": 2.5
+   },
+   "receiver": {
+    "meanCm": 0.7,
+    "maxCm": 2.4
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.9,
+    "maxCm": 4.6
+   },
+   "receiver": {
+    "meanCm": 1.2,
+    "maxCm": 2.2
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 188,
+  "name": "Rope Drop Clothesline",
+  "slot": 35,
+  "group": "other preview hold",
+  "continuation": 189,
+  "files": [
+   13477,
+   13478
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 109.2,
+   "maxCm": 113.6
+  },
+  "receiverSameFrame": {
+   "meanCm": 22.5,
+   "maxCm": 23.1
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    24,
+    0,
+    104
+   ],
+   "receiver": [
+    -3,
+    0,
+    -30
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 2.8,
+   "maxCm": 6.9
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 1.4,
+    "maxCm": 4.7
+   },
+   "receiver": {
+    "meanCm": 1.4,
+    "maxCm": 3.9
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.7,
+    "maxCm": 4.7
+   },
+   "receiver": {
+    "meanCm": 1.1,
+    "maxCm": 2.4
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 80,
+  "name": "Choke Takedown",
+  "slot": 40,
+  "group": "other preview hold",
+  "continuation": 81,
+  "files": [
+   13819,
+   13820
+  ],
+  "loopSamples": 22,
+  "actorSameFrame": {
+   "meanCm": 2.5,
+   "maxCm": 4.3
+  },
+  "receiverSameFrame": {
+   "meanCm": 1.1,
+   "maxCm": 4.3
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    40,
+    0,
+    167
+   ],
+   "receiver": [
+    0,
+    0,
+    -74
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 172.2,
+   "maxCm": 173.3
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 1.6,
+    "maxCm": 2.7
+   },
+   "receiver": {
+    "meanCm": 1.6,
+    "maxCm": 5.2
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.7,
+    "maxCm": 3.1
+   },
+   "receiver": {
+    "meanCm": 1.1,
+    "maxCm": 4.3
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 62,
+  "name": "rev 2/4 Rana",
+  "slot": 62,
+  "group": "other preview hold",
+  "continuation": 63,
+  "files": [
+   13687,
+   13688
+  ],
+  "loopSamples": 24,
+  "actorSameFrame": {
+   "meanCm": 35,
+   "maxCm": 36.6
+  },
+  "receiverSameFrame": {
+   "meanCm": 34.3,
+   "maxCm": 35
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    0,
+    -37
+   ],
+   "receiver": [
+    0,
+    0,
+    126
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 2.2,
+   "maxCm": 3.4
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.3,
+    "maxCm": 0.8
+   },
+   "receiver": {
+    "meanCm": 0.2,
+    "maxCm": 1
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.3,
+    "maxCm": 2.5
+   },
+   "receiver": {
+    "meanCm": 1.2,
+    "maxCm": 3.6
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 385,
+  "name": "Abdominal Stretch",
+  "slot": 77,
+  "group": "other preview hold",
+  "continuation": 386,
+  "files": [
+   14396,
+   14397
+  ],
+  "loopSamples": 29,
+  "actorSameFrame": {
+   "meanCm": 0.6,
+   "maxCm": 1.2
+  },
+  "receiverSameFrame": {
+   "meanCm": 0.8,
+   "maxCm": 2.2
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    15,
+    0,
+    50
+   ],
+   "receiver": [
+    0,
+    0,
+    41
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 52.2,
+   "maxCm": 52.7
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.3,
+    "maxCm": 0.6
+   },
+   "receiver": {
+    "meanCm": 0.4,
+    "maxCm": 0.9
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.6,
+    "maxCm": 1.2
+   },
+   "receiver": {
+    "meanCm": 1.4,
+    "maxCm": 3
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 493,
+  "name": "Double Handed Choke Lift",
+  "slot": 91,
+  "group": "other preview hold",
+  "continuation": 235,
+  "files": [
+   13807,
+   13808
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 5.2,
+   "maxCm": 6.8
+  },
+  "receiverSameFrame": {
+   "meanCm": 48,
+   "maxCm": 51.3
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    0,
+    -6
+   ],
+   "receiver": [
+    0,
+    0,
+    47
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 1.2,
+   "maxCm": 2
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0,
+    "maxCm": 0
+   },
+   "receiver": {
+    "meanCm": 1.6,
+    "maxCm": 8.4
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.8,
+    "maxCm": 2
+   },
+   "receiver": {
+    "meanCm": 3.3,
+    "maxCm": 28
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 234,
+  "name": "Two Handed Choke Lift",
+  "slot": 45,
+  "group": "other preview hold",
+  "continuation": 235,
+  "files": [
+   13807,
+   13808
+  ],
+  "loopSamples": 30,
+  "actorSameFrame": {
+   "meanCm": 5.2,
+   "maxCm": 6.1
+  },
+  "receiverSameFrame": {
+   "meanCm": 50.3,
+   "maxCm": 54.7
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    0,
+    -13
+   ],
+   "receiver": [
+    0,
+    0,
+    49
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 7.9,
+   "maxCm": 9
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0,
+    "maxCm": 0
+   },
+   "receiver": {
+    "meanCm": 1.6,
+    "maxCm": 8.4
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.7,
+    "maxCm": 1.2
+   },
+   "receiver": {
+    "meanCm": 1.2,
+    "maxCm": 5.9
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ },
+ {
+  "record": 403,
+  "name": "Sleeper Hold",
+  "slot": 77,
+  "group": "other preview hold",
+  "continuation": 404,
+  "files": [
+   14386,
+   14387
+  ],
+  "loopSamples": 29,
+  "actorSameFrame": {
+   "meanCm": 0.5,
+   "maxCm": 1.1
+  },
+  "receiverSameFrame": {
+   "meanCm": 0.9,
+   "maxCm": 3.1
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    0,
+    26
+   ],
+   "receiver": [
+    0,
+    0,
+    41
+   ]
+  },
+  "actorJumpEngineNow": {
+   "meanCm": 26.1,
+   "maxCm": 26.5
+  },
+  "loopSeam": {
+   "actor": {
+    "meanCm": 0.6,
+    "maxCm": 1.8
+   },
+   "receiver": {
+    "meanCm": 0.6,
+    "maxCm": 1.2
+   }
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.5,
+    "maxCm": 1.1
+   },
+   "receiver": {
+    "meanCm": 0.9,
+    "maxCm": 3.1
+   }
+  },
+  "part1Placement": null,
+  "derivedContinuationPlacement": null
+ }
+]

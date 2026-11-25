@@ -1,0 +1,8164 @@
+{
+ "generated_by": "docs/animations/mat-source-packet/scripts/analyze.mjs",
+ "method": "Joint positions in cm from the GLBs (glb.mjs mirrors src/data/combat/clips.ts numericClip). Pose distances are pelvis-relative means over the 19 joints. 'bent' is the first frame of 12358. Grip is the median, over the second half of the move, of the nearest distance from either actor hand to any receiver joint, with the receiver at translation 0 and yaw 0 or 180.",
+ "references": {
+  "stance": {
+   "pelvis": [
+    0,
+    88,
+    0
+   ],
+   "head": [
+    -1,
+    148,
+    12
+   ],
+   "spine": [
+    -0.03,
+    0.98,
+    0.2
+   ],
+   "facing": [
+    -0.17,
+    -0.2,
+    0.97
+   ],
+   "lying": null,
+   "nearest": [
+    {
+     "pose": "stance",
+     "meanCm": 0
+    },
+    {
+     "pose": "bent",
+     "meanCm": 34.9
+    }
+   ]
+  },
+  "bent": {
+   "pelvis": [
+    0,
+    69,
+    2
+   ],
+   "head": [
+    -2,
+    101,
+    45
+   ],
+   "spine": [
+    -0.02,
+    0.62,
+    0.78
+   ],
+   "facing": [
+    -0.13,
+    -0.78,
+    0.62
+   ],
+   "lying": null,
+   "nearest": [
+    {
+     "pose": "bent",
+     "meanCm": 0
+    },
+    {
+     "pose": "stance",
+     "meanCm": 34.9
+    }
+   ]
+  },
+  "lyingFaceUp": {
+   "pelvis": [
+    0,
+    18,
+    -10
+   ],
+   "head": [
+    0,
+    15,
+    -72
+   ],
+   "spine": [
+    0,
+    -0.02,
+    -1
+   ],
+   "facing": [
+    0,
+    1,
+    -0.02
+   ],
+   "lying": "face up",
+   "nearest": [
+    {
+     "pose": "lyingFaceUp",
+     "meanCm": 0
+    },
+    {
+     "pose": "lyingFaceDown",
+     "meanCm": 58.7
+    }
+   ]
+  },
+  "lyingFaceDown": {
+   "pelvis": [
+    0,
+    19,
+    10
+   ],
+   "head": [
+    0,
+    14,
+    70
+   ],
+   "spine": [
+    0,
+    -0.03,
+    1
+   ],
+   "facing": [
+    0.03,
+    -1,
+    -0.03
+   ],
+   "lying": "face down",
+   "nearest": [
+    {
+     "pose": "lyingFaceDown",
+     "meanCm": 0
+    },
+    {
+     "pose": "lyingFaceUp",
+     "meanCm": 58.7
+    }
+   ]
+  }
+ },
+ "shared": {
+  "pin": [
+   {
+    "file": 11977,
+    "clip": "pinning-11977",
+    "name": "Pinning",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      36,
+      36
+     ],
+     "head": [
+      0,
+      44,
+      97
+     ],
+     "spine": [
+      0.01,
+      0.12,
+      0.99
+     ],
+     "facing": [
+      -0.06,
+      -0.99,
+      0.12
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 38.5
+      },
+      {
+       "pose": "bent",
+       "meanCm": 54.4
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      36,
+      36
+     ],
+     "head": [
+      0,
+      44,
+      97
+     ],
+     "spine": [
+      0.01,
+      0.12,
+      0.99
+     ],
+     "facing": [
+      -0.06,
+      -0.99,
+      0.12
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 38.5
+      },
+      {
+       "pose": "bent",
+       "meanCm": 54.4
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12256,
+    "clip": "pinning-approach-1-step-1",
+    "name": "Pinning, approach 1, step 1",
+    "playedHalfFrames": 16,
+    "first": {
+     "pelvis": [
+      0,
+      67,
+      2
+     ],
+     "head": [
+      -2,
+      100,
+      47
+     ],
+     "spine": [
+      -0.03,
+      0.63,
+      0.78
+     ],
+     "facing": [
+      -0.13,
+      -0.77,
+      0.62
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 2.7
+      },
+      {
+       "pose": "stance",
+       "meanCm": 35.9
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      36,
+      36
+     ],
+     "head": [
+      0,
+      45,
+      97
+     ],
+     "spine": [
+      0.01,
+      0.14,
+      0.99
+     ],
+     "facing": [
+      -0.07,
+      -0.99,
+      0.14
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 38.9
+      },
+      {
+       "pose": "bent",
+       "meanCm": 54.2
+      }
+     ]
+    },
+    "pelvisTravelCm": 34,
+    "loopSeamMeanCm": 52.1
+   },
+   {
+    "file": 12257,
+    "clip": "pinned-approach-1-step-1",
+    "name": "Pinned, approach 1, step 1",
+    "playedHalfFrames": 16,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0.02,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.8
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.5
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 13.1
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.8
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 12.6
+   },
+   {
+    "file": 12258,
+    "clip": "pinning-approach-1-step-2",
+    "name": "Pinning, approach 1, step 2",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      36,
+      36
+     ],
+     "head": [
+      0,
+      44,
+      97
+     ],
+     "spine": [
+      0.01,
+      0.12,
+      0.99
+     ],
+     "facing": [
+      -0.06,
+      -0.99,
+      0.12
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 38.5
+      },
+      {
+       "pose": "bent",
+       "meanCm": 54.4
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      36,
+      36
+     ],
+     "head": [
+      0,
+      44,
+      97
+     ],
+     "spine": [
+      0.01,
+      0.12,
+      0.99
+     ],
+     "facing": [
+      -0.06,
+      -0.99,
+      0.12
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 38.5
+      },
+      {
+       "pose": "bent",
+       "meanCm": 54.4
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12259,
+    "clip": "pinned-approach-1-step-2",
+    "name": "Pinned, approach 1, step 2",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 13.1
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.8
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 13.1
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.8
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12260,
+    "clip": "pinning-approach-1-step-3",
+    "name": "Pinning, approach 1, step 3",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      36,
+      36
+     ],
+     "head": [
+      0,
+      44,
+      97
+     ],
+     "spine": [
+      0.01,
+      0.12,
+      0.99
+     ],
+     "facing": [
+      -0.06,
+      -0.99,
+      0.12
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 38.5
+      },
+      {
+       "pose": "bent",
+       "meanCm": 54.4
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      -90,
+      18,
+      17
+     ],
+     "head": [
+      -90,
+      16,
+      79
+     ],
+     "spine": [
+      0,
+      -0.02,
+      1
+     ],
+     "facing": [
+      0,
+      1,
+      0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 38.2
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 77.1
+      }
+     ]
+    },
+    "pelvisTravelCm": 92,
+    "loopSeamMeanCm": 56.4
+   },
+   {
+    "file": 12261,
+    "clip": "pinned-approach-1-step-3",
+    "name": "Pinned, approach 1, step 3",
+    "playedHalfFrames": 38,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 13.1
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.8
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -13
+     ],
+     "head": [
+      0,
+      16,
+      -75
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.4
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.6
+      }
+     ]
+    },
+    "pelvisTravelCm": 3,
+    "loopSeamMeanCm": 13.1
+   },
+   {
+    "file": 12262,
+    "clip": "pinning-approach-1-step-4",
+    "name": "Pinning, approach 1, step 4",
+    "playedHalfFrames": 36,
+    "first": {
+     "pelvis": [
+      0,
+      36,
+      36
+     ],
+     "head": [
+      0,
+      44,
+      97
+     ],
+     "spine": [
+      0.01,
+      0.12,
+      0.99
+     ],
+     "facing": [
+      -0.06,
+      -0.99,
+      0.12
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 38.5
+      },
+      {
+       "pose": "bent",
+       "meanCm": 54.4
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      11,
+      90,
+      -11
+     ],
+     "head": [
+      7,
+      150,
+      -2
+     ],
+     "spine": [
+      -0.04,
+      0.98,
+      0.17
+     ],
+     "facing": [
+      -0.48,
+      -0.17,
+      0.86
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "stance",
+       "meanCm": 15.2
+      },
+      {
+       "pose": "bent",
+       "meanCm": 38.3
+      }
+     ]
+    },
+    "pelvisTravelCm": 48.3,
+    "loopSeamMeanCm": 88.7
+   },
+   {
+    "file": 12263,
+    "clip": "pinned-approach-1-step-4",
+    "name": "Pinned, approach 1, step 4",
+    "playedHalfFrames": 13,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 13.1
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.8
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -13
+     ],
+     "head": [
+      0,
+      16,
+      -74
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 1.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.3
+      }
+     ]
+    },
+    "pelvisTravelCm": 2.5,
+    "loopSeamMeanCm": 12
+   },
+   {
+    "file": 12264,
+    "clip": "unnamed-12264",
+    "name": "Unnamed 12264",
+    "playedHalfFrames": 29,
+    "first": {
+     "pelvis": [
+      0,
+      36,
+      36
+     ],
+     "head": [
+      0,
+      44,
+      97
+     ],
+     "spine": [
+      0.01,
+      0.12,
+      0.99
+     ],
+     "facing": [
+      -0.06,
+      -0.99,
+      0.12
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 38.5
+      },
+      {
+       "pose": "bent",
+       "meanCm": 54.4
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      -90,
+      18,
+      17
+     ],
+     "head": [
+      -90,
+      16,
+      79
+     ],
+     "spine": [
+      0,
+      -0.01,
+      1
+     ],
+     "facing": [
+      -0.02,
+      1,
+      0.01
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 38.6
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 77.3
+      }
+     ]
+    },
+    "pelvisTravelCm": 92,
+    "loopSeamMeanCm": 56.5
+   },
+   {
+    "file": 12265,
+    "clip": "unnamed-12265",
+    "name": "Unnamed 12265",
+    "playedHalfFrames": 23,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 13.1
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.8
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -13
+     ],
+     "head": [
+      0,
+      16,
+      -75
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0.01,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.8
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.5
+      }
+     ]
+    },
+    "pelvisTravelCm": 3,
+    "loopSeamMeanCm": 12.8
+   },
+   {
+    "file": 12266,
+    "clip": "pinning-approach-2-step-1",
+    "name": "Pinning, approach 2, step 1",
+    "playedHalfFrames": 14,
+    "first": {
+     "pelvis": [
+      0,
+      67,
+      5
+     ],
+     "head": [
+      -2,
+      101,
+      48
+     ],
+     "spine": [
+      -0.02,
+      0.65,
+      0.76
+     ],
+     "facing": [
+      -0.14,
+      -0.75,
+      0.64
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 2.4
+      },
+      {
+       "pose": "stance",
+       "meanCm": 34.9
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      39,
+      80
+     ],
+     "head": [
+      0,
+      39,
+      140
+     ],
+     "spine": [
+      0,
+      0.06,
+      1
+     ],
+     "facing": [
+      0,
+      -1,
+      0.06
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 34.9
+      },
+      {
+       "pose": "bent",
+       "meanCm": 56.1
+      }
+     ]
+    },
+    "pelvisTravelCm": 75,
+    "loopSeamMeanCm": 54.6
+   },
+   {
+    "file": 12267,
+    "clip": "pinned-approach-2-step-1",
+    "name": "Pinned, approach 2, step 1",
+    "playedHalfFrames": 14,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12268,
+    "clip": "pinning-approach-2-step-2",
+    "name": "Pinning, approach 2, step 2",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      40,
+      80
+     ],
+     "head": [
+      0,
+      38,
+      141
+     ],
+     "spine": [
+      0,
+      0.02,
+      1
+     ],
+     "facing": [
+      -0.01,
+      -1,
+      0.02
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 34.8
+      },
+      {
+       "pose": "bent",
+       "meanCm": 56.1
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      40,
+      80
+     ],
+     "head": [
+      0,
+      38,
+      141
+     ],
+     "spine": [
+      0,
+      0.02,
+      1
+     ],
+     "facing": [
+      -0.01,
+      -1,
+      0.02
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 34.8
+      },
+      {
+       "pose": "bent",
+       "meanCm": 56.1
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12269,
+    "clip": "pinned-approach-2-step-2",
+    "name": "Pinned, approach 2, step 2",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12270,
+    "clip": "pinning-approach-2-step-3",
+    "name": "Pinning, approach 2, step 3",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      40,
+      80
+     ],
+     "head": [
+      0,
+      38,
+      141
+     ],
+     "spine": [
+      0,
+      0.03,
+      1
+     ],
+     "facing": [
+      -0.01,
+      -1,
+      0.03
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 35
+      },
+      {
+       "pose": "bent",
+       "meanCm": 55.9
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      -91,
+      18,
+      60
+     ],
+     "head": [
+      -131,
+      16,
+      107
+     ],
+     "spine": [
+      -0.65,
+      -0.02,
+      0.76
+     ],
+     "facing": [
+      -0.01,
+      1,
+      0.01
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 42.9
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 72.3
+      }
+     ]
+    },
+    "pelvisTravelCm": 93.2,
+    "loopSeamMeanCm": 55.9
+   },
+   {
+    "file": 12271,
+    "clip": "pinned-approach-2-step-3",
+    "name": "Pinned, approach 2, step 3",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12272,
+    "clip": "pinning-approach-2-step-4",
+    "name": "Pinning, approach 2, step 4",
+    "playedHalfFrames": 58,
+    "first": {
+     "pelvis": [
+      0,
+      40,
+      80
+     ],
+     "head": [
+      0,
+      38,
+      141
+     ],
+     "spine": [
+      0,
+      0.03,
+      1
+     ],
+     "facing": [
+      -0.01,
+      -1,
+      0.03
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 35
+      },
+      {
+       "pose": "bent",
+       "meanCm": 55.9
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      90,
+      32
+     ],
+     "head": [
+      -4,
+      150,
+      41
+     ],
+     "spine": [
+      -0.04,
+      0.98,
+      0.17
+     ],
+     "facing": [
+      -0.48,
+      -0.17,
+      0.86
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "stance",
+       "meanCm": 15.1
+      },
+      {
+       "pose": "bent",
+       "meanCm": 38.3
+      }
+     ]
+    },
+    "pelvisTravelCm": 48,
+    "loopSeamMeanCm": 89.7
+   },
+   {
+    "file": 12273,
+    "clip": "pinned-approach-2-step-4",
+    "name": "Pinned, approach 2, step 4",
+    "playedHalfFrames": 58,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12274,
+    "clip": "unnamed-12274",
+    "name": "Unnamed 12274",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      40,
+      80
+     ],
+     "head": [
+      0,
+      38,
+      141
+     ],
+     "spine": [
+      0,
+      0.03,
+      1
+     ],
+     "facing": [
+      -0.01,
+      -1,
+      0.03
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 35
+      },
+      {
+       "pose": "bent",
+       "meanCm": 55.9
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      -81,
+      18,
+      60
+     ],
+     "head": [
+      -121,
+      16,
+      107
+     ],
+     "spine": [
+      -0.64,
+      -0.02,
+      0.76
+     ],
+     "facing": [
+      -0.01,
+      1,
+      0.01
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 43.1
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 72.4
+      }
+     ]
+    },
+    "pelvisTravelCm": 83.4,
+    "loopSeamMeanCm": 56
+   },
+   {
+    "file": 12275,
+    "clip": "pinned-12275",
+    "name": "Pinned",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12276,
+    "clip": "pinning-approach-3-step-1",
+    "name": "Pinning, approach 3, step 1",
+    "playedHalfFrames": 18,
+    "first": {
+     "pelvis": [
+      -3,
+      68,
+      5
+     ],
+     "head": [
+      -2,
+      102,
+      48
+     ],
+     "spine": [
+      0.02,
+      0.65,
+      0.76
+     ],
+     "facing": [
+      -0.11,
+      -0.75,
+      0.65
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 2.8
+      },
+      {
+       "pose": "stance",
+       "meanCm": 35.3
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      -35,
+      27,
+      176
+     ],
+     "head": [
+      2,
+      47,
+      218
+     ],
+     "spine": [
+      0.64,
+      0.44,
+      0.63
+     ],
+     "facing": [
+      -0.05,
+      0.84,
+      -0.54
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 49.6
+      },
+      {
+       "pose": "bent",
+       "meanCm": 60.3
+      }
+     ]
+    },
+    "pelvisTravelCm": 174,
+    "loopSeamMeanCm": 60.6
+   },
+   {
+    "file": 12277,
+    "clip": "pinned-approach-3-step-1",
+    "name": "Pinned, approach 3, step 1",
+    "playedHalfFrames": 18,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      31,
+      -16
+     ],
+     "head": [
+      2,
+      18,
+      -71
+     ],
+     "spine": [
+      0.07,
+      -0.31,
+      -0.95
+     ],
+     "facing": [
+      0.06,
+      0.95,
+      -0.31
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 32.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 62.5
+      }
+     ]
+    },
+    "pelvisTravelCm": 6,
+    "loopSeamMeanCm": 32.1
+   },
+   {
+    "file": 12278,
+    "clip": "pinning-approach-3-step-2",
+    "name": "Pinning, approach 3, step 2",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      -33,
+      27,
+      179
+     ],
+     "head": [
+      7,
+      45,
+      219
+     ],
+     "spine": [
+      0.68,
+      0.42,
+      0.61
+     ],
+     "facing": [
+      -0.13,
+      0.88,
+      -0.46
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 49.8
+      },
+      {
+       "pose": "bent",
+       "meanCm": 59.3
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      -33,
+      27,
+      179
+     ],
+     "head": [
+      7,
+      45,
+      219
+     ],
+     "spine": [
+      0.68,
+      0.42,
+      0.61
+     ],
+     "facing": [
+      -0.13,
+      0.88,
+      -0.46
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 49.8
+      },
+      {
+       "pose": "bent",
+       "meanCm": 59.3
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12279,
+    "clip": "pinned-approach-3-step-2",
+    "name": "Pinned, approach 3, step 2",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      31,
+      -16
+     ],
+     "head": [
+      2,
+      19,
+      -70
+     ],
+     "spine": [
+      0.08,
+      -0.3,
+      -0.95
+     ],
+     "facing": [
+      0.04,
+      0.95,
+      -0.3
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 33.1
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 62.5
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      31,
+      -16
+     ],
+     "head": [
+      2,
+      19,
+      -70
+     ],
+     "spine": [
+      0.08,
+      -0.3,
+      -0.95
+     ],
+     "facing": [
+      0.04,
+      0.95,
+      -0.3
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 33.1
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 62.5
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12280,
+    "clip": "pinning-approach-3-step-3",
+    "name": "Pinning, approach 3, step 3",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      -33,
+      27,
+      179
+     ],
+     "head": [
+      6,
+      45,
+      220
+     ],
+     "spine": [
+      0.67,
+      0.42,
+      0.61
+     ],
+     "facing": [
+      -0.13,
+      0.88,
+      -0.46
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 49.8
+      },
+      {
+       "pose": "bent",
+       "meanCm": 59.3
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      -103,
+      18,
+      183
+     ],
+     "head": [
+      -124,
+      13,
+      239
+     ],
+     "spine": [
+      -0.35,
+      -0.03,
+      0.94
+     ],
+     "facing": [
+      0.03,
+      -1,
+      -0.02
+     ],
+     "lying": "face down",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 14
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 58.3
+      }
+     ]
+    },
+    "pelvisTravelCm": 70.1,
+    "loopSeamMeanCm": 54.2
+   },
+   {
+    "file": 12281,
+    "clip": "pinned-approach-3-step-3",
+    "name": "Pinned, approach 3, step 3",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      31,
+      -16
+     ],
+     "head": [
+      2,
+      19,
+      -70
+     ],
+     "spine": [
+      0.08,
+      -0.3,
+      -0.95
+     ],
+     "facing": [
+      0.04,
+      0.95,
+      -0.3
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 33.1
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 62.5
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 6,
+    "loopSeamMeanCm": 33.1
+   },
+   {
+    "file": 12282,
+    "clip": "pinning-approach-3-step-4",
+    "name": "Pinning, approach 3, step 4",
+    "playedHalfFrames": 45,
+    "first": {
+     "pelvis": [
+      -33,
+      27,
+      179
+     ],
+     "head": [
+      7,
+      45,
+      219
+     ],
+     "spine": [
+      0.68,
+      0.42,
+      0.61
+     ],
+     "facing": [
+      -0.13,
+      0.88,
+      -0.46
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 49.8
+      },
+      {
+       "pose": "bent",
+       "meanCm": 59.3
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      -118,
+      89,
+      147
+     ],
+     "head": [
+      -129,
+      150,
+      143
+     ],
+     "spine": [
+      -0.18,
+      0.98,
+      -0.05
+     ],
+     "facing": [
+      -0.88,
+      -0.18,
+      -0.44
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "stance",
+       "meanCm": 38.3
+      },
+      {
+       "pose": "bent",
+       "meanCm": 58.9
+      }
+     ]
+    },
+    "pelvisTravelCm": 90.8,
+    "loopSeamMeanCm": 72.5
+   },
+   {
+    "file": 12283,
+    "clip": "pinned-approach-3-step-4",
+    "name": "Pinned, approach 3, step 4",
+    "playedHalfFrames": 26,
+    "first": {
+     "pelvis": [
+      0,
+      31,
+      -16
+     ],
+     "head": [
+      2,
+      19,
+      -70
+     ],
+     "spine": [
+      0.08,
+      -0.3,
+      -0.95
+     ],
+     "facing": [
+      0.04,
+      0.95,
+      -0.3
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 33.1
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 62.5
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 6,
+    "loopSeamMeanCm": 33.1
+   },
+   {
+    "file": 12284,
+    "clip": "unnamed-12284",
+    "name": "Unnamed 12284",
+    "playedHalfFrames": 28,
+    "first": {
+     "pelvis": [
+      -33,
+      27,
+      179
+     ],
+     "head": [
+      7,
+      45,
+      219
+     ],
+     "spine": [
+      0.68,
+      0.42,
+      0.61
+     ],
+     "facing": [
+      -0.13,
+      0.88,
+      -0.46
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 49.8
+      },
+      {
+       "pose": "bent",
+       "meanCm": 59.3
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      -103,
+      18,
+      183
+     ],
+     "head": [
+      -124,
+      13,
+      239
+     ],
+     "spine": [
+      -0.35,
+      -0.03,
+      0.94
+     ],
+     "facing": [
+      0.03,
+      -1,
+      -0.02
+     ],
+     "lying": "face down",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 14
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 58.3
+      }
+     ]
+    },
+    "pelvisTravelCm": 70.1,
+    "loopSeamMeanCm": 54.4
+   },
+   {
+    "file": 12285,
+    "clip": "pinned-12285",
+    "name": "Pinned",
+    "playedHalfFrames": 28,
+    "first": {
+     "pelvis": [
+      0,
+      31,
+      -16
+     ],
+     "head": [
+      2,
+      19,
+      -70
+     ],
+     "spine": [
+      0.08,
+      -0.3,
+      -0.95
+     ],
+     "facing": [
+      0.04,
+      0.95,
+      -0.3
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 33.1
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 62.5
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 6,
+    "loopSeamMeanCm": 33.1
+   },
+   {
+    "file": 12286,
+    "clip": "pinning-approach-4-step-1",
+    "name": "Pinning, approach 4, step 1",
+    "playedHalfFrames": 20,
+    "first": {
+     "pelvis": [
+      0,
+      67,
+      4
+     ],
+     "head": [
+      -1,
+      102,
+      47
+     ],
+     "spine": [
+      -0.02,
+      0.66,
+      0.75
+     ],
+     "facing": [
+      -0.16,
+      -0.74,
+      0.65
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 2.8
+      },
+      {
+       "pose": "stance",
+       "meanCm": 34.8
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      36,
+      75
+     ],
+     "head": [
+      10,
+      51,
+      134
+     ],
+     "spine": [
+      0.2,
+      0.2,
+      0.96
+     ],
+     "facing": [
+      -0.71,
+      -0.64,
+      0.29
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 40.2
+      },
+      {
+       "pose": "bent",
+       "meanCm": 51.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 71,
+    "loopSeamMeanCm": 50.5
+   },
+   {
+    "file": 12287,
+    "clip": "pinned-approach-4-step-1",
+    "name": "Pinned, approach 4, step 1",
+    "playedHalfFrames": 20,
+    "first": {
+     "pelvis": [
+      5,
+      18,
+      -10
+     ],
+     "head": [
+      5,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 1.5
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.5
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      5,
+      18,
+      -10
+     ],
+     "head": [
+      5,
+      11,
+      -71
+     ],
+     "spine": [
+      0,
+      -0.09,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.09
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 32.3
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 71.8
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 31.9
+   },
+   {
+    "file": 12288,
+    "clip": "pinning-approach-4-step-2",
+    "name": "Pinning, approach 4, step 2",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      35,
+      75
+     ],
+     "head": [
+      11,
+      51,
+      133
+     ],
+     "spine": [
+      0.22,
+      0.22,
+      0.95
+     ],
+     "facing": [
+      -0.75,
+      -0.58,
+      0.31
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 40.6
+      },
+      {
+       "pose": "bent",
+       "meanCm": 52.1
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      35,
+      75
+     ],
+     "head": [
+      11,
+      51,
+      133
+     ],
+     "spine": [
+      0.22,
+      0.22,
+      0.95
+     ],
+     "facing": [
+      -0.75,
+      -0.58,
+      0.31
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 40.6
+      },
+      {
+       "pose": "bent",
+       "meanCm": 52.1
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12289,
+    "clip": "pinned-approach-4-step-2",
+    "name": "Pinned, approach 4, step 2",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      10,
+      17,
+      -10
+     ],
+     "head": [
+      10,
+      10,
+      -71
+     ],
+     "spine": [
+      0,
+      -0.09,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.09
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 32.9
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 71.5
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      10,
+      17,
+      -10
+     ],
+     "head": [
+      10,
+      10,
+      -71
+     ],
+     "spine": [
+      0,
+      -0.09,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.09
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 32.9
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 71.5
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12290,
+    "clip": "pinning-approach-4-step-3",
+    "name": "Pinning, approach 4, step 3",
+    "playedHalfFrames": 27,
+    "first": {
+     "pelvis": [
+      0,
+      35,
+      75
+     ],
+     "head": [
+      11,
+      52,
+      133
+     ],
+     "spine": [
+      0.22,
+      0.22,
+      0.95
+     ],
+     "facing": [
+      -0.74,
+      -0.6,
+      0.31
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 40.4
+      },
+      {
+       "pose": "bent",
+       "meanCm": 52.2
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      83,
+      17,
+      72
+     ],
+     "head": [
+      125,
+      17,
+      118
+     ],
+     "spine": [
+      0.67,
+      0,
+      0.74
+     ],
+     "facing": [
+      0.01,
+      1,
+      0
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 42.4
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 72.2
+      }
+     ]
+    },
+    "pelvisTravelCm": 83.6,
+    "loopSeamMeanCm": 49.2
+   },
+   {
+    "file": 12291,
+    "clip": "pinned-approach-4-step-3",
+    "name": "Pinned, approach 4, step 3",
+    "playedHalfFrames": 27,
+    "first": {
+     "pelvis": [
+      5,
+      18,
+      -10
+     ],
+     "head": [
+      5,
+      12,
+      -71
+     ],
+     "spine": [
+      0,
+      -0.08,
+      -1
+     ],
+     "facing": [
+      -0.01,
+      1,
+      -0.08
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 32.6
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 71.6
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      5,
+      18,
+      -10
+     ],
+     "head": [
+      5,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      -0.01,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 1.1
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.5
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 32.4
+   },
+   {
+    "file": 12292,
+    "clip": "pinning-approach-4-step-4",
+    "name": "Pinning, approach 4, step 4",
+    "playedHalfFrames": 58,
+    "first": {
+     "pelvis": [
+      0,
+      35,
+      75
+     ],
+     "head": [
+      11,
+      52,
+      133
+     ],
+     "spine": [
+      0.22,
+      0.22,
+      0.95
+     ],
+     "facing": [
+      -0.74,
+      -0.6,
+      0.31
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 40.4
+      },
+      {
+       "pose": "bent",
+       "meanCm": 52.2
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      34,
+      90,
+      22
+     ],
+     "head": [
+      30,
+      150,
+      31
+     ],
+     "spine": [
+      -0.04,
+      0.98,
+      0.17
+     ],
+     "facing": [
+      -0.47,
+      -0.17,
+      0.87
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "stance",
+       "meanCm": 15
+      },
+      {
+       "pose": "bent",
+       "meanCm": 38.3
+      }
+     ]
+    },
+    "pelvisTravelCm": 63,
+    "loopSeamMeanCm": 85.3
+   },
+   {
+    "file": 12293,
+    "clip": "pinned-approach-4-step-4",
+    "name": "Pinned, approach 4, step 4",
+    "playedHalfFrames": 36,
+    "first": {
+     "pelvis": [
+      10,
+      18,
+      -10
+     ],
+     "head": [
+      10,
+      12,
+      -71
+     ],
+     "spine": [
+      0,
+      -0.08,
+      -1
+     ],
+     "facing": [
+      -0.01,
+      1,
+      -0.08
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 32.6
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 71.6
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      10,
+      18,
+      -10
+     ],
+     "head": [
+      10,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 32.7
+   },
+   {
+    "file": 12294,
+    "clip": "pinning-12294",
+    "name": "Pinning",
+    "playedHalfFrames": 28,
+    "first": {
+     "pelvis": [
+      0,
+      35,
+      75
+     ],
+     "head": [
+      11,
+      52,
+      133
+     ],
+     "spine": [
+      0.22,
+      0.22,
+      0.95
+     ],
+     "facing": [
+      -0.74,
+      -0.6,
+      0.31
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 40.4
+      },
+      {
+       "pose": "bent",
+       "meanCm": 52.2
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      84,
+      18,
+      72
+     ],
+     "head": [
+      126,
+      16,
+      118
+     ],
+     "spine": [
+      0.67,
+      -0.02,
+      0.74
+     ],
+     "facing": [
+      0.01,
+      1,
+      0.01
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 42
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 71.9
+      }
+     ]
+    },
+    "pelvisTravelCm": 84.1,
+    "loopSeamMeanCm": 49
+   },
+   {
+    "file": 12295,
+    "clip": "pinned-12295",
+    "name": "Pinned",
+    "playedHalfFrames": 28,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      12,
+      -71
+     ],
+     "spine": [
+      0,
+      -0.08,
+      -1
+     ],
+     "facing": [
+      -0.01,
+      1,
+      -0.08
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 32.6
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 71.6
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 32.7
+   },
+   {
+    "file": 12296,
+    "clip": "pinning-12296",
+    "name": "Pinning",
+    "playedHalfFrames": 14,
+    "first": {
+     "pelvis": [
+      50,
+      67,
+      5
+     ],
+     "head": [
+      48,
+      101,
+      48
+     ],
+     "spine": [
+      -0.02,
+      0.65,
+      0.76
+     ],
+     "facing": [
+      -0.14,
+      -0.75,
+      0.64
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 2.4
+      },
+      {
+       "pose": "stance",
+       "meanCm": 34.9
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      50,
+      39,
+      80
+     ],
+     "head": [
+      50,
+      39,
+      140
+     ],
+     "spine": [
+      0,
+      0.06,
+      1
+     ],
+     "facing": [
+      0,
+      -1,
+      0.06
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 34.9
+      },
+      {
+       "pose": "bent",
+       "meanCm": 56.1
+      }
+     ]
+    },
+    "pelvisTravelCm": 75,
+    "loopSeamMeanCm": 54.6
+   },
+   {
+    "file": 12297,
+    "clip": "pinned-12297",
+    "name": "Pinned",
+    "playedHalfFrames": 14,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12298,
+    "clip": "pinning-12298",
+    "name": "Pinning",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      50,
+      40,
+      80
+     ],
+     "head": [
+      50,
+      38,
+      141
+     ],
+     "spine": [
+      0,
+      0.02,
+      1
+     ],
+     "facing": [
+      -0.01,
+      -1,
+      0.02
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 34.8
+      },
+      {
+       "pose": "bent",
+       "meanCm": 56.1
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      50,
+      40,
+      80
+     ],
+     "head": [
+      50,
+      38,
+      141
+     ],
+     "spine": [
+      0,
+      0.02,
+      1
+     ],
+     "facing": [
+      -0.01,
+      -1,
+      0.02
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 34.8
+      },
+      {
+       "pose": "bent",
+       "meanCm": 56.1
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12299,
+    "clip": "pinned-12299",
+    "name": "Pinned",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12300,
+    "clip": "unnamed-12300",
+    "name": "Unnamed 12300",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      50,
+      40,
+      80
+     ],
+     "head": [
+      50,
+      38,
+      141
+     ],
+     "spine": [
+      0,
+      0.03,
+      1
+     ],
+     "facing": [
+      -0.01,
+      -1,
+      0.03
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 35
+      },
+      {
+       "pose": "bent",
+       "meanCm": 55.9
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      141,
+      18,
+      60
+     ],
+     "head": [
+      181,
+      16,
+      107
+     ],
+     "spine": [
+      0.64,
+      -0.02,
+      0.76
+     ],
+     "facing": [
+      0.01,
+      1,
+      0.01
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 41.7
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 72.4
+      }
+     ]
+    },
+    "pelvisTravelCm": 93.2,
+    "loopSeamMeanCm": 55.5
+   },
+   {
+    "file": 12301,
+    "clip": "pinned-12301",
+    "name": "Pinned",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12302,
+    "clip": "pinning-12302",
+    "name": "Pinning",
+    "playedHalfFrames": 58,
+    "first": {
+     "pelvis": [
+      50,
+      40,
+      80
+     ],
+     "head": [
+      50,
+      38,
+      141
+     ],
+     "spine": [
+      0,
+      0.03,
+      1
+     ],
+     "facing": [
+      -0.01,
+      -1,
+      0.03
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 35
+      },
+      {
+       "pose": "bent",
+       "meanCm": 55.9
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      50,
+      90,
+      32
+     ],
+     "head": [
+      46,
+      150,
+      41
+     ],
+     "spine": [
+      -0.04,
+      0.98,
+      0.17
+     ],
+     "facing": [
+      -0.48,
+      -0.17,
+      0.86
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "stance",
+       "meanCm": 15.1
+      },
+      {
+       "pose": "bent",
+       "meanCm": 38.3
+      }
+     ]
+    },
+    "pelvisTravelCm": 48,
+    "loopSeamMeanCm": 89.7
+   },
+   {
+    "file": 12303,
+    "clip": "pinned-12303",
+    "name": "Pinned",
+    "playedHalfFrames": 58,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.1
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0.1
+   },
+   {
+    "file": 12305,
+    "clip": "pinned-12305",
+    "name": "Pinned",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 0
+   },
+   {
+    "file": 12311,
+    "clip": "pinned-12311",
+    "name": "Pinned",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 18.4
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 69.3
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 18.3
+   },
+   {
+    "file": 12321,
+    "clip": "pinned-12321",
+    "name": "Pinned",
+    "playedHalfFrames": 30,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 18.4
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 69.3
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 18.3
+   }
+  ],
+  "rollover": [
+   {
+    "file": 12358,
+    "clip": "rolling-the-target-over-approach-1",
+    "name": "Rolling the target over, approach 1",
+    "playedHalfFrames": 32,
+    "first": {
+     "pelvis": [
+      0,
+      69,
+      2
+     ],
+     "head": [
+      -2,
+      101,
+      45
+     ],
+     "spine": [
+      -0.02,
+      0.62,
+      0.78
+     ],
+     "facing": [
+      -0.13,
+      -0.78,
+      0.62
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 0
+      },
+      {
+       "pose": "stance",
+       "meanCm": 34.9
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      69,
+      2
+     ],
+     "head": [
+      -2,
+      103,
+      45
+     ],
+     "spine": [
+      -0.01,
+      0.65,
+      0.76
+     ],
+     "facing": [
+      -0.12,
+      -0.76,
+      0.64
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 1.5
+      },
+      {
+       "pose": "stance",
+       "meanCm": 34.4
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 1.5
+   },
+   {
+    "file": 12359,
+    "clip": "rolled-over-by-the-actor-approach-1",
+    "name": "Rolled over by the actor, approach 1",
+    "playedHalfFrames": 32,
+    "first": {
+     "pelvis": [
+      0,
+      19,
+      10
+     ],
+     "head": [
+      0,
+      14,
+      70
+     ],
+     "spine": [
+      0,
+      -0.03,
+      1
+     ],
+     "facing": [
+      0.02,
+      -1,
+      -0.03
+     ],
+     "lying": "face down",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 0.3
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      10
+     ],
+     "head": [
+      0,
+      15,
+      72
+     ],
+     "spine": [
+      0,
+      -0.04,
+      1
+     ],
+     "facing": [
+      0,
+      1,
+      0.04
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 38.2
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 77.3
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 38.3
+   },
+   {
+    "file": 12360,
+    "clip": "rolling-the-target-over-approach-2",
+    "name": "Rolling the target over, approach 2",
+    "playedHalfFrames": 24,
+    "first": {
+     "pelvis": [
+      0,
+      69,
+      2
+     ],
+     "head": [
+      -3,
+      99,
+      47
+     ],
+     "spine": [
+      -0.04,
+      0.58,
+      0.81
+     ],
+     "facing": [
+      -0.13,
+      -0.81,
+      0.57
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 3.1
+      },
+      {
+       "pose": "stance",
+       "meanCm": 37.1
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      69,
+      1
+     ],
+     "head": [
+      -2,
+      103,
+      44
+     ],
+     "spine": [
+      -0.02,
+      0.65,
+      0.76
+     ],
+     "facing": [
+      -0.15,
+      -0.76,
+      0.64
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 1.7
+      },
+      {
+       "pose": "stance",
+       "meanCm": 34.8
+      }
+     ]
+    },
+    "pelvisTravelCm": 1,
+    "loopSeamMeanCm": 4
+   },
+   {
+    "file": 12361,
+    "clip": "rolled-over-by-the-actor-approach-2",
+    "name": "Rolled over by the actor, approach 2",
+    "playedHalfFrames": 24,
+    "first": {
+     "pelvis": [
+      10,
+      19,
+      10
+     ],
+     "head": [
+      10,
+      14,
+      70
+     ],
+     "spine": [
+      0,
+      -0.03,
+      1
+     ],
+     "facing": [
+      0.02,
+      -1,
+      -0.03
+     ],
+     "lying": "face down",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 0.3
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      10,
+      18,
+      10
+     ],
+     "head": [
+      10,
+      15,
+      72
+     ],
+     "spine": [
+      0,
+      -0.04,
+      1
+     ],
+     "facing": [
+      0.02,
+      1,
+      0.04
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 38.5
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 77.2
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 38.6
+   },
+   {
+    "file": 12362,
+    "clip": "rolling-the-target-over-approach-3",
+    "name": "Rolling the target over, approach 3",
+    "playedHalfFrames": 32,
+    "first": {
+     "pelvis": [
+      1,
+      70,
+      2
+     ],
+     "head": [
+      -2,
+      103,
+      47
+     ],
+     "spine": [
+      -0.04,
+      0.62,
+      0.78
+     ],
+     "facing": [
+      -0.13,
+      -0.78,
+      0.61
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 1.8
+      },
+      {
+       "pose": "stance",
+       "meanCm": 34.4
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      69,
+      0
+     ],
+     "head": [
+      -2,
+      103,
+      43
+     ],
+     "spine": [
+      -0.02,
+      0.65,
+      0.76
+     ],
+     "facing": [
+      -0.12,
+      -0.76,
+      0.64
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 2.1
+      },
+      {
+       "pose": "stance",
+       "meanCm": 34.6
+      }
+     ]
+    },
+    "pelvisTravelCm": 2.2,
+    "loopSeamMeanCm": 1.7
+   },
+   {
+    "file": 12363,
+    "clip": "rolled-over-by-the-actor-approach-3",
+    "name": "Rolled over by the actor, approach 3",
+    "playedHalfFrames": 32,
+    "first": {
+     "pelvis": [
+      0,
+      19,
+      10
+     ],
+     "head": [
+      0,
+      14,
+      70
+     ],
+     "spine": [
+      0,
+      -0.03,
+      1
+     ],
+     "facing": [
+      0.02,
+      -1,
+      -0.03
+     ],
+     "lying": "face down",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 0.3
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      18,
+      10
+     ],
+     "head": [
+      0,
+      15,
+      72
+     ],
+     "spine": [
+      0,
+      -0.03,
+      1
+     ],
+     "facing": [
+      0.02,
+      1,
+      0.03
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 38.3
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 77.2
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 38.4
+   },
+   {
+    "file": 12364,
+    "clip": "rolling-the-target-over-approach-4",
+    "name": "Rolling the target over, approach 4",
+    "playedHalfFrames": 24,
+    "first": {
+     "pelvis": [
+      0,
+      69,
+      2
+     ],
+     "head": [
+      -3,
+      99,
+      47
+     ],
+     "spine": [
+      -0.04,
+      0.58,
+      0.81
+     ],
+     "facing": [
+      -0.13,
+      -0.81,
+      0.57
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 3.1
+      },
+      {
+       "pose": "stance",
+       "meanCm": 37.1
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      69,
+      1
+     ],
+     "head": [
+      -2,
+      103,
+      44
+     ],
+     "spine": [
+      -0.02,
+      0.65,
+      0.76
+     ],
+     "facing": [
+      -0.15,
+      -0.76,
+      0.64
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 1.7
+      },
+      {
+       "pose": "stance",
+       "meanCm": 34.8
+      }
+     ]
+    },
+    "pelvisTravelCm": 1,
+    "loopSeamMeanCm": 4
+   },
+   {
+    "file": 12365,
+    "clip": "rolled-over-by-the-actor-approach-4",
+    "name": "Rolled over by the actor, approach 4",
+    "playedHalfFrames": 24,
+    "first": {
+     "pelvis": [
+      -10,
+      19,
+      10
+     ],
+     "head": [
+      -10,
+      14,
+      70
+     ],
+     "spine": [
+      0,
+      -0.03,
+      1
+     ],
+     "facing": [
+      0.02,
+      -1,
+      -0.03
+     ],
+     "lying": "face down",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 0.3
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      -10,
+      18,
+      10
+     ],
+     "head": [
+      -10,
+      16,
+      72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      1
+     ],
+     "facing": [
+      0,
+      1,
+      0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 38.6
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 77.6
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 38.7
+   },
+   {
+    "file": 12366,
+    "clip": "rolling-the-target-over-the-other-way-approach-1",
+    "name": "Rolling the target over, the other way, approach 1",
+    "playedHalfFrames": 32,
+    "first": {
+     "pelvis": [
+      0,
+      69,
+      2
+     ],
+     "head": [
+      -2,
+      101,
+      45
+     ],
+     "spine": [
+      -0.02,
+      0.62,
+      0.78
+     ],
+     "facing": [
+      -0.13,
+      -0.78,
+      0.62
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 0
+      },
+      {
+       "pose": "stance",
+       "meanCm": 34.9
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      69,
+      2
+     ],
+     "head": [
+      -2,
+      103,
+      45
+     ],
+     "spine": [
+      -0.01,
+      0.65,
+      0.76
+     ],
+     "facing": [
+      -0.12,
+      -0.76,
+      0.64
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 1.5
+      },
+      {
+       "pose": "stance",
+       "meanCm": 34.4
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 1.5
+   },
+   {
+    "file": 12367,
+    "clip": "rolled-over-by-the-actor-the-other-way-approach-1",
+    "name": "Rolled over by the actor, the other way, approach 1",
+    "playedHalfFrames": 32,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      19,
+      -10
+     ],
+     "head": [
+      0,
+      15,
+      -70
+     ],
+     "spine": [
+      0,
+      -0.01,
+      -1
+     ],
+     "facing": [
+      -0.02,
+      -1,
+      0.01
+     ],
+     "lying": "face down",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 38.1
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 79.1
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 38.1
+   },
+   {
+    "file": 12368,
+    "clip": "rolling-the-target-over-the-other-way-approach-2",
+    "name": "Rolling the target over, the other way, approach 2",
+    "playedHalfFrames": 24,
+    "first": {
+     "pelvis": [
+      0,
+      69,
+      2
+     ],
+     "head": [
+      -3,
+      99,
+      47
+     ],
+     "spine": [
+      -0.04,
+      0.58,
+      0.81
+     ],
+     "facing": [
+      -0.13,
+      -0.81,
+      0.57
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 3.1
+      },
+      {
+       "pose": "stance",
+       "meanCm": 37.1
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      69,
+      1
+     ],
+     "head": [
+      -2,
+      103,
+      44
+     ],
+     "spine": [
+      -0.02,
+      0.65,
+      0.76
+     ],
+     "facing": [
+      -0.15,
+      -0.76,
+      0.64
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 1.7
+      },
+      {
+       "pose": "stance",
+       "meanCm": 34.8
+      }
+     ]
+    },
+    "pelvisTravelCm": 1,
+    "loopSeamMeanCm": 4
+   },
+   {
+    "file": 12369,
+    "clip": "rolled-over-by-the-actor-the-other-way-approach-2",
+    "name": "Rolled over by the actor, the other way, approach 2",
+    "playedHalfFrames": 24,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      19,
+      -10
+     ],
+     "head": [
+      -1,
+      14,
+      -70
+     ],
+     "spine": [
+      -0.01,
+      -0.03,
+      -1
+     ],
+     "facing": [
+      -0.04,
+      -1,
+      0.03
+     ],
+     "lying": "face down",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 37.8
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 78.8
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 37.7
+   },
+   {
+    "file": 12370,
+    "clip": "rolling-the-target-over-the-other-way-approach-3",
+    "name": "Rolling the target over, the other way, approach 3",
+    "playedHalfFrames": 32,
+    "first": {
+     "pelvis": [
+      1,
+      70,
+      2
+     ],
+     "head": [
+      -2,
+      103,
+      47
+     ],
+     "spine": [
+      -0.04,
+      0.62,
+      0.78
+     ],
+     "facing": [
+      -0.13,
+      -0.78,
+      0.61
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 1.8
+      },
+      {
+       "pose": "stance",
+       "meanCm": 34.4
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      69,
+      0
+     ],
+     "head": [
+      -2,
+      103,
+      43
+     ],
+     "spine": [
+      -0.02,
+      0.65,
+      0.76
+     ],
+     "facing": [
+      -0.12,
+      -0.76,
+      0.64
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 2.1
+      },
+      {
+       "pose": "stance",
+       "meanCm": 34.6
+      }
+     ]
+    },
+    "pelvisTravelCm": 2.2,
+    "loopSeamMeanCm": 1.7
+   },
+   {
+    "file": 12371,
+    "clip": "rolled-over-by-the-actor-the-other-way-approach-3",
+    "name": "Rolled over by the actor, the other way, approach 3",
+    "playedHalfFrames": 32,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      19,
+      -10
+     ],
+     "head": [
+      0,
+      14,
+      -70
+     ],
+     "spine": [
+      0,
+      -0.03,
+      -1
+     ],
+     "facing": [
+      -0.06,
+      -1,
+      0.03
+     ],
+     "lying": "face down",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 38.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 79.2
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 38.2
+   },
+   {
+    "file": 12372,
+    "clip": "rolling-the-target-over-the-other-way-approach-4",
+    "name": "Rolling the target over, the other way, approach 4",
+    "playedHalfFrames": 24,
+    "first": {
+     "pelvis": [
+      0,
+      69,
+      2
+     ],
+     "head": [
+      -3,
+      99,
+      47
+     ],
+     "spine": [
+      -0.04,
+      0.58,
+      0.81
+     ],
+     "facing": [
+      -0.13,
+      -0.81,
+      0.57
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 3.1
+      },
+      {
+       "pose": "stance",
+       "meanCm": 37.1
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      69,
+      1
+     ],
+     "head": [
+      -2,
+      103,
+      44
+     ],
+     "spine": [
+      -0.02,
+      0.65,
+      0.76
+     ],
+     "facing": [
+      -0.15,
+      -0.76,
+      0.64
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 1.7
+      },
+      {
+       "pose": "stance",
+       "meanCm": 34.8
+      }
+     ]
+    },
+    "pelvisTravelCm": 1,
+    "loopSeamMeanCm": 4
+   },
+   {
+    "file": 12373,
+    "clip": "rolled-over-by-the-actor-the-other-way-approach-4",
+    "name": "Rolled over by the actor, the other way, approach 4",
+    "playedHalfFrames": 24,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      20,
+      -10
+     ],
+     "head": [
+      1,
+      15,
+      -70
+     ],
+     "spine": [
+      0.02,
+      -0.03,
+      -1
+     ],
+     "facing": [
+      0.01,
+      -1,
+      0.03
+     ],
+     "lying": "face down",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 38.1
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 79.3
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 38.1
+   }
+  ],
+  "pickUpStep1": [
+   {
+    "file": 12248,
+    "clip": "picking-up-a-downed-target-approach-1-step-1",
+    "name": "Picking up a downed target, approach 1, step 1",
+    "playedHalfFrames": 18,
+    "first": {
+     "pelvis": [
+      0,
+      90,
+      0
+     ],
+     "head": [
+      -4,
+      150,
+      9
+     ],
+     "spine": [
+      -0.04,
+      0.98,
+      0.17
+     ],
+     "facing": [
+      -0.49,
+      -0.17,
+      0.85
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "stance",
+       "meanCm": 15.1
+      },
+      {
+       "pose": "bent",
+       "meanCm": 38.2
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      -20,
+      77,
+      25
+     ],
+     "head": [
+      -32,
+      98,
+      78
+     ],
+     "spine": [
+      -0.24,
+      0.35,
+      0.91
+     ],
+     "facing": [
+      -0.28,
+      -0.92,
+      0.28
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 21.8
+      },
+      {
+       "pose": "stance",
+       "meanCm": 43
+      }
+     ]
+    },
+    "pelvisTravelCm": 32,
+    "loopSeamMeanCm": 47.8
+   },
+   {
+    "file": 12249,
+    "clip": "being-picked-up-off-the-mat-approach-1-step-1",
+    "name": "Being picked up off the mat, approach 1, step 1",
+    "playedHalfFrames": 18,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      13,
+      -10
+     ],
+     "head": [
+      0,
+      42,
+      -58
+     ],
+     "spine": [
+      0,
+      0.36,
+      -0.93
+     ],
+     "facing": [
+      0,
+      0.93,
+      0.36
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 8.6
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 8.6
+   },
+   {
+    "file": 12250,
+    "clip": "picking-up-a-downed-target-approach-2-step-1",
+    "name": "Picking up a downed target, approach 2, step 1",
+    "playedHalfFrames": 16,
+    "first": {
+     "pelvis": [
+      0,
+      90,
+      0
+     ],
+     "head": [
+      -4,
+      150,
+      9
+     ],
+     "spine": [
+      -0.04,
+      0.98,
+      0.17
+     ],
+     "facing": [
+      -0.49,
+      -0.17,
+      0.85
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "stance",
+       "meanCm": 15.1
+      },
+      {
+       "pose": "bent",
+       "meanCm": 38.2
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      20,
+      77,
+      26
+     ],
+     "head": [
+      33,
+      93,
+      80
+     ],
+     "spine": [
+      0.24,
+      0.27,
+      0.93
+     ],
+     "facing": [
+      0.27,
+      -0.94,
+      0.2
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 25
+      },
+      {
+       "pose": "stance",
+       "meanCm": 43.1
+      }
+     ]
+    },
+    "pelvisTravelCm": 32.8,
+    "loopSeamMeanCm": 50.9
+   },
+   {
+    "file": 12251,
+    "clip": "being-picked-up-off-the-mat-approach-2-step-1",
+    "name": "Being picked up off the mat, approach 2, step 1",
+    "playedHalfFrames": 16,
+    "first": {
+     "pelvis": [
+      0,
+      18,
+      -10
+     ],
+     "head": [
+      0,
+      16,
+      -72
+     ],
+     "spine": [
+      0,
+      -0.02,
+      -1
+     ],
+     "facing": [
+      0,
+      1,
+      -0.02
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 0.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58.7
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      14,
+      -10
+     ],
+     "head": [
+      0,
+      40,
+      -61
+     ],
+     "spine": [
+      0,
+      0.29,
+      -0.96
+     ],
+     "facing": [
+      0.01,
+      0.96,
+      0.29
+     ],
+     "lying": "face up",
+     "nearest": [
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 7.2
+      },
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 58
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 7.2
+   },
+   {
+    "file": 12252,
+    "clip": "picking-up-a-downed-target-approach-4-step-1",
+    "name": "Picking up a downed target, approach 4, step 1",
+    "playedHalfFrames": 16,
+    "first": {
+     "pelvis": [
+      0,
+      90,
+      0
+     ],
+     "head": [
+      -4,
+      150,
+      9
+     ],
+     "spine": [
+      -0.04,
+      0.98,
+      0.17
+     ],
+     "facing": [
+      -0.49,
+      -0.17,
+      0.85
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "stance",
+       "meanCm": 15.1
+      },
+      {
+       "pose": "bent",
+       "meanCm": 38.2
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      -20,
+      79,
+      28
+     ],
+     "head": [
+      -44,
+      91,
+      77
+     ],
+     "spine": [
+      -0.44,
+      0.23,
+      0.87
+     ],
+     "facing": [
+      -0.1,
+      -0.97,
+      0.21
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 23.6
+      },
+      {
+       "pose": "stance",
+       "meanCm": 41.8
+      }
+     ]
+    },
+    "pelvisTravelCm": 34.4,
+    "loopSeamMeanCm": 48.9
+   },
+   {
+    "file": 12253,
+    "clip": "being-picked-up-off-the-mat-approach-4-step-1",
+    "name": "Being picked up off the mat, approach 4, step 1",
+    "playedHalfFrames": 16,
+    "first": {
+     "pelvis": [
+      0,
+      19,
+      10
+     ],
+     "head": [
+      -2,
+      14,
+      70
+     ],
+     "spine": [
+      -0.04,
+      -0.03,
+      1
+     ],
+     "facing": [
+      0.02,
+      -1,
+      -0.03
+     ],
+     "lying": "face down",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 1.7
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 58.5
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      19,
+      10
+     ],
+     "head": [
+      -3,
+      31,
+      70
+     ],
+     "spine": [
+      -0.04,
+      0.1,
+      0.99
+     ],
+     "facing": [
+      -0.01,
+      -0.99,
+      0.1
+     ],
+     "lying": "face down",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 11.9
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 61.4
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 11.4
+   },
+   {
+    "file": 12254,
+    "clip": "picking-up-a-downed-target-approach-3-step-1",
+    "name": "Picking up a downed target, approach 3, step 1",
+    "playedHalfFrames": 16,
+    "first": {
+     "pelvis": [
+      0,
+      90,
+      0
+     ],
+     "head": [
+      -4,
+      150,
+      9
+     ],
+     "spine": [
+      -0.04,
+      0.98,
+      0.17
+     ],
+     "facing": [
+      -0.49,
+      -0.17,
+      0.85
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "stance",
+       "meanCm": 15.1
+      },
+      {
+       "pose": "bent",
+       "meanCm": 38.2
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      20,
+      79,
+      28
+     ],
+     "head": [
+      47,
+      85,
+      79
+     ],
+     "spine": [
+      0.43,
+      0.09,
+      0.9
+     ],
+     "facing": [
+      0.1,
+      -0.99,
+      0.05
+     ],
+     "lying": null,
+     "nearest": [
+      {
+       "pose": "bent",
+       "meanCm": 28.3
+      },
+      {
+       "pose": "stance",
+       "meanCm": 45.8
+      }
+     ]
+    },
+    "pelvisTravelCm": 34.4,
+    "loopSeamMeanCm": 54.9
+   },
+   {
+    "file": 12255,
+    "clip": "being-picked-up-off-the-mat-approach-3-step-1",
+    "name": "Being picked up off the mat, approach 3, step 1",
+    "playedHalfFrames": 16,
+    "first": {
+     "pelvis": [
+      0,
+      19,
+      10
+     ],
+     "head": [
+      -2,
+      14,
+      70
+     ],
+     "spine": [
+      -0.04,
+      -0.03,
+      1
+     ],
+     "facing": [
+      0.02,
+      -1,
+      -0.03
+     ],
+     "lying": "face down",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 1.7
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 58.5
+      }
+     ]
+    },
+    "last": {
+     "pelvis": [
+      0,
+      19,
+      10
+     ],
+     "head": [
+      -3,
+      31,
+      70
+     ],
+     "spine": [
+      -0.04,
+      0.1,
+      0.99
+     ],
+     "facing": [
+      -0.01,
+      -0.99,
+      0.1
+     ],
+     "lying": "face down",
+     "nearest": [
+      {
+       "pose": "lyingFaceDown",
+       "meanCm": 11.9
+      },
+      {
+       "pose": "lyingFaceUp",
+       "meanCm": 61.4
+      }
+     ]
+    },
+    "pelvisTravelCm": 0,
+    "loopSeamMeanCm": 11.4
+   }
+  ]
+ },
+ "groundMoves": [
+  {
+   "slot": 236,
+   "record": 1491,
+   "name": "Armbar 02",
+   "ending": "hold 72 +318",
+   "actor": 15747,
+   "receiver": 15748,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     6,
+     81,
+     9
+    ],
+    "head": [
+     6,
+     116,
+     58
+    ],
+    "spine": [
+     0.01,
+     0.6,
+     0.8
+    ],
+    "facing": [
+     0.06,
+     -0.8,
+     0.6
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 13.2
+     },
+     {
+      "pose": "stance",
+      "meanCm": 28.7
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "head": [
+     0,
+     16,
+     -72
+    ],
+    "spine": [
+     0,
+     -0.02,
+     -1
+    ],
+    "facing": [
+     -0.01,
+     1,
+     -0.02
+    ],
+    "lying": "face up",
+    "nearest": [
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 2.8
+     },
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 58.7
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 13.2,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 49.5,
+    "yaw180": 39.7
+   }
+  },
+  {
+   "slot": 237,
+   "record": 1528,
+   "name": "頂点キックして起き上がり",
+   "ending": "release 48/49",
+   "actor": 16037,
+   "receiver": 16038,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "head": [
+     0,
+     15,
+     -72
+    ],
+    "spine": [
+     0,
+     -0.03,
+     -1
+    ],
+    "facing": [
+     0,
+     1,
+     -0.03
+    ],
+    "lying": "face up",
+    "nearest": [
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 1.5
+     },
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 58.6
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     5,
+     69,
+     1
+    ],
+    "head": [
+     2,
+     103,
+     44
+    ],
+    "spine": [
+     -0.04,
+     0.65,
+     0.76
+    ],
+    "facing": [
+     -0.15,
+     -0.75,
+     0.64
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 1.6
+     },
+     {
+      "pose": "stance",
+      "meanCm": 34
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 76,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 29.9,
+    "yaw180": 23.9
+   }
+  },
+  {
+   "slot": 238,
+   "record": 1526,
+   "name": "Sitting Reverse Armbar",
+   "ending": "hold 72 +319",
+   "actor": 15975,
+   "receiver": 15976,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     71,
+     3
+    ],
+    "head": [
+     -2,
+     107,
+     46
+    ],
+    "spine": [
+     -0.03,
+     0.67,
+     0.74
+    ],
+    "facing": [
+     -0.12,
+     -0.74,
+     0.67
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 4.2
+     },
+     {
+      "pose": "stance",
+      "meanCm": 32.1
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     19,
+     10
+    ],
+    "head": [
+     0,
+     14,
+     70
+    ],
+    "spine": [
+     0,
+     -0.03,
+     1
+    ],
+    "facing": [
+     0.03,
+     -1,
+     -0.03
+    ],
+    "lying": "face down",
+    "nearest": [
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 0.7
+     },
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 58.6
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 4.2,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 87.8,
+    "yaw180": 73.3
+   }
+  },
+  {
+   "slot": 239,
+   "record": 1529,
+   "name": "足払い倒し",
+   "ending": "release 48/49",
+   "actor": 16039,
+   "receiver": 16040,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     20,
+     11
+    ],
+    "head": [
+     1,
+     16,
+     71
+    ],
+    "spine": [
+     0.02,
+     -0.01,
+     1
+    ],
+    "facing": [
+     0.02,
+     -1,
+     -0.01
+    ],
+    "lying": "face down",
+    "nearest": [
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 3.9
+     },
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 58.2
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     70,
+     1
+    ],
+    "head": [
+     -3,
+     102,
+     44
+    ],
+    "spine": [
+     -0.04,
+     0.63,
+     0.77
+    ],
+    "facing": [
+     -0.15,
+     -0.77,
+     0.62
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 1.6
+     },
+     {
+      "pose": "stance",
+      "meanCm": 33.9
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 73.4,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 37.4,
+    "yaw180": 33.6
+   }
+  },
+  {
+   "slot": 240,
+   "record": 1536,
+   "name": "Groin Knee Drop",
+   "ending": "release 48/49",
+   "actor": 16422,
+   "receiver": 16423,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     69,
+     1
+    ],
+    "head": [
+     -3,
+     101,
+     46
+    ],
+    "spine": [
+     -0.04,
+     0.61,
+     0.79
+    ],
+    "facing": [
+     -0.12,
+     -0.79,
+     0.6
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 1.4
+     },
+     {
+      "pose": "stance",
+      "meanCm": 35.5
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     17,
+     -10
+    ],
+    "head": [
+     0,
+     15,
+     -72
+    ],
+    "spine": [
+     0,
+     -0.02,
+     -1
+    ],
+    "facing": [
+     0.02,
+     1,
+     -0.02
+    ],
+    "lying": "face up",
+    "nearest": [
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 1.2
+     },
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 58.7
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 1.4,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 158.8,
+    "yaw180": 112.3
+   }
+  },
+  {
+   "slot": 241,
+   "record": 1566,
+   "name": "(( no name OK ))",
+   "ending": "release 48/49",
+   "actor": 16514,
+   "receiver": 16515,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "head": [
+     0,
+     16,
+     -72
+    ],
+    "spine": [
+     0,
+     -0.02,
+     -1
+    ],
+    "facing": [
+     0.01,
+     1,
+     -0.02
+    ],
+    "lying": "face up",
+    "nearest": [
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 1
+     },
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 58.5
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     5,
+     69,
+     1
+    ],
+    "head": [
+     2,
+     101,
+     45
+    ],
+    "spine": [
+     -0.04,
+     0.61,
+     0.79
+    ],
+    "facing": [
+     -0.14,
+     -0.78,
+     0.6
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 1.8
+     },
+     {
+      "pose": "stance",
+      "meanCm": 35.7
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 76.4,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 32.5,
+    "yaw180": 20.9
+   }
+  },
+  {
+   "slot": 242,
+   "record": 1564,
+   "name": "Single Crab",
+   "ending": "hold 72 +320",
+   "actor": 16460,
+   "receiver": 16461,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     2,
+     72,
+     4
+    ],
+    "head": [
+     2,
+     108,
+     47
+    ],
+    "spine": [
+     0.01,
+     0.67,
+     0.74
+    ],
+    "facing": [
+     -0.11,
+     -0.73,
+     0.67
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 5.4
+     },
+     {
+      "pose": "stance",
+      "meanCm": 31.8
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     18,
+     10
+    ],
+    "head": [
+     0,
+     13,
+     70
+    ],
+    "spine": [
+     0,
+     -0.03,
+     1
+    ],
+    "facing": [
+     0.04,
+     -1,
+     -0.03
+    ],
+    "lying": "face down",
+    "nearest": [
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 1
+     },
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 58.7
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 5.4,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 81.3,
+    "yaw180": 28.1
+   }
+  },
+  {
+   "slot": 243,
+   "record": 1567,
+   "name": "(( no name OK ))",
+   "ending": "release 48/49",
+   "actor": 16516,
+   "receiver": 16517,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     18,
+     10
+    ],
+    "head": [
+     0,
+     13,
+     70
+    ],
+    "spine": [
+     0,
+     -0.03,
+     1
+    ],
+    "facing": [
+     0.04,
+     -1,
+     -0.03
+    ],
+    "lying": "face down",
+    "nearest": [
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 1
+     },
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 58.7
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     2,
+     72,
+     4
+    ],
+    "head": [
+     2,
+     108,
+     47
+    ],
+    "spine": [
+     0.01,
+     0.67,
+     0.74
+    ],
+    "facing": [
+     -0.11,
+     -0.73,
+     0.67
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 5.4
+     },
+     {
+      "pose": "stance",
+      "meanCm": 31.8
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 75.6,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 77.7,
+    "yaw180": 80.2
+   }
+  },
+  {
+   "slot": 244,
+   "record": 1580,
+   "name": "Sleeper Hold",
+   "ending": "hold 72 +321",
+   "actor": 16053,
+   "receiver": 16054,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     69,
+     0
+    ],
+    "head": [
+     -2,
+     103,
+     43
+    ],
+    "spine": [
+     -0.02,
+     0.65,
+     0.76
+    ],
+    "facing": [
+     -0.12,
+     -0.76,
+     0.64
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 2.1
+     },
+     {
+      "pose": "stance",
+      "meanCm": 34.6
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     15,
+     -7
+    ],
+    "head": [
+     0,
+     71,
+     9
+    ],
+    "spine": [
+     0,
+     0.99,
+     0.16
+    ],
+    "facing": [
+     0,
+     -0.16,
+     0.99
+    ],
+    "lying": "side",
+    "nearest": [
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 35
+     },
+     {
+      "pose": "bent",
+      "meanCm": 49.3
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 2.1,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 70.1,
+    "yaw180": 76.6
+   }
+  },
+  {
+   "slot": 245,
+   "record": 1590,
+   "name": "返し",
+   "ending": "release 48/49",
+   "actor": 16163,
+   "receiver": 16164,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     14,
+     -7
+    ],
+    "head": [
+     0,
+     71,
+     7
+    ],
+    "spine": [
+     0,
+     0.99,
+     0.12
+    ],
+    "facing": [
+     0.07,
+     -0.12,
+     0.99
+    ],
+    "lying": "side",
+    "nearest": [
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 34.6
+     },
+     {
+      "pose": "bent",
+      "meanCm": 49.4
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     69,
+     1
+    ],
+    "head": [
+     -3,
+     103,
+     44
+    ],
+    "spine": [
+     -0.04,
+     0.65,
+     0.76
+    ],
+    "facing": [
+     -0.11,
+     -0.76,
+     0.64
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 2
+     },
+     {
+      "pose": "stance",
+      "meanCm": 33.8
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 49.4,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 28.3,
+    "yaw180": 39.1
+   }
+  },
+  {
+   "slot": 246,
+   "record": 1586,
+   "name": "Mahistrol Cradle",
+   "ending": "pin +322",
+   "actor": 16133,
+   "receiver": 16134,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     8,
+     70,
+     4
+    ],
+    "head": [
+     1,
+     103,
+     48
+    ],
+    "spine": [
+     -0.11,
+     0.63,
+     0.77
+    ],
+    "facing": [
+     -0.22,
+     -0.77,
+     0.6
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 4.9
+     },
+     {
+      "pose": "stance",
+      "meanCm": 34.5
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     47,
+     1
+    ],
+    "head": [
+     11,
+     34,
+     54
+    ],
+    "spine": [
+     0.16,
+     -0.07,
+     0.98
+    ],
+    "facing": [
+     -0.19,
+     -0.98,
+     -0.04
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 41.4
+     },
+     {
+      "pose": "bent",
+      "meanCm": 46.5
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 4.9,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 86.2,
+    "yaw180": 96
+   }
+  },
+  {
+   "slot": 247,
+   "record": 1591,
+   "name": "返し",
+   "ending": "release 48/49",
+   "actor": 16165,
+   "receiver": 16166,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     48,
+     0
+    ],
+    "head": [
+     10,
+     34,
+     54
+    ],
+    "spine": [
+     0.14,
+     -0.09,
+     0.99
+    ],
+    "facing": [
+     -0.18,
+     -0.98,
+     -0.07
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 42.3
+     },
+     {
+      "pose": "bent",
+      "meanCm": 46.4
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     69,
+     0
+    ],
+    "head": [
+     -2,
+     103,
+     43
+    ],
+    "spine": [
+     -0.02,
+     0.65,
+     0.76
+    ],
+    "facing": [
+     -0.12,
+     -0.76,
+     0.64
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 2.1
+     },
+     {
+      "pose": "stance",
+      "meanCm": 34.6
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 46.4,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 27.8,
+    "yaw180": 42.8
+   }
+  },
+  {
+   "slot": 248,
+   "record": 2006,
+   "name": "(( no name OK ))",
+   "ending": "release 48/49",
+   "actor": 17314,
+   "receiver": 17315,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     67,
+     4
+    ],
+    "head": [
+     -2,
+     98,
+     50
+    ],
+    "spine": [
+     -0.02,
+     0.6,
+     0.8
+    ],
+    "facing": [
+     -0.11,
+     -0.8,
+     0.59
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 3.9
+     },
+     {
+      "pose": "stance",
+      "meanCm": 37.1
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     14,
+     -6
+    ],
+    "head": [
+     0,
+     70,
+     11
+    ],
+    "spine": [
+     0,
+     0.99,
+     0.17
+    ],
+    "facing": [
+     0,
+     -0.17,
+     0.99
+    ],
+    "lying": "side",
+    "nearest": [
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 35.1
+     },
+     {
+      "pose": "bent",
+      "meanCm": 49.3
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 3.9,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 63.6,
+    "yaw180": 49.4
+   }
+  },
+  {
+   "slot": 249,
+   "record": 2007,
+   "name": "(( no name OK ))",
+   "ending": "release 48/49",
+   "actor": 17316,
+   "receiver": 17317,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     14,
+     -7
+    ],
+    "head": [
+     0,
+     71,
+     8
+    ],
+    "spine": [
+     0,
+     0.99,
+     0.14
+    ],
+    "facing": [
+     0.01,
+     -0.14,
+     0.99
+    ],
+    "lying": "side",
+    "nearest": [
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 34.3
+     },
+     {
+      "pose": "bent",
+      "meanCm": 49.3
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     68,
+     2
+    ],
+    "head": [
+     -3,
+     101,
+     47
+    ],
+    "spine": [
+     -0.04,
+     0.61,
+     0.79
+    ],
+    "facing": [
+     -0.09,
+     -0.79,
+     0.61
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 1.7
+     },
+     {
+      "pose": "stance",
+      "meanCm": 35.9
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 49.3,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 36.7,
+    "yaw180": 22.4
+   }
+  },
+  {
+   "slot": 250,
+   "record": 2008,
+   "name": "(( no name OK ))",
+   "ending": "release 48/49",
+   "actor": 17318,
+   "receiver": 17319,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     1,
+     69,
+     1
+    ],
+    "head": [
+     -2,
+     101,
+     47
+    ],
+    "spine": [
+     -0.04,
+     0.6,
+     0.8
+    ],
+    "facing": [
+     -0.12,
+     -0.8,
+     0.59
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 2.2
+     },
+     {
+      "pose": "stance",
+      "meanCm": 35.7
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     47,
+     1
+    ],
+    "head": [
+     11,
+     34,
+     55
+    ],
+    "spine": [
+     0.16,
+     -0.07,
+     0.99
+    ],
+    "facing": [
+     -0.18,
+     -0.98,
+     -0.04
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 41.5
+     },
+     {
+      "pose": "bent",
+      "meanCm": 46.6
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 2.2,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 81.2,
+    "yaw180": 57.9
+   }
+  },
+  {
+   "slot": 251,
+   "record": 2009,
+   "name": "(( no name OK ))",
+   "ending": "release 48/49",
+   "actor": 17320,
+   "receiver": 17321,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     48,
+     1
+    ],
+    "head": [
+     11,
+     34,
+     55
+    ],
+    "spine": [
+     0.14,
+     -0.09,
+     0.99
+    ],
+    "facing": [
+     -0.17,
+     -0.98,
+     -0.06
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 42.1
+     },
+     {
+      "pose": "bent",
+      "meanCm": 46.4
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     1,
+     69,
+     1
+    ],
+    "head": [
+     -2,
+     101,
+     47
+    ],
+    "spine": [
+     -0.04,
+     0.6,
+     0.8
+    ],
+    "facing": [
+     -0.12,
+     -0.8,
+     0.59
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 2.2
+     },
+     {
+      "pose": "stance",
+      "meanCm": 35.7
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 46.4,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 33.6,
+    "yaw180": 55
+   }
+  },
+  {
+   "slot": 155,
+   "record": 2112,
+   "name": "People's Elbow",
+   "ending": "release 48/49",
+   "actor": 15933,
+   "receiver": 15934,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     69,
+     1
+    ],
+    "head": [
+     -1,
+     105,
+     46
+    ],
+    "spine": [
+     0,
+     0.65,
+     0.76
+    ],
+    "facing": [
+     -0.09,
+     -0.76,
+     0.65
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 3.5
+     },
+     {
+      "pose": "stance",
+      "meanCm": 34.2
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     17,
+     -10
+    ],
+    "head": [
+     0,
+     15,
+     -72
+    ],
+    "spine": [
+     0,
+     -0.01,
+     -1
+    ],
+    "facing": [
+     0.04,
+     1,
+     -0.01
+    ],
+    "lying": "face up",
+    "nearest": [
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 1
+     },
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 58.5
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 3.5,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 98.1,
+    "yaw180": 102.4
+   }
+  },
+  {
+   "slot": 157,
+   "record": 1534,
+   "name": "Figure 4 Leg Lock",
+   "ending": "hold 72 +311",
+   "actor": 16380,
+   "receiver": 16381,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     73,
+     3
+    ],
+    "head": [
+     -2,
+     108,
+     46
+    ],
+    "spine": [
+     -0.02,
+     0.66,
+     0.75
+    ],
+    "facing": [
+     -0.16,
+     -0.74,
+     0.65
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 5.5
+     },
+     {
+      "pose": "stance",
+      "meanCm": 31.4
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "head": [
+     0,
+     16,
+     -72
+    ],
+    "spine": [
+     0,
+     -0.02,
+     -1
+    ],
+    "facing": [
+     0,
+     1,
+     -0.02
+    ],
+    "lying": "face up",
+    "nearest": [
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 0.2
+     },
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 58.7
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 5.5,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 34.1,
+    "yaw180": 29.6
+   }
+  },
+  {
+   "slot": 236,
+   "record": 1504,
+   "name": "Head Pound",
+   "ending": "hold 72 +316",
+   "actor": 15909,
+   "receiver": 15910,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     3,
+     70,
+     2
+    ],
+    "head": [
+     -3,
+     104,
+     47
+    ],
+    "spine": [
+     -0.1,
+     0.64,
+     0.76
+    ],
+    "facing": [
+     -0.16,
+     -0.76,
+     0.63
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 3.9
+     },
+     {
+      "pose": "stance",
+      "meanCm": 33.8
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     17,
+     -10
+    ],
+    "head": [
+     1,
+     15,
+     -72
+    ],
+    "spine": [
+     0.02,
+     -0.02,
+     -1
+    ],
+    "facing": [
+     0.04,
+     1,
+     -0.02
+    ],
+    "lying": "face up",
+    "nearest": [
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 1.5
+     },
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 58.8
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 3.9,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 16.4,
+    "yaw180": 15.7
+   }
+  },
+  {
+   "slot": 242,
+   "record": 1558,
+   "name": "Knee Stomp",
+   "ending": "release 48/49",
+   "actor": 16502,
+   "receiver": 16503,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     1,
+     70,
+     2
+    ],
+    "head": [
+     -2,
+     103,
+     46
+    ],
+    "spine": [
+     -0.04,
+     0.62,
+     0.78
+    ],
+    "facing": [
+     -0.15,
+     -0.78,
+     0.61
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 2.1
+     },
+     {
+      "pose": "stance",
+      "meanCm": 34.7
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     18,
+     10
+    ],
+    "head": [
+     0,
+     13,
+     70
+    ],
+    "spine": [
+     0,
+     -0.03,
+     1
+    ],
+    "facing": [
+     0.01,
+     -1,
+     -0.03
+    ],
+    "lying": "face down",
+    "nearest": [
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 0.9
+     },
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 58.7
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 2.1,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 57.2,
+    "yaw180": 69.3
+   }
+  },
+  {
+   "slot": 246,
+   "record": 1584,
+   "name": "Camel Clutch",
+   "ending": "hold 72 +319",
+   "actor": 16143,
+   "receiver": 16144,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     69,
+     0
+    ],
+    "head": [
+     -2,
+     103,
+     43
+    ],
+    "spine": [
+     -0.02,
+     0.65,
+     0.76
+    ],
+    "facing": [
+     -0.12,
+     -0.76,
+     0.64
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 2.1
+     },
+     {
+      "pose": "stance",
+      "meanCm": 34.6
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     48,
+     0
+    ],
+    "head": [
+     10,
+     34,
+     54
+    ],
+    "spine": [
+     0.14,
+     -0.09,
+     0.99
+    ],
+    "facing": [
+     -0.18,
+     -0.98,
+     -0.07
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 42.3
+     },
+     {
+      "pose": "bent",
+      "meanCm": 46.4
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 2.1,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 20.5,
+    "yaw180": 58.6
+   }
+  },
+  {
+   "slot": 236,
+   "record": 1492,
+   "name": "Choke Hold",
+   "ending": "hold 72 +316",
+   "actor": 15859,
+   "receiver": 15860,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     -2,
+     69,
+     2
+    ],
+    "head": [
+     -2,
+     104,
+     45
+    ],
+    "spine": [
+     0.01,
+     0.67,
+     0.74
+    ],
+    "facing": [
+     -0.18,
+     -0.73,
+     0.66
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 3.3
+     },
+     {
+      "pose": "stance",
+      "meanCm": 33.3
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "head": [
+     0,
+     15,
+     -72
+    ],
+    "spine": [
+     0,
+     -0.02,
+     -1
+    ],
+    "facing": [
+     0,
+     1,
+     -0.02
+    ],
+    "lying": "face up",
+    "nearest": [
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 0.5
+     },
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 58.8
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 3.3,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 24.9,
+    "yaw180": 12
+   }
+  },
+  {
+   "slot": 240,
+   "record": 1543,
+   "name": "Side Leg Lock",
+   "ending": "hold 72 +318",
+   "actor": 16290,
+   "receiver": 16291,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     1,
+     71,
+     4
+    ],
+    "head": [
+     0,
+     104,
+     49
+    ],
+    "spine": [
+     -0.01,
+     0.63,
+     0.78
+    ],
+    "facing": [
+     -0.11,
+     -0.77,
+     0.62
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 2.7
+     },
+     {
+      "pose": "stance",
+      "meanCm": 33.9
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "head": [
+     0,
+     16,
+     -72
+    ],
+    "spine": [
+     0,
+     -0.02,
+     -1
+    ],
+    "facing": [
+     0,
+     1,
+     -0.02
+    ],
+    "lying": "face up",
+    "nearest": [
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 0.2
+     },
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 58.7
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 2.7,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 31.9,
+    "yaw180": 31.4
+   }
+  },
+  {
+   "slot": 155,
+   "record": 2115,
+   "name": "Undertaker's Pin",
+   "ending": "pin +313",
+   "actor": 15945,
+   "receiver": 15946,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     0,
+     69,
+     0
+    ],
+    "head": [
+     -2,
+     103,
+     43
+    ],
+    "spine": [
+     -0.02,
+     0.65,
+     0.76
+    ],
+    "facing": [
+     -0.12,
+     -0.76,
+     0.64
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 2.1
+     },
+     {
+      "pose": "stance",
+      "meanCm": 34.6
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     20,
+     -10
+    ],
+    "head": [
+     0,
+     16,
+     -72
+    ],
+    "spine": [
+     0,
+     -0.04,
+     -1
+    ],
+    "facing": [
+     -0.01,
+     1,
+     -0.04
+    ],
+    "lying": "face up",
+    "nearest": [
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 6.9
+     },
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 58.5
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 2.1,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 33.7,
+    "yaw180": 34.3
+   }
+  },
+  {
+   "slot": 238,
+   "record": 1519,
+   "name": "Camel Clutch",
+   "ending": "hold 72 +329",
+   "actor": 15965,
+   "receiver": 15966,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     -1,
+     69,
+     6
+    ],
+    "head": [
+     2,
+     106,
+     48
+    ],
+    "spine": [
+     0.06,
+     0.7,
+     0.71
+    ],
+    "facing": [
+     -0.09,
+     -0.71,
+     0.7
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 4.8
+     },
+     {
+      "pose": "stance",
+      "meanCm": 33
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     18,
+     10
+    ],
+    "head": [
+     0,
+     13,
+     70
+    ],
+    "spine": [
+     0,
+     -0.03,
+     1
+    ],
+    "facing": [
+     0.02,
+     -1,
+     -0.03
+    ],
+    "lying": "face down",
+    "nearest": [
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 0.9
+     },
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 58.7
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 4.8,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 16.3,
+    "yaw180": 26.7
+   }
+  },
+  {
+   "slot": 240,
+   "record": 1538,
+   "name": "Knee Smash",
+   "ending": "release 48/49",
+   "actor": 16426,
+   "receiver": 16427,
+   "catalogPlacement": {
+    "translation_m": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0,
+    "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 0
+    }
+   },
+   "actorFirst": {
+    "pelvis": [
+     -1,
+     70,
+     3
+    ],
+    "head": [
+     1,
+     104,
+     46
+    ],
+    "spine": [
+     0.04,
+     0.65,
+     0.76
+    ],
+    "facing": [
+     -0.1,
+     -0.75,
+     0.65
+    ],
+    "lying": null,
+    "nearest": [
+     {
+      "pose": "bent",
+      "meanCm": 3.7
+     },
+     {
+      "pose": "stance",
+      "meanCm": 33.8
+     }
+    ]
+   },
+   "receiverFirst": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "head": [
+     0,
+     17,
+     -72
+    ],
+    "spine": [
+     0,
+     -0.02,
+     -1
+    ],
+    "facing": [
+     0,
+     1,
+     -0.02
+    ],
+    "lying": "face up",
+    "nearest": [
+     {
+      "pose": "lyingFaceUp",
+      "meanCm": 1.1
+     },
+     {
+      "pose": "lyingFaceDown",
+      "meanCm": 58.8
+     }
+    ]
+   },
+   "actorFirstVsBentCm": 3.7,
+   "gripSecondHalfMedianCm": {
+    "yaw0": 26.5,
+    "yaw180": 33.3
+   }
+  }
+ ]
+}

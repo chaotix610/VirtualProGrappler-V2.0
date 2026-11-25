@@ -14,12 +14,16 @@ import {
   grappleClipFiles, grappleResourceAudit, lockupFinisherSlots,
 } from "../../src/data/combat/grappleResources";
 import type { GrappleResource } from "../../src/data/combat/grappleResources";
+import { frontLockupPreloadSlots } from "../../src/data/combat/lockup";
 import { strikeClipFiles } from "../../src/data/combat/strikeClips";
 import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { Match } from "../../src/game/combat/Match";
 import { StrikePreview } from "../../src/ui/combat/strikePreview";
 import { VirtualPad } from "../../src/game/VirtualController";
 import type { AnimationClip, ClipLibrary } from "../../src/game/combat/animation";
+import { availableAttack } from "../../src/game/combat/attackSelection";
+import { MissingContinuationError, moveEnding } from "../../src/game/combat/moveEndings";
+import type { PairedMove } from "../../src/game/combat/pairedMoves";
 
 const roster=combatCatalog.wrestlers.slice(0,4),movesets=roster.map(w=>w.moveset);
 const audit=grappleResourceAudit(movesets,combatCatalog);
@@ -55,18 +59,19 @@ describe("ordinary grapple resource audit",()=>{
   it("reports every gap for the first four roster profiles without guessing",()=>{
     expect(audit).toHaveLength(365);
     const count=(status:GrappleResource["status"])=>rows(row=>row.status===status).length;
-    expect([count("ready"),count("blocked"),count("empty"),count("no animation")]).toEqual([239,25,79,22]);
+    // The back-grapple packet (2026-11-24) placed the eight 84/85 rows, so they moved from blocked to ready.
+    expect([count("ready"),count("blocked"),count("empty"),count("no animation")]).toEqual([247,17,79,22]);
     // No in-scope file lacks a verified GLB identity or gameplay timing.
     expect(rows(row=>row.gaps.some(gap=>gap.endsWith("identity") || gap.endsWith("timing")))).toEqual([]);
     for(const row of rows(row=>row.status==="ready" || row.status==="blocked")) {
       expect(clipGap(row.actorFile!)).toBeNull();
       if(row.receiverFile!==null)expect(clipGap(row.receiverFile)).toBeNull();
     }
-    // Back counters and giant substitutions are the only missing placements.
+    // Giant substitutions are now the only missing placements.
     const unplaced=rows(row=>row.gaps.includes("receiver placement"));
-    expect(new Set(unplaced.map(row=>row.slot))).toEqual(new Set([84,85,159,160,161,162]));
-    expect(unplaced).toHaveLength(24);
-    expect(new Set(unplaced.map(row=>row.receiverFile))).toEqual(new Set([14762,14764,14768,14770,17159,17161,17163,17165]));
+    expect(new Set(unplaced.map(row=>row.slot))).toEqual(new Set([159,160,161,162]));
+    expect(unplaced).toHaveLength(16);
+    expect(new Set(unplaced.map(row=>row.receiverFile))).toEqual(new Set([17159,17161,17163,17165]));
     for(const row of unplaced)expect(row.gaps).toEqual(["receiver placement"]);
     // Undertaker's Rope Drop Clothesline is a carry: its allocated continuation never plays.
     const carry=rows(row=>row.gaps.includes("continuation rule"));
@@ -133,11 +138,16 @@ describe("ordinary grapple loading boundary",()=>{
     expect([...files]).toEqual([...new Set(files)].sort((a,b)=>a-b));
     const audited=new Set(audit.flatMap(row=>[row.actorFile,row.receiverFile]).filter((file):file is number=>file!==null));
     expect(new Set(files)).toEqual(audited);
-    // Base lock-up 11905/11906 have identity but no timing; the loader never guesses one.
+    // The audit covers move slots only; the lock-up loop and release files are preloaded separately.
     expect(files).not.toContain(11905);expect(files).not.toContain(11906);
-    // The strike preload shares only Austin's linked 183 counter.
-    const strike=new Set(strikeClipFiles(movesets,combatCatalog));
-    expect(files.filter(file=>strike.has(file))).toEqual([15416,15417]);
+    // The preview preloads the approved front and back slices (packages D and the back-grapple packet); the giant
+    // substitutions 159-162 stay audit-only.
+    const strike=new Set(strikeClipFiles(movesets,combatCatalog)),front=new Set(frontLockupPreloadSlots);
+    for(const row of audit.filter(row=>front.has(row.slot)))
+      for(const file of [row.actorFile,row.receiverFile])if(file!==null)expect(strike.has(file)).toBe(true);
+    const auditOnly=files.filter(file=>!strike.has(file));
+    expect(auditOnly.length).toBeGreaterThan(0);
+    for(const file of auditOnly)expect(audit.some(row=>!front.has(row.slot) && (row.actorFile===file || row.receiverFile===file))).toBe(true);
   });
 
   it("decodes every file, and PairedMoves rejects exactly the unplaced rows",()=>{
@@ -160,5 +170,24 @@ describe("ordinary grapple loading boundary",()=>{
     // Preparing commits nothing.
     expect(match.engagements).toHaveLength(0);
     expect(players.map(w=>w.state)).toEqual([1,1,1,1]);
+  });
+
+  it("agrees with the runtime ending resolver on every audited pair",()=>{
+    const paired=rows(row=>row.receiverFile!==null && row.role!=="continuation" && (row.status==="ready" || row.status==="blocked"));
+    expect(paired.length).toBeGreaterThan(0);
+    for(const row of paired) {
+      const moveset=movesets[row.moveset],move=availableAttack(moveset,row.slot,combatCatalog)!;
+      // The runtime path: PairedMoves resolves the ending from the decoded clips' end codes.
+      const pairedMove={owner:{moveset},move,actorClip:clips.get(row.actorFile!),receiverClip:clips.get(row.receiverFile!)} as unknown as PairedMove;
+      if(row.gaps.includes("continuation")) {
+        expect(()=>moveEnding(pairedMove,combatCatalog)).toThrow(MissingContinuationError);
+        continue;
+      }
+      const end=moveEnding(pairedMove,combatCatalog);
+      const next=end.kind==="hold" || end.kind==="pin" ? end.continuation?.slot ?? null : "slot" in end ? end.slot : null;
+      expect([key(row),end.kind,next]).toEqual([key(row),row.ending,row.next]);
+    }
+    const kinds=new Set(paired.map(row=>row.ending));
+    for(const kind of ["release","link","counter","hold","pin","lockup"] as const)expect(kinds.has(kind)).toBe(true);
   });
 });

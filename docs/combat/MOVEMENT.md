@@ -359,6 +359,7 @@ Every update, states that move run a **wall push-out**.
 - Any wall in his location's list that the sphere enters, within the wall's height band, pushes him straight out by the penetration.
 - The push-out records which wall directions were touched, and remembers the last two walls. Transits and rebounds read them.
 - **Approved milestone-2 stand-in:** states 1, 2, 48, 3, 4 and 5 all use a minimum sphere radius of 30. The original list of minimum-radius states is untraced; mark `// UNVERIFIED: MOVEMENT §5.1`.
+- **Approved paired push-out (2026-11-25), `UNVERIFIED`:** two wrestlers engaged with each other leave walls as a unit. Each wall moves both by the larger of their two corrections, so the pair keeps its placement and both stay inside; each records the walls his own sphere touched, which rope breaks read. Whether the source runs the push-out during paired moves is untraced (decision log §37).
 
 ### 5.2 Bodies [Confirmed]
 
@@ -551,7 +552,7 @@ A record with flag 8 turns him backward (+180°).
 
 |State|What|
 |---|---|
-|2 (turning to face another wrestler)|47 updates, ±90° end turn; the pelvis moves 1.2 m within the animation; back to 1. Approved provisional rule: explicit transitions must supply a left/right turn; no automatic C-Right entry. Files 11795 (−90°) / 11796 (+90°).|
+|2 (turning to face another wrestler)|47 updates, ±90° end turn; the pelvis moves 1.2 m within the animation; back to 1. Approved provisional rule: explicit transitions must supply a left/right turn; no automatic C-Right entry. Files 11795 / 11796: their CSV end turns −90° / +90° are +90° / −90° in engine yaw (the CSV sign is negated at the data boundary, decision log §27), so a negative turn plays 11796.|
 |48 (back to stance)|Approved provisional rule: play documented file 12519 for one update, then return to 1. Fuller recovery selection remains untraced; mark the stand-in `// UNVERIFIED: MOVEMENT §8`.|
 |5 (running into each other)|§4.6|
 |22 (whipped into a ring post)|§4.6|

@@ -1,0 +1,2923 @@
+{
+ "generated": "2026-11-25",
+ "approaches": {
+  "1": {
+   "posture": "face up",
+   "headOnAttackers": "left",
+   "placement": [
+    [
+     6,
+     0,
+     76
+    ],
+    90
+   ],
+   "shortPlacement": [
+    [
+     6,
+     0,
+     76
+    ],
+    90
+   ],
+   "long": [
+    {
+     "actor": 12248,
+     "receiver": 12249,
+     "samples": [
+      19,
+      19
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 0,
+        "poseCm": 0
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -3,
+        "poseCm": 11.2
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceUp",
+        "yaw": 0,
+        "poseCm": 0.2
+       },
+       {
+        "pose": "sittingPose25",
+        "yaw": -3,
+        "poseCm": 34.5
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "bent",
+        "yaw": -16,
+        "poseCm": 20
+       },
+       {
+        "pose": "backHoldTarget",
+        "yaw": -18,
+        "poseCm": 28.6
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceUp",
+        "yaw": 0,
+        "poseCm": 8.6
+       },
+       {
+        "pose": "sittingPose25",
+        "yaw": -5,
+        "poseCm": 30.1
+       }
+      ]
+     },
+     "rootTravelCm": [
+      32,
+      0
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 47.4,
+      "receiverPelvisAheadCm": 24.8,
+      "receiverFacingRelativeDeg": 134.9
+     }
+    },
+    {
+     "actor": 12174,
+     "receiver": 12175,
+     "samples": [
+      27,
+      27
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "bent",
+        "yaw": -15,
+        "poseCm": 19.5
+       },
+       {
+        "pose": "backHoldTarget",
+        "yaw": -17,
+        "poseCm": 28.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceUp",
+        "yaw": 0,
+        "poseCm": 9.3
+       },
+       {
+        "pose": "sittingPose25",
+        "yaw": -4,
+        "poseCm": 29.6
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backHoldActor",
+        "yaw": 76,
+        "poseCm": 9.9
+       },
+       {
+        "pose": "backHoldTarget",
+        "yaw": 78,
+        "poseCm": 10.2
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "kneelingPose26",
+        "yaw": 159,
+        "poseCm": 25.6
+       },
+       {
+        "pose": "kneelingGetUp12245",
+        "yaw": 159,
+        "poseCm": 25.9
+       }
+      ]
+     },
+     "rootTravelCm": [
+      50,
+      35.2
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 1.6,
+      "receiverPelvisAheadCm": 100.9,
+      "receiverFacingRelativeDeg": 139.4
+     }
+    },
+    {
+     "actor": 12178,
+     "receiver": 12179,
+     "samples": [
+      23,
+      23
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backHoldTarget",
+        "yaw": 78,
+        "poseCm": 11.4
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": 78,
+        "poseCm": 11.5
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "kneelingPose26",
+        "yaw": 161,
+        "poseCm": 26.4
+       },
+       {
+        "pose": "kneelingGetUp12245",
+        "yaw": 160,
+        "poseCm": 26.6
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 86,
+        "poseCm": 0.8
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": 83,
+        "poseCm": 10.9
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "stance",
+        "yaw": -171,
+        "poseCm": 14.3
+       },
+       {
+        "pose": "dazed12558",
+        "yaw": 171,
+        "poseCm": 16.5
+       }
+      ]
+     },
+     "rootTravelCm": [
+      21.6,
+      21.6
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 45.2,
+      "receiverPelvisAheadCm": 76.7,
+      "receiverFacingRelativeDeg": -143.8
+     }
+    },
+    {
+     "actor": 12182,
+     "receiver": 12183,
+     "samples": [
+      27,
+      21
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backHoldActor",
+        "yaw": 76,
+        "poseCm": 10.2
+       },
+       {
+        "pose": "backHoldTarget",
+        "yaw": 79,
+        "poseCm": 10.4
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "kneelingPose26",
+        "yaw": 161,
+        "poseCm": 26.4
+       },
+       {
+        "pose": "kneelingGetUp12245",
+        "yaw": 160,
+        "poseCm": 26.6
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "doubledOver12562",
+        "yaw": 75,
+        "poseCm": 3.5
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": 76,
+        "poseCm": 13.6
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "backToStance",
+        "yaw": 163,
+        "poseCm": 1.4
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": 159,
+        "poseCm": 11.2
+       }
+      ]
+     },
+     "rootTravelCm": [
+      23.4,
+      20.5
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 9.6,
+      "receiverPelvisAheadCm": 102.7,
+      "receiverFacingRelativeDeg": 156.2
+     }
+    },
+    {
+     "actor": 12198,
+     "receiver": 12199,
+     "samples": [
+      23,
+      23
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "bent",
+        "yaw": -15,
+        "poseCm": 19.5
+       },
+       {
+        "pose": "backHoldTarget",
+        "yaw": -17,
+        "poseCm": 28.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceUp",
+        "yaw": 0,
+        "poseCm": 9.3
+       },
+       {
+        "pose": "sittingPose25",
+        "yaw": -4,
+        "poseCm": 29.6
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 3,
+        "poseCm": 1.9
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -2,
+        "poseCm": 11
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "sittingGetUp12220",
+        "yaw": 0,
+        "poseCm": 0.6
+       },
+       {
+        "pose": "sittingPose25",
+        "yaw": 0,
+        "poseCm": 1.4
+       }
+      ]
+     },
+     "rootTravelCm": [
+      30.6,
+      3
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 29.9,
+      "receiverPelvisAheadCm": 68.8,
+      "receiverFacingRelativeDeg": 113.5
+     }
+    }
+   ],
+   "short": [
+    {
+     "actor": 12206,
+     "receiver": 12207,
+     "samples": [
+      29,
+      29
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 0,
+        "poseCm": 0
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -3,
+        "poseCm": 11.2
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "sittingGetUp12220",
+        "yaw": 0,
+        "poseCm": 0
+       },
+       {
+        "pose": "sittingPose25",
+        "yaw": 0,
+        "poseCm": 1.3
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backHoldTarget",
+        "yaw": 78,
+        "poseCm": 11.1
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": 77,
+        "poseCm": 11.3
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "kneelingPose26",
+        "yaw": 159,
+        "poseCm": 25.6
+       },
+       {
+        "pose": "kneelingGetUp12245",
+        "yaw": 159,
+        "poseCm": 25.9
+       }
+      ]
+     },
+     "rootTravelCm": [
+      78,
+      32.3
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 1,
+      "receiverPelvisAheadCm": 100.7,
+      "receiverFacingRelativeDeg": 138.6
+     }
+    },
+    {
+     "actor": 12210,
+     "receiver": 12211,
+     "samples": [
+      23,
+      23
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backHoldTarget",
+        "yaw": 78,
+        "poseCm": 11.4
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": 78,
+        "poseCm": 11.5
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "kneelingPose26",
+        "yaw": 161,
+        "poseCm": 26.4
+       },
+       {
+        "pose": "kneelingGetUp12245",
+        "yaw": 160,
+        "poseCm": 26.6
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 86,
+        "poseCm": 0.8
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": 83,
+        "poseCm": 10.9
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "stance",
+        "yaw": -171,
+        "poseCm": 14.3
+       },
+       {
+        "pose": "dazed12558",
+        "yaw": 171,
+        "poseCm": 16.5
+       }
+      ]
+     },
+     "rootTravelCm": [
+      21.6,
+      21.6
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 45.2,
+      "receiverPelvisAheadCm": 76.7,
+      "receiverFacingRelativeDeg": -143.8
+     }
+    },
+    {
+     "actor": 12214,
+     "receiver": 12215,
+     "samples": [
+      27,
+      21
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backHoldActor",
+        "yaw": 76,
+        "poseCm": 10.2
+       },
+       {
+        "pose": "backHoldTarget",
+        "yaw": 79,
+        "poseCm": 10.4
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "kneelingPose26",
+        "yaw": 161,
+        "poseCm": 26.4
+       },
+       {
+        "pose": "kneelingGetUp12245",
+        "yaw": 160,
+        "poseCm": 26.6
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "doubledOver12562",
+        "yaw": 75,
+        "poseCm": 3.5
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": 76,
+        "poseCm": 13.6
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "backToStance",
+        "yaw": 163,
+        "poseCm": 1.4
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": 159,
+        "poseCm": 11.2
+       }
+      ]
+     },
+     "rootTravelCm": [
+      23.4,
+      20.5
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 9.6,
+      "receiverPelvisAheadCm": 102.7,
+      "receiverFacingRelativeDeg": 156.2
+     }
+    }
+   ],
+   "joins": {
+    "1->2": {
+     "poseCm": [
+      1.4,
+      1
+     ],
+     "absoluteCm": [
+      1.8,
+      1
+     ],
+     "pairRelationChangeCm": 1
+    },
+    "2->3": {
+     "poseCm": [
+      2.7,
+      2.2
+     ],
+     "absoluteCm": [
+      3,
+      1.9
+     ],
+     "pairRelationChangeCm": 2.2
+    },
+    "2->4": {
+     "poseCm": [
+      1.1,
+      2.2
+     ],
+     "absoluteCm": [
+      1.4,
+      1.9
+     ],
+     "pairRelationChangeCm": 2.2
+    },
+    "1->5": {
+     "poseCm": [
+      1.4,
+      1
+     ],
+     "absoluteCm": [
+      1.8,
+      1
+     ],
+     "pairRelationChangeCm": 1
+    },
+    "3->4 (not a join)": {
+     "poseCm": [
+      22.1,
+      50.5
+     ],
+     "absoluteCm": [
+      34.7,
+      52.2
+     ],
+     "pairRelationChangeCm": 42.5
+    },
+    "2->5 (not a join)": {
+     "poseCm": [
+      53.9,
+      63.1
+     ],
+     "absoluteCm": [
+      49.5,
+      62.2
+     ],
+     "pairRelationChangeCm": 60.4
+    },
+    "short 1->2": {
+     "poseCm": [
+      1.2,
+      2.2
+     ],
+     "absoluteCm": [
+      1.1,
+      1.9
+     ],
+     "pairRelationChangeCm": 2
+    },
+    "short 1->3": {
+     "poseCm": [
+      2,
+      2.2
+     ],
+     "absoluteCm": [
+      1.8,
+      1.9
+     ],
+     "pairRelationChangeCm": 2
+    }
+   }
+  },
+  "2": {
+   "posture": "face up",
+   "headOnAttackers": "right",
+   "placement": [
+    [
+     -6,
+     0,
+     76
+    ],
+    270
+   ],
+   "shortPlacement": [
+    [
+     -6,
+     0,
+     76
+    ],
+    270
+   ],
+   "long": [
+    {
+     "actor": 12250,
+     "receiver": 12251,
+     "samples": [
+      17,
+      17
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 0,
+        "poseCm": 0
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -3,
+        "poseCm": 11.2
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceUp",
+        "yaw": 0,
+        "poseCm": 0.2
+       },
+       {
+        "pose": "sittingPose25",
+        "yaw": -3,
+        "poseCm": 34.5
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "bent",
+        "yaw": 31,
+        "poseCm": 17
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": 21,
+        "poseCm": 24
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceUp",
+        "yaw": 1,
+        "poseCm": 7.1
+       },
+       {
+        "pose": "sittingPose25",
+        "yaw": -4,
+        "poseCm": 31.1
+       }
+      ]
+     },
+     "rootTravelCm": [
+      32.8,
+      0
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": -49.5,
+      "receiverPelvisAheadCm": 17.5,
+      "receiverFacingRelativeDeg": -141.6
+     }
+    },
+    {
+     "actor": 12176,
+     "receiver": 12177,
+     "samples": [
+      27,
+      27
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "bent",
+        "yaw": 27,
+        "poseCm": 15.5
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": 15,
+        "poseCm": 21.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceUp",
+        "yaw": 0,
+        "poseCm": 9.3
+       },
+       {
+        "pose": "sittingPose25",
+        "yaw": -4,
+        "poseCm": 29.6
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backHoldTarget",
+        "yaw": -78,
+        "poseCm": 10.3
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": -78,
+        "poseCm": 11.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": -133,
+        "poseCm": 28.6
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -146,
+        "poseCm": 30.5
+       }
+      ]
+     },
+     "rootTravelCm": [
+      50,
+      35.2
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 23.7,
+      "receiverPelvisAheadCm": 99.1,
+      "receiverFacingRelativeDeg": -106.7
+     }
+    },
+    {
+     "actor": 12180,
+     "receiver": 12181,
+     "samples": [
+      23,
+      23
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backHoldTarget",
+        "yaw": -80,
+        "poseCm": 10.6
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": -80,
+        "poseCm": 11.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": -135,
+        "poseCm": 27.7
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -148,
+        "poseCm": 31.1
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": -89,
+        "poseCm": 0.9
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -92,
+        "poseCm": 10.9
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "stance",
+        "yaw": -170,
+        "poseCm": 14.4
+       },
+       {
+        "pose": "dazed12558",
+        "yaw": 171,
+        "poseCm": 16.2
+       }
+      ]
+     },
+     "rootTravelCm": [
+      34.5,
+      21.8
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 35.5,
+      "receiverPelvisAheadCm": 87.6,
+      "receiverFacingRelativeDeg": -147.3
+     }
+    },
+    {
+     "actor": 12184,
+     "receiver": 12185,
+     "samples": [
+      27,
+      21
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backHoldTarget",
+        "yaw": -80,
+        "poseCm": 10.6
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": -80,
+        "poseCm": 11.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": -135,
+        "poseCm": 27.7
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -148,
+        "poseCm": 31.1
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "doubledOver12562",
+        "yaw": -80,
+        "poseCm": 4
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": -79,
+        "poseCm": 13.8
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "backToStance",
+        "yaw": -173,
+        "poseCm": 1.7
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -177,
+        "poseCm": 11.2
+       }
+      ]
+     },
+     "rootTravelCm": [
+      28.3,
+      23.4
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": -19.8,
+      "receiverPelvisAheadCm": 98.4,
+      "receiverFacingRelativeDeg": 151.3
+     }
+    },
+    {
+     "actor": 12200,
+     "receiver": 12201,
+     "samples": [
+      23,
+      23
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "bent",
+        "yaw": 27,
+        "poseCm": 15.5
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": 15,
+        "poseCm": 21.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceUp",
+        "yaw": 0,
+        "poseCm": 9.3
+       },
+       {
+        "pose": "sittingPose25",
+        "yaw": -4,
+        "poseCm": 29.6
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 0,
+        "poseCm": 1.7
+       },
+       {
+        "pose": "lockupActor",
+        "yaw": -2,
+        "poseCm": 11.3
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "sittingGetUp12220",
+        "yaw": 0,
+        "poseCm": 0.6
+       },
+       {
+        "pose": "sittingPose25",
+        "yaw": 0,
+        "poseCm": 1.4
+       }
+      ]
+     },
+     "rootTravelCm": [
+      31.2,
+      3
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 37.9,
+      "receiverPelvisAheadCm": 64.7,
+      "receiverFacingRelativeDeg": -61.2
+     }
+    }
+   ],
+   "short": [
+    {
+     "actor": 12208,
+     "receiver": 12209,
+     "samples": [
+      29,
+      29
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 0,
+        "poseCm": 0
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -3,
+        "poseCm": 11.2
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "sittingGetUp12220",
+        "yaw": 0,
+        "poseCm": 0
+       },
+       {
+        "pose": "sittingPose25",
+        "yaw": 0,
+        "poseCm": 1.3
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backHoldTarget",
+        "yaw": -78,
+        "poseCm": 10.3
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": -78,
+        "poseCm": 11.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": -133,
+        "poseCm": 28.6
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -146,
+        "poseCm": 30.5
+       }
+      ]
+     },
+     "rootTravelCm": [
+      78.4,
+      32.3
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 23.7,
+      "receiverPelvisAheadCm": 99.1,
+      "receiverFacingRelativeDeg": -106.7
+     }
+    },
+    {
+     "actor": 12212,
+     "receiver": 12213,
+     "samples": [
+      23,
+      23
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backHoldTarget",
+        "yaw": -80,
+        "poseCm": 10.6
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": -80,
+        "poseCm": 11.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": -135,
+        "poseCm": 27.7
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -148,
+        "poseCm": 31.1
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": -89,
+        "poseCm": 0.9
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -92,
+        "poseCm": 10.9
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "stance",
+        "yaw": -170,
+        "poseCm": 14.4
+       },
+       {
+        "pose": "dazed12558",
+        "yaw": 171,
+        "poseCm": 16.2
+       }
+      ]
+     },
+     "rootTravelCm": [
+      34.5,
+      21.8
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 35.5,
+      "receiverPelvisAheadCm": 87.6,
+      "receiverFacingRelativeDeg": -147.3
+     }
+    },
+    {
+     "actor": 12216,
+     "receiver": 12217,
+     "samples": [
+      27,
+      21
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backHoldTarget",
+        "yaw": -80,
+        "poseCm": 10.6
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": -80,
+        "poseCm": 11.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": -135,
+        "poseCm": 27.7
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -148,
+        "poseCm": 31.1
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "doubledOver12562",
+        "yaw": -80,
+        "poseCm": 4
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": -79,
+        "poseCm": 13.8
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "backToStance",
+        "yaw": -173,
+        "poseCm": 1.7
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -177,
+        "poseCm": 11.2
+       }
+      ]
+     },
+     "rootTravelCm": [
+      28.3,
+      23.4
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": -19.8,
+      "receiverPelvisAheadCm": 98.4,
+      "receiverFacingRelativeDeg": 151.3
+     }
+    }
+   ],
+   "joins": {
+    "1->2": {
+     "poseCm": [
+      4.9,
+      2.5
+     ],
+     "absoluteCm": [
+      4.9,
+      2.5
+     ],
+     "pairRelationChangeCm": 1
+    },
+    "2->3": {
+     "poseCm": [
+      1.4,
+      2
+     ],
+     "absoluteCm": [
+      1.5,
+      1.8
+     ],
+     "pairRelationChangeCm": 1.4
+    },
+    "2->4": {
+     "poseCm": [
+      1.4,
+      2
+     ],
+     "absoluteCm": [
+      1.5,
+      1.8
+     ],
+     "pairRelationChangeCm": 1.4
+    },
+    "1->5": {
+     "poseCm": [
+      4.9,
+      2.5
+     ],
+     "absoluteCm": [
+      4.9,
+      2.5
+     ],
+     "pairRelationChangeCm": 1
+    },
+    "3->4 (not a join)": {
+     "poseCm": [
+      26.8,
+      52.1
+     ],
+     "absoluteCm": [
+      41.3,
+      55.3
+     ],
+     "pairRelationChangeCm": 55.9
+    },
+    "2->5 (not a join)": {
+     "poseCm": [
+      52.8,
+      63
+     ],
+     "absoluteCm": [
+      50.3,
+      63.3
+     ],
+     "pairRelationChangeCm": 60.4
+    },
+    "short 1->2": {
+     "poseCm": [
+      1.4,
+      2
+     ],
+     "absoluteCm": [
+      1.5,
+      1.8
+     ],
+     "pairRelationChangeCm": 1.4
+    },
+    "short 1->3": {
+     "poseCm": [
+      1.4,
+      2
+     ],
+     "absoluteCm": [
+      1.5,
+      1.8
+     ],
+     "pairRelationChangeCm": 1.4
+    }
+   }
+  },
+  "3": {
+   "posture": "face down",
+   "headOnAttackers": "right",
+   "placement": [
+    [
+     -23,
+     0,
+     75
+    ],
+    90
+   ],
+   "shortPlacement": [
+    [
+     -31,
+     0,
+     99
+    ],
+    90
+   ],
+   "long": [
+    {
+     "actor": 12254,
+     "receiver": 12255,
+     "samples": [
+      17,
+      17
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 0,
+        "poseCm": 0
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -3,
+        "poseCm": 11.2
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceDown",
+        "yaw": -2,
+        "poseCm": 0.5
+       },
+       {
+        "pose": "lyingFaceUp",
+        "yaw": 178,
+        "poseCm": 38.2
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "bent",
+        "yaw": 35,
+        "poseCm": 18
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": 29,
+        "poseCm": 26.3
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceDown",
+        "yaw": -3,
+        "poseCm": 11.6
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -13,
+        "poseCm": 32.1
+       }
+      ]
+     },
+     "rootTravelCm": [
+      34.4,
+      0
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": -56.3,
+      "receiverPelvisAheadCm": -11.1,
+      "receiverFacingRelativeDeg": 20
+     }
+    },
+    {
+     "actor": 12188,
+     "receiver": 12189,
+     "samples": [
+      27,
+      27
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "bent",
+        "yaw": 35,
+        "poseCm": 17.4
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": 29,
+        "poseCm": 25.9
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceDown",
+        "yaw": -3,
+        "poseCm": 12.4
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -12,
+        "poseCm": 31.2
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backHoldActor",
+        "yaw": 50,
+        "poseCm": 16.9
+       },
+       {
+        "pose": "backToStance",
+        "yaw": 69,
+        "poseCm": 17.3
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": 12,
+        "poseCm": 24
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -3,
+        "poseCm": 28.2
+       }
+      ]
+     },
+     "rootTravelCm": [
+      57.6,
+      17.5
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": -23.4,
+      "receiverPelvisAheadCm": 29.2,
+      "receiverFacingRelativeDeg": 65.6
+     }
+    },
+    {
+     "actor": 12192,
+     "receiver": 12193,
+     "samples": [
+      19,
+      19
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 72,
+        "poseCm": 17.1
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": 52,
+        "poseCm": 17.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": 13,
+        "poseCm": 23.5
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -3,
+        "poseCm": 29.4
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 81,
+        "poseCm": 0.9
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": 79,
+        "poseCm": 11.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "stance",
+        "yaw": 6,
+        "poseCm": 14.4
+       },
+       {
+        "pose": "dazed12558",
+        "yaw": -11,
+        "poseCm": 16.5
+       }
+      ]
+     },
+     "rootTravelCm": [
+      26.9,
+      7.6
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 8.2,
+      "receiverPelvisAheadCm": 36.2,
+      "receiverFacingRelativeDeg": 37.2
+     }
+    },
+    {
+     "actor": 12196,
+     "receiver": 12197,
+     "samples": [
+      19,
+      19
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 72,
+        "poseCm": 17.1
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": 52,
+        "poseCm": 17.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": 15,
+        "poseCm": 23.4
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -1,
+        "poseCm": 29.5
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backHoldActor",
+        "yaw": 89,
+        "poseCm": 1.6
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": 86,
+        "poseCm": 13.8
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "backHoldTarget",
+        "yaw": -1,
+        "poseCm": 1.8
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": -1,
+        "poseCm": 13.7
+       }
+      ]
+     },
+     "rootTravelCm": [
+      36.7,
+      21.8
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 4.3,
+      "receiverPelvisAheadCm": 2.5,
+      "receiverFacingRelativeDeg": 10.4
+     }
+    },
+    {
+     "actor": 12225,
+     "receiver": 12226,
+     "samples": [
+      27,
+      27
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "bent",
+        "yaw": 35,
+        "poseCm": 17.4
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": 29,
+        "poseCm": 25.9
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceDown",
+        "yaw": -3,
+        "poseCm": 12.4
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -12,
+        "poseCm": 31.2
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 3,
+        "poseCm": 2.3
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": 0,
+        "poseCm": 11.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "kneelingPose26",
+        "yaw": -2,
+        "poseCm": 1
+       },
+       {
+        "pose": "kneelingGetUp12245",
+        "yaw": -2,
+        "poseCm": 1.1
+       }
+      ]
+     },
+     "rootTravelCm": [
+      34.4,
+      29
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": -6.7,
+      "receiverPelvisAheadCm": 85.7,
+      "receiverFacingRelativeDeg": 5.8
+     }
+    }
+   ],
+   "short": [
+    {
+     "actor": 12233,
+     "receiver": 12234,
+     "samples": [
+      25,
+      25
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 0,
+        "poseCm": 0
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -3,
+        "poseCm": 11.2
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "kneelingGetUp12245",
+        "yaw": -2,
+        "poseCm": 0.5
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -2,
+        "poseCm": 1.6
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "stance",
+        "yaw": 91,
+        "poseCm": 8.6
+       },
+       {
+        "pose": "backToStance",
+        "yaw": 99,
+        "poseCm": 18.8
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": 7,
+        "poseCm": 20.5
+       },
+       {
+        "pose": "backHoldTarget",
+        "yaw": 2,
+        "poseCm": 27.1
+       }
+      ]
+     },
+     "rootTravelCm": [
+      51.7,
+      6.3
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": -56.7,
+      "receiverPelvisAheadCm": 19.2,
+      "receiverFacingRelativeDeg": -12.2
+     }
+    },
+    {
+     "actor": 12237,
+     "receiver": 12238,
+     "samples": [
+      23,
+      23
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "stance",
+        "yaw": 93,
+        "poseCm": 8.7
+       },
+       {
+        "pose": "backToStance",
+        "yaw": 101,
+        "poseCm": 18.5
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": 6,
+        "poseCm": 20.6
+       },
+       {
+        "pose": "backHoldTarget",
+        "yaw": 2,
+        "poseCm": 26.9
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 83,
+        "poseCm": 0.9
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": 79,
+        "poseCm": 11.2
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "stance",
+        "yaw": 7,
+        "poseCm": 14.5
+       },
+       {
+        "pose": "dazed12558",
+        "yaw": -10,
+        "poseCm": 16.8
+       }
+      ]
+     },
+     "rootTravelCm": [
+      40.3,
+      14.9
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 3.9,
+      "receiverPelvisAheadCm": 53.4,
+      "receiverFacingRelativeDeg": 38
+     }
+    },
+    {
+     "actor": 12241,
+     "receiver": 12242,
+     "samples": [
+      15,
+      15
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "stance",
+        "yaw": 93,
+        "poseCm": 8.7
+       },
+       {
+        "pose": "backToStance",
+        "yaw": 101,
+        "poseCm": 18.5
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": 6,
+        "poseCm": 20.6
+       },
+       {
+        "pose": "backHoldTarget",
+        "yaw": 2,
+        "poseCm": 26.9
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backHoldActor",
+        "yaw": 89,
+        "poseCm": 1.9
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": 88,
+        "poseCm": 13.5
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "backHoldTarget",
+        "yaw": -3,
+        "poseCm": 1.9
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": -3,
+        "poseCm": 13.7
+       }
+      ]
+     },
+     "rootTravelCm": [
+      46.1,
+      7.1
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": -17.8,
+      "receiverPelvisAheadCm": 8.9,
+      "receiverFacingRelativeDeg": 9.9
+     }
+    }
+   ],
+   "joins": {
+    "1->2": {
+     "poseCm": [
+      1.2,
+      1.3
+     ],
+     "absoluteCm": [
+      1.2,
+      1.3
+     ],
+     "pairRelationChangeCm": 0
+    },
+    "2->3": {
+     "poseCm": [
+      1.6,
+      1.7
+     ],
+     "absoluteCm": [
+      2.1,
+      1.7
+     ],
+     "pairRelationChangeCm": 2.2
+    },
+    "2->4": {
+     "poseCm": [
+      1.6,
+      1.9
+     ],
+     "absoluteCm": [
+      2.1,
+      2.3
+     ],
+     "pairRelationChangeCm": 3.2
+    },
+    "1->5": {
+     "poseCm": [
+      1.2,
+      1.3
+     ],
+     "absoluteCm": [
+      1.2,
+      1.3
+     ],
+     "pairRelationChangeCm": 0
+    },
+    "3->4 (not a join)": {
+     "poseCm": [
+      17,
+      42.4
+     ],
+     "absoluteCm": [
+      33.9,
+      41.9
+     ],
+     "pairRelationChangeCm": 31
+    },
+    "2->5 (not a join)": {
+     "poseCm": [
+      40.6,
+      47.4
+     ],
+     "absoluteCm": [
+      67,
+      44.5
+     ],
+     "pairRelationChangeCm": 58.2
+    },
+    "short 1->2": {
+     "poseCm": [
+      1.2,
+      0.9
+     ],
+     "absoluteCm": [
+      1.6,
+      1.4
+     ],
+     "pairRelationChangeCm": 1
+    },
+    "short 1->3": {
+     "poseCm": [
+      1.2,
+      0.9
+     ],
+     "absoluteCm": [
+      1.6,
+      1.4
+     ],
+     "pairRelationChangeCm": 1
+    }
+   }
+  },
+  "4": {
+   "posture": "face down",
+   "headOnAttackers": "left",
+   "placement": [
+    [
+     22,
+     0,
+     76
+    ],
+    270
+   ],
+   "shortPlacement": [
+    [
+     31,
+     0,
+     99
+    ],
+    270
+   ],
+   "long": [
+    {
+     "actor": 12252,
+     "receiver": 12253,
+     "samples": [
+      17,
+      17
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 0,
+        "poseCm": 0
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -3,
+        "poseCm": 11.2
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceDown",
+        "yaw": -2,
+        "poseCm": 0.5
+       },
+       {
+        "pose": "lyingFaceUp",
+        "yaw": 178,
+        "poseCm": 38.2
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "bent",
+        "yaw": -14,
+        "poseCm": 22.2
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": -21,
+        "poseCm": 28
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceDown",
+        "yaw": -3,
+        "poseCm": 11.6
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -13,
+        "poseCm": 32.1
+       }
+      ]
+     },
+     "rootTravelCm": [
+      34.4,
+      0
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 49.6,
+      "receiverPelvisAheadCm": 29.4,
+      "receiverFacingRelativeDeg": -68.3
+     }
+    },
+    {
+     "actor": 12186,
+     "receiver": 12187,
+     "samples": [
+      27,
+      27
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "bent",
+        "yaw": -14,
+        "poseCm": 21.5
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": -21,
+        "poseCm": 27.4
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceDown",
+        "yaw": -3,
+        "poseCm": 12.4
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -12,
+        "poseCm": 31.2
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "stance",
+        "yaw": -36,
+        "poseCm": 17.5
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": -59,
+        "poseCm": 17.7
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": 12,
+        "poseCm": 24.1
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -3,
+        "poseCm": 28.2
+       }
+      ]
+     },
+     "rootTravelCm": [
+      58.9,
+      17.5
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 18,
+      "receiverPelvisAheadCm": 11.2,
+      "receiverFacingRelativeDeg": 11
+     }
+    },
+    {
+     "actor": 12190,
+     "receiver": 12191,
+     "samples": [
+      21,
+      21
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "stance",
+        "yaw": -38,
+        "poseCm": 16.8
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": -60,
+        "poseCm": 17.9
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": 12,
+        "poseCm": 23.6
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -3,
+        "poseCm": 29.4
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": -84,
+        "poseCm": 1
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -87,
+        "poseCm": 11.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "stance",
+        "yaw": 6,
+        "poseCm": 14.4
+       },
+       {
+        "pose": "dazed12558",
+        "yaw": -12,
+        "poseCm": 16.4
+       }
+      ]
+     },
+     "rootTravelCm": [
+      30.7,
+      7.6
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 30,
+      "receiverPelvisAheadCm": 29.6,
+      "receiverFacingRelativeDeg": 24
+     }
+    },
+    {
+     "actor": 12194,
+     "receiver": 12195,
+     "samples": [
+      19,
+      19
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "stance",
+        "yaw": -38,
+        "poseCm": 16.8
+       },
+       {
+        "pose": "backHoldActor",
+        "yaw": -60,
+        "poseCm": 17.9
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": 14,
+        "poseCm": 23.5
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -1,
+        "poseCm": 29.5
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backHoldActor",
+        "yaw": -90,
+        "poseCm": 1.6
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": -93,
+        "poseCm": 14.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "backHoldTarget",
+        "yaw": -1,
+        "poseCm": 1.8
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": -1,
+        "poseCm": 13.6
+       }
+      ]
+     },
+     "rootTravelCm": [
+      35.5,
+      21.8
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": -3.1,
+      "receiverPelvisAheadCm": 5.6,
+      "receiverFacingRelativeDeg": 14.2
+     }
+    },
+    {
+     "actor": 12223,
+     "receiver": 12224,
+     "samples": [
+      29,
+      27
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "bent",
+        "yaw": -14,
+        "poseCm": 21.5
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": -21,
+        "poseCm": 27.4
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "lyingFaceDown",
+        "yaw": -3,
+        "poseCm": 12.4
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -12,
+        "poseCm": 31.2
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 0,
+        "poseCm": 1.4
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -4,
+        "poseCm": 11
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "kneelingPose26",
+        "yaw": -2,
+        "poseCm": 1
+       },
+       {
+        "pose": "kneelingGetUp12245",
+        "yaw": -2,
+        "poseCm": 1.1
+       }
+      ]
+     },
+     "rootTravelCm": [
+      33.6,
+      29
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 72.2,
+      "receiverPelvisAheadCm": 45.7,
+      "receiverFacingRelativeDeg": -169.9
+     }
+    }
+   ],
+   "short": [
+    {
+     "actor": 12231,
+     "receiver": 12232,
+     "samples": [
+      25,
+      25
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": 0,
+        "poseCm": 0
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -3,
+        "poseCm": 11.2
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "kneelingGetUp12245",
+        "yaw": -2,
+        "poseCm": 0.5
+       },
+       {
+        "pose": "kneelingPose26",
+        "yaw": -2,
+        "poseCm": 1.6
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "stance",
+        "yaw": -108,
+        "poseCm": 18.5
+       },
+       {
+        "pose": "backHoldTarget",
+        "yaw": -89,
+        "poseCm": 23.8
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": 7,
+        "poseCm": 20.5
+       },
+       {
+        "pose": "backHoldTarget",
+        "yaw": 2,
+        "poseCm": 27.2
+       }
+      ]
+     },
+     "rootTravelCm": [
+      77.1,
+      6.3
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 58.7,
+      "receiverPelvisAheadCm": 10.6,
+      "receiverFacingRelativeDeg": 0
+     }
+    },
+    {
+     "actor": 12235,
+     "receiver": 12236,
+     "samples": [
+      23,
+      23
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "stance",
+        "yaw": -111,
+        "poseCm": 18.8
+       },
+       {
+        "pose": "backHoldTarget",
+        "yaw": -91,
+        "poseCm": 24.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": 6,
+        "poseCm": 20.6
+       },
+       {
+        "pose": "backHoldTarget",
+        "yaw": 2,
+        "poseCm": 26.9
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backToStance",
+        "yaw": -85,
+        "poseCm": 0.8
+       },
+       {
+        "pose": "lockupTarget",
+        "yaw": -88,
+        "poseCm": 11.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "stance",
+        "yaw": 7,
+        "poseCm": 14.5
+       },
+       {
+        "pose": "dazed12558",
+        "yaw": -10,
+        "poseCm": 16.8
+       }
+      ]
+     },
+     "rootTravelCm": [
+      15.8,
+      14.9
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 46.8,
+      "receiverPelvisAheadCm": 33.9,
+      "receiverFacingRelativeDeg": 25.7
+     }
+    },
+    {
+     "actor": 12239,
+     "receiver": 12240,
+     "samples": [
+      15,
+      15
+     ],
+     "start": {
+      "actor": [
+       {
+        "pose": "stance",
+        "yaw": -111,
+        "poseCm": 18.8
+       },
+       {
+        "pose": "backHoldTarget",
+        "yaw": -91,
+        "poseCm": 24.1
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "bent",
+        "yaw": 6,
+        "poseCm": 20.6
+       },
+       {
+        "pose": "backHoldTarget",
+        "yaw": 2,
+        "poseCm": 26.9
+       }
+      ]
+     },
+     "end": {
+      "actor": [
+       {
+        "pose": "backHoldActor",
+        "yaw": -90,
+        "poseCm": 2.8
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": -92,
+        "poseCm": 13.8
+       }
+      ],
+      "receiver": [
+       {
+        "pose": "backHoldTarget",
+        "yaw": -3,
+        "poseCm": 1.9
+       },
+       {
+        "pose": "doubledOver12562",
+        "yaw": -3,
+        "poseCm": 13.7
+       }
+      ]
+     },
+     "rootTravelCm": [
+      35.4,
+      7.1
+     ],
+     "endRelation": {
+      "receiverPelvisRightCm": 20.9,
+      "receiverPelvisAheadCm": 7.9,
+      "receiverFacingRelativeDeg": 7
+     }
+    }
+   ],
+   "joins": {
+    "1->2": {
+     "poseCm": [
+      1.1,
+      1.3
+     ],
+     "absoluteCm": [
+      1.1,
+      1.3
+     ],
+     "pairRelationChangeCm": 0
+    },
+    "2->3": {
+     "poseCm": [
+      1.4,
+      1.7
+     ],
+     "absoluteCm": [
+      1.3,
+      1.7
+     ],
+     "pairRelationChangeCm": 1
+    },
+    "2->4": {
+     "poseCm": [
+      1.4,
+      1.9
+     ],
+     "absoluteCm": [
+      1.3,
+      2.3
+     ],
+     "pairRelationChangeCm": 1.4
+    },
+    "1->5": {
+     "poseCm": [
+      1.1,
+      1.3
+     ],
+     "absoluteCm": [
+      1.1,
+      1.3
+     ],
+     "pairRelationChangeCm": 0
+    },
+    "3->4 (not a join)": {
+     "poseCm": [
+      29.2,
+      42.6
+     ],
+     "absoluteCm": [
+      43.6,
+      42
+     ],
+     "pairRelationChangeCm": 24
+    },
+    "2->5 (not a join)": {
+     "poseCm": [
+      40.2,
+      47.3
+     ],
+     "absoluteCm": [
+      61.8,
+      44.5
+     ],
+     "pairRelationChangeCm": 72.2
+    },
+    "short 1->2": {
+     "poseCm": [
+      1.6,
+      0.9
+     ],
+     "absoluteCm": [
+      1.5,
+      1.5
+     ],
+     "pairRelationChangeCm": 1.4
+    },
+    "short 1->3": {
+     "poseCm": [
+      1.6,
+      0.9
+     ],
+     "absoluteCm": [
+      1.5,
+      1.5
+     ],
+     "pairRelationChangeCm": 1.4
+    }
+   }
+  }
+ },
+ "references": {
+  "lock-up 11905/11906": {
+   "receiverPelvisRightCm": 13.1,
+   "receiverPelvisAheadCm": 61.6,
+   "receiverFacingRelativeDeg": -179.6
+  },
+  "back hold 11909/11910": {
+   "receiverPelvisRightCm": 2.8,
+   "receiverPelvisAheadCm": 17.8,
+   "receiverFacingRelativeDeg": 15.4
+  }
+ },
+ "endTurns": [
+  {
+   "file": 12178,
+   "next": "stance",
+   "yaw": 86,
+   "poseCm": 0.8
+  },
+  {
+   "file": 12179,
+   "next": "stance",
+   "yaw": -156,
+   "poseCm": 19.9
+  },
+  {
+   "file": 12182,
+   "next": "doubledOver",
+   "yaw": 75,
+   "poseCm": 3.5
+  },
+  {
+   "file": 12183,
+   "next": "stance",
+   "yaw": 163,
+   "poseCm": 1.4
+  },
+  {
+   "file": 12198,
+   "next": "stance",
+   "yaw": 3,
+   "poseCm": 1.9
+  },
+  {
+   "file": 12199,
+   "next": "sitting",
+   "yaw": 0,
+   "poseCm": 1.4
+  },
+  {
+   "file": 12210,
+   "next": "stance",
+   "yaw": 86,
+   "poseCm": 0.8
+  },
+  {
+   "file": 12211,
+   "next": "stance",
+   "yaw": -156,
+   "poseCm": 19.9
+  },
+  {
+   "file": 12214,
+   "next": "doubledOver",
+   "yaw": 75,
+   "poseCm": 3.5
+  },
+  {
+   "file": 12215,
+   "next": "stance",
+   "yaw": 163,
+   "poseCm": 1.4
+  },
+  {
+   "file": 12180,
+   "next": "stance",
+   "yaw": -89,
+   "poseCm": 0.9
+  },
+  {
+   "file": 12181,
+   "next": "stance",
+   "yaw": -155,
+   "poseCm": 19.5
+  },
+  {
+   "file": 12184,
+   "next": "doubledOver",
+   "yaw": -80,
+   "poseCm": 4
+  },
+  {
+   "file": 12185,
+   "next": "stance",
+   "yaw": -173,
+   "poseCm": 1.7
+  },
+  {
+   "file": 12200,
+   "next": "stance",
+   "yaw": 0,
+   "poseCm": 1.7
+  },
+  {
+   "file": 12201,
+   "next": "sitting",
+   "yaw": 0,
+   "poseCm": 1.4
+  },
+  {
+   "file": 12212,
+   "next": "stance",
+   "yaw": -89,
+   "poseCm": 0.9
+  },
+  {
+   "file": 12213,
+   "next": "stance",
+   "yaw": -155,
+   "poseCm": 19.5
+  },
+  {
+   "file": 12216,
+   "next": "doubledOver",
+   "yaw": -80,
+   "poseCm": 4
+  },
+  {
+   "file": 12217,
+   "next": "stance",
+   "yaw": -173,
+   "poseCm": 1.7
+  },
+  {
+   "file": 12192,
+   "next": "stance",
+   "yaw": 81,
+   "poseCm": 0.9
+  },
+  {
+   "file": 12193,
+   "next": "stance",
+   "yaw": 21,
+   "poseCm": 20
+  },
+  {
+   "file": 12196,
+   "next": "backHoldActor",
+   "yaw": 89,
+   "poseCm": 1.6
+  },
+  {
+   "file": 12197,
+   "next": "backHoldTarget",
+   "yaw": -1,
+   "poseCm": 1.8
+  },
+  {
+   "file": 12225,
+   "next": "stance",
+   "yaw": 3,
+   "poseCm": 2.3
+  },
+  {
+   "file": 12226,
+   "next": "kneeling",
+   "yaw": -2,
+   "poseCm": 1
+  },
+  {
+   "file": 12237,
+   "next": "stance",
+   "yaw": 83,
+   "poseCm": 0.9
+  },
+  {
+   "file": 12238,
+   "next": "stance",
+   "yaw": 23,
+   "poseCm": 20.3
+  },
+  {
+   "file": 12241,
+   "next": "backHoldActor",
+   "yaw": 89,
+   "poseCm": 1.9
+  },
+  {
+   "file": 12242,
+   "next": "backHoldTarget",
+   "yaw": -3,
+   "poseCm": 1.9
+  },
+  {
+   "file": 12190,
+   "next": "stance",
+   "yaw": -84,
+   "poseCm": 1
+  },
+  {
+   "file": 12191,
+   "next": "stance",
+   "yaw": 20,
+   "poseCm": 19.9
+  },
+  {
+   "file": 12194,
+   "next": "backHoldActor",
+   "yaw": -90,
+   "poseCm": 1.6
+  },
+  {
+   "file": 12195,
+   "next": "backHoldTarget",
+   "yaw": -1,
+   "poseCm": 1.8
+  },
+  {
+   "file": 12223,
+   "next": "stance",
+   "yaw": 0,
+   "poseCm": 1.4
+  },
+  {
+   "file": 12224,
+   "next": "kneeling",
+   "yaw": -2,
+   "poseCm": 1
+  },
+  {
+   "file": 12235,
+   "next": "stance",
+   "yaw": -85,
+   "poseCm": 0.8
+  },
+  {
+   "file": 12236,
+   "next": "stance",
+   "yaw": 23,
+   "poseCm": 20.3
+  },
+  {
+   "file": 12239,
+   "next": "backHoldActor",
+   "yaw": -90,
+   "poseCm": 2.8
+  },
+  {
+   "file": 12240,
+   "next": "backHoldTarget",
+   "yaw": -3,
+   "poseCm": 1.9
+  }
+ ]
+}

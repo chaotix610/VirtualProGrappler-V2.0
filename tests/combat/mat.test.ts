@@ -23,6 +23,7 @@ import { Locomotion } from "../../src/game/combat/locomotion";
 import { Match } from "../../src/game/combat/Match";
 import { Mat } from "../../src/game/combat/mat";
 import type {
+  GroundDragPlan,
   GroundGrappleSetup,
   MatDefeat,
   MatReleasePlan,
@@ -39,6 +40,7 @@ import {
   HOLD_WRENCH_INTERVAL,
   initialPinTimer,
   initialSubmissionEscapeTimer,
+  isGroundGrappleTarget,
   pinLastDamageTerm,
   pinMashBonus,
   shouldTapOut,
@@ -178,7 +180,7 @@ function createHarness(options: HarnessOptions = {}) {
     actor: { file: 11737, loop: false, rootMotion: false },
     receiver: { file: 11738, loop: false, rootMotion: false },
   };
-  let dragPlan: (() => void) | null = null;
+  let dragPlan: GroundDragPlan | null = null;
   let rolloverPlan: RolloverPlan | null = null;
   const defeats: MatDefeat[] = [];
   const missingGaps: string[] = [];
@@ -327,7 +329,7 @@ function createHarness(options: HarnessOptions = {}) {
     setReleasePlan: (fn: (reason: MatReleaseReason) => MatReleasePlan | null) => { releasePlan = fn; },
     setCrawlPlan: (value: Vec2 | false | null) => { crawlPlan = value; },
     setGroundSetup: (value: GroundGrappleSetup | null) => { groundSetupPlan = value; },
-    setDragPlan: (value: (() => void) | null) => { dragPlan = value; },
+    setDragPlan: (value: GroundDragPlan | null) => { dragPlan = value; },
     setRolloverPlan: (value: RolloverPlan | null) => { rolloverPlan = value; },
     ticks: (n: number) => { for (let i = 0; i < n; i++) match.update(); },
   };
@@ -1010,6 +1012,8 @@ describe("Milestone 8 — Ground grapples (70/71), Special! steal, type-0 revers
     });
     const [actor, defender] = h.players;
     h.match.setState(defender, 49);
+    // Keep the defender in 49 (fresh and Special! get-up clocks are 0): only 49 is a ground target (§28).
+    h.timers.extendGetUp(defender, 20);
     defender.posture = { lying: true, faceDown: false, sitting: false };
     actor.body!.position.z = 50;
 
@@ -1034,6 +1038,7 @@ describe("Milestone 8 — Ground grapples (70/71), Special! steal, type-0 revers
     // Now BOTH in Special!: gate passes! Defender presses B, rolls type 0 (P=500 at Spirit 100),
     // and reverses actor's 155 into defender's OWN fixed regular reversal 237!
     h.match.release(actor.engagement!, 1, 49);
+    h.timers.extendGetUp(defender, 20);
     defender.posture = { lying: true, faceDown: false, sitting: false };
     h.spirit.set(actor, { spirit: 80, mode: "special", timer: 500 });
     h.spirit.set(defender, { spirit: 100, mode: "special", timer: 500 });
@@ -1054,29 +1059,162 @@ describe("Milestone 8 — Ground grapples (70/71), Special! steal, type-0 revers
     expect(drawSpy).toHaveBeenCalledTimes(1);
   });
 
-  it("runs standing C-Left rollover (54/55) when supplied and flips lying faceDown posture", () => {
+  it("runs standing C-Left through 70's setup into the rollover (54/55) when supplied and flips lying faceDown posture", () => {
     const h = createHarness();
     const [actor, target] = h.players;
     h.match.setState(target, 49);
+    // Keep the fresh target in 49: only a wrestler still lying there can be rolled over (§28).
+    h.timers.extendGetUp(target, 20);
     target.posture = { lying: true, faceDown: false, sitting: false };
     actor.body!.position.z = 50;
 
-    // Missing rollover plan reports "rollover" gap without entering 80
+    // Missing rollover plan reports "rollover" gap before 70, without entering 80
     h.pads[0].setInput("cLeft", true);
     h.pads[0].setInput("cLeft", false);
     h.ticks(1);
     expect(h.mat.pending(actor)).toBe("rollover");
     expect(actor.state).toBe(1);
 
-    // Supplied rollover plan plays 54/55 and flips faceDown false -> true
+    // Supplied plan: C-Left enters 70/71 first (state table rows 54/70); released by the end of the 4-update setup,
+    // the rollover plays (4 updates) and flips faceDown false -> true.
     h.setRolloverPlan({
       actor: { file: 11737, loop: false, rootMotion: false },
       receiver: { file: 11738, loop: false, rootMotion: false },
     });
     h.pads[0].setInput("cLeft", true);
     h.pads[0].setInput("cLeft", false);
-    h.ticks(4);
+    h.ticks(1);
+    expect([actor.state, target.state]).toEqual([70, 71]);
+    expect(h.mat.pending(actor)).toBeNull();
+    // Both 4-update setup clips must finish; the rotating turn order decides whether the receiver's starts this tick.
+    let setupUpdates = 1;
+    for (; setupUpdates < 8 && actor.state === 70; setupUpdates++) h.ticks(1);
+    expect(setupUpdates).toBeGreaterThanOrEqual(4);
+    expect(setupUpdates).toBeLessThanOrEqual(5);
+    expect([actor.state, target.state]).toEqual([54, 55]);
+    let rollUpdates = 0;
+    for (; rollUpdates < 8 && actor.state === 54; rollUpdates++) h.ticks(1);
+    expect(rollUpdates).toBeLessThanOrEqual(5);
     expect([actor.state, target.state]).toEqual([48, 49]);
     expect(target.posture).toEqual({ lying: true, faceDown: true, sitting: false });
+  });
+
+  it("drags instead when C-Left is still held at the end of 70's setup (gap while no drag selector answers)", () => {
+    const h = createHarness();
+    const [actor, target] = h.players;
+    h.match.setState(target, 49);
+    h.timers.extendGetUp(target, 20);
+    target.posture = { lying: true, faceDown: false, sitting: false };
+    actor.body!.position.z = 50;
+    h.setRolloverPlan({
+      actor: { file: 11737, loop: false, rootMotion: false },
+      receiver: { file: 11738, loop: false, rootMotion: false },
+    });
+    // Holding C-Left through the setup is not a drag yet: the decision waits for the setup's last update.
+    h.pads[0].setInput("cLeft", true);
+    h.ticks(3);
+    expect([actor.state, target.state]).toEqual([70, 71]);
+    expect(h.mat.pending(actor)).toBeNull();
+    h.ticks(1);
+    expect(h.mat.pending(actor)).toBe("ground drag");
+    expect([actor.state, target.state]).toEqual([70, 71]);
+    // Released while waiting, the rollover follows on the next update.
+    h.pads[0].setInput("cLeft", false);
+    h.ticks(1);
+    expect([actor.state, target.state]).toEqual([54, 55]);
+  });
+
+  it("drags while C-Left stays held: entry, loop cycles, then the let-go after release; attacker 48, opponent 49 (UNVERIFIED, drag packet)", () => {
+    const h = createHarness();
+    const [actor, target] = h.players;
+    h.match.setState(target, 49);
+    h.timers.extendGetUp(target, 400);
+    target.posture = { lying: true, faceDown: false, sitting: false };
+    actor.body!.position.z = 50;
+    // C-Left enters 70 only when a rollover is available; the drag replaces it when C-Left is still held.
+    h.setRolloverPlan({
+      actor: { file: 11737, loop: false, rootMotion: false },
+      receiver: { file: 11738, loop: false, rootMotion: false },
+    });
+    // Real drag files (approach 1) for their clocks: entry 22, loop 26, let-go 10; the harness frames do not travel.
+    h.setDragPlan({
+      entry: { actor: 12326, receiver: 12327 },
+      loop: { actor: 12328, receiver: 12329 },
+      letGo: { actor: 12330, receiver: 12331 },
+      placement: { translation: { x: 0, y: 0, z: 130 }, yaw: 0 },
+    });
+    h.pads[0].setInput("cLeft", true);
+    const files = () => [actor.body!.animation!.clip.file, target.body!.animation!.clip.file];
+    let updates = 0;
+    for (; updates < 10 && files()[0] !== 12326; updates++) h.ticks(1);
+    expect(files()).toEqual([12326, 12327]);
+    expect([actor.state, target.state]).toEqual([70, 71]);
+    const targetBase = { ...target.body!.position };
+    // The entry: the attacker walks to 1.3 m from the opponent's root over its 22 updates; the opponent stays put.
+    for (updates = 0; updates < 30 && files()[0] === 12326; updates++) h.ticks(1);
+    expect(updates).toBe(22);
+    expect(files()).toEqual([12328, 12329]);
+    expect(actor.body!.position.z).toBeCloseTo(-130, 6);
+    expect(target.body!.position).toEqual(targetBase);
+    // A and B do nothing during the drag; each cycle lasts 26 updates while C-Left stays held.
+    h.pads[0].setInput("a", true);
+    h.ticks(26);
+    h.pads[0].setInput("a", false);
+    expect([actor.state, target.state]).toEqual([70, 71]);
+    expect(files()).toEqual([12328, 12329]);
+    // Released mid-cycle, the cycle still finishes before the let-go.
+    h.ticks(10);
+    h.pads[0].setInput("cLeft", false);
+    for (updates = 0; updates < 30 && files()[0] === 12328; updates++) h.ticks(1);
+    expect(updates).toBe(16);
+    expect(files()).toEqual([12330, 12331]);
+    for (updates = 0; updates < 20 && actor.state === 70; updates++) h.ticks(1);
+    expect(updates).toBe(10);
+    expect([actor.state, target.state]).toEqual([48, 49]);
+    expect(target.posture).toEqual({ lying: true, faceDown: false, sitting: false });
+    expect(h.mat.pending(actor)).toBeNull();
+  });
+
+  it("treats only a wrestler still lying in 49 as a ground-grapple or rollover target (UNVERIFIED stand-in, §28)", () => {
+    const lying = { lying: true, faceDown: false, sitting: false };
+    expect(isGroundGrappleTarget({ state: STATE.LYING, posture: lying })).toBe(true);
+    expect(isGroundGrappleTarget({ state: STATE.LYING, posture: { ...lying, sitting: true } })).toBe(true);
+    for (const state of [STATE.KNOCKED_FLAT, STATE.FRESH_CUT, STATE.ROLLOVER_RECEIVER, STATE.GETTING_UP, STATE.MAT_ROLL]) {
+      expect(isGroundGrappleTarget({ state, posture: lying })).toBe(false);
+    }
+    expect(isGroundGrappleTarget({ state: STATE.LYING, posture: { ...lying, lying: false } })).toBe(false);
+  });
+
+  it.each([
+    ["getting up", STATE.GETTING_UP],
+    ["rolling away", STATE.MAT_ROLL],
+  ])("rejects ground grapple and rollover against a lying-posture target %s (%i); A becomes a grab attempt", (_label, state) => {
+    const h = createHarness();
+    const [actor, target] = h.players;
+    h.match.setState(target, state);
+    target.posture = { lying: true, faceDown: false, sitting: false };
+    actor.body!.position.z = 60;
+    target.body!.position.z = 0;
+    h.setRolloverPlan({
+      actor: { file: 11737, loop: false, rootMotion: false },
+      receiver: { file: 11738, loop: false, rootMotion: false },
+    });
+
+    // C-Left with a supplied plan: no rollover and no "rollover" gap.
+    h.pads[0].setInput("cLeft", true);
+    h.pads[0].setInput("cLeft", false);
+    h.ticks(1);
+    expect(actor.state).toBe(STATE.STANDING);
+    expect(target.state).toBe(state);
+    expect(target.posture.lying).toBe(true);
+    expect(h.mat.pending(actor)).toBeNull();
+
+    // A within 100: the ordinary grab attempt (80), not a ground grapple or its setup gap.
+    h.pads[0].setInput("a", true);
+    h.pads[0].setInput("a", false);
+    h.ticks(1);
+    expect(actor.state).toBe(STATE.GRAPPLE_ATTEMPT);
+    expect(target.engagement?.kind).not.toBe("ground");
+    expect(h.mat.pending(actor)).toBeNull();
   });
 });

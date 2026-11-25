@@ -8,23 +8,31 @@
 import type { ClipLibrary } from "@/game/combat/animation";
 import { CombatCondition } from "@/game/combat/condition";
 import { CombatTimers } from "@/game/combat/combatTimers";
+import { FrontLockup } from "@/game/combat/frontLockup";
 import { Grapples } from "@/game/combat/grapples";
 import { lockupPick } from "@/game/combat/grappleRules";
 import type { RegionHooks } from "@/game/combat/hooks";
 import { Locomotion } from "@/game/combat/locomotion";
 import type { Match } from "@/game/combat/Match";
 import { Mat } from "@/game/combat/mat";
+import { PickUp } from "@/game/combat/pickUp";
+import { groundDragPlan, groundSetupPlan, immediateMatRelease, lyingEntryCode, pickUpPlan, rolloverPlan, ropeCrawl, sandboxRefereeCount } from "@/game/combat/matSelection";
+import { PICK_UP_ROLL_MAX_HEALTH, pickUpReversalChance } from "@/game/combat/reversalRules";
 import type { PairedMoveOptions } from "@/game/combat/pairedMoves";
 import { Recovery } from "@/game/combat/recovery";
+import { RecoverySelection } from "@/game/combat/recoverySelection";
 import { Reversals } from "@/game/combat/reversals";
 import { CombatSpirit } from "@/game/combat/spirit";
 import { StrikeCombat } from "@/game/combat/strikeCombat";
 import { Taunts } from "@/game/combat/taunts";
 import type { Wrestler } from "@/game/combat/Wrestler";
 import { combatCatalog } from "@/data/combat/catalog";
+import { groundClipConfig, pickUpConfig } from "@/data/combat/ground";
+import { frontLockupConfig } from "@/data/combat/lockup";
+import { recoveryClipConfig } from "@/data/combat/recovery";
 import { movementData, ringGeometry } from "@/data/combat/movement";
 
-/** Development probe: wires live condition, Spirit and taunts; pauses at missing recovery/hold choices. */
+/** Development probe: wires live condition, Spirit, taunts, the front and back lock-up slices, recovery, the approved hold release/crawl stand-ins and the ground grapple/rollover slice; pauses at missing mat/position choices and at a fall. */
 export class StrikePreview {
   readonly spirit:CombatSpirit;
   readonly condition:CombatCondition;
@@ -34,9 +42,12 @@ export class StrikePreview {
   readonly taunts:Taunts;
   readonly combat:StrikeCombat;
   readonly recovery:Recovery;
+  readonly recoverySelection:RecoverySelection;
   readonly reversals:Reversals;
   readonly grapples:Grapples;
+  readonly lockup:FrontLockup;
   readonly mat:Mat;
+  readonly pickUp:PickUp;
   handoff:number|null=null;
   handoffState:number|null=null;
   nextSlot:number|null=null;
@@ -71,11 +82,13 @@ export class StrikePreview {
       inCorner:w=>this.motion.inCorner(w),
       afterUpdate:(w,m)=>this.motion.physics(w,m),
     });
+    // UNVERIFIED: HFSM-BLUEPRINT §§7.1–7.2: approved package-E selectors; tree of woe (52) and 153 keep their gaps.
+    const select=this.recoverySelection=new RecoverySelection(recoveryClipConfig);
     this.recovery=new Recovery({states:this.motion.states,clips,timers:this.timers,condition:timerCondition,
-      stunPlayback:()=>null,lyingPlayback:()=>null,recoveryPlayback:()=>null,
-      lyingContext:w=>this.condition.lyingContext(w),treeOfWoeStrong:()=>null,selectGetUp:()=>null,blockers:()=>null,
-      // UNVERIFIED: HFSM-BLUEPRINT §7.2: neither source rule is replaced with a fabricated default.
-      forceFifteen:()=>null,prepareLyingEntrySuccess:()=>null,
+      stunPlayback:w=>select.stun(w),lyingPlayback:(w,_m,code)=>select.lying(lyingEntryCode(code,w.posture)),recoveryPlayback:(w,state)=>select.getUp(w,state),
+      lyingContext:w=>this.condition.lyingContext(w),treeOfWoeStrong:()=>null,selectGetUp:()=>select.selectGetUp(),
+      blockers:(w,m)=>select.blockers(w,m),
+      forceFifteen:()=>select.forceFifteen(),prepareLyingEntrySuccess:()=>select.lyingEntrySuccess(),
       gettingUpTaunt:(w,m)=>this.taunts.requestGettingUp(w,m),
       missing:(w,gap,m)=>this.matGap(w,m,gap),
       afterUpdate:(w,m)=>{
@@ -92,7 +105,7 @@ export class StrikePreview {
         runningEvadeR:(w,m)=>this.reversals.requestRunningEvadeR(w,m),
         runningEvadeL:(w,m)=>this.reversals.requestRunningEvadeL(w,m),
       },
-      mat:{rollover:(w,m)=>this.mat.requestRollover(w,m)},
+      mat:{rollover:(w,m)=>this.mat.requestRollover(w,m),pickUp:(w,m)=>this.pickUp.request(w,m)},
       gettingUpTaunt:(w,m)=>this.taunts.requestGettingUp(w,m),
       strikeDamage:(target,hit,match)=>{this.strikeEffects++;return this.condition.applyStrikeHit(target,hit,match);},
       pairedDamage:(move,match)=>{this.pairedEffects++;this.condition.applyPairedHit(move,match);},
@@ -116,15 +129,23 @@ export class StrikePreview {
       spirit:this.spirit,
       condition:this.condition,
       walls:ringGeometry.walls,
-      refereeCount:()=>null,
+      // UNVERIFIED: MOVE-SYSTEM §9: preview-only referee (one count per 30 updates); the director owns the real count.
+      refereeCount:(_pair,_match,pin)=>sandboxRefereeCount(pin),
       pinPlayback:()=>null,
-      releasePlayback:()=>null,
-      submissionCrawl:()=>null,
-      groundSetup:()=>null,
-      groundDrag:()=>null,
-      rollover:()=>null,
+      // UNVERIFIED: HFSM-BLUEPRINT §5.5 / DAMAGE-SYSTEM §7: approved 2026-11-24 immediate release and rope crawl.
+      releasePlayback:pair=>immediateMatRelease(pair),
+      submissionCrawl:ropeCrawl(ringGeometry.walls),
+      // UNVERIFIED: HFSM-BLUEPRINT §§6.1, 6.4: approved 2026-11-24 ground placement review: 12168 setup with the
+      // attacker moved to the category start spot, and the rollover from there. The generic cover keeps its gap.
+      groundSetup:groundSetupPlan(groundClipConfig),
+      // UNVERIFIED: HFSM-BLUEPRINT §6.4: approved 2026-11-25 drag (drag source packet): C-Left still held at the end of
+      // the setup drags by the opponent's posture and the attacker's end; sitting and kneeling opponents keep the gap.
+      groundDrag:groundDragPlan(groundClipConfig),
+      rollover:rolloverPlan(groundClipConfig),
       onHoldDamage:()=>{this.wrenchEffects++;},
       onNextSlot:slot=>{this.nextSlot=slot;},
+      // No director yet: a fall pauses the preview where the match would end.
+      onDefeat:outcome=>this.stop(outcome.loser,`${outcome.kind==="pinfall" ? "Pinfall" : "Submission"} (match end needs the director)`),
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
       afterUpdate:(w,m)=>{if(!this.mat.pending(w))this.motion.physics(w,m);},
     });
@@ -155,9 +176,13 @@ export class StrikePreview {
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
       afterUpdate:(w,m)=>{if(!this.reversals.pending(w))this.motion.physics(w,m);},
     });
+    // UNVERIFIED: HFSM-BLUEPRINT §§5.2–5.3: approved first-slice contact, setup and release; other holds report gaps.
+    this.lockup=new FrontLockup(frontLockupConfig);
     this.grapples=new Grapples({states:this.motion.states,clips,catalog:combatCatalog,moves:this.combat.counters.moves,
       special:w=>this.spirit.snapshot(w).special,
-      contacts:()=>null,lockup:()=>null,release:()=>null,
+      contacts:(w,m)=>this.lockup.contacts(w,m),
+      lockup:(actor,receiver,hold)=>this.lockup.setup(actor,receiver,hold),
+      release:pair=>this.lockup.release(pair),
       pick:pair=>lockupPick(pair,pair.actor.pad,this.spirit.isCompanion(pair.receiver)),
       grabResponse:(w,contact,m)=>this.reversals.grabResponse(w,contact,m),
       checkReversal:(defender,pair,m)=>this.reversals.checkLockupReversal(defender,pair,m),
@@ -168,6 +193,20 @@ export class StrikePreview {
       groundGrapple:(actor,target,m)=>this.mat.requestGroundGrapple(actor,target,m),
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
       afterUpdate:(w,m)=>{if(!this.grapples.pending(w))this.motion.physics(w,m);}});
+    // UNVERIFIED: HFSM-BLUEPRINT §6.1 / REVERSALS §8: approved 2026-11-25 pick-up (pick-up source packet): R held at
+    // the end of the lift picks up fully, the opponent's type-11 roll (health ≤ 128) picks the ending, and the face-down
+    // counter hands off to the back hold.
+    this.pickUp=new PickUp({states:this.motion.states,clips,
+      plan:pickUpPlan(pickUpConfig),
+      roll:(receiver,match)=>{
+        const c=this.condition.snapshot(receiver);
+        return c.health>PICK_UP_ROLL_MAX_HEALTH ? null : match.rng.roll(pickUpReversalChance(c.spirit));
+      },
+      backHold:(actor,receiver,match,existing)=>this.grapples.prepareLockup(actor,receiver,{...existing.hold,strong:false,back:true},match,existing),
+      backHoldLoop:frontLockupConfig.back!.lockup,
+      stun:w=>this.timers.startStun(w,{type:2}),
+      missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
+      afterUpdate:(w,m)=>{if(!this.pickUp.pending(w))this.motion.physics(w,m);}});
   }
 
   private stop(w:Wrestler,reason:string|null=null):void {

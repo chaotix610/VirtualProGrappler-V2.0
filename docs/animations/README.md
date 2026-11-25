@@ -1,6 +1,6 @@
 # Animations
 
-Implementation status reviewed **2026-10-26**. See the
+Implementation status reviewed **2026-10-26**; recovery and end-turn notes updated **2026-11-23**; drag and pick-up files added **2026-11-25**. See the
 [project handoff](../HANDOFF.md) for current blockers, validation and next steps.
 
 Animations are stored as individual skinned GLB files, described by an animation
@@ -13,7 +13,17 @@ poses. Its data inspector loads individual move clips on demand. Skinned
 character rendering and blending remain future work. Paired playback is
 implemented for strike counters, the grappling core and mat holds/ground
 moves/rollovers. Ground slots 236–251 and 155–158 and their available hold/pin
-continuations are included in the preview preload. Missing placement or
+continuations are included in the preview preload, as is the approved in-ring
+front lock-up slice: lock-up 11905/11906, release 11907/11908, the front
+table, its reversal variants and slot 70 with their continuations (see the
+[grapple source packet](grapple-source-packet.md)), and the approved recovery
+clips: 28 lying poses, four get-ups, the kneel-to-standing clip and the dazed
+and doubled-over pairs (see the [recovery source packet](recovery-source-packet.md)).
+The ground setup 12168, the rollover pairs 12358–12373 and the drag's 24 files
+(12326–12355, found in `unidentified/` and moved to `shared/ground/dragging/`
+on 2026-11-25; see the [drag source packet](drag-source-packet.md)) are
+preloaded too.
+Missing placement or
 setup/release/crawl/cover selections are reported explicitly; fixture playback
 does not establish production selectors or visual alignment.
 
@@ -133,17 +143,31 @@ Assets under `assets/animations/unidentified/` are not automatically entries in
 the current catalog; investigate their identities before using them.
 
 The implemented files are `data/animations/animation-file-map.json` and
-`data/schemas/animation-file-map.schema.json`. The map contains **319** explicit
+`data/schemas/animation-file-map.schema.json`. The map contains **327** explicit
 shared identities: the 306 unique name joins, the reviewed one-sample stance
 mapping for file 12519, and file 12544's catalogued identical clip. Every decoded
 joint sample of the original 12544 GLB matches the canonical clip in tests.
-Eleven more mappings are verified from both embedded GLB source fields
+Nineteen more mappings are verified from both embedded GLB source fields
 (`asset.extras.animation_file` and animation `extras.file`): weak/strong grabs
-11892/11893, base lock-up actor/target 11905/11906, kneel 12168, and grapple
-defense/counter clips 11858/11859 and 11879–11882. The grabs use the spec's
-22/34 clocks and approved missed-grab → 48 fallback (`UNVERIFIED`); the two
-lock-up identities still lack gameplay timing, placement and variant selectors.
-The loader rejects gameplay loading for those identity-only files.
+11892/11893, base lock-up actor/target 11905/11906, lock-up release 11907/11908,
+kneel 12168, grapple defense/counter clips 11858/11859 and 11879–11882, lying
+poses 25–28 (12202, 12227, 12520, 12521) and sitting get-ups 12220/12245. The
+grabs use the spec's 22/34 clocks and approved missed-grab → 48 fallback
+(`UNVERIFIED`). The lock-up loop (30) and release (26) use user-approved
+`UNVERIFIED` clocks from the [grapple source packet](grapple-source-packet.md),
+and the six recovery clips use the [recovery source packet](recovery-source-packet.md)'s
+approved `recovery-fallback` timing; no source timing row exists for any of them.
+The drag's entry, loop and let-go pairs (12326–12331, 12334–12339,
+12342–12347, 12350–12355; 2026-11-25) are verified the same way and use
+approved `mat-fallback` clocks, as are the 64 pick-up chain files (2026-11-25;
+see the [pick-up source packet](pick-up-source-packet.md)). The map now holds
+**435** explicit shared identities (347 before the drag and pick-up files).
+
+**End-turn sign (approved 2026-11-23):** the research CSVs measure end turns in
+the opposite rotational sense to these GLBs and the engine's yaw. The data
+adapter (`engineYaw` in `src/data/combat/animations.ts`) negates every CSV and
+stand-in end turn once, so `ClipDefinition.endTurn` is already in engine yaw.
+The `events` timing record keeps the raw CSV values.
 The 63 locomotion clips load as a subset.
 78 engine rows still need reconciliation. Twenty master-used receiver files
 lack GLB identities, and file 17524 lacks gameplay timing. The loader reports
@@ -304,6 +328,6 @@ The [combat move system](../combat/MOVE-SYSTEM.md),
 execution and the implemented numeric-file join. Use the animation JSON, its schema
 and this guide for the current storage format. Numeric clip loading, root-motion
 playback, the file map and the strike/grapple/mat core are implemented. The
-approved 15021/15023 integration diagnostic, lock-up/recovery/mat selectors, referee integration,
+approved 15021/15023 integration diagnostic, back/turnbuckle/apron lock-ups, tree-of-woe/153 recovery, mat selectors, referee integration,
 skinned rendering and ring-position gameplay remain open. Follow
 [the handoff](../HANDOFF.md) for validation and how to resume.

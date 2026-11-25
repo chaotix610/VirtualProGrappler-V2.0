@@ -504,7 +504,9 @@ type 7's original success effect.
 Build each as a placeholder:
 
 - what each **dazed counter** plays (§7.2);
-- what the **pick-up reversal** (type 11) plays;
+- what the **pick-up reversal** (type 11) plays (approved VPG stand-in since 2026-11-25: rolled after the pull-up when the
+  opponent's health is at most 128, values 600/500/400/300/200/100 on the Spirit bands; face up it plays the counter
+  clip, face down the escape; [pick-up packet](../animations/pick-up-source-packet.md), decision log §38);
 - any effect of the whip **A-mark** beyond the stop rule (§7.3);
 - the mash threshold for the **shoulder-carry escape** (§7.6);
 - what **C‑Right** starts in a lock-up;

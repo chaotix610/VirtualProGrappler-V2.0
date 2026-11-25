@@ -4,9 +4,8 @@ How a button press becomes a move, an animation, damage and the next state, and 
 
 This page owns the pieces no other document does: time, input, the slot and moveset model, the move lifecycle, strikes, the Spirit economy and pins. For everything else it points to the owning document. The [implementation decisions](IMPLEMENTATION-DECISIONS.md) record agreed VPG changes and unresolved conflicts.
 
-> **Source.** Every rule here is **WWF No Mercy (USA) NTSC‑U v1.1** behaviour, as traced from the game's code and data. VPG follows No Mercy unless a rule is marked **VPG design rule**.
 >
-> **Status tags**: **[Confirmed]** seen in the No Mercy code · **[Data]** read from No Mercy's tables · **[Inferred]** reasoned, not proven · **[Unverified]** not checked yet.
+> **Status tags**: **[Confirmed]** · **[Data]** read from the tables · **[Inferred]** reasoned, not proven · **[Unverified]** not checked yet.
 >
 > **Naming.** States and slots by number, with a name beside them: "state 45 (hit by a strike)", "slot 205 (strike at a runner)".
 >
@@ -281,7 +280,7 @@ Each animation has a block of timing bytes; `nm-move-timing.csv` lists them with
     - the record's damage is applied (DAMAGE-SYSTEM.md);
     - the actor goes back to stance (state 48), unless the record is flagged `no_return_to_stance`, in which case his own end code applies;
     - the receiver goes to the state his end code names.
-- The end of **every** animation also adds its **end turn** to the yaw, sets the lying flags from the end code and applies the location code. Nothing snaps the two wrestlers to a position; the body push-out separates them (MOVEMENT.md §5).
+- The end of **every** animation also adds its **end turn** to the yaw, sets the lying flags from the end code and applies the location code. **VPG data rule (approved 2026-11-23):** the research CSVs measure end turns in the opposite rotational sense to the GLBs and engine yaw, so the data adapter negates them once (decision log §27). **VPG rule for continued moves (approved 2026-11-24, `UNVERIFIED`):** an end turn re-aligns the base with the facing the clip's last frame shows, for a next clip authored facing +Z. A hold or pin loop that continues the move is authored in the move's own clip frame instead, so a part 1 that hands off to its continuation loop applies no end turn, and a loop applies none when it wraps. The loop's end turn is applied once, when the wrestler leaves it for a free state (the immediate mat release). Links, strikes, counters and other new moves keep the turn (decision log §36). Nothing snaps the two wrestlers to a position; the body push-out separates them (MOVEMENT.md §5).
 
 ### 6.3 End Codes → Next State
 
@@ -312,7 +311,7 @@ Getting up, stun timers and what each of these states accepts are in the bluepri
 |other links in 180–203, including 180 and 183|the counter pair 100 / 101|
 |end code 6 with no link|back into the lock-up (81 / 82)|
 |holds|the pin-type hold 74 / 75 when the end flag also has `0x200`; otherwise the submission 72 / 73|
-|73–80 (back grapples)|a random slot in that group of four, then 95 / 96|
+|73–80 (back grapples)|a random slot in that group of four, then 95 / 96. **VPG (approved 2026-11-24, `UNVERIFIED`):** read from the moveset owner, performed by the actor; 95/96 share 85/86's playback|
 
 **Source discrepancy and recorded clarification (2026-10-24).** The previous
 wording said a link requires an **end flag `0x400`**. That runtime end flag is
@@ -434,9 +433,10 @@ K; it does not reduce the stored consecutive-knockdown count (Blueprint §7.2).
 **Current implementation:** `matRules.ts` implements the timer below, sampled
 mashing and strictly below-zero expiry; `mat.ts` installs 68/69 and pin-type
 holds 74/75, tracks prior pins and exposes pinfall callbacks. The preview's
-referee count, cover and release selectors are missing. The zero-floor versus
-below-zero contradiction remains open in the decision log; this describes
-code behavior, not a newly approved reconciliation.
+referee count, cover and release selectors are missing. **Approved
+2026-11-24** (decision log §28): the kick-out happens strictly below zero,
+and the rope break needs contact with an in-ring rope. Blueprint §7's floor at
+0 covers the stun and get-up clocks only.
 
 ### 9.1 The Kick-Out Timer
 
@@ -471,7 +471,7 @@ $$
 |2, after that|3|
 
 - Below 0 → **kick-out**, unless his stick is tilted that update (then it holds at 0).
-- **Rope break**: with the rule on and the pinned wrestler in the ring, touching the ropes breaks the pin.
+- **Rope break**: with the rule on and the pinned wrestler in the ring, touching the ropes breaks the pin, unless the record is flagged `ignores_the_ropes`. Contact means his body touches an in-ring rope (ropes at ±230 from centre).
 - **The count**: the referee counts once every 30 updates; at 3 the pin wins. **[Inferred]** that this ends the match.
 
 ### 9.3 What It Means

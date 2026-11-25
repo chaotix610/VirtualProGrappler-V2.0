@@ -45,6 +45,23 @@ export function spiritReversalChance(spirit: number): number {
   return 31;
 }
 
+/** Check type 11 is rolled only when the wrestler being picked up has at most this much health (`nm-player-states.csv` 57). */
+export const PICK_UP_ROLL_MAX_HEALTH = 128;
+
+/**
+ * REVERSALS §8 check type 11 (being picked up), out of 1000. Only the ends are recorded (Spirit 100 → 600, 0 → 100);
+ * the six usual Spirit bands are filled evenly between them.
+ * UNVERIFIED: REVERSALS §8 (pick-up source packet, decision 3, approved 2026-11-25).
+ */
+export function pickUpReversalChance(spirit: number): number {
+  if (spirit >= 100) return 600;
+  if (spirit >= 81) return 500;
+  if (spirit >= 61) return 400;
+  if (spirit >= 31) return 300;
+  if (spirit >= 11) return 200;
+  return 100;
+}
+
 /** REVERSALS §7.3 & §8 check type 3: whip counter table (out of 1000). */
 export function whipCounterChance(spirit: number): number {
   if (spirit >= 100) return 1000;

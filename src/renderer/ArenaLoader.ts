@@ -76,12 +76,6 @@ const CEILING_TRUSSES_PATH = "assets/environments/arenas/shared/models/ceiling_t
  */
 const DEFAULT_STEPS_TEXTURE = "assets/environments/arenas/shared/textures/ring_steps.png";
 
-const DEFAULT_RING_TEXTURES: Record<string, string> = {
-  mat_turnbuckle_bolt_1: "assets/environments/arenas/shared/ring/textures/shared/turnbuckle-bolt-1.png",
-  mat_turnbuckle_bolt_2: "assets/environments/arenas/shared/ring/textures/shared/turnbuckle-bolt-2.png",
-  mat_turnbuckle_bolt_cover: "assets/environments/arenas/shared/ring/textures/shared/turnbuckle-bolt-cover.png",
-};
-
 /**
  * Where the two sets of steps sit, measured from the authored ring.
  *
@@ -386,15 +380,13 @@ function applyTextures(
   resolveTexture: TextureResolver
 ): string[] {
   const warnings: string[] = [];
-  const ringTextures = { ...arena.ringTextures };
-  for (const [name, path] of Object.entries(DEFAULT_RING_TEXTURES)) {
-    ringTextures[name] ??= path;
-  }
+  // ring-standard-2.glb embeds every texture it needs (bolts included), so
+  // there are no renderer-owned ring defaults to layer under the arena's own.
   warnings.push(
     ...applyTo(
       scene,
       [...loaded.ring, ...loaded.steps],
-      ringTextures,
+      arena.ringTextures,
       "ringTextures",
       resolveTexture
     )

@@ -19,7 +19,7 @@
  * Each slot pairs a texture picker with the colour overlays that tint the same
  * materials, so "Canvas" is one row in the UI rather than a texture field and a
  * `canvasColor` field at opposite ends of a list. Some slots are colour-only
- * (the ring steps, the turnbuckle bolt covers): their texture is renderer-owned
+ * (the ring steps): their texture is renderer-owned
  * and there is nothing to choose, but the tint still varies per arena.
  *
  * `folders` is what makes the pickers short. Rather than offering all ~190
@@ -116,26 +116,9 @@ const RING_SLOTS: TextureSlot[] = [
     label: "Turnbuckle pad",
     map: "ringTextures",
     section: "Ring",
-    materials: ["mat_turnbuckle"],
+    materials: ["mat_pad"],
     folders: ["assets/environments/arenas/shared/ring/textures/turnbuckle"],
-    colors: [{ key: "turnbucklePadColor", materials: ["mat_turnbuckle"] }],
-  },
-  {
-    // Colour only. The bolts and their covers keep the art pinned by
-    // DEFAULT_RING_TEXTURES in ArenaScene - it is hardware, the same on every
-    // ring - and only the cover's tint is worth varying.
-    id: "turnbuckle_bolt_cover",
-    label: "Turnbuckle bolt cover",
-    map: "ringTextures",
-    section: "Ring",
-    materials: [],
-    folders: [],
-    colors: [
-      {
-        key: "turnbuckleBoltCoverColor",
-        materials: ["mat_turnbuckle_bolt_cover"],
-      },
-    ],
+    colors: [{ key: "turnbucklePadColor", materials: ["mat_pad"] }],
   },
   {
     // Colour only: every arena loads the same steps with the same art, so

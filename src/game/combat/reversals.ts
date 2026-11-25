@@ -426,18 +426,25 @@ export class Reversals {
     const candidates = isWeakBack ? CHAINED_WEAK_BACK : isStrongBack ? CHAINED_STRONG_BACK : [linkSlot];
     const strong = isStrongBack || (isTurnbuckleChain && linkSlot >= 118);
     const giantCheck = (isBackChain || isTurnbuckleChain) && receiver.profile?.weightClass === GIANT_WEIGHT_CLASS;
+    // UNVERIFIED: HFSM-BLUEPRINT §8 / MOVE-SYSTEM §6.4: a chained back grapple is read from the moveset owner
+    // (for a derived front reversal, the attacker) and performed by the actor (the defender who reversed). It plays
+    // as 95/96. Both user-approved 2026-11-24 (decision log §30); the original's runtime choice is untraced.
+    // Turnbuckle and direct links still read the performer's own moveset and play as 85/86.
+    const owner = isBackChain ? move.owner : actor;
+    const [actorState, receiverState] = isBackChain ? [STATE.CHAINED_BACK_ACTOR, STATE.CHAINED_BACK_RECEIVER] : [85, 86];
+    if (!owner.moveset) return null;
 
     for (const candidateSlot of candidates) {
-      if (!this.canExecuteChainedCandidate(actor, receiver, candidateSlot, isBackChain, strong, giantCheck, pair, match)) {
+      if (!this.canExecuteChainedCandidate(owner, actor, receiver, candidateSlot, isBackChain, strong, giantCheck, pair, match, actorState, receiverState)) {
         return null;
       }
     }
 
     return () => {
       const chosenSlot = candidates.length === 4 ? candidates[Math.floor(match.rng.draw() / 250)] : candidates[0];
-      let chosen = availableAttack(actor.moveset!, chosenSlot, this.options.catalog)!;
+      let chosen = availableAttack(owner.moveset!, chosenSlot, this.options.catalog)!;
       if (receiver.profile?.weightClass === GIANT_WEIGHT_CLASS && !chosen.record.worksOnGiant) {
-        chosen = availableAttack(actor.moveset!, isBackChain ? 161 : 159, this.options.catalog)!;
+        chosen = availableAttack(owner.moveset!, isBackChain ? 161 : 159, this.options.catalog)!;
       }
 
       if (giantCheck && chosen.record.reversible && !isSpecialGrappleChoice(chosen.slot, false)) {
@@ -484,7 +491,7 @@ export class Reversals {
         }
       }
 
-      const startNormal = this.options.moves.prepare(actor, chosen.slot, actor, receiver, match, 85, 86, pair, "chained");
+      const startNormal = this.options.moves.prepare(owner, chosen.slot, actor, receiver, match, actorState, receiverState, pair, "chained");
       const updated = startNormal();
       updated.reversal.frontPending = false;
       updated.reversal.swapDone = false;
@@ -496,6 +503,7 @@ export class Reversals {
   }
 
   private canExecuteChainedCandidate(
+    owner: Wrestler,
     actor: Wrestler,
     receiver: Wrestler,
     candidateSlot: number,
@@ -504,17 +512,19 @@ export class Reversals {
     giantCheck: boolean,
     pair: Engagement,
     match: Match,
+    actorState: number,
+    receiverState: number,
   ): boolean {
-    if (!actor.moveset?.capabilities.has(candidateSlot)) return false;
-    let chosen = availableAttack(actor.moveset, candidateSlot, this.options.catalog);
+    if (!owner.moveset?.capabilities.has(candidateSlot)) return false;
+    let chosen = availableAttack(owner.moveset, candidateSlot, this.options.catalog);
     if (!chosen) return false;
     if (receiver.profile?.weightClass === GIANT_WEIGHT_CLASS && !chosen.record.worksOnGiant) {
       const fallbackSlot = isBackChain ? 161 : 159;
-      if (!actor.moveset.capabilities.has(fallbackSlot)) return false;
-      chosen = availableAttack(actor.moveset, fallbackSlot, this.options.catalog);
+      if (!owner.moveset.capabilities.has(fallbackSlot)) return false;
+      chosen = availableAttack(owner.moveset, fallbackSlot, this.options.catalog);
       if (!chosen) return false;
     }
-    if (!this.tryPreparePairedMove(actor, chosen.slot, actor, receiver, match, 85, 86, pair, "chained")) {
+    if (!this.tryPreparePairedMove(owner, chosen.slot, actor, receiver, match, actorState, receiverState, pair, "chained")) {
       return false;
     }
     if (giantCheck && chosen.record.reversible && !isSpecialGrappleChoice(chosen.slot, false)) {
@@ -529,8 +539,8 @@ export class Reversals {
         const n = reversalVariantOffset(chosen.slot, chosen.record.id, style, this.options.variants);
         const revSlot = chosen.slot + 1 + n;
         if (!this.options.isDerivedReversalSlot || this.options.isDerivedReversalSlot(chosen.slot, revSlot)) {
-          if (!actor.moveset.capabilities.has(revSlot)) return false;
-          if (!this.tryPreparePairedMove(actor, revSlot, receiver, actor, match, 85, 86, pair, "chained")) {
+          if (!owner.moveset.capabilities.has(revSlot)) return false;
+          if (!this.tryPreparePairedMove(owner, revSlot, receiver, actor, match, 85, 86, pair, "chained")) {
             return false;
           }
         }

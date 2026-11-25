@@ -1,0 +1,103 @@
+{
+ "approved": "2026-11-24",
+ "source": "analysis_results.json back_counter_fits",
+ "frame": "receiver (the grabber, behind) relative to the counter actor (the defender)",
+ "entries": [
+  {
+   "file": 14764,
+   "id": "counter-elbow-strike-target",
+   "translation_m": [
+    0,
+    0,
+    -0.61
+   ],
+   "yaw_degrees": 0.0,
+   "status": "hypothesis",
+   "fit_mean_cm": 1.4
+  },
+  {
+   "file": 14768,
+   "id": "counter-grapple-target",
+   "translation_m": [
+    0,
+    0,
+    -0.55
+   ],
+   "yaw_degrees": 0.0,
+   "status": "hypothesis",
+   "fit_mean_cm": 2.6
+  },
+  {
+   "file": 14762,
+   "id": "counter-groin-kick-target",
+   "translation_m": [
+    0.01,
+    0,
+    -0.63
+   ],
+   "yaw_degrees": 0.0,
+   "status": "hypothesis",
+   "fit_mean_cm": 4.4
+  },
+  {
+   "file": 14770,
+   "id": "counter-russian-leg-sweep-target",
+   "translation_m": [
+    0,
+    0,
+    -0.62
+   ],
+   "yaw_degrees": 0.0,
+   "status": "hypothesis",
+   "fit_mean_cm": 2.3
+  },
+  {
+   "file": 14752,
+   "id": "counter-armbar-target",
+   "translation_m": [
+    0,
+    0,
+    -0.49
+   ],
+   "yaw_degrees": 0.0,
+   "status": "hypothesis",
+   "fit_mean_cm": 1.5
+  },
+  {
+   "file": 14766,
+   "id": "counter-snapmare-target",
+   "translation_m": [
+    0,
+    0,
+    -0.61
+   ],
+   "yaw_degrees": 0.0,
+   "status": "hypothesis",
+   "fit_mean_cm": 2.3
+  },
+  {
+   "file": 14772,
+   "id": "counter-back-flip-target",
+   "translation_m": [
+    0,
+    0,
+    -0.53
+   ],
+   "yaw_degrees": 0.0,
+   "status": "hypothesis",
+   "fit_mean_cm": 0.7
+  },
+  {
+   "file": 14774,
+   "id": "counter-rin-ne-target",
+   "translation_m": [
+    0,
+    0,
+    -0.53
+   ],
+   "yaw_degrees": 0.0,
+   "status": "hypothesis",
+   "fit_mean_cm": 1
+  }
+ ]
+}

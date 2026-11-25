@@ -1,6 +1,6 @@
 # Combat implementation decisions
 
-Updated **2026-11-04**. The tick/input foundation, ring locomotion, reference
+Updated **2026-11-24**. The tick/input foundation, ring locomotion, reference
 data pipeline, milestone 6's condition/Spirit/ring-taunt owners and milestone 7's
 lock-up/grapple reversals and running Roll/Cartwheel are implemented. Milestone 4
 has strike, reaction, guard, counter and virtual-pad handlers with a development
@@ -11,21 +11,27 @@ package-F browser slice passed automated real-input Chromium/WebGL validation
 on 2026-11-04 (§24). Remaining placeholders, the restricted target filter and
 lack of skinned-mesh validation keep the milestone incomplete.
 Milestone 5's timer/recovery and grapple handlers are installed with required
-selectors; missing contact/setup/release or recovery choices still pause the
-preview. Package C's audit/resource draft and seven tests are present, but it
-has no production caller and awaits integration review. Milestone 5 is not
-complete. Milestone 8 now has ground grapple,
+selectors. The in-ring front lock-up (§26) and in-ring recovery from standing
+stuns and lying (§27) and the in-ring back hold with its chained links (§30)
+now run on user-approved `UNVERIFIED` stand-ins; turnbuckle and apron holds,
+lock-up options, tree of woe and state 153 still pause the preview. Package C's audit passed its integration review on
+2026-11-24 (§29) and remains audit-only. Milestone 5 is
+not complete. Milestone 8 now has ground grapple,
 rollover, pin and submission handlers, escape timers, wrench damage and defeat
-callbacks. Missing production selectors/referee integration and unresolved
-cross-spec questions keep that milestone incomplete.
+callbacks. Its four cross-spec rule questions were settled on 2026-11-24
+(§28): below-zero pin/submission expiry, the submission health formula, rope
+contact and state-49-only ground targets. Missing production selectors and
+referee integration keep that milestone incomplete.
 
 For a new session, use [the project handoff](../HANDOFF.md) for the exact preview
 registry, current validation, source-input checklist and ordered next steps.
-**Sections 1–4 describe current decisions/gaps; §§5–24 are dated
+**Sections 1–4 describe current decisions/gaps; §§5–34 are dated
 checkpoints**, with test counts and module availability at that point in time.
-The current integrated baseline is **438 unit tests passed in 35 files** on
-2026-11-04. Typecheck and a temporary-output production build pass; the
-separate headless combat Chromium target also passes.
+The current baseline (2026-11-24, §34) is **511 unit tests in 41 files:
+497 pass**; the 14 failures come from uncommitted arena/data edits outside combat.
+Typecheck passes; the last temporary-output production build passed at §33. The
+separate headless combat Chromium target passes both specs, including the
+ground grapple and rollover (§34).
 
 This records the kickoff decisions and the remaining questions. The owning specs
 contain the agreed rules: [HFSM-BLUEPRINT.md](HFSM-BLUEPRINT.md),
@@ -74,11 +80,18 @@ assignments without changing those boundaries.
 |Sideways walking placeholder|Use the level's away speed on an axis with no opponent gap. Keep an `UNVERIFIED` comment because the original behavior remains untraced.|MOVEMENT §§3.3, 9|
 |Runner-collision placeholder|State 5 lasts 45 updates, then returns to 1. Keep an `UNVERIFIED` comment because the original choice between 53 and 1 remains untraced.|MOVEMENT §§4.6, 9|
 |Gameplay animation timing|Use the research CSV length for gameplay. Sample the GLB at the normal rate and hold its final sample for any extra gameplay update; do not stretch the clip.|MOVE-SYSTEM §§2, 13.2|
-|Timer rounding|Floor the final stun/get-up duration, then clamp to zero. Retain intermediate fractions and apply any get-up location multiplier before rounding. This does not settle pin/submission termination below zero.|Blueprint §§7.1–7.2|
+|Timer rounding|Floor the final stun/get-up duration, then clamp to zero. Retain intermediate fractions and apply any get-up location multiplier before rounding. Pin kick-out and submission escape end below zero (next row).|Blueprint §§7.1–7.2|
+|Mat timer expiry (approved 2026-11-24)|Pin kick-out and submission escape are signed countdowns that end on the update they would go **below 0**: a timer of R ends on update R+1, and a mash press that overshoots ends it at once. A tilted stick clamps a pin at 0, so it cannot end that update. Blueprint §7's floor at 0 covers the stun and get-up clocks, which act when observed at 0: the same update as the source's `B4 < 0` (49 → 79).|Blueprint §7; MOVE-SYSTEM §9.2; DAMAGE-SYSTEM §7|
+|Submission escape and health (approved 2026-11-24)|Use the confirmed formula `floor((300 + AttackerSpirit/2 − Spirit/4 − Health) / 2)` (60 in Special!), computed once when the hold starts. Lower health gives a **longer** escape; health lost to the hold's wrenches does not recalculate it. The contrary prose was a summary error and is corrected.|DAMAGE-SYSTEM §7; PARAMETERS §5; Blueprint §7.1|
+|Rope break (approved 2026-11-24)|With the rule on, a pinned or held wrestler in the ring breaks the pin or hold when his body touches an in-ring rope: pins unless `ignores_the_ropes`, submissions only with `rope_break_applies` and not `ignores_the_ropes`. "230 units" is the ropes' distance from ring centre, not a range.|MOVE-SYSTEM §9.2; DAMAGE-SYSTEM §7|
+|Ground-grapple and rollover targets (approved 2026-11-24)|`UNVERIFIED`: only a wrestler in **state 49** with the lying posture qualifies for A (70/71) and C-Left (54/55). Falling (46/47), getting up (79) and rolling away (153) do not, even while the posture stays lying; A near such a wrestler is an ordinary grab attempt (80). Stand-in for the source test `+0x80 & 9 == 8`, whose bit 0x1 is untraced. Ground strikes keep their own lying test.|Blueprint §§6.1, 6.4|
 |Special stun timers|In Special!, types 2, 4, 5, 7 and 10 are zero; type 3 remains 60. This resolves the source-table omission against MOVE-SYSTEM's blanket Special! summary.|Blueprint §7.1; MOVE-SYSTEM §8.5|
 |Special-move get-up adjustment|Subtract 2 only from K used for that get-up calculation. The stored consecutive-knockdown count increases by 1 on each real entry to 49 and resets on state-1 updates.|Blueprint §7.2|
-|Recovery selectors|Use required selection hooks for the missing animations and 79-versus-153 choice. Keep the preview paused wherever a needed choice is missing.|Blueprint §7.2|
+|Recovery selectors|Use required selection hooks for the missing animations and 79-versus-153 choice. Keep the preview paused wherever a needed choice is still missing (tree of woe 52 and the 153 playback).|Blueprint §7.2|
+|Recovery clips (approved 2026-11-23)|`UNVERIFIED`: 49 loops lying pose (entry end code − 19): 12877–12900, then 12202/12227/12520/12521 for 44–47. The entry code is the end code of the clip that put him in 49. 79 plays two phases as steps: the get-up for his posture flags (face up 12153, face down 12158, sitting 12220, sitting face down 12245) to the kneel, then 12157 to standing (end code 1 → 48). Dazed 50 loops 12558 and recovers with 12559; doubled-over 51 plays 12562 (final pose held) and recovers with 12563 when the type-2 stun expires. Poses 25–28 and 12220/12245 use the `recovery-fallback` timing (baked half-frames; 12220 end turn +110° in CSV convention).|§27; Blueprint §§7.1–7.2; recovery source packet|
 |Untraced lying rules|Expose the force-15 flag and lying-entry type-7 success through explicit hooks. Do not invent a packed flag or success action; roll once per real entry and consume no draw when P is zero.|Blueprint §7.2|
+|Untraced recovery stand-ins (approved 2026-11-23)|`UNVERIFIED`: always choose 79 (153's flag `+0x94&1` is treated as clear); force-15 is off; a type-7 entry success runs no action (the roll is still consumed). Get-up blockers: any other wrestler in 27/28 taunts at him, `runningAt`'s approved half-plane is running at him, and nothing obstructs him until the world owner supplies it.|§27; Blueprint §7.2|
+|End-turn sign (approved 2026-11-23)|The research CSVs' end turns have the opposite rotational sense to the GLBs and engine yaw. Convert every CSV and stand-in end turn once at the data boundary (`engineYaw`, a negation). State 2's provisional rule plays 11796 (engine −90°) for a negative turn and 11795 (+90°) for a positive one.|§27; MOVE-SYSTEM §6.2; MOVEMENT §8|
 |Lock-up diagonals|Up/Down takes priority over Left/Right in front-table diagonal inputs. Opposing directions are resolved by the virtual pad before classification.|REVERSALS §4.2; Blueprint §8|
 |Lock-up pick timer|Give all six positioning updates first, then count the full 150/210/90-update picking window. Input on the final update can still pick.|Blueprint §5.3|
 |Lock-up simultaneous inputs|Eligible finisher steal first, then Run → L → C-Up → C-Right → A → B. L applies only from the front; R alone breaks off. This allows Run while A remains held from the grab.|Blueprint §5.3; REVERSALS §4.2|
@@ -107,6 +120,28 @@ assignments without changing those boundaries.
 |Observed automatic counter|Supplied original-game footage confirms Austin's weak-arm-strike counter automatically links slot 180 to his own slot 188 (Austin Punch). A clothesline counter enters a ground submission using its allocated continuation. No new placement values were established.|REVERSALS §6; MOVE-SYSTEM §6.4|
 |Approved clothesline-counter placement|User approved the reviewed 15021 compromise `[-0.1, 0, 0.8]` m / 180°, retaining its known lunge/clamp overlap, and derived 15023 `[0.28, 0, -0.55]` m / 180°. Both carry `hypothesis`, no `raw`. This is specific to this pair; missing placement elsewhere remains strict. The real-clip handoff passes headlessly (§22) and through automated real input in development Chromium (§24). At P2 the looping hold overlaps torso-to-torso on every update without showing the arm grip; the user kept the seamless placement and accepted that as a known limitation (§23).|MOVE-SYSTEM §6.2; placement review|
 |Split-clip handoff check|A move split across clips need not be pose-continuous at the split. Test the handoff against the authored discontinuity computed from the decoded samples (every joint moves by exactly that difference plus its body's re-placement), not a blanket tolerance. Do not change placement, timing or root extraction to hide an authored jump.|§22; Blueprint §5.4; MOVEMENT §5.3|
+|Lock-up placement (approved 2026-11-23)|Receiver 11906 at `[0, 0, 0.63]` m / 180° from actor 11905 (`likely`, no `raw`): the recovered front-grapple constant of all 241 moves that start in the lock-up pose. The tight clinch overlap (heads/upper arms, never torso-to-torso) is accepted.|§25; Blueprint §5.3; grapple source packet|
+|Lock-up playback and release (approved 2026-11-23)|`UNVERIFIED`: 11905/11906 loop every 30 updates without root motion. An in-ring front lock-up's pick-timer expiry or R break-off plays 11907/11908 immediately from the current loop phase (length 26, end code 1, end turn 0, root motion), then both go to 48. Back/turnbuckle/apron releases remain gaps.|§25; Blueprint §5.3|
+|Lock-up positioning (approved 2026-11-23)|VPG design, `UNVERIFIED`: over the six positioning updates, linearly turn the grabber to face the receiver and slide/turn the receiver along the line between them to the approved placement, each member moved in his own turn.|§25; Blueprint §5.3|
+|Grab contact (approved 2026-11-23)|VPG design, `UNVERIFIED`: during the attempt's window a candidate connects when its pelvis is 0.56–0.94 m ahead of the grabber's pelvis and within 0.3 m of his facing line, checked in ascending player index. Mesh-calibrated on 11892/11893 against a standing target; Blueprint §5.2's radius/reach formula remains untraced.|§25; Blueprint §5.2|
+|Back hold (approved 2026-11-24)|`UNVERIFIED`: a grab whose target is outside the grabber's front half-plane forms the in-ring back hold in 81/82. 11909/11910 loop every 30 updates without root motion, receiver at `[0, 0, 0.47]` m / 0° (`likely`, no `raw`): fitted to the 53 source-placed back moves (raw 16/0) that start in the loop pose, because the lock-up clips are exported from a different origin. Contacts reuse the front band; positioning mirrors the front (the receiver ends facing the same way as the grabber).|Blueprint §§5.2–5.3; [back-grapple packet](../animations/back-grapple-source-packet.md)|
+|Back release (approved 2026-11-24)|`UNVERIFIED`: back-hold timer expiry or R plays 11911/11912 immediately from the current loop phase (length 38, end code 1, root motion; end turns −9° actor / +167° receiver in engine sign, stated +9 / −167 in the CSV convention), then both go to 48. The receiver ends facing the grabber about 1.7 m away.|Blueprint §5.3|
+|Back counters (approved 2026-11-24)|`UNVERIFIED`: the defender's 84/85 place the grabber behind him at yaw 0, fitted per receiver file: 14764 −0.61 m, 14768 −0.55, 14762 (x 0.01) −0.63, 14770 −0.62, 14752 −0.49, 14766 −0.61, 14772 −0.53, 14774 −0.53 (`hypothesis`, no `raw`). Giant substitutions 159–162 stay unplaced.|REVERSALS §3.1|
+|Chained back grapples (approved 2026-11-24)|`UNVERIFIED`: a link into 73–76/77–80 reads its random slot from the moveset **owner** (for a derived front reversal, the attacker) and is performed by the actor (the reverser), in **95/96**, which share 85/86's playback and endings. A giant's counter to a chained back grapple still plays in 85/86. Turnbuckle and direct links keep the performer's moveset and 85/86. The link handoff's 20–70 cm pop is an accepted known limitation, like the t9 swaps' 22–36 cm.|Blueprint §§4, 8; MOVE-SYSTEM §6.4|
+|Mat release (approved 2026-11-24)|`UNVERIFIED`: a submission escape, pin kick-out or rope break releases at once (no release clips exist; the source handlers only set 48). The attacker goes to 48. The receiver keeps the posture his current pose shows (pelvis below 40 cm: on the mat; head 40 cm or more above the pelvis: sitting; torso facing down: face down) and goes to 49 when down, otherwise 48. Hold loops carry end code 0, so the end code cannot decide this. A 49 entry without a lying end code lies on the pose for that posture (codes 20 / 21 / 44 / 45) and gets up through 79.|Blueprint §5.5; [mat packet](../animations/mat-source-packet.md)|
+|Submission crawl (approved 2026-11-24)|`UNVERIFIED`: each press the escape clock accepts (a mash button, at most one every 3 updates) moves both wrestlers 4 units straight toward the in-ring rope nearest the held wrestler's pelvis (first rope side on a tie); rope contact then breaks the hold. Records flagged `no_crawl_to_the_ropes` do not crawl.|DAMAGE-SYSTEM §7|
+|Sandbox referee count (approved 2026-11-24)|`UNVERIFIED`, development preview only: count 1, 2, 3 after 30, 60, 90 updates of the pin (`nm-match-rules.csv`, Pinfall); 3 records the pinfall and pauses the preview. The engine keeps `refereeCount` as a hook, now given the pin's elapsed updates; the director replaces this.|MOVE-SYSTEM §9; Blueprint §5.5|
+|Ground-move placements (approved 2026-11-24)|The catalog's 0/0 for ground moves is an assumed status, not a recovered fit. `hypothesis`: one placement per slot category (70 picks the move after the pair is placed), receiver relative to attacker: face up, head [0, 0, 1.0] m / 0°; face down, head [0, 0, 1.3] / 180°; face up, feet [0, 0, 1.5] / 180°; face down, feet [0, 0, 1.4] / 0°; sitting, head [0, 0, 0.9] / 0°; sitting, feet [0.2, 0, 0.6] / 180°; kneeling, head [−0.2, 0, 1.2] / 180°; kneeling, feet [0, 0, 1.0] / 0°. Reversals 237 … 251 use the inverse. Applied to the preview's 26 records; the rest of the roster only after a spot check.|§32; [ground placement review](../animations/ground-placement-review.md)|
+|Continuation handoff (approved 2026-11-24)|`UNVERIFIED`, engine-wide: at every continuation start after a move (72/73, 74/75, 68/69), the attacker's base is re-anchored so his first loop pelvis (x, z) lands on his last part-1 pelvis, keeping his yaw, and the receiver is placed from him by the continuation's placement. Continuation placements are derived from part 1 so the receiver's pelvis continues too (equal to part 1's for loops authored in its frame; Armbar 02's 68 [0.21, 0, 0.24] m / 0°, Camel Clutch 1520 [0, 0, 0.05] / 180°). Approved as "each member re-anchored"; implemented this way, identical unless the receiver was displaced during part 1 (§33).|§§32–33|
+|End turns on continued moves (approved 2026-11-24)|`UNVERIFIED`, engine-wide: a part 1 that hands off to its hold or pin continuation loop applies no end turn; a loop applies none when it wraps; the loop's end turn is applied once when the immediate mat release returns the wrestler to a free state. Links, strikes, counters, generic covers and other new moves keep the turn at completion. Evidence: every turned roster loop continues its part 1 and closes its seam unturned (0.3–4.6 cm, 17–67 cm turned), and the release turn cuts the facing change into stance (Ultimate Punching 149° → 31°).|§36|
+|Ground setup (approved 2026-11-24)|`UNVERIFIED`: on entering 70 (A or C-Left) the attacker plays 12168 (10 updates per its engine-CSV row, no root motion) while code motion moves him, not the lying opponent, linearly to the inverse of the category placement and turns him to its yaw. At the end of the setup C-Left still held drags (§37); otherwise C-Left's rollover or A's move plays. The opponent keeps his lying loop in 71.|§§32–33, 37; Blueprint §6.4|
+|Mat review order (approved 2026-11-24)|Finish the rollover, pin-cover and pick-up placements and their approach selectors before integrating the ground setup, category placements and continuation rule (done; integrated §33).|§32|
+|Rollover (approved 2026-11-24)|`UNVERIFIED`: from 70 the pair plays at the current category placement (the attacker does not move). Direction by the opponent's posture (face down: 12358–12365, face up: 12366–12373); approach 3 at the feet, 1, 2 or 4 at the head by the match RNG; sitting opponents have no rollover. Clocks are the baked lengths (32 or 24), the opponent ends on code 20/21 turned 180°; then the attacker goes to 48 and the opponent to 49 with his posture flipped.|§§32–33; Blueprint §6.1|
+|Ground drag (approved 2026-11-25)|`UNVERIFIED`: C-Left still held at the end of 70's setup drags inside 70/71 with 12326–12357 (identified by motion; moved to `shared/ground/dragging/`), approach by the opponent's posture × the attacker's end: face up head 12326 at [0, 0, 1.3] m / 0°, face up feet 12334 at [0, 0, 1.5] / 180°, face down head 12342 at [0, 0, 1.3] / 180°, face down feet 12350 at [0, 0, 1.4] / 0° (`hypothesis`; the last three are the 70 spots). Each approach: entry (+0, 22 updates; for face up head the attacker walks from the 1.0 m spot to 1.3 m over it, the opponent staying put), loop cycle (+2, 26 updates, root motion, the cycle's 62–63 cm travel carried into the base), let-go (+4, 10 updates). Every step re-anchors the attacker on his pelvis and places the opponent by the placement. Releasing C-Left finishes the current step, then the let-go plays; before each cycle, a cycle (or the let-go after it) that would bring either wrestler's wall sphere into a wall plays the let-go now. No steering; A/B, the ground reversal and Special! have no effect. After the let-go both pelvises stay put, the attacker goes to 48 and the opponent to 49 in his posture (codes 20 / 21). Sitting and kneeling opponents keep the `ground drag` gap; the short variants (+6/+7) are unused.|§37; Blueprint §6.4; [drag packet](../animations/drag-source-packet.md)|
+|Paired push-out (approved 2026-11-25)|`UNVERIFIED`, engine-wide: two wrestlers engaged with each other leave walls as a unit. Each wall moves both by the larger of their two corrections, so the pair keeps its placement and both stay inside; each records the walls his own sphere touched (rope breaks read them). Unengaged wrestlers keep the per-wrestler push. The source's list of states that run the push-out stays untraced.|§37; MOVEMENT §5.1|
+|Pin cover placements (approved 2026-11-24)|`hypothesis`, recorded in `src/data/combat/ground.ts`, not wired: approaches 1–4 at [0, 0, 0.25], [0, 0, 0.70], [−0.13, 0, 1.6] and [0.12, 0, 0.65] m, all 180°, shared by steps 1–4; step 3 for a kick-out, step 4 for other releases. The approach selector belongs with milestone 9's dives.|§32|
+|Pick-up step 1 placements (approved 2026-11-24)|`hypothesis`: the attacker at the opponent's side about 0.76 m away; approach by posture × the side the head is on (1 face up/left, 2 face up/right, 3 face down/right, 4 face down/left). Every step of an approach shares the placement (§38); wired since 2026-11-25.|§§32, 38|
+|Pick-up (approved 2026-11-25)|`UNVERIFIED`: R pressed from standing within 100 units of an opponent in 49 (same area) enters 56/57 before the guard. Approach by posture and the attacker's side in the opponent's frame (+X: 1 face up, 3 face down; −X: 2, 4); a sitting or kneeling opponent gets the short form. The attacker walks to the start spot over the lift (code motion; the opponent stays), at the recorded placements (face-down short form [∓0.31, 0, 0.99] m / 90°/270°, a mesh fit). Long form: lift, then **R still held → pull**, released → **half** (step 5: the opponent left sitting / on all fours in 49 on codes 44/45, the attacker 48). After the pull (the short form's lift) the opponent rolls **type 11** when his health is at most 128, on the six Spirit bands filled evenly between the recorded ends (100: 600, 81–99: 500, 61–80: 400, 31–60: 300, 11–30: 200, 0–10: 100). Face up: success plays the counter (he hits back; the attacker to 51 on a type-2 stun, the opponent 48), failure the stand-up (both 48). Face down: success plays the stand-up (he gets free, back turned), failure the counter into the in-ring **back hold** (81/82 back variant, re-anchored onto the loop, its positioning sliding him the remaining 12–15 cm). Baked lengths as `mat-fallback` clocks; endings carry fitted end turns and the next state's code. Corner outcomes (24, 52) stay with milestone 9.|§38; Blueprint §6.1; REVERSALS §8; [pick-up packet](../animations/pick-up-source-packet.md)|
 |Movement directions|Cardinal D-pad directions are world-relative. Inside the ring, a diagonal travels directly toward its corresponding corner. Outside the ring, diagonals are ordinary NE/NW/SE/SW directions.|MOVEMENT §§2.3, 3.3, 4.1|
 |Running|Face the travel direction and continue after releasing controls. A fresh D-pad or Run press stops a voluntary run; changing D-pad direction while Run remains held stops rather than steers.|MOVEMENT §4.2|
 |Ropes/corners|Walking stops at the boundary. Running rebounds perpendicular to ropes, including an oblique no-D-pad approach. A diagonal run reaching a corner stops normally unless Run remains held, which starts climbing.|MOVEMENT §§4.3, 4.6, 7.1|
@@ -189,16 +224,18 @@ runtime guess. Resolve URLs with `requireAsset('assets/animations/' + path)`
 through the existing asset registry, and convert metre-based samples/placement
 to game units at the data boundary.
 
-The explicit shared map now has **319** identities: 306 unique normalized
+The explicit shared map now has **321** identities: 306 unique normalized
 name joins, the reviewed file-12519 stance mapping, and file 12544 verified
-against all decoded joint samples of its catalogued identical clip, plus eleven
-identities from both embedded GLB source fields: **11892/11893** (attempts),
-**11905/11906** (base lock-up actor/target), **12168** (going down on one
-knee) and **11858/11859, 11879–11882** (grapple defense/counter clips, using
-their engine-timing rows; `11859`/`11882` lack static placement). Attempts use spec clocks and the
-approved missed-grab fallback; the two lock-up identities still lack gameplay
-timing and cannot load for gameplay. Identity does not establish positioning or
-variant selection. The complete **63**-file
+against all decoded joint samples of its catalogued identical clip, plus
+thirteen identities from both embedded GLB source fields: **11892/11893**
+(attempts), **11905/11906** (base lock-up actor/target), **11907/11908**
+(front lock-up release, added 2026-11-23), **12168** (going down on one knee)
+and **11858/11859, 11879–11882** (grapple defense/counter clips, using their
+engine-timing rows; `11859`/`11882` lack static placement). Attempts use spec
+clocks and the approved missed-grab fallback. The lock-up loop and release
+have no source timing; they load with the approved `UNVERIFIED`
+`lockup-fallback` clocks (30 / 26, §25). Identity alone does not establish
+positioning or variant selection. The complete **63**-file
 locomotion subset loads eagerly only when requested. Move record/role joins add
 **3,126** file identities; other move clips load on demand. **78** engine rows
 still need reconciliation. The runtime reports the **20** master-used receiver
@@ -227,11 +264,9 @@ behavior it affects.
 |Whips|The reference clears whipped bit `0x20` on each rebound. Decide when a previously whipped runner gains the voluntary stopping controls. Do not silently extend forced running or infer eligibility solely from a cleared bit.|MOVEMENT §§4.3–4.5; REVERSALS §7.3|
 |Running evade|The L duck-around behavior is agreed, but no numeric state/slot/clip mapping has been identified. R remains state 6/slot 208. Timing, displacement and counter windows for L still need tracing/specification.|REVERSALS §7.5|
 |Transit / apron|Identify clips for the tap/hold transit paths, the held-Run table climb and continuous apron-corner traversal. Reconcile the four disconnected reference apron boxes with the agreed corner travel; apron facing and input behavior after changing sides still need exact rules.|MOVEMENT §§2.6, 6.1–6.4|
-|Timers / mat|Blueprint §7 floors timers at zero, but submission escape and pin kick-out require going below zero. The submission prose says lower health shortens escape while its formula gives a longer initial timer. Rope break “within 230 units of the ropes” appears to cover the whole ring. The mat core currently uses strict `<0` expiry, the written health formula at hold entry and ring-rope contact checks. Those implementation choices do not resolve or approve the cross-spec contradictions; review them before declaring M8 complete.|Blueprint §7; DAMAGE-SYSTEM §7; PARAMETERS §5; MOVE-SYSTEM §9|
-|Mat integration / validation|The preview leaves `MatOptions.refereeCount`, `pinPlayback`, `releasePlayback`, `submissionCrawl`, `groundSetup`, `groundDrag` and `rollover` missing. Headless tests supply fixture plans, not recovered source rules.|Blueprint §§5.5, 6.4; MOVE-SYSTEM §9; DAMAGE-SYSTEM §7|
-|Ground-target eligibility|Blueprint §6.1 allows a ground grapple on "a lying opponent within 100" and a rollover on an "opponent lying, within 100". `Mat.requestGroundGrapple` and `requestRollover` test `posture.lying`, which stays true through **79/153** until the get-up clip finishes, so a wrestler who is already getting up or rolling away can still be grabbed or rolled. The rollover test currently succeeds against a target in 79. Decide whether eligibility means state 49 only or the lying posture, then tighten the gate and tests accordingly.|Blueprint §§6.1, 6.4, 7.2; `src/game/combat/mat.ts`|
-|Recovery source data|Animation selectors, 79-versus-153 selection, lying-entry type-7 success and the force-15 flag remain untraced. Their required hooks are approved and implemented. Last-damage/special-move context and blocker queries must come from the condition/world owners; the preview reports missing inputs rather than choosing outcomes. Effective K and Special! timer overrides are settled in §1.|Blueprint §7.2|
-|Lock-up source data|Embedded GLB metadata identifies base 11905/11906 but supplies no gameplay timing, placement, variant or release selectors. The core requires explicit setup/release plans. The preview reports gaps; fixture plans are not production defaults. Exact grab geometry/order is behind the approved required contact hook.|Blueprint §§5.2–5.3|
+|Mat integration / validation|Release, crawl and the sandbox referee count (§31), the ground setup and rollover (§33) run on approved stand-ins, and every roster ground-move and continuation receiver carries its fitted placement (§§35–36). The drag runs on approved stand-ins and paired members are pushed out of walls as a unit (§37). The preview still leaves `pinPlayback` missing: the generic cover's approach selector (with the M9 dives) and manual-cover input are untraced. Pick-up (56/57) runs on approved stand-ins (§38). The drag's source timing, steering and short variants, and the pick-up's branch selectors, type 11's intermediate values and corner outcomes are untraced. Headless tests supply fixture plans, not recovered source rules.|Blueprint §§5.5, 6.4; MOVE-SYSTEM §9; DAMAGE-SYSTEM §7; mat packet; ground placement review|
+|Recovery source data|The approved stand-ins (§1, §27) cover the preview's in-ring recovery, but the source rules stay untraced: the get-up variant and stand-up selectors, what sets `+0x94&1` (153) and which clip family 153 plays, the force-15 flag, the type-7 success action and the meaning of "something blocks him". Tree of woe (52) still needs its strength context and clip timing. Codes 22–37/40–43 loop poses no get-up starts from (14–37 cm jump).|Blueprint §§7.1–7.2; recovery source packet|
+|Lock-up source data|Embedded GLB metadata identifies 11905–11912 but supplies no gameplay timing, placement, variant or release selectors. The in-ring front (§26) and back (§30) holds run on approved `UNVERIFIED` stand-ins; turnbuckle and apron holds, lock-up options (whip, carry, corner, tag) and the giant substitutions still report gaps. Fixture plans are not production defaults. The reversal and link handoffs pop 20–70 cm under the engine's delta root motion (§30): renderer blending or an engine-wide continuity rule is still to be chosen.|Blueprint §§5.2–5.4|
 |Move-end flags|The runtime `0x400` end flag is not exported separately. Record 828 has flags 0x2000 and link 188; supplied footage confirms that link executes. Do not gate every link on the move-record 0x400 bit. The current ending resolver follows Blueprint §8's nonzero-link dispatch, marked UNVERIFIED for the untraced runtime gate. Submission/pin record bits classify hold handoffs separately.|MOVE-SYSTEM §6.4; Blueprint §§5.4–5.5, 8|
 |Damage / reactions|The source dazed weak-strike row totals 900; the approved provisional row is 500/200/300. Type 6's formula is absent; use type 7's existing probability temporarily as approved. Engine damage-record numbering is separate from move-record numbering, and a complete engine-record table is still missing.|MOVE-SYSTEM §10.2; REVERSALS §8; DAMAGE-SYSTEM §5.2|
 |Knocked-flat reactions|The original selector remains untraced. The approved shared file-12603 fallback covers 46/47; retain its `UNVERIFIED` marker. Other mapped clips in 12611–12618 begin near the mat and cannot be assumed to be initial falls.|Blueprint §4; MOVE-SYSTEM §6.3; DAMAGE-SYSTEM §8|
@@ -880,3 +915,657 @@ interactively.
   input, playback, placement and WebGL runtime behavior, not skinned-mesh
   alignment. Other browser engines remain untested, and milestone 4 retains
   its separately documented placeholders/restricted target filter.
+
+## 25. Grapple source packet — 2026-11-23
+
+- **Scope:** implementation plan package B, delivered as
+  [the grapple source packet](../animations/grapple-source-packet.md) with
+  machine-readable results, contact sheets, reproducible scripts and a narrow
+  [manifest](../animations/grapple-source-packet/manifest.json). No engine
+  source, test, catalog or schema changed.
+- **Source facts:** embedded GLB metadata verifies 11907/11908
+  (`lock-up-…-kind-2`) alongside 11892/11893 and 11905/11906. None of these
+  six files has a row in either research timing table. Every catalog `raw`
+  placement is one of three constants: 63/512, 16/0 or 0/0.
+- **Evidence:** 11905/11906 are seamless 30-update loops with no root travel.
+  The grab attempts' window frames are their closest poses to the loop start.
+  All 241 move pairs whose halves start in the lock-up pose carry `raw`
+  63 units / turn 512. `head-butt-02` at that placement meets head to head on
+  its impact frames and misses at 0.75 m and beyond. 11907/11908 is the only
+  pair that starts in the lock-up pose and ends standing apart. Mesh hand
+  contact against a standing target spans 0.56–0.94 m ahead of the grabber
+  pelvis; radius-based hand tests reach 1.04–1.25 m.
+- **Approved the same day:** the user chose every recommended option, now in
+  [settled decisions](#1-settled-decisions): lock-up placement `[0, 0, 0.63]` m
+  / 180° (`likely`, no `raw`); the `UNVERIFIED` 30-update loop and immediate
+  11907/11908 release (length 26, end code 1, end turn 0, root motion); the
+  grabber-turns/receiver-slides positioning plan; and the mesh-calibrated
+  contact band (0.56–0.94 m ahead, within 0.3 m of the facing line, ascending
+  player index). These are approved stand-ins, not recovered rules.
+- **Boundary:** this evidence does not establish source gameplay timing, the
+  meaning of Blueprint §5.2's `radius`/`reach`, release selection in No Mercy,
+  back/turnbuckle/apron variants, other wrestler models or skinned rendering.
+  Package D can now integrate the approved contract through the packet's
+  manifest; C's integration review is unchanged.
+
+## 26. First ordinary grapple slice — 2026-11-23
+
+- **Scope:** implementation plan package D, using the stand-ins approved in
+  §25. The user asked this session to continue implementation, so it was done
+  here rather than by the plan's separate coding owner.
+- **Data:** `animation-file-map.json` adds 11907/11908 (321 shared
+  identities). `animations.ts` loads 11905–11908 with the `lockup-fallback`
+  clocks (loop 30, release 26, end code 1, end turn 0). `src/data/combat/lockup.ts`
+  holds the approved files, placement (63 units / 180°), contact band and the
+  corner radius. The preview preload adds the front table, its reversal
+  variants and slot 70 with their continuations (`frontLockupPreloadSlots`).
+  Package C's audit still has no production caller.
+- **Engine:** `src/game/combat/frontLockup.ts` supplies `contacts`, `lockup`
+  and `release` for `Grapples`. Back, turnbuckle and apron holds return null,
+  so their named gaps remain. The back bit uses the target's front half-plane,
+  and the turnbuckle bit MOVEMENT §2.4's 56.6-unit standing corner radius;
+  both are `UNVERIFIED` and can only block. `grapples.ts` is unchanged.
+- **Evidence:** `tests/combat/frontLockup.test.ts` (19 real-clip tests)
+  covers the band edges, ordering, back/corner gaps, weak/strong contact
+  through the virtual pad, exact 63-unit / 180° positioning, a linear off-axis
+  plan, pick A without receiver re-placement, R and timer-expiry releases
+  (170 units apart afterwards), and the option gap. All 159 preloaded
+  front-slice receivers use the same placement as the lock-up. The combat
+  browser gate now drives a real grab into the lock-up, the R release and a
+  pick-A move to its recovery pause.
+- **Results:** the full suite ran 457 tests in 36 files: 443 passed. All 14
+  failures come from uncommitted arena/data edits outside this work: the
+  `move-slots.json` schema (`source` removed) and 13 save tests rejecting
+  `ringTextures.turnbuckleBoltCoverColor` after the bolt-cover slot was
+  removed. Typecheck, a temporary-directory production build and the combat
+  Chromium gate passed. Chromium 1248 was not installed, so the gate used
+  revision 1254 through `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
+- **Observed:** a weak grab from 66 units connects on window frame 14, not 13,
+  because the lunge only reaches the band's 56-unit near edge then. The
+  debug renderer steps positioning at 30 Hz, because `Grapples.advance` resets
+  the previous transform after `position()`.
+- **Boundary:** front-reversal moves that link to back-grapple slot 77 stop
+  with `nextSlot = 77`, since back grapples are not preloaded.
+  Undertaker's slot 35 still carries C's `continuation rule` flag and plays
+  with the existing ending resolver. Options (whip, corner, tag) report
+  `lock-up option`. Recovery after a move (package E) remains the next pause.
+  Skinned-mesh alignment is still unverified.
+
+## 27. Recovery integration — 2026-11-23
+
+- **Scope:** implementation plan package E, evidence and integration in one
+  session at the user's request. The
+  [recovery source packet](../animations/recovery-source-packet.md) holds the
+  measurements, a reproducible script and a [manifest](../animations/recovery-source-packet/manifest.json).
+- **Evidence:** lying pose *n* carries end code 19 + *n*; 677 of 710 lying
+  endings land nearest their own code's pose, and all 76 endings with codes
+  44–47 land on poses 25–28. Get-up kinds split by posture flags and all end
+  on one kneel pose that 12157 raises to standing. 12558 loops exactly into
+  12559; every code-3 ending starts 12562, which ends at 12563's first pose.
+- **Approved the same day** (now in [settled decisions](#1-settled-decisions)):
+  two-phase get-up in 79; dazed and doubled-over pairs with the stun timer
+  deciding; always 79, force-15 off and a no-op type-7 success; the existing
+  `isTaunting`/`runningAt` blocker queries with obstructed never true; and the
+  end-turn sign fix below.
+- **End-turn sign:** the research CSVs' end turns rotate in the opposite sense
+  to the GLBs and engine yaw. In the engine's handoff math, get-up 12154 (CSV
+  +90°) jumps 148.8 cm as applied and 12.6 cm negated. Of 80 move-CSV clips
+  ending near the stance with a turn of at least 20°, 46 continue only when
+  negated and none with the CSV sign. `engineYaw` in
+  `src/data/combat/animations.ts` now negates every end turn once. State 2's
+  provisional files swap accordingly; it has no production caller.
+- **Data:** `animation-file-map.json` adds 12202, 12227, 12520, 12521, 12220
+  and 12245 (327 shared identities), verified from both embedded GLB fields.
+  `animations.ts` gives them `recovery-fallback` timing. `src/data/combat/recovery.ts`
+  holds the approved files; the preview preload adds its 37 clips.
+- **Engine:** `Recovery` passes the entry end code to `lyingPlayback`, and
+  `recoveryPlayback` may return ordered phases. Each phase end applies its end
+  turn, lying flags and location as a same-leaf step; reruns do not advance a
+  new phase. `src/game/combat/recoverySelection.ts` supplies the selectors;
+  52 and 153 return null, so their gaps remain.
+- **Evidence in tests:** `tests/combat/recoverySelection.test.ts` (14 real-clip
+  tests) covers the data, selection, five lying entries through both get-up
+  phases with world-space handoff bounds, dazed recovery, taunting and running
+  blockers, the getting-up taunt (231) and the remaining gaps. Its gate test
+  repeats real-input grab → front lock-up → Rock's slot 1 → Austin lying →
+  get-up → control three times, identically across two runs. The third round
+  wears Austin down through the condition owner so the real get-up clock is
+  nonzero; he loops pose 26 for exactly that clock, then acts again (B → 34).
+  `recovery.test.ts` adds three engine cases (entry code, phases, rejection).
+  `animations.test.ts` checks the sign conversion and 12154/12156 continuity.
+  The strike-preview and counter tests now expect recovery instead of a pause.
+  The combat Chromium gate follows Austin's get-up to standing.
+- **Results:** the full suite ran 475 tests in 37 files: 461 passed. The 14
+  failures are unchanged from §26: the `move-slots.json` schema case and 13
+  save tests rejecting `ringTextures.turnbuckleBoltCoverColor`. Typecheck, a
+  temporary-directory build and the combat Chromium gate (revision 1254)
+  passed. The 13 production persistence/arena Chromium tests were not rerun.
+- **Boundary:** the stand-ins are not recovered rules. Codes 22–37/40–43 loop
+  poses that no get-up starts from (14–37 cm jump); short doubled-over stuns
+  pop up to 40 cm. Tree of woe, 153, the get-up variant selectors and the
+  79/153 mat-eligibility question remain open. Skinned-mesh alignment is still
+  unverified.
+
+## 28. Milestone 8 rule review — 2026-11-24
+
+- **Scope:** the four cross-spec questions that gate package G, reviewed
+  against the specs, the research CSVs and the current code. The user chose
+  every recommended option the same day; they are now in
+  [settled decisions](#1-settled-decisions).
+- **Termination:** Blueprint §7 floors timers at 0, while MOVE-SYSTEM §9.2
+  and DAMAGE-SYSTEM §7 end the kick-out and escape below 0. A tilted stick
+  "holds it at 0", which only works if 0 is not the end. The state table
+  records 49 → 79 on `B4 < 0`, and the existing get-up acts on the update it
+  is observed at 0, which is the same update. **Approved:** pins and
+  submissions end strictly below 0, as implemented; the floor covers the stun
+  and get-up clocks.
+- **Submission health:** the formula
+  `floor((300 + AttackerSpirit/2 − Spirit/4 − Health) / 2)` appears in the
+  state table (73) and as Blueprint §7.1's type 3. It makes a worn-down
+  wrestler's escape longer: 28 updates for a fresh defender (255 health, 50
+  Spirit) against a 50-Spirit attacker, so he escapes before the first
+  31-update wrench, but 126 updates (about four wrenches) for a worn one
+  (80 health, 30 Spirit) against an 80-Spirit attacker. **Approved:** the
+  formula, computed once at hold entry, as implemented. The prose in
+  DAMAGE-SYSTEM §7, PARAMETERS §5 and COMBAT.md is corrected.
+- **Rope break:** `nm-match-rules.csv` says a pinned or held wrestler
+  "touching the ropes in the ring" breaks the pin or hold. State 69 says
+  "rope contact + rule", and `nm-ring-geometry.csv` places the ropes at ±230
+  and lists "rope break" among their uses. **Approved:** contact with an
+  in-ring rope, as implemented; "230 units" was the rope coordinate.
+- **Ground targets:** slots 236–250 require the opponent's status word to
+  satisfy `+0x80 & 9 == 8`: lying bit 8 set and bit 0x1 clear. Bit 0x1 is not
+  documented anywhere in the research. The code tested only lying posture,
+  which stays true through 79's first phase and 153. **Approved stand-in,
+  `UNVERIFIED`:** only a wrestler in 49 qualifies for A (70/71) and C-Left
+  (54/55).
+- **Code:** `isGroundGrappleTarget` in `src/game/combat/matRules.ts` now
+  guards `Mat.requestGroundGrapple`, `Mat.requestRollover` and the ground
+  branch of `Grapples.request`. A near a wrestler in 46/47/79/153 is therefore
+  an ordinary grab attempt (80), §6.1's "otherwise" row, rather than nothing.
+  The other three decisions needed no code change.
+- **Tests:** `mat.test.ts` adds a predicate test and two cases (79 and 153)
+  in which C-Left with a supplied rollover plan neither rolls nor reports a
+  gap, and A starts a grab attempt. The rollover and type-0 reversal tests
+  now hold their targets in 49 with `extendGetUp`; both had been grabbing a
+  wrestler already in 79 (the handoff's 49-entry pitfall). Existing tests
+  already covered the tilt-at-0 hold, below-zero escape, the health direction
+  (200 → 65, 50 → 140) and rope contact.
+- **Boundary:** this settles rules only. Ground setup/drag, rollover, pin
+  cover, release, crawl and the referee count are still missing selectors,
+  so milestone 8 stays incomplete. The state table enters 54 from 70 "no
+  drag", whereas Blueprint §6.1 lists C-Left → 54/55 directly; the
+  rollover-plan packet should reconcile that.
+
+## 29. Package C integration review — 2026-11-24
+
+- **Scope:** the plan's three closure checks for `grappleResources.ts`, done
+  in this session at the user's request to continue implementation.
+- **Audit-only:** nothing under `src/` imports the module. Package D's
+  preload uses its own `frontLockupPreloadSlots`; the audit's 238-file list
+  is used only by tests.
+- **Ending parity:** runtime `moveEnding` delegates to `attackEnding`, and the
+  clip loader copies `clipDefinition`'s end code, so the dispatch is shared by
+  construction. A new test feeds the runtime resolver the decoded clips for
+  every audited pair of the four preview profiles and checks it against the
+  audit's kind and next slot. The pairs cover release, link, counter, hold,
+  pin and lock-up endings.
+- **Error classification (fixed):** the audit caught every exception from
+  `attackEnding` and filed it as a `continuation` gap. `attackEnding` now
+  throws `MissingContinuationError` for its three missing-continuation cases,
+  and the audit rethrows anything else.
+  `tests/combat/grappleResourceErrors.test.ts` checks the typed error, the
+  gap classification and that an unrelated failure surfaces. The runtime
+  still throws on these cases, as before.
+- **Results (§§28–29 together):** the full suite ran 482 tests in 38 files:
+  468 passed. The 14 failures are unchanged from §27 (the `move-slots.json`
+  schema case and 13 save tests rejecting `ringTextures.turnbuckleBoltCoverColor`).
+  All 31 combat files passed. Typecheck, a temporary-directory build and the
+  combat Chromium gate (revision 1254), which drives the grab path, passed.
+- **Result:** C is closed. Sol may review it with D and E. Its remaining
+  rows are the known placement gaps (back counters 84/85, giant fallbacks
+  159–162) and the four carry records with `continuation rule`.
+
+## 30. Back-grapple slice — 2026-11-24
+
+- **Scope:** the back hold and the chained back grapples that slot-77 reversal
+  links need, evidence and integration in one session at the user's request.
+  The [back-grapple source packet](../animations/back-grapple-source-packet.md)
+  holds the measurements, reproducible scripts and a
+  [manifest](../animations/back-grapple-source-packet/manifest.json).
+- **Evidence:** all 103 placed back-grapple clips carry `raw` 16 units / turn
+  0. Lock-up kind 3 (11909/11910) is a seamless 30-update loop in the pose 53
+  of them start from; fitted to those starts, its receiver sits at 0.47 m / 0
+  (spread 0.45–0.53), because 11910 is exported with its pelvis at z −29
+  against the moves' +3. Kind 9 (11911/11912) starts in the hold and ends with
+  the pair upright and apart, the receiver facing the grabber. All eight back
+  counters start in the hold pose with roles swapped. The six reversals that
+  link into 77 end in the hold's poses but not its positions: their first
+  frames are exported 15–35 cm from their origins, so the link pops 20–70 cm,
+  as the approved t9 swaps into the same clips already pop 22–36 cm.
+- **Approved the same day** (now in [settled decisions](#1-settled-decisions)):
+  the 0.47 m hold and its 30-update loop; the 11911/11912 release; the front
+  contact band and mirrored positioning; the fitted counter placements; enabling
+  the links with the pop recorded as a known limitation; the owner's moveset
+  for chained back grapples; and 95/96 sharing 85/86's playback.
+- **Data:** `animation-file-map.json` adds 11909–11912 (331 shared
+  identities); `animations.ts` gives them `lockup-fallback` timing.
+  `scripts/apply_placements.py` in the packet writes the eight counter
+  placements into `animations.json`. `lockup.ts` holds the back files and
+  placement, and the preview preload adds back slots 73–81, 84 and 85 with
+  their continuations.
+- **Engine:** `FrontLockup` takes an optional `back` kind and serves setup and
+  release for plain back holds; turnbuckle and apron holds still return null.
+  `Grapples` registers 95/96 beside 85/86 under `Engaged.Chained`.
+  `Reversals.prepareChainedLink` reads back-chain slots from `move.owner` and
+  starts them in 95/96; the giant-counter branch and other chains are
+  unchanged.
+- **Evidence in tests:** `tests/combat/backLockup.test.ts` (10 real-clip
+  cases) covers the data, a grab from behind into 11909/11910 at exactly
+  0.47 m / 0, slot 73 starting at 16/0, Rock's 75 continuing the hold pose
+  within 8 cm, the R and timer releases (176° apart, about 1.7 m), the
+  defender's 84 at −0.61 m, and a front reversal of Rock's slot 10 that chains
+  Rock's own 77–80 into 95/96 performed by Austin. `frontLockup.test.ts` and
+  `grappleResources.test.ts` were updated for the back preload and the placed
+  counters (audit: 247 ready, 17 blocked).
+- **Results:** the full suite ran 492 tests in 39 files: 478 passed; the 14
+  failures are unchanged from §27. All 32 combat files passed. Typecheck, a
+  temporary-directory build and the combat Chromium gate passed; that gate
+  does not yet drive a back hold.
+- **Boundary:** turnbuckle and apron holds, back options (whip 127/128, carry
+  129/130), giant substitutions and their counters, and the handoff
+  continuity rule remain open. Rock's 73 (Falling Back Drop) is one of the
+  back moves that does not start in the hold pose (43 cm receiver jump). No
+  mesh overlap or contact check was run, and skinned rendering is unverified.
+
+## 31. Mat source packet and release slice — 2026-11-24
+
+- **Scope:** package G's first source packet and the selectors it could
+  settle without placements, in one session at the user's request. The
+  [mat source packet](../animations/mat-source-packet.md) holds the
+  measurements, scripts, Blender screenshots and machine-readable results.
+- **Evidence:** every preview ground move starts with the actor bent over at
+  his origin and the receiver in his exact lying pose at his own root; no clip
+  goes from standing to that pose. The catalog's 0/0 ground placement is an
+  assumed status: at 0/0 the Choke Hold's actor kneels at the feet (Blender
+  mesh check), and only 7 of 26 preview ground records keep the hands within
+  25 cm of the receiver at yaw 0 or 180. Identified, untimed shared clips:
+  rollover 12358–12373 (four approaches each way) and pin covers 12256–12293
+  (four approaches × cover, loop, kick-out, stand-up). No hold or pin release
+  clip exists; the handlers set 48. `nm-match-rules.csv` gives the referee
+  count (1 per 30 updates, 3 wins). 133 of 138 hold and pin loops roster-wide
+  carry end code 0.
+- **Approved the same day** (now in [settled decisions](#1-settled-decisions)):
+  a mesh placement review before enabling ground grapples; immediate release;
+  the 4-unit rope crawl; and the sandbox-only referee count. Decision 2 was
+  amended after the end-code finding: the receiver's posture comes from his
+  pose, not his clip's end code.
+- **Engine:** `src/game/combat/matSelection.ts` holds the stand-ins
+  (`immediateMatRelease`, `releasePosture`, `lyingEntryCode`, `ropeCrawl`,
+  `sandboxRefereeCount`). `Mat` passes `{ updates }` to `refereeCount`, lets an
+  immediate release carry the receiver's posture, and crawls only on presses
+  the escape clock accepts (before, any press crawled). The preview wires all
+  three, picks the lying pose by posture when a 49 entry has no lying code,
+  and pauses on a fall ("Pinfall (match end needs the director)").
+- **Tests:** `tests/combat/matSelection.test.ts` (9 cases): the pure
+  functions, with real hold-loop poses; and real clips through the preview: a
+  back Surfboard Stretch that escapes after exactly its clock and returns
+  Austin to control; a 4-unit crawl on an accepted press and none on a second
+  press within 3 updates; a School Boy kick-out that leaves Rock lying face up
+  on pose 1 and gets him up; and a worn-down Rock pinned on the third count at
+  update 90.
+- **Results:** the full suite ran 501 tests in 40 files: 487 passed; the 14
+  failures are unchanged from §27. All 33 combat files passed. Typecheck, a
+  temporary-directory build and the combat Chromium gate (revision 1254)
+  passed; the gate does not drive a hold.
+- **Boundary:** ground setup, drag, rollover and the generic pin cover stay
+  missing until the placement review. Testing showed that holds formed near
+  the ropes break on their first update: back moves carry the bodies a metre
+  or more, and the rope test uses the joints' bounding sphere. That is the
+  approved contact rule, not a defect.
+
+
+## 32. Ground placement review — 2026-11-24
+
+- **Scope:** package G part 2, the mesh placement review chosen in §31, in one
+  session at the user's request: the preview's 26 ground records, their 12
+  continuations, the 70 setup motion and a first pass over the shared rollover
+  and pin-cover pairs. Evidence, scripts, sheets and the proposed changes are
+  in the [ground placement review](../animations/ground-placement-review.md)
+  and its `manifest.json`.
+- **Evidence:** 70 chooses the move after the pair is placed (slot-map step 4),
+  so a placement can only depend on the end and the posture. A mesh search
+  summed over each category's moves and its inverted reversal, checked
+  visually record by record, puts the attacker 0.3–0.8 m outside the end he is
+  at, facing along the body, on an aligned yaw. Face up, head [0, 0, 1.0] m /
+  0°; face down, head [0, 0, 1.3] / 180°; face up, feet [0, 0, 1.5] / 180°;
+  face down, feet [0, 0, 1.4] / 0°; sitting, head [0, 0, 0.9] / 0°; sitting,
+  feet [0.2, 0, 0.6] / 180°; kneeling, head [−0.2, 0, 1.2] / 180°; kneeling,
+  feet [0, 0, 1.0] / 0°. 22 of 26 records score better than at the catalog 0/0,
+  and frame-0 overlap falls (sitting and kneeling 9–19 → 0–6 deep vertices).
+  10 of 12 continuation loops continue part 1 in its clip frame, but the engine
+  re-bases the attacker first, so he jumps 26–195 cm (integrated front and back
+  holds 26–172 cm). 12168 runs from the stance to the bent pose (3.5 cm) without
+  travel. Rollover pairs fit side approaches best (preliminary); covers and
+  pick-ups are unresolved.
+- **Approved the same day** (now in [settled decisions](#1-settled-decisions)):
+  all four as recommended: the category placements for the preview's 26
+  records (roster-wide only after a spot check); the pelvis re-anchoring rule
+  at continuation starts with derived continuation placements; 12168 as the
+  70 setup with the attacker, not the opponent, moved to the start spot; and
+  finishing the rollover, cover and pick-up placements before integrating.
+- **Shared pairs (same day, per the fourth decision):** the overlap score
+  cannot rank them, so the fits come from poses checked visually. Rollover
+  approach 3 lifts the legs from the feet spot; 1, 2 and 4 roll the opponent
+  from the head spot. Each ends with the opponent in the opposite lying pose
+  turned 180°, and the actor clips are shared by both directions. Each pin-cover
+  approach is one placement for all four steps (1 cover, 2 loop, 3 kick-out,
+  4 stand-up, which follows the loop): [0, 0, 0.25], [0, 0, 0.70],
+  [−0.13, 0, 1.6] and [0.12, 0, 0.65] m, all 180°. Pick-up step 1 stands at the
+  opponent's side about 0.76 m away and lifts the head; the approach is the
+  posture × the side the head is on. Steps 1–3 of both chains share a frame;
+  pick-up steps 4–5 do not. Decisions 5–7 (rollover selector and placement,
+  pin-cover placements with the selector left to M9, pick-up step-1 placements
+  for state 56) were approved the same day, and the slice was integrated (§33).
+- **Engine and tests:** unchanged by the review itself; see §33.
+
+## 33. Ground grapple and rollover integration — 2026-11-24
+
+- **Scope:** the user approved decisions 5–7 and asked for integration of all
+  seven, in the same session. Packet: [ground placement review](../animations/ground-placement-review.md#integration).
+- **Data:** `src/data/combat/ground.ts` (category placements, 12168 setup,
+  rollover pairs; pin-cover and pick-up placements recorded, unwired). The
+  catalog's 26 preview ground-move receivers and 12 continuation receivers carry
+  the approved placements (`hypothesis`, written by the packet's
+  `apply_placements.py`). The 16 rollover files are verified identities in
+  `animation-file-map.json` with `mat-fallback` clocks in `animations.ts`.
+- **Engine:** `GroundGrappleSetup` gains `approach` (move the actor over his
+  setup clip to the inverse placement; the receiver stays) and an optional
+  receiver playback (omitted: he keeps his lying loop). A and C-Left share one
+  70 entry; the drag/rollover/move decision moved to the end of the setup.
+  `rollover` hooks receive `atHead`; both rollover members start on the same
+  update. `Mat.prepareHold` re-anchors the attacker by pelvis continuity before
+  committing a continuation and places the receiver by its placement.
+  Selectors in `matSelection.ts` (`groundCategory`, `inversePlacement`,
+  `groundSetupPlan`, `rolloverPlan`) are wired in the strike preview.
+- **Decision 2 as implemented:** approved as re-anchoring each member. That is
+  identical to re-anchoring the attacker and placing the receiver by the derived
+  placement unless the receiver was displaced during part 1. The combat browser
+  gate showed such a case: rope physics pushed Rock 48 cm during the 15020/15021
+  counter near a corner, and per-member re-anchoring would have left the 15023
+  hold misaligned by 48 cm throughout. The attacker-only form keeps pairs aligned
+  and the approved P2 authoritative. The gate's expected handoff transforms
+  changed accordingly (Austin 104.0 / 139.9, previously 105.8 / 143.0; Rock 140.8 /
+  189.5, previously 142.6 / 192.6).
+- **Correction:** 12168's engine-CSV row is 10 updates, not the 15 the handoff's
+  data table (and decision 3's text) stated; the engine uses the CSV.
+- **Tests:** new `tests/combat/groundSelection.test.ts` (9 cases): categories,
+  placements and inverses, catalog placements for all 68 preview ground slots,
+  rollover clocks/end turns, the approach selector, and real clips through the
+  preview (Choke Hold setup and hold start, Armbar 02's re-based loop, a
+  feet-end rollover, Surfboard Stretch's hold start). `mat.test.ts`: the C-Left
+  rollover now passes through 70, plus a drag-decision case. `strikeClips.test.ts`
+  asserts the new 15022/15023 handoff (attacker pelvis continuous, receiver
+  placed by P2; largest joint jumps 5.00 / 5.35 cm, previously 7.17 / 2.94).
+  Identity counts rise by 16 (`animations.test.ts`, `catalog.test.ts`).
+- **Results:** the full suite ran 511 tests in 41 files: 497 passed; the 14
+  failures are the unchanged arena/data set (§27). Typecheck, a scratch-directory
+  build and the combat Chromium gate (revision 1254) passed; the gate still does
+  not drive a ground grapple. Generated caches were removed.
+- **Boundary:** the drag, the generic pin cover (milestone 9) and pick-up
+  (state 56) stay gaps; only the preview roster's ground files carry fitted
+  placements (the rest of the roster keeps the assumed 0/0 until a spot check).
+  Physics pushing one member of an active paired move (the rope push above) is a
+  separate engine question, not changed here.
+
+## 34. Ground grapple browser gate — 2026-11-24
+
+- **Scope:** the first remaining milestone-8 item in the handoff. Package F's
+  development Chromium target now drives the §33 slice through real input in a
+  second spec, `tests/browser-combat/ground-grapple.spec.ts`. The shared driver
+  (step, control, reset, tap/hold, failure recorder, preview start-up) moved to
+  `tests/browser-combat/sandbox.ts`; `strike-counter.spec.ts` keeps its
+  assertions unchanged. No engine, data or UI source changed.
+- **Real input path:** nothing holds the receiver down artificially. Austin
+  first walks 25 updates toward mid-ring. Rock's weak grab, then B + D-pad Down
+  (his Shoulder Breaker, 13303/13304), leaves Austin face up on lying pose 12879
+  at (84.7, 110.5), within reach, with a 14-update get-up clock from the move's
+  damage. In that window:
+  - **A:** 70/71 with 12168 for 10 updates. Rock alone slides to the face-up
+    head spot (100 units from Austin's root, facing along him). Rock's slot-236
+    Armbar 02 (15747/15748) starts there and hands off to its 72/73 loop
+    (15739/15740) with no pause; Rock's base is re-anchored. The move's damage
+    is dispatched once. One 31-update wrench takes the held arm's joint from 46
+    to 44. Austin's escape clock runs out 44 updates into the hold, and the
+    immediate release leaves him on face-up lying pose 12877.
+  - **C-Left:** the same setup and spot, then the rollover from the head
+    (approach 2 by the match RNG, 12368/12369). The 180° end turn leaves Austin
+    face down (12878); his face-down get-up 12158, then 12157, returns both
+    wrestlers to state 1.
+  - Austin's root stays at (84.7, 110.5) from 71 through 86, 73 and 55.
+- **Runtime assertions:** exact transforms and animation file/frame at each
+  phase, the condition line's health, joints and held limb, effect-dispatch
+  counts, no pause status, six screenshots, and no page errors, console errors,
+  HTTP error responses or failed requests.
+- **Finding (push-out):** the same moves staged where the first spec walks Rock
+  put Austin at x 164.5, near the +x rope. There the wall push-out
+  (`Locomotion.physics`, a whole-skeleton sphere against the ropes) moved the
+  lying receiver 6.6 units at the Armbar's start. The hold start re-placed him,
+  and the hold broke on rope contact on its third update. This is the open
+  question of whether physics may push one member of an active paired move
+  (§33's 48 cm counter case). The gate stages mid-ring so that it shows the
+  approved placements without the push.
+- **Not followed:** after escaping a submission, Austin's get-up clock is 423
+  updates (last damage counts as 180). The rollover leg covers a get-up to
+  standing instead.
+- **Result:** both combat specs passed twice (Chromium revision 1254 via
+  `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`, Playwright 1.64.1): 32 s and 24 s.
+  `npm run typecheck` passed. `npx vitest run --maxWorkers=2` ran 511 tests in
+  41 files: 497 passed, with the same 14 unrelated failures (§33); no unit test
+  changed. Generated caches were removed; tracked `dist/` was not written.
+- **Boundary:** debug skeletons, not skinned meshes; Chromium only. The back
+  hold (§30), the rope crawl and the sandbox referee count are not yet driven by
+  the browser gate.
+
+## 35. Roster ground placement spot check — 2026-11-24
+
+- **Scope:** the next milestone-8 item in the handoff. Decision 1 (§32)
+  approved the category placements for the rest of the roster only after a
+  spot check. Evidence:
+  [ground placement review, roster spot check](../animations/ground-placement-review.md#roster-spot-check)
+  and its `roster/` files.
+- **Inventory:** the 64 movesets reach 71 ground records. The 26 reviewed ones
+  include all eight shared reversals, so 45 move receivers remained (none in
+  the sitting-feet or kneeling-feet categories), 38 of them with hold or pin
+  continuations.
+- **Evidence:** every unreviewed receiver starts in exactly its category's
+  reviewed lying pose, and every attacker in the shared bent pose (within
+  4 cm). A capsule screen, calibrated against the review's mesh results (18 of
+  19 reviewed moves agree), scores the category placement above the catalog 0/0
+  for 42 of 45. Mesh scores and five-sample sheets for 24 of the 45 (all
+  outliers, both thin categories, the most-used moves and controls) show every
+  move working its end and making its named contact. The three that score below
+  0/0 mount the chest or lie on the back, which the score counts as core overlap
+  (as for the reviewed face-down Camel Clutch). With the sample added, no
+  category's summed optimum moves more than 0.2 m, within the review's stated
+  uncertainty. One per-move outlier: the Goku-Raku Stretch (Special! slot 155,
+  one user) overlaps the opponent's back during its lift at 1.0 m and is clean
+  at 1.3 m. 70 cannot know the move, so it keeps the category placement as a
+  known limitation.
+- **Applied under §32's approval:** 45 move receivers took their category
+  placement and 36 continuation receivers the placement decision 2's rule
+  derives (both `hypothesis`, no `raw`), through the extended
+  `apply_placements.py`. The derivation then included part-1 end turns, which the
+  engine applied before re-anchoring (superseded by §36, which removed that
+  turn), and reproduced all 12 reviewed values. The two loop files shared by two moves (15740, 15872) derive one value
+  from both. Pose-only jumps with the rule are 0–5 cm mean.
+- **Open at the time (settled in §36):** Ultimate Punching's part 1 and loop end with a
+  −146.6° attacker turn that the engine applies at the handoff and at every loop
+  wrap. The loop is authored without it, so its continuation receiver keeps its
+  catalog value. Nine roster continued moves carry end turns, including Austin's
+  Knee Strikes 01 (−270.7°) in the preview.
+- **Tests:** `groundSelection.test.ts` gains two cases. Every roster ground
+  receiver is at its category placement (reversals inverted), and every roster
+  continuation receiver is checked against the derivation recomputed from the
+  real clips (engine loader and `rotate`). Both fail on the previous catalog.
+- **Results:** `npx vitest run --maxWorkers=2` ran 513 tests in 41 files: 499
+  passed, with the same 14 unrelated failures (§33). `npm run typecheck`
+  passed. No engine or UI source changed; the combat Chromium gate's moves
+  (Rock's Shoulder Breaker, Armbar 02 and the rollover) are reviewed preview
+  files whose placements did not change. Generated caches were removed.
+
+## 36. End turns on continued moves — 2026-11-24
+
+- **Scope:** the question §35 raised. The user approved the recommended rule
+  the same day: end turns apply only when a move returns the wrestler to a free
+  state, not at a continuation handoff and not on loop wraps. Evidence:
+  [ground placement review, end turns](../animations/ground-placement-review.md#end-turns-on-continued-moves)
+  and `roster/end_turns.json`.
+- **Evidence:** across the 299 master clips with a turn of 20° or more that end
+  in stance and stand upright, the end turn equals the final chest facing after
+  a constant measurement offset (signed residual quartiles −29° to −15°): a turn
+  re-aligns the base for a next clip authored facing +Z. Of the nine roster
+  continued moves with turns, Somersault Kick ends as a release (its turn is
+  correct as applied) and Shoulder Thrusts and Cocky Pin turn about −360°. In the
+  other six (Knee Strikes 01/02/03, Stalling Piledriver, Jumping Armbar
+  Takedown, Ultimate Punching), each loop continues part 1 and closes its seam
+  unturned (0.3–4.6 cm mean) and jumps 17–67 cm turned. Applying the loop's turn
+  at the release cuts the facing change into stance: Ultimate Punching 149° →
+  31°, Knee Strikes 01/03 53° → 36°, Stalling Piledriver 28° → 16°, Knee Strikes
+  02's receiver 30° → 14° (offset-corrected means over the loop).
+- **Engine:** `pairedMoves.ts` skips a member's end turn at completion when
+  `continuesInLoop` (a hold, or a pin with a continuation); `Mat.advanceLoop`
+  no longer turns at a wrap; `Mat.tryBeginRelease` applies each member's loop
+  end turn before the immediate release (`applyLoopEndTurns`). All marked
+  `UNVERIFIED: MOVE-SYSTEM §6.4`. Other completion sites (strikes, reactions,
+  grabs, reversals, recovery, taunts, rollover, release clips) end in free
+  states and are unchanged; so are locomotion loops, which this decision does
+  not cover.
+- **Data:** with no turn at the handoff, the continuation derivation is the
+  review's own formula again. Ultimate Punching's continuation receiver
+  (15882) took its derived `[0.01, 0, 1.01]` m / 0° (pose-only jump 3.6 cm); every
+  other placement is unchanged. The roster manifest now lists 38 continuation
+  entries (37 files) and records the previous assumed values from `95b3ae3b`.
+- **Tests:** `frontLockup.test.ts` gains two cases: `continuesInLoop` by ending
+  kind, and Austin's Knee Strikes 01 through real input, where the handoff keeps
+  his yaw and continues his pose under 10 cm mean, no loop wrap turns him, and the
+  release to 48 applies −270.7° once. Restoring any one of the three old
+  behaviours fails it. The roster continuation case in `groundSelection.test.ts`
+  now covers all 51 continued ground moves.
+- **Results:** `npx vitest run --maxWorkers=2` ran 515 tests in 41 files: 501
+  passed, with the same 14 unrelated failures. `npm run typecheck` passed. `npm
+  run test:browser:combat` (Chromium 1254) passed both specs unchanged (31 s and
+  24 s). Generated caches were removed; tracked `dist/` was not written.
+
+## 37. Ground drag and paired push-out — 2026-11-25
+
+- **Scope:** the two milestone-8 decisions in the handoff's next-work list, in one session at the user's request.
+  Evidence: the [drag source packet](../animations/drag-source-packet.md) (headless decoding plus a Blender mesh check,
+  Blender 5.0.1 with MCP add-on 1.8, protocol 15).
+- **Evidence:** the mat packet's "no drag clip" covered only the catalog. In the unidentified pool (1,835 GLBs) three
+  receivers lie on every frame and travel 62–63 cm per seamless cycle: 12337, 12345, 12353. Their block, 12326–12357,
+  holds four approaches of entry, loop, let-go and a short variant, actor even and receiver odd. In every loop the
+  actor's hands hold one limb rigidly (2.0–3.5 cm residual over 27 frames) at the 70 categories' yaws. The mesh regions
+  with the grip on every frame and no core overlap contain the 70 start spot for face up feet, face down head and face
+  down feet; for face up head the 1.0 m spot sinks the actor's legs into the shoulders (338 deep vertices, 52 at 1.3 m).
+  The chain 12168 → entry → loop → wrap → let-go → free poses is continuous to 0.2–3.2 cm when the let-go waits for a
+  wrap (mid-cycle it pops 12–31 cm). Separately, the wall push-out moved one member of a paired move (§§33–34).
+- **Approved 2026-11-25** (now in [settled decisions](#1-settled-decisions)): the drag clips by posture × end with the
+  70 spots and 1.3 m for face up head, reached by walking the attacker over the entry; baked-length clocks, the
+  release finishing the cycle, the wall look-ahead, no steering, then 48/49 as after the rollover; and pushing an
+  engaged pair out of walls as a unit.
+- **Data:** the 24 files moved, bytes unchanged, to `assets/animations/shared/ground/dragging/` as
+  `dragging-a-downed-target-approach-N-step-M` / `being-dragged-on-the-mat-approach-N-step-M`, with catalog entries
+  (directory count 24) and verified identities in `animation-file-map.json` (347 → 371 explicit shared identities).
+  `mat-fallback` clocks in `animations.ts`; the four approaches in `src/data/combat/ground.ts` (`drag`), preloaded
+  with the ground files.
+- **Engine:** `MatOptions.groundDrag` now returns a `GroundDragPlan` (entry, loop, let-go pairs and a placement).
+  `Mat` runs the drag inside 70/71 (`startDrag`, `updateDrag`, `startDragStep`, `dragCycleFits`, `finishDrag`); the
+  setup and the drag share `approachTo`. The loop cycle plays once per cycle with root motion, so its last sample
+  (first plus travel) carries the travel into the base. Feet-end let-gos are authored a cycle from their origin;
+  re-anchoring at the step and pelvis continuity at the release absorb that (without it the release jumped 55–65 cm).
+  `groundDragPlan` in `matSelection.ts` is wired in the strike preview. `Locomotion.physics` pushes an engaged pair as a
+  unit (`pairWallPush`).
+- **Tests:** `mat.test.ts` gains the drag flow (entry 22, cycles of 26, a mid-cycle release finishing its cycle, a
+  10-update let-go, 48/49; A ignored); the existing gap case stays. `groundSelection.test.ts` gains the configuration and
+  clocks, all four approaches with real clips through the preview from mid-ring (per-update pelvis steps under 7 cm
+  including the release, no wall contact, about 62 cm per cycle, the look-ahead stopping before the ropes) and a
+  mid-ring release. `locomotion.test.ts` gains the unit push. Identity counts and the drag files' embedded IDs are
+  checked in `animations.test.ts` and `catalog.test.ts`.
+- **Browser gate:** `ground-grapple.spec.ts` gains a real-input drag (C-Left held through the setup, the entry and part
+  of a cycle; the cycle finishes, the let-go plays, Rock 48 and Austin 49), its transforms taken from a headless
+  replica. In `strike-counter.spec.ts` the corner ropes now push the counter pair together: the 15022/15023 handoff
+  sits 48.7 cm further from the corner (Austin 67.6 / 107.6, Rock 104.4 / 157.2; previously 104.0 / 139.9 and
+  140.8 / 189.5) with P2 kept throughout.
+- **Results:** `npx vitest run --maxWorkers=2` ran 523 tests in 41 files: 509 passed, with the same 14 unrelated
+  failures. `npm run typecheck` passed. `npm run test:browser:combat` (Chromium 1254 via
+  `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`) passed all three tests. Generated caches were removed; tracked `dist/` was not
+  written.
+- **Boundary:** the drag's source name, timing and steering, the short variants and the sitting/kneeling drag stay
+  untraced; skinned rendering is unverified. Pick-up (56) is next.
+
+## 38. Pick-up (56/57) — 2026-11-25
+
+- **Scope:** the last milestone-8 item in the handoff, in one session at the user's request. Evidence: the
+  [pick-up source packet](../animations/pick-up-source-packet.md) (headless decoding plus a Blender mesh check, Blender
+  5.0.1 with MCP add-on 1.8, protocol 15).
+- **Evidence:** the pick-up chains are a tree, not a line. Step 1 lifts the head; then either step 2 (pull up) or
+  step 5 (sit him up and let go); after step 2 either step 3 (stand him up) or step 4. Every join continues in one frame
+  (1–5 cm, pair relation 0–3 cm); the review's 17–104 cm "jumps" (§32) were 3 → 4 and 4 → 5, which are not joins.
+  Face up, step 4 is the opponent hitting back (the attacker ends on 12562's first pose, 3.5–4 cm); face down, both end
+  in the back-hold loop's poses (1.6–1.9 cm), 12–15 cm closer than its placement. Step 5 leaves him sitting (0.6 cm from
+  12220) or on all fours (1 cm from lying pose 26). The short form (12206–12242) picks up a sitting or kneeling
+  opponent; the face-up one shares the long placement, the face-down one needed a mesh fit (kneeling up moves the root
+  29 cm). The source gives the entry and an automatic type-11 roll "(health ≤ 128)", no branch selectors and no timing.
+- **Approved 2026-11-25** (now in [settled decisions](#1-settled-decisions)): all four recommendations: the tree with
+  the entry, approach and walk; R held at the end of the lift for the full pick-up, otherwise the half; the type-11
+  roll at health ≤ 128 with banded values picking the ending; the face-down counter into the back hold.
+- **Data:** 64 pick-up files (long steps 1–5 and short steps 1–3 of four approaches) are verified identities in
+  `animation-file-map.json` (371 → 435 explicit shared identities) with `mat-fallback` clocks, end codes and fitted end
+  turns in `animations.ts`; `pickUpConfig` in `src/data/combat/ground.ts` replaces the step-1-only record and is
+  preloaded with the ground files.
+- **Engine:** new `src/game/combat/pickUp.ts` (`PickUp`, states 56/57 under `Engaged.Handling`): the lift with the
+  approach walk, steps re-anchoring the attacker and placing the receiver by the approach's placement, the R decision,
+  the roll, endings with the end turns applied before the pelvises are kept (both pelvises the player last saw), 51 with
+  a stun, and the back-hold handoff through `Grapples.prepareLockup` after re-anchoring onto the loop. `pickUpApproach`
+  / `pickUpPlan` in `matSelection.ts`; `PICK_UP_ROLL_MAX_HEALTH` / `pickUpReversalChance` in `reversalRules.ts`;
+  `StrikeInput` gives R's press to the pick-up before the guard; the strike preview wires it (two more leaves, 54).
+- **Tests:** new `tests/combat/pickUp.test.ts` (15 cases): the chance bands, the data (identities, clocks, end codes,
+  placements), the approach and plan selectors, and real clips through the preview: full pick-ups on both sides, the
+  half for both postures, the face-down back hold with its slide to 0.47 m, a successful face-up counter (51, stun) and
+  face-down escape, no roll above 128 health, the short forms, and R still guarding. Step changes stay under 8 cm mean
+  joint jump, attacker endings under 9 cm; the stand-up's receiver changes by up to 22 cm (his hunched end pose).
+- **Browser gate:** `ground-grapple.spec.ts` gains a real-input pick-up (R held through the lift, then the pull and
+  stand-up to 48/48 and 1/1), its transforms taken from a headless replica.
+- **Results:** `npx vitest run --maxWorkers=2` ran 538 tests in 42 files: 524 passed, with the same 14 unrelated
+  failures. `npm run typecheck` passed. `npm run test:browser:combat` (Chromium 1254) passed all four tests. Generated
+  caches were removed; tracked `dist/` was not written.
+- **Boundary:** the source's branch selectors, type 11's intermediate values and the meaning of its health gate, the
+  corner outcomes (24, 52), 11951/11952 and skinned rendering stay unverified. Milestone 8's remaining gaps are the
+  generic pin cover (with milestone 9's dives) and the director's referee count.
+
+## 39. Combat browser gate: back hold, crawl and referee count — 2026-11-25
+
+- **Scope:** the package-F legs the handoff still listed (the back hold, the submission crawl and the referee count),
+  at the user's request. New spec `tests/browser-combat/holds.spec.ts` (three tests); transforms and clocks were taken
+  from a headless replica of each key sequence first.
+- **Staging:** back grabs need the target's back to the grabber, but wrestlers face their focus while walking. So the
+  target presses C-Right (focus the wrestler beyond him) and walks down 15 updates, and the grabber walks in behind
+  along z = 110.
+- **Back hold:** Rock's weak grab from behind forms 81/82 on 11909/11910; the six positioning updates slide Austin to
+  0.47 m; R plays 11911/11912 to Rock 48 and Austin 1, turned to face him.
+- **Crawl and rope break:** staged 0.4 m further right, Rock's strong back grab and A play his slot 77 (Surfboard
+  Stretch) into 72/73. Austin's accepted presses (one per 3 updates) each crawl the pair exactly 4 units toward the +x
+  rope and take one more off his escape clock; a press one update after an accepted one is ignored. The ninth press
+  brings him into the rope and the hold breaks with 12 updates left on the escape clock (an escape would come at 36).
+- **Referee count:** a fresh wrestler's kick-out clock floors at 15 updates, before the first count. With the user's
+  approval the sandbox gained a development aid, a "Debug: wear down" button per wrestler card (HP 40, Spirit 0), and a
+  display-only readout of pin and submission clocks (kick-out or escape, the referee's last count, accepted presses,
+  wrenches). Worn down, Rock is pinned by Austin's School Boy (slot 77 from a strong back grab) with a 99-update
+  kick-out clock; the counts 1, 2, 3 arrive at 30-update intervals and the third pauses the preview with "Pinfall
+  (match end needs the director)".
+- **Results:** `npm run test:browser:combat` (Chromium 1254) passed all seven tests (2.2 min). `npm run typecheck`
+  passed. No engine or data source changed (only `CombatSandbox.vue`, the browser driver and the new spec), so the
+  unit suite was not rerun; the §38 baseline stands.
+- **Boundary:** debug skeletons, Chromium only. The debug control is a staging aid, not a game rule.
+

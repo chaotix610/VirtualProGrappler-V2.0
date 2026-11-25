@@ -12,8 +12,8 @@ import type { AttackCatalog, AttackMove } from "./attackSelection";
 import { wallPush, wallSphere } from "./collision";
 import type { CombatCondition } from "./condition";
 import type { Engagement, EngagementKind } from "./Engagement";
-import { distance, heading, rotate } from "./geometry";
-import type { Vec2, Wall } from "./geometry";
+import { angleDifference, distance, heading, rotate } from "./geometry";
+import type { Vec2, Vec3, Wall } from "./geometry";
 import { BUTTON } from "./input/buttons";
 import { LOCATION } from "./location";
 import type { Match } from "./Match";
@@ -25,6 +25,8 @@ import {
   HOLD_WRENCH_INTERVAL,
   initialPinTimer,
   initialSubmissionEscapeTimer,
+  isGroundGrappleTarget,
+  MAT_MASH_BUTTONS,
   stepPinTimer,
   stepSubmissionTimer,
   shouldTapOut,
@@ -54,14 +56,39 @@ export interface PinCoverPlan {
 
 export interface GroundGrappleSetup {
   readonly actor: MatPlayback;
-  readonly receiver: MatPlayback;
+  /** Omitted: the opponent keeps his current (lying) animation, and his side of the setup is complete at once. */
+  readonly receiver?: MatPlayback;
+  /** Aligns the receiver to the actor at once (the receiver moves). */
   readonly placement?: PairPlacement;
+  /**
+   * Moves the actor instead, over his setup clip, to where the receiver would sit at this placement relative to
+   * him; the receiver stays put. (Ground placement review, decision 3.)
+   */
+  readonly approach?: PairPlacement;
 }
 
 export interface RolloverPlan {
   readonly actor: MatPlayback;
   readonly receiver: MatPlayback;
   readonly placement?: PairPlacement;
+}
+
+/** Actor and receiver files of one drag step. */
+export interface GroundDragClips {
+  readonly actor: number;
+  readonly receiver: number;
+}
+
+/**
+ * The drag from 70 (C-Left still held when the setup completes): entry, one travelling loop cycle repeated while C-Left
+ * stays held, then the let-go. All three share one clip frame, so one placement serves every step.
+ */
+export interface GroundDragPlan {
+  readonly entry: GroundDragClips;
+  readonly loop: GroundDragClips;
+  readonly letGo: GroundDragClips;
+  /** Receiver relative to the attacker. The attacker walks to it over the entry; the receiver does not move. */
+  readonly placement: PairPlacement;
 }
 
 export type MatReleaseReason = "kickOut" | "escape" | "ropeBreak";
@@ -78,6 +105,8 @@ export type MatReleasePlan =
     readonly kind: "immediate";
     readonly actorState: number;
     readonly receiverState: number;
+    /** Posture the receiver keeps when released (hold clips carry no lying end code). */
+    readonly receiverPosture?: EndPosture;
   };
 
 export type MatGap =
@@ -130,13 +159,16 @@ export interface MatOptions {
   readonly condition: CombatCondition;
   readonly walls?: readonly Wall[];
   readonly ropeBreakEnabled?: () => boolean;
-  readonly refereeCount: (pair: Engagement, match: Match) => RefereeCount | null;
+  /** `pin.updates` counts the pinned wrestler's updates in this pin, including the current one. */
+  readonly refereeCount: (pair: Engagement, match: Match, pin: { readonly updates: number }) => RefereeCount | null;
   readonly pinPlayback?: (actor: Wrestler, receiver: Wrestler, match: Match) => PinCoverPlan | null;
   readonly releasePlayback: (pair: Engagement, reason: MatReleaseReason, match: Match) => MatReleasePlan | null;
   readonly submissionCrawl?: (pair: Engagement, match: Match) => Vec2 | false | null;
   readonly groundSetup: (actor: Wrestler, receiver: Wrestler, atHead: boolean, match: Match) => GroundGrappleSetup | null;
-  readonly groundDrag?: (pair: Engagement, match: Match) => (() => void) | null;
-  readonly rollover?: (actor: Wrestler, receiver: Wrestler, match: Match) => RolloverPlan | null;
+  /** Called when C-Left is still held at the end of 70's setup; null reports the `ground drag` gap. */
+  readonly groundDrag?: (actor: Wrestler, receiver: Wrestler, atHead: boolean, match: Match) => GroundDragPlan | null;
+  /** Called when C-Left asks for a rollover, before 70's setup; the plan plays once the setup completes. */
+  readonly rollover?: (actor: Wrestler, receiver: Wrestler, match: Match, atHead: boolean) => RolloverPlan | null;
   readonly atHead?: (actor: Wrestler, receiver: Wrestler) => boolean;
   readonly onHoldDamage?: (attacker: Wrestler, receiver: Wrestler, record: MoveRecord, match: Match) => void;
   readonly onNextSlot?: (slot: number | null) => void;
@@ -164,6 +196,7 @@ interface ActivePin {
   readonly lastTick: [number, number];
   timer: PinTimerState;
   lastRefereeCount: RefereeCount | null;
+  refereeUpdates: number;
   wrenchAge: number;
   wrenches: number;
   pendingRelease: MatReleaseReason | null;
@@ -188,16 +221,42 @@ interface ActiveSubmission {
   finished: boolean;
 }
 
+interface GroundApproach {
+  readonly from: { readonly x: number; readonly z: number; readonly yaw: number };
+  readonly to: { readonly x: number; readonly z: number; readonly yaw: number };
+}
+
 interface ActiveGroundGrapple {
   readonly actor: Wrestler;
   readonly receiver: Wrestler;
   readonly setup: GroundGrappleSetup;
+  /** A (a ground move) or C-Left (the rollover, unless C-Left is still held when the setup completes: the drag). */
+  readonly rollover: RolloverPlan | null;
+  readonly approach: GroundApproach | null;
   readonly atHead: boolean;
   readonly postureAtGrab: EndPosture;
   readonly specialAtGrab: boolean;
   readonly lastTick: [number, number];
   readonly complete: [boolean, boolean];
   stealRequested: boolean;
+  finished: boolean;
+}
+
+type DragPhase = "entry" | "loop" | "letGo";
+
+interface ActiveGroundDrag {
+  readonly actor: Wrestler;
+  readonly receiver: Wrestler;
+  readonly plan: GroundDragPlan;
+  /** Over the entry, the attacker walks from the setup's spot to the drag placement (null when they coincide). */
+  readonly approach: GroundApproach | null;
+  readonly posture: EndPosture;
+  phase: DragPhase;
+  cycles: number;
+  /** C-Left was released: the current step finishes, then the let-go plays. */
+  releaseRequested: boolean;
+  readonly lastTick: [number, number];
+  readonly complete: [boolean, boolean];
   finished: boolean;
 }
 
@@ -250,6 +309,7 @@ export class Mat {
   private readonly pins = new WeakMap<Wrestler, ActivePin>();
   private readonly submissions = new WeakMap<Wrestler, ActiveSubmission>();
   private readonly grounds = new WeakMap<Wrestler, ActiveGroundGrapple>();
+  private readonly drags = new WeakMap<Wrestler, ActiveGroundDrag>();
   private readonly rollovers = new WeakMap<Wrestler, ActiveRollover>();
   private readonly processedAt = new WeakMap<Wrestler, number>();
   private readonly rollCheckedAt = new WeakMap<Engagement, number>();
@@ -288,6 +348,7 @@ export class Mat {
         update: (w, m) => this.updateGround(w, m),
         exit: w => {
           this.grounds.delete(w);
+          this.drags.delete(w);
           this.gaps.delete(w);
         },
       });
@@ -380,6 +441,7 @@ export class Mat {
         return () => {
           this.clearPairGaps(move.actor, move.receiver);
           this.options.onNextSlot?.(end.continuation!.slot);
+          this.reanchorContinuation(move, end.continuation!);
           this.commitPin(
             move.owner,
             move.actor,
@@ -420,6 +482,7 @@ export class Mat {
       return () => {
         this.clearPairGaps(move.actor, move.receiver);
         this.options.onNextSlot?.(end.continuation.slot);
+        this.reanchorContinuation(move, end.continuation);
         this.commitPin(
           move.owner,
           move.actor,
@@ -442,8 +505,25 @@ export class Mat {
     return () => {
       this.clearPairGaps(move.actor, move.receiver);
       this.options.onNextSlot?.(end.continuation.slot);
+      this.reanchorContinuation(move, end.continuation);
       this.commitSubmission(move.owner, move.actor, move.receiver, end.continuation, placement, match, pair, true);
     };
+  }
+
+  /**
+   * Continuation handoff after a move (72/73, 74/75, 68/69): the actor's base is re-anchored so his first loop
+   * pelvis (x, z) lands on his last part-1 pelvis, keeping his yaw; the commit then places the receiver from him by
+   * the continuation's placement, derived from part 1 so that the receiver's pelvis continues too. Most loops are
+   * authored to continue part 1 in its own clip frame, while the base has already absorbed part 1's root travel;
+   * re-anchoring handles both export conventions. If something displaced the receiver during part 1 (a rope push),
+   * the authored pair relation wins, as at every paired start.
+   * UNVERIFIED: MOVE-SYSTEM §6.4 (ground placement review, decision 2).
+   */
+  private reanchorContinuation(move: PairedMove, continuation: AttackMove): void {
+    const b = move.actor.body!, pelvis = b.pelvis, first = rotate(this.options.clips.get(continuation.master.actorFile).frames[0][0], b.yaw);
+    const dx = pelvis.x - first.x - b.position.x, dz = pelvis.z - first.z - b.position.z;
+    b.position.x += dx; b.position.z += dz;
+    b.previousPosition = { x: b.previousPosition.x + dx, y: b.previousPosition.y, z: b.previousPosition.z + dz };
   }
 
   /** Direct pin entry (68/69) for manual covers or explicit continuation tests. */
@@ -559,40 +639,90 @@ export class Mat {
     );
   }
 
-  /** HFSM-BLUEPRINT §§6.1, 6.4: standing A within <100 of a lying opponent in the same area enters 70/71. */
+  /** HFSM-BLUEPRINT §§6.1, 6.4: standing A within <100 of an opponent lying in 49, in the same area, enters 70/71. */
   requestGroundGrapple(actor: Wrestler, target: Wrestler, match: Match): boolean {
-    if (
-      actor.state !== STATE.STANDING
-      || actor.engagement
-      || !actor.body
-      || !actor.moveset
-      || !target.body?.available
-      || target.engagement
-      || !target.posture.lying
-      || !(actor.body.loc.bits & target.body.loc.bits)
-      || distance(actor.body.pelvis, target.body.pelvis) >= GROUND_GRAPPLE_RANGE
-    ) {
-      return false;
-    }
+    if (!this.groundTargetInRange(actor, target)) return false;
     const atHead = this.resolveAtHead(actor, target);
-    const setup = this.options.groundSetup(actor, target, atHead, match);
-    if (!setup || setup.actor.loop || setup.receiver.loop || !this.canPlayPair(setup.actor.file, setup.receiver.file, setup.placement)) {
-      this.reportGap(actor, "ground setup", match);
+    const setup = this.groundSetupFor(actor, target, atHead, match);
+    if (!setup) return true;
+    this.beginGround(actor, target, atHead, setup, null, match);
+    return true;
+  }
+
+  /**
+   * HFSM-BLUEPRINT §6.1 with the state table (`nm-player-states.csv` rows 54, 70): standing C-Left within <100 of an
+   * opponent lying in 49, in the same area, also enters 70/71; when the setup completes, C-Left still held drags,
+   * otherwise the rollover 54/55 plays. Both the setup and the rollover plan are checked before entering 70.
+   */
+  requestRollover(actor: Wrestler, match: Match): boolean {
+    if (actor.state !== STATE.STANDING || actor.engagement || !actor.body) return false;
+    const target = actor.body.focus;
+    if (!target || !this.groundTargetInRange(actor, target)) return false;
+    const atHead = this.resolveAtHead(actor, target);
+    const plan = this.options.rollover?.(actor, target, match, atHead) ?? null;
+    if (!plan || plan.actor.loop || plan.receiver.loop || !this.canPlayPair(plan.actor.file, plan.receiver.file, plan.placement)) {
+      this.reportGap(actor, "rollover", match);
       return true;
     }
+    const setup = this.groundSetupFor(actor, target, atHead, match);
+    if (!setup) return true;
+    this.beginGround(actor, target, atHead, setup, plan, match);
+    return true;
+  }
+
+  private groundTargetInRange(actor: Wrestler, target: Wrestler): boolean {
+    return actor.state === STATE.STANDING
+      && !actor.engagement
+      && Boolean(actor.body)
+      && Boolean(actor.moveset)
+      && Boolean(target.body?.available)
+      && !target.engagement
+      && isGroundGrappleTarget(target)
+      && Boolean(actor.body!.loc.bits & target.body!.loc.bits)
+      && distance(actor.body!.pelvis, target.body!.pelvis) < GROUND_GRAPPLE_RANGE;
+  }
+
+  private groundSetupFor(actor: Wrestler, target: Wrestler, atHead: boolean, match: Match): GroundGrappleSetup | null {
+    const setup = this.options.groundSetup(actor, target, atHead, match);
+    const placementOk = (p?: PairPlacement) => !p || [p.translation.x, p.translation.y, p.translation.z, p.yaw].every(Number.isFinite);
+    if (
+      !setup
+      || setup.actor.loop
+      || setup.receiver?.loop
+      || !this.canPlayPair(setup.actor.file, setup.receiver?.file ?? setup.actor.file, setup.placement)
+      || !placementOk(setup.approach)
+      || (setup.approach && setup.placement)
+    ) {
+      this.reportGap(actor, "ground setup", match);
+      return null;
+    }
+    return setup;
+  }
+
+  private beginGround(
+    actor: Wrestler,
+    target: Wrestler,
+    atHead: boolean,
+    setup: GroundGrappleSetup,
+    rollover: RolloverPlan | null,
+    match: Match,
+  ): void {
     this.clearPairGaps(actor, target);
     if (setup.placement) this.alignReceiver(actor, target, setup.placement);
+    const approach = setup.approach ? this.approachTo(actor, target, setup.approach) : null;
     const specialAtGrab = this.options.condition.snapshot(actor).special;
-    const stealRequested = Boolean((actor.pad.down | actor.pad.pressed | actor.pad.recent) & BUTTON.B);
+    const stealRequested = !rollover && Boolean((actor.pad.down | actor.pad.pressed | actor.pad.recent) & BUTTON.B);
     const active: ActiveGroundGrapple = {
       actor,
       receiver: target,
       setup,
+      rollover,
+      approach,
       atHead,
       postureAtGrab: Object.freeze({ ...target.posture }),
       specialAtGrab,
       lastTick: [-1, target.ranThisUpdate ? match.tick : -1],
-      complete: [false, false],
+      complete: [false, !setup.receiver],
       stealRequested,
       finished: false,
     };
@@ -603,45 +733,33 @@ export class Mat {
     Object.assign(pair.reversal, { rolled: false, reversed: false, frontPending: false, swapDone: false });
     pair.move = null;
     if (actor.ranThisUpdate) this.updateGround(actor, match);
-    return true;
   }
 
-  /** HFSM-BLUEPRINT §6.1: standing C-Left within <100 of a lying opponent in the same area enters rollover 54/55. */
-  requestRollover(actor: Wrestler, match: Match): boolean {
-    if (actor.state !== STATE.STANDING || actor.engagement || !actor.body) return false;
-    const target = actor.body.focus;
-    if (
-      !target?.body?.available
-      || target.engagement
-      || !target.posture.lying
-      || !(actor.body.loc.bits & target.body.loc.bits)
-      || distance(actor.body.pelvis, target.body.pelvis) >= GROUND_GRAPPLE_RANGE
-    ) {
-      return false;
-    }
-    const plan = this.options.rollover?.(actor, target, match) ?? null;
-    if (!plan || plan.actor.loop || plan.receiver.loop || !this.canPlayPair(plan.actor.file, plan.receiver.file, plan.placement)) {
+  /** 70 → 54/55 at the end of a C-Left setup. The pair stays where the setup put it unless the plan aligns it. */
+  private startRollover(pair: Engagement, ground: ActiveGroundGrapple, match: Match): void {
+    const plan = ground.rollover!, { actor, receiver } = ground;
+    if (!this.canPlayPair(plan.actor.file, plan.receiver.file, plan.placement)) {
       this.reportGap(actor, "rollover", match);
-      return true;
+      return;
     }
-    this.clearPairGaps(actor, target);
-    if (plan.placement) this.alignReceiver(actor, target, plan.placement);
+    this.clearPairGaps(actor, receiver);
+    ground.finished = true;
+    if (plan.placement) this.alignReceiver(actor, receiver, plan.placement);
     const active: ActiveRollover = {
       actor,
-      receiver: target,
+      receiver,
       actorClip: this.options.clips.get(plan.actor.file),
       receiverClip: this.options.clips.get(plan.receiver.file),
-      initialPosture: Object.freeze({ ...target.posture }),
-      lastTick: [-1, target.ranThisUpdate ? match.tick : -1],
+      initialPosture: Object.freeze({ ...receiver.posture }),
+      // Both start on the next update, so they finish together: the receiver's 180° end turn then lands straight on
+      // his lying pose instead of showing the last rolled frame turned for one update.
+      lastTick: [match.tick, match.tick],
       complete: [false, false],
       finished: false,
     };
     this.rollovers.set(actor, active);
-    this.rollovers.set(target, active);
-    const pair = match.pair("ground", actor, STATE.ROLLOVER_ACTOR, target, STATE.ROLLOVER_RECEIVER);
-    pair.move = null;
-    if (actor.ranThisUpdate) this.updateRollover(actor, match);
-    return true;
+    this.rollovers.set(receiver, active);
+    match.pair("ground", actor, STATE.ROLLOVER_ACTOR, receiver, STATE.ROLLOVER_RECEIVER, pair).move = null;
   }
 
   private commitPin(
@@ -689,6 +807,7 @@ export class Mat {
         updatesAtTwo: 0,
       },
       lastRefereeCount: null,
+      refereeUpdates: 0,
       wrenchAge: 0,
       wrenches: 0,
       pendingRelease: null,
@@ -776,7 +895,9 @@ export class Mat {
   private enterGround(w: Wrestler): void {
     const active = this.grounds.get(w);
     if (!active || !w.body) throw new Error("Enter states 70/71 through Mat.requestGroundGrapple");
-    this.play(w, w === active.actor ? active.setup.actor : active.setup.receiver);
+    const playback = w === active.actor ? active.setup.actor : active.setup.receiver;
+    if (playback) this.play(w, playback);
+    else if (!w.body.animation) throw new Error("A ground-grapple receiver without a setup clip keeps his current animation");
   }
 
   private enterRollover(w: Wrestler): void {
@@ -850,7 +971,8 @@ export class Mat {
       return;
     }
 
-    const count = this.options.refereeCount(pair, match);
+    active.refereeUpdates++;
+    const count = this.options.refereeCount(pair, match, { updates: active.refereeUpdates });
     if (count === null) {
       this.reportGap(w, "referee count", match);
       return;
@@ -951,7 +1073,9 @@ export class Mat {
       return;
     }
 
-    if (!record.noCrawlToTheRopes && w.pad.pressed !== 0) {
+    // Only a press the escape clock accepts (a mash button, at most one every 3 updates) crawls.
+    const accepted = Boolean(w.pad.pressed & MAT_MASH_BUTTONS) && match.tick - active.timer.lastPress >= 3;
+    if (!record.noCrawlToTheRopes && accepted) {
       const crawl = this.options.submissionCrawl ? this.options.submissionCrawl(pair, match) : null;
       if (crawl === null) {
         this.reportGap(w, "submission crawl", match);
@@ -1000,6 +1124,11 @@ export class Mat {
   }
 
   private updateGround(w: Wrestler, match: Match): void {
+    const drag = this.drags.get(w);
+    if (drag) {
+      this.updateDrag(w, drag, match);
+      return;
+    }
     const active = this.grounds.get(w);
     if (!active) throw new Error("Missing ground grapple");
     const pair = w.engagement;
@@ -1018,31 +1147,192 @@ export class Mat {
       this.checkGroundReversal(w, pair, match);
     } else {
       const recent = w.pad.down | w.pad.pressed | w.pad.recent;
-      if ((recent & (BUTTON.A | BUTTON.B)) === (BUTTON.A | BUTTON.B)) {
+      if (!active.rollover && (recent & (BUTTON.A | BUTTON.B)) === (BUTTON.A | BUTTON.B)) {
         active.stealRequested = true;
       }
-      if (w.pad.down & BUTTON.C_LEFT) {
-        const drag = this.options.groundDrag?.(pair, match) ?? null;
-        if (!drag) {
-          this.reportGap(w, "ground drag", match);
-          return;
-        }
-        this.gaps.delete(w);
-        active.finished = true;
-        drag();
-        return;
-      }
-      this.gaps.delete(w);
     }
 
     if (!active.complete[index]) {
       if (this.advanceOnce(w)) active.complete[index] = true;
+      if (index === 0 && active.approach) this.approachStep(w, active.approach);
+    } else if (index === 1 && !active.setup.receiver) {
+      this.advanceLoop(w);
     }
     this.options.afterUpdate?.(w, match);
 
-    if (active.complete[0] && active.complete[1] && !(active.actor.pad.down & BUTTON.C_LEFT)) {
-      this.executeGroundGrapple(pair, active, match);
+    if (!(active.complete[0] && active.complete[1])) return;
+    // The decision point is the end of the setup: C-Left still held drags; otherwise C-Left's rollover or A's move.
+    if (active.actor.pad.down & BUTTON.C_LEFT) {
+      const plan = this.options.groundDrag?.(active.actor, active.receiver, active.atHead, match) ?? null;
+      if (!plan || ![plan.entry, plan.loop, plan.letGo].every(step => this.canPlayPair(step.actor, step.receiver, plan.placement))) {
+        this.reportGap(active.actor, "ground drag", match);
+        return;
+      }
+      this.startDrag(active, plan, match);
+      return;
     }
+    if (active.rollover) this.startRollover(pair, active, match);
+    else this.executeGroundGrapple(pair, active, match);
+  }
+
+  /**
+   * 70's drag, inside 70/71: entry, then travelling loop cycles while C-Left stays held, then the let-go. The attacker
+   * walks from the setup's spot to the drag placement over the entry (the receiver stays put, as in the setup).
+   * UNVERIFIED: HFSM-BLUEPRINT §6.4 (drag source packet, decisions 1–3).
+   */
+  private startDrag(ground: ActiveGroundGrapple, plan: GroundDragPlan, match: Match): void {
+    const { actor, receiver } = ground;
+    this.clearPairGaps(actor, receiver);
+    ground.finished = true;
+    const drag: ActiveGroundDrag = {
+      actor,
+      receiver,
+      plan,
+      approach: this.approachTo(actor, receiver, plan.placement),
+      posture: Object.freeze({ ...receiver.posture }),
+      phase: "entry",
+      cycles: 0,
+      releaseRequested: false,
+      // Both start on the next update, so the pair stays in step (the receiver has not run this update yet).
+      lastTick: [match.tick, match.tick],
+      complete: [false, false],
+      finished: false,
+    };
+    this.drags.set(actor, drag);
+    this.drags.set(receiver, drag);
+    // The entry is played without root motion: the approach is code motion over the clip, as in the setup.
+    this.play(actor, { file: plan.entry.actor, loop: false, rootMotion: false });
+    this.play(receiver, { file: plan.entry.receiver, loop: false, rootMotion: false });
+  }
+
+  private updateDrag(w: Wrestler, drag: ActiveGroundDrag, match: Match): void {
+    const pair = w.engagement;
+    if (!pair || drag.finished) return;
+    const index = w === drag.actor ? 0 : 1;
+    if (drag.lastTick[index] === match.tick) return;
+    drag.lastTick[index] = match.tick;
+    this.processedAt.set(w, match.tick);
+    // A/B, the ground reversal and Special! do nothing here; only releasing C-Left matters (decision 3).
+    if (index === 0 && !(w.pad.down & BUTTON.C_LEFT)) drag.releaseRequested = true;
+
+    if (!drag.complete[index]) {
+      if (this.advanceOnce(w)) drag.complete[index] = true;
+      if (index === 0 && drag.phase === "entry" && drag.approach) this.approachStep(w, drag.approach);
+    }
+    this.options.afterUpdate?.(w, match);
+    if (!(drag.complete[0] && drag.complete[1])) return;
+
+    if (drag.phase === "letGo") {
+      this.finishDrag(pair, drag, match);
+      return;
+    }
+    if (!drag.releaseRequested && this.dragCycleFits(drag)) {
+      drag.cycles++;
+      this.startDragStep(drag, "loop", match);
+    } else {
+      this.startDragStep(drag, "letGo", match);
+    }
+  }
+
+  /**
+   * Starts a loop cycle or the let-go for both members. Each step re-anchors the attacker so his pelvis continues, then
+   * places the receiver by the drag placement (the continuation rule, decision log §33). The loop cycle plays once with
+   * root motion: its last sample is its first plus the cycle's travel, so the base carries the travel into the next
+   * cycle. Feet-end let-gos are authored a cycle further on; re-anchoring absorbs that.
+   */
+  private startDragStep(drag: ActiveGroundDrag, phase: Exclude<DragPhase, "entry">, match: Match): void {
+    const step = phase === "loop" ? drag.plan.loop : drag.plan.letGo;
+    const b = drag.actor.body!, pelvis = b.pelvis, first = rotate(this.options.clips.get(step.actor).frames[0][0], b.yaw);
+    const dx = pelvis.x - first.x - b.position.x, dz = pelvis.z - first.z - b.position.z;
+    b.position.x += dx; b.position.z += dz;
+    b.previousPosition = { x: b.previousPosition.x + dx, y: b.previousPosition.y, z: b.previousPosition.z + dz };
+    this.alignReceiver(drag.actor, drag.receiver, drag.plan.placement);
+    this.play(drag.actor, { file: step.actor, loop: false, rootMotion: true });
+    this.play(drag.receiver, { file: step.receiver, loop: false, rootMotion: true });
+    drag.phase = phase;
+    drag.complete[0] = drag.complete[1] = false;
+    drag.lastTick[0] = drag.lastTick[1] = match.tick;
+  }
+
+  /**
+   * Before each cycle: neither wrestler's wall sphere may reach a wall of his location at the end of one more cycle,
+   * nor during the let-go that would follow it; otherwise the let-go plays now (decision 3). The cycle travels
+   * straight, so its end is its furthest point; the let-go's poses are taken from where the cycle would leave the pelvis.
+   */
+  private dragCycleFits(drag: ActiveGroundDrag): boolean {
+    const walls = this.options.walls;
+    if (!walls) return true;
+    const members = [
+      [drag.actor, drag.plan.loop.actor, drag.plan.letGo.actor, drag.actor.body!.yaw],
+      [drag.receiver, drag.plan.loop.receiver, drag.plan.letGo.receiver, drag.actor.body!.yaw + drag.plan.placement.yaw],
+    ] as const;
+    for (const [w, loopFile, letGoFile, yaw] of members) {
+      const b = w.body!, loop = this.options.clips.get(loopFile).frames;
+      const start = loop[0][0], end = loop[loop.length - 1][0];
+      const travel = rotate({ x: end.x - start.x, y: 0, z: end.z - start.z }, yaw);
+      const reaches = (joints: readonly Vec3[]) => {
+        const sphere = wallSphere(b.position, joints, 0);
+        return walls.some(wall => Boolean(wall.location & b.loc.bits) && wallPush(sphere, wall) !== null);
+      };
+      const joints = b.joints;
+      if (reaches(joints.map(j => ({ x: j.x + travel.x, y: j.y, z: j.z + travel.z })))) return false;
+      const pelvis = { x: joints[0].x + travel.x, z: joints[0].z + travel.z };
+      for (const frame of this.options.clips.get(letGoFile).frames) {
+        const origin = frame[0];
+        if (reaches(frame.map(j => {
+          const v = rotate({ x: j.x - origin.x, y: 0, z: j.z - origin.z }, yaw);
+          return { x: pelvis.x + v.x, y: j.y, z: pelvis.z + v.z };
+        }))) return false;
+      }
+    }
+    return true;
+  }
+
+  /** After the let-go: the attacker stands (48), the opponent stays down in his posture (49), as after the rollover. */
+  private finishDrag(pair: Engagement, drag: ActiveGroundDrag, match: Match): void {
+    drag.finished = true;
+    for (const w of [drag.actor, drag.receiver]) {
+      const b = w.body!, clip = b.animation!.clip;
+      b.yaw += clip.endTurn;
+      b.loc.applyCode(clip.locationCode ?? 0, b.position);
+    }
+    drag.actor.posture = Object.freeze({ lying: false, faceDown: false, sitting: false });
+    drag.receiver.posture = drag.posture;
+    // Feet-end let-gos are authored a cycle from their clip origin, and root motion keeps that offset in the pose; the
+    // free states' clips are authored at the origin. Keep both pelvises where the let-go left them.
+    const members = [drag.actor, drag.receiver], pelvises = members.map(w => w.body!.pelvis);
+    match.release(pair, STATE.BACK_TO_STANCE, STATE.LYING);
+    members.forEach((w, i) => {
+      const b = w.body!;
+      if (!b.animation) return;
+      const p = b.pelvis, dx = pelvises[i].x - p.x, dz = pelvises[i].z - p.z;
+      b.position.x += dx; b.position.z += dz;
+      b.previousPosition = { x: b.previousPosition.x + dx, y: b.previousPosition.y, z: b.previousPosition.z + dz };
+    });
+  }
+
+  /**
+   * Where the actor must stand for the receiver to sit at `placement` from him (null when he already does):
+   * yaw_a = yaw_r − yaw_p and p_a = p_r − rotate(t_p, yaw_a). The receiver does not move.
+   */
+  private approachTo(actor: Wrestler, receiver: Wrestler, placement: PairPlacement): GroundApproach | null {
+    const a = actor.body!, r = receiver.body!, yaw = r.yaw - placement.yaw;
+    const offset = rotate(placement.translation, yaw);
+    const to = { x: r.position.x - offset.x, z: r.position.z - offset.z, yaw: a.yaw + angleDifference(yaw, a.yaw) };
+    if (Math.hypot(to.x - a.position.x, to.z - a.position.z) < 1e-6 && Math.abs(to.yaw - a.yaw) < 1e-6) return null;
+    return { from: { x: a.position.x, z: a.position.z, yaw: a.yaw }, to };
+  }
+
+  /**
+   * UNVERIFIED: HFSM-BLUEPRINT §6.4 (ground placement review, decision 3): code motion over the setup clip, linear in
+   * position and along the shorter turn, reaching the start spot on the clip's last update.
+   */
+  private approachStep(w: Wrestler, approach: GroundApproach): void {
+    const b = w.body!, player = b.animation!;
+    const t = Math.min(1, player.elapsed / player.clip.length);
+    b.position.x = approach.from.x + (approach.to.x - approach.from.x) * t;
+    b.position.z = approach.from.z + (approach.to.z - approach.from.z) * t;
+    b.yaw = approach.from.yaw + (approach.to.yaw - approach.from.yaw) * t;
   }
 
   private executeGroundGrapple(pair: Engagement, active: ActiveGroundGrapple, match: Match): void {
@@ -1173,8 +1463,10 @@ export class Mat {
     }
     if (plan.kind === "immediate") {
       this.clearPairGaps(pair.actor, pair.receiver);
+      this.applyLoopEndTurns(pair);
       markFinished();
       if (afterSubmission) this.options.condition.markAfterSubmission(pair.receiver);
+      if (plan.receiverPosture) pair.receiver.posture = Object.freeze({ ...plan.receiverPosture });
       normalizeUnpairedPosture(pair.actor, plan.actorState);
       normalizeUnpairedPosture(pair.receiver, plan.receiverState);
       match.release(pair, plan.actorState, plan.receiverState);
@@ -1339,7 +1631,21 @@ export class Mat {
     b.position.x += delta.x;
     b.position.z += delta.z;
     w.frame = player.frame;
-    if (player.loop && player.frame === 0) b.yaw += player.clip.endTurn;
+    // A loop returns to its own first frame, so a wrap applies no end turn; the loop's turn waits for the release
+    // (applyLoopEndTurns). UNVERIFIED: MOVE-SYSTEM §6.4 (end turns on continued moves, decision log §36).
+  }
+
+  /**
+   * Leaving a hold or pin loop for a free state: apply each member's loop end turn now, so that the free state's clips
+   * (authored facing +Z) face the way the loop's pose already faces. Measured on the roster's turned loops, this cuts
+   * the facing change at the release (Ultimate Punching 149° → 31°).
+   * UNVERIFIED: MOVE-SYSTEM §6.4 (end turns on continued moves, decision log §36).
+   */
+  private applyLoopEndTurns(pair: Engagement): void {
+    for (const w of [pair.actor, pair.receiver]) {
+      const player = w.body?.animation;
+      if (player?.loop) w.body!.yaw += player.clip.endTurn;
+    }
   }
 
   private advanceOnce(w: Wrestler): boolean {

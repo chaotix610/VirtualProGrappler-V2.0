@@ -24,7 +24,7 @@
     <section v-if="movement" class="ring-view" aria-label="Locomotion preview">
       <canvas ref="sceneCanvas" aria-label="Ring and animated wrestler skeletons"></canvas>
       <p>D-pad walks · C-Down starts a run · fresh D-pad/C-Down stops it · C-Right cycles focus. Drag to orbit; scroll to zoom. Corners stop here; climbing and ring transit are milestone 9.</p>
-      <p v-if="strikePreview">Tap B for a weak strike; hold B for 8 updates for a strong strike at close range. D-pad and A select variants. Tap/hold A starts a weak/strong grab; its preview pauses at the missing contact selector. R guards while standing; a fresh guard counters. B strikes while running. Stick ↑/←/→ taunts (or mocks on an opposite swing within 7 updates), Stick ↓ kneels, D-pad into a corner + Stick taunts in 28, and Stick when Full starts Special!. Switch Human pad to control a defender.</p>
+      <p v-if="strikePreview">Tap B for a weak strike; hold B for 8 updates for a strong strike at close range. D-pad and A select variants. Tap/hold A starts a weak/strong grab into the front lock-up; after six positioning updates A/B ± D-pad picks a move and R breaks off. Stunned and lying wrestlers recover on their timers; a tilted stick keeps a lying wrestler down, and Stick while getting up taunts. R guards while standing; a fresh guard counters. B strikes while running. Stick ↑/←/→ taunts (or mocks on an opposite swing within 7 updates), Stick ↓ kneels, D-pad into a corner + Stick taunts in 28, and Stick when Full starts Special!. Switch Human pad to control a defender.</p>
     </section>
     <section class="trace" aria-label="Tick ordering">
       <span>Last player pass <strong>{{ turnOrder }}</strong></span>
@@ -38,6 +38,8 @@
         <p class="state">State <strong>{{ row.state }}</strong> · step {{ row.step }}</p>
         <p v-if="row.position" class="motion">{{ row.position }} · focus {{ row.focus }}<br />animation {{ row.animation }} · {{ row.location }}</p>
         <p v-if="row.condition" class="motion">{{ row.condition }}<br />{{ row.joints }}</p>
+        <p v-if="row.hold" class="hold">{{ row.hold }}</p>
+        <button v-if="row.condition" class="debug" title="Development aid: sets HP 40 and Spirit 0, for example to stage pins that last until the referee counts" @click="wearDown(row.index)">Debug: wear down</button>
         <dl>
           <dt>Down</dt><dd>{{ row.down }}</dd>
           <dt>Pressed</dt><dd>{{ row.pressed }}</dd>
@@ -64,7 +66,7 @@
         <div v-else class="clip-list">
           <div v-for="clip in inspectedClips" :key="clip.role">
             <strong>{{ clip.role }}</strong> · file {{ clip.file }}
-            <template v-if="clip.definition"> · {{ clip.definition.id }} · {{ clip.definition.length }} updates<template v-if="clip.definition.timingSource === 'grab-fallback'"> · provisional grab timing</template> <button :disabled="previewLoading" @click="loadPreview(clip.file)">Load samples</button></template>
+            <template v-if="clip.definition"> · {{ clip.definition.id }} · {{ clip.definition.length }} updates<template v-if="clip.definition.timingSource === 'grab-fallback'"> · provisional grab timing</template><template v-else-if="clip.definition.timingSource === 'lockup-fallback'"> · provisional lock-up timing</template><template v-else-if="clip.definition.timingSource === 'recovery-fallback'"> · provisional recovery timing</template><template v-else-if="clip.definition.timingSource === 'mat-fallback'"> · provisional mat timing</template> <button :disabled="previewLoading" @click="loadPreview(clip.file)">Load samples</button></template>
             <span v-else class="error"> · {{ clip.error }}</span>
           </div>
         </div>
@@ -183,6 +185,7 @@ function snapshot() {
       joints: cond
         ? `joints [${cond.joints.map(j => j.toFixed(1)).join(', ')}]${flags ? ` · ${flags}` : ''}`
         : '',
+      hold: holdLine(probe, w),
       down: hex(w.pad.down), pressed: hex(w.pad.pressed), recent: hex(w.pad.recent),
       stick: `${w.pad.stick.x}, ${w.pad.stick.y}${w.pad.stick.tilted ? ' · tilted' : ''}`,
       a: w.pad.tapHold(BUTTON.A), b: w.pad.tapHold(BUTTON.B), cUp: w.pad.tapHold(BUTTON.C_UP),
@@ -191,6 +194,21 @@ function snapshot() {
   });
 }
 const rows = shallowRef<ReturnType<typeof snapshot>>([]);
+/** The mat clocks of a pin or submission the wrestler is in (both members show the same line). */
+function holdLine(probe: StrikePreview | null, w: Match["wrestlers"][number]): string | null {
+  const pin = probe?.mat.pinSnapshot(w), sub = probe?.mat.submissionSnapshot(w);
+  if (pin) return `Pin · kick-out ${pin.remaining} · count ${pin.lastRefereeCount ?? 0} · presses ${pin.acceptedPresses}`;
+  if (sub) return `Submission · escape ${sub.remaining} · presses ${sub.acceptedPresses} · wrenches ${sub.wrenches}`;
+  return null;
+}
+/** Development aid for staging (the combat browser gate's referee count): HP 40, Spirit 0. */
+function wearDown(index: number) {
+  const probe = strikePreview.value, w = match.wrestlers[index];
+  if (!probe || !w) return;
+  probe.condition.set(w, { health: 40 });
+  probe.spirit.set(w, { spirit: 0 });
+  rows.value = snapshot();
+}
 
 const controls: { input: VirtualInput; label: string }[] = [
   { input: "up", label: "↑" }, { input: "down", label: "↓" },
@@ -389,6 +407,8 @@ h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.3rem); } h2 { font-size: 1rem; m
 .ring-view canvas { display: block; width: 100%; height: clamp(20rem, 48vh, 34rem); touch-action: none; }
 .ring-view p { margin: .7rem 1rem; color: #a5b1c3; font-size: .85rem; line-height: 1.5; }
 .motion { color: #a5b1c3; font: .75rem/1.6 ui-monospace, monospace; }
+.hold { color: #d0aa72; font: .75rem/1.6 ui-monospace, monospace; }
+button.debug { font-size: .75rem; padding: .3rem .6rem; color: #a5b1c3; }
 .data-panel { margin: 1.5rem 0; padding: 1rem; border: 1px solid #405168; border-radius: .5rem; font-size: .85rem; line-height: 1.6; }
 .data-controls { display: flex; gap: 1rem; flex-wrap: wrap; }
 .data-controls input { width: 5rem; }

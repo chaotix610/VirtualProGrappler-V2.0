@@ -5,65 +5,12 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { control, expectNoFailures, openStrikePreview, players, reset, state, step, stepButton, motion, tap, walkRockIntoRange, watchFailures } from "./sandbox";
 
-const stepButton = (page: Page) => page.getByRole("button", { name: "Step one update", exact: true });
-const players = (page: Page) => page.getByRole("region", { name: "Wrestlers" }).locator("article");
-const state = (player: Locator) => player.locator(".state strong");
-const motion = (player: Locator) => player.locator("p.motion").first();
-
-async function step(page: Page, count = 1): Promise<void> {
-  for (let update = 0; update < count; update++) await stepButton(page).click();
-}
-
-async function control(page: Page, index: number): Promise<void> {
-  const button = players(page).nth(index).locator(".player-heading button");
-  if (await button.textContent() === "Control") await button.click();
-  await expect(button).toHaveText("Human pad");
-}
-
-async function reset(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect(page.locator(".tick strong")).toHaveText("0");
-}
-
-async function walkRockIntoRange(page: Page): Promise<void> {
-  await control(page, 0);
-  await page.keyboard.down("ArrowRight");
-  try { await step(page, 21); }
-  finally { await page.keyboard.up("ArrowRight"); }
-  await expect(motion(players(page).nth(0))).toContainText("x 16.0 · z 110.0");
-}
-
-async function tap(page: Page, key: string): Promise<void> {
-  await page.keyboard.down(key);
-  await page.keyboard.up(key);
-  await step(page);
-}
-
-test("real combat input reaches both reviewed counters, their links, and the strict grab gap", async ({ page }, info) => {
-  const pageErrors: string[] = [], consoleErrors: string[] = [], failedResponses: string[] = [], failedRequests: string[] = [];
-  page.on("pageerror", error => pageErrors.push(error.message));
-  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
-  page.on("response", response => { if (response.status() >= 400) failedResponses.push(`${response.status()} ${response.url()}`); });
-  page.on("requestfailed", request => failedRequests.push(`${request.failure()?.errorText ?? "request failed"} ${request.url()}`));
-
-  await page.goto("/?combat=1");
-  await expect(page.getByRole("heading", { name: "Combat state machine" })).toBeVisible();
-  await page.getByRole("button", { name: "Pause", exact: true }).click();
-  await page.getByRole("button", { name: "Load strike preview", exact: true }).click();
-  await expect(page.getByText("Combat preview · Strikes, reactions, guard, counters, condition, Spirit and taunts.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("alert")).toHaveCount(0);
-  await expect(players(page).nth(0)).toContainText("THE ROCK");
-  await expect(players(page).nth(1)).toContainText("STEVE AUSTIN");
-
-  const canvas = page.getByLabel("Ring and animated wrestler skeletons");
-  await expect(canvas).toBeVisible();
-  await expect.poll(() => canvas.evaluate(node => {
-    const context = (node as HTMLCanvasElement).getContext("webgl2");
-    return Boolean(context && !context.isContextLost());
-  })).toBe(true);
-  await expect(page.getByRole("alert")).toHaveCount(0);
+test("real combat input reaches both reviewed counters, their links, and the approved front lock-up", async ({ page }, info) => {
+  const failures = watchFailures(page);
+  await openStrikePreview(page);
 
   // Real weak-strike input: Rock 172 -> Austin's fresh-guard parry 180 -> automatic slot 188.
   await reset(page);
@@ -125,28 +72,80 @@ test("real combat input reaches both reviewed counters, their links, and the str
   await step(page, 34);
   await expect(state(players(page).nth(0))).toHaveText("73");
   await expect(state(players(page).nth(1))).toHaveText("72");
-  await expect(motion(players(page).nth(0))).toContainText("x 142.6 · z 192.6 · yaw 63.6°");
+  // Continuation re-anchoring (2026-11-24): Austin's base continues his pelvis (his authored 3.6 cm root offset)
+  // and Rock is placed from it by the approved P2. Since 2026-11-25 the corner ropes push the engaged pair as a unit
+  // (drag packet, decision 4), so the 48.7 cm push that moved only Rock during the counter now moves both: the pair
+  // keeps P2 throughout and both sit 48.7 cm further from the corner (previously Austin 104.0 / 139.9, Rock 140.8 / 189.5).
+  await expect(motion(players(page).nth(0))).toContainText("x 104.4 · z 157.2 · yaw 63.6°");
   await expect(motion(players(page).nth(0))).toContainText("animation 15023 / 0");
-  await expect(motion(players(page).nth(1))).toContainText("x 105.8 · z 143.0 · yaw -116.4°");
+  await expect(motion(players(page).nth(1))).toContainText("x 67.6 · z 107.6 · yaw -116.4°");
   await expect(motion(players(page).nth(1))).toContainText("animation 15022 / 0");
   await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0. Debug skeletons use AKI Man hit bounds.", { exact: true })).toBeVisible();
   await expect(page.getByRole("status")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("15022-15023-hold.png") });
 
-  // Package C remains a strict preparation boundary: no invented contact selector is used.
+  // Package D: the approved front lock-up slice (grapple source packet, 2026-11-23) through real input.
   await reset(page);
   await walkRockIntoRange(page);
   await tap(page, "Enter");
   await expect(state(players(page).nth(0))).toHaveText("80");
   await expect(motion(players(page).nth(0))).toContainText("animation 11892 / 1");
   await step(page, 12);
-  await expect(page.getByRole("status")).toHaveText("Player 1 reached state 80. Preview paused: Missing grab contact. Reset to restart.");
-  await expect(motion(players(page).nth(0))).toContainText("animation 11892 / 13");
-  await expect(stepButton(page)).toBeDisabled();
-  await page.screenshot({ path: info.outputPath("missing-grab-contact.png") });
+  await expect(state(players(page).nth(0))).toHaveText("81");
+  await expect(state(players(page).nth(1))).toHaveText("82");
+  await expect(motion(players(page).nth(0))).toContainText("x 65.9 · z 109.0 · yaw 90.6°");
+  await expect(motion(players(page).nth(0))).toContainText("animation 11905 / 0");
+  await expect(motion(players(page).nth(1))).toContainText("x 124.6 · z 110.2 · yaw -91.1°");
+  await expect(motion(players(page).nth(1))).toContainText("animation 11906 / 0");
+  // Six positioning updates: Rock turns to face Austin, who slides to 63 units ahead and faces back.
+  await step(page, 6);
+  await expect(motion(players(page).nth(0))).toContainText("x 65.9 · z 109.0 · yaw 88.8°");
+  await expect(motion(players(page).nth(1))).toContainText("x 128.9 · z 110.3 · yaw -91.2°");
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath("front-lockup-positioned.png") });
+  // R breaks off into the approved 11907/11908 release; both end standing 170 units apart.
+  await tap(page, "KeyE");
+  await expect(motion(players(page).nth(0))).toContainText("animation 11907 / 0");
+  await expect(motion(players(page).nth(1))).toContainText("animation 11908 / 1");
+  await step(page, 26);
+  await expect(state(players(page).nth(0))).toHaveText("48");
+  await expect(state(players(page).nth(1))).toHaveText("1");
+  await expect(motion(players(page).nth(0))).toContainText("x 16.9 · z 108.0 · yaw 88.8°");
+  await expect(motion(players(page).nth(1))).toContainText("x 186.9 · z 111.5 · yaw -91.2°");
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath("front-lockup-release.png") });
 
-  expect(pageErrors).toEqual([]);
-  expect(consoleErrors).toEqual([]);
-  expect(failedResponses).toEqual([]);
-  expect(failedRequests).toEqual([]);
+  // A picks Rock's slot 1; its source placement equals the lock-up's, so Austin is not re-placed.
+  await reset(page);
+  await walkRockIntoRange(page);
+  await tap(page, "Enter");
+  await step(page, 18);
+  await expect(state(players(page).nth(0))).toHaveText("81");
+  await tap(page, "Enter");
+  await expect(state(players(page).nth(0))).toHaveText("85");
+  await expect(state(players(page).nth(1))).toHaveText("86");
+  await expect(motion(players(page).nth(0))).toContainText("x 65.9 · z 109.0 · yaw 88.8°");
+  await expect(motion(players(page).nth(0))).toContainText("animation 13201 / 0");
+  await expect(motion(players(page).nth(1))).toContainText("x 128.9 · z 110.3 · yaw 268.8°");
+  await expect(motion(players(page).nth(1))).toContainText("animation 13202 / 1");
+  await page.screenshot({ path: info.outputPath("front-lockup-move.png") });
+  // The move completes once. Austin lands sitting face down (13202, end code 45); his get-up clock is 0, so the
+  // approved package-E selectors take him straight into 79: kind 7 (12245) to the kneel, then 12157 to standing.
+  await step(page, 54);
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(state(players(page).nth(1))).toHaveText("79");
+  await expect(motion(players(page).nth(1))).toContainText("animation 12245 / ");
+  await page.screenshot({ path: info.outputPath("recovery-getting-up.png") });
+  await step(page, 24);
+  await expect(state(players(page).nth(1))).toHaveText("79");
+  await expect(motion(players(page).nth(1))).toContainText("animation 12157 / 0");
+  await step(page, 11);
+  await expect(state(players(page).nth(1))).toHaveText("1");
+  await expect(state(players(page).nth(0))).toHaveText("1");
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0. Debug skeletons use AKI Man hit bounds.", { exact: true })).toBeVisible();
+  await expect(stepButton(page)).toBeEnabled();
+  await page.screenshot({ path: info.outputPath("recovery-standing.png") });
+
+  expectNoFailures(failures);
 });

@@ -48,8 +48,11 @@ describe("recorded counter follow-ups",()=>{
     expect(players.map(w=>w.input.sampleCount)).toEqual([5,5]);
     vi.spyOn(match.rng,"draw").mockReturnValue(999); // Heavy result is selected by the normal table, not forced by the link.
     match.update();expect(austin.frame).toBe(1);
-    for(let i=0;i<150 && preview.handoff===null;i++)match.update();
-    expect(preview.strikeEffects).toBe(1);expect(preview.handoff).toBe(rock.index);expect(rock.state).toBe(49);
+    for(let i=0;i<150 && preview.handoff===null && rock.state!==49;i++)match.update();
+    expect(preview.strikeEffects).toBe(1);expect(preview.handoff).toBeNull();expect(rock.state).toBe(49);
+    // Package E: the heavy reaction's lying receiver now gets up through 79 instead of pausing.
+    for(let i=0;i<400 && preview.handoff===null && rock.state!==1;i++)match.update();
+    expect(preview.handoff).toBeNull();expect(rock.state).toBe(1);
     expect(preview.pairedEffects).toBe(1);expect(players.every(w=>w.input.history.every(p=>p.down===0))).toBe(true);
   });
 

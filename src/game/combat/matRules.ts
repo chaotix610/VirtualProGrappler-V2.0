@@ -10,11 +10,22 @@ import { availableAttack } from "./attackSelection";
 import type { AttackCatalog } from "./attackSelection";
 import { partIndex } from "./damageRules";
 import { BUTTON } from "./input/buttons";
+import { STATE } from "./types";
 import type { Wrestler } from "./Wrestler";
 
 export const HOLD_WRENCH_INTERVAL = 31;
 export const GROUND_GRAPPLE_RANGE = 100;
 export const MAT_MASH_BUTTONS = BUTTON.A | BUTTON.B | BUTTON.L | BUTTON.R;
+
+/**
+ * HFSM-BLUEPRINT §§6.1, 6.4: only a wrestler still lying in 49 can be ground-grappled (A) or rolled over (C-Left).
+ * Falling (46/47), getting up (79) and rolling away (153) are excluded even while the lying posture remains.
+ * UNVERIFIED: HFSM-BLUEPRINT §6.4 — the source tests status `+0x80 & 9 == 8` (lying bit set, untraced bit 0x1
+ * clear); this approved stand-in (decision log §28) reads the untraced bit as "not in 49".
+ */
+export function isGroundGrappleTarget(target: Pick<Wrestler, "state" | "posture">): boolean {
+  return target.state === STATE.LYING && target.posture.lying;
+}
 
 export type RefereeCount = 0 | 1 | 2 | 3;
 

@@ -14,6 +14,7 @@ import { distance, rotate } from "./geometry";
 import type { Vec2 } from "./geometry";
 import { grabTiming, inGrabWindow, lockupPickDuration } from "./grappleRules";
 import type { LockupMoveChoice, LockupPick } from "./grappleRules";
+import { isGroundGrappleTarget } from "./matRules";
 export type { LockupPick } from "./grappleRules";
 import { BUTTON, DPAD } from "./input/buttons";
 import type { Match } from "./Match";
@@ -104,8 +105,11 @@ export class Grapples {
         this.prepared.delete(w);
       },update:(w,m)=>{this.locked(w,m);options.afterUpdate?.(w,m);},exit:w=>{this.gaps.delete(w);}});
     }
-    for(const [id,name] of [[85,"performing a move"],[86,"receiving a move"]] as const) {
-      options.states.define({id,name,parent:"Engaged.Move",paired:true,enter:w=>options.moves.enter(w),update:(w,m)=>{
+    // UNVERIFIED: HFSM-BLUEPRINT §4 / MOVE-SYSTEM §6.4: chained back grapples (95/96) share 85/86's paired playback
+    // and endings; the original's separate handlers are untraced (user-approved 2026-11-24, decision log §30).
+    for(const [id,name,parent] of [[85,"performing a move","Engaged.Move"],[86,"receiving a move","Engaged.Move"],
+      [95,"chained back grapple, actor","Engaged.Chained"],[96,"chained back grapple, receiver","Engaged.Chained"]] as const) {
+      options.states.define({id,name,parent,paired:true,enter:w=>options.moves.enter(w),update:(w,m)=>{
         if(!this.once(w,m))return;
         options.moves.update(w,m);
       },exit:w=>{this.gaps.delete(w);}});
@@ -122,7 +126,7 @@ export class Grapples {
   request(w: Wrestler, match: Match): boolean {
     if(w.state!==1 || w.engagement)return false;
     const target=w.body?.focus;
-    if(target?.posture.lying && !target.engagement && target.body?.available && w.body && Boolean(w.body.loc.bits&target.body.loc.bits) && distance(w.body.pelvis,target.body.pelvis)<100) {
+    if(target && isGroundGrappleTarget(target) && !target.engagement && target.body?.available && w.body && Boolean(w.body.loc.bits&target.body.loc.bits) && distance(w.body.pelvis,target.body.pelvis)<100) {
       if(this.options.groundGrapple)return this.options.groundGrapple(w,target,match);
       this.missing(w,"ground grapple",match);return true; // Milestone 8 owns 70/71.
     }

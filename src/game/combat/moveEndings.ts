@@ -20,6 +20,14 @@ export type MoveEnding =
   | {readonly kind:"lockup";readonly actorState:81;readonly receiverState:82}
   | {readonly kind:"link";readonly slot:number};
 
+/** A hold or pin whose continuation slot is unallocated or has no available attack (Blueprint §5.5). */
+export class MissingContinuationError extends Error {
+  constructor(readonly slot:number,readonly continuationSlot:number|null,message:string) {
+    super(message);
+    this.name="MissingContinuationError";
+  }
+}
+
 /** MOVE-SYSTEM §6.4 / Blueprint §5.5. Record flags describe holds, not a gate on every link. */
 export function moveEnding(move:PairedMove,catalog:AttackCatalog):MoveEnding {
   return attackEnding(move.owner.moveset!,move.move,move.actorClip.endCode,move.receiverClip.endCode,catalog);
@@ -39,9 +47,9 @@ export function attackEnding(moveset:ResolvedMoveset,attack:AttackMove,actorEndC
   }
   if(record.flags&0x400) {
     const continuationSlot=moveset.slots.get(slot)?.continuationSlot;
-    if(!continuationSlot)throw new Error(`Hold at slot ${slot} has no allocated continuation`);
+    if(!continuationSlot)throw new MissingContinuationError(slot,null,`Hold at slot ${slot} has no allocated continuation`);
     const continuation=availableAttack(moveset,continuationSlot,catalog);
-    if(!continuation)throw new Error(`Hold continuation ${continuationSlot} is unavailable`);
+    if(!continuation)throw new MissingContinuationError(slot,continuationSlot,`Hold continuation ${continuationSlot} is unavailable`);
     return record.flags&0x200
       ? {kind:"hold",actorState:74,receiverState:75,continuation}
       : {kind:"hold",actorState:72,receiverState:73,continuation};
@@ -52,7 +60,7 @@ export function attackEnding(moveset:ResolvedMoveset,attack:AttackMove,actorEndC
       return {kind:"pin",actorState:68,receiverState:69,continuation:null};
     }
     const continuation=availableAttack(moveset,continuationSlot,catalog);
-    if(!continuation)throw new Error(`Pin continuation ${continuationSlot} is unavailable`);
+    if(!continuation)throw new MissingContinuationError(slot,continuationSlot,`Pin continuation ${continuationSlot} is unavailable`);
     return {kind:"pin",actorState:68,receiverState:69,continuation};
   }
   if(receiverEndCode===6)return {kind:"lockup",actorState:81,receiverState:82};

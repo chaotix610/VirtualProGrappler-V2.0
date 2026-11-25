@@ -299,6 +299,15 @@ supplies ordered contacts; missing geometry pauses the preview at the contact
 frame. An empty result means a verified search found no contact. Exceptional
 grab blocks and role swaps remain milestone-7 hooks.
 
+**Approved first-slice contact (VPG design, 2026-11-23):** in place of the
+untraced formula, a candidate connects during the window when its pelvis is
+0.56–0.94 m ahead of the grabber's pelvis and within 0.3 m of his facing line,
+checked in ascending player index; lying targets and other areas are skipped.
+The band is mesh-calibrated on 11892/11893 against a standing target
+([grapple source packet](../animations/grapple-source-packet.md)); mark it
+`UNVERIFIED`. A target outside the front half-plane gets the back bit, and one
+standing in a corner the turnbuckle bit; both currently report a missing setup.
+
 **When the grab connects** (first match wins):
 
 |Situation|Result|
@@ -355,7 +364,19 @@ grab start.
 variant choice, or release animation selectors. `grapples.ts` requires a setup
 plan (both playbacks plus per-member positioning) and a release plan. The
 preview pauses when either is missing; test plans are fixtures, not original
-selectors. Availability uses numeric slots; giant/reversible record flags are
+selectors. **Approved first slice (2026-11-23, `UNVERIFIED`):** an in-ring
+front hold plays 11905/11906 as a 30-update loop without root motion at
+`[0, 0, 0.63]` m / 180°, the source front-grapple placement that every lock-up
+move uses. Over the six positioning updates the attacker turns to face the
+defender while the defender slides along the line between them into that
+placement. Timer expiry or R plays release 11907/11908 (26 updates, root
+motion) immediately, then both go to 48. **Approved back hold (2026-11-24,
+`UNVERIFIED`):** a grab from behind loops 11909/11910 at `[0, 0, 0.47]` m / 0°
+(fitted to the back moves' first frames; the moves themselves use the
+recovered 16/0), positions as the front does with the receiver ending facing
+away, and releases through 11911/11912 (38 updates, root motion), then 48
+([back-grapple source packet](../animations/back-grapple-source-packet.md)).
+Turnbuckle and apron holds still report missing setup/release. Availability uses numeric slots; giant/reversible record flags are
 normalized in `src/data/`. Walking uses MOVEMENT §3.7's explicit stand-in.
 Reversal checks/resolution, outside substitutions and positional options call
 their later owners through hooks. No CPU/director behavior is implemented.
@@ -401,6 +422,14 @@ There's **no snap** to a target position. Any overlap left between the two wrest
 - Pins run the kick-out timer (MOVE-SYSTEM.md §9). The director's referee count decides the fall.
 - The engagement ends on escape, tap-out, kick-out, rope break or the fall. Both wrestlers then go to the states the outcome names.
 
+**Approved VPG stand-ins (2026-11-24) [Unverified]:** no hold or pin release
+clip exists, so an escape, kick-out or rope break releases at once: the
+attacker to 48, the held wrestler to 49 when his current pose is on the mat
+(pelvis below 40 cm; sitting and face-down read from the pose too), otherwise
+48. Each press the escape clock accepts crawls the pair 4 units toward the
+nearest in-ring rope. Only the development preview counts pins (1 per 30
+updates, 3 wins); the director owns the real count (decision log §31).
+
 ### 5.6 Ending an Engagement
 
 An engagement ends when it hands both wrestlers to unpaired states. Nothing else may move an engaged wrestler, except a director event, which ends the engagement first.
@@ -433,7 +462,7 @@ D-pad/A inputs for the variant. No attack clip is selected while pending.
 |Input|Situation|Result|
 |---|---|---|
 |**Run**|—|run (3); over a downed wrestler, step over (158)|
-|**R**|—|guard (76), pick up (56), out of the corner (58), or 64|
+|**R**|—|guard (76), pick up (56), out of the corner (58), or 64. **Approved VPG stand-in (2026-11-25) [Unverified]:** R pressed near an opponent lying in 49 (< 100) picks him up before the guard ([pick-up packet](../animations/pick-up-source-packet.md), decision log §38)|
 |**A**|a lying opponent within 100|ground grapple (70 / 71; §6.4)|
 |**A**|otherwise|grapple attempt (80)|
 |**L**|no other L action applies|grapple block (107); one branch plays 9, a fallback that type 1 strikes always hit [Inferred purpose]|
@@ -551,6 +580,23 @@ press is required; ordinary run stopping and corner-climb rules then apply.
 - The one on the mat (71) gets the spirit-only reversal (REVERSALS.md).
 - While holding C‑Left, the actor drags him instead of picking.
 
+**Approved VPG stand-in (2026-11-25) [Unverified]:** the drag runs inside
+70/71 with the shared clips 12326–12357, chosen by the opponent's posture and
+the attacker's end: entry, a travelling loop cycle repeated while C‑Left stays
+held, then the let-go. Releasing C‑Left finishes the current cycle; a cycle
+that would reach a wall plays the let-go instead. There is no steering. Then
+the attacker goes to 48 and the opponent to 49 in his posture. Sitting and
+kneeling opponents have no drag clips ([drag source packet](../animations/drag-source-packet.md),
+decision log §37).
+
+**Approved VPG stand-in (2026-11-24) [Unverified]:** "a lying opponent" for A
+(70 / 71) and C‑Left (54 / 55) means a wrestler **in state 49**. Falling
+(46 / 47), getting up (79) and rolling away (153) do not qualify, even while
+the lying posture remains; A near such a wrestler is an ordinary grab attempt
+(80). The source tests the opponent's status as `+0x80 & 9 == 8`: lying bit set
+and bit 0x1 clear. Bit 0x1 is untraced, so this reading is marked `UNVERIFIED`
+(decision log §28). Ground strikes keep their own lying test.
+
 ### 6.5 Whip Catches (80) [Confirmed]
 
 |Input|Opponent running at you after|Slot|
@@ -577,8 +623,15 @@ All count down 1 per update, floor at 0. Unless noted, mashing (A, B, L or R, ac
 
 **VPG rounding decision:** for stun and get-up durations, floor the **final
 computed result**, then clamp to zero. Keep fractional intermediate divisions;
-for get-up time, apply any location multiplier before flooring. This decision
-does not resolve the separate below-zero pin/submission termination conflict.
+for get-up time, apply any location multiplier before flooring.
+
+**VPG expiry decision (approved 2026-11-24):** the floor at 0 covers the stun
+and get-up clocks, which act on the update they are observed at 0. That is the
+same update as the source's `B4 < 0` check (49 → 79 in the state table). Pin
+kick-out and submission escape are signed: they end on the update the
+countdown would go **below 0**, so a timer of R ends on update R+1 and a mash
+press that overshoots ends it at once. A tilted stick clamps a pin at 0, so
+it cannot end that update (MOVE-SYSTEM §9.2; DAMAGE-SYSTEM §7; decision log §28).
 Countdowns run in each wrestler's final timer region (§2), once per update;
 state reruns reuse input and do not tick the clocks again.
 
@@ -627,6 +680,18 @@ The untraced force-15 flag and type-7 success action also use explicit hooks;
 no packed flag or success outcome is invented. A missing choice reports a
 specific gap and preserves the pose. The development preview pauses there,
 after an already-armed automatic linked strike has resolved.
+
+**Approved VPG stand-ins (2026-11-23) [Unverified]:** 49 loops the lying pose
+whose own end code is the entry end code (poses 1–24 per the engine CSV, 25–28
+measured). 79 plays the get-up for the posture flags (face up, face down,
+sitting, sitting face down) to the kneel, then the kneel-to-standing clip, as
+two steps. Dazed and doubled-over stuns wait, then recover when the stun clock
+expires. 79 is always chosen over 153, force-15 is off and a type-7 success has
+no effect. Taunting and running-at use the taunt owner's 27/28 query and the
+approved approaching half-plane; nothing is treated as obstructing. Tree of
+woe (52) and 153's playback still report gaps. See the
+[recovery source packet](../animations/recovery-source-packet.md) and
+decision log §27.
 
 The standing-stun handlers wait for the stun clock, then play the supplied
 recovery clip. Getting-up/rolling clips finish through their numeric end codes,
@@ -810,11 +875,12 @@ animation files → timing and GLB ids. Join move GLBs via
 `animations[].moves[].record` plus role; use a reviewed explicit map for shared
 clips. The implemented shared map/schema paths are
 `data/animations/animation-file-map.json` and
-`data/schemas/animation-file-map.schema.json`. There are 319 explicit shared
-identities, including the complete 63-file locomotion subset and eleven grab /
-lock-up / kneel / grapple-defense identities verified from embedded GLB source
-fields. Attempts 11892/11893 use §5.2's fallback timing; 11905/11906 remain
-identity-only with missing gameplay timing; 12168 and the six grapple-defense
+`data/schemas/animation-file-map.schema.json`. There are 321 explicit shared
+identities, including the complete 63-file locomotion subset and thirteen grab /
+lock-up / release / kneel / grapple-defense identities verified from embedded
+GLB source fields. Attempts 11892/11893 use §5.2's fallback timing; lock-up
+11905/11906 and release 11907/11908 use the approved `UNVERIFIED` loop/release
+clocks (§5.3); 12168 and the six grapple-defense
 clips use their engine-timing rows (`11859`/`11882` still lack static placement).
 Twenty master-used receiver files remain unmapped; file 17524 also lacks timing.
 `src/data/` alone imports/parses the CSVs, normalizes units and supplies typed
@@ -876,10 +942,10 @@ dispatch. Required contact/setup/release and recovery selectors still report
 missing source choices. Tap/hold A previews the grab until its first missing
 contact query; A+B during an ordinary grab follows the strike path. Milestone 5
 is not complete while those source inputs are absent. Milestone 8 registers **54/55, 68/69, 70/71,
-72/73 and 74/75**. Available hold continuations now play; ground setup/drag,
-rollover, pin-cover/release, submission crawl and referee-count hooks remain
-missing in the preview. Standing A near a lying opponent tries the ground
-path; C-Left requests a rollover. The approved 15021 compromise and derived
+72/73 and 74/75**. Available hold continuations now play with the approved
+release, crawl and preview referee-count stand-ins, and ground grapples and the
+rollover play through the approved setup and placements (decision log §§31–33),
+and since 2026-11-25 the drag (§37); the generic pin cover remains missing in the preview. The approved 15021 compromise and derived
 15023 hold placement are in the catalog; their real-clip handoff passes
 headlessly, with browser review pending. Other missing placement still fails explicitly. See the handoff
 for all 50 installed leaves and the remaining mat rule questions.

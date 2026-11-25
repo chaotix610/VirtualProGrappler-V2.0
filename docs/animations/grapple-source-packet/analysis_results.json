@@ -1,0 +1,1561 @@
+{
+ "generated_by": "docs/animations/grapple-source-packet/scripts/analyze.mjs",
+ "units": "game units (cm) unless named _m",
+ "identities": [
+  {
+   "file": 11737,
+   "path": "shared/standing/stances/standing-movement-style-0.glb",
+   "catalog_id": "standing-movement-style-0",
+   "asset_extras_file": 11737,
+   "animation_extras_file": 11737,
+   "name": "Standing, movement style 0",
+   "played_half_frames": 30,
+   "identical_to": []
+  },
+  {
+   "file": 11892,
+   "path": "shared/grappling/lock-up/grapple-attempt-weak.glb",
+   "catalog_id": "grapple-attempt-weak",
+   "asset_extras_file": 11892,
+   "animation_extras_file": 11892,
+   "name": "Grapple attempt, weak",
+   "played_half_frames": 22,
+   "identical_to": []
+  },
+  {
+   "file": 11893,
+   "path": "shared/grappling/lock-up/grapple-attempt-strong.glb",
+   "catalog_id": "grapple-attempt-strong",
+   "asset_extras_file": 11893,
+   "animation_extras_file": 11893,
+   "name": "Grapple attempt, strong",
+   "played_half_frames": 34,
+   "identical_to": []
+  },
+  {
+   "file": 11905,
+   "path": "shared/grappling/lock-up/lock-up-actor.glb",
+   "catalog_id": "lock-up-actor",
+   "asset_extras_file": 11905,
+   "animation_extras_file": 11905,
+   "name": "Lock-up, actor",
+   "played_half_frames": 30,
+   "identical_to": []
+  },
+  {
+   "file": 11906,
+   "path": "shared/grappling/lock-up/lock-up-target.glb",
+   "catalog_id": "lock-up-target",
+   "asset_extras_file": 11906,
+   "animation_extras_file": 11906,
+   "name": "Lock-up, target",
+   "played_half_frames": 30,
+   "identical_to": []
+  },
+  {
+   "file": 11907,
+   "path": "shared/grappling/lock-up/lock-up-actor-kind-2.glb",
+   "catalog_id": "lock-up-actor-kind-2",
+   "asset_extras_file": 11907,
+   "animation_extras_file": 11907,
+   "name": "Lock-up, actor, kind 2",
+   "played_half_frames": 26,
+   "identical_to": []
+  },
+  {
+   "file": 11908,
+   "path": "shared/grappling/lock-up/lock-up-target-kind-2.glb",
+   "catalog_id": "lock-up-target-kind-2",
+   "asset_extras_file": 11908,
+   "animation_extras_file": 11908,
+   "name": "Lock-up, target, kind 2",
+   "played_half_frames": 26,
+   "identical_to": []
+  },
+  {
+   "file": 11921,
+   "path": "shared/grappling/lock-up/lock-up-actor-kind-8.glb",
+   "catalog_id": "lock-up-actor-kind-8",
+   "asset_extras_file": 11921,
+   "animation_extras_file": 11921,
+   "name": "Lock-up, actor, kind 8",
+   "played_half_frames": 30,
+   "identical_to": []
+  },
+  {
+   "file": 11922,
+   "path": "shared/grappling/lock-up/lock-up-target-kind-8.glb",
+   "catalog_id": "lock-up-target-kind-8",
+   "asset_extras_file": 11922,
+   "animation_extras_file": 11922,
+   "name": "Lock-up, target, kind 8",
+   "played_half_frames": 30,
+   "identical_to": []
+  },
+  {
+   "file": 11929,
+   "path": "shared/grappling/lock-up/lock-up-actor-kind-5.glb",
+   "catalog_id": "lock-up-actor-kind-5",
+   "asset_extras_file": 11929,
+   "animation_extras_file": 11929,
+   "name": "Lock-up, actor, kind 5",
+   "played_half_frames": 20,
+   "identical_to": []
+  },
+  {
+   "file": 11930,
+   "path": "shared/grappling/lock-up/lock-up-target-kind-5.glb",
+   "catalog_id": "lock-up-target-kind-5",
+   "asset_extras_file": 11930,
+   "animation_extras_file": 11930,
+   "name": "Lock-up, target, kind 5",
+   "played_half_frames": 20,
+   "identical_to": []
+  },
+  {
+   "file": 11935,
+   "path": "unidentified/unnamed/unnamed-11935.glb",
+   "catalog_id": null,
+   "asset_extras_file": 11935,
+   "animation_extras_file": 11935,
+   "name": "Unnamed 11935",
+   "played_half_frames": 26,
+   "identical_to": []
+  },
+  {
+   "file": 11936,
+   "path": "unidentified/unnamed/unnamed-11936.glb",
+   "catalog_id": null,
+   "asset_extras_file": 11936,
+   "animation_extras_file": 11936,
+   "name": "Unnamed 11936",
+   "played_half_frames": 26,
+   "identical_to": []
+  },
+  {
+   "file": 11937,
+   "path": "shared/grappling/lock-up/lock-up-actor-kind-6.glb",
+   "catalog_id": "lock-up-actor-kind-6",
+   "asset_extras_file": 11937,
+   "animation_extras_file": 11937,
+   "name": "Lock-up, actor, kind 6",
+   "played_half_frames": 20,
+   "identical_to": [
+    "lock-up-11939"
+   ]
+  },
+  {
+   "file": 11938,
+   "path": "shared/grappling/lock-up/lock-up-target-kind-6.glb",
+   "catalog_id": "lock-up-target-kind-6",
+   "asset_extras_file": 11938,
+   "animation_extras_file": 11938,
+   "name": "Lock-up, target, kind 6",
+   "played_half_frames": 20,
+   "identical_to": [
+    "lock-up-11940"
+   ]
+  },
+  {
+   "file": 11939,
+   "path": "shared/grappling/lock-up/lock-up-11939.glb",
+   "catalog_id": "lock-up-11939",
+   "asset_extras_file": 11939,
+   "animation_extras_file": 11939,
+   "name": "Lock-up",
+   "played_half_frames": 20,
+   "identical_to": [
+    "lock-up-actor-kind-6"
+   ]
+  },
+  {
+   "file": 11940,
+   "path": "shared/grappling/lock-up/lock-up-11940.glb",
+   "catalog_id": "lock-up-11940",
+   "asset_extras_file": 11940,
+   "animation_extras_file": 11940,
+   "name": "Lock-up",
+   "played_half_frames": 20,
+   "identical_to": [
+    "lock-up-target-kind-6"
+   ]
+  }
+ ],
+ "timing_rows": {
+  "11892": {
+   "engine_csv": false,
+   "move_timing_csv": false
+  },
+  "11893": {
+   "engine_csv": false,
+   "move_timing_csv": false
+  },
+  "11905": {
+   "engine_csv": false,
+   "move_timing_csv": false
+  },
+  "11906": {
+   "engine_csv": false,
+   "move_timing_csv": false
+  },
+  "11907": {
+   "engine_csv": false,
+   "move_timing_csv": false
+  },
+  "11908": {
+   "engine_csv": false,
+   "move_timing_csv": false
+  }
+ },
+ "lockup_loop": [
+  {
+   "file": 11905,
+   "played_half_frames": 30,
+   "first_vs_last_max": 1.7,
+   "first_vs_last_mean": 1,
+   "largest_in_clip_step": 3.5,
+   "net_root_travel_xz": [
+    0,
+    0
+   ],
+   "max_root_wander_xz": 0
+  },
+  {
+   "file": 11906,
+   "played_half_frames": 30,
+   "first_vs_last_max": 1.7,
+   "first_vs_last_mean": 0.7,
+   "largest_in_clip_step": 3.5,
+   "net_root_travel_xz": [
+    0,
+    0
+   ],
+   "max_root_wander_xz": 1
+  }
+ ],
+ "grab_to_lockup": [
+  {
+   "file": 11892,
+   "frame": 12,
+   "to_11905_f0": {
+    "max": 19.4,
+    "mean": 7.1,
+    "joint": "right-foot"
+   },
+   "closest_11905_frame": 0,
+   "grabber_pelvis_travel_z": 65
+  },
+  {
+   "file": 11892,
+   "frame": 13,
+   "to_11905_f0": {
+    "max": 10.2,
+    "mean": 4,
+    "joint": "right-foot"
+   },
+   "closest_11905_frame": 0,
+   "grabber_pelvis_travel_z": 68
+  },
+  {
+   "file": 11892,
+   "frame": 14,
+   "to_11905_f0": {
+    "max": 10.2,
+    "mean": 3.2,
+    "joint": "right-hand"
+   },
+   "closest_11905_frame": 0,
+   "grabber_pelvis_travel_z": 71
+  },
+  {
+   "file": 11892,
+   "frame": 15,
+   "to_11905_f0": {
+    "max": 24.3,
+    "mean": 8.2,
+    "joint": "right-hand"
+   },
+   "closest_11905_frame": 1,
+   "grabber_pelvis_travel_z": 73.5
+  },
+  {
+   "file": 11892,
+   "frame": 22,
+   "to_11905_f0": {
+    "max": 32.3,
+    "mean": 10.6,
+    "joint": "right-forearm"
+   },
+   "closest_11905_frame": 0,
+   "grabber_pelvis_travel_z": 77
+  },
+  {
+   "file": 11893,
+   "frame": 19,
+   "to_11905_f0": {
+    "max": 19.1,
+    "mean": 8.4,
+    "joint": "right-fingers"
+   },
+   "closest_11905_frame": 0,
+   "grabber_pelvis_travel_z": 37.5
+  },
+  {
+   "file": 11893,
+   "frame": 20,
+   "to_11905_f0": {
+    "max": 10.6,
+    "mean": 4.2,
+    "joint": "left-fingers"
+   },
+   "closest_11905_frame": 30,
+   "grabber_pelvis_travel_z": 40
+  },
+  {
+   "file": 11893,
+   "frame": 21,
+   "to_11905_f0": {
+    "max": 13.6,
+    "mean": 5.2,
+    "joint": "left-fingers"
+   },
+   "closest_11905_frame": 1,
+   "grabber_pelvis_travel_z": 40.5
+  },
+  {
+   "file": 11893,
+   "frame": 22,
+   "to_11905_f0": {
+    "max": 32.5,
+    "mean": 11.1,
+    "joint": "left-fingers"
+   },
+   "closest_11905_frame": 8,
+   "grabber_pelvis_travel_z": 41
+  },
+  {
+   "file": 11893,
+   "frame": 34,
+   "to_11905_f0": {
+    "max": 33.2,
+    "mean": 11.6,
+    "joint": "right-forearm"
+   },
+   "closest_11905_frame": 0,
+   "grabber_pelvis_travel_z": 48
+  }
+ ],
+ "receiver_snap_standing_to_11906_f0": {
+  "max": 79.9,
+  "mean": 21.1,
+  "joint": "left-fingers"
+ },
+ "release_candidates": [
+  {
+   "file": 11898,
+   "name": "Unnamed 11898",
+   "played_half_frames": 24,
+   "start_closest_11905": {
+    "frame": 0,
+    "mean": 12.4,
+    "max": 38
+   },
+   "start_closest_11906": {
+    "frame": 28,
+    "mean": 11.1,
+    "max": 32.9
+   },
+   "end_closest_11905": {
+    "frame": 0,
+    "mean": 11.8,
+    "max": 33.7
+   },
+   "end_closest_11906": {
+    "frame": 27,
+    "mean": 11.5,
+    "max": 25.4
+   },
+   "end_vs_standing_mean": 14.2,
+   "root_travel_xz": [
+    0,
+    68
+   ],
+   "pelvis_y": [
+    87,
+    90
+   ]
+  },
+  {
+   "file": 11907,
+   "name": "Lock-up, actor, kind 2",
+   "played_half_frames": 26,
+   "start_closest_11905": {
+    "frame": 30,
+    "mean": 1.8,
+    "max": 6.5
+   },
+   "start_closest_11906": {
+    "frame": 0,
+    "mean": 9.5,
+    "max": 13.8
+   },
+   "end_closest_11905": {
+    "frame": 0,
+    "mean": 11.2,
+    "max": 33.6
+   },
+   "end_closest_11906": {
+    "frame": 28,
+    "mean": 11.5,
+    "max": 26.5
+   },
+   "end_vs_standing_mean": 13.9,
+   "root_travel_xz": [
+    0,
+    -49
+   ],
+   "pelvis_y": [
+    88,
+    90
+   ]
+  },
+  {
+   "file": 11908,
+   "name": "Lock-up, target, kind 2",
+   "played_half_frames": 26,
+   "start_closest_11905": {
+    "frame": 0,
+    "mean": 7.6,
+    "max": 15.1
+   },
+   "start_closest_11906": {
+    "frame": 0,
+    "mean": 2.3,
+    "max": 4
+   },
+   "end_closest_11905": {
+    "frame": 30,
+    "mean": 11.5,
+    "max": 32.1
+   },
+   "end_closest_11906": {
+    "frame": 28,
+    "mean": 11.3,
+    "max": 24.8
+   },
+   "end_vs_standing_mean": 14,
+   "root_travel_xz": [
+    0,
+    -58
+   ],
+   "pelvis_y": [
+    83,
+    90
+   ]
+  },
+  {
+   "file": 11909,
+   "name": "Lock-up, actor, kind 3",
+   "played_half_frames": 30,
+   "start_closest_11905": {
+    "frame": 6,
+    "mean": 21.8,
+    "max": 57.3
+   },
+   "start_closest_11906": {
+    "frame": 7,
+    "mean": 19.1,
+    "max": 58.5
+   },
+   "end_closest_11905": {
+    "frame": 7,
+    "mean": 21.3,
+    "max": 57.6
+   },
+   "end_closest_11906": {
+    "frame": 7,
+    "mean": 18.8,
+    "max": 58.6
+   },
+   "end_vs_standing_mean": 21.2,
+   "root_travel_xz": [
+    1,
+    0
+   ],
+   "pelvis_y": [
+    78,
+    78
+   ]
+  },
+  {
+   "file": 11910,
+   "name": "Lock-up, target, kind 3",
+   "played_half_frames": 30,
+   "start_closest_11905": {
+    "frame": 6,
+    "mean": 26.7,
+    "max": 62.7
+   },
+   "start_closest_11906": {
+    "frame": 6,
+    "mean": 24.7,
+    "max": 61.4
+   },
+   "end_closest_11905": {
+    "frame": 6,
+    "mean": 25.6,
+    "max": 62.2
+   },
+   "end_closest_11906": {
+    "frame": 6,
+    "mean": 23.9,
+    "max": 60.8
+   },
+   "end_vs_standing_mean": 21.6,
+   "root_travel_xz": [
+    0,
+    1
+   ],
+   "pelvis_y": [
+    80,
+    81
+   ]
+  },
+  {
+   "file": 11921,
+   "name": "Lock-up, actor, kind 8",
+   "played_half_frames": 30,
+   "start_closest_11905": {
+    "frame": 28,
+    "mean": 7.3,
+    "max": 19.3
+   },
+   "start_closest_11906": {
+    "frame": 27,
+    "mean": 11.5,
+    "max": 16.7
+   },
+   "end_closest_11905": {
+    "frame": 30,
+    "mean": 7.2,
+    "max": 19.4
+   },
+   "end_closest_11906": {
+    "frame": 28,
+    "mean": 11.4,
+    "max": 16.7
+   },
+   "end_vs_standing_mean": 22.4,
+   "root_travel_xz": [
+    2,
+    0
+   ],
+   "pelvis_y": [
+    92,
+    92
+   ]
+  },
+  {
+   "file": 11922,
+   "name": "Lock-up, target, kind 8",
+   "played_half_frames": 30,
+   "start_closest_11905": {
+    "frame": 0,
+    "mean": 12.8,
+    "max": 39.8
+   },
+   "start_closest_11906": {
+    "frame": 30,
+    "mean": 6.8,
+    "max": 33.1
+   },
+   "end_closest_11905": {
+    "frame": 0,
+    "mean": 12.6,
+    "max": 39.9
+   },
+   "end_closest_11906": {
+    "frame": 0,
+    "mean": 7,
+    "max": 33.1
+   },
+   "end_vs_standing_mean": 22.6,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": [
+    82,
+    82
+   ]
+  },
+  {
+   "file": 11923,
+   "name": "Lock-up, actor, kind 11",
+   "played_half_frames": 16,
+   "start_closest_11905": {
+    "frame": 30,
+    "mean": 7.4,
+    "max": 19.4
+   },
+   "start_closest_11906": {
+    "frame": 27,
+    "mean": 11.4,
+    "max": 16.3
+   },
+   "end_closest_11905": {
+    "frame": 0,
+    "mean": 11.6,
+    "max": 33
+   },
+   "end_closest_11906": {
+    "frame": 29,
+    "mean": 11.3,
+    "max": 25.1
+   },
+   "end_vs_standing_mean": 14.5,
+   "root_travel_xz": [
+    0,
+    -5
+   ],
+   "pelvis_y": [
+    92,
+    90
+   ]
+  },
+  {
+   "file": 11924,
+   "name": "Lock-up, target, kind 11",
+   "played_half_frames": 33,
+   "start_closest_11905": {
+    "frame": 0,
+    "mean": 12.6,
+    "max": 40
+   },
+   "start_closest_11906": {
+    "frame": 30,
+    "mean": 6.7,
+    "max": 33.4
+   },
+   "end_closest_11905": {
+    "frame": 30,
+    "mean": 21.8,
+    "max": 47.2
+   },
+   "end_closest_11906": {
+    "frame": 24,
+    "mean": 20.8,
+    "max": 33.5
+   },
+   "end_vs_standing_mean": 15.3,
+   "root_travel_xz": [
+    0,
+    0.5
+   ],
+   "pelvis_y": [
+    82,
+    95
+   ]
+  },
+  {
+   "file": 11929,
+   "name": "Lock-up, actor, kind 5",
+   "played_half_frames": 20,
+   "start_closest_11905": {
+    "frame": 0,
+    "mean": 11.6,
+    "max": 33
+   },
+   "start_closest_11906": {
+    "frame": 29,
+    "mean": 11.3,
+    "max": 25.1
+   },
+   "end_closest_11905": {
+    "frame": 6,
+    "mean": 59,
+    "max": 111.1
+   },
+   "end_closest_11906": {
+    "frame": 12,
+    "mean": 51.7,
+    "max": 101.9
+   },
+   "end_vs_standing_mean": 21.3,
+   "root_travel_xz": [
+    -22,
+    89
+   ],
+   "pelvis_y": [
+    90,
+    78
+   ]
+  },
+  {
+   "file": 11930,
+   "name": "Lock-up, target, kind 5",
+   "played_half_frames": 20,
+   "start_closest_11905": {
+    "frame": 30,
+    "mean": 1.1,
+    "max": 4.5
+   },
+   "start_closest_11906": {
+    "frame": 0,
+    "mean": 9,
+    "max": 15.1
+   },
+   "end_closest_11905": {
+    "frame": 14,
+    "mean": 31.7,
+    "max": 66.8
+   },
+   "end_closest_11906": {
+    "frame": 6,
+    "mean": 33.5,
+    "max": 76.4
+   },
+   "end_vs_standing_mean": 21.6,
+   "root_travel_xz": [
+    -2,
+    -6
+   ],
+   "pelvis_y": [
+    88,
+    81
+   ]
+  },
+  {
+   "file": 11935,
+   "name": "Unnamed 11935",
+   "played_half_frames": 26,
+   "start_closest_11905": {
+    "frame": 6,
+    "mean": 21.4,
+    "max": 56.2
+   },
+   "start_closest_11906": {
+    "frame": 9,
+    "mean": 18.6,
+    "max": 57.2
+   },
+   "end_closest_11905": {
+    "frame": 0,
+    "mean": 8.9,
+    "max": 14.8
+   },
+   "end_closest_11906": {
+    "frame": 30,
+    "mean": 1,
+    "max": 2
+   },
+   "end_vs_standing_mean": 20.6,
+   "root_travel_xz": [
+    0,
+    -3
+   ],
+   "pelvis_y": [
+    78,
+    82
+   ]
+  },
+  {
+   "file": 11936,
+   "name": "Unnamed 11936",
+   "played_half_frames": 26,
+   "start_closest_11905": {
+    "frame": 7,
+    "mean": 25.3,
+    "max": 61.6
+   },
+   "start_closest_11906": {
+    "frame": 6,
+    "mean": 23.4,
+    "max": 60.3
+   },
+   "end_closest_11905": {
+    "frame": 0,
+    "mean": 62.2,
+    "max": 129.1
+   },
+   "end_closest_11906": {
+    "frame": 26,
+    "mean": 59.7,
+    "max": 124.2
+   },
+   "end_vs_standing_mean": 21,
+   "root_travel_xz": [
+    1,
+    41
+   ],
+   "pelvis_y": [
+    80,
+    88
+   ]
+  },
+  {
+   "file": 11937,
+   "name": "Lock-up, actor, kind 6",
+   "played_half_frames": 20,
+   "start_closest_11905": {
+    "frame": 30,
+    "mean": 1.9,
+    "max": 4.7
+   },
+   "start_closest_11906": {
+    "frame": 0,
+    "mean": 8.9,
+    "max": 14.3
+   },
+   "end_closest_11905": {
+    "frame": 14,
+    "mean": 31.3,
+    "max": 66.7
+   },
+   "end_closest_11906": {
+    "frame": 6,
+    "mean": 33.1,
+    "max": 76.3
+   },
+   "end_vs_standing_mean": 21.5,
+   "root_travel_xz": [
+    -2,
+    -6
+   ],
+   "pelvis_y": [
+    89,
+    81
+   ]
+  },
+  {
+   "file": 11938,
+   "name": "Lock-up, target, kind 6",
+   "played_half_frames": 20,
+   "start_closest_11905": {
+    "frame": 30,
+    "mean": 11.3,
+    "max": 30.2
+   },
+   "start_closest_11906": {
+    "frame": 28,
+    "mean": 10.7,
+    "max": 22.8
+   },
+   "end_closest_11905": {
+    "frame": 6,
+    "mean": 57,
+    "max": 108.9
+   },
+   "end_closest_11906": {
+    "frame": 16,
+    "mean": 49.8,
+    "max": 98.5
+   },
+   "end_vs_standing_mean": 20,
+   "root_travel_xz": [
+    -22,
+    82
+   ],
+   "pelvis_y": [
+    89,
+    79
+   ]
+  },
+  {
+   "file": 11939,
+   "name": "Lock-up",
+   "played_half_frames": 20,
+   "start_closest_11905": {
+    "frame": 30,
+    "mean": 1.9,
+    "max": 4.7
+   },
+   "start_closest_11906": {
+    "frame": 0,
+    "mean": 8.9,
+    "max": 14.3
+   },
+   "end_closest_11905": {
+    "frame": 14,
+    "mean": 31.3,
+    "max": 66.7
+   },
+   "end_closest_11906": {
+    "frame": 6,
+    "mean": 33.1,
+    "max": 76.3
+   },
+   "end_vs_standing_mean": 21.5,
+   "root_travel_xz": [
+    -2,
+    -6
+   ],
+   "pelvis_y": [
+    89,
+    81
+   ]
+  },
+  {
+   "file": 11940,
+   "name": "Lock-up",
+   "played_half_frames": 20,
+   "start_closest_11905": {
+    "frame": 30,
+    "mean": 11.3,
+    "max": 30.2
+   },
+   "start_closest_11906": {
+    "frame": 28,
+    "mean": 10.7,
+    "max": 22.8
+   },
+   "end_closest_11905": {
+    "frame": 6,
+    "mean": 57,
+    "max": 108.9
+   },
+   "end_closest_11906": {
+    "frame": 16,
+    "mean": 49.8,
+    "max": 98.5
+   },
+   "end_vs_standing_mean": 20,
+   "root_travel_xz": [
+    -22,
+    82
+   ],
+   "pelvis_y": [
+    89,
+    79
+   ]
+  },
+  {
+   "file": 12438,
+   "name": "Lock-up",
+   "played_half_frames": 30,
+   "start_closest_11905": {
+    "frame": 30,
+    "mean": 15.1,
+    "max": 40.6
+   },
+   "start_closest_11906": {
+    "frame": 22,
+    "mean": 18.1,
+    "max": 43.4
+   },
+   "end_closest_11905": {
+    "frame": 8,
+    "mean": 16.5,
+    "max": 38.6
+   },
+   "end_closest_11906": {
+    "frame": 8,
+    "mean": 13.5,
+    "max": 29.1
+   },
+   "end_vs_standing_mean": 20.5,
+   "root_travel_xz": [
+    0,
+    -3
+   ],
+   "pelvis_y": [
+    90,
+    80
+   ]
+  }
+ ],
+ "lockup_to_release": [
+  {
+   "phase": 0,
+   "actor": {
+    "max": 6.6,
+    "mean": 2.2,
+    "joint": "left-foot"
+   },
+   "target": {
+    "max": 4,
+    "mean": 2.3,
+    "joint": "right-forearm"
+   }
+  },
+  {
+   "phase": 1,
+   "actor": {
+    "max": 6.4,
+    "mean": 2.9,
+    "joint": "left-foot"
+   },
+   "target": {
+    "max": 6.5,
+    "mean": 3,
+    "joint": "right-forearm"
+   }
+  },
+  {
+   "phase": 2,
+   "actor": {
+    "max": 9.3,
+    "mean": 3.8,
+    "joint": "left-forearm"
+   },
+   "target": {
+    "max": 9.2,
+    "mean": 3.9,
+    "joint": "right-forearm"
+   }
+  },
+  {
+   "phase": 3,
+   "actor": {
+    "max": 12.8,
+    "mean": 4.8,
+    "joint": "left-forearm"
+   },
+   "target": {
+    "max": 12.5,
+    "mean": 5,
+    "joint": "right-forearm"
+   }
+  },
+  {
+   "phase": 4,
+   "actor": {
+    "max": 16.2,
+    "mean": 5.9,
+    "joint": "left-forearm"
+   },
+   "target": {
+    "max": 15.7,
+    "mean": 6.2,
+    "joint": "right-forearm"
+   }
+  },
+  {
+   "phase": 5,
+   "actor": {
+    "max": 18.5,
+    "mean": 6.8,
+    "joint": "left-forearm"
+   },
+   "target": {
+    "max": 17.2,
+    "mean": 7,
+    "joint": "right-forearm"
+   }
+  },
+  {
+   "phase": 6,
+   "actor": {
+    "max": 20.9,
+    "mean": 7.7,
+    "joint": "left-forearm"
+   },
+   "target": {
+    "max": 18.7,
+    "mean": 7.8,
+    "joint": "right-forearm"
+   }
+  },
+  {
+   "phase": 7,
+   "actor": {
+    "max": 18.4,
+    "mean": 7.3,
+    "joint": "left-forearm"
+   },
+   "target": {
+    "max": 15.7,
+    "mean": 7.3,
+    "joint": "right-forearm"
+   }
+  },
+  {
+   "phase": 8,
+   "actor": {
+    "max": 16,
+    "mean": 7.3,
+    "joint": "left-forearm"
+   },
+   "target": {
+    "max": 12.9,
+    "mean": 7.2,
+    "joint": "right-forearm"
+   }
+  },
+  {
+   "phase": 9,
+   "actor": {
+    "max": 13.8,
+    "mean": 7.7,
+    "joint": "left-forearm"
+   },
+   "target": {
+    "max": 13.4,
+    "mean": 7.4,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 10,
+   "actor": {
+    "max": 13.2,
+    "mean": 8.3,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 14.9,
+    "mean": 7.9,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 11,
+   "actor": {
+    "max": 15.2,
+    "mean": 8.9,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 15.8,
+    "mean": 8.5,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 12,
+   "actor": {
+    "max": 17.1,
+    "mean": 9.7,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 16.7,
+    "mean": 9.3,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 13,
+   "actor": {
+    "max": 18.9,
+    "mean": 10.4,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 17.9,
+    "mean": 10.3,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 14,
+   "actor": {
+    "max": 20.7,
+    "mean": 11.3,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 19.9,
+    "mean": 11.4,
+    "joint": "right-fingers"
+   }
+  },
+  {
+   "phase": 15,
+   "actor": {
+    "max": 19.7,
+    "mean": 10.7,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 18.8,
+    "mean": 10.8,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 16,
+   "actor": {
+    "max": 18.7,
+    "mean": 10.1,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 18.7,
+    "mean": 10.2,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 17,
+   "actor": {
+    "max": 17.3,
+    "mean": 9,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 17.8,
+    "mean": 9.2,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 18,
+   "actor": {
+    "max": 15.9,
+    "mean": 8,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 16.7,
+    "mean": 8.3,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 19,
+   "actor": {
+    "max": 14,
+    "mean": 6.9,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 15.7,
+    "mean": 7.3,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 20,
+   "actor": {
+    "max": 12.3,
+    "mean": 6,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 14.4,
+    "mean": 6.4,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 21,
+   "actor": {
+    "max": 11.6,
+    "mean": 5.3,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 13.5,
+    "mean": 5.6,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 22,
+   "actor": {
+    "max": 11,
+    "mean": 4.8,
+    "joint": "head"
+   },
+   "target": {
+    "max": 12.5,
+    "mean": 5.1,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 23,
+   "actor": {
+    "max": 10.2,
+    "mean": 4.4,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 11.4,
+    "mean": 4.7,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 24,
+   "actor": {
+    "max": 9.4,
+    "mean": 3.9,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 10.4,
+    "mean": 4.2,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 25,
+   "actor": {
+    "max": 8.1,
+    "mean": 3.5,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 8.8,
+    "mean": 3.8,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 26,
+   "actor": {
+    "max": 6.8,
+    "mean": 3.1,
+    "joint": "right-hand"
+   },
+   "target": {
+    "max": 7.1,
+    "mean": 3.3,
+    "joint": "left-forearm"
+   }
+  },
+  {
+   "phase": 27,
+   "actor": {
+    "max": 6,
+    "mean": 2.6,
+    "joint": "left-foot"
+   },
+   "target": {
+    "max": 5.8,
+    "mean": 2.9,
+    "joint": "left-fingers"
+   }
+  },
+  {
+   "phase": 28,
+   "actor": {
+    "max": 6.4,
+    "mean": 2.2,
+    "joint": "left-foot"
+   },
+   "target": {
+    "max": 4.8,
+    "mean": 2.6,
+    "joint": "left-fingers"
+   }
+  },
+  {
+   "phase": 29,
+   "actor": {
+    "max": 6.4,
+    "mean": 2,
+    "joint": "left-foot"
+   },
+   "target": {
+    "max": 4.5,
+    "mean": 2.4,
+    "joint": "left-fingers"
+   }
+  }
+ ],
+ "lockup_phase_vs_frame0_worst": [
+  {
+   "file": 11905,
+   "worst": {
+    "max": 19.4,
+    "mean": 9.9,
+    "joint": "head"
+   },
+   "phase": 14
+  },
+  {
+   "file": 11906,
+   "worst": {
+    "max": 21.5,
+    "mean": 10.7,
+    "joint": "right-fingers"
+   },
+   "phase": 14
+  }
+ ],
+ "in_clip_steps": {
+  "11905": 3.5,
+  "11906": 3.5,
+  "11907": 41.3,
+  "11908": 29.7
+ },
+ "facing_hip_yaw_vs_standing": {
+  "11892": {
+   "first": -33,
+   "last": -31.9
+  },
+  "11893": {
+   "first": -35.3,
+   "last": -36.4
+  },
+  "11905": {
+   "first": -11.7,
+   "last": -11.7
+  },
+  "11906": {
+   "first": -34.2,
+   "last": -34.2
+  },
+  "11907": {
+   "first": -11.8,
+   "last": -36.4
+  },
+  "11908": {
+   "first": -34.1,
+   "last": -36.4
+  }
+ },
+ "front_grapple_placement_survey": {
+  "pairs_starting_in_lockup_pose": 241,
+  "raw_placement_histogram": {
+   "63/512": 241
+  },
+  "catalog_raw_placement_values": {
+   "63/512": 409,
+   "16/0": 103,
+   "0/0": 222
+  },
+  "pelvis_separation_at_raw": {
+   "min": 51,
+   "median": 58,
+   "max": 72
+  },
+  "sample": [
+   {
+    "target": "slap-target",
+    "actor_start_mean": 2,
+    "target_start_mean": 1.3,
+    "raw": {
+     "turn_units": 512,
+     "distance_units": 63
+    },
+    "pelvis_separation_at_raw": 63,
+    "turn": 512
+   },
+   {
+    "target": "overhand-punch-target",
+    "actor_start_mean": 3.3,
+    "target_start_mean": 1.9,
+    "raw": {
+     "turn_units": 512,
+     "distance_units": 63
+    },
+    "pelvis_separation_at_raw": 57,
+    "turn": 512
+   },
+   {
+    "target": "elbow-strike-front-weak-a-target",
+    "actor_start_mean": 2,
+    "target_start_mean": 1.1,
+    "raw": {
+     "turn_units": 512,
+     "distance_units": 63
+    },
+    "pelvis_separation_at_raw": 63,
+    "turn": 512
+   },
+   {
+    "target": "elbow-to-back-of-head-target",
+    "actor_start_mean": 0.9,
+    "target_start_mean": 0.7,
+    "raw": {
+     "turn_units": 512,
+     "distance_units": 63
+    },
+    "pelvis_separation_at_raw": 63,
+    "turn": 512
+   },
+   {
+    "target": "european-uppercut-target",
+    "actor_start_mean": 2,
+    "target_start_mean": 1.5,
+    "raw": {
+     "turn_units": 512,
+     "distance_units": 63
+    },
+    "pelvis_separation_at_raw": 65,
+    "turn": 512
+   },
+   {
+    "target": "european-uppercut-spin-target",
+    "actor_start_mean": 0.9,
+    "target_start_mean": 2,
+    "raw": {
+     "turn_units": 512,
+     "distance_units": 63
+    },
+    "pelvis_separation_at_raw": 63,
+    "turn": 512
+   },
+   {
+    "target": "eye-rake-target",
+    "actor_start_mean": 1.6,
+    "target_start_mean": 1.7,
+    "raw": {
+     "turn_units": 512,
+     "distance_units": 63
+    },
+    "pelvis_separation_at_raw": 57,
+    "turn": 512
+   },
+   {
+    "target": "chop-04-target",
+    "actor_start_mean": 1.2,
+    "target_start_mean": 0.7,
+    "raw": {
+     "turn_units": 512,
+     "distance_units": 63
+    },
+    "pelvis_separation_at_raw": 56,
+    "turn": 512
+   },
+   {
+    "target": "club-to-neck-target",
+    "actor_start_mean": 0.9,
+    "target_start_mean": 0.7,
+    "raw": {
+     "turn_units": 512,
+     "distance_units": 63
+    },
+    "pelvis_separation_at_raw": 63,
+    "turn": 512
+   },
+   {
+    "target": "double-axe-handle-front-weak-a-target",
+    "actor_start_mean": 2.8,
+    "target_start_mean": 2.6,
+    "raw": {
+     "turn_units": 512,
+     "distance_units": 63
+    },
+    "pelvis_separation_at_raw": 65,
+    "turn": 512
+   },
+   {
+    "target": "chop-03-front-weak-a-target",
+    "actor_start_mean": 1.2,
+    "target_start_mean": 0.7,
+    "raw": {
+     "turn_units": 512,
+     "distance_units": 63
+    },
+    "pelvis_separation_at_raw": 69,
+    "turn": 512
+   },
+   {
+    "target": "head-butt-01-target",
+    "actor_start_mean": 2.7,
+    "target_start_mean": 1.3,
+    "raw": {
+     "turn_units": 512,
+     "distance_units": 63
+    },
+    "pelvis_separation_at_raw": 62,
+    "turn": 512
+   }
+  ]
+ }
+}

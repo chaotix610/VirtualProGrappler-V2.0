@@ -1,0 +1,4110 @@
+{
+ "generated_by": "docs/animations/recovery-source-packet/scripts/analyze.mjs",
+ "units": "game units (cm); angles in degrees",
+ "yaw_convention": "poseDist(a, b, yaw) turns b by yaw (engine rotate). Continuity needs the engine yaw to change by the best-fit yaw; CSV end turns T fit at -T, so the engine applies engineYaw(T) = -T",
+ "identities": [
+  {
+   "file": 12877,
+   "catalog_id": "lying-on-the-mat-pose-1",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-1.glb",
+   "asset_extras_file": 12877,
+   "animation_extras_file": 12877,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-1",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 20,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12878,
+   "catalog_id": "lying-on-the-mat-pose-2",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-2.glb",
+   "asset_extras_file": 12878,
+   "animation_extras_file": 12878,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-2",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 21,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12879,
+   "catalog_id": "lying-on-the-mat-pose-3",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-3.glb",
+   "asset_extras_file": 12879,
+   "animation_extras_file": 12879,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-3",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 22,
+    "end_turn_deg": -0.7
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12880,
+   "catalog_id": "lying-on-the-mat-pose-4",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-4.glb",
+   "asset_extras_file": 12880,
+   "animation_extras_file": 12880,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-4",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 23,
+    "end_turn_deg": 0.4
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12881,
+   "catalog_id": "lying-on-the-mat-pose-5",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-5.glb",
+   "asset_extras_file": 12881,
+   "animation_extras_file": 12881,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-5",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 24,
+    "end_turn_deg": -0.4
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12882,
+   "catalog_id": "lying-on-the-mat-pose-6",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-6.glb",
+   "asset_extras_file": 12882,
+   "animation_extras_file": 12882,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-6",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 25,
+    "end_turn_deg": 0.7
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12883,
+   "catalog_id": "lying-on-the-mat-pose-7",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-7.glb",
+   "asset_extras_file": 12883,
+   "animation_extras_file": 12883,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-7",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 26,
+    "end_turn_deg": -0.4
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12884,
+   "catalog_id": "lying-on-the-mat-pose-8",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-8.glb",
+   "asset_extras_file": 12884,
+   "animation_extras_file": 12884,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-8",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 27,
+    "end_turn_deg": -0.7
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12885,
+   "catalog_id": "lying-on-the-mat-pose-9",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-9.glb",
+   "asset_extras_file": 12885,
+   "animation_extras_file": 12885,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-9",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 28,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12886,
+   "catalog_id": "lying-on-the-mat-pose-10",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-10.glb",
+   "asset_extras_file": 12886,
+   "animation_extras_file": 12886,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-10",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 29,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12887,
+   "catalog_id": "lying-on-the-mat-pose-11",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-11.glb",
+   "asset_extras_file": 12887,
+   "animation_extras_file": 12887,
+   "played_half_frames": 32,
+   "file_map": "lying-on-the-mat-pose-11",
+   "engine_csv": {
+    "length": 33,
+    "end_code": 30,
+    "end_turn_deg": 2.1
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12888,
+   "catalog_id": "lying-on-the-mat-pose-12",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-12.glb",
+   "asset_extras_file": 12888,
+   "animation_extras_file": 12888,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-12",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 31,
+    "end_turn_deg": -1.4
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12889,
+   "catalog_id": "lying-on-the-mat-pose-13",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-13.glb",
+   "asset_extras_file": 12889,
+   "animation_extras_file": 12889,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-13",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 32,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12890,
+   "catalog_id": "lying-on-the-mat-pose-14",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-14.glb",
+   "asset_extras_file": 12890,
+   "animation_extras_file": 12890,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-14",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 33,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12891,
+   "catalog_id": "lying-on-the-mat-pose-15",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-15.glb",
+   "asset_extras_file": 12891,
+   "animation_extras_file": 12891,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-15",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 34,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12892,
+   "catalog_id": "lying-on-the-mat-pose-16",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-16.glb",
+   "asset_extras_file": 12892,
+   "animation_extras_file": 12892,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-16",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 35,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12893,
+   "catalog_id": "lying-on-the-mat-pose-17",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-17.glb",
+   "asset_extras_file": 12893,
+   "animation_extras_file": 12893,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-17",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 36,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12894,
+   "catalog_id": "lying-on-the-mat-pose-18",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-18.glb",
+   "asset_extras_file": 12894,
+   "animation_extras_file": 12894,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-18",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 37,
+    "end_turn_deg": -0.7
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12895,
+   "catalog_id": "lying-on-the-mat-pose-19",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-19.glb",
+   "asset_extras_file": 12895,
+   "animation_extras_file": 12895,
+   "played_half_frames": 44,
+   "file_map": "lying-on-the-mat-pose-19",
+   "engine_csv": {
+    "length": 45,
+    "end_code": 38,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12896,
+   "catalog_id": "lying-on-the-mat-pose-20",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-20.glb",
+   "asset_extras_file": 12896,
+   "animation_extras_file": 12896,
+   "played_half_frames": 44,
+   "file_map": "lying-on-the-mat-pose-20",
+   "engine_csv": {
+    "length": 45,
+    "end_code": 39,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12897,
+   "catalog_id": "lying-on-the-mat-pose-21",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-21.glb",
+   "asset_extras_file": 12897,
+   "animation_extras_file": 12897,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-21",
+   "engine_csv": {
+    "length": 31,
+    "end_code": 40,
+    "end_turn_deg": 3.2
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12898,
+   "catalog_id": "lying-on-the-mat-pose-22",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-22.glb",
+   "asset_extras_file": 12898,
+   "animation_extras_file": 12898,
+   "played_half_frames": 20,
+   "file_map": "lying-on-the-mat-pose-22",
+   "engine_csv": {
+    "length": 20,
+    "end_code": 41,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12899,
+   "catalog_id": "lying-on-the-mat-pose-23",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-23.glb",
+   "asset_extras_file": 12899,
+   "animation_extras_file": 12899,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-23",
+   "engine_csv": {
+    "length": 31,
+    "end_code": 42,
+    "end_turn_deg": 0.4
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12900,
+   "catalog_id": "lying-on-the-mat-pose-24",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-24.glb",
+   "asset_extras_file": 12900,
+   "animation_extras_file": 12900,
+   "played_half_frames": 22,
+   "file_map": "lying-on-the-mat-pose-24",
+   "engine_csv": {
+    "length": 22,
+    "end_code": 43,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12202,
+   "catalog_id": "lying-on-the-mat-pose-25",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-25.glb",
+   "asset_extras_file": 12202,
+   "animation_extras_file": 12202,
+   "played_half_frames": 42,
+   "file_map": "lying-on-the-mat-pose-25",
+   "engine_csv": null,
+   "identical_to": []
+  },
+  {
+   "file": 12227,
+   "catalog_id": "lying-on-the-mat-pose-26",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-26.glb",
+   "asset_extras_file": 12227,
+   "animation_extras_file": 12227,
+   "played_half_frames": 42,
+   "file_map": "lying-on-the-mat-pose-26",
+   "engine_csv": null,
+   "identical_to": []
+  },
+  {
+   "file": 12520,
+   "catalog_id": "lying-on-the-mat-pose-27",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-27.glb",
+   "asset_extras_file": 12520,
+   "animation_extras_file": 12520,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-27",
+   "engine_csv": null,
+   "identical_to": []
+  },
+  {
+   "file": 12521,
+   "catalog_id": "lying-on-the-mat-pose-28",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-28.glb",
+   "asset_extras_file": 12521,
+   "animation_extras_file": 12521,
+   "played_half_frames": 30,
+   "file_map": "lying-on-the-mat-pose-28",
+   "engine_csv": null,
+   "identical_to": []
+  },
+  {
+   "file": 12613,
+   "catalog_id": "lying-on-the-mat-pose-29",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-29.glb",
+   "asset_extras_file": 12613,
+   "animation_extras_file": 12613,
+   "played_half_frames": 16,
+   "file_map": "lying-on-the-mat-pose-29",
+   "engine_csv": {
+    "length": 16,
+    "end_code": 0,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12614,
+   "catalog_id": "lying-on-the-mat-pose-30",
+   "path": "shared/ground/lying/lying-on-the-mat-pose-30.glb",
+   "asset_extras_file": 12614,
+   "animation_extras_file": 12614,
+   "played_half_frames": 16,
+   "file_map": "lying-on-the-mat-pose-30",
+   "engine_csv": {
+    "length": 16,
+    "end_code": 0,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12244,
+   "catalog_id": "lying-on-the-mat-12244",
+   "path": "shared/ground/lying/lying-on-the-mat-12244.glb",
+   "asset_extras_file": 12244,
+   "animation_extras_file": 12244,
+   "played_half_frames": 16,
+   "file_map": null,
+   "engine_csv": null,
+   "identical_to": []
+  },
+  {
+   "file": 12308,
+   "catalog_id": "lying-on-the-mat-12308",
+   "path": "shared/ground/lying/lying-on-the-mat-12308.glb",
+   "asset_extras_file": 12308,
+   "animation_extras_file": 12308,
+   "played_half_frames": 30,
+   "file_map": null,
+   "engine_csv": null,
+   "identical_to": []
+  },
+  {
+   "file": 12318,
+   "catalog_id": "lying-on-the-mat-12318",
+   "path": "shared/ground/lying/lying-on-the-mat-12318.glb",
+   "asset_extras_file": 12318,
+   "animation_extras_file": 12318,
+   "played_half_frames": 30,
+   "file_map": null,
+   "engine_csv": null,
+   "identical_to": []
+  },
+  {
+   "file": 12620,
+   "catalog_id": "lying-on-the-mat-12620",
+   "path": "shared/ground/lying/lying-on-the-mat-12620.glb",
+   "asset_extras_file": 12620,
+   "animation_extras_file": 12620,
+   "played_half_frames": 60,
+   "file_map": null,
+   "engine_csv": {
+    "length": 61,
+    "end_code": 0,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12709,
+   "catalog_id": "lying-on-the-mat-12709",
+   "path": "shared/ground/lying/lying-on-the-mat-12709.glb",
+   "asset_extras_file": 12709,
+   "animation_extras_file": 12709,
+   "played_half_frames": 28,
+   "file_map": null,
+   "engine_csv": null,
+   "identical_to": []
+  },
+  {
+   "file": 12732,
+   "catalog_id": "lying-on-the-mat-12732",
+   "path": "shared/ground/lying/lying-on-the-mat-12732.glb",
+   "asset_extras_file": 12732,
+   "animation_extras_file": 12732,
+   "played_half_frames": 32,
+   "file_map": null,
+   "engine_csv": null,
+   "identical_to": []
+  },
+  {
+   "file": 12153,
+   "catalog_id": "getting-up-kind-1",
+   "path": "shared/ground/getting-up/getting-up-kind-1.glb",
+   "asset_extras_file": 12153,
+   "animation_extras_file": 12153,
+   "played_half_frames": 32,
+   "file_map": "getting-up-kind-1",
+   "engine_csv": {
+    "length": 33,
+    "end_code": 2,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12154,
+   "catalog_id": "getting-up-kind-1-step-2",
+   "path": "shared/ground/getting-up/getting-up-kind-1-step-2.glb",
+   "asset_extras_file": 12154,
+   "animation_extras_file": 12154,
+   "played_half_frames": 48,
+   "file_map": "getting-up-kind-1-step-2",
+   "engine_csv": {
+    "length": 48,
+    "end_code": 2,
+    "end_turn_deg": 90
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12155,
+   "catalog_id": "getting-up-kind-1-step-3",
+   "path": "shared/ground/getting-up/getting-up-kind-1-step-3.glb",
+   "asset_extras_file": 12155,
+   "animation_extras_file": 12155,
+   "played_half_frames": 80,
+   "file_map": "getting-up-kind-1-step-3",
+   "engine_csv": {
+    "length": 81,
+    "end_code": 2,
+    "end_turn_deg": -180
+   },
+   "identical_to": [
+    "getting-up-11931"
+   ]
+  },
+  {
+   "file": 12156,
+   "catalog_id": "getting-up-kind-1-step-4",
+   "path": "shared/ground/getting-up/getting-up-kind-1-step-4.glb",
+   "asset_extras_file": 12156,
+   "animation_extras_file": 12156,
+   "played_half_frames": 142,
+   "file_map": "getting-up-kind-1-step-4",
+   "engine_csv": {
+    "length": 142,
+    "end_code": 2,
+    "end_turn_deg": 160
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12158,
+   "catalog_id": "getting-up-kind-3",
+   "path": "shared/ground/getting-up/getting-up-kind-3.glb",
+   "asset_extras_file": 12158,
+   "animation_extras_file": 12158,
+   "played_half_frames": 28,
+   "file_map": "getting-up-kind-3",
+   "engine_csv": {
+    "length": 29,
+    "end_code": 2,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12159,
+   "catalog_id": "getting-up-kind-3-step-2",
+   "path": "shared/ground/getting-up/getting-up-kind-3-step-2.glb",
+   "asset_extras_file": 12159,
+   "animation_extras_file": 12159,
+   "played_half_frames": 54,
+   "file_map": "getting-up-kind-3-step-2",
+   "engine_csv": {
+    "length": 54,
+    "end_code": 2,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12160,
+   "catalog_id": "getting-up-kind-3-step-3",
+   "path": "shared/ground/getting-up/getting-up-kind-3-step-3.glb",
+   "asset_extras_file": 12160,
+   "animation_extras_file": 12160,
+   "played_half_frames": 80,
+   "file_map": "getting-up-kind-3-step-3",
+   "engine_csv": {
+    "length": 81,
+    "end_code": 2,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12161,
+   "catalog_id": "getting-up-kind-3-step-4",
+   "path": "shared/ground/getting-up/getting-up-kind-3-step-4.glb",
+   "asset_extras_file": 12161,
+   "animation_extras_file": 12161,
+   "played_half_frames": 132,
+   "file_map": "getting-up-kind-3-step-4",
+   "engine_csv": {
+    "length": 132,
+    "end_code": 2,
+    "end_turn_deg": -20
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12166,
+   "catalog_id": "getting-up-kind-8",
+   "path": "shared/ground/getting-up/getting-up-kind-8.glb",
+   "asset_extras_file": 12166,
+   "animation_extras_file": 12166,
+   "played_half_frames": 44,
+   "file_map": "getting-up-kind-8",
+   "engine_csv": {
+    "length": 45,
+    "end_code": 2,
+    "end_turn_deg": -180
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12203,
+   "catalog_id": "getting-up-12203",
+   "path": "shared/ground/getting-up/getting-up-12203.glb",
+   "asset_extras_file": 12203,
+   "animation_extras_file": 12203,
+   "played_half_frames": 30,
+   "file_map": null,
+   "engine_csv": null,
+   "identical_to": [
+    "getting-up-kind-6",
+    "getting-up-kind-6-step-2"
+   ]
+  },
+  {
+   "file": 12220,
+   "catalog_id": "getting-up-kind-6",
+   "path": "shared/ground/getting-up/getting-up-kind-6.glb",
+   "asset_extras_file": 12220,
+   "animation_extras_file": 12220,
+   "played_half_frames": 30,
+   "file_map": "getting-up-kind-6",
+   "engine_csv": null,
+   "identical_to": [
+    "getting-up-12203",
+    "getting-up-kind-6-step-2"
+   ]
+  },
+  {
+   "file": 12221,
+   "catalog_id": "getting-up-kind-6-step-2",
+   "path": "shared/ground/getting-up/getting-up-kind-6-step-2.glb",
+   "asset_extras_file": 12221,
+   "animation_extras_file": 12221,
+   "played_half_frames": 30,
+   "file_map": null,
+   "engine_csv": null,
+   "identical_to": [
+    "getting-up-12203",
+    "getting-up-kind-6"
+   ]
+  },
+  {
+   "file": 12222,
+   "catalog_id": "getting-up-kind-6-step-3",
+   "path": "shared/ground/getting-up/getting-up-kind-6-step-3.glb",
+   "asset_extras_file": 12222,
+   "animation_extras_file": 12222,
+   "played_half_frames": 106,
+   "file_map": null,
+   "engine_csv": null,
+   "identical_to": []
+  },
+  {
+   "file": 12228,
+   "catalog_id": "getting-up-12228",
+   "path": "shared/ground/getting-up/getting-up-12228.glb",
+   "asset_extras_file": 12228,
+   "animation_extras_file": 12228,
+   "played_half_frames": 24,
+   "file_map": null,
+   "engine_csv": null,
+   "identical_to": [
+    "getting-up-kind-7",
+    "getting-up-kind-7-step-2"
+   ]
+  },
+  {
+   "file": 12245,
+   "catalog_id": "getting-up-kind-7",
+   "path": "shared/ground/getting-up/getting-up-kind-7.glb",
+   "asset_extras_file": 12245,
+   "animation_extras_file": 12245,
+   "played_half_frames": 24,
+   "file_map": "getting-up-kind-7",
+   "engine_csv": null,
+   "identical_to": [
+    "getting-up-12228",
+    "getting-up-kind-7-step-2"
+   ]
+  },
+  {
+   "file": 12246,
+   "catalog_id": "getting-up-kind-7-step-2",
+   "path": "shared/ground/getting-up/getting-up-kind-7-step-2.glb",
+   "asset_extras_file": 12246,
+   "animation_extras_file": 12246,
+   "played_half_frames": 24,
+   "file_map": null,
+   "engine_csv": null,
+   "identical_to": [
+    "getting-up-12228",
+    "getting-up-kind-7"
+   ]
+  },
+  {
+   "file": 12247,
+   "catalog_id": "getting-up-kind-7-step-3",
+   "path": "shared/ground/getting-up/getting-up-kind-7-step-3.glb",
+   "asset_extras_file": 12247,
+   "animation_extras_file": 12247,
+   "played_half_frames": 88,
+   "file_map": null,
+   "engine_csv": null,
+   "identical_to": []
+  },
+  {
+   "file": 11931,
+   "catalog_id": "getting-up-11931",
+   "path": "shared/ground/getting-up/getting-up-11931.glb",
+   "asset_extras_file": 11931,
+   "animation_extras_file": 11931,
+   "played_half_frames": 80,
+   "file_map": null,
+   "engine_csv": null,
+   "identical_to": [
+    "getting-up-kind-1-step-3"
+   ]
+  },
+  {
+   "file": 12162,
+   "catalog_id": "falling-over-the-top-rope-12162",
+   "path": "shared/ropes/falling-over-the-top-rope-12162.glb",
+   "asset_extras_file": 12162,
+   "animation_extras_file": 12162,
+   "played_half_frames": 100,
+   "file_map": null,
+   "engine_csv": {
+    "length": 100,
+    "end_code": 4,
+    "end_turn_deg": 110
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12163,
+   "catalog_id": "falling-over-the-top-rope-12163",
+   "path": "shared/ropes/falling-over-the-top-rope-12163.glb",
+   "asset_extras_file": 12163,
+   "animation_extras_file": 12163,
+   "played_half_frames": 100,
+   "file_map": null,
+   "engine_csv": {
+    "length": 100,
+    "end_code": 4,
+    "end_turn_deg": 20
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12168,
+   "catalog_id": "going-down-on-one-knee-12168",
+   "path": "shared/referee/going-down-on-one-knee-12168.glb",
+   "asset_extras_file": 12168,
+   "animation_extras_file": 12168,
+   "played_half_frames": 10,
+   "file_map": "going-down-on-one-knee-12168",
+   "engine_csv": {
+    "length": 10,
+    "end_code": 2,
+    "end_turn_deg": 0
+   },
+   "identical_to": [
+    "going-down-on-one-knee-12169",
+    "going-down-on-one-knee-12170"
+   ]
+  },
+  {
+   "file": 12171,
+   "catalog_id": "getting-up-kind-4",
+   "path": "shared/ground/getting-up/getting-up-kind-4.glb",
+   "asset_extras_file": 12171,
+   "animation_extras_file": 12171,
+   "played_half_frames": 24,
+   "file_map": "getting-up-kind-4",
+   "engine_csv": {
+    "length": 24,
+    "end_code": 2,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12157,
+   "catalog_id": "getting-up-kind-2",
+   "path": "shared/ground/getting-up/getting-up-kind-2.glb",
+   "asset_extras_file": 12157,
+   "animation_extras_file": 12157,
+   "played_half_frames": 10,
+   "file_map": "getting-up-kind-2",
+   "engine_csv": {
+    "length": 10,
+    "end_code": 1,
+    "end_turn_deg": 0
+   },
+   "identical_to": [
+    "getting-up-11932"
+   ]
+  },
+  {
+   "file": 12172,
+   "catalog_id": "getting-up-kind-5",
+   "path": "shared/ground/getting-up/getting-up-kind-5.glb",
+   "asset_extras_file": 12172,
+   "animation_extras_file": 12172,
+   "played_half_frames": 28,
+   "file_map": "getting-up-kind-5",
+   "engine_csv": {
+    "length": 28,
+    "end_code": 1,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 11932,
+   "catalog_id": "getting-up-11932",
+   "path": "shared/ground/getting-up/getting-up-11932.glb",
+   "asset_extras_file": 11932,
+   "animation_extras_file": 11932,
+   "played_half_frames": 10,
+   "file_map": null,
+   "engine_csv": null,
+   "identical_to": [
+    "getting-up-kind-2"
+   ]
+  },
+  {
+   "file": 12556,
+   "catalog_id": "dazed-on-the-feet-kind-1",
+   "path": "shared/standing/stances/dazed-on-the-feet-kind-1.glb",
+   "asset_extras_file": 12556,
+   "animation_extras_file": 12556,
+   "played_half_frames": 54,
+   "file_map": "dazed-on-the-feet-kind-1",
+   "engine_csv": {
+    "length": 54,
+    "end_code": 4,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12557,
+   "catalog_id": "dazed-on-the-feet-kind-2",
+   "path": "shared/standing/stances/dazed-on-the-feet-kind-2.glb",
+   "asset_extras_file": 12557,
+   "animation_extras_file": 12557,
+   "played_half_frames": 24,
+   "file_map": "dazed-on-the-feet-kind-2",
+   "engine_csv": {
+    "length": 25,
+    "end_code": 1,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12558,
+   "catalog_id": "dazed-on-the-feet-kind-3",
+   "path": "shared/standing/stances/dazed-on-the-feet-kind-3.glb",
+   "asset_extras_file": 12558,
+   "animation_extras_file": 12558,
+   "played_half_frames": 22,
+   "file_map": "dazed-on-the-feet-kind-3",
+   "engine_csv": {
+    "length": 22,
+    "end_code": 4,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12559,
+   "catalog_id": "dazed-on-the-feet-kind-4",
+   "path": "shared/standing/stances/dazed-on-the-feet-kind-4.glb",
+   "asset_extras_file": 12559,
+   "animation_extras_file": 12559,
+   "played_half_frames": 13,
+   "file_map": "dazed-on-the-feet-kind-4",
+   "engine_csv": {
+    "length": 13,
+    "end_code": 1,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12562,
+   "catalog_id": "doubled-over-after-a-move",
+   "path": "shared/standing/stances/doubled-over-after-a-move.glb",
+   "asset_extras_file": 12562,
+   "animation_extras_file": 12562,
+   "played_half_frames": 18,
+   "file_map": "doubled-over-after-a-move",
+   "engine_csv": {
+    "length": 19,
+    "end_code": 0,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12563,
+   "catalog_id": "doubled-over-after-a-move-straightening-up",
+   "path": "shared/standing/stances/doubled-over-after-a-move-straightening-up.glb",
+   "asset_extras_file": 12563,
+   "animation_extras_file": 12563,
+   "played_half_frames": 7,
+   "file_map": "doubled-over-after-a-move-straightening-up",
+   "engine_csv": {
+    "length": 7,
+    "end_code": 1,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12135,
+   "catalog_id": "rolling-sideways-on-the-mat-one-way",
+   "path": "shared/ground/rolling/rolling-sideways-on-the-mat-one-way.glb",
+   "asset_extras_file": 12135,
+   "animation_extras_file": 12135,
+   "played_half_frames": 14,
+   "file_map": "rolling-sideways-on-the-mat-one-way",
+   "engine_csv": {
+    "length": 15,
+    "end_code": 0,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12136,
+   "catalog_id": "rolling-sideways-on-the-mat-one-way-other-side",
+   "path": "shared/ground/rolling/rolling-sideways-on-the-mat-one-way-other-side.glb",
+   "asset_extras_file": 12136,
+   "animation_extras_file": 12136,
+   "played_half_frames": 14,
+   "file_map": "rolling-sideways-on-the-mat-one-way-other-side",
+   "engine_csv": {
+    "length": 15,
+    "end_code": 0,
+    "end_turn_deg": 0
+   },
+   "identical_to": [
+    "rolling-sideways-on-the-mat-other-way-other-side"
+   ]
+  },
+  {
+   "file": 12137,
+   "catalog_id": "rolling-sideways-on-the-mat-other-way",
+   "path": "shared/ground/rolling/rolling-sideways-on-the-mat-other-way.glb",
+   "asset_extras_file": 12137,
+   "animation_extras_file": 12137,
+   "played_half_frames": 14,
+   "file_map": "rolling-sideways-on-the-mat-other-way",
+   "engine_csv": {
+    "length": 15,
+    "end_code": 0,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12138,
+   "catalog_id": "rolling-sideways-on-the-mat-other-way-other-side",
+   "path": "shared/ground/rolling/rolling-sideways-on-the-mat-other-way-other-side.glb",
+   "asset_extras_file": 12138,
+   "animation_extras_file": 12138,
+   "played_half_frames": 14,
+   "file_map": "rolling-sideways-on-the-mat-other-way-other-side",
+   "engine_csv": {
+    "length": 15,
+    "end_code": 0,
+    "end_turn_deg": 0
+   },
+   "identical_to": [
+    "rolling-sideways-on-the-mat-one-way-other-side"
+   ]
+  },
+  {
+   "file": 12139,
+   "catalog_id": "rolling-sideways-on-the-mat-rolling-on-one-way",
+   "path": "shared/ground/rolling/rolling-sideways-on-the-mat-rolling-on-one-way.glb",
+   "asset_extras_file": 12139,
+   "animation_extras_file": 12139,
+   "played_half_frames": 22,
+   "file_map": "rolling-sideways-on-the-mat-rolling-on-one-way",
+   "engine_csv": {
+    "length": 23,
+    "end_code": 0,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12140,
+   "catalog_id": "rolling-sideways-on-the-mat-rolling-on-other-way",
+   "path": "shared/ground/rolling/rolling-sideways-on-the-mat-rolling-on-other-way.glb",
+   "asset_extras_file": 12140,
+   "animation_extras_file": 12140,
+   "played_half_frames": 22,
+   "file_map": "rolling-sideways-on-the-mat-rolling-on-other-way",
+   "engine_csv": {
+    "length": 23,
+    "end_code": 0,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12204,
+   "catalog_id": "rolling-on-the-mat-kind-1",
+   "path": "shared/ground/rolling/rolling-on-the-mat-kind-1.glb",
+   "asset_extras_file": 12204,
+   "animation_extras_file": 12204,
+   "played_half_frames": 18,
+   "file_map": "rolling-on-the-mat-kind-1",
+   "engine_csv": {
+    "length": 18,
+    "end_code": 20,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12218,
+   "catalog_id": "rolling-on-the-mat-kind-2",
+   "path": "shared/ground/rolling/rolling-on-the-mat-kind-2.glb",
+   "asset_extras_file": 12218,
+   "animation_extras_file": 12218,
+   "played_half_frames": 14,
+   "file_map": "rolling-on-the-mat-kind-2",
+   "engine_csv": {
+    "length": 15,
+    "end_code": 44,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12229,
+   "catalog_id": "rolling-on-the-mat-kind-3",
+   "path": "shared/ground/rolling/rolling-on-the-mat-kind-3.glb",
+   "asset_extras_file": 12229,
+   "animation_extras_file": 12229,
+   "played_half_frames": 22,
+   "file_map": "rolling-on-the-mat-kind-3",
+   "engine_csv": {
+    "length": 22,
+    "end_code": 21,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12243,
+   "catalog_id": "rolling-on-the-mat-kind-4",
+   "path": "shared/ground/rolling/rolling-on-the-mat-kind-4.glb",
+   "asset_extras_file": 12243,
+   "animation_extras_file": 12243,
+   "played_half_frames": 14,
+   "file_map": "rolling-on-the-mat-kind-4",
+   "engine_csv": {
+    "length": 15,
+    "end_code": 45,
+    "end_turn_deg": 0
+   },
+   "identical_to": []
+  },
+  {
+   "file": 12076,
+   "catalog_id": "hanging-upside-down-in-the-corner",
+   "path": "shared/turnbuckle/corner/hanging-upside-down-in-the-corner.glb",
+   "asset_extras_file": 12076,
+   "animation_extras_file": 12076,
+   "played_half_frames": 44,
+   "file_map": null,
+   "engine_csv": null,
+   "identical_to": []
+  },
+  {
+   "file": 12081,
+   "catalog_id": "hanging-upside-down-in-the-corner-dropping-down",
+   "path": "shared/turnbuckle/corner/hanging-upside-down-in-the-corner-dropping-down.glb",
+   "asset_extras_file": 12081,
+   "animation_extras_file": 12081,
+   "played_half_frames": 28,
+   "file_map": null,
+   "engine_csv": null,
+   "identical_to": []
+  },
+  {
+   "file": 12079,
+   "catalog_id": "hit-by-a-strike-other-reaction-kind-3",
+   "path": "shared/hit-reactions/hit-by-a-strike-other-reaction-kind-3.glb",
+   "asset_extras_file": 12079,
+   "animation_extras_file": 12079,
+   "played_half_frames": 12,
+   "file_map": "hit-by-a-strike-other-reaction-kind-3",
+   "engine_csv": {
+    "length": 13,
+    "end_code": 10,
+    "end_turn_deg": -0.4
+   },
+   "identical_to": []
+  },
+  {
+   "file": 11737,
+   "catalog_id": "standing-movement-style-0",
+   "path": "shared/standing/stances/standing-movement-style-0.glb",
+   "asset_extras_file": 11737,
+   "animation_extras_file": 11737,
+   "played_half_frames": 30,
+   "file_map": "standing-movement-style-0",
+   "engine_csv": {
+    "length": 30,
+    "end_code": 1,
+    "end_turn_deg": -0.4
+   },
+   "identical_to": []
+  }
+ ],
+ "state_rows": {
+  "49": {
+   "state_id": "49",
+   "handler": "0x800e7fc0",
+   "anvil_family_label": "",
+   "label": "lying on the mat",
+   "role": "self",
+   "multi_step": "yes",
+   "accepts_input": "A/B/L/R mash; stick tilted holds the count at 0",
+   "entered_from": "end codes 20–47",
+   "leaves_to": "79 getting up, 153 rolling",
+   "timing_rule": "B4 = 3·lastDmg+180−(HP+spirit)/2−80·K (×1.5/×0.65 by location; 0 in Special!); −1/update, mash every 4th accepted press −1",
+   "tag": "Confirmed",
+   "slots_played_const": "",
+   "chance_types_rolled": "7",
+   "static_setter_targets": "79 153",
+   "sample_animations": "",
+   "notes\r": "type 7 roll on entry (meaning unverified)\r"
+  },
+  "50": {
+   "state_id": "50",
+   "handler": "0x800e848c",
+   "anvil_family_label": "Dazed on the feet",
+   "label": "dazed on the feet",
+   "role": "self",
+   "multi_step": "not detected",
+   "accepts_input": "mash; R/L/A just pressed → dazed counter rolls 12/13",
+   "entered_from": "end code 4",
+   "leaves_to": "1",
+   "timing_rule": "stun type 2",
+   "tag": "Confirmed",
+   "slots_played_const": "",
+   "chance_types_rolled": "",
+   "static_setter_targets": "81 82 198 202",
+   "sample_animations": "Dazed on the feet, kind 3",
+   "notes\r": "\r"
+  },
+  "51": {
+   "state_id": "51",
+   "handler": "0x800e866c",
+   "anvil_family_label": "Doubled over after a move",
+   "label": "doubled over after a move",
+   "role": "self",
+   "multi_step": "not detected",
+   "accepts_input": "mash; counter roll 15",
+   "entered_from": "end code 3",
+   "leaves_to": "1",
+   "timing_rule": "stun type 2",
+   "tag": "Confirmed",
+   "slots_played_const": "",
+   "chance_types_rolled": "",
+   "static_setter_targets": "1",
+   "sample_animations": "Doubled over after a move, straightening up",
+   "notes\r": "\r"
+  },
+  "52": {
+   "state_id": "52",
+   "handler": "0x8010ed30",
+   "anvil_family_label": "Hanging upside down in the corner",
+   "label": "hanging upside down in the corner (tree of woe)",
+   "role": "self",
+   "multi_step": "not detected",
+   "accepts_input": "mash",
+   "entered_from": "end code 10",
+   "leaves_to": "—",
+   "timing_rule": "stun type 7 = (100−(spirit/2+HP/4))×8 strong / ×4",
+   "tag": "Confirmed",
+   "slots_played_const": "",
+   "chance_types_rolled": "",
+   "static_setter_targets": "81 82",
+   "sample_animations": "Hanging upside down in the corner",
+   "notes\r": "\r"
+  },
+  "78": {
+   "state_id": "78",
+   "handler": "0x8013f9dc",
+   "anvil_family_label": "Getting up",
+   "label": "getting up (variant)",
+   "role": "self",
+   "multi_step": "yes",
+   "accepts_input": "—",
+   "entered_from": "49",
+   "leaves_to": "1",
+   "timing_rule": "anim (12153–12172)",
+   "tag": "Data",
+   "slots_played_const": "",
+   "chance_types_rolled": "",
+   "static_setter_targets": "27 70 71 81 82",
+   "sample_animations": "Getting up, kind 2 | Getting up, kind 4",
+   "notes\r": "\r"
+  },
+  "79": {
+   "state_id": "79",
+   "handler": "0x8013fbb8",
+   "anvil_family_label": "Getting up",
+   "label": "getting up",
+   "role": "self",
+   "multi_step": "yes",
+   "accepts_input": "—",
+   "entered_from": "49 (B4<0)",
+   "leaves_to": "1",
+   "timing_rule": "anim (12153–12172)",
+   "tag": "Confirmed",
+   "slots_played_const": "",
+   "chance_types_rolled": "",
+   "static_setter_targets": "27 37 48 80",
+   "sample_animations": "Getting up, kind 4 | Getting up, kind 5",
+   "notes\r": "\r"
+  },
+  "153": {
+   "state_id": "153",
+   "handler": "0x8011f590",
+   "anvil_family_label": "Rolling sideways on the mat",
+   "label": "rolling sideways on the mat",
+   "role": "self",
+   "multi_step": "not detected",
+   "accepts_input": "—",
+   "entered_from": "49 (+0x94&1)",
+   "leaves_to": "—",
+   "timing_rule": "anim 15–23",
+   "tag": "Confirmed",
+   "slots_played_const": "",
+   "chance_types_rolled": "",
+   "static_setter_targets": "",
+   "sample_animations": "",
+   "notes\r": "\r"
+  }
+ },
+ "lying_poses": [
+  {
+   "pose": 1,
+   "code_by_pattern": 20,
+   "file": 12877,
+   "csv_end_code": 20,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0,
+    "max": 0
+   },
+   "largest_in_clip_step": 1,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 18,
+   "selected_get_up": 12153,
+   "pose_vs_get_up_start": {
+    "mean": 1.7,
+    "max": 6.7
+   }
+  },
+  {
+   "pose": 2,
+   "code_by_pattern": 21,
+   "file": 12878,
+   "csv_end_code": 21,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0,
+    "max": 0
+   },
+   "largest_in_clip_step": 1,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 19,
+   "selected_get_up": 12158,
+   "pose_vs_get_up_start": {
+    "mean": 2.4,
+    "max": 5.9
+   }
+  },
+  {
+   "pose": 3,
+   "code_by_pattern": 22,
+   "file": 12879,
+   "csv_end_code": 22,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0.3,
+    "max": 0.8
+   },
+   "largest_in_clip_step": 2.5,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 20,
+   "selected_get_up": 12153,
+   "pose_vs_get_up_start": {
+    "mean": 36.5,
+    "max": 94.4
+   }
+  },
+  {
+   "pose": 4,
+   "code_by_pattern": 23,
+   "file": 12880,
+   "csv_end_code": 23,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0.4,
+    "max": 1
+   },
+   "largest_in_clip_step": 1.5,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 26,
+   "selected_get_up": 12158,
+   "pose_vs_get_up_start": {
+    "mean": 32.8,
+    "max": 91.1
+   }
+  },
+  {
+   "pose": 5,
+   "code_by_pattern": 24,
+   "file": 12881,
+   "csv_end_code": 24,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0.5,
+    "max": 1
+   },
+   "largest_in_clip_step": 2.6,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 18,
+   "selected_get_up": 12153,
+   "pose_vs_get_up_start": {
+    "mean": 23.8,
+    "max": 55.8
+   }
+  },
+  {
+   "pose": 6,
+   "code_by_pattern": 25,
+   "file": 12882,
+   "csv_end_code": 25,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0.5,
+    "max": 1.1
+   },
+   "largest_in_clip_step": 1.5,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 19,
+   "selected_get_up": 12158,
+   "pose_vs_get_up_start": {
+    "mean": 29.1,
+    "max": 94.8
+   }
+  },
+  {
+   "pose": 7,
+   "code_by_pattern": 26,
+   "file": 12883,
+   "csv_end_code": 26,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0.7,
+    "max": 1.7
+   },
+   "largest_in_clip_step": 2.5,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 18,
+   "selected_get_up": 12153,
+   "pose_vs_get_up_start": {
+    "mean": 24.3,
+    "max": 64
+   }
+  },
+  {
+   "pose": 8,
+   "code_by_pattern": 27,
+   "file": 12884,
+   "csv_end_code": 27,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 1.3,
+    "max": 2
+   },
+   "largest_in_clip_step": 1.3,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 20,
+   "selected_get_up": 12158,
+   "pose_vs_get_up_start": {
+    "mean": 31,
+    "max": 101
+   }
+  },
+  {
+   "pose": 9,
+   "code_by_pattern": 28,
+   "file": 12885,
+   "csv_end_code": 28,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0.9,
+    "max": 1.7
+   },
+   "largest_in_clip_step": 2.4,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 22,
+   "selected_get_up": 12153,
+   "pose_vs_get_up_start": {
+    "mean": 25.2,
+    "max": 67.5
+   }
+  },
+  {
+   "pose": 10,
+   "code_by_pattern": 29,
+   "file": 12886,
+   "csv_end_code": 29,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0.8,
+    "max": 1.5
+   },
+   "largest_in_clip_step": 2.3,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 21,
+   "selected_get_up": 12158,
+   "pose_vs_get_up_start": {
+    "mean": 14.4,
+    "max": 47.9
+   }
+  },
+  {
+   "pose": 11,
+   "code_by_pattern": 30,
+   "file": 12887,
+   "csv_end_code": 30,
+   "csv_length": 33,
+   "played_half_frames": 32,
+   "first_vs_last": {
+    "mean": 0.7,
+    "max": 1.4
+   },
+   "largest_in_clip_step": 3.4,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 17,
+   "selected_get_up": 12153,
+   "pose_vs_get_up_start": {
+    "mean": 14.8,
+    "max": 43.9
+   }
+  },
+  {
+   "pose": 12,
+   "code_by_pattern": 31,
+   "file": 12888,
+   "csv_end_code": 31,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0.5,
+    "max": 1.2
+   },
+   "largest_in_clip_step": 2,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 24,
+   "selected_get_up": 12158,
+   "pose_vs_get_up_start": {
+    "mean": 18.2,
+    "max": 58.5
+   }
+  },
+  {
+   "pose": 13,
+   "code_by_pattern": 32,
+   "file": 12889,
+   "csv_end_code": 32,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0.6,
+    "max": 1.3
+   },
+   "largest_in_clip_step": 3.5,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 15,
+   "selected_get_up": 12153,
+   "pose_vs_get_up_start": {
+    "mean": 24.4,
+    "max": 60.2
+   }
+  },
+  {
+   "pose": 14,
+   "code_by_pattern": 33,
+   "file": 12890,
+   "csv_end_code": 33,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0.4,
+    "max": 0.7
+   },
+   "largest_in_clip_step": 2.5,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 32,
+   "selected_get_up": 12158,
+   "pose_vs_get_up_start": {
+    "mean": 29.2,
+    "max": 64.4
+   }
+  },
+  {
+   "pose": 15,
+   "code_by_pattern": 34,
+   "file": 12891,
+   "csv_end_code": 34,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0.4,
+    "max": 1.1
+   },
+   "largest_in_clip_step": 4,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 15,
+   "selected_get_up": 12153,
+   "pose_vs_get_up_start": {
+    "mean": 25,
+    "max": 59
+   }
+  },
+  {
+   "pose": 16,
+   "code_by_pattern": 35,
+   "file": 12892,
+   "csv_end_code": 35,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0.8,
+    "max": 1.7
+   },
+   "largest_in_clip_step": 5.2,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 32,
+   "selected_get_up": 12158,
+   "pose_vs_get_up_start": {
+    "mean": 27.2,
+    "max": 69.3
+   }
+  },
+  {
+   "pose": 17,
+   "code_by_pattern": 36,
+   "file": 12893,
+   "csv_end_code": 36,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0,
+    "max": 0
+   },
+   "largest_in_clip_step": 4,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 18,
+   "selected_get_up": 12153,
+   "pose_vs_get_up_start": {
+    "mean": 23.8,
+    "max": 56.8
+   }
+  },
+  {
+   "pose": 18,
+   "code_by_pattern": 37,
+   "file": 12894,
+   "csv_end_code": 37,
+   "csv_length": 30,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0,
+    "max": 0
+   },
+   "largest_in_clip_step": 2.8,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 36,
+   "selected_get_up": 12158,
+   "pose_vs_get_up_start": {
+    "mean": 25.7,
+    "max": 51.1
+   }
+  },
+  {
+   "pose": 19,
+   "code_by_pattern": 38,
+   "file": 12895,
+   "csv_end_code": 38,
+   "csv_length": 45,
+   "played_half_frames": 44,
+   "first_vs_last": {
+    "mean": 0.1,
+    "max": 0.5
+   },
+   "largest_in_clip_step": 5.9,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 18,
+   "selected_get_up": 12153,
+   "pose_vs_get_up_start": {
+    "mean": 6.6,
+    "max": 16.5
+   }
+  },
+  {
+   "pose": 20,
+   "code_by_pattern": 39,
+   "file": 12896,
+   "csv_end_code": 39,
+   "csv_length": 45,
+   "played_half_frames": 44,
+   "first_vs_last": {
+    "mean": 0.1,
+    "max": 0.5
+   },
+   "largest_in_clip_step": 3.2,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 19,
+   "selected_get_up": 12158,
+   "pose_vs_get_up_start": {
+    "mean": 4.9,
+    "max": 17.9
+   }
+  },
+  {
+   "pose": 21,
+   "code_by_pattern": 40,
+   "file": 12897,
+   "csv_end_code": 40,
+   "csv_length": 31,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0.7,
+    "max": 1.2
+   },
+   "largest_in_clip_step": 16.2,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 18,
+   "selected_get_up": 12153,
+   "pose_vs_get_up_start": {
+    "mean": 29.3,
+    "max": 92.8
+   }
+  },
+  {
+   "pose": 22,
+   "code_by_pattern": 41,
+   "file": 12898,
+   "csv_end_code": 41,
+   "csv_length": 20,
+   "played_half_frames": 20,
+   "first_vs_last": {
+    "mean": 0.6,
+    "max": 1.7
+   },
+   "largest_in_clip_step": 10.8,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 25,
+   "selected_get_up": 12158,
+   "pose_vs_get_up_start": {
+    "mean": 33.4,
+    "max": 109.4
+   }
+  },
+  {
+   "pose": 23,
+   "code_by_pattern": 42,
+   "file": 12899,
+   "csv_end_code": 42,
+   "csv_length": 31,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 2.2,
+    "max": 4.3
+   },
+   "largest_in_clip_step": 19.2,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 13,
+   "selected_get_up": 12153,
+   "pose_vs_get_up_start": {
+    "mean": 22.8,
+    "max": 78.5
+   }
+  },
+  {
+   "pose": 24,
+   "code_by_pattern": 43,
+   "file": 12900,
+   "csv_end_code": 43,
+   "csv_length": 22,
+   "played_half_frames": 22,
+   "first_vs_last": {
+    "mean": 0.3,
+    "max": 1.2
+   },
+   "largest_in_clip_step": 7.5,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 25,
+   "selected_get_up": 12158,
+   "pose_vs_get_up_start": {
+    "mean": 24.3,
+    "max": 76.5
+   }
+  },
+  {
+   "pose": 25,
+   "code_by_pattern": 44,
+   "file": 12202,
+   "csv_end_code": null,
+   "csv_length": null,
+   "played_half_frames": 42,
+   "first_vs_last": {
+    "mean": 0.3,
+    "max": 0.7
+   },
+   "largest_in_clip_step": 1.1,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 14,
+   "selected_get_up": 12220,
+   "pose_vs_get_up_start": {
+    "mean": 1.3,
+    "max": 1.7
+   }
+  },
+  {
+   "pose": 26,
+   "code_by_pattern": 45,
+   "file": 12227,
+   "csv_end_code": null,
+   "csv_length": null,
+   "played_half_frames": 42,
+   "first_vs_last": {
+    "mean": 0.4,
+    "max": 1
+   },
+   "largest_in_clip_step": 1.6,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 47,
+   "selected_get_up": 12245,
+   "pose_vs_get_up_start": {
+    "mean": 1.7,
+    "max": 2.4
+   }
+  },
+  {
+   "pose": 27,
+   "code_by_pattern": 46,
+   "file": 12520,
+   "csv_end_code": null,
+   "csv_length": null,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0,
+    "max": 0
+   },
+   "largest_in_clip_step": 1,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 18,
+   "selected_get_up": 12153,
+   "pose_vs_get_up_start": {
+    "mean": 3.3,
+    "max": 11.3
+   }
+  },
+  {
+   "pose": 28,
+   "code_by_pattern": 47,
+   "file": 12521,
+   "csv_end_code": null,
+   "csv_length": null,
+   "played_half_frames": 30,
+   "first_vs_last": {
+    "mean": 0,
+    "max": 0
+   },
+   "largest_in_clip_step": 0.9,
+   "root_travel_xz": [
+    0,
+    0
+   ],
+   "pelvis_y": 18,
+   "selected_get_up": 12158,
+   "pose_vs_get_up_start": {
+    "mean": 5.1,
+    "max": 13
+   }
+  }
+ ],
+ "end_code_to_lying_pose": {
+  "decoded_files": 710,
+  "files_without_glb": 0,
+  "closest_is_expected": 677,
+  "of": 710,
+  "by_code": {
+   "20": {
+    "expected_pose": 1,
+    "expected_file": 12877,
+    "files": 270,
+    "closest_is_expected": 261,
+    "closest_other": {
+     "12895": 9
+    },
+    "expected_pose_mean": {
+     "median": 1.2,
+     "p90": 3.4,
+     "max": 92.2
+    },
+    "expected_pose_max": {
+     "median": 2.5,
+     "p90": 8.4,
+     "max": 93.5
+    }
+   },
+   "21": {
+    "expected_pose": 2,
+    "expected_file": 12878,
+    "files": 91,
+    "closest_is_expected": 73,
+    "closest_other": {
+     "12521": 1,
+     "12896": 17
+    },
+    "expected_pose_mean": {
+     "median": 1.7,
+     "p90": 89.6,
+     "max": 91.9
+    },
+    "expected_pose_max": {
+     "median": 3.2,
+     "p90": 91.4,
+     "max": 94.9
+    }
+   },
+   "22": {
+    "expected_pose": 3,
+    "expected_file": 12879,
+    "files": 25,
+    "closest_is_expected": 23,
+    "closest_other": {
+     "12897": 2
+    },
+    "expected_pose_mean": {
+     "median": 2.7,
+     "p90": 4.3,
+     "max": 89.4
+    },
+    "expected_pose_max": {
+     "median": 6,
+     "p90": 10.2,
+     "max": 91.8
+    }
+   },
+   "23": {
+    "expected_pose": 4,
+    "expected_file": 12880,
+    "files": 13,
+    "closest_is_expected": 13,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 1.1,
+     "p90": 1.9,
+     "max": 2.5
+    },
+    "expected_pose_max": {
+     "median": 3.2,
+     "p90": 4.3,
+     "max": 4.4
+    }
+   },
+   "24": {
+    "expected_pose": 5,
+    "expected_file": 12881,
+    "files": 1,
+    "closest_is_expected": 1,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 2.3,
+     "p90": 2.3,
+     "max": 2.3
+    },
+    "expected_pose_max": {
+     "median": 6.4,
+     "p90": 6.4,
+     "max": 6.4
+    }
+   },
+   "25": {
+    "expected_pose": 6,
+    "expected_file": 12882,
+    "files": 1,
+    "closest_is_expected": 1,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 2.1,
+     "p90": 2.1,
+     "max": 2.1
+    },
+    "expected_pose_max": {
+     "median": 5.8,
+     "p90": 5.8,
+     "max": 5.8
+    }
+   },
+   "26": {
+    "expected_pose": 7,
+    "expected_file": 12883,
+    "files": 1,
+    "closest_is_expected": 1,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 1.5,
+     "p90": 1.5,
+     "max": 1.5
+    },
+    "expected_pose_max": {
+     "median": 3.3,
+     "p90": 3.3,
+     "max": 3.3
+    }
+   },
+   "27": {
+    "expected_pose": 8,
+    "expected_file": 12884,
+    "files": 1,
+    "closest_is_expected": 1,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 1.6,
+     "p90": 1.6,
+     "max": 1.6
+    },
+    "expected_pose_max": {
+     "median": 3.9,
+     "p90": 3.9,
+     "max": 3.9
+    }
+   },
+   "28": {
+    "expected_pose": 9,
+    "expected_file": 12885,
+    "files": 32,
+    "closest_is_expected": 30,
+    "closest_other": {
+     "12895": 2
+    },
+    "expected_pose_mean": {
+     "median": 1.8,
+     "p90": 3.6,
+     "max": 88.6
+    },
+    "expected_pose_max": {
+     "median": 4.3,
+     "p90": 6.9,
+     "max": 90
+    }
+   },
+   "29": {
+    "expected_pose": 10,
+    "expected_file": 12886,
+    "files": 4,
+    "closest_is_expected": 3,
+    "closest_other": {
+     "12896": 1
+    },
+    "expected_pose_mean": {
+     "median": 2.8,
+     "p90": 90.8,
+     "max": 90.8
+    },
+    "expected_pose_max": {
+     "median": 6.4,
+     "p90": 91.8,
+     "max": 91.8
+    }
+   },
+   "30": {
+    "expected_pose": 11,
+    "expected_file": 12887,
+    "files": 7,
+    "closest_is_expected": 7,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 8.1,
+     "p90": 8.4,
+     "max": 8.4
+    },
+    "expected_pose_max": {
+     "median": 35.9,
+     "p90": 37.3,
+     "max": 37.3
+    }
+   },
+   "31": {
+    "expected_pose": 12,
+    "expected_file": 12888,
+    "files": 7,
+    "closest_is_expected": 7,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 1.5,
+     "p90": 2.6,
+     "max": 2.6
+    },
+    "expected_pose_max": {
+     "median": 3.2,
+     "p90": 5.8,
+     "max": 5.8
+    }
+   },
+   "32": {
+    "expected_pose": 13,
+    "expected_file": 12889,
+    "files": 8,
+    "closest_is_expected": 8,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 1.1,
+     "p90": 1.8,
+     "max": 1.8
+    },
+    "expected_pose_max": {
+     "median": 3.2,
+     "p90": 4.3,
+     "max": 4.3
+    }
+   },
+   "33": {
+    "expected_pose": 14,
+    "expected_file": 12890,
+    "files": 2,
+    "closest_is_expected": 2,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 2.8,
+     "p90": 2.8,
+     "max": 2.8
+    },
+    "expected_pose_max": {
+     "median": 6.1,
+     "p90": 6.1,
+     "max": 6.1
+    }
+   },
+   "34": {
+    "expected_pose": 15,
+    "expected_file": 12891,
+    "files": 10,
+    "closest_is_expected": 10,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 1.9,
+     "p90": 2.7,
+     "max": 2.7
+    },
+    "expected_pose_max": {
+     "median": 3.7,
+     "p90": 6.5,
+     "max": 6.5
+    }
+   },
+   "35": {
+    "expected_pose": 16,
+    "expected_file": 12892,
+    "files": 3,
+    "closest_is_expected": 3,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 1.1,
+     "p90": 1.1,
+     "max": 1.1
+    },
+    "expected_pose_max": {
+     "median": 1.9,
+     "p90": 2.6,
+     "max": 2.6
+    }
+   },
+   "36": {
+    "expected_pose": 17,
+    "expected_file": 12893,
+    "files": 7,
+    "closest_is_expected": 7,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 1.2,
+     "p90": 4,
+     "max": 4
+    },
+    "expected_pose_max": {
+     "median": 2.7,
+     "p90": 7.2,
+     "max": 7.2
+    }
+   },
+   "38": {
+    "expected_pose": 19,
+    "expected_file": 12895,
+    "files": 119,
+    "closest_is_expected": 118,
+    "closest_other": {
+     "12877": 1
+    },
+    "expected_pose_mean": {
+     "median": 1.3,
+     "p90": 2.3,
+     "max": 90.8
+    },
+    "expected_pose_max": {
+     "median": 2.2,
+     "p90": 6.4,
+     "max": 91.5
+    }
+   },
+   "39": {
+    "expected_pose": 20,
+    "expected_file": 12896,
+    "files": 26,
+    "closest_is_expected": 26,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 1.3,
+     "p90": 1.9,
+     "max": 2.1
+    },
+    "expected_pose_max": {
+     "median": 2.5,
+     "p90": 4.2,
+     "max": 6.5
+    }
+   },
+   "40": {
+    "expected_pose": 21,
+    "expected_file": 12897,
+    "files": 2,
+    "closest_is_expected": 2,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 4.2,
+     "p90": 4.2,
+     "max": 4.2
+    },
+    "expected_pose_max": {
+     "median": 6,
+     "p90": 6,
+     "max": 6
+    }
+   },
+   "41": {
+    "expected_pose": 22,
+    "expected_file": 12898,
+    "files": 2,
+    "closest_is_expected": 2,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 2.4,
+     "p90": 2.4,
+     "max": 2.4
+    },
+    "expected_pose_max": {
+     "median": 4.6,
+     "p90": 4.6,
+     "max": 4.6
+    }
+   },
+   "42": {
+    "expected_pose": 23,
+    "expected_file": 12899,
+    "files": 2,
+    "closest_is_expected": 2,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 2.6,
+     "p90": 2.6,
+     "max": 2.6
+    },
+    "expected_pose_max": {
+     "median": 4.5,
+     "p90": 4.5,
+     "max": 4.5
+    }
+   },
+   "44": {
+    "expected_pose": 25,
+    "expected_file": 12202,
+    "files": 9,
+    "closest_is_expected": 9,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 1.1,
+     "p90": 1.6,
+     "max": 1.6
+    },
+    "expected_pose_max": {
+     "median": 1.9,
+     "p90": 2.7,
+     "max": 2.7
+    }
+   },
+   "45": {
+    "expected_pose": 26,
+    "expected_file": 12227,
+    "files": 13,
+    "closest_is_expected": 13,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 1.1,
+     "p90": 2,
+     "max": 2.5
+    },
+    "expected_pose_max": {
+     "median": 2.1,
+     "p90": 3.4,
+     "max": 3.7
+    }
+   },
+   "46": {
+    "expected_pose": 27,
+    "expected_file": 12520,
+    "files": 47,
+    "closest_is_expected": 47,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 1.3,
+     "p90": 2.9,
+     "max": 3.5
+    },
+    "expected_pose_max": {
+     "median": 2.1,
+     "p90": 11.5,
+     "max": 16.6
+    }
+   },
+   "47": {
+    "expected_pose": 28,
+    "expected_file": 12521,
+    "files": 7,
+    "closest_is_expected": 7,
+    "closest_other": {},
+    "expected_pose_mean": {
+     "median": 0.8,
+     "p90": 2.9,
+     "max": 2.9
+    },
+    "expected_pose_max": {
+     "median": 2.5,
+     "p90": 4.3,
+     "max": 4.3
+    }
+   }
+  }
+ },
+ "getup_from_lying": [
+  {
+   "file": 12153,
+   "name": "Getting up, kind 1",
+   "played_half_frames": 32,
+   "csv": {
+    "length": 33,
+    "end_code": 2,
+    "end_turn_deg": 0
+   },
+   "closest_start_poses": [
+    {
+     "pose": 1,
+     "code": 20,
+     "mean": 1.7,
+     "max": 6.7
+    },
+    {
+     "pose": 27,
+     "code": 46,
+     "mean": 3.3,
+     "max": 11.3
+    },
+    {
+     "pose": 19,
+     "code": 38,
+     "mean": 6.6,
+     "max": 16.5
+    },
+    {
+     "pose": 11,
+     "code": 30,
+     "mean": 14.8,
+     "max": 43.9
+    }
+   ],
+   "end_pelvis_y": 68,
+   "end_vs_kneel_hold_at_csv_turn": {
+    "mean": 1.9,
+    "max": 6.1
+   },
+   "end_vs_kneel_hold_best": {
+    "yaw": -1,
+    "implied_end_turn": 1,
+    "mean": 1.9,
+    "max": 5.5
+   },
+   "hip_yaw_change": -17.4
+  },
+  {
+   "file": 12154,
+   "name": "Getting up, kind 1, step 2",
+   "played_half_frames": 48,
+   "csv": {
+    "length": 48,
+    "end_code": 2,
+    "end_turn_deg": 90
+   },
+   "closest_start_poses": [
+    {
+     "pose": 1,
+     "code": 20,
+     "mean": 1.2,
+     "max": 4.3
+    },
+    {
+     "pose": 27,
+     "code": 46,
+     "mean": 3.2,
+     "max": 11.1
+    },
+    {
+     "pose": 19,
+     "code": 38,
+     "mean": 6.4,
+     "max": 16.6
+    },
+    {
+     "pose": 11,
+     "code": 30,
+     "mean": 14.9,
+     "max": 44.3
+    }
+   ],
+   "end_pelvis_y": 67,
+   "end_vs_kneel_hold_at_csv_turn": {
+    "mean": 2,
+    "max": 3.5
+   },
+   "end_vs_kneel_hold_best": {
+    "yaw": -91,
+    "implied_end_turn": 91,
+    "mean": 1.9,
+    "max": 2.9
+   },
+   "hip_yaw_change": -107
+  },
+  {
+   "file": 12155,
+   "name": "Getting up, kind 1, step 3",
+   "played_half_frames": 80,
+   "csv": {
+    "length": 81,
+    "end_code": 2,
+    "end_turn_deg": -180
+   },
+   "closest_start_poses": [
+    {
+     "pose": 1,
+     "code": 20,
+     "mean": 1.3,
+     "max": 4.1
+    },
+    {
+     "pose": 27,
+     "code": 46,
+     "mean": 3.5,
+     "max": 11.8
+    },
+    {
+     "pose": 19,
+     "code": 38,
+     "mean": 7,
+     "max": 18.3
+    },
+    {
+     "pose": 11,
+     "code": 30,
+     "mean": 14.8,
+     "max": 42.6
+    }
+   ],
+   "end_pelvis_y": 68,
+   "end_vs_kneel_hold_at_csv_turn": {
+    "mean": 1.4,
+    "max": 2.7
+   },
+   "end_vs_kneel_hold_best": {
+    "yaw": -180,
+    "implied_end_turn": -180,
+    "mean": 1.4,
+    "max": 2.7
+   },
+   "hip_yaw_change": 161.5
+  },
+  {
+   "file": 12156,
+   "name": "Getting up, kind 1, step 4",
+   "played_half_frames": 142,
+   "csv": {
+    "length": 142,
+    "end_code": 2,
+    "end_turn_deg": 160
+   },
+   "closest_start_poses": [
+    {
+     "pose": 1,
+     "code": 20,
+     "mean": 1.5,
+     "max": 3.8
+    },
+    {
+     "pose": 27,
+     "code": 46,
+     "mean": 3.3,
+     "max": 13.4
+    },
+    {
+     "pose": 19,
+     "code": 38,
+     "mean": 6.8,
+     "max": 16.8
+    },
+    {
+     "pose": 11,
+     "code": 30,
+     "mean": 14.7,
+     "max": 43.4
+    }
+   ],
+   "end_pelvis_y": 69,
+   "end_vs_kneel_hold_at_csv_turn": {
+    "mean": 0.8,
+    "max": 1.6
+   },
+   "end_vs_kneel_hold_best": {
+    "yaw": -160,
+    "implied_end_turn": 160,
+    "mean": 0.8,
+    "max": 1.6
+   },
+   "hip_yaw_change": -178.3
+  },
+  {
+   "file": 12158,
+   "name": "Getting up, kind 3",
+   "played_half_frames": 28,
+   "csv": {
+    "length": 29,
+    "end_code": 2,
+    "end_turn_deg": 0
+   },
+   "closest_start_poses": [
+    {
+     "pose": 2,
+     "code": 21,
+     "mean": 2.4,
+     "max": 5.9
+    },
+    {
+     "pose": 20,
+     "code": 39,
+     "mean": 4.9,
+     "max": 17.9
+    },
+    {
+     "pose": 28,
+     "code": 47,
+     "mean": 5.1,
+     "max": 13
+    },
+    {
+     "pose": 10,
+     "code": 29,
+     "mean": 14.4,
+     "max": 47.9
+    }
+   ],
+   "end_pelvis_y": 68,
+   "end_vs_kneel_hold_at_csv_turn": {
+    "mean": 1.7,
+    "max": 3.5
+   },
+   "end_vs_kneel_hold_best": {
+    "yaw": 0,
+    "implied_end_turn": 0,
+    "mean": 1.7,
+    "max": 3.5
+   },
+   "hip_yaw_change": -16.4
+  },
+  {
+   "file": 12159,
+   "name": "Getting up, kind 3, step 2",
+   "played_half_frames": 54,
+   "csv": {
+    "length": 54,
+    "end_code": 2,
+    "end_turn_deg": 0
+   },
+   "closest_start_poses": [
+    {
+     "pose": 2,
+     "code": 21,
+     "mean": 1.5,
+     "max": 3.4
+    },
+    {
+     "pose": 28,
+     "code": 47,
+     "mean": 4.8,
+     "max": 12
+    },
+    {
+     "pose": 20,
+     "code": 39,
+     "mean": 5.3,
+     "max": 19.2
+    },
+    {
+     "pose": 10,
+     "code": 29,
+     "mean": 14.3,
+     "max": 49.6
+    }
+   ],
+   "end_pelvis_y": 69,
+   "end_vs_kneel_hold_at_csv_turn": {
+    "mean": 1.4,
+    "max": 2.9
+   },
+   "end_vs_kneel_hold_best": {
+    "yaw": -1,
+    "implied_end_turn": 1,
+    "mean": 1.2,
+    "max": 2.4
+   },
+   "hip_yaw_change": -16.7
+  },
+  {
+   "file": 12160,
+   "name": "Getting up, kind 3, step 3",
+   "played_half_frames": 80,
+   "csv": {
+    "length": 81,
+    "end_code": 2,
+    "end_turn_deg": 0
+   },
+   "closest_start_poses": [
+    {
+     "pose": 2,
+     "code": 21,
+     "mean": 1.5,
+     "max": 3.4
+    },
+    {
+     "pose": 28,
+     "code": 47,
+     "mean": 4.8,
+     "max": 12
+    },
+    {
+     "pose": 20,
+     "code": 39,
+     "mean": 5.3,
+     "max": 19.2
+    },
+    {
+     "pose": 10,
+     "code": 29,
+     "mean": 14.3,
+     "max": 49.6
+    }
+   ],
+   "end_pelvis_y": 69,
+   "end_vs_kneel_hold_at_csv_turn": {
+    "mean": 1.4,
+    "max": 2.9
+   },
+   "end_vs_kneel_hold_best": {
+    "yaw": -1,
+    "implied_end_turn": 1,
+    "mean": 1.2,
+    "max": 2.4
+   },
+   "hip_yaw_change": -16.7
+  },
+  {
+   "file": 12161,
+   "name": "Getting up, kind 3, step 4",
+   "played_half_frames": 132,
+   "csv": {
+    "length": 132,
+    "end_code": 2,
+    "end_turn_deg": -20
+   },
+   "closest_start_poses": [
+    {
+     "pose": 2,
+     "code": 21,
+     "mean": 1.6,
+     "max": 3.5
+    },
+    {
+     "pose": 20,
+     "code": 39,
+     "mean": 4.5,
+     "max": 16.7
+    },
+    {
+     "pose": 28,
+     "code": 47,
+     "mean": 5.2,
+     "max": 11.4
+    },
+    {
+     "pose": 10,
+     "code": 29,
+     "mean": 14.4,
+     "max": 47.7
+    }
+   ],
+   "end_pelvis_y": 69,
+   "end_vs_kneel_hold_at_csv_turn": {
+    "mean": 0.9,
+    "max": 2
+   },
+   "end_vs_kneel_hold_best": {
+    "yaw": 20,
+    "implied_end_turn": -20,
+    "mean": 0.9,
+    "max": 2
+   },
+   "hip_yaw_change": -3.5
+  },
+  {
+   "file": 12166,
+   "name": "Getting up, kind 8",
+   "played_half_frames": 44,
+   "csv": {
+    "length": 45,
+    "end_code": 2,
+    "end_turn_deg": -180
+   },
+   "closest_start_poses": [
+    {
+     "pose": 1,
+     "code": 20,
+     "mean": 3.5,
+     "max": 9.9
+    },
+    {
+     "pose": 27,
+     "code": 46,
+     "mean": 4.4,
+     "max": 15.7
+    },
+    {
+     "pose": 19,
+     "code": 38,
+     "mean": 6.4,
+     "max": 18.8
+    },
+    {
+     "pose": 11,
+     "code": 30,
+     "mean": 14.8,
+     "max": 44
+    }
+   ],
+   "end_pelvis_y": 68,
+   "end_vs_kneel_hold_at_csv_turn": {
+    "mean": 1.4,
+    "max": 2.4
+   },
+   "end_vs_kneel_hold_best": {
+    "yaw": -180,
+    "implied_end_turn": -180,
+    "mean": 1.4,
+    "max": 2.4
+   },
+   "hip_yaw_change": 164.6
+  },
+  {
+   "file": 12203,
+   "name": "Getting up",
+   "played_half_frames": 30,
+   "csv": null,
+   "closest_start_poses": [
+    {
+     "pose": 25,
+     "code": 44,
+     "mean": 1.3,
+     "max": 1.7
+    },
+    {
+     "pose": 17,
+     "code": 36,
+     "mean": 32.9,
+     "max": 88.8
+    },
+    {
+     "pose": 1,
+     "code": 20,
+     "mean": 35,
+     "max": 95.9
+    },
+    {
+     "pose": 27,
+     "code": 46,
+     "mean": 35.3,
+     "max": 95.6
+    }
+   ],
+   "end_pelvis_y": 69,
+   "end_vs_kneel_hold_at_csv_turn": null,
+   "end_vs_kneel_hold_best": {
+    "yaw": -110,
+    "implied_end_turn": 110,
+    "mean": 1.8,
+    "max": 5.2
+   },
+   "hip_yaw_change": -128.7
+  },
+  {
+   "file": 12220,
+   "name": "Getting up, kind 6",
+   "played_half_frames": 30,
+   "csv": null,
+   "closest_start_poses": [
+    {
+     "pose": 25,
+     "code": 44,
+     "mean": 1.3,
+     "max": 1.7
+    },
+    {
+     "pose": 17,
+     "code": 36,
+     "mean": 32.9,
+     "max": 88.8
+    },
+    {
+     "pose": 1,
+     "code": 20,
+     "mean": 35,
+     "max": 95.9
+    },
+    {
+     "pose": 27,
+     "code": 46,
+     "mean": 35.3,
+     "max": 95.6
+    }
+   ],
+   "end_pelvis_y": 69,
+   "end_vs_kneel_hold_at_csv_turn": null,
+   "end_vs_kneel_hold_best": {
+    "yaw": -110,
+    "implied_end_turn": 110,
+    "mean": 1.8,
+    "max": 5.2
+   },
+   "hip_yaw_change": -128.7
+  },
+  {
+   "file": 12221,
+   "name": "Getting up, kind 6, step 2",
+   "played_half_frames": 30,
+   "csv": null,
+   "closest_start_poses": [
+    {
+     "pose": 25,
+     "code": 44,
+     "mean": 1.3,
+     "max": 1.7
+    },
+    {
+     "pose": 17,
+     "code": 36,
+     "mean": 32.9,
+     "max": 88.8
+    },
+    {
+     "pose": 1,
+     "code": 20,
+     "mean": 35,
+     "max": 95.9
+    },
+    {
+     "pose": 27,
+     "code": 46,
+     "mean": 35.3,
+     "max": 95.6
+    }
+   ],
+   "end_pelvis_y": 69,
+   "end_vs_kneel_hold_at_csv_turn": null,
+   "end_vs_kneel_hold_best": {
+    "yaw": -110,
+    "implied_end_turn": 110,
+    "mean": 1.8,
+    "max": 5.2
+   },
+   "hip_yaw_change": -128.7
+  },
+  {
+   "file": 12222,
+   "name": "Getting up, kind 6, step 3",
+   "played_half_frames": 106,
+   "csv": null,
+   "closest_start_poses": [
+    {
+     "pose": 25,
+     "code": 44,
+     "mean": 0.9,
+     "max": 1.2
+    },
+    {
+     "pose": 17,
+     "code": 36,
+     "mean": 32.5,
+     "max": 88.2
+    },
+    {
+     "pose": 1,
+     "code": 20,
+     "mean": 34.8,
+     "max": 95.4
+    },
+    {
+     "pose": 27,
+     "code": 46,
+     "mean": 35,
+     "max": 95.1
+    }
+   ],
+   "end_pelvis_y": 69,
+   "end_vs_kneel_hold_at_csv_turn": null,
+   "end_vs_kneel_hold_best": {
+    "yaw": -130,
+    "implied_end_turn": 130,
+    "mean": 0.6,
+    "max": 1.1
+   },
+   "hip_yaw_change": -146.7
+  },
+  {
+   "file": 12228,
+   "name": "Getting up",
+   "played_half_frames": 24,
+   "csv": null,
+   "closest_start_poses": [
+    {
+     "pose": 26,
+     "code": 45,
+     "mean": 1.7,
+     "max": 2.4
+    },
+    {
+     "pose": 4,
+     "code": 23,
+     "mean": 28.5,
+     "max": 56.9
+    },
+    {
+     "pose": 6,
+     "code": 25,
+     "mean": 29.9,
+     "max": 57.4
+    },
+    {
+     "pose": 22,
+     "code": 41,
+     "mean": 31.8,
+     "max": 61.5
+    }
+   ],
+   "end_pelvis_y": 69,
+   "end_vs_kneel_hold_at_csv_turn": null,
+   "end_vs_kneel_hold_best": {
+    "yaw": 0,
+    "implied_end_turn": 0,
+    "mean": 1.3,
+    "max": 3.4
+   },
+   "hip_yaw_change": -16.9
+  },
+  {
+   "file": 12245,
+   "name": "Getting up, kind 7",
+   "played_half_frames": 24,
+   "csv": null,
+   "closest_start_poses": [
+    {
+     "pose": 26,
+     "code": 45,
+     "mean": 1.7,
+     "max": 2.4
+    },
+    {
+     "pose": 4,
+     "code": 23,
+     "mean": 28.5,
+     "max": 56.9
+    },
+    {
+     "pose": 6,
+     "code": 25,
+     "mean": 29.9,
+     "max": 57.4
+    },
+    {
+     "pose": 22,
+     "code": 41,
+     "mean": 31.8,
+     "max": 61.5
+    }
+   ],
+   "end_pelvis_y": 69,
+   "end_vs_kneel_hold_at_csv_turn": null,
+   "end_vs_kneel_hold_best": {
+    "yaw": 0,
+    "implied_end_turn": 0,
+    "mean": 1.3,
+    "max": 3.4
+   },
+   "hip_yaw_change": -16.9
+  },
+  {
+   "file": 12246,
+   "name": "Getting up, kind 7, step 2",
+   "played_half_frames": 24,
+   "csv": null,
+   "closest_start_poses": [
+    {
+     "pose": 26,
+     "code": 45,
+     "mean": 1.7,
+     "max": 2.4
+    },
+    {
+     "pose": 4,
+     "code": 23,
+     "mean": 28.5,
+     "max": 56.9
+    },
+    {
+     "pose": 6,
+     "code": 25,
+     "mean": 29.9,
+     "max": 57.4
+    },
+    {
+     "pose": 22,
+     "code": 41,
+     "mean": 31.8,
+     "max": 61.5
+    }
+   ],
+   "end_pelvis_y": 69,
+   "end_vs_kneel_hold_at_csv_turn": null,
+   "end_vs_kneel_hold_best": {
+    "yaw": 0,
+    "implied_end_turn": 0,
+    "mean": 1.3,
+    "max": 3.4
+   },
+   "hip_yaw_change": -16.9
+  },
+  {
+   "file": 12247,
+   "name": "Getting up, kind 7, step 3",
+   "played_half_frames": 88,
+   "csv": null,
+   "closest_start_poses": [
+    {
+     "pose": 26,
+     "code": 45,
+     "mean": 1,
+     "max": 1.6
+    },
+    {
+     "pose": 4,
+     "code": 23,
+     "mean": 28.5,
+     "max": 56
+    },
+    {
+     "pose": 6,
+     "code": 25,
+     "mean": 29.6,
+     "max": 56.4
+    },
+    {
+     "pose": 22,
+     "code": 41,
+     "mean": 31.3,
+     "max": 60.6
+    }
+   ],
+   "end_pelvis_y": 69,
+   "end_vs_kneel_hold_at_csv_turn": null,
+   "end_vs_kneel_hold_best": {
+    "yaw": -10,
+    "implied_end_turn": 10,
+    "mean": 0.9,
+    "max": 1.5
+   },
+   "hip_yaw_change": -25.7
+  },
+  {
+   "file": 11931,
+   "name": "Getting up",
+   "played_half_frames": 80,
+   "csv": null,
+   "closest_start_poses": [
+    {
+     "pose": 1,
+     "code": 20,
+     "mean": 1.3,
+     "max": 4.1
+    },
+    {
+     "pose": 27,
+     "code": 46,
+     "mean": 3.5,
+     "max": 11.8
+    },
+    {
+     "pose": 19,
+     "code": 38,
+     "mean": 7,
+     "max": 18.3
+    },
+    {
+     "pose": 11,
+     "code": 30,
+     "mean": 14.8,
+     "max": 42.6
+    }
+   ],
+   "end_pelvis_y": 68,
+   "end_vs_kneel_hold_at_csv_turn": null,
+   "end_vs_kneel_hold_best": {
+    "yaw": -180,
+    "implied_end_turn": -180,
+    "mean": 1.4,
+    "max": 2.7
+   },
+   "hip_yaw_change": 161.5
+  },
+  {
+   "file": 12162,
+   "name": "Falling over the top rope",
+   "played_half_frames": 100,
+   "csv": {
+    "length": 100,
+    "end_code": 4,
+    "end_turn_deg": 110
+   },
+   "closest_start_poses": [
+    {
+     "pose": 1,
+     "code": 20,
+     "mean": 1.4,
+     "max": 3.1
+    },
+    {
+     "pose": 27,
+     "code": 46,
+     "mean": 3.6,
+     "max": 11.8
+    },
+    {
+     "pose": 19,
+     "code": 38,
+     "mean": 6.5,
+     "max": 15.7
+    },
+    {
+     "pose": 11,
+     "code": 30,
+     "mean": 14.9,
+     "max": 44.1
+    }
+   ],
+   "end_pelvis_y": 93,
+   "end_vs_kneel_hold_at_csv_turn": {
+    "mean": 28.9,
+    "max": 46.7
+   },
+   "end_vs_kneel_hold_best": {
+    "yaw": -101,
+    "implied_end_turn": 101,
+    "mean": 28.5,
+    "max": 43.9
+   },
+   "hip_yaw_change": -113.9
+  },
+  {
+   "file": 12163,
+   "name": "Falling over the top rope",
+   "played_half_frames": 100,
+   "csv": {
+    "length": 100,
+    "end_code": 4,
+    "end_turn_deg": 20
+   },
+   "closest_start_poses": [
+    {
+     "pose": 2,
+     "code": 21,
+     "mean": 1.4,
+     "max": 5.3
+    },
+    {
+     "pose": 20,
+     "code": 39,
+     "mean": 4.6,
+     "max": 16
+    },
+    {
+     "pose": 28,
+     "code": 47,
+     "mean": 5.6,
+     "max": 12.6
+    },
+    {
+     "pose": 10,
+     "code": 29,
+     "mean": 15.4,
+     "max": 51
+    }
+   ],
+   "end_pelvis_y": 93,
+   "end_vs_kneel_hold_at_csv_turn": {
+    "mean": 28.7,
+    "max": 46
+   },
+   "end_vs_kneel_hold_best": {
+    "yaw": -11,
+    "implied_end_turn": 11,
+    "mean": 28.3,
+    "max": 43.2
+   },
+   "hip_yaw_change": -25.2
+  }
+ ],
+ "end_turn_convention_check": [
+  {
+   "file": 12153,
+   "csv_end_turn": 0,
+   "implied": 1
+  },
+  {
+   "file": 12154,
+   "csv_end_turn": 90,
+   "implied": 91
+  },
+  {
+   "file": 12155,
+   "csv_end_turn": -180,
+   "implied": -180
+  },
+  {
+   "file": 12156,
+   "csv_end_turn": 160,
+   "implied": 160
+  },
+  {
+   "file": 12158,
+   "csv_end_turn": 0,
+   "implied": 0
+  },
+  {
+   "file": 12159,
+   "csv_end_turn": 0,
+   "implied": 1
+  },
+  {
+   "file": 12160,
+   "csv_end_turn": 0,
+   "implied": 1
+  },
+  {
+   "file": 12161,
+   "csv_end_turn": -20,
+   "implied": -20
+  },
+  {
+   "file": 12166,
+   "csv_end_turn": -180,
+   "implied": -180
+  }
+ ],
+ "kneel_chain": {
+  "hold_loop_first_vs_last": {
+   "mean": 0,
+   "max": 0
+  },
+  "down_end_vs_up_start": {
+   "mean": 0,
+   "max": 0
+  },
+  "hold_vs_up_start": {
+   "mean": 2.3,
+   "max": 4.9
+  },
+  "hold_vs_up_travel_start": {
+   "mean": 4.7,
+   "max": 10.2
+  },
+  "up_root_travel_xz": [
+   0,
+   0
+  ],
+  "up_travel_root_travel_xz": [
+   8,
+   -156
+  ],
+  "up_end_vs_stance_11737": {
+   "mean": 14.5,
+   "max": 69.5
+  },
+  "up_travel_end_vs_stance_11737": {
+   "mean": 14.3,
+   "max": 70.2
+  },
+  "kneel_vs_stance_11737_pelvis_y": [
+   69,
+   88
+  ],
+  "identical_11932_to_12157": true
+ },
+ "stun_clips": [
+  {
+   "file": 12556,
+   "name": "Dazed on the feet, kind 1",
+   "csv": {
+    "length": 54,
+    "end_code": 4
+   },
+   "first_vs_last": {
+    "mean": 1.1,
+    "max": 4.2
+   },
+   "largest_in_clip_step": 5.7,
+   "root_travel_xz": [
+    0,
+    -1
+   ]
+  },
+  {
+   "file": 12557,
+   "name": "Dazed on the feet, kind 2",
+   "csv": {
+    "length": 25,
+    "end_code": 1
+   },
+   "first_vs_last": {
+    "mean": 21.8,
+    "max": 68
+   },
+   "largest_in_clip_step": 21.3,
+   "root_travel_xz": [
+    0,
+    -14
+   ]
+  },
+  {
+   "file": 12558,
+   "name": "Dazed on the feet, kind 3",
+   "csv": {
+    "length": 22,
+    "end_code": 4
+   },
+   "first_vs_last": {
+    "mean": 0,
+    "max": 0
+   },
+   "largest_in_clip_step": 1.3,
+   "root_travel_xz": [
+    0,
+    0
+   ]
+  },
+  {
+   "file": 12559,
+   "name": "Dazed on the feet, kind 4",
+   "csv": {
+    "length": 13,
+    "end_code": 1
+   },
+   "first_vs_last": {
+    "mean": 10.8,
+    "max": 28.1
+   },
+   "largest_in_clip_step": 5.2,
+   "root_travel_xz": [
+    0,
+    -8.5
+   ]
+  },
+  {
+   "file": 12562,
+   "name": "Doubled over after a move",
+   "csv": {
+    "length": 19,
+    "end_code": 0
+   },
+   "first_vs_last": {
+    "mean": 16.2,
+    "max": 57.4
+   },
+   "largest_in_clip_step": 17.6,
+   "root_travel_xz": [
+    0,
+    -23
+   ]
+  },
+  {
+   "file": 12563,
+   "name": "Doubled over after a move, straightening up",
+   "csv": {
+    "length": 7,
+    "end_code": 1
+   },
+   "first_vs_last": {
+    "mean": 19.3,
+    "max": 53.8
+   },
+   "largest_in_clip_step": 9.4,
+   "root_travel_xz": [
+    0,
+    -1
+   ]
+  }
+ ],
+ "stun_handoffs": {
+  "dazed_last_to_first": {
+   "12556": {
+    "12556": 1.1,
+    "12557": 2.1,
+    "12558": 16.5,
+    "12559": 16.5
+   },
+   "12557": {
+    "12556": 21.6,
+    "12557": 21.8,
+    "12558": 18.2,
+    "12559": 18.2
+   },
+   "12558": {
+    "12556": 16.9,
+    "12557": 16.4,
+    "12558": 0,
+    "12559": 0
+   },
+   "12559": {
+    "12556": 20.3,
+    "12557": 20.5,
+    "12558": 10.8,
+    "12559": 10.8
+   }
+  },
+  "12558_phase_to_12559_f0_max": [
+   0,
+   1.1,
+   2.3,
+   3.4,
+   4.5,
+   5.7,
+   6.8,
+   7.8,
+   8.7,
+   9.7,
+   10.6,
+   9.8,
+   9,
+   8,
+   7.1,
+   6.2,
+   5.3,
+   4.7,
+   4.2,
+   3.3,
+   2.4,
+   1.2,
+   0
+  ],
+  "12562_frame_to_12563_f0": [
+   {
+    "mean": 16.8,
+    "max": 59.7
+   },
+   {
+    "mean": 17.3,
+    "max": 62.1
+   },
+   {
+    "mean": 18.3,
+    "max": 65.3
+   },
+   {
+    "mean": 17.5,
+    "max": 65
+   },
+   {
+    "mean": 17.4,
+    "max": 66
+   },
+   {
+    "mean": 17,
+    "max": 64.2
+   },
+   {
+    "mean": 17.1,
+    "max": 62.1
+   },
+   {
+    "mean": 16.4,
+    "max": 59.1
+   },
+   {
+    "mean": 15.7,
+    "max": 55.6
+   },
+   {
+    "mean": 14.5,
+    "max": 50.8
+   },
+   {
+    "mean": 13.3,
+    "max": 45.4
+   },
+   {
+    "mean": 12.1,
+    "max": 40.4
+   },
+   {
+    "mean": 10.9,
+    "max": 35
+   },
+   {
+    "mean": 9.8,
+    "max": 31.1
+   },
+   {
+    "mean": 8.7,
+    "max": 27.3
+   },
+   {
+    "mean": 7.1,
+    "max": 22.1
+   },
+   {
+    "mean": 5.5,
+    "max": 16.9
+   },
+   {
+    "mean": 3.5,
+    "max": 10.6
+   },
+   {
+    "mean": 1.5,
+    "max": 4.3
+   }
+  ],
+  "recover_end_vs_stance_11737": {
+   "12557": {
+    "mean": 14.9,
+    "max": 69.9
+   },
+   "12559": {
+    "mean": 15.3,
+    "max": 44.5
+   },
+   "12563": {
+    "mean": 14.5,
+    "max": 70.1
+   }
+  }
+ },
+ "stun_entry": {
+  "code_4_dazed": {
+   "files": 10,
+   "closest_start": {
+    "12556": 4,
+    "12557": 4,
+    "12558": 2
+   },
+   "mean_by_closest": {
+    "12556": 2,
+    "12557": 12.2,
+    "12558": 1.7
+   }
+  },
+  "code_3_doubled_over": {
+   "files": 55,
+   "closest_start": {
+    "12562": 55
+   },
+   "mean_by_closest": {
+    "12562": 5.3
+   }
+  }
+ },
+ "state_153_candidates": [
+  {
+   "file": 12135,
+   "name": "Rolling sideways on the mat, one way",
+   "csv": {
+    "length": 15,
+    "end_code": 0
+   },
+   "start": {
+    "pose": 1,
+    "code": 20,
+    "mean": 4.2
+   },
+   "end": {
+    "pose": 23,
+    "code": 42,
+    "mean": 28.5
+   },
+   "root_travel_xz": [
+    -49,
+    0
+   ]
+  },
+  {
+   "file": 12136,
+   "name": "Rolling sideways on the mat, one way, other side",
+   "csv": {
+    "length": 15,
+    "end_code": 0
+   },
+   "start": {
+    "pose": 2,
+    "code": 21,
+    "mean": 1.3
+   },
+   "end": {
+    "pose": 10,
+    "code": 29,
+    "mean": 16.5
+   },
+   "root_travel_xz": [
+    0,
+    0
+   ]
+  },
+  {
+   "file": 12137,
+   "name": "Rolling sideways on the mat, other way",
+   "csv": {
+    "length": 15,
+    "end_code": 0
+   },
+   "start": {
+    "pose": 1,
+    "code": 20,
+    "mean": 3.4
+   },
+   "end": {
+    "pose": 23,
+    "code": 42,
+    "mean": 28.8
+   },
+   "root_travel_xz": [
+    51,
+    0
+   ]
+  },
+  {
+   "file": 12138,
+   "name": "Rolling sideways on the mat, other way, other side",
+   "csv": {
+    "length": 15,
+    "end_code": 0
+   },
+   "start": {
+    "pose": 2,
+    "code": 21,
+    "mean": 1.3
+   },
+   "end": {
+    "pose": 10,
+    "code": 29,
+    "mean": 16.5
+   },
+   "root_travel_xz": [
+    0,
+    0
+   ]
+  },
+  {
+   "file": 12139,
+   "name": "Rolling sideways on the mat, rolling on, one way",
+   "csv": {
+    "length": 23,
+    "end_code": 0
+   },
+   "start": {
+    "pose": 24,
+    "code": 43,
+    "mean": 16.5
+   },
+   "end": {
+    "pose": 10,
+    "code": 29,
+    "mean": 16.7
+   },
+   "root_travel_xz": [
+    0,
+    0
+   ]
+  },
+  {
+   "file": 12140,
+   "name": "Rolling sideways on the mat, rolling on, other way",
+   "csv": {
+    "length": 23,
+    "end_code": 0
+   },
+   "start": {
+    "pose": 10,
+    "code": 29,
+    "mean": 16.3
+   },
+   "end": {
+    "pose": 24,
+    "code": 43,
+    "mean": 17.4
+   },
+   "root_travel_xz": [
+    0,
+    0
+   ]
+  },
+  {
+   "file": 12204,
+   "name": "Rolling on the mat, kind 1",
+   "csv": {
+    "length": 18,
+    "end_code": 20
+   },
+   "start": {
+    "pose": 25,
+    "code": 44,
+    "mean": 1.3
+   },
+   "end": {
+    "pose": 1,
+    "code": 20,
+    "mean": 1.3
+   },
+   "root_travel_xz": [
+    0,
+    -13
+   ]
+  },
+  {
+   "file": 12218,
+   "name": "Rolling on the mat, kind 2",
+   "csv": {
+    "length": 15,
+    "end_code": 44
+   },
+   "start": {
+    "pose": 25,
+    "code": 44,
+    "mean": 4.7
+   },
+   "end": {
+    "pose": 25,
+    "code": 44,
+    "mean": 0.3
+   },
+   "root_travel_xz": [
+    0,
+    0
+   ]
+  },
+  {
+   "file": 12229,
+   "name": "Rolling on the mat, kind 3",
+   "csv": {
+    "length": 22,
+    "end_code": 21
+   },
+   "start": {
+    "pose": 26,
+    "code": 45,
+    "mean": 1.7
+   },
+   "end": {
+    "pose": 2,
+    "code": 21,
+    "mean": 0.9
+   },
+   "root_travel_xz": [
+    0,
+    10
+   ]
+  },
+  {
+   "file": 12243,
+   "name": "Rolling on the mat, kind 4",
+   "csv": {
+    "length": 15,
+    "end_code": 45
+   },
+   "start": {
+    "pose": 26,
+    "code": 45,
+    "mean": 2.3
+   },
+   "end": {
+    "pose": 26,
+    "code": 45,
+    "mean": 0.4
+   },
+   "root_travel_xz": [
+    0,
+    1
+   ]
+  }
+ ],
+ "unmapped_stand_in_measurements": {
+  "getup_kind_6_12220": {
+   "file": 12220,
+   "name": "Getting up, kind 6",
+   "played_half_frames": 30,
+   "csv": null,
+   "closest_start_poses": [
+    {
+     "pose": 25,
+     "code": 44,
+     "mean": 1.3,
+     "max": 1.7
+    },
+    {
+     "pose": 17,
+     "code": 36,
+     "mean": 32.9,
+     "max": 88.8
+    },
+    {
+     "pose": 1,
+     "code": 20,
+     "mean": 35,
+     "max": 95.9
+    },
+    {
+     "pose": 27,
+     "code": 46,
+     "mean": 35.3,
+     "max": 95.6
+    }
+   ],
+   "end_pelvis_y": 69,
+   "end_vs_kneel_hold_at_csv_turn": null,
+   "end_vs_kneel_hold_best": {
+    "yaw": -110,
+    "implied_end_turn": 110,
+    "mean": 1.8,
+    "max": 5.2
+   },
+   "hip_yaw_change": -128.7
+  },
+  "getup_kind_7_12245": {
+   "file": 12245,
+   "name": "Getting up, kind 7",
+   "played_half_frames": 24,
+   "csv": null,
+   "closest_start_poses": [
+    {
+     "pose": 26,
+     "code": 45,
+     "mean": 1.7,
+     "max": 2.4
+    },
+    {
+     "pose": 4,
+     "code": 23,
+     "mean": 28.5,
+     "max": 56.9
+    },
+    {
+     "pose": 6,
+     "code": 25,
+     "mean": 29.9,
+     "max": 57.4
+    },
+    {
+     "pose": 22,
+     "code": 41,
+     "mean": 31.8,
+     "max": 61.5
+    }
+   ],
+   "end_pelvis_y": 69,
+   "end_vs_kneel_hold_at_csv_turn": null,
+   "end_vs_kneel_hold_best": {
+    "yaw": 0,
+    "implied_end_turn": 0,
+    "mean": 1.3,
+    "max": 3.4
+   },
+   "hip_yaw_change": -16.9
+  },
+  "lying_poses_25_28": [
+   {
+    "pose": 25,
+    "code_by_pattern": 44,
+    "file": 12202,
+    "csv_end_code": null,
+    "csv_length": null,
+    "played_half_frames": 42,
+    "first_vs_last": {
+     "mean": 0.3,
+     "max": 0.7
+    },
+    "largest_in_clip_step": 1.1,
+    "root_travel_xz": [
+     0,
+     0
+    ],
+    "pelvis_y": 14,
+    "selected_get_up": 12220,
+    "pose_vs_get_up_start": {
+     "mean": 1.3,
+     "max": 1.7
+    }
+   },
+   {
+    "pose": 26,
+    "code_by_pattern": 45,
+    "file": 12227,
+    "csv_end_code": null,
+    "csv_length": null,
+    "played_half_frames": 42,
+    "first_vs_last": {
+     "mean": 0.4,
+     "max": 1
+    },
+    "largest_in_clip_step": 1.6,
+    "root_travel_xz": [
+     0,
+     0
+    ],
+    "pelvis_y": 47,
+    "selected_get_up": 12245,
+    "pose_vs_get_up_start": {
+     "mean": 1.7,
+     "max": 2.4
+    }
+   },
+   {
+    "pose": 27,
+    "code_by_pattern": 46,
+    "file": 12520,
+    "csv_end_code": null,
+    "csv_length": null,
+    "played_half_frames": 30,
+    "first_vs_last": {
+     "mean": 0,
+     "max": 0
+    },
+    "largest_in_clip_step": 1,
+    "root_travel_xz": [
+     0,
+     0
+    ],
+    "pelvis_y": 18,
+    "selected_get_up": 12153,
+    "pose_vs_get_up_start": {
+     "mean": 3.3,
+     "max": 11.3
+    }
+   },
+   {
+    "pose": 28,
+    "code_by_pattern": 47,
+    "file": 12521,
+    "csv_end_code": null,
+    "csv_length": null,
+    "played_half_frames": 30,
+    "first_vs_last": {
+     "mean": 0,
+     "max": 0
+    },
+    "largest_in_clip_step": 0.9,
+    "root_travel_xz": [
+     0,
+     0
+    ],
+    "pelvis_y": 18,
+    "selected_get_up": 12158,
+    "pose_vs_get_up_start": {
+     "mean": 5.1,
+     "max": 13
+    }
+   }
+  ]
+ },
+ "end_turn_sign": {
+  "engine_handoffs_to_12157": [
+   {
+    "file": 12154,
+    "csv_end_turn": 90,
+    "max_joint_jump_csv_sign": 148.8,
+    "max_joint_jump_negated": 12.6
+   },
+   {
+    "file": 12155,
+    "csv_end_turn": -180,
+    "max_joint_jump_csv_sign": 12.8,
+    "max_joint_jump_negated": 12.8
+   },
+   {
+    "file": 12156,
+    "csv_end_turn": 160,
+    "max_joint_jump_csv_sign": 50.6,
+    "max_joint_jump_negated": 11.9
+   },
+   {
+    "file": 12161,
+    "csv_end_turn": -20,
+    "max_joint_jump_csv_sign": 49.6,
+    "max_joint_jump_negated": 11.9
+   },
+   {
+    "file": 12166,
+    "csv_end_turn": -180,
+    "max_joint_jump_csv_sign": 10.4,
+    "max_joint_jump_negated": 10.4
+   }
+  ],
+  "sitting_getup_12220_to_12157": {
+   "at_plus_110": 138.1,
+   "at_minus_110": 11.4
+  },
+  "move_csv_survey": {
+   "sampled_clips_ending_near_stance": 80,
+   "fit_matches_negated_csv": 46,
+   "fit_matches_csv_sign": 0,
+   "neither_within_15deg": 34
+  }
+ }
+}

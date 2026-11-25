@@ -160,18 +160,27 @@ The grappling and reversal modules register the solo attempt (80), lock-up
 (81/82), paired move (85/86) with `t9` front-reversal swaps, grapple block (107),
 paired grab counter (108/109) and running Roll/Cartwheel (6), with numeric move
 selection, pick clocks, reversal rolls/variants and release hooks.
-Headless fixtures supply the missing contact, positioning, release and grab-counter
-placement rules; the preview reports those gaps before creating a lock-up or grab
-counter. Milestone 5 remains incomplete while those source rules and recovery
-selectors are missing.
+The in-ring front lock-up now uses user-approved `UNVERIFIED` stand-ins
+from the [grapple source packet](docs/animations/grapple-source-packet.md):
+a mesh-calibrated contact band, the 11905/11906 loop at 0.63 m / 180°,
+six-update positioning and the 11907/11908 release. Back, turnbuckle and apron
+lock-ups, lock-up options and grab-counter placement still report their gaps.
 The timer/recovery module implements stun/get-up formulas, sampled-input
-mashing and handlers 49–52, 79 and 153. Required hooks report missing animation
-and recovery choices, so the sandbox still pauses at those handoffs.
+mashing and handlers 49–52, 79 and 153. In-ring recovery now uses
+user-approved `UNVERIFIED` stand-ins from the
+[recovery source packet](docs/animations/recovery-source-packet.md): dazed and
+doubled-over stun clips, lying poses chosen by end code and a two-phase get-up
+(lying → kneel by posture, then kneel → standing). The same review found that
+research end turns rotate opposite to the GLBs; the data adapter now negates
+them. Tree of woe (52) and state 153 still report gaps. Milestone 5 remains
+incomplete while those rules and the other lock-up variants are missing.
 Milestone 8's mat core now implements ground move selection and Spirit-only
 reversals, pin kick-out and submission escape timers, 31-update wrench damage,
-tap-out checks and rope-contact checks. Its fixture tests exercise these paths;
-missing production selectors and unresolved cross-spec questions keep the
-milestone incomplete. The director and CPU remain hooks.
+tap-out checks and rope-contact checks. Its four cross-spec rule questions
+were settled on 2026-11-24: below-zero kick-out/escape, the submission health
+formula, rope contact, and only a wrestler lying in 49 as a ground-grapple or
+rollover target. Its fixture tests exercise these paths; missing production
+selectors keep the milestone incomplete. The director and CPU remain hooks.
 
 Open **Combat sandbox** from its development shortcut or append `?combat=1` to
 the development URL. Its seed reset, pause and single-update controls expose
@@ -183,35 +192,44 @@ movement, climbing and dives are reserved for milestone 9.
 **Load strike preview** loads the first four roster profiles. Tap/hold B chooses
 weak/strong strikes; D-pad/A select variants; R guards while standing; B strikes
 while running; tilting the stick taunts (27, or 28 toward a corner; holding down
-10 updates kneels via 12168). Tap/hold A starts a weak/strong grab, pausing at its first
-contact query until the grab geometry is supplied. A+B during an ordinary grab
+10 updates kneels via 12168). Tap/hold A starts a weak/strong grab. One that connects
+forms the front lock-up: after six positioning updates, A/B ± D-pad picks a
+front-table move, and R or the pick clock releases. A+B during an ordinary grab
 follows the strike path; the ground chooser supports Special! steals when
 its required setup is supplied.
 Switch the Human pad to control another wrestler. Debug skeletons
 use AKI Man hit bounds. The preview runs milestone 6's live health, max health,
 joint stamina, held-limb hurt locomotion/guard, bleeding/KO, Spirit/Special! and
 taunt states, displaying per-wrestler condition values in the pad cards. Automatic linked strikes retain their
-selected moveset and use the normal hit test. The preview pauses at state 49/51
-after a linked strike resolves, or at a later hold/positional handoff. Mat
-recovery selectors still need source data. Available hold continuations now
-play through the mat module; pins require a referee count, and ground setup,
-rollover, submission crawl and hold-release choices still report missing inputs.
-Standing A routes to a ground grapple less than 100 units from the focused
-lying opponent in the same area; C-Left requests a rollover there. The preview
-pauses at their missing selectors.
-Lock-up timing/positioning/release selectors are also required inputs. The pause
-message names the missing choice. Reset restarts it.
+selected moveset and use the normal hit test. Stunned and lying wrestlers
+recover on their timers and return to control; a tilted stick keeps a lying
+wrestler down, and Stick while getting up taunts. Available hold continuations now
+play through the mat module, with the approved immediate release, rope crawl and a
+preview-only referee count. Standing A less than 100 units from the focused
+opponent lying in 49 in the same area enters a ground grapple: the attacker bends
+over (12168) while sliding to the start spot for that end and posture, then the
+slot's move plays. C-Left takes the same setup into a rollover, or pauses at the
+missing drag if still held. A wrestler already getting up or rolling away gets an
+ordinary grab attempt.
+Grabbing a wrestler with his back turned forms the back hold: A/B ± D-pad
+picks a back grapple, R or the clock releases, and a won reversal plays the
+defender's back counter. A front reversal that links into a back grapple now
+plays it (with a visible handoff pop, a known limitation). Corner and apron
+lock-ups, lock-up options and the tree of woe pause at their missing selectors. The pause message names the missing choice. Reset
+restarts it.
 Counter playback uses the catalog's reviewed
 placement; missing receiver placement is reported explicitly. The approved
 15021/15023 counter plays into its hold with real clips; its handoff test
 checks the clips' authored pose jump exactly. The separate combat browser gate
 also checks the reviewed parry and hold transforms, one-time counter effects,
-strict missing-grab boundary and absence of runtime/network failures.
+the front lock-up's positioning, release and move start, the receiver's
+get-up to standing, a ground grapple into its submission hold and release,
+the rollover, and absence of runtime/network failures.
 
-Current integrated baseline, **2026-11-04**: **438** passing unit tests in
-**35 files**, including the package-C grapple-resource audit. Typecheck and a
-temporary-output production build pass. The separate package-F development
-Chromium gate also passes; validation details are recorded in the
+Latest run, **2026-11-24**: **511** unit tests in **41 files**, 497 passing.
+The 14 failures come from uncommitted arena/data edits outside combat.
+Typecheck and a temporary-output production build pass. The separate package-F
+development Chromium gate (two specs) also passes; validation details are recorded in the
 [handoff](docs/HANDOFF.md#validation-and-session-notes).
 Arena save/reload/clean-profile restore,
 imported textures and WebGL loading pass in Chromium. The combat renderer gate

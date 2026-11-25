@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905/11906 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata.",
+  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905-11912, 12168, lying poses 25-28 (12202, 12227, 12520, 12521) and sitting get-ups 12220/12245 the rollover pairs 12358-12373, the pick-up chains 12174-12201, 12206-12217, 12223-12226, 12231-12242 and 12248-12255 (pick-up source packet) and the drag pairs 12326-12331, 12334-12339, 12342-12347 and 12350-12355 (identified by motion in the drag source packet, moved out of the unidentified pool) are verified from the GLBs asset.extras.animation_file and animation extras.file metadata.",
   "animations": [
     {
       "file": 11737,
@@ -507,6 +507,30 @@
       "clipId": "lock-up-target"
     },
     {
+      "file": 11907,
+      "clipId": "lock-up-actor-kind-2"
+    },
+    {
+      "file": 11908,
+      "clipId": "lock-up-target-kind-2"
+    },
+    {
+      "file": 11909,
+      "clipId": "lock-up-actor-kind-3"
+    },
+    {
+      "file": 11910,
+      "clipId": "lock-up-target-kind-3"
+    },
+    {
+      "file": 11911,
+      "clipId": "lock-up-actor-kind-9"
+    },
+    {
+      "file": 11912,
+      "clipId": "lock-up-target-kind-9"
+    },
+    {
       "file": 11953,
       "clipId": "bouncing-off-the-ropes-into-them"
     },
@@ -847,24 +871,464 @@
       "clipId": "getting-up-kind-5"
     },
     {
+      "file": 12174,
+      "clipId": "picking-up-a-downed-target-approach-1-step-2"
+    },
+    {
+      "file": 12175,
+      "clipId": "being-picked-up-off-the-mat-approach-1-step-2"
+    },
+    {
+      "file": 12176,
+      "clipId": "picking-up-a-downed-target-approach-2-step-2"
+    },
+    {
+      "file": 12177,
+      "clipId": "being-picked-up-off-the-mat-approach-2-step-2"
+    },
+    {
+      "file": 12178,
+      "clipId": "picking-up-a-downed-target-approach-1-step-3"
+    },
+    {
+      "file": 12179,
+      "clipId": "being-picked-up-off-the-mat-approach-1-step-3"
+    },
+    {
+      "file": 12180,
+      "clipId": "picking-up-a-downed-target-approach-2-step-3"
+    },
+    {
+      "file": 12181,
+      "clipId": "being-picked-up-off-the-mat-approach-2-step-3"
+    },
+    {
+      "file": 12182,
+      "clipId": "picking-up-a-downed-target-approach-1-step-4"
+    },
+    {
+      "file": 12183,
+      "clipId": "being-picked-up-off-the-mat-approach-1-step-4"
+    },
+    {
+      "file": 12184,
+      "clipId": "picking-up-a-downed-target-approach-2-step-4"
+    },
+    {
+      "file": 12185,
+      "clipId": "being-picked-up-off-the-mat-approach-2-step-4"
+    },
+    {
+      "file": 12186,
+      "clipId": "picking-up-a-downed-target-approach-4-step-2"
+    },
+    {
+      "file": 12187,
+      "clipId": "being-picked-up-off-the-mat-approach-4-step-2"
+    },
+    {
+      "file": 12188,
+      "clipId": "picking-up-a-downed-target-approach-3-step-2"
+    },
+    {
+      "file": 12189,
+      "clipId": "being-picked-up-off-the-mat-approach-3-step-2"
+    },
+    {
+      "file": 12190,
+      "clipId": "picking-up-a-downed-target-approach-4-step-3"
+    },
+    {
+      "file": 12191,
+      "clipId": "being-picked-up-off-the-mat-approach-4-step-3"
+    },
+    {
+      "file": 12192,
+      "clipId": "picking-up-a-downed-target-approach-3-step-3"
+    },
+    {
+      "file": 12193,
+      "clipId": "being-picked-up-off-the-mat-approach-3-step-3"
+    },
+    {
+      "file": 12194,
+      "clipId": "picking-up-a-downed-target-approach-4-step-4"
+    },
+    {
+      "file": 12195,
+      "clipId": "being-picked-up-off-the-mat-approach-4-step-4"
+    },
+    {
+      "file": 12196,
+      "clipId": "picking-up-a-downed-target-approach-3-step-4"
+    },
+    {
+      "file": 12197,
+      "clipId": "being-picked-up-off-the-mat-approach-3-step-4"
+    },
+    {
+      "file": 12198,
+      "clipId": "picking-up-a-downed-target-approach-1-step-5"
+    },
+    {
+      "file": 12199,
+      "clipId": "being-picked-up-off-the-mat-approach-1-step-5"
+    },
+    {
+      "file": 12200,
+      "clipId": "picking-up-a-downed-target-approach-2-step-5"
+    },
+    {
+      "file": 12201,
+      "clipId": "being-picked-up-off-the-mat-approach-2-step-5"
+    },
+    {
+      "file": 12202,
+      "clipId": "lying-on-the-mat-pose-25"
+    },
+    {
       "file": 12204,
       "clipId": "rolling-on-the-mat-kind-1"
+    },
+    {
+      "file": 12206,
+      "clipId": "picking-up-a-downed-target-short-form-approach-1-step-1"
+    },
+    {
+      "file": 12207,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-1-step-1"
+    },
+    {
+      "file": 12208,
+      "clipId": "picking-up-a-downed-target-short-form-approach-2-step-1"
+    },
+    {
+      "file": 12209,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-2-step-1"
+    },
+    {
+      "file": 12210,
+      "clipId": "picking-up-a-downed-target-short-form-approach-1-step-2"
+    },
+    {
+      "file": 12211,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-1-step-2"
+    },
+    {
+      "file": 12212,
+      "clipId": "picking-up-a-downed-target-short-form-approach-2-step-2"
+    },
+    {
+      "file": 12213,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-2-step-2"
+    },
+    {
+      "file": 12214,
+      "clipId": "picking-up-a-downed-target-short-form-approach-1-step-3"
+    },
+    {
+      "file": 12215,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-1-step-3"
+    },
+    {
+      "file": 12216,
+      "clipId": "picking-up-a-downed-target-short-form-approach-2-step-3"
+    },
+    {
+      "file": 12217,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-2-step-3"
     },
     {
       "file": 12218,
       "clipId": "rolling-on-the-mat-kind-2"
     },
     {
+      "file": 12220,
+      "clipId": "getting-up-kind-6"
+    },
+    {
+      "file": 12223,
+      "clipId": "picking-up-a-downed-target-approach-4-step-5"
+    },
+    {
+      "file": 12224,
+      "clipId": "being-picked-up-off-the-mat-approach-4-step-5"
+    },
+    {
+      "file": 12225,
+      "clipId": "picking-up-a-downed-target-approach-3-step-5"
+    },
+    {
+      "file": 12226,
+      "clipId": "being-picked-up-off-the-mat-approach-3-step-5"
+    },
+    {
+      "file": 12227,
+      "clipId": "lying-on-the-mat-pose-26"
+    },
+    {
       "file": 12229,
       "clipId": "rolling-on-the-mat-kind-3"
+    },
+    {
+      "file": 12231,
+      "clipId": "picking-up-a-downed-target-short-form-approach-4-step-1"
+    },
+    {
+      "file": 12232,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-4-step-1"
+    },
+    {
+      "file": 12233,
+      "clipId": "picking-up-a-downed-target-short-form-approach-3-step-1"
+    },
+    {
+      "file": 12234,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-3-step-1"
+    },
+    {
+      "file": 12235,
+      "clipId": "picking-up-a-downed-target-short-form-approach-4-step-2"
+    },
+    {
+      "file": 12236,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-4-step-2"
+    },
+    {
+      "file": 12237,
+      "clipId": "picking-up-a-downed-target-short-form-approach-3-step-2"
+    },
+    {
+      "file": 12238,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-3-step-2"
+    },
+    {
+      "file": 12239,
+      "clipId": "picking-up-a-downed-target-short-form-approach-4-step-3"
+    },
+    {
+      "file": 12240,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-4-step-3"
+    },
+    {
+      "file": 12241,
+      "clipId": "picking-up-a-downed-target-short-form-approach-3-step-3"
+    },
+    {
+      "file": 12242,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-3-step-3"
     },
     {
       "file": 12243,
       "clipId": "rolling-on-the-mat-kind-4"
     },
     {
+      "file": 12245,
+      "clipId": "getting-up-kind-7"
+    },
+    {
+      "file": 12248,
+      "clipId": "picking-up-a-downed-target-approach-1-step-1"
+    },
+    {
+      "file": 12249,
+      "clipId": "being-picked-up-off-the-mat-approach-1-step-1"
+    },
+    {
+      "file": 12250,
+      "clipId": "picking-up-a-downed-target-approach-2-step-1"
+    },
+    {
+      "file": 12251,
+      "clipId": "being-picked-up-off-the-mat-approach-2-step-1"
+    },
+    {
+      "file": 12252,
+      "clipId": "picking-up-a-downed-target-approach-4-step-1"
+    },
+    {
+      "file": 12253,
+      "clipId": "being-picked-up-off-the-mat-approach-4-step-1"
+    },
+    {
+      "file": 12254,
+      "clipId": "picking-up-a-downed-target-approach-3-step-1"
+    },
+    {
+      "file": 12255,
+      "clipId": "being-picked-up-off-the-mat-approach-3-step-1"
+    },
+    {
+      "file": 12326,
+      "clipId": "dragging-a-downed-target-approach-1-step-1"
+    },
+    {
+      "file": 12327,
+      "clipId": "being-dragged-on-the-mat-approach-1-step-1"
+    },
+    {
+      "file": 12328,
+      "clipId": "dragging-a-downed-target-approach-1-step-2"
+    },
+    {
+      "file": 12329,
+      "clipId": "being-dragged-on-the-mat-approach-1-step-2"
+    },
+    {
+      "file": 12330,
+      "clipId": "dragging-a-downed-target-approach-1-step-3"
+    },
+    {
+      "file": 12331,
+      "clipId": "being-dragged-on-the-mat-approach-1-step-3"
+    },
+    {
+      "file": 12334,
+      "clipId": "dragging-a-downed-target-approach-2-step-1"
+    },
+    {
+      "file": 12335,
+      "clipId": "being-dragged-on-the-mat-approach-2-step-1"
+    },
+    {
+      "file": 12336,
+      "clipId": "dragging-a-downed-target-approach-2-step-2"
+    },
+    {
+      "file": 12337,
+      "clipId": "being-dragged-on-the-mat-approach-2-step-2"
+    },
+    {
+      "file": 12338,
+      "clipId": "dragging-a-downed-target-approach-2-step-3"
+    },
+    {
+      "file": 12339,
+      "clipId": "being-dragged-on-the-mat-approach-2-step-3"
+    },
+    {
+      "file": 12342,
+      "clipId": "dragging-a-downed-target-approach-3-step-1"
+    },
+    {
+      "file": 12343,
+      "clipId": "being-dragged-on-the-mat-approach-3-step-1"
+    },
+    {
+      "file": 12344,
+      "clipId": "dragging-a-downed-target-approach-3-step-2"
+    },
+    {
+      "file": 12345,
+      "clipId": "being-dragged-on-the-mat-approach-3-step-2"
+    },
+    {
+      "file": 12346,
+      "clipId": "dragging-a-downed-target-approach-3-step-3"
+    },
+    {
+      "file": 12347,
+      "clipId": "being-dragged-on-the-mat-approach-3-step-3"
+    },
+    {
+      "file": 12350,
+      "clipId": "dragging-a-downed-target-approach-4-step-1"
+    },
+    {
+      "file": 12351,
+      "clipId": "being-dragged-on-the-mat-approach-4-step-1"
+    },
+    {
+      "file": 12352,
+      "clipId": "dragging-a-downed-target-approach-4-step-2"
+    },
+    {
+      "file": 12353,
+      "clipId": "being-dragged-on-the-mat-approach-4-step-2"
+    },
+    {
+      "file": 12354,
+      "clipId": "dragging-a-downed-target-approach-4-step-3"
+    },
+    {
+      "file": 12355,
+      "clipId": "being-dragged-on-the-mat-approach-4-step-3"
+    },
+    {
+      "file": 12358,
+      "clipId": "rolling-the-target-over-approach-1"
+    },
+    {
+      "file": 12359,
+      "clipId": "rolled-over-by-the-actor-approach-1"
+    },
+    {
+      "file": 12360,
+      "clipId": "rolling-the-target-over-approach-2"
+    },
+    {
+      "file": 12361,
+      "clipId": "rolled-over-by-the-actor-approach-2"
+    },
+    {
+      "file": 12362,
+      "clipId": "rolling-the-target-over-approach-3"
+    },
+    {
+      "file": 12363,
+      "clipId": "rolled-over-by-the-actor-approach-3"
+    },
+    {
+      "file": 12364,
+      "clipId": "rolling-the-target-over-approach-4"
+    },
+    {
+      "file": 12365,
+      "clipId": "rolled-over-by-the-actor-approach-4"
+    },
+    {
+      "file": 12366,
+      "clipId": "rolling-the-target-over-the-other-way-approach-1"
+    },
+    {
+      "file": 12367,
+      "clipId": "rolled-over-by-the-actor-the-other-way-approach-1"
+    },
+    {
+      "file": 12368,
+      "clipId": "rolling-the-target-over-the-other-way-approach-2"
+    },
+    {
+      "file": 12369,
+      "clipId": "rolled-over-by-the-actor-the-other-way-approach-2"
+    },
+    {
+      "file": 12370,
+      "clipId": "rolling-the-target-over-the-other-way-approach-3"
+    },
+    {
+      "file": 12371,
+      "clipId": "rolled-over-by-the-actor-the-other-way-approach-3"
+    },
+    {
+      "file": 12372,
+      "clipId": "rolling-the-target-over-the-other-way-approach-4"
+    },
+    {
+      "file": 12373,
+      "clipId": "rolled-over-by-the-actor-the-other-way-approach-4"
+    },
+    {
       "file": 12519,
       "clipId": "back-to-a-stance-after-an-action-stances"
+    },
+    {
+      "file": 12520,
+      "clipId": "lying-on-the-mat-pose-27"
+    },
+    {
+      "file": 12521,
+      "clipId": "lying-on-the-mat-pose-28"
     },
     {
       "file": 12531,

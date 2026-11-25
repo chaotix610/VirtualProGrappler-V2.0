@@ -49,6 +49,17 @@ export interface PairedMoveOptions {
   readonly afterUpdate:(w:Wrestler,match:Match)=>void;
 }
 
+/**
+ * A clip's end turn re-aligns the base with the facing its last frame shows, so that the next clip (authored facing
+ * +Z) starts facing the same way. A hold or pin loop that continues the move is authored in the move's own clip frame
+ * instead, so the turn waits until the wrestler leaves the loop for a free state (Mat applies the loop's own turn at
+ * the release). Links and other new moves keep the turn.
+ * UNVERIFIED: MOVE-SYSTEM §6.4 (end turns on continued moves, decision log §36).
+ */
+export function continuesInLoop(end:MoveEnding):boolean {
+  return end.kind==="hold" || (end.kind==="pin" && end.continuation!==null);
+}
+
 /** Blueprint §§2,5.4: each half advances in its own turn; completion is atomic. */
 export class PairedMoves {
   private readonly active=new WeakMap<Wrestler,PairedMove>();
@@ -131,7 +142,8 @@ export class PairedMoves {
       // The source ends a move when fewer than two half-frames remain.
       if(animation.clip.length-animation.frame<2) {
         move.complete[index]=true;
-        b.yaw+=animation.clip.endTurn;b.loc.applyCode(animation.clip.locationCode??0,b.position);
+        if(!continuesInLoop(moveEnding(move,this.options.catalog)))b.yaw+=animation.clip.endTurn;
+        b.loc.applyCode(animation.clip.locationCode??0,b.position);
         w.posture=endPosture(animation.clip.endCode);
       }
     }
