@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905/11906 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata.",
+  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905–11908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata.",
   "animations": [
     {
       "file": 11737,
@@ -505,6 +505,14 @@
     {
       "file": 11906,
       "clipId": "lock-up-target"
+    },
+    {
+      "file": 11907,
+      "clipId": "lock-up-actor-kind-2"
+    },
+    {
+      "file": 11908,
+      "clipId": "lock-up-target-kind-2"
     },
     {
       "file": 11953,

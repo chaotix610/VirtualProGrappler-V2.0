@@ -13,7 +13,7 @@ const state = (player: Locator) => player.locator(".state strong");
 const motion = (player: Locator) => player.locator("p.motion").first();
 
 async function step(page: Page, count = 1): Promise<void> {
-  for (let update = 0; update < count; update++) await stepButton(page).click();
+  for (let update = 0; update < count; update++) await stepButton(page).click({ timeout: 15_000 });
 }
 
 async function control(page: Page, index: number): Promise<void> {
@@ -41,7 +41,7 @@ async function tap(page: Page, key: string): Promise<void> {
   await step(page);
 }
 
-test("real combat input reaches both reviewed counters, their links, and the strict grab gap", async ({ page }, info) => {
+async function loadPreview(page: Page) {
   const pageErrors: string[] = [], consoleErrors: string[] = [], failedResponses: string[] = [], failedRequests: string[] = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
@@ -52,7 +52,7 @@ test("real combat input reaches both reviewed counters, their links, and the str
   await expect(page.getByRole("heading", { name: "Combat state machine" })).toBeVisible();
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   await page.getByRole("button", { name: "Load strike preview", exact: true }).click();
-  await expect(page.getByText("Combat preview · Strikes, reactions, guard, counters, condition, Spirit and taunts.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Combat preview · Strikes, counters, front lock-ups, condition, Spirit and taunts.", { exact: true })).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(players(page).nth(0)).toContainText("THE ROCK");
   await expect(players(page).nth(1)).toContainText("STEVE AUSTIN");
@@ -64,7 +64,16 @@ test("real combat input reaches both reviewed counters, their links, and the str
     return Boolean(context && !context.isContextLost());
   })).toBe(true);
   await expect(page.getByRole("alert")).toHaveCount(0);
+  return () => {
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+    expect(failedResponses).toEqual([]);
+    expect(failedRequests).toEqual([]);
+  };
+}
 
+test("real combat input reaches both reviewed counters and their links", async ({ page }, info) => {
+  const checkRuntime = await loadPreview(page);
   // Real weak-strike input: Rock 172 -> Austin's fresh-guard parry 180 -> automatic slot 188.
   await reset(page);
   await walkRockIntoRange(page);
@@ -132,21 +141,128 @@ test("real combat input reaches both reviewed counters, their links, and the str
   await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0. Debug skeletons use AKI Man hit bounds.", { exact: true })).toBeVisible();
   await expect(page.getByRole("status")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("15022-15023-hold.png") });
+  checkRuntime();
+});
 
-  // Package C remains a strict preparation boundary: no invented contact selector is used.
-  await reset(page);
-  await walkRockIntoRange(page);
+async function walk(page: Page, key: string, count: number): Promise<void> {
+  await page.keyboard.down(key);
+  try { await step(page, count); }
+  finally { await page.keyboard.up(key); }
+}
+
+async function assertPair(page: Page, leaves: readonly [number, number], files?: readonly [number, number], frame?: number): Promise<void> {
+  for (const index of [0, 1] as const) {
+    const wrestler = players(page).nth(index);
+    await expect(state(wrestler)).toHaveText(String(leaves[index]));
+    if (files) await expect(motion(wrestler)).toContainText(`animation ${files[index]} / ${frame ?? ""}`);
+  }
+}
+
+async function position(player: Locator): Promise<{ x: number; z: number; yaw: number }> {
+  const display = await motion(player).innerText();
+  const transform = display.match(/x (-?[\d.]+) · z (-?[\d.]+) · yaw (-?[\d.]+)°/);
+  if (!transform) throw new Error(`No body transform in ${display}`);
+  return { x: Number(transform[1]), z: Number(transform[2]), yaw: Number(transform[3]) };
+}
+
+async function assertPlacement(page: Page, offset: number): Promise<void> {
+  const [actor, target] = await Promise.all([0, 1].map(index => position(players(page).nth(index))));
+  const yaw = actor.yaw * Math.PI / 180;
+  expect(Math.abs(target.x - actor.x - offset * Math.sin(yaw))).toBeLessThan(0.2);
+  expect(Math.abs(target.z - actor.z - offset * Math.cos(yaw))).toBeLessThan(0.2);
+  expect(Math.abs(Math.cos((target.yaw - actor.yaw) * Math.PI / 180) + 1)).toBeLessThan(1e-5);
+}
+
+async function startFrontLockup(page: Page): Promise<void> {
+  await control(page, 0);
+  await walk(page, "ArrowRight", 11);
+  const rock = players(page).nth(0);
   await tap(page, "Enter");
+  await expect(state(rock)).toHaveText("80");
+  await expect(motion(rock)).toContainText("animation 11892 / 1");
+  await step(page, 11);
+  await expect(motion(rock)).toContainText("animation 11892 / 12");
+  await step(page);
+  await assertPair(page, [81, 82], [11905, 11906], 0);
+  for (let frame = 1; frame <= 6; frame++) {
+    await step(page);
+    await assertPair(page, [81, 82], [11905, 11906], frame);
+  }
+  await assertPlacement(page, 74);
+}
+
+test("real weak grab positions for six updates and R breaks off through 48", async ({ page }, info) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await startFrontLockup(page);
+  await page.screenshot({ path: info.outputPath("11905-11906-front-lockup.png") });
+  await tap(page, "KeyE");
+  await assertPair(page, [81, 82], [11907, 11908]);
+  await expect(motion(players(page).nth(0))).toContainText("animation 11907 / 0");
+  await expect(motion(players(page).nth(1))).toContainText("animation 11908 / 1");
+  await page.screenshot({ path: info.outputPath("11907-11908-break-off.png") });
+  await step(page, 26);
+  await assertPair(page, [48, 48], [12519, 12519], 0);
+  await assertPlacement(page, 181);
+  await step(page);
+  await assertPair(page, [1, 1]);
+  await expect(page.getByRole("status")).toHaveCount(0);
+  checkRuntime();
+});
+
+test("real weak grab plays the selected front grapple and a distant grab misses", async ({ page }, info) => {
+  const frontFiles = new Set<string>();
+  page.on("request", request => {
+    const path = new URL(request.url()).pathname;
+    // Count the GLB fetches rather than Vite's asset URL modules.
+    if (request.resourceType() === "fetch" && path.includes("/front-grapple/") && path.endsWith(".glb")) {
+      frontFiles.add(path.split("/").at(-1)!);
+    }
+  });
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await startFrontLockup(page);
+  expect([...frontFiles]).toEqual([]);
+  await tap(page, "Enter");
+  await assertPair(page, [81, 82], [11905, 11906], 6);
+  await step(page);
+  await assertPair(page, [85, 86], [13201, 13202]);
+  expect([...frontFiles].sort()).toEqual(["headlock-and-punch-target.glb", "headlock-and-punch.glb"]);
+  await page.screenshot({ path: info.outputPath("13201-13202-front-grapple.png") });
+  await step(page, 54);
+  await assertPair(page, [48, 49]);
+  await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0. Debug skeletons use AKI Man hit bounds.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("Player 2 reached state 49. Preview paused: Missing force-15 flag. Reset to restart.");
+  await expect(stepButton(page)).toBeDisabled();
+
+  await reset(page);
+  await control(page, 0);
+  await tap(page, "Enter");
+  await step(page, 20);
   await expect(state(players(page).nth(0))).toHaveText("80");
-  await expect(motion(players(page).nth(0))).toContainText("animation 11892 / 1");
+  await expect(motion(players(page).nth(0))).toContainText("animation 11892 / 21");
+  await step(page);
+  await assertPair(page, [48, 1]);
+  await step(page);
+  await assertPair(page, [1, 1]);
+  await expect(page.getByRole("status")).toHaveCount(0);
+  checkRuntime();
+});
+
+test("a back grab still pauses at the missing lock-up setup", async ({ page }, info) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await control(page, 1);
+  await tap(page, "KeyL");
+  await control(page, 0);
+  await walk(page, "ArrowUp", 7);
+  await walk(page, "ArrowRight", 12);
+  await tap(page, "Enter");
   await step(page, 12);
-  await expect(page.getByRole("status")).toHaveText("Player 1 reached state 80. Preview paused: Missing grab contact. Reset to restart.");
+  await assertPair(page, [80, 1]);
+  await expect(page.getByRole("status")).toHaveText("Player 1 reached state 80. Preview paused: Missing lock-up setup. Reset to restart.");
   await expect(motion(players(page).nth(0))).toContainText("animation 11892 / 13");
   await expect(stepButton(page)).toBeDisabled();
-  await page.screenshot({ path: info.outputPath("missing-grab-contact.png") });
-
-  expect(pageErrors).toEqual([]);
-  expect(consoleErrors).toEqual([]);
-  expect(failedResponses).toEqual([]);
-  expect(failedRequests).toEqual([]);
+  await page.screenshot({ path: info.outputPath("missing-back-lockup-setup.png") });
+  checkRuntime();
 });

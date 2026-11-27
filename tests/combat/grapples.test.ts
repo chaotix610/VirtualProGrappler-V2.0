@@ -12,9 +12,11 @@ import type { AnimationClip, ClipLibrary } from "../../src/game/combat/animation
 import type { AttackCatalog } from "../../src/game/combat/attackSelection";
 import { Grapples } from "../../src/game/combat/grapples";
 import type { GrabContact, HoldBits, LockupPick } from "../../src/game/combat/grapples";
+import { frontLockupPosition, grabContacts, inRingFrontHold } from "../../src/game/combat/frontLockup";
 import { lockupPick } from "../../src/game/combat/grappleRules";
 import { BUTTON } from "../../src/game/combat/input/buttons";
 import { Match } from "../../src/game/combat/Match";
+import { LOCATION } from "../../src/game/combat/location";
 import { PairedMoves } from "../../src/game/combat/pairedMoves";
 import { StateRegistry } from "../../src/game/combat/stateRegistry";
 import { VirtualPad } from "../../src/game/VirtualController";
@@ -80,6 +82,44 @@ function setup(settings:{giant?:boolean;unavailable?:boolean;reversible?:boolean
 }
 
 describe("state 80 virtual-pad grab lifecycle",()=>{
+  it("searches actual horizontal hand/body joints in index order and identifies rear contact",()=>{
+    const {players:[actor,first,second]}=setup();
+    const body=actor.body!,clip=body.animation!.clip;
+    const joints=Array.from({length:19},(_,index)=>({x:0,y:index===8?150:88,z:index===8?55:0}));
+    body.animation=new AnimationPlayer({...clip,length:1,playedHalfFrames:0,frames:[joints]},false,false);
+    first.body!.position.z=82;first.body!.yaw=180;
+    second.body!.position.z=66;second.body!.yaw=0;
+    expect(grabContacts(actor,[second,first,actor])?.map(({target,hold})=>[target.index,hold.back])).toEqual([[1,false],[2,true]]);
+    expect(inRingFrontHold(actor,second,{...hold,back:true})).toBe(false);
+    first.posture={lying:true,faceDown:true,sitting:false};
+    second.body!.loc.bits=LOCATION.APRON;
+    expect(grabContacts(actor,[first,second])).toEqual([]);
+    first.posture={lying:false,faceDown:false,sitting:false};
+    first.body!.position.z=97;
+    expect(grabContacts(actor,[first])).toEqual([]);
+    first.body!.position.z=3;first.body!.position.x=20;
+    expect(grabContacts(actor,[first])).toEqual([]);
+    body.animation=null;
+    expect(grabContacts(actor,[first])).toBeNull();
+  });
+
+  it("uses the shortest yaw paths and fits exact front placement next to the ropes",()=>{
+    const s=setup(),pair=s.enter(),[actor,receiver]=s.players;
+    Object.assign(actor.body!.position,{x:170,z:40});
+    Object.assign(receiver.body!.position,{x:210,z:40});
+    actor.body!.yaw=65;receiver.body!.yaw=-160;
+    const geometry={corners:[{x:-230,y:90,z:-230},{x:230,y:90,z:230}],walls:[],matHeight:90};
+    const position=frontLockupPosition(actor,receiver,{translation:{x:0,y:0,z:74},yaw:180},geometry);
+    for(let progress=1;progress<=6;progress++) {
+      position(actor,pair,progress,s.match);position(receiver,pair,progress,s.match);
+      expect(actor.body!.yaw).toBeCloseTo(65+25*progress/6);
+      expect(receiver.body!.yaw).toBeCloseTo(-160+70*progress/6);
+    }
+    expect(actor.body!.position.x).toBe(123);
+    expect(receiver.body!.position.x).toBe(197);
+    expect(receiver.body!.position.z-actor.body!.position.z).toBeCloseTo(0);
+  });
+
   it.each([false,true])("uses the exact %s strong grab clock/window, then the approved miss fallback",strong=>{
     const s=setup(),w=s.players[0];s.pads[0].setInput("a",true);
     if(!strong)s.pads[0].setInput("a",false);

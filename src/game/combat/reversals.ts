@@ -12,6 +12,7 @@ import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
 import type { Engagement, EngagementKind } from "./Engagement";
 import { rotate } from "./geometry";
+import { DIRECT_FRONT_CHAIN_SLOTS } from "./grappleRules";
 import type { LockupMoveChoice } from "./grappleRules";
 import type { GrabContact, Grapples, HoldBits } from "./grapples";
 import { BUTTON } from "./input/buttons";
@@ -95,7 +96,7 @@ interface ActiveGrabCounter {
 const CHAINED_WEAK_BACK: readonly number[] = Object.freeze([73, 74, 75, 76]);
 const CHAINED_STRONG_BACK: readonly number[] = Object.freeze([77, 78, 79, 80]);
 const CHAINED_TURNBUCKLE_FRONT: ReadonlySet<number> = new Set([108, 113, 118, 123]);
-const CHAINED_DIRECT_SLOTS: ReadonlySet<number> = new Set([45, 50, 55, 60, 70, 81, 85]);
+const CHAINED_DIRECT_SLOTS: ReadonlySet<number> = new Set([...DIRECT_FRONT_CHAIN_SLOTS, 81, 85]);
 
 /** REVERSALS §§2–4, 7.5: lock-up rolls/resolution, grapple defense 107 -> 108/109, role swaps, chained giant rolls and state 6 evade. */
 export class Reversals {
@@ -282,16 +283,10 @@ export class Reversals {
     }
   }
 
-  /** REVERSALS §3.1–3.3: resolves immediate back/apron counters or pending front/turnbuckle swaps at t9. */
-  reversedMove(pair: Engagement, choice: LockupMoveChoice, match: Match): (() => void) | false | null {
-    const ownerMoveset = choice.owner.moveset;
-    if (!ownerMoveset) return false;
-    const move = availableAttack(ownerMoveset, choice.slot, this.options.catalog);
-    if (!move) return false;
-
+  /** Share the exact selected reversal with resource preflight before starting the move. */
+  lockupReversal(pair: Engagement, choice: LockupMoveChoice, move: AttackMove) {
     const defender = pair.receiver;
-    const attacker = pair.actor;
-    const resolution = resolveLockupReversal({
+    return resolveLockupReversal({
       reversed: pair.reversal.reversed,
       hold: pair.hold,
       slot: move.slot,
@@ -304,6 +299,18 @@ export class Reversals {
       variants: this.options.variants,
       isDerivedReversalSlot: this.options.isDerivedReversalSlot,
     });
+  }
+
+  /** REVERSALS §3.1–3.3: immediate back/apron counters or pending front/turnbuckle swaps at t9. */
+  reversedMove(pair: Engagement, choice: LockupMoveChoice, match: Match): (() => void) | false | null {
+    const ownerMoveset = choice.owner.moveset;
+    if (!ownerMoveset) return false;
+    const move = availableAttack(ownerMoveset, choice.slot, this.options.catalog);
+    if (!move) return false;
+
+    const defender = pair.receiver;
+    const attacker = pair.actor;
+    const resolution = this.lockupReversal(pair, choice, move);
     if (!resolution) return false;
 
     if (resolution.kind === "immediate") {

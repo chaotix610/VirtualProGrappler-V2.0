@@ -5,13 +5,13 @@
       <div><p class="eyebrow">Virtual Pro Grappler · Development</p><h1>Combat state machine</h1></div>
       <button @click="$emit('back')">Back to menus</button>
     </header>
-    <p class="intro">{{ strikePreview ? 'Combat preview · Strikes, reactions, guard, counters, condition, Spirit and taunts.' : movement ? 'Milestone 2 · Ring locomotion, focus, rebounds and body collision.' : 'Milestone 1 · Fixed tick and virtual input. Wrestlers remain in pre-bell state 0.' }}</p>
+    <p class="intro">{{ strikePreview ? 'Combat preview · Strikes, counters, front lock-ups, condition, Spirit and taunts.' : movement ? 'Milestone 2 · Ring locomotion, focus, rebounds and body collision.' : 'Milestone 1 · Fixed tick and virtual input. Wrestlers remain in pre-bell state 0.' }}</p>
 
     <section class="toolbar" aria-label="Simulation controls">
       <label>64-bit seed <input v-model="seed" spellcheck="false" aria-label="Match seed" /></label>
       <button @click="reset">Reset</button>
       <button :disabled="handoff !== null || simulationFailed" @click="toggleRunning">{{ running ? 'Pause' : 'Run' }}</button>
-      <button :disabled="running || handoff !== null || simulationFailed" @click="step">Step one update</button>
+      <button :disabled="running || handoff !== null || simulationFailed || loadingMove" @click="step">Step one update</button>
       <button v-if="!movement" :disabled="loading" @click="loadMovement">{{ loading ? 'Loading locomotion…' : 'Load ring locomotion' }}</button>
       <button v-else @click="showInputOnly">Input only</button>
       <button v-if="!strikePreview" :disabled="loading" @click="loadStrikes">{{ loading ? 'Loading…' : 'Load strike preview' }}</button>
@@ -20,11 +20,12 @@
     </section>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-if="handoff !== null" role="status">Player {{ handoff + 1 }} reached state {{ strikePreview?.handoffState }}<template v-if="strikePreview?.nextSlot">, next slot {{ strikePreview.nextSlot }}</template>. Preview paused: {{ strikePreview?.handoffReason ?? 'hold or positional gameplay is not implemented yet' }}. Reset to restart.</p>
+    <p v-else-if="loadingMove" role="status">Loading selected grapple animations…</p>
     <p v-if="strikePreview" class="motion">Effect dispatches: strikes {{ effects.strikes }} · counters {{ effects.counters }} · blocks {{ effects.blocks }} · cuts {{ effects.cuts }}. Debug skeletons use AKI Man hit bounds.</p>
     <section v-if="movement" class="ring-view" aria-label="Locomotion preview">
       <canvas ref="sceneCanvas" aria-label="Ring and animated wrestler skeletons"></canvas>
       <p>D-pad walks · C-Down starts a run · fresh D-pad/C-Down stops it · C-Right cycles focus. Drag to orbit; scroll to zoom. Corners stop here; climbing and ring transit are milestone 9.</p>
-      <p v-if="strikePreview">Tap B for a weak strike; hold B for 8 updates for a strong strike at close range. D-pad and A select variants. Tap/hold A starts a weak/strong grab; its preview pauses at the missing contact selector. R guards while standing; a fresh guard counters. B strikes while running. Stick ↑/←/→ taunts (or mocks on an opposite swing within 7 updates), Stick ↓ kneels, D-pad into a corner + Stick taunts in 28, and Stick when Full starts Special!. Switch Human pad to control a defender.</p>
+      <p v-if="strikePreview">Tap B for a weak strike or hold for 8 updates for a strong strike. Tap or hold A for a weak or strong grab. In a front lock-up, A or B with the D-pad selects a move and R breaks off. R guards while standing; a fresh guard counters. B strikes while running. Stick ↑/←/→ taunts (or mocks on an opposite swing within 7 updates), Stick ↓ kneels, D-pad into a corner + Stick taunts in 28, and Stick when Full starts Special!. Switch Human pad to control a defender.</p>
     </section>
     <section class="trace" aria-label="Tick ordering">
       <span>Last player pass <strong>{{ turnOrder }}</strong></span>
@@ -64,7 +65,7 @@
         <div v-else class="clip-list">
           <div v-for="clip in inspectedClips" :key="clip.role">
             <strong>{{ clip.role }}</strong> · file {{ clip.file }}
-            <template v-if="clip.definition"> · {{ clip.definition.id }} · {{ clip.definition.length }} updates<template v-if="clip.definition.timingSource === 'grab-fallback'"> · provisional grab timing</template> <button :disabled="previewLoading" @click="loadPreview(clip.file)">Load samples</button></template>
+            <template v-if="clip.definition"> · {{ clip.definition.id }} · {{ clip.definition.length }} updates<template v-if="clip.definition.timingSource === 'grab-fallback' || clip.definition.timingSource === 'lockup-fallback'"> · provisional timing</template> <button :disabled="previewLoading" @click="loadPreview(clip.file)">Load samples</button></template>
             <span v-else class="error"> · {{ clip.error }}</span>
           </div>
         </div>
@@ -121,6 +122,7 @@ let motion: Locomotion | undefined;
 const strikePreview = shallowRef<StrikePreview | null>(null);
 const handoff = ref<number|null>(null);
 const simulationFailed = ref(false);
+const loadingMove = ref(false);
 const effects = shallowRef({strikes:0,counters:0,blocks:0,cuts:0});
 let debugScene: CombatDebugScene | undefined;
 let disposed = false;
@@ -207,6 +209,7 @@ const controls: { input: VirtualInput; label: string }[] = [
 function refresh() {
   const strike=strikePreview.value;
   handoff.value=strike?.handoff ?? null;
+  loadingMove.value=strike?.loadingMove ?? false;
   effects.value={strikes:strike?.strikeEffects ?? 0,counters:strike?.pairedEffects ?? 0,blocks:strike?.blockEffects ?? 0,cuts:strike?.freshCuts ?? 0};
   tick.value = match.tick;
   nextStart.value = match.start + 1;
@@ -292,9 +295,9 @@ async function loadStrikes() {
     if(disposed)return;
     const probe=new StrikePreview(clips,radii,file=>{
       const placement=combatCatalog.clip(file).placement;
-      if(!placement)throw new Error(`Counter file ${file} lacks paired placement (MOVE-SYSTEM §6.2). Reset to restart the preview.`);
+      if(!placement)throw new Error(`Animation file ${file} lacks paired placement (MOVE-SYSTEM §6.2). Reset to restart the preview.`);
       return placement;
-    });
+    },clips.load);
     catalog.value=combatCatalog;
     const {clipLoader}=await import("@/data/combat/animations");loadClip=clipLoader();
     strikePreview.value=probe;motion=probe.motion;movement.value=true;
@@ -329,9 +332,10 @@ watch([inspectRoster,inspectSlot],()=>{ previewRequest++; previewLoading.value=f
 
 function toggleRunning() { running.value = !running.value; clock.reset(); lastTime = null; }
 function updateSimulation() {
-  if((strikePreview.value && strikePreview.value.handoff!==null) || simulationFailed.value)return;
+  if(strikePreview.value?.loadingMove || (strikePreview.value && strikePreview.value.handoff!==null) || simulationFailed.value)return;
   try {
     match.update();
+    if(strikePreview.value?.loadingMove)clock.reset();
     if(strikePreview.value && strikePreview.value.handoff!==null)running.value=false;
   } catch(reason) {
     running.value=false;simulationFailed.value=true;
@@ -361,8 +365,8 @@ onMounted(() => {
   disconnect = connectVirtualController(pads[selected.value]);
   document.addEventListener("visibilitychange", visibility);
   const render = (time: number) => {
-    if (lastTime !== null && running.value && !document.hidden) clock.advance(time - lastTime);
-    if(!running.value)clock.reset();
+    if (lastTime !== null && running.value && !strikePreview.value?.loadingMove && !document.hidden) clock.advance(time - lastTime);
+    else clock.reset();
     lastTime = time;
     refresh();
     debugScene?.render(running.value ? clock.alpha : 1);

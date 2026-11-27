@@ -8,7 +8,7 @@
 import { AnimationPlayer } from "./animation";
 import type { ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
-import type { AttackCatalog } from "./attackSelection";
+import type { AttackCatalog, AttackMove } from "./attackSelection";
 import type { Engagement } from "./Engagement";
 import { distance, rotate } from "./geometry";
 import type { Vec2 } from "./geometry";
@@ -34,7 +34,8 @@ export interface LockupSetup {
 }
 export interface LockupRelease { readonly actor: LockupPlayback; readonly receiver: LockupPlayback }
 export type GrappleGap = "grab contact" | "grab response" | "lock-up setup" | "lock-up release" |
-  "lock-up option" | "lock-up walking" | "outside substitution" | "lock-up reversal" | "ground grapple";
+  "lock-up option" | "lock-up walking" | "outside substitution" | "lock-up move" | "lock-up reversal" |
+  "lock-up continuation" | "pin playback" | "ground grapple";
 
 export interface GrappleOptions {
   readonly states: StateRegistry;
@@ -51,6 +52,8 @@ export interface GrappleOptions {
   readonly grabResponse: (grabber: Wrestler, contact: GrabContact, match: Match) => (() => void) | false | null;
   readonly checkReversal: (defender: Wrestler, pair: Engagement, match: Match) => void;
   readonly reversedMove: (pair: Engagement, choice: LockupMoveChoice, match: Match) => (() => void) | false | null;
+  /** A loading pick stays latched, with its reversal roll and pick timer held. */
+  readonly moveResources?: (pair: Engagement, choice: LockupMoveChoice, attack: AttackMove) => "loading" | GrappleGap | null;
   readonly option: (pair: Engagement, pick: Extract<LockupPick, {kind:"option"}>, match: Match) => (() => void) | null;
   /** MOVEMENT §3.7 stand-in: a shared translation at the attacker's walking speed. */
   readonly walkDelta: (pair: Engagement, match: Match) => Vec2 | null;
@@ -72,6 +75,7 @@ interface Lockup {
   readonly createdAt: number;
   positionAge: number;
   phase: "positioning" | "picking" | "releasing";
+  pendingChoice: LockupMoveChoice | null;
   releaseDone: [boolean, boolean];
   walk: Vec2;
   walkTick: number;
@@ -144,8 +148,9 @@ export class Grapples {
       Object.assign(pair.hold,hold);
       Object.assign(pair.reversal,{rolled:false,reversed:false,frontPending:false,swapDone:false});
       pair.move=null;pair.pickTimer=lockupPickDuration(hold.strong,this.options.special(receiver));
-      const alreadyUpdated=this.processedAt.get(actor)===match.tick || this.options.moves.hasUpdated(actor,match.tick);
-      this.locks.set(pair,{setup,createdAt:alreadyUpdated?match.tick:-1,positionAge:0,phase:"positioning",releaseDone:[false,false],walk:{x:0,z:0},walkTick:-1});
+      const alreadyUpdated=[actor,receiver].some(w=>this.processedAt.get(w)===match.tick || this.options.moves.hasUpdated(w,match.tick));
+      this.locks.set(pair,{setup,createdAt:alreadyUpdated?match.tick:-1,positionAge:0,phase:"positioning",pendingChoice:null,
+        releaseDone:[false,false],walk:{x:0,z:0},walkTick:-1});
       this.gaps.delete(actor);this.gaps.delete(receiver);
       return pair;
     };
@@ -210,15 +215,19 @@ export class Grapples {
         const clip=w.body!.animation!.clip;
         w.body!.yaw+=clip.endTurn;w.body!.loc.applyCode(clip.locationCode??0,w.body!.position);w.posture=endPosture(clip.endCode);
       }
-      if(lock.releaseDone[0] && lock.releaseDone[1])match.release(pair,48,48);
+      // Finish on the receiver's turn so both members enter 48 before either advances it.
+      if(!actor && lock.releaseDone[0] && lock.releaseDone[1])match.release(pair,48,48);
       return;
     }
-    if(!actor)this.options.checkReversal(w,pair,match);
+    if(!actor) {
+      if(lock.pendingChoice || this.pending(pair.actor))return;
+      this.options.checkReversal(w,pair,match);
+    }
     if(lock.phase==="positioning") {
       if(match.tick===lock.createdAt)return;
       if(actor)lock.positionAge++;
-      lock.setup.position(w,pair,lock.positionAge,match);
       this.advance(w);
+      lock.setup.position(w,pair,lock.positionAge,match);
       if(!actor && lock.positionAge===6)lock.phase="picking";
       return;
     }
@@ -226,7 +235,7 @@ export class Grapples {
       this.gaps.delete(w);
       const revision=w.stateRevision;
       if(pair.pickTimer===0){this.beginRelease(pair,lock,match);return;}
-      const pick=this.options.pick(pair,match);
+      const pick=lock.pendingChoice ? {kind:"move",choice:lock.pendingChoice} as const : this.options.pick(pair,match);
       if(pick.kind==="release"){pair.pickTimer=0;this.beginRelease(pair,lock,match);return;}
       if(pick.kind==="option") {
         const action=this.options.option(pair,pick,match);
@@ -235,6 +244,8 @@ export class Grapples {
       }
       if(pick.kind==="move") {
         const action=this.prepareMove(pair,pick.choice,match);
+        if(action==="loading"){lock.pendingChoice=pick.choice;return;}
+        lock.pendingChoice=null;
         if(action){action();return;}
         if(this.pending(w))return;
       }
@@ -252,7 +263,7 @@ export class Grapples {
     if(lock.walkTick===match.tick){w.body!.position.x+=lock.walk.x;w.body!.position.z+=lock.walk.z;}
   }
 
-  private prepareMove(pair: Engagement, choice: LockupMoveChoice, match: Match): (() => void) | null {
+  private prepareMove(pair: Engagement, choice: LockupMoveChoice, match: Match): (() => void) | "loading" | null {
     const lookup=(slot:number)=>choice.owner.moveset?.capabilities.has(slot)?availableAttack(choice.owner.moveset,slot,this.options.catalog):null;
     let move=lookup(choice.slot);if(!move)return null;
     if(pair.receiver.profile?.weightClass===0x1000 && !move.record.worksOnGiant) {
@@ -263,8 +274,12 @@ export class Grapples {
       if(slot===null){this.missing(pair.actor,"outside substitution",match);return null;}
       move=lookup(slot);if(!move)return null;
     }
+    const selected={...choice,slot:move.slot};
+    const resourceGap=this.options.moveResources?.(pair,selected,move);
+    if(resourceGap==="loading")return resourceGap;
+    if(resourceGap){this.missing(pair.actor,resourceGap,match);return null;}
     if(pair.reversal.reversed && move.record.reversible) {
-      const action=this.options.reversedMove(pair,{...choice,slot:move.slot},match);
+      const action=this.options.reversedMove(pair,selected,match);
       if(action===null){this.missing(pair.actor,"lock-up reversal",match);return null;}
       if(action)return action;
     }

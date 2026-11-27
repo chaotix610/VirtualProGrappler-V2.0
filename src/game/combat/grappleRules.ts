@@ -14,6 +14,7 @@ import type { Wrestler } from "./Wrestler";
 export const GRAPPLE_DIRECTION = { NONE: 0, LEFT_RIGHT: 1, UP: 2, DOWN: 3 } as const;
 export type GrappleDirection = typeof GRAPPLE_DIRECTION[keyof typeof GRAPPLE_DIRECTION];
 export type GrappleButton = typeof BUTTON.A | typeof BUTTON.B | null;
+export const DIRECT_FRONT_CHAIN_SLOTS: readonly number[] = Object.freeze([45, 50, 55, 60, 70]);
 export type LockupHold = Pick<Engagement["hold"], "strong" | "back" | "turnbuckle" |
   "defenderOnApron" | "attackerOnApron" | "specialAtGrab" | "specialRequested">;
 

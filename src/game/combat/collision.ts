@@ -8,6 +8,7 @@
 import type { Vec2, Vec3, Wall } from "./geometry";
 
 export interface WallSphere { center: Vec3; radius: number }
+export const BODY_RADIUS = 33;
 
 /** MOVEMENT §5.1: joint-bounds sphere; height is always base y + 10. */
 export function wallSphere(base: Vec3, joints: readonly Vec3[], minimumRadius: number): WallSphere {
@@ -45,7 +46,7 @@ export function bodyPush(center: Vec2, others: readonly { center: Vec2; radius: 
   let x = 0, z = 0;
   for (const other of others) {
     const dx = center.x - other.center.x, dz = center.z - other.center.z;
-    const d = Math.hypot(dx, dz), overlap = 33 + other.radius - d;
+    const d = Math.hypot(dx, dz), overlap = BODY_RADIUS + other.radius - d;
     if (overlap <= 0) continue;
     // UNVERIFIED: MOVEMENT §5.2: exact-coincidence direction is untraced.
     // Approved VPG stand-in: lower player index moves west; higher moves east.

@@ -361,11 +361,21 @@
           "if": { "properties": { "group": { "const": "shared" } }, "required": ["group"] },
           "then": {
             "required": ["shared_by_all_wrestlers"],
-            "properties": { "role": { "const": null } },
             "allOf": [
               { "not": { "required": ["moves"] } },
-              { "not": { "required": ["pair"] } },
-              { "not": { "required": ["placement"] } }
+              {
+                "if": {
+                  "properties": { "id": { "enum": ["lock-up-actor", "lock-up-target", "lock-up-actor-kind-2", "lock-up-target-kind-2"] } }
+                },
+                "then": { "$ref": "#/$defs/shared_front_lockup" },
+                "else": {
+                  "properties": { "role": { "const": null } },
+                  "allOf": [
+                    { "not": { "required": ["pair"] } },
+                    { "not": { "required": ["placement"] } }
+                  ]
+                }
+              }
             ]
           }
         },
@@ -385,6 +395,45 @@
           "if": { "properties": { "role": { "const": "actor" } }, "required": ["role"] },
           "then": {
             "properties": { "pair": { "$ref": "#/$defs/pair_of_actor" } }
+          }
+        }
+      ]
+    },
+    "shared_front_lockup": {
+      "description": "The verified shared front lock-up and break-off pairs.",
+      "required": ["pair"],
+      "properties": {
+        "placement": { "not": { "required": ["raw"] } }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "id": { "const": "lock-up-actor" },
+            "role": { "const": "actor" },
+            "pair": { "properties": { "target_id": { "const": "lock-up-target" } } }
+          }
+        },
+        {
+          "required": ["placement"],
+          "properties": {
+            "id": { "const": "lock-up-target" },
+            "role": { "const": "target" },
+            "pair": { "properties": { "actor_id": { "const": "lock-up-actor" } } }
+          }
+        },
+        {
+          "properties": {
+            "id": { "const": "lock-up-actor-kind-2" },
+            "role": { "const": "actor" },
+            "pair": { "properties": { "target_id": { "const": "lock-up-target-kind-2" } } }
+          }
+        },
+        {
+          "required": ["placement"],
+          "properties": {
+            "id": { "const": "lock-up-target-kind-2" },
+            "role": { "const": "target" },
+            "pair": { "properties": { "actor_id": { "const": "lock-up-actor-kind-2" } } }
           }
         }
       ]

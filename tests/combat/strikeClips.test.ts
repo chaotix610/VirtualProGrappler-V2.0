@@ -17,7 +17,8 @@ import { Match } from "../../src/game/combat/Match";
 import { rotate } from "../../src/game/combat/geometry";
 import { VirtualPad } from "../../src/game/VirtualController";
 import animationCatalog from "../../data/animations/animations.json";
-import type { AnimationClip, ClipLibrary } from "../../src/game/combat/animation";
+import type { AnimationClip } from "../../src/game/combat/animation";
+import type { StrikeClipLibrary } from "../../src/data/combat/strikeClips";
 
 const animationById=new Map(animationCatalog.animations.map(clip=>[clip.id,clip]));
 const roster=combatCatalog.wrestlers.slice(0,4),movesets=roster.map(w=>w.moveset);
@@ -25,7 +26,7 @@ const bytes=async(path:string)=>{
   const buffer=await readFile(new URL(`../../${path}`,import.meta.url));
   return buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength) as ArrayBuffer;
 };
-let clips:ClipLibrary,radii:readonly number[];
+let clips:StrikeClipLibrary,radii:readonly number[];
 beforeAll(async()=>{
   [clips,radii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),loadModelHitRadii("assets/characters/models/aki_man.glb",bytes)]);
 });
@@ -37,12 +38,17 @@ const catalogPlacement=(file:number)=>{
   return placement;
 };
 
-function previewMatch(placement:ConstructorParameters<typeof StrikePreview>[2]=()=>{throw new Error("Missing source placement");}) {
-  const preview=new StrikePreview(clips,radii,placement);
-  const match=new Match({seed:42n,states:preview.motion.states,animation:preview.motion}),pads=[new VirtualPad(),new VirtualPad()];
+function previewMatch(
+  placement:ConstructorParameters<typeof StrikePreview>[2]=()=>{throw new Error("Missing source placement");},
+  separation=66,
+  load:ConstructorParameters<typeof StrikePreview>[3]=clips.load,
+  seed=42n,
+) {
+  const preview=new StrikePreview(clips,radii,placement,load);
+  const match=new Match({seed,states:preview.motion.states,animation:preview.motion}),pads=[new VirtualPad(),new VirtualPad()];
   const players=pads.map((source,index)=>match.addWrestler({source,...roster[index],state:1,
     regions:preview.regions,
-    body:{position:{x:0,y:90,z:index*66},yaw:index*180,speed:2,movementStyle:0}}));
+    body:{position:{x:0,y:90,z:index*separation},yaw:index*180,speed:2,movementStyle:0}}));
   preview.motion.initializeFocus(match);
   return {preview,match,pads,players};
 }
@@ -53,6 +59,8 @@ describe("strike preview data boundary",()=>{
     expect(files).not.toContain(15257);expect(files).not.toContain(15295);
     expect(files).toContain(12544);expect(files).toContain(12168);expect(files).toContain(11878);expect(files).toContain(11858);expect(files).toContain(11859);
     expect(files).toContain(15022);expect(files).toContain(15023);
+    for(const file of [11905,11906,11907,11908])expect(files).toContain(file);
+    for(const file of [11909,11910,11911,11912,13201,13202])expect(files).not.toContain(file);
     for(const moveset of movesets)for(const slot of [...tauntSlots,...evasionSlots]) {
       const move=availableAttack(moveset,slot,combatCatalog);
       if(move)expect(clips.get(move.master.actorFile).file).toBe(move.master.actorFile);
@@ -202,15 +210,78 @@ describe("strike preview data boundary",()=>{
     expect(match.engagements).toHaveLength(0);
   });
 
-  it.each([[false,13,11892],[true,27,11893]] as const)("plays the real strong=%s grab, then pauses at its first missing contact query",(strong,ticks,file)=>{
-    const {preview,match,pads,players}=previewMatch();
+  it.each([[false,13,11892,150],[true,27,11893,120]] as const)("connects the real strong=%s grab and positions for six updates",(strong,ticks,file,separation)=>{
+    const {preview,match,pads,players}=previewMatch(catalogPlacement,separation);
+    const [actor,target]=players;
     pads[0].setInput("a",true);if(!strong)pads[0].setInput("a",false);
-    for(let i=0;i<ticks && preview.handoff===null;i++)match.update();
-    expect(match.tick).toBe(ticks);expect(players[0].state).toBe(80);
-    expect(players[0].body!.animation!.clip.file).toBe(file);expect(players[0].frame).toBe(strong?20:13);
-    expect(preview.handoffReason).toBe("Missing grab contact");expect(preview.handoff).toBe(0);
-    expect(match.engagements).toHaveLength(0);expect(preview.pairedEffects).toBe(0);
-    expect(players[0].input.sampleCount).toBe(ticks);
+    for(let i=1;i<ticks;i++)match.update();
+    expect(actor.state).toBe(80);
+    expect(actor.body!.animation!.clip.file).toBe(file);
+    expect(actor.frame).toBe(strong?19:12);
+    match.update();
+    expect(players.map(w=>[w.state,w.body!.animation!.clip.file,w.frame])).toEqual([[81,11905,0],[82,11906,0]]);
+    expect(actor.engagement?.pickTimer).toBe(strong?210:150);
+    pads[0].setInput("a",false);
+    for(let frame=1;frame<=6;frame++) {
+      match.update();
+      expect(players.map(w=>w.frame)).toEqual([frame,frame]);
+      expect(actor.engagement?.pickTimer).toBe(strong?210:150);
+    }
+    expect(target.body!.position.z-actor.body!.position.z).toBeCloseTo(74,8);
+    expect(target.body!.yaw).toBeCloseTo(180,8);
+    expect(preview.handoff).toBeNull();
+    expect(preview.pairedEffects).toBe(0);
+  });
+
+  it("holds the lock-up and reports a selected clip load failure without starting the move",async()=>{
+    const load=vi.fn(async (files:readonly number[])=>{
+      if(files.includes(13202))throw new Error("receiver unavailable");
+    });
+    const {preview,match,pads,players}=previewMatch(catalogPlacement,150,load);
+    pads[0].setInput("a",true);pads[0].setInput("a",false);
+    for(let i=0;i<19;i++)match.update();
+    const pair=match.engagements[0];
+    pads[0].setInput("a",true);pads[0].setInput("a",false);
+    match.update();
+    expect(preview.loadingMove).toBe(true);
+    expect(load.mock.calls.map(([files])=>files).flat().sort()).toEqual([13201,13202]);
+    await vi.waitFor(()=>expect(preview.loadingMove).toBe(false));
+    match.update();
+    expect(preview.handoffReason).toBe("Missing lock-up move");
+    expect(match.engagements).toEqual([pair]);
+    expect(pair.move).toBeNull();expect(pair.pickTimer).toBe(150);
+    expect(players.map(w=>[w.state,w.frame])).toEqual([[81,6],[82,6]]);
+    expect(preview.pairedEffects).toBe(0);
+  });
+
+  it("loads only the selected front swap and reverses the real move at t9",async()=>{
+    const load=vi.fn(clips.load);
+    const {preview,match,pads,players}=previewMatch(catalogPlacement,150,load,7n);
+    const press=(index:number,input:"a"|"b"|"r")=>{pads[index].setInput(input,true);pads[index].setInput(input,false);};
+    press(0,"a");
+    for(let i=0;i<18;i++)match.update();
+    press(1,"r");
+    match.update();
+    const pair=match.engagements[0];
+    expect(pair.reversal).toMatchObject({rolled:true,reversed:true});
+    press(0,"b");
+    match.update();
+    expect(players.map(w=>[w.state,w.frame])).toEqual([[81,6],[82,6]]);
+    await vi.waitFor(()=>expect(preview.loadingMove).toBe(false));
+    match.update();
+    expect(players.map(w=>[w.state,w.body!.animation!.clip.file])).toEqual([[85,13397],[86,13398]]);
+    expect(pair.reversal.frontPending).toBe(true);
+    const variant=availableAttack(movesets[0],9,combatCatalog)!;
+    expect(load.mock.calls.map(([files])=>files).flat().sort()).toEqual(
+      [13397,13398,variant.master.actorFile,variant.master.receiverFile].sort());
+    for(let frame=1;frame<47;frame++)match.update();
+    expect(pair.actor).toBe(players[0]);
+    expect(pair.actor.frame).toBe(46);
+    match.update();
+    expect(players.map(w=>[w.state,w.body!.animation!.clip.file])).toEqual([[86,variant.master.receiverFile],[85,variant.master.actorFile]]);
+    expect(pair.actor).toBe(players[1]);
+    expect(pair.reversal).toMatchObject({frontPending:false,swapDone:true});
+    expect(preview.pairedEffects).toBe(0);
   });
 
   it("routes A+B through the actual standing-strike pipeline",()=>{

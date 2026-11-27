@@ -3946,12 +3946,16 @@
       "name": "Lock-up, actor",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 16,
       "played_half_frames": 30,
       "samples": 31,
       "duration_seconds": 1.0,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "lock-up-target",
+        "target_path": "shared/grappling/lock-up/lock-up-target.glb"
+      }
     },
     {
       "id": "lock-up-target",
@@ -3960,12 +3964,22 @@
       "name": "Lock-up, target",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "target",
       "keyframes": 16,
       "played_half_frames": 30,
       "samples": 31,
       "duration_seconds": 1.0,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "lock-up-actor",
+        "actor_path": "shared/grappling/lock-up/lock-up-actor.glb"
+      },
+      "placement": {
+        "translation_m": [0, 0, 0.74],
+        "yaw_degrees": 180,
+        "rotation_xyzw": [0, 1, 0, 0],
+        "status": "likely"
+      }
     },
     {
       "id": "lock-up-actor-kind-2",
@@ -3974,12 +3988,16 @@
       "name": "Lock-up, actor, kind 2",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
       "duration_seconds": 0.8667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "lock-up-target-kind-2",
+        "target_path": "shared/grappling/lock-up/lock-up-target-kind-2.glb"
+      }
     },
     {
       "id": "lock-up-target-kind-2",
@@ -3988,12 +4006,22 @@
       "name": "Lock-up, target, kind 2",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "target",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
       "duration_seconds": 0.8667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "lock-up-actor-kind-2",
+        "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-2.glb"
+      },
+      "placement": {
+        "translation_m": [0, 0, 0.74],
+        "yaw_degrees": 180,
+        "rotation_xyzw": [0, 1, 0, 0],
+        "status": "likely"
+      }
     },
     {
       "id": "lock-up-actor-kind-3",

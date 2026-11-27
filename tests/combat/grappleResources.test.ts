@@ -218,8 +218,8 @@ describe("ordinary grapple loading boundary",()=>{
     expect([...files]).toEqual([...new Set(files)].sort((a,b)=>a-b));
     const audited=new Set(audit.flatMap(row=>[row.actorFile,row.receiverFile]).filter((file):file is number=>file!==null));
     expect(new Set(files)).toEqual(audited);
-    // Base lock-up 11905/11906 have identity but no timing; the loader never guesses one.
-    expect(files).not.toContain(11905);expect(files).not.toContain(11906);
+    // The shared front lock-up and release are outside the move audit.
+    for(const file of [11905,11906,11907,11908])expect(files).not.toContain(file);
     // The strike preload shares only Austin's linked 183 counter.
     const strike=new Set(strikeClipFiles(movesets,combatCatalog));
     expect(files.filter(file=>strike.has(file))).toEqual([15416,15417]);

@@ -657,6 +657,9 @@ describe("grapple defense 107 -> 108/109, simultaneous-grab role swap and runnin
   it("swaps lock-up attacker and defender when both wrestlers grab within 3 updates of each other", () => {
     const h = createHarness();
     const [rock, austin] = h.players;
+    // With four turns Rock connects before the newly promoted actor can update.
+    h.match.addWrestler();
+    h.match.addWrestler();
 
     // Austin starts a strong grab (8-tick hold + 20 frames = window at tick 27);
     // Rock starts a weak grab later so Rock enters frame 13 within 3 updates after Austin entered frame 20!
@@ -678,6 +681,10 @@ describe("grapple defense 107 -> 108/109, simultaneous-grab role swap and runnin
     expect(austin.engagement!.actor).toBe(austin);
     expect(austin.engagement!.hold.strong).toBe(true);
     expect(austin.engagement!.hold.swapped).toBe(true);
+    expect(austin.engagement!.pickTimer).toBe(210);
+    expect([austin.frame, rock.frame]).toEqual([0, 0]);
+    h.ticks(6);
+    expect([austin.frame, rock.frame]).toEqual([6, 6]);
     expect(austin.engagement!.pickTimer).toBe(210);
   });
 
