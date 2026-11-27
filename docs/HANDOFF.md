@@ -5,14 +5,16 @@ integration status and the test baseline updated **2026-11-27**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. The last full baseline is **444 passing unit tests in
-35 files** (2026-11-27): **Packages A, B, C and D are complete** (with the
-Package F development-Chromium target passing **4 real-input combat tests**
+review, with their dates. The last full baseline is **461 passing unit tests in
+35 files** (2026-11-27): **Packages A, B, C, D and E are complete** (with the
+Package F development-Chromium target passing **6 real-input combat tests**
 covering both reviewed counters, front lock-up/move/reversal, `11907/11908`
-break-off, miss and strict back-grab gap), and **Package E's Blender recovery
-evidence packet is delivered** for user decision before Sol integrates Package E.
+break-off, miss, strict back-grab gap, and a repeatable strike/grapple → `49`
+lying → two-phase `79` get-up → `48` → `1` → second strike loop, plus the CSV
+`end_turn` sign fix in `cc155344`), and **Package G's Blender mat evidence
+packet is delivered** for user decision before Sol integrates Package G.
 See [current work](#current-work-and-delegation) and
-[decision log §26](combat/IMPLEMENTATION-DECISIONS.md#26-package-d-front-lock-up-integration-and-package-e-recovery-packet--2026-11-27).
+[decision log §27](combat/IMPLEMENTATION-DECISIONS.md#27-package-e-recovery-integration-and-package-g-mat-source-packet--2026-11-27).
 The [persistence roadmap](#persistence-roadmap) now has **S1–S3 implemented**:
 IndexedDB settings/user arenas, recovery drafts, local save management,
 imported texture images, `.vpg` backup/restore and explicit Exit reminders.
@@ -58,7 +60,7 @@ with export access. Multi Play/Single Play do not launch matches. There are
 |2 — Locomotion|Complete for ring states 1/2/48/3/4/5, focus, walls and push-out|Full outside/apron geometry, transits, climbing and dives belong to 9; style decoding remains a source gap|
 |3 — Data|Complete reference adapters, moveset construction, numeric clip join and inspector|Known source holes remain explicit; migration off research exports is future work|
 |4 — Strikes|Handlers, hit/reaction tables, guard, counter/kick-catch playback and automatic links implemented; parry 180 plays into Austin Punch; approved 15021 and derived 15023 placements are in the catalog, and their real-clip 100/101 → 72/73 handoff passes headlessly and through automated real input in development Chromium/WebGL|**Not complete:** other placeholders and the restricted target filter remain, and the debug renderer does not prove skinned-mesh alignment. The 15023 overlap is an accepted documented limitation, not an open approval|
-|5 — Grappling/timers|80 → 81/82 → 85/86, numeric chooser, positioning/pick clocks, move endings, stun/get-up timers and recovery handlers implemented with hooks|**Not complete:** contact geometry, lock-up setup/release and recovery source choices; preview cannot play through an ordinary lock-up yet|
+|5 — Grappling/timers|80 → 81/82 → 85/86, numeric chooser, positioning/pick clocks, move endings, stun/get-up timers, front lock-up/break-off (`11905–11908`) and Package E recovery (`49` lying table, `50/51/52` stun chains, two-phase `79` get-up, `end_turn` sign fix) integrated and verified in Chromium|**Not complete:** back/apron/corner lock-ups, `108/109` grab counters, `153` roll entry and remaining positional variants stay explicit hooks|
 |6 — Damage/Spirit|Health/max health/joints, damage log/formula, regeneration, bleeding/KO, Spirit/Special!, hurt locomotion/guard and ring taunts (27/28, kneel 12168, mock taunt)|Apron/top-rope/winner taunt triggers follow with 9/director; field-5 bleed Spirit bonus uses an approved UNVERIFIED stand-in|
 |7 — Reversals|Lock-up rolls/probability (`type 1`/`8`), `nm-reversal-variants.csv` loader, `t9` front/turnbuckle swaps, back/apron counters (`84/85/162/148/152`), chained grapple links (`73–80`, `108–123`) with automatic giant rolls, standing `L` (`107 -> 108/109`), simultaneous-grab swap and running `R` (`6`, slot `208`); ground Spirit-only reversals now live in the mat module|Whips/carries (`M9`), paired `108/109` selector/placement, dazed-counter animations and unmapped running `L` evade remain explicit hooks|
 |8 — Mat|Ground grapples `70/71`, rollover `54/55`, pins `68/69`, submissions `72/73` and pin-type holds `74/75`; ground chooser/Special! steal/reversal, pin/escape timers, 31-update wrenches, tap-out/defeat callbacks and rope-contact checks|**Not complete:** production setup/drag/rollover/cover/release/crawl selectors and referee count; timer/rope-break cross-spec decisions and 79/153 target eligibility still need review|

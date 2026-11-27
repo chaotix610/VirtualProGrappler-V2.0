@@ -952,3 +952,62 @@ interactively.
   votes, affecting state-2 `11795/11796` and turned get-ups) for Sol triage.
   Nine decisions in `recovery-source-packet.md` §7 await user approval before
   Sol integrates Package E.
+
+## 27. Package E recovery integration and Package G mat source packet — 2026-11-27
+
+- **Package E (+ F repeatable combat + `end_turn` sign fix) integrated (`cc155344`):**
+  - Applied the user-approved Package E manifest: mapped all 49 lying/stun/get-up
+    clips (`12877–12900`, `12202`, `12227`, `12520`, `12521`, `12556–12559`,
+    `12562–12563`, `12076`, `12081`, `12153`, `12157–12158`, `12220`, `12245`)
+    with explicit `UNVERIFIED` timing stand-ins where `nm-engine-animations.csv`
+    rows are absent, stored `lastEndCode` on `Wrestler`, implemented the 645-clip
+    numeric `endCode -> 49` selector, two-phase `79` get-up chains
+    (`posture -> kneel -> 12157`), `selectGetUp = 79` (`153` kept as explicit gap),
+    `forceFifteen = false`, and type-7 lying-entry `78/12153` stand-in.
+  - Resolved the cross-cutting CSV `end_turn` sign inversion in
+    `src/data/combat/animations.ts` (negating CSV `end_turn_deg` to match baked
+    GLB facing, fixing state-2 `11795/11796` turns and turned get-ups).
+  - Extended `tests/browser-combat/strike-counter.spec.ts` to **6 real-input
+    Chromium/WebGL tests**, adding a full repeatable in-ring combat loop
+    (front grapple → `49` lying `12877` → get-up timer → two-phase `79`
+    `12153 -> 12157` → `48` → `1` → second strike connects) plus a standing-stun
+    `50/51` recovery path.
+  - **Validation:** `npm test -- --maxWorkers=2` **461 passed (35 files)**;
+    `npm run typecheck` passed; temporary production Vite build outside `dist/`
+    passed; `npm run test:browser:combat` **6/6 passed** in Chromium 1254.
+- **Package G mat source evidence packet delivered:**
+  [mat-source-packet.md](../animations/mat-source-packet.md)
+  (`analysis.json`, `proposed-catalog-manifest.json`, 4 reproducible scripts,
+  5 Workbench contact sheets from Blender 5.0.1 scene `VPG Mat Source Review`;
+  no production catalog, schema, `src/`, or `tests/` file edited).
+  - Audited **157 GLBs** (`shared/pinning/` 63, `shared/referee/` 16,
+    `shared/ground/picking-up/` 66, and 12 spot-checked Austin/Rock
+    `moves/ground/` files) with **0 embedded ID mismatches**.
+  - Confirmed `12168` (`going-down-on-one-knee`, already mapped with verified
+    CSV timing `length = 10`, `end_code = 2`) is the shared kneeling setup
+    (`3.4 cm` from `12519[0]` to `y = 0.70 m`) matching the start of every tested
+    ground grapple (`3.6–8.8 cm`), rollover (`6.3–16.7 cm`), and pin step-1
+    (`8.5–10.3 cm`), whereas `shared/ground/picking-up/` belongs to `56/57`.
+  - Verified the unified 4-cardinal-approach placement system (`Head`,
+    `Right Side`, `Feet`, `Left Side`) for **rollover `54/55`** (`12358–12373`,
+    all 8 targets requiring **`endTurn = 180°`** on `55 -> 49` handoff across
+    headings `0°/90°/180°/275°`) and **pinning `68/69`** (`12256–12293`, 4 steps
+    each with `0.0 cm` hold loops; step-3 kick-out ends with actor lying while
+    step-4 release returns actor to `12519` standing). Confirmed all `shared/pinning/`
+    files lack `nm-engine-animations.csv` rows and require explicit `UNVERIFIED`
+    baked-`hf` timing stand-ins plus a narrow `animations.schema.json` exception.
+  - **Ground grapple spot-check finding:** proved the catalog's `"assumed: target
+    authored in the actor frame"` (`[0, 0, 0] / 0°`) status on all 148
+    `moves/ground/*-target.glb` entries is **false** across all 4 tested
+    Austin/Rock moves (`236 Head Pound`, `238 Sitting Reverse Armbar + 319 p2`,
+    `240 Groin Knee Drop`, `246 Mahistrol Cradle + 322 p2`, up to `2.64 m`
+    separation on `Mahistrol p2`), and recovered verified cardinal placements
+    for those 4 moves.
+  - Confirmed `groundDrag`, `submissionCrawl`, and dedicated submission release
+    clips have no source GLBs (explicit gaps), `refereeCount` stays director-owned,
+    and zero roster moves carry `flags & 0x600 === 0x600` (`74/75`).
+  - Documented the 4 M8 cross-spec conflicts (`< 0` vs zero floor, submission
+    health prose vs formula, rope break `230u` vs wall contact, `79/153`
+    ground-target eligibility) and **9 numbered decisions** in
+    `mat-source-packet.md` §8 awaiting user approval before Sol integrates
+    Package G.

@@ -1,0 +1,87 @@
+{
+  "packet": "Package G — Mat Grapple, Rollover, Pin, and Release Source Packet",
+  "status": "PROPOSED — DO NOT APPLY TO PRODUCTION CATALOGS UNTIL USER APPROVES SECTION 8 DECISIONS",
+  "blenderScene": "VPG Mat Source Review",
+  "blenderVersion": "5.0.1",
+  "schemaNote": "shared/pinning/* clips have group='shared'. Like Package D's shared_front_lockup exception for 11905-11908, adding pair/placement to approved shared rollover/pin clips requires a narrow schema exception in data/schemas/animations.schema.json limited to the approved IDs.",
+  "alreadyMapped": [
+    {
+      "file": 12168,
+      "clipId": "shared/referee/going-down-on-one-knee-12168",
+      "path": "shared/referee/going-down-on-one-knee-12168.glb",
+      "timingSource": "nm-engine-animations.csv",
+      "lengthHalfFrames": 10,
+      "endCode": 2,
+      "endTurnDeg": 0.0,
+      "role": "groundSetup (70) actor kneeling approach (3.4 cm from 12519[0], ends at pelvis y=0.70 m matching every ground grapple, rollover, and pin step-1 start)"
+    }
+  ],
+  "proposedFileMapAdditions": {
+    "rollover_54_55": [
+      { "file": 12358, "clipId": "shared/pinning/rolling-the-target-over-approach-1", "path": "shared/pinning/rolling-the-target-over-approach-1.glb", "role": "actor", "approach": 1, "side": "head", "direction": "face_down_to_face_up", "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 32, "proposedEndTurnDeg": 0.0 },
+      { "file": 12359, "clipId": "shared/pinning/rolled-over-by-the-actor-approach-1", "path": "shared/pinning/rolled-over-by-the-actor-approach-1.glb", "role": "target", "pair": "shared/pinning/rolling-the-target-over-approach-1", "approach": 1, "side": "head", "direction": "face_down_to_face_up", "placement": { "translation": [0.0, 0.0, 1.15], "yaw": 180.0, "status": "likely" }, "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 32, "proposedEndTurnDeg": 180.0, "proposedEndCode": 46 },
+      { "file": 12360, "clipId": "shared/pinning/rolling-the-target-over-approach-2", "path": "shared/pinning/rolling-the-target-over-approach-2.glb", "role": "actor", "approach": 2, "side": "right_side", "direction": "face_down_to_face_up", "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 24, "proposedEndTurnDeg": 0.0 },
+      { "file": 12361, "clipId": "shared/pinning/rolled-over-by-the-actor-approach-2", "path": "shared/pinning/rolled-over-by-the-actor-approach-2.glb", "role": "target", "pair": "shared/pinning/rolling-the-target-over-approach-2", "approach": 2, "side": "right_side", "direction": "face_down_to_face_up", "placement": { "translation": [0.0, 0.0, 0.78], "yaw": -90.0, "status": "likely" }, "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 24, "proposedEndTurnDeg": 180.0, "proposedEndCode": 46 },
+      { "file": 12362, "clipId": "shared/pinning/rolling-the-target-over-approach-3", "path": "shared/pinning/rolling-the-target-over-approach-3.glb", "role": "actor", "approach": 3, "side": "feet", "direction": "face_down_to_face_up", "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 32, "proposedEndTurnDeg": 0.0 },
+      { "file": 12363, "clipId": "shared/pinning/rolled-over-by-the-actor-approach-3", "path": "shared/pinning/rolled-over-by-the-actor-approach-3.glb", "role": "target", "pair": "shared/pinning/rolling-the-target-over-approach-3", "approach": 3, "side": "feet", "direction": "face_down_to_face_up", "placement": { "translation": [0.0, 0.0, 1.15], "yaw": 0.0, "status": "likely" }, "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 32, "proposedEndTurnDeg": 180.0, "proposedEndCode": 46 },
+      { "file": 12364, "clipId": "shared/pinning/rolling-the-target-over-approach-4", "path": "shared/pinning/rolling-the-target-over-approach-4.glb", "role": "actor", "approach": 4, "side": "left_side", "direction": "face_down_to_face_up", "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 24, "proposedEndTurnDeg": 0.0 },
+      { "file": 12365, "clipId": "shared/pinning/rolled-over-by-the-actor-approach-4", "path": "shared/pinning/rolled-over-by-the-actor-approach-4.glb", "role": "target", "pair": "shared/pinning/rolling-the-target-over-approach-4", "approach": 4, "side": "left_side", "direction": "face_down_to_face_up", "placement": { "translation": [0.0, 0.0, 0.78], "yaw": 90.0, "status": "likely" }, "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 24, "proposedEndTurnDeg": 180.0, "proposedEndCode": 46 },
+      { "file": 12366, "clipId": "shared/pinning/rolling-the-target-over-the-other-way-approach-1", "path": "shared/pinning/rolling-the-target-over-the-other-way-approach-1.glb", "role": "actor", "approach": 1, "side": "head", "direction": "face_up_to_face_down", "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 32, "proposedEndTurnDeg": 0.0 },
+      { "file": 12367, "clipId": "shared/pinning/rolled-over-by-the-actor-the-other-way-approach-1", "path": "shared/pinning/rolled-over-by-the-actor-the-other-way-approach-1.glb", "role": "target", "pair": "shared/pinning/rolling-the-target-over-the-other-way-approach-1", "approach": 1, "side": "head", "direction": "face_up_to_face_down", "placement": { "translation": [0.0, 0.0, 1.15], "yaw": 0.0, "status": "likely" }, "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 32, "proposedEndTurnDeg": 180.0, "proposedEndCode": 47 },
+      { "file": 12368, "clipId": "shared/pinning/rolling-the-target-over-the-other-way-approach-2", "path": "shared/pinning/rolling-the-target-over-the-other-way-approach-2.glb", "role": "actor", "approach": 2, "side": "right_side", "direction": "face_up_to_face_down", "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 24, "proposedEndTurnDeg": 0.0 },
+      { "file": 12369, "clipId": "shared/pinning/rolled-over-by-the-actor-the-other-way-approach-2", "path": "shared/pinning/rolled-over-by-the-actor-the-other-way-approach-2.glb", "role": "target", "pair": "shared/pinning/rolling-the-target-over-the-other-way-approach-2", "approach": 2, "side": "right_side", "direction": "face_up_to_face_down", "placement": { "translation": [0.0, 0.0, 0.80], "yaw": 90.0, "status": "likely" }, "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 24, "proposedEndTurnDeg": 180.0, "proposedEndCode": 47 },
+      { "file": 12370, "clipId": "shared/pinning/rolling-the-target-over-the-other-way-approach-3", "path": "shared/pinning/rolling-the-target-over-the-other-way-approach-3.glb", "role": "actor", "approach": 3, "side": "feet", "direction": "face_up_to_face_down", "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 32, "proposedEndTurnDeg": 0.0 },
+      { "file": 12371, "clipId": "shared/pinning/rolled-over-by-the-actor-the-other-way-approach-3", "path": "shared/pinning/rolled-over-by-the-actor-the-other-way-approach-3.glb", "role": "target", "pair": "shared/pinning/rolling-the-target-over-the-other-way-approach-3", "approach": 3, "side": "feet", "direction": "face_up_to_face_down", "placement": { "translation": [0.0, 0.0, 1.15], "yaw": 180.0, "status": "likely" }, "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 32, "proposedEndTurnDeg": 180.0, "proposedEndCode": 47 },
+      { "file": 12372, "clipId": "shared/pinning/rolling-the-target-over-the-other-way-approach-4", "path": "shared/pinning/rolling-the-target-over-the-other-way-approach-4.glb", "role": "actor", "approach": 4, "side": "left_side", "direction": "face_up_to_face_down", "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 24, "proposedEndTurnDeg": 0.0 },
+      { "file": 12373, "clipId": "shared/pinning/rolled-over-by-the-actor-the-other-way-approach-4", "path": "shared/pinning/rolled-over-by-the-actor-the-other-way-approach-4.glb", "role": "target", "pair": "shared/pinning/rolling-the-target-over-the-other-way-approach-4", "approach": 4, "side": "left_side", "direction": "face_up_to_face_down", "placement": { "translation": [0.0, 0.0, 0.80], "yaw": -90.0, "status": "likely" }, "timingStatus": "UNVERIFIED_BAKED_HF", "proposedLengthHalfFrames": 24, "proposedEndTurnDeg": 180.0, "proposedEndCode": 47 }
+    ],
+    "pinning_68_69": [
+      { "approach": 1, "side": "head", "placement": { "translation": [0.0, 0.0, 0.96], "yaw": 0.0, "status": "likely" },
+        "steps": {
+          "entry":   { "actor": 12256, "target": 12257, "actorHf": 16, "targetHf": 16, "loop": false, "timingStatus": "UNVERIFIED_BAKED_HF" },
+          "hold":    { "actor": 12258, "target": 12259, "actorHf": 30, "targetHf": 30, "loop": true,  "timingStatus": "UNVERIFIED_BAKED_HF" },
+          "kickout": { "actor": 12260, "target": 12261, "actorHf": 30, "targetHf": 38, "loop": false, "timingStatus": "UNVERIFIED_BAKED_HF", "actorEndPosture": "face_up_lying (11.2cm from 12520@180)", "targetEndPosture": "face_up_lying (10.9cm from 12520@0)" },
+          "release": { "actor": 12262, "target": 12263, "actorHf": 36, "targetHf": 13, "loop": false, "timingStatus": "UNVERIFIED_BAKED_HF", "actorEndPosture": "standing (1.4cm from 12519)", "targetEndPosture": "face_up_lying (13.2cm from 12520@0)" }
+        }
+      },
+      { "approach": 2, "side": "right_side", "placement": { "translation": [0.35, 0.0, 1.03], "yaw": 90.0, "status": "likely" },
+        "steps": {
+          "entry":   { "actor": 12266, "target": 12267, "actorHf": 14, "targetHf": 14, "loop": false, "timingStatus": "UNVERIFIED_BAKED_HF" },
+          "hold":    { "actor": 12268, "target": 12269, "actorHf": 30, "targetHf": 30, "loop": true,  "timingStatus": "UNVERIFIED_BAKED_HF" },
+          "kickout": { "actor": 12270, "target": 12271, "actorHf": 30, "targetHf": 30, "loop": false, "timingStatus": "UNVERIFIED_BAKED_HF", "actorEndPosture": "face_up_lying (angled)", "targetEndPosture": "face_up_lying (10.9cm from 12520@0)" },
+          "release": { "actor": 12272, "target": 12273, "actorHf": 58, "targetHf": 58, "loop": false, "timingStatus": "UNVERIFIED_BAKED_HF", "actorEndPosture": "standing (1.0cm from 12519)", "targetEndPosture": "face_up_lying (10.9cm from 12520@0)" }
+        }
+      },
+      { "approach": 3, "side": "feet", "placement": { "translation": [0.0, 0.0, 1.42], "yaw": 180.0, "status": "likely" },
+        "steps": {
+          "entry":   { "actor": 12276, "target": 12277, "actorHf": 18, "targetHf": 18, "loop": false, "timingStatus": "UNVERIFIED_BAKED_HF" },
+          "hold":    { "actor": 12278, "target": 12279, "actorHf": 30, "targetHf": 30, "loop": true,  "timingStatus": "UNVERIFIED_BAKED_HF" },
+          "kickout": { "actor": 12280, "target": 12281, "actorHf": 30, "targetHf": 30, "loop": false, "timingStatus": "UNVERIFIED_BAKED_HF", "actorEndPosture": "face_down_lying (29.7cm from 12521)", "targetEndPosture": "face_up_lying (10.9cm from 12520@0)" },
+          "release": { "actor": 12282, "target": 12283, "actorHf": 45, "targetHf": 26, "loop": false, "timingStatus": "UNVERIFIED_BAKED_HF", "actorEndTurnDeg": -90.0, "actorEndPosture": "standing (4.5cm from 12519@-90)", "targetEndPosture": "face_up_lying (10.9cm from 12520@0)" }
+        }
+      },
+      { "approach": 4, "side": "left_side", "placement": { "translation": [-0.26, 0.0, 0.95], "yaw": -90.0, "status": "likely" },
+        "steps": {
+          "entry":   { "actor": 12286, "target": 12287, "actorHf": 20, "targetHf": 20, "loop": false, "timingStatus": "UNVERIFIED_BAKED_HF" },
+          "hold":    { "actor": 12288, "target": 12289, "actorHf": 30, "targetHf": 30, "loop": true,  "timingStatus": "UNVERIFIED_BAKED_HF" },
+          "kickout": { "actor": 12290, "target": 12291, "actorHf": 27, "targetHf": 27, "loop": false, "timingStatus": "UNVERIFIED_BAKED_HF", "actorEndPosture": "face_up_lying (angled)", "targetEndPosture": "face_up_lying (10.3cm from 12520@0)" },
+          "release": { "actor": 12292, "target": 12293, "actorHf": 58, "targetHf": 36, "loop": false, "timingStatus": "UNVERIFIED_BAKED_HF", "actorEndPosture": "standing (1.4cm from 12519)", "targetEndPosture": "face_up_lying (10.9cm from 12520@0)" }
+        }
+      }
+    ],
+    "spotCheckedGroundMoves_optionalFirstSlice": [
+      { "slot": 236, "name": "Head Pound (Austin)", "actor": 15909, "target": 15910, "timingSource": "nm-move-timing.csv", "proposedPlacement": { "translation": [0.0, 0.0, 1.00], "yaw": 0.0, "status": "likely" } },
+      { "slot": 238, "name": "Sitting Reverse Armbar (Austin/Rock)", "actor": 15975, "target": 15976, "continuation": [15977, 15978], "timingSource": "nm-move-timing.csv", "proposedPlacement": { "translation": [0.0, 0.0, 1.10], "yaw": 180.0, "status": "likely" } },
+      { "slot": 240, "name": "Groin Knee Drop (Austin/Rock)", "actor": 16422, "target": 16423, "timingSource": "nm-move-timing.csv", "proposedPlacement": { "translation": [0.0, 0.0, 1.40], "yaw": 180.0, "status": "likely" } },
+      { "slot": 246, "name": "Mahistrol Cradle (Rock)", "actor": 16133, "target": 16134, "continuation": [16135, 16136], "timingSource": "nm-move-timing.csv", "proposedPlacement": { "translation": [0.0, 0.0, 1.10], "yaw": 180.0, "status": "likely" }, "continuationProposedPlacement": { "translation": [0.0, 0.0, 1.30], "yaw": 180.0, "status": "likely" } }
+    ]
+  },
+  "explicitlyExcludedAndGaps": {
+    "groundDrag": "No source GLBs or drag displacement rules found; keep as explicit 'ground drag' gap.",
+    "submissionCrawl": "No crawl clips or crawl displacement vector found; keep as explicit 'submission crawl' gap.",
+    "submissionRelease": "No dedicated submission escape/rope-break clips exist; either approve immediate release (MatReleasePlan kind='immediate') or keep explicit 'submission escape' / 'rope break' gap.",
+    "refereeCount": "Director-owned hook; 10 referee counting GLBs (12933-12940, 12956) and 4 give-up GLBs (12941, 12943, 12948, 12950) remain outside player combat state.",
+    "pickingUp_56_57": "66 GLBs in shared/ground/picking-up/ belong to states 56/57 (standing R pickup), not state 70/71 ground setup.",
+    "unreviewedGroundTargets": "142 of 148 moves/ground/*-target.glb entries remain unreviewed after our spot-check disproved their catalog 'assumed: target authored in the actor frame' ([0,0,0]/0deg) placement."
+  }
+}
