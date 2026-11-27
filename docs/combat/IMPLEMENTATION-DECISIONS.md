@@ -1069,3 +1069,69 @@ interactively.
     unmapped `11850 → 11851` duck-around as the only authored candidate.
   - **11 numbered decisions** in `ring-positions-packet.md` §9 await user
     approval before Sol integrates Package H Increment 1.
+
+## 29. Package H Increment 1 integration and Increment 2 evidence packet — 2026-11-27
+
+- **Delegated execution:** under Orca run `run_1b602f38c5fe`, Codex (`gpt-6.2-sol`,
+  `xhigh`) executed Package H Increment 1 (+ Package F ring-transit & running-L
+  gate) in child worktree `pkg-h1-ring-transits` (`5d7f08db`), and Claude
+  (`claude-opus-5-5`, `xhigh`, Blender 5.0.1 MCP) produced Package H Increment
+  2's full evidence packet in `pkg-h2-climbs-whips-packet` before hitting its
+  5-hour limit right before final raw-PNG cleanup and commit; the coordinator
+  validated, cleaned, and integrated both cleanly onto
+  `chaotix610/continue-project-implementation`.
+- **Package H Increment 1 (+ F) integrated (`5d7f08db`):**
+  - Applied all 11 user-approved D1–D11 decisions: mapped `11745` (apron idle),
+    `11850/11851` (running-`L` duck-around), and `12052` (corner stuck entry);
+    added `engineLocationCodes` (`// UNVERIFIED`) in `src/data/combat/animations.ts`
+    and `AnimationPlayer.continueWith(...)` in `src/game/combat/animation.ts`
+    to re-base step-2 transits on step-1's extracted root without double-counting;
+    wired all 6 `C-Up` ring/apron/floor transit routes (`110/111`), inward-facing
+    1D apron track (`radial 265`, tangential `±178`, `3.0 u/upd` tangential walk),
+    outside floor walls (`nm-ring-geometry.csv`), running slide-in `155` (`11853`),
+    running-`L` `11850` f0–10 → `11851` duck-around (`state 3 step 4`), corners
+    `23/24` (`12147–12150`, `12050`, `12052`, `12056–12060`), and `MOVEMENT.md §6.2`
+    clip-label fixes.
+  - Preserved `grappleResources.ts` strictly audit-only (zero production callers)
+    and kept `112`, `134/135`, `156/157`, style-6 variants, skirt corner pieces,
+    step heights, and apron corner continuation explicitly gated.
+  - Added 409-line `tests/combat/ringTransit.test.ts` and extended
+    `tests/browser-combat/strike-counter.spec.ts` to **12 real-input Chromium
+    tests**.
+- **Package H Increment 2 evidence packet delivered:**
+  [ring-positions-inc2-packet.md](../animations/ring-positions-inc2-packet.md)
+  (`analysis.json`, `proposed-catalog-manifest.json`, 4 reproducible scripts,
+  4 visually verified Workbench contact sheets from Blender 5.0.1 scene
+  `VPG Ring Positions Inc2 Review`; no `src/`, `tests/`, `data/`, or catalog
+  touched).
+  - Audited **116 GLBs** (`0` embedded ID mismatches; `cc155344` `end_turn` sign
+    fix re-confirmed on 9 additional turned clips including apron climbs and
+    outside climb-downs into `11745`).
+  - **Dedicated apron-grapple placement study (`134/135`, `156/157`):** 25,200-placement
+    BVH + surface-role feasibility sweeps resolved single-band `hypothesis`
+    placements (no `raw`) for Kind 1 (`11891`: `340°`, `(-0.35, +0.90, 0.85)`,
+    apron), Slot 154 (`16871`, record `746`: `345°`, `(-0.20, +0.90, 0.65)`,
+    apron), Kind 3 (`13073`: `175°`, `(0.00, +0.90, 1.15)`, inside ring), and
+    Kind 5 (`12913` = records `717/718`: `175°`, `(-0.20, +0.90, 1.50)`, inside
+    ring); proved Kinds 2, 4, and 6 cannot be uniquely placed without gameplay
+    context.
+  - **Irish whips (`11/12`), rebounds (`4`), `25/26` & tree of woe (`62/63`):**
+    proved `11981/11982` continues front lock-up `11905/11906` (`6.9/3.0 cm`) at
+    the exact approved `[0, 0, 0.74] m / 180°` placement (`0/29` core faces,
+    `29/29` hand contact), `11983/11984` release requires `continueWith` re-basing
+    (`6.6/7.0 cm` vs `61.5/25.1 cm` pop) and hands into `11839` run at `5.4 cm`,
+    verified rope rebounds `11953→11954` + first-rope counter `11955→11956`,
+    `25` stop-and-turn `12055`, `62/63` tree of woe `12074/12075` at `180°`,
+    `(-0.20, 0, 0.80)` (`0/65` core faces) → `12076 → 12081`, and confirmed
+    `58/59`, `60/61`, and `89/90` have no identified source clips.
+  - **Turnbuckle climbs (`10`), perch (`12092`), climb-downs, dives & taunts:**
+    verified exact world corner geometry (`d0 = 56.6` ring climbs, `(178, 265)`
+    apron climbs, post-axis clearance flags on `12086` and `12093/12094`),
+    perch-facing climb-down pairings (`12089/12090/12097/12098`), Austin/Rock
+    dives (flagging `t12 = 255` airborne end on `16643`/`16602`), and top-rope /
+    apron taunts (`233`/`234`).
+  - **Integrated validation:** `npm test -- --maxWorkers=2` **536 passed (36 files)**;
+    `npm run typecheck` passed; temporary Vite build (`/tmp/vpg-pkg-h12-build`)
+    passed; `npm run test:browser:combat` **12/12 passed** in Chromium 1254.
+  - **14 numbered decisions** in `ring-positions-inc2-packet.md` §6 await user
+    approval before Sol integrates Package H Increment 2.

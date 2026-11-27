@@ -1,0 +1,2667 @@
+{
+ "status": "proposed_pending_approval",
+ "package": "H (Increment 2) - climbs/dives, Irish whips/carries, shared apron-grapple placement study",
+ "review_date": "2026-11-27",
+ "base_commit": "def2572d",
+ "evidence": "docs/animations/ring-positions-inc2-packet.md; analysis.json (sections noted per entry); screenshots/*.jpg",
+ "rule_boundary": "Nothing here is applied. data/, src/, tests/, docs/combat/ and the catalog are unchanged. Identities, CSV timing and GLB measurements are verified facts. Every placement, anchor, location code, timing stand-in and selector below is a proposal that needs user approval (packet decisions) and an UNVERIFIED marker in code. No placement carries `raw`: none is a recovered source value. Timing marked UNVERIFIED has no CSV row anywhere.",
+ "conventions": {
+  "end_turn_deg_engine": "-end_turn_units*360/4096 (cc155344); re-confirmed on 8/8 sign-distinguishable turned clips here (analysis.json end_turn_sign_check)",
+  "placement": "receiver root relative to the actor root, actor-local metres + yaw about +Y (catalog `placement` field)",
+  "ring": "ropes 230, apron 235-295 (centre 265), skirt 280, rope corner (230, 230), post (280, 280), floor 0.90 m below the ring surface"
+ },
+ "shared_apron_grapples_134_135_156_157": {
+  "pairs": [
+   {
+    "kind": 1,
+    "verdict": "single band at y +0.90; consistent with the slot-219 counter selector (receiver = apron attacker)",
+    "surface_role": "actor on the floor, receiver on the apron (y +0.90); a receiver start inside the ropes is infeasible",
+    "band": "refined maximum: one connected band yaw 325-355, x -0.60..-0.15, z 0.75-0.95; hands on 19 of 45 frames (0-18), core 0",
+    "actor": {
+     "file": 11890,
+     "clipId": "grappling-from-the-apron-kind-1",
+     "path": "shared/apron/grapples/grappling-from-the-apron-kind-1.glb",
+     "use": "actor (134 / 156)",
+     "in_animation_file_map": false,
+     "played_half_frames": 38,
+     "timing": {
+      "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+      "stand_in_length_updates": 38,
+      "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+     }
+    },
+    "receiver": {
+     "file": 11891,
+     "clipId": "grappled-from-the-apron-kind-1",
+     "path": "shared/apron/grapples/grappled-from-the-apron-kind-1.glb",
+     "use": "receiver (135 / 157)",
+     "in_animation_file_map": false,
+     "played_half_frames": 44,
+     "timing": {
+      "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+      "stand_in_length_updates": 44,
+      "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+     },
+     "proposed_placement": {
+      "translation_m": [
+       -0.35,
+       0.9,
+       0.85
+      ],
+      "yaw_degrees": 340.0,
+      "rotation_xyzw": [
+       0,
+       0.1736481777,
+       0,
+       -0.984807753
+      ],
+      "status": "hypothesis",
+      "note": "visually inferred (BVH + surface roles), no raw; y = surface height difference (actor floor, receiver ring/apron level): a loader should take x/z/yaw from the placement and y from each wrestler's location"
+     }
+    },
+    "receiver_location_stand_in": "2 (floor), UNVERIFIED"
+   },
+   {
+    "kind": 2,
+    "verdict": "NOT uniquely placeable without the selector / receiver posture context",
+    "surface_role": "actor on the floor, receiver on the apron (both bands)",
+    "band": "two disjoint clean bands: A yaw 170-210 (rep 190, (0.10, 0.90, 1.00), 14 window frames) and B yaw 75 (rep (-0.30, 0.90, 0.25), 16 window frames)",
+    "actor": {
+     "file": 13070,
+     "clipId": "grappling-from-the-apron-kind-2",
+     "path": "shared/apron/grapples/grappling-from-the-apron-kind-2.glb",
+     "use": "actor (134 / 156)",
+     "in_animation_file_map": false,
+     "played_half_frames": 30,
+     "timing": {
+      "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+      "stand_in_length_updates": 30,
+      "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+     }
+    },
+    "receiver": {
+     "file": 13071,
+     "clipId": "grappled-from-the-apron-kind-2",
+     "path": "shared/apron/grapples/grappled-from-the-apron-kind-2.glb",
+     "use": "receiver (135 / 157)",
+     "in_animation_file_map": false,
+     "played_half_frames": 32,
+     "timing": {
+      "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+      "stand_in_length_updates": 32,
+      "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+     },
+     "proposed_placement": null
+    },
+    "receiver_location_stand_in": "2 (floor), UNVERIFIED"
+   },
+   {
+    "kind": 3,
+    "verdict": "single band",
+    "surface_role": "actor on the floor, receiver INSIDE the ropes (no apron start fits; margin -4.8 units)",
+    "band": "yaw 150-205, x -0.25..0.25, z 0.95-1.25; hands on 39 of 55 frames (0-38, the drag), core 0",
+    "actor": {
+     "file": 13072,
+     "clipId": "grappling-from-the-apron-kind-3",
+     "path": "shared/apron/grapples/grappling-from-the-apron-kind-3.glb",
+     "use": "actor (134 / 156)",
+     "in_animation_file_map": false,
+     "played_half_frames": 54,
+     "timing": {
+      "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+      "stand_in_length_updates": 54,
+      "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+     }
+    },
+    "receiver": {
+     "file": 13073,
+     "clipId": "grappled-from-the-apron-kind-3",
+     "path": "shared/apron/grapples/grappled-from-the-apron-kind-3.glb",
+     "use": "receiver (135 / 157)",
+     "in_animation_file_map": false,
+     "played_half_frames": 54,
+     "timing": {
+      "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+      "stand_in_length_updates": 54,
+      "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+     },
+     "proposed_placement": {
+      "translation_m": [
+       0.0,
+       0.9,
+       1.15
+      ],
+      "yaw_degrees": 175.0,
+      "rotation_xyzw": [
+       0,
+       0.9990482216,
+       0,
+       0.0436193874
+      ],
+      "status": "hypothesis",
+      "note": "visually inferred (BVH + surface roles), no raw; y = surface height difference (actor floor, receiver ring/apron level): a loader should take x/z/yaw from the placement and y from each wrestler's location"
+     }
+    },
+    "receiver_location_stand_in": "2 (floor), UNVERIFIED"
+   },
+   {
+    "kind": 4,
+    "verdict": "NOT uniquely placeable",
+    "surface_role": "undetermined: receiver ends lying on its start level, so 'receiver on the apron' (y +0.90) and 'both on the floor' (y 0, no edge constraint) both fit",
+    "band": "10 coarse clusters at y +0.90 and 5 at y 0; refined reps (5, (-0.25, 0.90, 0.65), 12 window frames) and (15, (-0.60, 0, 0.55), 9)",
+    "actor": {
+     "file": 13074,
+     "clipId": "grappling-from-the-apron-kind-4",
+     "path": "shared/apron/grapples/grappling-from-the-apron-kind-4.glb",
+     "use": "actor (134 / 156)",
+     "in_animation_file_map": false,
+     "played_half_frames": 26,
+     "timing": {
+      "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+      "stand_in_length_updates": 26,
+      "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+     }
+    },
+    "receiver": {
+     "file": 13075,
+     "clipId": "grappled-from-the-apron-kind-4",
+     "path": "shared/apron/grapples/grappled-from-the-apron-kind-4.glb",
+     "use": "receiver (135 / 157)",
+     "in_animation_file_map": false,
+     "played_half_frames": 26,
+     "timing": {
+      "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+      "stand_in_length_updates": 26,
+      "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+     },
+     "proposed_placement": null
+    },
+    "receiver_location_stand_in": "unchanged, UNVERIFIED (surface role open)"
+   },
+   {
+    "kind": 5,
+    "verdict": "single band",
+    "surface_role": "actor on the floor, receiver kneeling INSIDE the ropes (no apron start fits; margin -4.0 units); clip = records 717/718 'Pull out of ring'",
+    "band": "yaw 150-200, x -0.45..0.05, z 1.30-1.65; hands on 33 of 48 frames (0-32), core 0",
+    "actor": {
+     "file": 12912,
+     "clipId": "grappling-from-the-apron-kind-5",
+     "path": "shared/apron/grapples/grappling-from-the-apron-kind-5.glb",
+     "use": "actor (134 / 156)",
+     "in_animation_file_map": false,
+     "played_half_frames": 47,
+     "timing": {
+      "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+      "stand_in_length_updates": 47,
+      "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+     }
+    },
+    "receiver": {
+     "file": 12913,
+     "clipId": "grappled-from-the-apron-kind-5",
+     "path": "shared/apron/grapples/grappled-from-the-apron-kind-5.glb",
+     "use": "receiver (135 / 157)",
+     "in_animation_file_map": false,
+     "played_half_frames": 47,
+     "timing": {
+      "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+      "stand_in_length_updates": 47,
+      "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+     },
+     "proposed_placement": {
+      "translation_m": [
+       -0.2,
+       0.9,
+       1.5
+      ],
+      "yaw_degrees": 175.0,
+      "rotation_xyzw": [
+       0,
+       0.9990482216,
+       0,
+       0.0436193874
+      ],
+      "status": "hypothesis",
+      "note": "visually inferred (BVH + surface roles), no raw; y = surface height difference (actor floor, receiver ring/apron level): a loader should take x/z/yaw from the placement and y from each wrestler's location"
+     }
+    },
+    "receiver_location_stand_in": "2 (floor), UNVERIFIED"
+   },
+   {
+    "kind": 6,
+    "verdict": "NOT uniquely placeable",
+    "surface_role": "undetermined as kind 4",
+    "band": "7 coarse clusters at y +0.90; A yaw 220 (0.15, 0.90, 1.25) 8 window frames, B yaw 305 (-0.25, 0.90, 0.85) 6",
+    "actor": {
+     "file": 12914,
+     "clipId": "grappling-from-the-apron-kind-6",
+     "path": "shared/apron/grapples/grappling-from-the-apron-kind-6.glb",
+     "use": "actor (134 / 156)",
+     "in_animation_file_map": false,
+     "played_half_frames": 21,
+     "timing": {
+      "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+      "stand_in_length_updates": 21,
+      "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+     }
+    },
+    "receiver": {
+     "file": 12915,
+     "clipId": "grappled-from-the-apron-kind-6",
+     "path": "shared/apron/grapples/grappled-from-the-apron-kind-6.glb",
+     "use": "receiver (135 / 157)",
+     "in_animation_file_map": false,
+     "played_half_frames": 21,
+     "timing": {
+      "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+      "stand_in_length_updates": 21,
+      "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+     },
+     "proposed_placement": null
+    },
+    "receiver_location_stand_in": "unchanged, UNVERIFIED (surface role open)"
+   },
+   {
+    "kind": 154,
+    "verdict": "single band",
+    "surface_role": "actor on the floor, receiver standing on the apron (y +0.90); matches record 746 location codes 2/2 and the 156/157 selector",
+    "band": "yaw 320-15, x -0.45..0.05, z 0.35-0.70; hands on 23 of 45 frames (1-23), core 0; the same-level alternative reaches only 8 window frames",
+    "actor": {
+     "file": 16870,
+     "clipId": "unused-special",
+     "path": "moves/special/unused-special.glb",
+     "use": "actor (134 / 156)",
+     "in_animation_file_map": false,
+     "played_half_frames": 38,
+     "timing": {
+      "source": "nm-move-timing.csv record 746 (attacker)",
+      "length_half_frames": 38,
+      "end_code": 1,
+      "end_angle_deg": 109.7,
+      "location_code": 2
+     }
+    },
+    "receiver": {
+     "file": 16871,
+     "clipId": null,
+     "path": "unidentified/named-by-similarity/grappled-across-the-ropes.glb",
+     "use": "receiver (135 / 157)",
+     "in_animation_file_map": false,
+     "played_half_frames": 44,
+     "timing": {
+      "source": "nm-move-timing.csv record 746 (receiver)",
+      "length_half_frames": 45,
+      "end_code": 3,
+      "end_angle_deg": 12.7,
+      "location_code": 2
+     },
+     "proposed_placement": {
+      "translation_m": [
+       -0.2,
+       0.9,
+       0.65
+      ],
+      "yaw_degrees": 345.0,
+      "rotation_xyzw": [
+       0,
+       0.1305261922,
+       0,
+       -0.9914448614
+      ],
+      "status": "hypothesis",
+      "note": "visually inferred (BVH + surface roles), no raw; y = surface height difference (actor floor, receiver ring/apron level): a loader should take x/z/yaw from the placement and y from each wrestler's location"
+     }
+    },
+    "receiver_location_stand_in": "2 (floor), UNVERIFIED"
+   }
+  ],
+  "kind_5_identical_records": {
+   "files": "12912 = 16041 = 16043, 12913 = 16042 = 16044 (0.00 cm, every sample)",
+   "records": "717 / 718 'Pull out of ring, table': 47 half-frames; actor end code 1 (48), end angle 299.9; receiver end code 22 (lying face up), 359.3; location code 0",
+   "use": "timing stand-in candidate for kind 5 only (decision 3)"
+  },
+  "slot_154_record_746": {
+   "actor": 16870,
+   "receiver": 16871,
+   "length_half_frames": [
+    38,
+    45
+   ],
+   "end_codes": [
+    1,
+    3
+   ],
+   "end_angle_deg": [
+    109.7,
+    12.7
+   ],
+   "location_code": [
+    2,
+    2
+   ],
+   "catalog": "16870 = moves/special/unused-special.glb (catalog entry); 16871 lives in unidentified/ (no catalog entry)"
+  }
+ },
+ "irish_whip_11_12": {
+  "timing": "UNVERIFIED: none of the 27 shared/irish-whip GLBs (nor the 7 unidentified candidates) has a CSV row; stand-in = GLB played half-frames",
+  "start": [
+   {
+    "file": 11981,
+    "clipId": "irish-whip-actor-start",
+    "path": "shared/irish-whip/irish-whip-actor-start.glb",
+    "use": "11 whipper, start (from the lock-up)",
+    "in_animation_file_map": false,
+    "played_half_frames": 28,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 28,
+     "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+    }
+   },
+   {
+    "file": 11982,
+    "clipId": "irish-whip-target-start",
+    "path": "shared/irish-whip/irish-whip-target-start.glb",
+    "use": "12 whipped, start",
+    "in_animation_file_map": false,
+    "played_half_frames": 28,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 28,
+     "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+    },
+    "proposed_placement": {
+     "translation_m": [
+      0.0,
+      0.0,
+      0.74
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "likely",
+     "note": "visually inferred, no raw: equals the approved lock-up placement; 11981/11982 frame 0 continues the lock-up end (6.9 / 3.0 cm) and the BVH optimum band (180-195 deg, x 0-0.1, z 0.7-0.8) contains it; core 0 on 29/29 frames, hands on 29/29"
+    }
+   }
+  ],
+  "release": [
+   {
+    "file": 11983,
+    "clipId": "irish-whip-actor-release",
+    "path": "shared/irish-whip/irish-whip-actor-release.glb",
+    "use": "11 whipper, release; ends in 12519 turned -178.4 (stand-in engine end turn 180, UNVERIFIED)",
+    "in_animation_file_map": false,
+    "played_half_frames": 25,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 25,
+     "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+    }
+   },
+   {
+    "file": 11984,
+    "clipId": "irish-whip-target-release",
+    "path": "shared/irish-whip/irish-whip-target-release.glb",
+    "use": "12 whipped, release; hands off to state 3",
+    "in_animation_file_map": false,
+    "played_half_frames": 17,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 17,
+     "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+    },
+    "proposed_placement": {
+     "translation_m": [
+      0.0,
+      0.0,
+      0.74
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "likely",
+     "note": "inherits the start placement: 11983/11984 are authored in the 11981/11982 origin (5.8 / 11.5 cm); 2 core face pairs on frame 0 only, hands on frames 0-15"
+    }
+   }
+  ],
+  "release_variants_held_back": [
+   {
+    "file": 11986,
+    "clipId": "irish-whip-actor-release-kind-3",
+    "path": "shared/irish-whip/irish-whip-actor-release-kind-3.glb",
+    "use": "release kind 3 (pairs with target kind 6 11985)",
+    "in_animation_file_map": false,
+    "played_half_frames": 19,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 19,
+     "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+    }
+   },
+   {
+    "file": 11985,
+    "clipId": "irish-whip-target-kind-6",
+    "path": "shared/irish-whip/irish-whip-target-kind-6.glb",
+    "use": "target kind 6 (state-12 sample animation)",
+    "in_animation_file_map": false,
+    "played_half_frames": 19,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 19,
+     "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+    },
+    "proposed_placement": {
+     "translation_m": [
+      0.0,
+      0.0,
+      0.74
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "hypothesis",
+     "note": "inherited start placement; 10 core faces on 3 frames"
+    }
+   },
+   {
+    "file": 11987,
+    "clipId": "irish-whip-actor-release-kind-2",
+    "path": "shared/irish-whip/irish-whip-actor-release-kind-2.glb",
+    "use": "release kind 2 (pairs with target kind 7 11988)",
+    "in_animation_file_map": false,
+    "played_half_frames": 27,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 27,
+     "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+    }
+   },
+   {
+    "file": 11988,
+    "clipId": "irish-whip-target-kind-7",
+    "path": "shared/irish-whip/irish-whip-target-kind-7.glb",
+    "use": "target kind 7: ends lying face down",
+    "in_animation_file_map": false,
+    "played_half_frames": 26,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 26,
+     "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+    },
+    "proposed_placement": {
+     "translation_m": [
+      0.0,
+      0.0,
+      0.74
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "hypothesis",
+     "note": "inherited start placement; 11 core faces on 8 frames"
+    }
+   }
+  ],
+  "run_handoff_12_to_3": {
+   "end_pelvis_velocity_units_per_update": [
+    0.0,
+    0.0,
+    9.7
+   ],
+   "forward_speed_units_per_update": 9.7,
+   "run_speeds_units_per_update": {
+    "level 0": 9.0,
+    "level 1": 10.5,
+    "level 2": 12.0,
+    "level 3": 13.5
+   },
+   "best_run_matches": [
+    {
+     "run_clip": 11839,
+     "best_frame": 18,
+     "yaw_deg": 2.8,
+     "match_cm": 5.4
+    },
+    {
+     "run_clip": 11844,
+     "best_frame": 0,
+     "yaw_deg": 22.8,
+     "match_cm": 22.4
+    },
+    {
+     "run_clip": 11842,
+     "best_frame": 0,
+     "yaw_deg": 25.0,
+     "match_cm": 36.5
+    },
+    {
+     "run_clip": 11843,
+     "best_frame": 6,
+     "yaw_deg": 57.9,
+     "match_cm": 47.0
+    }
+   ]
+  },
+  "start_variants_held_back": {
+   "clean_at_lockup_placement": [
+    11989,
+    11990,
+    11991,
+    11992,
+    11993,
+    11994
+   ],
+   "overlapping_at_lockup_placement": {
+    "11995/11996": 21,
+    "11997/11998": 36,
+    "11999/12000": 25,
+    "12823/12824": 26
+   },
+   "duplicates": "13036 = 11995, 13037 = 11996, 13038 = 11997, 13039 = 11998 (0.00 cm)",
+   "selector": "untraced (state 11 names start kinds 2/4; state 12 names target kinds 6/8/10/11)"
+  },
+  "unpaired_whip_family": [
+   12001,
+   12002,
+   12825,
+   12826,
+   12834,
+   12835,
+   15258
+  ]
+ },
+ "rope_rebounds_4": {
+  "in": {
+   "file": 11953,
+   "clipId": "bouncing-off-the-ropes-into-them",
+   "path": "shared/running/rope-rebounds/bouncing-off-the-ropes-into-them.glb",
+   "use": "in, 5 updates",
+   "in_animation_file_map": true,
+   "played_half_frames": 4,
+   "timing": {
+    "source": "nm-engine-animations.csv",
+    "length_updates": 5,
+    "end_code": 0,
+    "end_turn_deg_engine": 0.0,
+    "csv_end_turn_deg": 0.0
+   }
+  },
+  "out": {
+   "file": 11954,
+   "clipId": "bouncing-off-the-ropes-out-of-them",
+   "path": "shared/running/rope-rebounds/bouncing-off-the-ropes-out-of-them.glb",
+   "use": "out, 13 updates; snaps to face inward (171 deg from the in pose)",
+   "in_animation_file_map": true,
+   "played_half_frames": 13,
+   "timing": {
+    "source": "nm-engine-animations.csv",
+    "length_updates": 13,
+    "end_code": 12,
+    "end_turn_deg_engine": 0.4,
+    "csv_end_turn_deg": -0.4
+   }
+  },
+  "counter_hold": [
+   {
+    "file": 11955,
+    "clipId": "bouncing-off-the-ropes-11955",
+    "path": "shared/running/rope-rebounds/bouncing-off-the-ropes-11955.glb",
+    "use": "whip counter in",
+    "in_animation_file_map": false,
+    "played_half_frames": 4,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 5,
+     "end_code": 0,
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_deg": 0.0
+    }
+   },
+   {
+    "file": 11956,
+    "clipId": "bouncing-off-the-ropes-out-of-them-kind-2",
+    "path": "shared/running/rope-rebounds/bouncing-off-the-ropes-out-of-them-kind-2.glb",
+    "use": "holding the ropes, 34 updates, ends in 12519",
+    "in_animation_file_map": true,
+    "played_half_frames": 34,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 34,
+     "end_code": 1,
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_deg": 0.0
+    }
+   }
+  ],
+  "turn_round": {
+   "file": 11958,
+   "clipId": "bouncing-off-the-ropes-kind-3",
+   "path": "shared/running/rope-rebounds/bouncing-off-the-ropes-kind-3.glb",
+   "use": "state 4 step 5",
+   "in_animation_file_map": true,
+   "played_half_frames": 14,
+   "timing": {
+    "source": "nm-engine-animations.csv",
+    "length_updates": 14,
+    "end_code": 0,
+    "end_turn_deg_engine": 0.0,
+    "csv_end_turn_deg": 0.0
+   }
+  },
+  "unassigned": {
+   "file": 11957,
+   "clipId": "bouncing-off-the-ropes-11957",
+   "path": "shared/running/rope-rebounds/bouncing-off-the-ropes-11957.glb",
+   "use": "'ropes' (end code 52, 0.75 m travel)",
+   "in_animation_file_map": false,
+   "played_half_frames": 17,
+   "timing": {
+    "source": "nm-engine-animations.csv",
+    "length_updates": 17,
+    "end_code": 52,
+    "end_turn_deg_engine": -4.6,
+    "csv_end_turn_deg": 4.6
+   }
+  },
+  "continuity": [
+   {
+    "step": "run -> in",
+    "from": 11839,
+    "to": 11953,
+    "best_run_frame": 5,
+    "yaw_deg": -36.3,
+    "shape_cm": 23.2
+   },
+   {
+    "step": "in -> out",
+    "from": 11953,
+    "to": 11954,
+    "yaw_deg": 171.0,
+    "shape_cm": 4.5,
+    "render_cm_same_origin": 104.8
+   },
+   {
+    "step": "out -> run",
+    "from": 11954,
+    "to": 11839,
+    "best_run_frame": 18,
+    "yaw_deg": 0.1,
+    "shape_cm": 6.5
+   },
+   {
+    "step": "counter hold in -> out",
+    "from": 11955,
+    "to": 11956,
+    "yaw_deg": 168.9,
+    "shape_cm": 7.3,
+    "render_cm_same_origin": 122.4
+   },
+   {
+    "step": "in -> turn round",
+    "from": 11953,
+    "to": 11958,
+    "yaw_deg": 167.6,
+    "shape_cm": 50.0,
+    "render_cm_same_origin": 113.8
+   },
+   {
+    "step": "run -> 11957",
+    "from": 11839,
+    "to": 11957,
+    "best_run_frame": 14,
+    "yaw_deg": 54.0,
+    "shape_cm": 36.6
+   }
+  ]
+ },
+ "whip_corner_counter_25_26": {
+  "25": {
+   "file": 12055,
+   "clipId": null,
+   "path": "unidentified/unnamed/unnamed-12055.glb",
+   "use": "stop and turn: GLB end facing 179.1 at 4.4 cm vs engine 180 (needs a catalog and map entry)",
+   "in_animation_file_map": false,
+   "played_half_frames": 16,
+   "timing": {
+    "source": "nm-engine-animations.csv",
+    "length_updates": 17,
+    "end_code": 1,
+    "end_turn_deg_engine": 180.0,
+    "csv_end_turn_deg": -180.0
+   }
+  },
+  "26": "plays the runner's own slot 207 (Austin and Rock: master 7730 Boot to Face, file 15341, record 1113, 33 half-frames)"
+ },
+ "turnbuckle_10": {
+  "anchor_stand_in": {
+   "ring_climbs": "frame-0 pelvis on the inward diagonal at the in-corner standing radius 56.6 units, facing the corner",
+   "apron_climbs": "frame-0 pelvis on the apron centre line (radial 265) at the 178 tangential limit, facing the ring",
+   "perch_and_climb_downs": "perched feet on the rope corner (230, 230), 1.38 m above the mat (0.08 m above the 1.30 m rope-band top)"
+  },
+  "ring_climbs": [
+   {
+    "file": 12084,
+    "kind": 1,
+    "updates": 40,
+    "rise_m": 0.85,
+    "perch_pelvis_y_m": 1.77,
+    "end_feet_m": [
+     0.001,
+     1.368,
+     0.632
+    ],
+    "end_vs_12092": {
+     "yaw_deg": -1.1,
+     "cm": 2.1
+    },
+    "engine_end_turn_deg": -0.7,
+    "perch_facing": "out (toward the post)",
+    "start_radius_for_feet_on_rope_corner_units": 63.2,
+    "max_forward_joint_m": 1.134,
+    "by_in_corner_radius": {
+     "run end": {
+      "start_radius_units": 43.84,
+      "feet_past_rope_corner_units": 19.3,
+      "feet_on_corner_post_segment": true
+     },
+     "standing": {
+      "start_radius_units": 56.57,
+      "feet_past_rope_corner_units": 6.6,
+      "feet_on_corner_post_segment": true
+     },
+     "refuse diagonal run": {
+      "start_radius_units": 73.54,
+      "feet_past_rope_corner_units": -10.4,
+      "feet_on_corner_post_segment": false
+     }
+    }
+   },
+   {
+    "file": 12085,
+    "kind": 2,
+    "updates": 35,
+    "rise_m": 0.88,
+    "perch_pelvis_y_m": 1.78,
+    "end_feet_m": [
+     -0.001,
+     1.388,
+     0.681
+    ],
+    "end_vs_12092": {
+     "yaw_deg": -1.8,
+     "cm": 3.0
+    },
+    "engine_end_turn_deg": -0.7,
+    "perch_facing": "out (toward the post)",
+    "start_radius_for_feet_on_rope_corner_units": 68.1,
+    "max_forward_joint_m": 1.194,
+    "by_in_corner_radius": {
+     "run end": {
+      "start_radius_units": 43.84,
+      "feet_past_rope_corner_units": 24.2,
+      "feet_on_corner_post_segment": true
+     },
+     "standing": {
+      "start_radius_units": 56.57,
+      "feet_past_rope_corner_units": 11.5,
+      "feet_on_corner_post_segment": true
+     },
+     "refuse diagonal run": {
+      "start_radius_units": 73.54,
+      "feet_past_rope_corner_units": -5.5,
+      "feet_on_corner_post_segment": false
+     }
+    }
+   },
+   {
+    "file": 12086,
+    "kind": 3,
+    "updates": 80,
+    "rise_m": 0.89,
+    "perch_pelvis_y_m": 1.78,
+    "end_feet_m": [
+     -0.005,
+     1.367,
+     0.703
+    ],
+    "end_vs_12092": {
+     "yaw_deg": 176.4,
+     "cm": 4.7
+    },
+    "engine_end_turn_deg": 179.3,
+    "perch_facing": "in (toward the ring)",
+    "start_radius_for_feet_on_rope_corner_units": 70.3,
+    "max_forward_joint_m": 1.446,
+    "by_in_corner_radius": {
+     "run end": {
+      "start_radius_units": 43.84,
+      "feet_past_rope_corner_units": 26.5,
+      "feet_on_corner_post_segment": true
+     },
+     "standing": {
+      "start_radius_units": 56.57,
+      "feet_past_rope_corner_units": 13.7,
+      "feet_on_corner_post_segment": true
+     },
+     "refuse diagonal run": {
+      "start_radius_units": 73.54,
+      "feet_past_rope_corner_units": -3.2,
+      "feet_on_corner_post_segment": false
+     }
+    }
+   },
+   {
+    "file": 12087,
+    "kind": 4,
+    "updates": 65,
+    "rise_m": 0.89,
+    "perch_pelvis_y_m": 1.78,
+    "end_feet_m": [
+     -0.001,
+     1.384,
+     0.672
+    ],
+    "end_vs_12092": {
+     "yaw_deg": 178.1,
+     "cm": 3.0
+    },
+    "engine_end_turn_deg": 179.3,
+    "perch_facing": "in (toward the ring)",
+    "start_radius_for_feet_on_rope_corner_units": 67.2,
+    "max_forward_joint_m": 1.256,
+    "by_in_corner_radius": {
+     "run end": {
+      "start_radius_units": 43.84,
+      "feet_past_rope_corner_units": 23.4,
+      "feet_on_corner_post_segment": true
+     },
+     "standing": {
+      "start_radius_units": 56.57,
+      "feet_past_rope_corner_units": 10.7,
+      "feet_on_corner_post_segment": true
+     },
+     "refuse diagonal run": {
+      "start_radius_units": 73.54,
+      "feet_past_rope_corner_units": -6.3,
+      "feet_on_corner_post_segment": false
+     }
+    }
+   }
+  ],
+  "apron_climbs": [
+   {
+    "file": 12093,
+    "updates": 52,
+    "in_file_map": false,
+    "end_feet_local_m": [
+     -0.526,
+     1.363,
+     0.352
+    ],
+    "end_vs_12092": {
+     "yaw_deg": 40.4,
+     "cm": 5.4
+    },
+    "csv_end_turn_deg": -44.3,
+    "engine_end_turn_deg": 44.3,
+    "corner_reached_from_side_0": "c0 (+x)",
+    "solved_start_units": {
+     "tangential": 177.4,
+     "radial": 265.2
+    },
+    "apron_centre_line_error_units": 0.2,
+    "tangential_vs_limit_178_units": -0.6,
+    "perch_facing_world_deg": -135.7
+   },
+   {
+    "file": 12094,
+    "updates": 52,
+    "in_file_map": true,
+    "end_feet_local_m": [
+     0.486,
+     1.383,
+     0.338
+    ],
+    "end_vs_12092": {
+     "yaw_deg": -47.0,
+     "cm": 3.1
+    },
+    "csv_end_turn_deg": 49.2,
+    "engine_end_turn_deg": -49.2,
+    "corner_reached_from_side_0": "c3 (-x)",
+    "solved_start_units": {
+     "tangential": 181.4,
+     "radial": 263.8
+    },
+    "apron_centre_line_error_units": -1.2,
+    "tangential_vs_limit_178_units": 3.4,
+    "perch_facing_world_deg": 130.8
+   },
+   {
+    "file": 12095,
+    "updates": 40,
+    "in_file_map": false,
+    "end_feet_local_m": [
+     0.433,
+     1.383,
+     0.478
+    ],
+    "end_vs_12092": {
+     "yaw_deg": 133.0,
+     "cm": 2.0
+    },
+    "csv_end_turn_deg": -134.3,
+    "engine_end_turn_deg": 134.3,
+    "corner_reached_from_side_0": "c3 (-x)",
+    "solved_start_units": {
+     "tangential": 186.7,
+     "radial": 277.8
+    },
+    "apron_centre_line_error_units": 12.8,
+    "tangential_vs_limit_178_units": 8.7,
+    "perch_facing_world_deg": -45.7
+   },
+   {
+    "file": 12096,
+    "updates": 40,
+    "in_file_map": true,
+    "end_feet_local_m": [
+     -0.424,
+     1.381,
+     0.473
+    ],
+    "end_vs_12092": {
+     "yaw_deg": -136.6,
+     "cm": 2.0
+    },
+    "csv_end_turn_deg": 135.7,
+    "engine_end_turn_deg": -135.7,
+    "corner_reached_from_side_0": "c0 (+x)",
+    "solved_start_units": {
+     "tangential": 187.6,
+     "radial": 277.3
+    },
+    "apron_centre_line_error_units": 12.3,
+    "tangential_vs_limit_178_units": 9.6,
+    "perch_facing_world_deg": 44.3
+   }
+  ],
+  "climb_downs": [
+   {
+    "file": 12090,
+    "perch_facing": "out",
+    "updates": 29,
+    "drop_m": -0.88,
+    "start_vs_12092_cm": 2.0,
+    "landing_pelvis_units": [
+     180.9,
+     174.4
+    ],
+    "landing_area": "ring",
+    "engine_end_turn_deg": 0.0,
+    "end_facing_world_deg": 45.0,
+    "end_vs_12519": [
+     1.9,
+     3.1
+    ]
+   },
+   {
+    "file": 12089,
+    "perch_facing": "in",
+    "updates": 40,
+    "drop_m": -0.88,
+    "start_vs_12092_cm": 3.6,
+    "landing_pelvis_units": [
+     169.1,
+     184.3
+    ],
+    "landing_area": "ring",
+    "engine_end_turn_deg": 0.0,
+    "end_facing_world_deg": -135.0,
+    "end_vs_12519": [
+     1.6,
+     6.5
+    ]
+   },
+   {
+    "file": 12097,
+    "perch_facing": "in",
+    "updates": 42,
+    "drop_m": -0.82,
+    "start_vs_12092_cm": 4.8,
+    "landing_pelvis_units": [
+     261.8,
+     188.7
+    ],
+    "landing_area": "apron",
+    "engine_end_turn_deg": 45.0,
+    "end_facing_world_deg": -90.0,
+    "end_vs_12519": [
+     63.0,
+     25.8
+    ]
+   },
+   {
+    "file": 12098,
+    "perch_facing": "in",
+    "updates": 42,
+    "drop_m": -0.82,
+    "start_vs_12092_cm": 4.3,
+    "landing_pelvis_units": [
+     170.8,
+     259.6
+    ],
+    "landing_area": "apron",
+    "engine_end_turn_deg": -45.7,
+    "end_facing_world_deg": 179.3,
+    "end_vs_12519": [
+     -28.0,
+     25.1
+    ]
+   },
+   {
+    "file": 12097,
+    "perch_facing": "out",
+    "updates": 42,
+    "drop_m": -0.82,
+    "start_vs_12092_cm": 4.8,
+    "landing_pelvis_units": [
+     198.2,
+     271.3
+    ],
+    "landing_area": "apron",
+    "engine_end_turn_deg": 45.0,
+    "end_facing_world_deg": 90.0,
+    "end_vs_12519": [
+     63.0,
+     25.8
+    ]
+   },
+   {
+    "file": 12098,
+    "perch_facing": "out",
+    "updates": 42,
+    "drop_m": -0.82,
+    "start_vs_12092_cm": 4.3,
+    "landing_pelvis_units": [
+     289.2,
+     200.4
+    ],
+    "landing_area": "apron",
+    "engine_end_turn_deg": -45.7,
+    "end_facing_world_deg": -0.7,
+    "end_vs_12519": [
+     -28.0,
+     25.1
+    ]
+   }
+  ],
+  "perch": {
+   "pelvis_y_m": 1.77,
+   "feet_y_m": 1.384,
+   "feet_above_rope_band_top_m": 0.084,
+   "feet_offset_from_pelvis_m": [
+    0.004,
+    -0.386,
+    0.023
+   ]
+  },
+  "post_clearance": [
+   {
+    "case": "ring climb d0=43.8",
+    "file": 12084,
+    "yaw": 45.0,
+    "t": [
+     1.99,
+     0.0,
+     1.99
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.002,
+    "frame": 18,
+    "bone": "right-hand",
+    "height_m": 1.22
+   },
+   {
+    "case": "ring climb d0=43.8",
+    "file": 12085,
+    "yaw": 45.0,
+    "t": [
+     1.99,
+     0.0,
+     1.99
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.236,
+    "frame": 34,
+    "bone": "right-hand",
+    "height_m": 1.36
+   },
+   {
+    "case": "ring climb d0=43.8",
+    "file": 12086,
+    "yaw": 45.0,
+    "t": [
+     1.99,
+     0.0,
+     1.99
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.007,
+    "frame": 33,
+    "bone": "right-fingers",
+    "height_m": 1.32
+   },
+   {
+    "case": "ring climb d0=43.8",
+    "file": 12087,
+    "yaw": 45.0,
+    "t": [
+     1.99,
+     0.0,
+     1.99
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.008,
+    "frame": 46,
+    "bone": "right-hand",
+    "height_m": 1.32
+   },
+   {
+    "case": "ring climb d0=56.6",
+    "file": 12084,
+    "yaw": 45.0,
+    "t": [
+     1.9,
+     0.0,
+     1.9
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.079,
+    "frame": 20,
+    "bone": "right-hand",
+    "height_m": 1.2
+   },
+   {
+    "case": "ring climb d0=56.6",
+    "file": 12085,
+    "yaw": 45.0,
+    "t": [
+     1.9,
+     0.0,
+     1.9
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.299,
+    "frame": 34,
+    "bone": "right-hand",
+    "height_m": 1.36
+   },
+   {
+    "case": "ring climb d0=56.6",
+    "file": 12086,
+    "yaw": 45.0,
+    "t": [
+     1.9,
+     0.0,
+     1.9
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.009,
+    "frame": 71,
+    "bone": "right-lower-leg",
+    "height_m": 1.22
+   },
+   {
+    "case": "ring climb d0=56.6",
+    "file": 12087,
+    "yaw": 45.0,
+    "t": [
+     1.9,
+     0.0,
+     1.9
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.004,
+    "frame": 35,
+    "bone": "right-fingers",
+    "height_m": 1.38
+   },
+   {
+    "case": "ring climb d0=73.5",
+    "file": 12084,
+    "yaw": 45.0,
+    "t": [
+     1.78,
+     0.0,
+     1.78
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.249,
+    "frame": 20,
+    "bone": "right-hand",
+    "height_m": 1.2
+   },
+   {
+    "case": "ring climb d0=73.5",
+    "file": 12085,
+    "yaw": 45.0,
+    "t": [
+     1.78,
+     0.0,
+     1.78
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.421,
+    "frame": 34,
+    "bone": "right-hand",
+    "height_m": 1.39
+   },
+   {
+    "case": "ring climb d0=73.5",
+    "file": 12086,
+    "yaw": 45.0,
+    "t": [
+     1.78,
+     0.0,
+     1.78
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.019,
+    "frame": 71,
+    "bone": "right-foot",
+    "height_m": 1.04
+   },
+   {
+    "case": "ring climb d0=73.5",
+    "file": 12087,
+    "yaw": 45.0,
+    "t": [
+     1.78,
+     0.0,
+     1.78
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.147,
+    "frame": 34,
+    "bone": "right-hand",
+    "height_m": 1.37
+   },
+   {
+    "case": "ring climb, feet end on rope corner",
+    "file": 12084,
+    "yaw": 45.0,
+    "t": [
+     1.853,
+     0.0,
+     1.854
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.145,
+    "frame": 20,
+    "bone": "right-hand",
+    "height_m": 1.2
+   },
+   {
+    "case": "ring climb, feet end on rope corner",
+    "file": 12085,
+    "yaw": 45.0,
+    "t": [
+     1.819,
+     0.0,
+     1.818
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.378,
+    "frame": 34,
+    "bone": "right-fingers",
+    "height_m": 1.34
+   },
+   {
+    "case": "ring climb, feet end on rope corner",
+    "file": 12086,
+    "yaw": 45.0,
+    "t": [
+     1.807,
+     0.0,
+     1.799
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.012,
+    "frame": 72,
+    "bone": "right-lower-leg",
+    "height_m": 1.39
+   },
+   {
+    "case": "ring climb, feet end on rope corner",
+    "file": 12087,
+    "yaw": 45.0,
+    "t": [
+     1.825,
+     0.0,
+     1.824
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.085,
+    "frame": 34,
+    "bone": "right-hand",
+    "height_m": 1.37
+   },
+   {
+    "case": "apron climb from (178, 265)",
+    "file": 12093,
+    "yaw": 180.0,
+    "t": [
+     1.78,
+     0.0,
+     2.65
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.013,
+    "frame": 44,
+    "bone": "right-foot",
+    "height_m": 1.2
+   },
+   {
+    "case": "apron climb from (178, 265)",
+    "file": 12094,
+    "yaw": 180.0,
+    "t": [
+     -1.78,
+     0.0,
+     2.65
+    ],
+    "post": [
+     -2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.025,
+    "frame": 42,
+    "bone": "left-foot",
+    "height_m": 1.43
+   },
+   {
+    "case": "apron climb from (178, 265)",
+    "file": 12095,
+    "yaw": 180.0,
+    "t": [
+     -1.78,
+     0.0,
+     2.65
+    ],
+    "post": [
+     -2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.275,
+    "frame": 3,
+    "bone": "left-fingers",
+    "height_m": 1.17
+   },
+   {
+    "case": "apron climb from (178, 265)",
+    "file": 12096,
+    "yaw": 180.0,
+    "t": [
+     1.78,
+     0.0,
+     2.65
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.473,
+    "frame": 40,
+    "bone": "right-hand",
+    "height_m": 1.41
+   },
+   {
+    "case": "perch feet on rope corner",
+    "file": 12092,
+    "yaw": 45.0,
+    "t": [
+     2.281,
+     0.0,
+     2.286
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.299,
+    "frame": 14,
+    "bone": "right-fingers",
+    "height_m": 1.36
+   },
+   {
+    "case": "perch feet on rope corner",
+    "file": 12092,
+    "yaw": -135.0,
+    "t": [
+     2.319,
+     0.0,
+     2.314
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.608,
+    "frame": 14,
+    "bone": "left-foot",
+    "height_m": 1.25
+   },
+   {
+    "case": "perch feet on rope corner",
+    "file": 12090,
+    "yaw": 45.0,
+    "t": [
+     2.283,
+     0.0,
+     2.288
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.362,
+    "frame": 0,
+    "bone": "right-fingers",
+    "height_m": 1.37
+   },
+   {
+    "case": "perch feet on rope corner",
+    "file": 12089,
+    "yaw": -135.0,
+    "t": [
+     2.32,
+     0.0,
+     2.317
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.57,
+    "frame": 19,
+    "bone": "right-foot",
+    "height_m": 1.19
+   },
+   {
+    "case": "perch feet on rope corner",
+    "file": 12097,
+    "yaw": -135.0,
+    "t": [
+     2.321,
+     0.0,
+     2.325
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.053,
+    "frame": 16,
+    "bone": "left-foot",
+    "height_m": 1.45
+   },
+   {
+    "case": "perch feet on rope corner",
+    "file": 12098,
+    "yaw": -135.0,
+    "t": [
+     2.33,
+     0.0,
+     2.313
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.064,
+    "frame": 13,
+    "bone": "right-foot",
+    "height_m": 1.44
+   },
+   {
+    "case": "perch feet on rope corner",
+    "file": 16566,
+    "yaw": -135.0,
+    "t": [
+     2.325,
+     0.0,
+     2.322
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.619,
+    "frame": 2,
+    "bone": "right-foot",
+    "height_m": 1.24
+   },
+   {
+    "case": "perch feet on rope corner",
+    "file": 16572,
+    "yaw": -135.0,
+    "t": [
+     2.322,
+     0.0,
+     2.323
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.625,
+    "frame": 2,
+    "bone": "right-foot",
+    "height_m": 1.24
+   },
+   {
+    "case": "perch feet on rope corner",
+    "file": 16635,
+    "yaw": -135.0,
+    "t": [
+     2.318,
+     0.0,
+     2.307
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.059,
+    "frame": 27,
+    "bone": "left-upper-arm",
+    "height_m": 1.38
+   },
+   {
+    "case": "perch feet on rope corner",
+    "file": 16643,
+    "yaw": -135.0,
+    "t": [
+     2.34,
+     0.0,
+     2.336
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.455,
+    "frame": 10,
+    "bone": "left-foot",
+    "height_m": 1.42
+   },
+   {
+    "case": "perch feet on rope corner",
+    "file": 16602,
+    "yaw": -135.0,
+    "t": [
+     2.333,
+     0.0,
+     2.33
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.309,
+    "frame": 22,
+    "bone": "right-foot",
+    "height_m": 1.42
+   },
+   {
+    "case": "perch feet on rope corner",
+    "file": 17144,
+    "yaw": -135.0,
+    "t": [
+     2.319,
+     0.0,
+     2.323
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.519,
+    "frame": 6,
+    "bone": "right-foot",
+    "height_m": 1.01
+   },
+   {
+    "case": "perch feet on rope corner",
+    "file": 17147,
+    "yaw": -135.0,
+    "t": [
+     2.319,
+     0.0,
+     2.323
+    ],
+    "post": [
+     2.8,
+     2.8
+    ],
+    "min_post_axis_distance_m": 0.519,
+    "frame": 6,
+    "bone": "right-foot",
+    "height_m": 1.01
+   }
+  ]
+ },
+ "dives_taunts_spot_check": {
+  "slots": [
+   {
+    "wrestler": "Steve Austin",
+    "slot": 233,
+    "master": 11350,
+    "record": 1475,
+    "attacker_file": 17147,
+    "receiver_file": 17148,
+    "attacker_glb": "moves/taunts/top-rope/taunt-005-turnbuckle-taunt.glb",
+    "timing_row": true,
+    "record_name": "Taunt 005",
+    "length_half_frames": 82,
+    "end_code": 9,
+    "location_code": 4,
+    "t11": 0,
+    "t12": 0,
+    "receiver_row_anvil_name": "Taunt 008"
+   },
+   {
+    "wrestler": "The Rock",
+    "slot": 233,
+    "master": 11340,
+    "record": 1474,
+    "attacker_file": 17144,
+    "receiver_file": 17145,
+    "attacker_glb": "moves/taunts/top-rope/taunt-004-turnbuckle-taunt.glb",
+    "timing_row": true,
+    "record_name": "Taunt 004",
+    "length_half_frames": 119,
+    "end_code": 9,
+    "location_code": 4,
+    "t11": 0,
+    "t12": 0,
+    "receiver_row_anvil_name": "Taunt 007"
+   },
+   {
+    "wrestler": "Steve Austin",
+    "slot": 234,
+    "master": 11440,
+    "record": 1484,
+    "attacker_file": 17153,
+    "receiver_file": 17154,
+    "attacker_glb": "moves/taunts/apron/taunt-001-apron-taunt.glb",
+    "timing_row": true,
+    "record_name": "Taunt 001",
+    "length_half_frames": 49,
+    "end_code": 1,
+    "location_code": 0,
+    "t11": 0,
+    "t12": 0,
+    "receiver_row_anvil_name": "Taunt 002"
+   },
+   {
+    "wrestler": "The Rock",
+    "slot": 234,
+    "master": 11440,
+    "record": 1484,
+    "attacker_file": 17153,
+    "receiver_file": 17154,
+    "attacker_glb": "moves/taunts/apron/taunt-001-apron-taunt.glb",
+    "timing_row": true,
+    "record_name": "Taunt 001",
+    "length_half_frames": 49,
+    "end_code": 1,
+    "location_code": 0,
+    "t11": 0,
+    "t12": 0,
+    "receiver_row_anvil_name": "Taunt 002"
+   },
+   {
+    "wrestler": "Steve Austin",
+    "slot": 256,
+    "master": 12170,
+    "record": 1602,
+    "attacker_file": 16566,
+    "receiver_file": 16567,
+    "attacker_glb": "moves/turnbuckle/flying-attacks/standing-target/double-axe-handle-flying-to-standing.glb",
+    "timing_row": true,
+    "record_name": "Double Axe Handle",
+    "length_half_frames": 42,
+    "end_code": 1,
+    "location_code": 0,
+    "t11": 12,
+    "t12": 26,
+    "receiver_row_anvil_name": "Mongolian Chop"
+   },
+   {
+    "wrestler": "The Rock",
+    "slot": 256,
+    "master": 12170,
+    "record": 1602,
+    "attacker_file": 16566,
+    "receiver_file": 16567,
+    "attacker_glb": "moves/turnbuckle/flying-attacks/standing-target/double-axe-handle-flying-to-standing.glb",
+    "timing_row": true,
+    "record_name": "Double Axe Handle",
+    "length_half_frames": 42,
+    "end_code": 1,
+    "location_code": 0,
+    "t11": 12,
+    "t12": 26,
+    "receiver_row_anvil_name": "Mongolian Chop"
+   },
+   {
+    "wrestler": "Steve Austin",
+    "slot": 257,
+    "master": 12200,
+    "record": 1605,
+    "attacker_file": 16572,
+    "receiver_file": 16573,
+    "attacker_glb": "moves/turnbuckle/flying-attacks/standing-target/flying-clothesline.glb",
+    "timing_row": true,
+    "record_name": "Flying Clothesline",
+    "length_half_frames": 42,
+    "end_code": 21,
+    "location_code": 0,
+    "t11": 15,
+    "t12": 25,
+    "receiver_row_anvil_name": "Flying Body Press"
+   },
+   {
+    "wrestler": "Steve Austin",
+    "slot": 261,
+    "master": 12310,
+    "record": 1616,
+    "attacker_file": 16635,
+    "receiver_file": 16636,
+    "attacker_glb": "moves/turnbuckle/flying-attacks/laying-target/back-elbow-drop.glb",
+    "timing_row": true,
+    "record_name": "Back Elbow Drop",
+    "length_half_frames": 28,
+    "end_code": 0,
+    "location_code": 0,
+    "t11": 8,
+    "t12": 28,
+    "receiver_row_anvil_name": "Back Elbow Drop (opponent)"
+   },
+   {
+    "wrestler": "The Rock",
+    "slot": 261,
+    "master": 12380,
+    "record": 1623,
+    "attacker_file": 16643,
+    "receiver_file": 16644,
+    "attacker_glb": "moves/turnbuckle/flying-attacks/laying-target/knee-drop-flying-strong-to-downed.glb",
+    "timing_row": true,
+    "record_name": "Knee Drop",
+    "length_half_frames": 26,
+    "end_code": 0,
+    "location_code": 0,
+    "t11": 8,
+    "t12": 255,
+    "receiver_row_anvil_name": "Knee Drop (opponent)"
+   },
+   {
+    "wrestler": "Steve Austin",
+    "slot": 263,
+    "master": 12170,
+    "record": 1602,
+    "attacker_file": 16566,
+    "receiver_file": 16567,
+    "attacker_glb": "moves/turnbuckle/flying-attacks/standing-target/double-axe-handle-flying-to-standing.glb",
+    "timing_row": true,
+    "record_name": "Double Axe Handle",
+    "length_half_frames": 42,
+    "end_code": 1,
+    "location_code": 0,
+    "t11": 12,
+    "t12": 26,
+    "receiver_row_anvil_name": "Mongolian Chop"
+   },
+   {
+    "wrestler": "The Rock",
+    "slot": 263,
+    "master": 12170,
+    "record": 1602,
+    "attacker_file": 16566,
+    "receiver_file": 16567,
+    "attacker_glb": "moves/turnbuckle/flying-attacks/standing-target/double-axe-handle-flying-to-standing.glb",
+    "timing_row": true,
+    "record_name": "Double Axe Handle",
+    "length_half_frames": 42,
+    "end_code": 1,
+    "location_code": 0,
+    "t11": 12,
+    "t12": 26,
+    "receiver_row_anvil_name": "Mongolian Chop"
+   },
+   {
+    "wrestler": "Steve Austin",
+    "slot": 264,
+    "master": 12320,
+    "record": 1617,
+    "attacker_file": 16602,
+    "receiver_file": 16603,
+    "attacker_glb": "moves/turnbuckle/flying-attacks/laying-target/body-splash.glb",
+    "timing_row": true,
+    "record_name": "Body Splash",
+    "length_half_frames": 25,
+    "end_code": 0,
+    "location_code": 0,
+    "t11": 8,
+    "t12": 255,
+    "receiver_row_anvil_name": "Body Splash (opponent)"
+   },
+   {
+    "wrestler": "The Rock",
+    "slot": 264,
+    "master": 12380,
+    "record": 1623,
+    "attacker_file": 16643,
+    "receiver_file": 16644,
+    "attacker_glb": "moves/turnbuckle/flying-attacks/laying-target/knee-drop-flying-strong-to-downed.glb",
+    "timing_row": true,
+    "record_name": "Knee Drop",
+    "length_half_frames": 26,
+    "end_code": 0,
+    "location_code": 0,
+    "t11": 8,
+    "t12": 255,
+    "receiver_row_anvil_name": "Knee Drop (opponent)"
+   },
+   {
+    "wrestler": "Steve Austin",
+    "slot": 270,
+    "master": 12740,
+    "record": 1659,
+    "attacker_file": 16817,
+    "receiver_file": 16818,
+    "attacker_glb": "moves/turnbuckle/flying-attacks/second-rope/diving-elbow-turnbuckle-inside-attack.glb",
+    "timing_row": true,
+    "record_name": "Diving Elbow",
+    "length_half_frames": 111,
+    "end_code": 21,
+    "location_code": 0,
+    "t11": 70,
+    "t12": 83,
+    "receiver_row_anvil_name": "Asai Moonsault"
+   },
+   {
+    "wrestler": "Steve Austin",
+    "slot": 271,
+    "master": 12780,
+    "record": 1663,
+    "attacker_file": 16820,
+    "receiver_file": 16821,
+    "attacker_glb": "moves/apron/flying-attacks/dropping-elbow.glb",
+    "timing_row": true,
+    "record_name": "Dropping Elbow",
+    "length_half_frames": 39,
+    "end_code": 20,
+    "location_code": 2,
+    "t11": 12,
+    "t12": 28,
+    "receiver_row_anvil_name": "Running Flip"
+   },
+   {
+    "wrestler": "The Rock",
+    "slot": 271,
+    "master": 12780,
+    "record": 1663,
+    "attacker_file": 16820,
+    "receiver_file": 16821,
+    "attacker_glb": "moves/apron/flying-attacks/dropping-elbow.glb",
+    "timing_row": true,
+    "record_name": "Dropping Elbow",
+    "length_half_frames": 39,
+    "end_code": 20,
+    "location_code": 2,
+    "t11": 12,
+    "t12": 28,
+    "receiver_row_anvil_name": "Running Flip"
+   },
+   {
+    "wrestler": "Steve Austin",
+    "slot": 272,
+    "master": 12800,
+    "record": 1665,
+    "attacker_file": 16822,
+    "receiver_file": 16823,
+    "attacker_glb": "moves/apron/flying-attacks/diving-elbow-running-flying-attack-from-apron.glb",
+    "timing_row": true,
+    "record_name": "Diving Elbow",
+    "length_half_frames": 33,
+    "end_code": 21,
+    "location_code": 2,
+    "t11": 6,
+    "t12": 24,
+    "receiver_row_anvil_name": "Thump"
+   }
+  ],
+  "clips": [
+   {
+    "file": 16566,
+    "samples": 43,
+    "start_vs_12092": [
+     -0.8,
+     3.8
+    ],
+    "start_vs_11745": [
+     -9.6,
+     124.5
+    ],
+    "start_vs_12519": [
+     53.5,
+     125.8
+    ],
+    "pelvis_y_first_last_min_max": [
+     1.79,
+     0.9,
+     0.65,
+     2.35
+    ],
+    "root_travel_m": [
+     0.0,
+     -0.89,
+     0.5
+    ],
+    "record": {
+     "record": 1602,
+     "record_name": "Double Axe Handle",
+     "role": "attacker",
+     "anvil_anim_name": "Double Axe Handle",
+     "length_half_frames": 42,
+     "end_code": 1,
+     "end_state": "state 48 back to stance",
+     "end_angle_deg": 0.0,
+     "location_code_t0_low": 0,
+     "t0_high": 10,
+     "t11_flight_start": 12,
+     "t12_flight_end": 26,
+     "t16_location_switch": "0"
+    },
+    "flight_updates": 15,
+    "pelvis_at_t11_t12": [
+     [
+      0.0,
+      2.23,
+      0.51
+     ],
+     [
+      0.0,
+      0.66,
+      0.51
+     ]
+    ]
+   },
+   {
+    "file": 16572,
+    "samples": 43,
+    "start_vs_12092": [
+     -1.7,
+     4.3
+    ],
+    "start_vs_11745": [
+     -9.1,
+     124.6
+    ],
+    "start_vs_12519": [
+     52.5,
+     125.5
+    ],
+    "pelvis_y_first_last_min_max": [
+     1.78,
+     0.21,
+     0.21,
+     1.94
+    ],
+    "root_travel_m": [
+     0.0,
+     -1.57,
+     1.55
+    ],
+    "record": {
+     "record": 1605,
+     "record_name": "Flying Clothesline",
+     "role": "attacker",
+     "anvil_anim_name": "Flying Clothesline",
+     "length_half_frames": 42,
+     "end_code": 21,
+     "end_state": "state 49 lying, face down",
+     "end_angle_deg": 0.0,
+     "location_code_t0_low": 0,
+     "t0_high": 10,
+     "t11_flight_start": 15,
+     "t12_flight_end": 25,
+     "t16_location_switch": "28"
+    },
+    "flight_updates": 11,
+    "pelvis_at_t11_t12": [
+     [
+      0.0,
+      1.78,
+      0.9
+     ],
+     [
+      0.0,
+      0.82,
+      0.95
+     ]
+    ]
+   },
+   {
+    "file": 16635,
+    "samples": 29,
+    "start_vs_12092": [
+     -2.2,
+     5.2
+    ],
+    "start_vs_11745": [
+     -9.8,
+     125.3
+    ],
+    "start_vs_12519": [
+     54.5,
+     126.2
+    ],
+    "pelvis_y_first_last_min_max": [
+     1.79,
+     0.72,
+     0.72,
+     2.46
+    ],
+    "root_travel_m": [
+     0.0,
+     -1.07,
+     -0.33
+    ],
+    "record": {
+     "record": 1616,
+     "record_name": "Back Elbow Drop",
+     "role": "attacker",
+     "anvil_anim_name": "Back Elbow Drop",
+     "length_half_frames": 28,
+     "end_code": 0,
+     "end_state": "state 48 back to stance",
+     "end_angle_deg": 0.0,
+     "location_code_t0_low": 0,
+     "t0_high": 10,
+     "t11_flight_start": 8,
+     "t12_flight_end": 28,
+     "t16_location_switch": "0"
+    },
+    "flight_updates": 21,
+    "pelvis_at_t11_t12": [
+     [
+      0.0,
+      2.14,
+      -0.28
+     ],
+     [
+      0.0,
+      0.72,
+      -0.35
+     ]
+    ]
+   },
+   {
+    "file": 16643,
+    "samples": 27,
+    "start_vs_12092": [
+     -1.5,
+     13.6
+    ],
+    "start_vs_11745": [
+     -7.1,
+     122.7
+    ],
+    "start_vs_12519": [
+     47.8,
+     123.6
+    ],
+    "pelvis_y_first_last_min_max": [
+     1.83,
+     1.76,
+     1.76,
+     2.46
+    ],
+    "root_travel_m": [
+     0.02,
+     -0.07,
+     0.35
+    ],
+    "record": {
+     "record": 1623,
+     "record_name": "Knee Drop",
+     "role": "attacker",
+     "anvil_anim_name": "Knee Drop",
+     "length_half_frames": 26,
+     "end_code": 0,
+     "end_state": "state 48 back to stance",
+     "end_angle_deg": 0.0,
+     "location_code_t0_low": 0,
+     "t0_high": 10,
+     "t11_flight_start": 8,
+     "t12_flight_end": 255,
+     "t16_location_switch": "0"
+    },
+    "flight_updates": "t12 = 255 (open-ended; landing by height, MOVEMENT \u00a75.5)"
+   },
+   {
+    "file": 16602,
+    "samples": 25,
+    "start_vs_12092": [
+     -0.9,
+     9.9
+    ],
+    "start_vs_11745": [
+     -5.8,
+     125.0
+    ],
+    "start_vs_12519": [
+     50.9,
+     126.9
+    ],
+    "pelvis_y_first_last_min_max": [
+     1.8,
+     0.86,
+     0.86,
+     2.52
+    ],
+    "root_travel_m": [
+     0.0,
+     -0.94,
+     0.58
+    ],
+    "record": {
+     "record": 1617,
+     "record_name": "Body Splash",
+     "role": "attacker",
+     "anvil_anim_name": "Body Splash",
+     "length_half_frames": 25,
+     "end_code": 0,
+     "end_state": "state 48 back to stance",
+     "end_angle_deg": 0.0,
+     "location_code_t0_low": 0,
+     "t0_high": 10,
+     "t11_flight_start": 8,
+     "t12_flight_end": 255,
+     "t16_location_switch": "0"
+    },
+    "flight_updates": "t12 = 255 (open-ended; landing by height, MOVEMENT \u00a75.5)"
+   },
+   {
+    "file": 17144,
+    "samples": 119,
+    "start_vs_12092": [
+     5.1,
+     3.2
+    ],
+    "start_vs_11745": [
+     -3.9,
+     124.7
+    ],
+    "start_vs_12519": [
+     52.6,
+     125.6
+    ],
+    "pelvis_y_first_last_min_max": [
+     1.78,
+     1.78,
+     1.77,
+     1.83
+    ],
+    "root_travel_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "record": {
+     "record": 1474,
+     "record_name": "Taunt 004",
+     "role": "attacker",
+     "anvil_anim_name": "Taunt 004",
+     "length_half_frames": 119,
+     "end_code": 9,
+     "end_state": "state 1 standing",
+     "end_angle_deg": 355.8,
+     "location_code_t0_low": 4,
+     "t0_high": 0,
+     "t11_flight_start": 0,
+     "t12_flight_end": 0,
+     "t16_location_switch": "0"
+    }
+   },
+   {
+    "file": 17147,
+    "samples": 83,
+    "start_vs_12092": [
+     5.1,
+     3.2
+    ],
+    "start_vs_11745": [
+     -3.9,
+     124.7
+    ],
+    "start_vs_12519": [
+     52.6,
+     125.6
+    ],
+    "pelvis_y_first_last_min_max": [
+     1.78,
+     1.78,
+     1.77,
+     1.83
+    ],
+    "root_travel_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "record": {
+     "record": 1475,
+     "record_name": "Taunt 005",
+     "role": "attacker",
+     "anvil_anim_name": "Taunt 005",
+     "length_half_frames": 82,
+     "end_code": 9,
+     "end_state": "state 1 standing",
+     "end_angle_deg": 355.8,
+     "location_code_t0_low": 4,
+     "t0_high": 0,
+     "t11_flight_start": 0,
+     "t12_flight_end": 0,
+     "t16_location_switch": "0"
+    }
+   },
+   {
+    "file": 17153,
+    "samples": 49,
+    "start_vs_12092": [
+     6.0,
+     124.5
+    ],
+    "start_vs_11745": [
+     4.2,
+     5.2
+    ],
+    "start_vs_12519": [
+     20.6,
+     22.5
+    ],
+    "pelvis_y_first_last_min_max": [
+     0.95,
+     0.95,
+     0.95,
+     0.95
+    ],
+    "root_travel_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "record": {
+     "record": 1484,
+     "record_name": "Taunt 001",
+     "role": "attacker",
+     "anvil_anim_name": "Taunt 001",
+     "length_half_frames": 49,
+     "end_code": 1,
+     "end_state": "state 48 back to stance",
+     "end_angle_deg": 0.0,
+     "location_code_t0_low": 0,
+     "t0_high": 0,
+     "t11_flight_start": 0,
+     "t12_flight_end": 0,
+     "t16_location_switch": "0"
+    }
+   },
+   {
+    "file": 16817,
+    "samples": 112,
+    "start_vs_12092": [
+     -46.8,
+     126.4
+    ],
+    "start_vs_11745": [
+     -26.9,
+     23.0
+    ],
+    "start_vs_12519": [
+     -6.6,
+     6.4
+    ],
+    "pelvis_y_first_last_min_max": [
+     0.9,
+     0.19,
+     0.19,
+     1.78
+    ],
+    "root_travel_m": [
+     0.0,
+     -0.71,
+     -0.65
+    ],
+    "record": {
+     "record": 1659,
+     "record_name": "Diving Elbow",
+     "role": "attacker",
+     "anvil_anim_name": "Diving Elbow",
+     "length_half_frames": 111,
+     "end_code": 21,
+     "end_state": "state 49 lying, face down",
+     "end_angle_deg": 179.6,
+     "location_code_t0_low": 0,
+     "t0_high": 10,
+     "t11_flight_start": 70,
+     "t12_flight_end": 83,
+     "t16_location_switch": "0"
+    },
+    "flight_updates": 14,
+    "pelvis_at_t11_t12": [
+     [
+      0.0,
+      1.52,
+      -0.13
+     ],
+     [
+      0.0,
+      0.52,
+      -0.19
+     ]
+    ]
+   },
+   {
+    "file": 16820,
+    "samples": 39,
+    "start_vs_12092": [
+     -2.9,
+     125.3
+    ],
+    "start_vs_11745": [
+     -0.9,
+     3.4
+    ],
+    "start_vs_12519": [
+     16.3,
+     25.3
+    ],
+    "pelvis_y_first_last_min_max": [
+     0.94,
+     -0.73,
+     -0.73,
+     0.94
+    ],
+    "root_travel_m": [
+     0.28,
+     -1.67,
+     -1.21
+    ],
+    "record": {
+     "record": 1663,
+     "record_name": "Dropping Elbow",
+     "role": "attacker",
+     "anvil_anim_name": "Dropping Elbow",
+     "length_half_frames": 39,
+     "end_code": 20,
+     "end_state": "state 49 lying, face up",
+     "end_angle_deg": 0.0,
+     "location_code_t0_low": 2,
+     "t0_high": 10,
+     "t11_flight_start": 12,
+     "t12_flight_end": 28,
+     "t16_location_switch": "0"
+    },
+    "flight_updates": 17,
+    "pelvis_at_t11_t12": [
+     [
+      0.27,
+      0.54,
+      -0.54
+     ],
+     [
+      0.28,
+      -0.57,
+      -1.12
+     ]
+    ]
+   },
+   {
+    "file": 16822,
+    "samples": 33,
+    "start_vs_12092": [
+     -54.0,
+     124.5
+    ],
+    "start_vs_11745": [
+     18.7,
+     41.7
+    ],
+    "start_vs_12519": [
+     34.9,
+     47.8
+    ],
+    "pelvis_y_first_last_min_max": [
+     0.91,
+     -0.72,
+     -0.73,
+     1.36
+    ],
+    "root_travel_m": [
+     0.07,
+     -1.63,
+     2.03
+    ],
+    "record": {
+     "record": 1665,
+     "record_name": "Diving Elbow",
+     "role": "attacker",
+     "anvil_anim_name": "Diving Elbow",
+     "length_half_frames": 33,
+     "end_code": 21,
+     "end_state": "state 49 lying, face down",
+     "end_angle_deg": 0.0,
+     "location_code_t0_low": 2,
+     "t0_high": 10,
+     "t11_flight_start": 6,
+     "t12_flight_end": 24,
+     "t16_location_switch": "0"
+    },
+    "flight_updates": 19,
+    "pelvis_at_t11_t12": [
+     [
+      0.01,
+      1.08,
+      0.71
+     ],
+     [
+      0.05,
+      -0.54,
+      1.6
+     ]
+    ]
+   }
+  ]
+ },
+ "tree_of_woe_62_63": {
+  "actor": {
+   "file": 12074,
+   "clipId": "hanging-the-target-upside-down-in-the-corner",
+   "path": "shared/turnbuckle/corner/hanging-the-target-upside-down-in-the-corner.glb",
+   "use": "62 actor",
+   "in_animation_file_map": false,
+   "played_half_frames": 64,
+   "timing": {
+    "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+    "stand_in_length_updates": 64,
+    "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+   }
+  },
+  "target": {
+   "file": 12075,
+   "clipId": "hung-upside-down-in-the-corner",
+   "path": "shared/turnbuckle/corner/hung-upside-down-in-the-corner.glb",
+   "use": "63 receiver -> 52",
+   "in_animation_file_map": false,
+   "played_half_frames": 64,
+   "timing": {
+    "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+    "stand_in_length_updates": 64,
+    "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+   },
+   "proposed_placement": {
+    "translation_m": [
+     -0.2,
+     0.0,
+     0.8
+    ],
+    "yaw_degrees": 180.0,
+    "rotation_xyzw": [
+     0,
+     1.0,
+     0,
+     0.0
+    ],
+    "status": "hypothesis",
+    "note": "visually inferred, no raw: whip-mode BVH optimum, core 0 on 65/65 frames, hands on 56; the lock-up placement overlaps (76 faces on 23 frames); corner anchor untraced"
+   }
+  },
+  "loop_52": {
+   "file": 12076,
+   "clipId": "hanging-upside-down-in-the-corner",
+   "path": "shared/turnbuckle/corner/hanging-upside-down-in-the-corner.glb",
+   "use": "52 loop (12075 end -> 12076 1.5 cm)",
+   "in_animation_file_map": true,
+   "played_half_frames": 44,
+   "timing": {
+    "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+    "stand_in_length_updates": 44,
+    "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+   }
+  },
+  "drop": {
+   "file": 12081,
+   "clipId": "hanging-upside-down-in-the-corner-dropping-down",
+   "path": "shared/turnbuckle/corner/hanging-upside-down-in-the-corner-dropping-down.glb",
+   "use": "52 exit, ends face down",
+   "in_animation_file_map": true,
+   "played_half_frames": 28,
+   "timing": {
+    "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+    "stand_in_length_updates": 28,
+    "stand_in_rule": "GLB played half-frames, UNVERIFIED"
+   }
+  }
+ },
+ "explicit_source_gaps": [
+  {
+   "item": "apron-grapple kind selector (13070-13075, 12912-12915)",
+   "detail": "only 11890 (slot-219 counter) and 16870/16871 (slot 154) have traced selectors"
+  },
+  {
+   "item": "apron-grapple timing",
+   "detail": "no CSV row for any of the 12 shared clips; kind 5 has identical timed records 717/718"
+  },
+  {
+   "item": "kinds 2, 4, 6 placement",
+   "detail": "not uniquely placeable (analysis.json blender.apron_grapple_verdicts)"
+  },
+  {
+   "item": "Irish whip timing and selectors",
+   "detail": "27 GLBs, no CSV rows; start/release kinds and the whipped-runner variants untraced"
+  },
+  {
+   "item": "58/59, 60/61, 89/90",
+   "detail": "no source clip identified; 60/61 are untraced states"
+  },
+  {
+   "item": "ring post radius",
+   "detail": "nm-ring-geometry.csv gives the post point (280, 280) only; kind 3 (12086) passes 0.9-1.9 cm and apron kind 1 (12093/12094) 1.3-2.5 cm from the post axis"
+  },
+  {
+   "item": "outside climb-down from an out-facing perch",
+   "detail": "12097/12098 land correctly only from an in-facing perch; apron kind 2 (12095/12096) perches facing out"
+  },
+  {
+   "item": "taunt location code 4",
+   "detail": "records 1474/1475 (top-rope taunts) carry location code 4, not in MOVEMENT's code list"
+  },
+  {
+   "item": "open-ended dives",
+   "detail": "16643 / 16602 have t12 = 255 and the attacker clip ends airborne (16643 at 1.76 m); the landing clip/rule is untraced"
+  }
+ ]
+}
