@@ -1,0 +1,69 @@
+{
+  "status": "proposed_pending_approval",
+  "package": "E - Recovery, stun, lying and get-up source packet",
+  "review_date": "2026-11-27",
+  "evidence": "docs/animations/recovery-source-packet.md; analysis.json (sections noted per entry)",
+  "rule_boundary": "Nothing here is applied. data/animations/animations.json, data/animations/animation-file-map.json, src/ and tests/ are unchanged. Identity additions are verified facts; every timing, end-code, end-turn, loop/root-motion and selector entry below is a proposed stand-in that needs user approval and must carry an UNVERIFIED marker in code.",
+  "conventions": {
+    "end_turn_deg": "Engine convention: body.yaw += endTurn, rendered with rotate(v, yaw) (src/game/combat/geometry.ts). Values were measured from the GLB final facing. See decision 8 in the packet: the CSV end_turn column appears to have the opposite sign to this convention.",
+    "length_updates": "Gameplay clock. For the stand-ins it equals the baked played_half_frames, because no CSV row exists. Approved rule elsewhere: CSV length wins whenever a row exists."
+  },
+  "animation_file_map_additions": [
+    {"file": 12520, "clipId": "lying-on-the-mat-pose-27", "use": "49 lying loop for end code 46 (face up). Landing pose of the approved knocked-flat clip 12603", "evidence": "asset.extras.animation_file == animations[0].extras.file == 12520; best match for all 45 end-code-46 entry clips (median 2.1 cm); 12603 end -> 12520 frame 0 = 2.0 cm (analysis.json end_code_to_pose, knockdown)"},
+    {"file": 12521, "clipId": "lying-on-the-mat-pose-28", "use": "49 lying loop for end code 47 (face down). Landing pose of 12602", "evidence": "embedded ids == 12521; best match for all 6 end-code-47 entries (median 2.5 cm); 12602 end -> 12521 = 2.5 cm"},
+    {"file": 12202, "clipId": "lying-on-the-mat-pose-25", "use": "49 lying loop for end code 44 (sitting)", "evidence": "embedded ids == 12202; best match for all 9 end-code-44 entries (median 1.9 cm)"},
+    {"file": 12227, "clipId": "lying-on-the-mat-pose-26", "use": "49 lying loop for end code 45 (sitting face down / all fours)", "evidence": "embedded ids == 12227; best match for all 13 end-code-45 entries (median 2.1 cm)"},
+    {"file": 12076, "clipId": "hanging-upside-down-in-the-corner", "use": "52 tree-of-woe waiting loop", "evidence": "embedded ids == 12076; 12079 (end code 10) end -> 12076 = 0.3 cm (frame 44) / 0.8 cm (frame 0); loop wrap 0.8 cm"},
+    {"file": 12081, "clipId": "hanging-upside-down-in-the-corner-dropping-down", "use": "52 tree-of-woe recovering clip (drops to the mat face down)", "evidence": "embedded ids == 12081; 12076 last frame -> 12081 frame 0 = 0.0 cm; end matches lying pose 12878 at 1.5 cm after a -155 deg yaw"},
+    {"file": 12220, "clipId": "getting-up-kind-6", "use": "79 get-up phase 1 from sitting (44)", "evidence": "embedded ids == 12220; 12202 -> 12220 frame 0 = 1.7 cm; end -> 12171 kneel = 5.2 cm after a -110 deg yaw. 12203 has identical samples"},
+    {"file": 12245, "clipId": "getting-up-kind-7", "use": "79 get-up phase 1 from all fours (45)", "evidence": "embedded ids == 12245; 12227 -> 12245 frame 0 = 1.6 cm; end -> 12171 kneel = 3.4 cm. 12228 has identical samples"}
+  ],
+  "optional_identity_additions_for_later_slices": [
+    {"file": 12075, "clipId": "hung-upside-down-in-the-corner", "use": "63 receiver that enters 52 (M9 corner hang)", "evidence": "embedded ids == 12075; end -> 12076 = 0.0 cm"},
+    {"file": 12074, "clipId": "hanging-the-target-upside-down-in-the-corner", "use": "62 actor (M9 corner hang)", "evidence": "embedded ids == 12074"},
+    {"file": 12162, "clipId": "falling-over-the-top-rope-12162", "use": "Full 100-update face-up get-up that ends dazed (end code 4); CSV row exists", "evidence": "embedded ids == 12162; end -> 12556 frame 54 = 3.2 cm with the sign-corrected turn"},
+    {"file": 12163, "clipId": "falling-over-the-top-rope-12163", "use": "Full 100-update face-down get-up that ends dazed (end code 4); CSV row exists", "evidence": "embedded ids == 12163; end -> 12556 frame 54 = 3.2 cm with the sign-corrected turn"}
+  ],
+  "timing_stand_ins_requiring_approval": [
+    {"file": 12520, "length_updates": 30, "loop": true, "rootMotion": false, "endCode": 46, "endTurn": 0, "note": "UNVERIFIED: no CSV row. Static pose (loop wrap 0.0 cm, travel 0). The end code repeats the lying posture, as the CSV-timed pose clips 12877-12900 do"},
+    {"file": 12521, "length_updates": 30, "loop": true, "rootMotion": false, "endCode": 47, "endTurn": 0, "note": "UNVERIFIED: no CSV row; static (wrap 0.0 cm)"},
+    {"file": 12202, "length_updates": 42, "loop": true, "rootMotion": false, "endCode": 44, "endTurn": 0, "note": "UNVERIFIED: no CSV row; wrap 0.7 cm. CSV-timed alternative for end code 44: 12218 (15 updates, end 44, wrap 12.1 cm)"},
+    {"file": 12227, "length_updates": 42, "loop": true, "rootMotion": false, "endCode": 45, "endTurn": 0, "note": "UNVERIFIED: no CSV row; wrap 1.0 cm. CSV-timed alternative for end code 45: 12243 (15 updates, end 45, wrap 4.9 cm)"},
+    {"file": 12076, "length_updates": 44, "loop": true, "rootMotion": false, "endCode": 10, "endTurn": 0, "note": "UNVERIFIED: no CSV row; wrap 0.8 cm"},
+    {"file": 12081, "length_updates": 28, "loop": false, "rootMotion": true, "endCode": 21, "endTurn": -155, "note": "UNVERIFIED: no CSV row. End code 21 = lying face down, chosen because the final pose matches pose 12878 (code 21) at 1.5 cm shape after -155 deg. Render continuity into 12878 = 12.0 cm with rootMotion true vs 74.8 cm with false. Root travel (0.22, -0.68, 0.59) m"},
+    {"file": 12220, "length_updates": 30, "loop": false, "rootMotion": true, "endCode": 2, "endTurn": -110, "note": "UNVERIFIED: no CSV row. End turn from yaw fit to kneel 12171 (5.2 cm)"},
+    {"file": 12245, "length_updates": 24, "loop": false, "rootMotion": true, "endCode": 2, "endTurn": 0, "note": "UNVERIFIED: no CSV row; end -> 12171 = 3.4 cm"}
+  ],
+  "proposed_playbacks": {
+    "stunPlayback": {
+      "50": {"waiting": {"file": 12556, "loop": true, "rootMotion": false}, "recovering": {"file": 12557, "loop": false, "rootMotion": true},
+             "status": "proposed (decision 2a)", "alternative_style_B": {"waiting": {"file": 12558, "loop": true, "rootMotion": false}, "recovering": {"file": 12559, "loop": false, "rootMotion": true}, "evidence": "Ring-transit falls 12145/12146 land in 12558 (3.6 cm); the source selector between styles A and B is untraced"}},
+      "51": {"waiting": {"file": 12562, "loop": false, "rootMotion": false}, "recovering": {"file": 12563, "loop": false, "rootMotion": false},
+             "status": "proposed (decision 2b)", "note": "12562 is one-shot (wrap 58 cm) and holds its last sample until the stun clock ends. rootMotion false gives 5.0 cm into 12563 (27.0 cm with true). 12563 -> 12519 snaps the pelvis forward 0.29-0.30 m with either setting (authored frame-0 offset)"},
+      "52": {"waiting": {"file": 12076, "loop": true, "rootMotion": false}, "recovering": {"file": 12081, "loop": false, "rootMotion": true},
+             "status": "proposed; needs the timing stand-ins above (decision 2c)"}
+    },
+    "lyingPlayback": {
+      "rule": "Select by the numeric end code (20..47) of the clip that put the wrestler down: 20..43 -> 12877 + (code - 20); 44 -> 12202; 45 -> 12227; 46 -> 12520; 47 -> 12521. All loop: true, rootMotion: false",
+      "csv_timed": "12877-12900 (lengths 20-45, end code = own code)",
+      "needs_timing_stand_in": [12202, 12227, 12520, 12521],
+      "integration_requirement": "Wrestler posture currently keeps only lying/faceDown/sitting flags. The selector needs the last numeric end code (e.g. a stored lastEndCode set where endPosture(clip.endCode) is applied)",
+      "status": "decision 1"
+    },
+    "recoveryPlayback_79": {
+      "rule_proposed": "Two-phase get-up: phase 1 by posture (face up -> 12153, face down -> 12158, sitting -> 12220, all fours -> 12245), then phase 2 kneel -> stand 12157 (ends 3.4 cm from 12519)",
+      "requires": "RecoveryPlayback sequence support in recovery.ts (or a phase-2 step inside state 79). A single clip ends kneeling and snaps 71-79 cm into 12519",
+      "status": "decision 3"
+    },
+    "recoveryPlayback_153": {"rule_proposed": null, "status": "explicit gap (decision 4)"}
+  },
+  "explicit_source_gaps": [
+    "No CSV timing for 12202, 12227, 12520, 12521 (lying for end codes 44-47), 12075/12076/12081 (tree of woe), or 12220-12222 / 12245-12247 (sitting and all-fours get-ups)",
+    "Selector between dazed styles A (12556/12557) and B (12558/12559)",
+    "Selector for the slow get-up variants (kind 1 steps 2-4: 12154-12156; kind 3 steps 2-4: 12159-12161) and kind 8 (12166) versus the normal 12153/12158",
+    "Selector between stand-up phase 12157 (kind 2) and 12172 (kind 5 backward roll); nm-player-states lists 12171 + 12172 as observed in 79 and 12157 + 12171 in 78",
+    "Get-up bridge from the 124 / 645 lying entries that end in special poses (codes 22-37, 40-43): every candidate get-up or roll start is at least 39.5 cm away",
+    "Meaning and setter of the +0x94 bit 0 that sends 49 -> 153; 153's code-driven travel (the roll cycle has no exported root travel) and its exit state",
+    "Type-7 lying-entry success action; force-15 lying flag; tree-of-woe strength for the 12079 strike-override entry"
+  ]
+}
