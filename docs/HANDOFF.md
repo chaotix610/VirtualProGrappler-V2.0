@@ -5,16 +5,17 @@ integration status and the test baseline updated **2026-11-27**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. The last full baseline is **461 passing unit tests in
-35 files** (2026-11-27): **Packages A, B, C, D and E are complete** (with the
-Package F development-Chromium target passing **6 real-input combat tests**
+review, with their dates. The last full baseline is **482 passing unit tests in
+35 files** (2026-11-27): **Packages A, B, C, D, E and G are complete** (with the
+Package F development-Chromium target passing **10 real-input combat tests**
 covering both reviewed counters, front lock-up/move/reversal, `11907/11908`
-break-off, miss, strict back-grab gap, and a repeatable strike/grapple → `49`
-lying → two-phase `79` get-up → `48` → `1` → second strike loop, plus the CSV
-`end_turn` sign fix in `cc155344`), and **Package G's Blender mat evidence
-packet is delivered** for user decision before Sol integrates Package G.
+break-off, miss, strict back-grab gap, repeatable recovery/two-phase `79` get-up,
+rollover `54/55`, ground setup `12168` + verified ground moves/submission escape,
+and 4-approach manual pin cover/kick-out/release), and **Package H (Increment 1)'s
+Blender ring-positions evidence packet is delivered** for user decision before Sol
+integrates Package H Increment 1.
 See [current work](#current-work-and-delegation) and
-[decision log §27](combat/IMPLEMENTATION-DECISIONS.md#27-package-e-recovery-integration-and-package-g-mat-source-packet--2026-11-27).
+[decision log §28](combat/IMPLEMENTATION-DECISIONS.md#28-package-g-mat-integration-and-package-h-increment-1-ring-positions-packet--2026-11-27).
 The [persistence roadmap](#persistence-roadmap) now has **S1–S3 implemented**:
 IndexedDB settings/user arenas, recovery drafts, local save management,
 imported texture images, `.vpg` backup/restore and explicit Exit reminders.
@@ -63,7 +64,7 @@ with export access. Multi Play/Single Play do not launch matches. There are
 |5 — Grappling/timers|80 → 81/82 → 85/86, numeric chooser, positioning/pick clocks, move endings, stun/get-up timers, front lock-up/break-off (`11905–11908`) and Package E recovery (`49` lying table, `50/51/52` stun chains, two-phase `79` get-up, `end_turn` sign fix) integrated and verified in Chromium|**Not complete:** back/apron/corner lock-ups, `108/109` grab counters, `153` roll entry and remaining positional variants stay explicit hooks|
 |6 — Damage/Spirit|Health/max health/joints, damage log/formula, regeneration, bleeding/KO, Spirit/Special!, hurt locomotion/guard and ring taunts (27/28, kneel 12168, mock taunt)|Apron/top-rope/winner taunt triggers follow with 9/director; field-5 bleed Spirit bonus uses an approved UNVERIFIED stand-in|
 |7 — Reversals|Lock-up rolls/probability (`type 1`/`8`), `nm-reversal-variants.csv` loader, `t9` front/turnbuckle swaps, back/apron counters (`84/85/162/148/152`), chained grapple links (`73–80`, `108–123`) with automatic giant rolls, standing `L` (`107 -> 108/109`), simultaneous-grab swap and running `R` (`6`, slot `208`); ground Spirit-only reversals now live in the mat module|Whips/carries (`M9`), paired `108/109` selector/placement, dazed-counter animations and unmapped running `L` evade remain explicit hooks|
-|8 — Mat|Ground grapples `70/71`, rollover `54/55`, pins `68/69`, submissions `72/73` and pin-type holds `74/75`; ground chooser/Special! steal/reversal, pin/escape timers, 31-update wrenches, tap-out/defeat callbacks and rope-contact checks|**Not complete:** production setup/drag/rollover/cover/release/crawl selectors and referee count; timer/rope-break cross-spec decisions and 79/153 target eligibility still need review|
+|8 — Mat|Ground grapples `70/71` (`12168` setup + 4 Blender-verified Austin/Rock ground moves on-demand), 4-approach rollover `54/55` (`12358–12373`), 4-approach pinning `68/69` (`12256–12293` with `entry → hold → kick-out/release`), immediate submission release `72/73`, and approved M8 resolutions C1–C4 integrated and verified in Chromium|**Not complete:** `groundDrag`, `submissionCrawl`, director-owned `refereeCount`, and 142 unreviewed ground-grapple targets stay explicit hooks/gaps|
 |9 — Ring positions|Agreed movement/transit/climb/dive rules documented|Numeric handlers, geometry/clip selectors, whips/carries and the separate L running evade mapping|
 |10 — CPU|Virtual-pad writer interface only|Await the CPU specification; director implementation is also out of scope|
 

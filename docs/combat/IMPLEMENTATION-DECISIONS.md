@@ -1011,3 +1011,61 @@ interactively.
     ground-target eligibility) and **9 numbered decisions** in
     `mat-source-packet.md` §8 awaiting user approval before Sol integrates
     Package G.
+
+## 28. Package G mat integration and Package H (Increment 1) ring-positions packet — 2026-11-27
+
+- **Delegated execution:** under Orca run `run_1b602f38c5fe`, Codex (`gpt-6.2-sol`,
+  `xhigh`) executed Package G (+ Package F mat Chromium gate) in child worktree
+  `pkg-g-mat-integration` (`51531602`), and Claude (`claude-opus-5-5`, `xhigh`,
+  Blender 5.0.1 MCP) produced Package H Increment 1's ring-positions evidence
+  packet in child worktree `pkg-h-ring-positions-packet` (`2bd92289`). Both
+  merged cleanly onto `chaotix610/continue-project-implementation` with zero
+  overlapping files.
+- **Package G (+ F mat browser gate) integrated (`51531602`):**
+  - Applied all 9 approved Package G decisions: narrow `shared_mat_pair` schema
+    exception in `data/schemas/animations.schema.json` strictly for the 48
+    shared pinning/rollover IDs (requiring `status: "likely"`, forbidding `raw`);
+    mapped 16 rollover clips (`12358–12373` with `endTurn = Math.PI`), 32
+    pinning clips across Approaches 1–4 (`12256–12263`, `12266–12273`,
+    `12276–12283`, `12286–12293` with `entry → hold → kick-out (49/49) / release (48/49)`),
+    and the 4 Blender-verified Austin/Rock ground moves (`236 Head Pound`,
+    `238 Sitting Reverse Armbar + 319 p2`, `240 Groin Knee Drop`,
+    `246 Mahistrol Cradle + 322 p2`) loaded on-demand via `groundGrappleClips.ts`
+    (keeping `grappleResources.ts` strictly audit-only with zero production
+    callers and rejecting unreviewed `"assumed"` ground targets).
+  - Wired `groundSetup` (`12168` + current lying/sitting pose), plain-TS
+    `matSelectors.ts` + `matPlayback.ts`, and immediate submission release
+    (`{ kind: "immediate", actorState: 48, receiverState: 49 }`).
+  - Settled M8 cross-spec conflicts C1–C4 (strictly `< 0` pin/submission
+    termination, written submission health formula once at entry, ring-rope
+    wall contact, and restricting ground grapple / rollover / manual pin targets
+    to `STATE.LYING` `49` only) and updated `DAMAGE-SYSTEM.md §7`,
+    `MOVE-SYSTEM.md §9.2`, and `HFSM-BLUEPRINT.md §7`.
+  - Kept `groundDrag`, `submissionCrawl`, director-owned `refereeCount`
+    (defaults to `null`), unreviewed ground moves, and Head Pound's unreviewed
+    continuation explicitly gated.
+  - **Integrated validation:** `npm test -- --maxWorkers=2` **482 passed (35 files)**;
+    `npm run typecheck` passed; temporary Vite build (`/tmp/vpg-pkg-gh-build`)
+    passed; `npm run test:browser:combat` **10/10 passed** in Chromium 1254.
+- **Package H Increment 1 ring-positions evidence packet delivered (`2bd92289`):**
+  [ring-positions-packet.md](../animations/ring-positions-packet.md)
+  (`analysis.json`, `proposed-catalog-manifest.json`, 4 reproducible scripts,
+  5 Workbench contact sheets from Blender 5.0.1 scene `VPG Ring Positions Review`;
+  no `src/`, `tests/`, `data/`, or production catalog touched).
+  - Audited **126 GLBs** across 8 ring-position directories + 15 explicit
+    candidates with **0 embedded ID mismatches** and confirmed Package E's
+    `end_turn` sign fix on 24 additional turned clips.
+  - Verified all `C-Up` transit routes (`12109→12110` ring→apron, `12109→12111`
+    ring→floor, `12128` apron→floor backward hop, `12122` apron→ring,
+    `12119→12120` floor→apron, `12119→12121` floor→ring, `11853` slide-in) and
+    flagged three critical integration hazards: absent `location_code` on engine
+    clips (`±0.90 m` surface pop), shared-origin step-2 double-counting (`44–65 cm`
+    pop vs `3.5–10.3 cm` when re-based), and 60-unit apron depth vs 74–77-unit
+    standing wall sphere (recommending 1D apron-track geometry + unmapped static
+    inward-facing idle `11745`).
+  - Audited corners `23/24`, turnbuckle climbs `10` (deferred to Increment 2),
+    and shared apron grapples (`134/135`, `156/157`, needing a dedicated placement
+    study), and confirmed running-`L` is a source gap for input/state/slot with
+    unmapped `11850 → 11851` duck-around as the only authored candidate.
+  - **11 numbered decisions** in `ring-positions-packet.md` §9 await user
+    approval before Sol integrates Package H Increment 1.
