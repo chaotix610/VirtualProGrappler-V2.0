@@ -73,12 +73,12 @@
     },
     "directory": {
       "type": "string",
-      "pattern": "^(moves|shared)(/[a-z0-9][a-z0-9-]*)+$"
+      "pattern": "^(?:(moves|shared)(/[a-z0-9][a-z0-9-]*)+|unidentified/unnamed)$"
     },
     "path": {
       "description": "Path of the GLB inside the export: directory + '/' + filename.",
       "type": "string",
-      "pattern": "^(moves|shared)(/[a-z0-9][a-z0-9-]*)+/[a-z0-9][a-z0-9-]*\\.glb$"
+      "pattern": "^(?:(moves|shared)(/[a-z0-9][a-z0-9-]*)+/[a-z0-9][a-z0-9-]*|unidentified/unnamed/unnamed-[0-9]+)\\.glb$"
     },
     "move_id": {
       "description": "Must mirror the move_id pattern in moves.schema.json.",

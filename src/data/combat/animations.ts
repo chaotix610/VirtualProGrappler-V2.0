@@ -61,6 +61,11 @@ const recoveryFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn
   // UNVERIFIED: HFSM-BLUEPRINT §7.1: tree-of-woe timing stand-ins; playback is deferred to M9.
   [12076,{length:44,endCode:10,endTurn:0}],[12081,{length:28,endCode:21,endTurn:-155}],
 ]);
+// UNVERIFIED: Package H inc 1 inferred surface transition.
+const engineLocationCodes: ReadonlyMap<number, number> = new Map([
+  [12110, 3], [12120, 3], [12111, 2], [12128, 2], [12121, 1], [12122, 1], [11853, 1],
+  [12109, 0], [12119, 0],
+]);
 // UNVERIFIED: Package G baked half-frames (no nm-engine-animations.csv row)
 const matFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn?:number}>=new Map([
   [12358,{length:32,endCode:2}],[12359,{length:32,endCode:46,endTurn:Math.PI}],
@@ -94,6 +99,8 @@ export const jointParents:readonly number[]=Object.freeze(catalog.skeleton.map(j
 export const locomotionFiles:readonly number[]=Object.freeze([
   ...Array.from({length:7},(_,i)=>11737+i),...Array.from({length:42},(_,i)=>11752+i),
   11795,11796,11835,11836,11839,11840,11841,11842,11846,11847,11860,11953,11954,12519,
+  11745,11850,11851,11853,12109,12110,12111,12119,12120,12121,12122,12128,
+  12147,12148,12149,12150,12050,12052,12056,12057,12058,12059,12060,
 ]);
 
 export interface ClipDefinition {
@@ -134,7 +141,7 @@ export function clipDefinition(file:number):ClipDefinition {
     // Engine CSV turns use the opposite sign to glTF +Y yaw (§6, recovery source packet).
     // Convert Package G's authored radian constants to the simulation's degree yaw.
     endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : recovery?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
-    locationCode:moveTiming?.locationCode ?? null,
+    locationCode:moveTiming?.locationCode ?? engineLocationCodes.get(file) ?? null,
     timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockupFallbacks.has(file) ? "lockup-fallback" : "grab-fallback",
     events:moveTiming ?? null,
     placement:p ? Object.freeze({translation:Object.freeze({x:p.translation_m[0]*100,y:p.translation_m[1]*100,z:p.translation_m[2]*100}),yaw:p.yaw_degrees,status:p.status}) : null,

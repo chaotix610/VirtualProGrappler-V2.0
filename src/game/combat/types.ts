@@ -10,9 +10,12 @@ import type { Wrestler } from "./Wrestler";
 
 /** Leaf identities are No Mercy numbers. Parent names only organize shared rules. */
 export type StateId = number;
+// State 53 owns both an ordinary strike reaction and the authored corner exit.
+export const CORNER_STAGGER_STEP = 2;
 export const STATE = {
   PRE_BELL: 0, STANDING: 1, TURNING: 2, RUNNING: 3,
   REBOUND: 4, RUNNER_COLLISION: 5, EVADE_ROLL: 6, RUNNING_STRIKE: 7,
+  ROPE_LEAN: 23, CORNER_STUCK: 24,
   TAUNT: 27, CORNER_TAUNT: 28,
   WEAK_STRIKE: 34, STRONG_STRIKE: 35, STRIKE_AT_RUNNER: 36, RECOVERING_ATTACK: 37,
   STRIKE_REACTION: 45, KNOCKED_FLAT: 46, FRESH_CUT: 47, BACK_TO_STANCE: 48,
@@ -23,6 +26,7 @@ export const STATE = {
   GUARD: 76, BLOCK: 77, QUICK_RECOVERY: 78, GETTING_UP: 79, MAT_ROLL: 153,
   GRAPPLE_ATTEMPT: 80, LOCKUP_ACTOR: 81, LOCKUP_RECEIVER: 82, MOVE_ACTOR: 85, MOVE_RECEIVER: 86,
   GRAPPLE_BLOCK: 107, GRAB_COUNTER_ACTOR: 108, GRAB_COUNTER_RECEIVER: 109,
+  LEAVE_RING: 110, ENTER_RING: 111, OVER_TOP_ROPE: 112, SLIDE_IN: 155,
 } as const;
 
 export interface StateDef {

@@ -29,7 +29,7 @@
     <p v-if="strikePreview" class="motion">Effect dispatches: strikes {{ effects.strikes }} · counters {{ effects.counters }} · blocks {{ effects.blocks }} · cuts {{ effects.cuts }}. Debug skeletons use AKI Man hit bounds.</p>
     <section v-if="movement" class="ring-view" aria-label="Locomotion preview">
       <canvas ref="sceneCanvas" aria-label="Ring and animated wrestler skeletons"></canvas>
-      <p>D-pad walks · C-Down starts a run · fresh D-pad/C-Down stops it · C-Right cycles focus. Drag to orbit; scroll to zoom. Corners stop here; climbing and ring transit are milestone 9.</p>
+      <p>D-pad walks · C-Down starts a run · fresh D-pad/C-Down stops it · C-Right cycles focus. C-Up with a direction at the ropes or skirt switches surfaces. Hold C-Up for 8 updates to cross both edges. L ducks around while running in the strike preview.</p>
       <p v-if="strikePreview">Tap B for a weak strike or hold for 8 updates for a strong strike. Tap or hold A for a weak or strong grab. In a front lock-up, A or B with the D-pad selects a move and R breaks off. R guards while standing; a fresh guard counters. B strikes while running. Stick ↑/←/→ taunts (or mocks on an opposite swing within 7 updates), Stick ↓ kneels, D-pad into a corner + Stick taunts in 28, and Stick when Full starts Special!. Switch Human pad to control a defender.</p>
     </section>
     <section class="trace" aria-label="Tick ordering">
@@ -111,6 +111,7 @@ import type { CombatDebugScene } from "@/renderer/CombatDebugScene";
 import type { AnimationClip } from "@/game/combat/animation";
 import type { combatCatalog as CombatCatalog } from "@/data/combat/catalog";
 import type { StrikePreview } from "./combat/strikePreview";
+import { MAT_HEIGHT } from "@/game/combat/location";
 
 defineEmits<{ back: [] }>();
 const seed = ref("42");
@@ -186,7 +187,7 @@ function snapshot() {
     return {
       index: w.index, state: w.state, step: w.step,
       name: w.profile?.name ?? '',
-      position: w.body ? `x ${w.body.position.x.toFixed(1)} · z ${w.body.position.z.toFixed(1)} · yaw ${w.body.yaw.toFixed(1)}°` : null,
+      position: w.body ? `x ${w.body.position.x.toFixed(1)} · z ${w.body.position.z.toFixed(1)} · yaw ${w.body.yaw.toFixed(1)}° · y ${((w.body.position.y - MAT_HEIGHT) / 100).toFixed(2)} m` : null,
       focus: w.body?.focus ? `P${w.body.focus.index + 1}` : '—',
       animation: w.body?.animation ? `${w.body.animation.clip.file} / ${w.frame}` : '—',
       location: w.body ? `location ${w.body.loc.bits}` : '',
@@ -249,7 +250,7 @@ function reset(): boolean {
       next.addWrestler({ source: pad, state: activeMotion ? 1 : 0,
         regions: strikePreview.value ? strikePreview.value.regions : undefined,
         profile:data?.profile,moveset:data?.moveset,
-        body: activeMotion ? { position: { ...positions[index], y:90 }, yaw:0, speed:(data?.profile.parameters[0] ?? 2) as 1|2|3, movementStyle:0 } : undefined });
+        body: activeMotion ? { position: { ...positions[index], y:MAT_HEIGHT }, yaw:0, speed:(data?.profile.parameters[0] ?? 2) as 1|2|3, movementStyle:0 } : undefined });
     }
     activeMotion?.initializeFocus(next);
     match = next;

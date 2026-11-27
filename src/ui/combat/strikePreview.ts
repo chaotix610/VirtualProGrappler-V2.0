@@ -88,6 +88,9 @@ export class StrikePreview {
       data:movementData,geometry:ringGeometry,clips,
       injury:w=>this.condition.injury(w),
       standingUpdate:w=>this.timers.standingUpdate(w),
+      startPositionalStun:w=>this.timers.startStun(w,{type:2}),
+      positionalStunRemaining:w=>this.timers.snapshot(w).stun,
+      missingPosition:(w,gap)=>this.stop(w,`Missing ${gap}`),
     });
     this.taunts=new Taunts({
       states:this.motion.states,clips,catalog:combatCatalog,
@@ -216,6 +219,7 @@ export class StrikePreview {
         if(receiverNext===50 || receiverNext===51)this.timers.startStun(receiver,{type:2});
       },
       evadeComplete:(w,record)=>this.condition.completeEvade(w,record),
+      runningEvadeL:(w,m)=>this.motion.prepareRunningDuck(w,m),
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
       afterUpdate:(w,m)=>{if(!this.reversals.pending(w))this.motion.physics(w,m);},
     });

@@ -65,7 +65,8 @@ export class StrikeCombat {
   constructor(options:StrikeCombatOptions) {
     const states=options.motion.states,afterUpdate=options.motion.physics.bind(options.motion);
     this.guard=new Guard({states,clips:options.clips,faceFocus:(w,m)=>options.motion.faceFocus(w,m),injury:options.injury,blockSpirit:options.blockSpirit,afterUpdate});
-    this.reactions=new Reactions({states,clips:options.clips,condition:options.condition,damage:options.strikeDamage,freshCut:options.freshCut,receiverEnd:options.reactionEnd,gettingUpTaunt:options.gettingUpTaunt,afterUpdate});
+    this.reactions=new Reactions({states,clips:options.clips,condition:options.condition,damage:options.strikeDamage,freshCut:options.freshCut,receiverEnd:options.reactionEnd,gettingUpTaunt:options.gettingUpTaunt,afterUpdate,
+      positionalHit:(w,stagger,applyDamage)=>options.motion.queuePositionalHit(w,stagger,applyDamage)});
     this.counters=new StrikeCounters({states,clips:options.clips,catalog:options.catalog,placement:options.placement,damage:options.pairedDamage,
       receiverEnd:options.receiverEnd,afterUpdate,special:w=>options.condition(w).special,
       prepareEnd:(move,end,match)=>{

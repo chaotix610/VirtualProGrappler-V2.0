@@ -8,14 +8,15 @@
 import type { Body, BodySetup } from "./body";
 import { AnimationPlayer } from "./animation";
 import type { ClipLibrary } from "./animation";
-import { bodyPush, wallPush, wallSphere } from "./collision";
-import { angleDifference, bearing, cornerApproach, distance, heading, length, rotate, turnToward, unit } from "./geometry";
+import { bodyPush, floorWallPush, wallPush, wallSphere } from "./collision";
+import { angleDifference, bearing, cornerApproach, distance, heading, length, rotate, sideOf, turnToward, unit } from "./geometry";
 import type { RingGeometry, Vec2, Wall } from "./geometry";
 import { BUTTON, DPAD } from "./input/buttons";
+import { HOLD_UPDATES } from "./input/inputWords";
 import { LOCATION } from "./location";
 import type { Match } from "./Match";
 import { StateRegistry } from "./stateRegistry";
-import { STATE } from "./types";
+import { CORNER_STAGGER_STEP, STATE } from "./types";
 import type { StateDef } from "./types";
 import type { Wrestler } from "./Wrestler";
 
@@ -30,6 +31,7 @@ export interface MovementData {
   readonly ropeStartTurn: number;
   readonly runnerCollisionDistance: number;
   readonly cornerRadii: readonly number[];
+  readonly apronWalk: number;
 }
 export interface LocomotionOptions {
   readonly data: MovementData;
@@ -39,12 +41,29 @@ export interface LocomotionOptions {
   readonly injury?: (wrestler: Wrestler) => { readonly limb: number | null; readonly stamina: number };
   /** Condition/timer integration, before state-1 input can start another action. */
   readonly standingUpdate?: (wrestler: Wrestler, match: Match) => void;
+  readonly startPositionalStun?: (wrestler: Wrestler) => void;
+  readonly positionalStunRemaining?: (wrestler: Wrestler) => number;
+  readonly missingPosition?: (wrestler: Wrestler, gap: string) => void;
 }
 export interface LocomotionActions {
   standing?(w:Wrestler,match:Match):boolean;
   running?(w:Wrestler,match:Match):boolean;
   blockedCollision?(w:Wrestler):void;
 }
+
+interface Transit {
+  readonly first: number;
+  readonly tap?: number;
+  readonly hold?: number;
+  readonly pressTick: number;
+  held: boolean;
+}
+interface PositionalStun {
+  readonly alternate: boolean;
+  hit?: () => boolean;
+  stagger: boolean;
+}
+const RUN_DUCK_STEP = 4;
 
 export function speedLevel(speed: BodySetup["speed"], leg: number, special: boolean): number {
   const joint = special ? 50 : leg;
@@ -71,7 +90,7 @@ export function walkingSpeed(direction: Vec2, gap: Vec2, toward: number, away: n
   return direction.x * direction.x * x + direction.z * direction.z * z;
 }
 
-/** Six locomotion leaves, with data injected rather than imported from research. */
+/** Locomotion and ring transit leaves, with geometry and playbacks injected. */
 export class Locomotion {
   readonly states = new StateRegistry();
   private readonly data: MovementData;
@@ -79,19 +98,26 @@ export class Locomotion {
   private readonly clips: ClipLibrary;
   private readonly opponents: (wrestler: Wrestler, candidate: Wrestler) => boolean;
   private readonly injury: (wrestler: Wrestler) => { readonly limb: number | null; readonly stamina: number };
+  private readonly transits = new WeakMap<Wrestler, Transit>();
+  private readonly positionalStuns = new WeakMap<Wrestler, PositionalStun>();
   private actions:LocomotionActions={};
   // UNVERIFIED: MOVEMENT §5.1: exact minimum-radius states are untraced.
   // Approved milestone-2 stand-in: all six locomotion leaves have minimum 30.
   readonly minimumWallRadius = 30;
 
-  constructor(options: LocomotionOptions) {
+  constructor(private readonly options: LocomotionOptions) {
     this.data = options.data;
     this.geometry = options.geometry;
     this.clips = options.clips;
     this.opponents = options.opponents ?? ((w, candidate) => w !== candidate);
     this.injury = options.injury ?? (() => ({ limb: null, stamina: 50 }));
     this.define({ id: 1, name: "standing / walking", parent: "Control",
-      enter: w => { const b = this.body(w); b.run.ropes = 0; this.play(w, this.standingIdleFile(w), true); },
+      enter: w => {
+        const b = this.body(w);
+        b.run.ropes = 0;
+        this.alignApron(b);
+        this.play(w, this.standingIdleFile(w), true);
+      },
       update: (w, m) => { options.standingUpdate?.(w, m); this.standing(w, m); } });
     this.define({ id: 2, name: "turning to face another wrestler", parent: "Control",
       enter: w => {
@@ -118,6 +144,27 @@ export class Locomotion {
         // UNVERIFIED: MOVEMENT §4.6: approved 45 updates -> 1, not the untraced 53 branch.
         if (this.advance(w)) { this.endTurn(w); m.setState(w, 1); }
       } });
+    for (const [id, name] of [[STATE.LEAVE_RING, "leave the ring"], [STATE.ENTER_RING, "enter the ring"], [STATE.SLIDE_IN, "slide into the ring"]] as const) {
+      this.define({ id, name, parent: "Moving.RingTransit",
+        enter: w => {
+          const plan = this.transits.get(w);
+          if (!plan) throw new Error("Ring transit requires a contact route");
+          this.play(w, plan.first, false, true, true);
+        },
+        update: (w, m) => this.transit(w, m),
+        exit: w => this.transits.delete(w),
+      });
+    }
+    for (const [id, name] of [[STATE.ROPE_LEAN, "leaning on the ropes"], [STATE.CORNER_STUCK, "stuck in the corner"]] as const) {
+      this.define({ id, name, parent: "Stunned", enter: w => this.enterPositionalStun(w),
+        update: (w, m) => this.positionalStun(w, m), exit: w => this.positionalStuns.delete(w) });
+    }
+    // Increment 2 owns the fall selector and shared apron pair placement.
+    for (const [id, gap] of [[112, "over-the-top rope fall"], [134, "apron strike counter"], [135, "apron strike counter"],
+      [156, "ringside grapple at an apron opponent"], [157, "ringside grapple at an apron opponent"]] as const) {
+      this.states.define({ id, name: gap, parent: id === 112 ? "Moving.RingTransit" : "Engaged.Apron", paired: id !== 112,
+        update: w => this.missingPosition(w, gap) });
+    }
   }
 
   initializeFocus(match: Match): void {
@@ -137,6 +184,7 @@ export class Locomotion {
   faceFocus(w:Wrestler,match:Match,cycle=false):void {
     this.focus(w,match,cycle);
     const b=this.body(w);
+    if(b.loc.bits===LOCATION.APRON)return;
     if(b.focus?.body)b.yaw=turnToward(b.yaw,bearing({x:b.focus.body.pelvis.x-b.pelvis.x,z:b.focus.body.pelvis.z-b.pelvis.z}),this.data.turnLimit);
   }
 
@@ -162,7 +210,8 @@ export class Locomotion {
 
   startRun(w: Wrestler, match: Match): boolean {
     const b = this.body(w), input = dpadDirection(w.pad.down);
-    const corner = diagonalCorner(input);
+    if (b.loc.bits === LOCATION.APRON) return false;
+    const corner = b.loc.bits === LOCATION.RING ? diagonalCorner(input) : null;
     if (corner !== null && distance(b.pelvis, this.geometry.corners[corner]) <= this.data.cornerRadii[2]) return false;
     const direction = length(input) ? this.direction(b, input) : b.focus?.body
       ? unit({ x: b.focus.body.pelvis.x - b.pelvis.x, z: b.focus.body.pelvis.z - b.pelvis.z }) : heading(b.yaw);
@@ -175,7 +224,7 @@ export class Locomotion {
     const into = this.contactWalls(b).find(wall => this.headOn(direction, wall));
     const oldYaw = b.yaw;
     match.setState(w, STATE.RUNNING);
-    if (into && corner === null) {
+    if (into && corner === null && b.loc.bits === LOCATION.RING && !(w.pad.pressed & BUTTON.C_UP)) {
       b.run.reboundSide = into.side;
       b.run.turnFrom = oldYaw;
       b.run.timer = 0;
@@ -188,9 +237,7 @@ export class Locomotion {
     const update = definition.update;
     this.states.define({ ...definition, update: (w, m) => {
       const b = this.body(w);
-      if (b.loc.bits !== LOCATION.RING) throw new Error("Milestone 2 has complete geometry only for the ring; outside/apron movement is milestone 9");
       b.previousPosition = { ...b.position }; b.previousYaw = b.yaw;
-      b.loc.touched = [];
       update(w, m);
       this.physics(w, m);
     } });
@@ -203,6 +250,8 @@ export class Locomotion {
 
   private standingIdleFile(w: Wrestler): number {
     const b = this.body(w), injury = this.injury(w);
+    // UNVERIFIED: Package H inc 1 apron stance.
+    if (b.loc.bits === LOCATION.APRON) return 11745;
     return injury.limb !== null && injury.stamina < 15 ? 11746 + injury.limb : 11737 + b.movementStyle;
   }
 
@@ -231,6 +280,18 @@ export class Locomotion {
   private standing(w: Wrestler, match: Match): void {
     const b = this.body(w);
     this.faceFocus(w,match,Boolean(w.pad.pressed&BUTTON.C_RIGHT));
+    if (this.standingTransit(w, match)) return;
+    if (b.loc.bits === LOCATION.APRON) {
+      if (this.actions.standing?.(w, match)) return;
+      const input = rotate({ ...dpadDirection(w.pad.down), y: 0 }, -b.loc.baseSide * 90);
+      const along = Math.round(input.x);
+      const delta = rotate({ x: along * this.data.apronWalk, y: 0, z: 0 }, b.loc.baseSide * 90);
+      b.position.x += delta.x;
+      b.position.z += delta.z;
+      this.play(w, along ? this.walkingFile(w, along < 0 ? 2 : 5) : this.standingIdleFile(w), true);
+      this.advance(w);
+      return;
+    }
     if (w.pad.pressed & BUTTON.C_DOWN && this.startRun(w, match)) {
       if (w.state === STATE.REBOUND) this.rebound(w, match);
       else this.running(w, match);
@@ -245,7 +306,7 @@ export class Locomotion {
       const speed = walkingSpeed(direction, gap, this.data.toward[level], this.data.away[level]);
       let step = speed;
       const corner = diagonalCorner(dpadDirection(w.pad.down));
-      if (corner !== null) step = Math.min(step, distance(b.position, cornerApproach(this.geometry.corners[corner], this.minimumWallRadius)));
+      if (corner !== null && b.loc.bits === LOCATION.RING) step = Math.min(step, distance(b.position, cornerApproach(this.geometry.corners[corner], this.minimumWallRadius)));
       b.position.x += direction.x * step; b.position.z += direction.z * step;
       // UNVERIFIED: MOVEMENT §3.4: approved nearest-angle clip selector and provisional side ordering.
       const angles = [0, 45, 90, 180, -45, -90];
@@ -254,6 +315,170 @@ export class Locomotion {
       this.play(w, this.walkingFile(w, selected), true);
     }
     this.advance(w);
+  }
+
+  private alignApron(b: Body): void {
+    const track = this.geometry.ringside?.apron;
+    if (b.loc.bits !== LOCATION.APRON || !track) return;
+    const side = sideOf(b.position), yaw = side * 90;
+    const local = rotate(b.position, -yaw);
+    const point = rotate({ ...local, x: Math.max(-track.limit, Math.min(track.limit, local.x)), z: track.radial }, yaw);
+    Object.assign(b.position, point);
+    b.yaw = yaw + 180;
+    b.loc.baseSide = side;
+  }
+
+  private standingTransit(w: Wrestler, match: Match): boolean {
+    if (!(w.pad.pressed & BUTTON.C_UP)) return false;
+    const b = this.body(w), input = dpadDirection(w.pad.down);
+    if (b.loc.bits === LOCATION.APRON) {
+      this.alignApron(b);
+      const yaw = b.loc.baseSide * 90, track = this.geometry.ringside?.apron;
+      if (!track) return false;
+      const local = rotate(b.position, -yaw);
+      const direction = rotate({ ...input, y: 0 }, -yaw);
+      const corner = (b.loc.baseSide + Number(local.x < 0) * 3) % 4;
+      if (corner % 2 === 0 && Math.abs(local.x) > track.stepTrigger && local.x * direction.x > 0) {
+        this.missingPosition(w, "apron step transit");
+        return true;
+      }
+      const radial = Math.round(direction.z);
+      if (radial) this.startTransit(w, match, radial > 0 ? STATE.LEAVE_RING : STATE.ENTER_RING, yaw + 180, radial > 0 ? 12128 : 12122);
+      return radial !== 0;
+    }
+    const wall = this.contactWalls(b).find(wall => input.x * wall.normal.x + input.z * wall.normal.z < 0);
+    if (!wall) return false;
+    if (b.loc.bits === LOCATION.RING) this.startTransit(w, match, STATE.LEAVE_RING, wall.side * 90, 12109, 12110, 12111);
+    else if (this.climbableSkirt(wall, b)) this.startTransit(w, match, STATE.ENTER_RING, wall.side * 90 + 180, 12119, 12120, 12121);
+    else if (wall.type === 0x10) return false;
+    else if (wall.flags === 0x28 || wall.flags === 0x1D9) this.missingPosition(w, wall.flags === 0x28 ? "floor step transit" : "announce-table transit");
+    else return false;
+    return true;
+  }
+
+  // UNVERIFIED: MOVEMENT §6.2. The source selector for the 121xx kinds is open.
+  private startTransit(w: Wrestler, match: Match, state: number, yaw: number, first: number, tap?: number, hold?: number): void {
+    this.transits.set(w, { first, tap, hold, pressTick: match.tick, held: false });
+    this.body(w).yaw = yaw;
+    match.setState(w, state);
+  }
+
+  private transit(w: Wrestler, match: Match): void {
+    const b = this.body(w), plan = this.transits.get(w)!;
+    if (plan.hold && match.tick === plan.pressTick + HOLD_UPDATES - 1) {
+      plan.held = w.pad.heldUpdates(BUTTON.C_UP) >= HOLD_UPDATES;
+    }
+    if (!this.advance(w)) return;
+    if (w.step === 0 && plan.tap !== undefined) {
+      this.continuePlayback(w, plan.held ? plan.hold! : plan.tap);
+      match.setState(w, w.state, 1);
+      return;
+    }
+    this.endTurn(w);
+    b.loc.applyCode(b.animation!.clip.locationCode ?? 0, b.position);
+    const corner = diagonalCorner(b.run.direction);
+    if (w.state === STATE.SLIDE_IN && (w.pad.down & BUTTON.C_DOWN) && corner !== null) {
+      const aim = cornerApproach(this.geometry.corners[corner], this.minimumWallRadius);
+      b.run.corner = corner;
+      b.run.bits = 2 | 8;
+      b.run.direction = unit({ x: aim.x - b.position.x, z: aim.z - b.position.z });
+      b.yaw = bearing(b.run.direction);
+      match.setState(w, STATE.RUNNING);
+    } else {
+      match.setState(w, b.loc.bits === LOCATION.APRON ? STATE.STANDING : STATE.BACK_TO_STANCE);
+    }
+  }
+
+  private continuePlayback(w: Wrestler, file: number): void {
+    const b = this.body(w);
+    b.animation = b.animation!.continueWith(this.clips.get(file));
+    w.frame = 0;
+  }
+
+  // UNVERIFIED: Package H inc 1 running-L stand-in.
+  prepareRunningDuck(w: Wrestler, match: Match): (() => void) | null {
+    const b = this.body(w);
+    if (w.state !== STATE.RUNNING || w.step === RUN_DUCK_STEP || b.run.bits & 0x20) return null;
+    this.clips.get(11850);
+    this.clips.get(11851);
+    return () => {
+      b.yaw = bearing(b.run.direction);
+      match.setState(w, STATE.RUNNING, RUN_DUCK_STEP);
+      this.play(w, 11850, false, true, true);
+    };
+  }
+
+  private runningDuck(w: Wrestler, match: Match): void {
+    const done = this.advance(w);
+    if (this.body(w).animation!.clip.file === 11850 && w.frame === 10) this.continuePlayback(w, 11851);
+    else if (done) {
+      this.endTurn(w);
+      match.setState(w, STATE.BACK_TO_STANCE);
+    }
+  }
+
+  private missingPosition(w: Wrestler, gap: string): void {
+    this.options.missingPosition?.(w, gap);
+  }
+
+  private enterPositionalStun(w: Wrestler): void {
+    const b = this.body(w), lean = w.state === STATE.ROPE_LEAN;
+    // UNVERIFIED: Package H inc 1 corner anchor and code-7/code-8 selection.
+    const alternate = !lean && w.lastEndCode === 8;
+    this.positionalStuns.set(w, { alternate, stagger: false });
+    this.options.startPositionalStun?.(w);
+    this.play(w, lean ? 12147 : alternate ? 12057 : 12052, alternate, lean, true);
+    if (lean) {
+      const side = sideOf(b.position);
+      const wall = this.geometry.walls.find(wall => wall.side === side)!;
+      b.yaw = side * 90 + 180;
+      const loop = this.clips.get(12148).frames[0];
+      const hands = (loop[8].z + loop[16].z) / 2;
+      const entry = b.animation!, travel = entry.sample(entry.clip.length)[0].z - entry.sample(0)[0].z;
+      const normal = wall.normal;
+      const correction = (wall.a.x - b.position.x) * normal.x + (wall.a.z - b.position.z) * normal.z - hands - travel;
+      b.position.x += normal.x * correction;
+      b.position.z += normal.z * correction;
+    } else {
+      const corner = this.geometry.corners.reduce((nearest, point) => distance(b.position, point) < distance(b.position, nearest) ? point : nearest);
+      const outward = unit(corner), radius = this.data.cornerRadii[1];
+      b.yaw = bearing(outward) + (alternate ? 0 : 180);
+      b.position.x = corner.x - outward.x * radius;
+      b.position.z = corner.z - outward.z * radius;
+    }
+  }
+
+  /** Damage is dispatched in the receiver's own turn, just like an ordinary strike reaction. */
+  queuePositionalHit(w: Wrestler, stagger: boolean, applyDamage: () => boolean): boolean {
+    const stun = this.positionalStuns.get(w);
+    if (!stun) return false;
+    stun.hit = applyDamage;
+    stun.stagger = w.state === STATE.CORNER_STUCK && (stun.stagger || stagger);
+    return true;
+  }
+
+  private positionalStun(w: Wrestler, match: Match): void {
+    const stun = this.positionalStuns.get(w)!, lean = w.state === STATE.ROPE_LEAN;
+    const b = this.body(w), loop = lean ? 12148 : stun.alternate ? 12057 : 12056;
+    const exit = lean ? 12149 : stun.alternate ? 12059 : 12058;
+    if (stun.hit) {
+      const hit = stun.hit;
+      stun.hit = undefined;
+      if (hit()) return;
+      this.play(w, lean ? 12150 : 12050, false, false, true);
+    }
+    if (b.animation!.loop && (this.options.positionalStunRemaining?.(w) ?? 0) === 0) {
+      this.play(w, exit, false, true, true);
+    }
+    if (!this.advance(w)) return;
+    if (b.animation!.clip.file === exit) {
+      this.endTurn(w);
+      match.setState(w, STATE.BACK_TO_STANCE);
+    } else if (stun.stagger) {
+      // UNVERIFIED: Package H inc 1 uses a stagger-class hit for the 12060 branch.
+      if (stun.alternate) b.yaw += 180;
+      match.setState(w, STATE.STAGGERING, CORNER_STAGGER_STEP);
+    } else this.play(w, loop, true, false, true);
   }
 
   private stopPressed(w: Wrestler, match: Match): boolean {
@@ -266,6 +491,10 @@ export class Locomotion {
   }
 
   private running(w: Wrestler, match: Match): void {
+    if (w.step === RUN_DUCK_STEP) {
+      this.runningDuck(w, match);
+      return;
+    }
     if (this.stopPressed(w, match)) return;
     if(this.actions.running?.(w,match))return;
     const b = this.body(w);
@@ -295,6 +524,10 @@ export class Locomotion {
     if (this.stopPressed(w, match)) return;
     const b = this.body(w), run = b.run;
     const outward = run.reboundSide * 90;
+    if ((w.step === 0 || w.step === 5) && w.pad.pressed & BUTTON.C_UP && !(run.bits & 0x20)) {
+      this.startTransit(w, match, STATE.LEAVE_RING, outward, 12109, 12110);
+      return;
+    }
     if (w.step === 5) {
       run.timer++;
       b.yaw = run.turnFrom + angleDifference(outward, run.turnFrom) * run.timer / this.data.ropeStartTurn;
@@ -327,9 +560,16 @@ export class Locomotion {
   physics(w: Wrestler, match: Match): void {
     const b = this.body(w);
     b.loc.touched=[];
+    if (this.transits.has(w) || this.positionalStuns.has(w)) return;
+    const travel = { x: b.position.x - b.previousPosition.x, z: b.position.z - b.previousPosition.z };
+    const floor = b.loc.bits === LOCATION.FLOOR;
+    const ducking = w.state === STATE.RUNNING && w.step === RUN_DUCK_STEP;
+    const walls = this.surfaceWalls(b);
     // MOVE-SYSTEM §6.2: preserve placement within a pair; clear self-overlap after release.
-    const others = match.wrestlers.filter(other => other !== w && other.body && (other.body.loc.bits & b.loc.bits) && (!w.engagement || other.engagement!==w.engagement));
-    if (w.state === 3 || w.state === 4 && w.step === 1) {
+    const others = match.wrestlers.filter(other => other !== w && other.body && (other.body.loc.bits & b.loc.bits)
+      && !this.transits.has(other) && !(other.state === STATE.RUNNING && other.step === RUN_DUCK_STEP)
+      && (!w.engagement || other.engagement!==w.engagement));
+    if (!ducking && (w.state === 3 || w.state === 4 && w.step === 1)) {
       const otherRunner = others.find(other => (other.state === 3 || other.state === 4) && distance(b.pelvis, other.body!.pelvis) <= this.data.runnerCollisionDistance
         && Math.abs(angleDifference(bearing(b.run.direction), bearing(other.body!.run.direction))) >= 60);
       if (otherRunner) match.collideRunners(w, otherRunner);
@@ -340,17 +580,23 @@ export class Locomotion {
       }
     }
     const divisor=[7,34,35,36,37].includes(w.state)?2:4;
-    const push = bodyPush(b.pelvis, others.map(other => ({ center: other.body!.pelvis, radius: 33, tieDirection: w.index < other.index ? -1 : 1 })), divisor);
-    b.position.x += push.x; b.position.z += push.z;
-    for (const wall of this.geometry.walls) {
+    if (!ducking) {
+      const push = bodyPush(b.pelvis, others.map(other => ({ center: other.body!.pelvis, radius: 33, tieDirection: w.index < other.index ? -1 : 1 })), divisor);
+      b.position.x += push.x; b.position.z += push.z;
+    }
+    if (b.loc.bits === LOCATION.APRON) this.alignApron(b);
+    for (const wall of walls) {
       if (!(wall.location & b.loc.bits)) continue;
       const minimum=[1,2,3,4,5,48].includes(w.state)?this.minimumWallRadius:0;
-      const correction = wallPush(wallSphere(b.position, b.joints, minimum), wall);
+      const sphere = wallSphere(b.position, b.joints, minimum);
+      const motion = { x: b.position.x - b.previousPosition.x, z: b.position.z - b.previousPosition.z };
+      const correction = floor ? floorWallPush(sphere, wall, motion) : wallPush(sphere, wall);
       if (correction) {
         b.position.x += correction.x; b.position.z += correction.z;
         b.loc.touch(wall.id);
       }
     }
+    if (floor) this.pushOffPosts(b);
     if (w.state === 3 && b.run.corner !== null) {
       // VPG corner-contact rule (MOVEMENT §§2.4, 5.1): animated bounds can
       // block the nominal approach point. Touching both adjacent ropes ends
@@ -366,16 +612,63 @@ export class Locomotion {
         }
       }
     }
-    if (w.state === 3 && b.run.corner === null) {
-      const wall = this.geometry.walls.find(wall => b.loc.touched.includes(wall.id) && this.headOn(b.run.direction, wall));
-      if (wall) { b.run.reboundSide = wall.side; match.setState(w, 4); }
+    if (w.state === STATE.RUNNING && !ducking && b.run.corner === null) {
+      const touched = walls.filter(wall => b.loc.touched.includes(wall.id));
+      const wall = touched.find(wall => this.headOn(b.run.direction, wall));
+      const voluntary = !(b.run.bits & 0x20);
+      if (floor && touched.length) {
+        const into = touched.find(wall => b.run.direction.x * wall.normal.x + b.run.direction.z * wall.normal.z < 0);
+        if (into && this.climbableSkirt(into, b) && voluntary && w.pad.down & BUTTON.C_DOWN) {
+          this.startTransit(w, match, STATE.SLIDE_IN, into.side * 90 + 180, 11853);
+        } else if (into) match.setState(w, STATE.STANDING);
+      } else if (wall) {
+        if (voluntary && w.pad.pressed & BUTTON.C_UP) this.startTransit(w, match, STATE.LEAVE_RING, wall.side * 90, 12109, 12110);
+        else { b.run.reboundSide = wall.side; match.setState(w, STATE.REBOUND); }
+      }
+    }
+    if (w.state === STATE.STAGGERING && w.step !== CORNER_STAGGER_STEP && b.loc.bits === LOCATION.RING) {
+      const forward = heading(b.yaw);
+      const backing = travel.x * forward.x + travel.z * forward.z < 0;
+      const contacts = walls.filter(wall => b.loc.touched.includes(wall.id));
+      if (backing && contacts.some(wall => this.headOn(unit(travel), wall))) match.setState(w, STATE.ROPE_LEAN);
+      else if (contacts.length && this.geometry.corners.some((corner, index) =>
+        distance(b.position, corner) <= this.data.cornerRadii[1] ||
+        (contacts.some(wall => wall.side === index) && contacts.some(wall => wall.side === (index + 1) % 4)))) {
+        match.setState(w, STATE.CORNER_STUCK);
+      }
     }
     b.loc.updateSides(b.position, b.pelvis);
   }
 
+  private pushOffPosts(b: Body): void {
+    for (const post of this.geometry.ringside?.posts ?? []) {
+      const { center, radius } = wallSphere(b.position, b.joints, this.minimumWallRadius);
+      const gap = distance(center, post);
+      if (gap < radius) {
+        const away = unit(gap ? { x: center.x - post.x, z: center.z - post.z } : post);
+        b.position.x += away.x * (radius - gap);
+        b.position.z += away.z * (radius - gap);
+      }
+    }
+  }
+
+  private surfaceWalls(body: Body): readonly Wall[] {
+    return body.loc.bits === LOCATION.FLOOR ? this.geometry.ringside?.walls ?? [] : this.geometry.walls;
+  }
+
+  private climbableSkirt(wall: Wall, body: Body): boolean {
+    if (wall.type !== 0x10 || !(wall.flags & 8)) return false;
+    const { center, radius } = wallSphere(body.position, body.joints, this.minimumWallRadius);
+    const span = distance(wall.a, wall.b);
+    const along = ((center.x - wall.a.x) * (wall.b.x - wall.a.x) + (center.z - wall.a.z) * (wall.b.z - wall.a.z)) / span;
+    // Only the exposed middle faces are climbable. The CSV omits the separate corner pieces.
+    return along > radius && along < span - radius;
+  }
+
   private contactWalls(body: Body): readonly Wall[] {
-    const sphere = wallSphere(body.position, body.joints, this.minimumWallRadius);
-    return this.geometry.walls.filter(wall => (wall.location & body.loc.bits) && wallPush(sphere, wall));
+    const sphere = wallSphere(body.position, body.joints, this.minimumWallRadius + 0.01);
+    return this.surfaceWalls(body).filter(wall => (wall.location & body.loc.bits) &&
+      (body.loc.touched.includes(wall.id) || (body.loc.bits === LOCATION.FLOOR ? floorWallPush(sphere, wall, { x: 0, z: 0 }) : wallPush(sphere, wall))));
   }
 
   private headOn(direction: Vec2, wall: Wall): boolean {

@@ -24,10 +24,20 @@ export interface ClipLibrary { get(file: number): AnimationClip }
 
 export class AnimationPlayer {
   elapsed = 0;
-  constructor(readonly clip: AnimationClip, readonly loop: boolean, readonly rootMotion: boolean) {
+  constructor(readonly clip: AnimationClip, readonly loop: boolean, readonly rootMotion: boolean,
+    private readonly extractedRoot = { x: 0, z: 0 }) {
     if (!Number.isInteger(clip.length) || clip.length < 1 || clip.frames.length !== clip.playedHalfFrames + 1) {
       throw new Error(`Invalid numeric animation: ${clip.file}`);
     }
+  }
+
+  /** Start a new clip authored in the same origin. The body already moved by this root travel. */
+  continueWith(clip: AnimationClip): AnimationPlayer {
+    const start = this.sample(0)[0], end = this.joints[0];
+    return new AnimationPlayer(clip, false, true, {
+      x: this.extractedRoot.x + end.x - start.x,
+      z: this.extractedRoot.z + end.z - start.z,
+    });
   }
 
   get frame(): number { return this.loop ? this.elapsed % this.clip.length : Math.min(this.elapsed, this.clip.length); }
@@ -51,6 +61,10 @@ export class AnimationPlayer {
     const joints = this.joints;
     if (!this.rootMotion) return joints;
     const first = this.clip.frames[0][0], root = joints[0];
-    return joints.map(j => ({ x: j.x - root.x + first.x, y: j.y, z: j.z - root.z + first.z }));
+    return joints.map(j => ({
+      x: j.x - root.x + first.x - this.extractedRoot.x,
+      y: j.y,
+      z: j.z - root.z + first.z - this.extractedRoot.z,
+    }));
   }
 }

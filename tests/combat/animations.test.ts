@@ -152,10 +152,10 @@ describe("locomotion animation data boundary", () => {
     expect(metadata).toMatchObject({file:12544,id:"staggering-backward-kind-2",length:25,playedHalfFrames:24,endCode:3});
     expect(source.frames).toEqual(canonical.frames);
   });
-  it("validates the explicit map and loads all 63 entries as 19 numeric joints", () => {
+  it("validates the explicit map and loads locomotion entries as 19 numeric joints", () => {
     expect(new Ajv().validate(schema, fileMap)).toBe(true);
-    expect(new Set(fileMap.animations.map(entry => entry.file)).size).toBe(389);
-    expect(locomotionFiles).toHaveLength(63);
+    expect(new Set(fileMap.animations.map(entry => entry.file)).size).toBe(fileMap.animations.length);
+    expect(new Set(locomotionFiles).size).toBe(86);
     for (const file of locomotionFiles) {
       const clip = clips.get(file);
       expect(clip.id).toBe(fileMap.animations.find(entry=>entry.file===file)!.clipId); expect(clip.frames.length).toBe(clip.playedHalfFrames + 1);

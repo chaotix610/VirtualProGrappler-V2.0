@@ -10,7 +10,7 @@ import { angleDifference, bearing, distance } from "./geometry";
 import type { Wrestler } from "./Wrestler";
 
 // UNVERIFIED: MOVE-SYSTEM §10.1: approved initial subset; two source exclusions are unnamed.
-export const INITIAL_STRIKE_TARGET_STATES: ReadonlySet<number>=new Set([1,2,3,4,5,7,9,27,28,34,35,36,37,45,53,76,77]);
+export const INITIAL_STRIKE_TARGET_STATES: ReadonlySet<number>=new Set([1,2,3,4,5,7,9,23,24,27,28,34,35,36,37,45,53,76,77]);
 
 export function strikeCandidates(attacker: Wrestler, wrestlers: readonly Wrestler[],linkedTarget:Wrestler|null=null): readonly Wrestler[] {
   if(!attacker.body)throw new Error("Strike candidates require an attacker body");

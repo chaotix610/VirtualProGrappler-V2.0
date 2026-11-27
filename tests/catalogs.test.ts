@@ -168,7 +168,10 @@ describe("combat and animation catalog integrity", () => {
     for (const animation of animations) {
       if (animation.filename !== `${animation.id}.glb`) errors.push(`${animation.id}: filename mismatch`);
       if (animation.path !== `${animation.directory}/${animation.filename}`) errors.push(`${animation.id}: path mismatch`);
-      if (!animation.directory.startsWith(`${animation.group}/`)) errors.push(`${animation.id}: directory/group mismatch`);
+      if (!animation.directory.startsWith(`${animation.group}/`) &&
+        !(animation.group === "shared" && animation.directory === "unidentified/unnamed")) {
+        errors.push(`${animation.id}: directory/group mismatch`);
+      }
       // The schema prohibits traversal; check disk presence independently of
       // the runtime bundler so missing files are reported by catalog path.
       if (!existsSync(new URL(`../assets/animations/${animation.path}`, import.meta.url))) errors.push(`${animation.id}: missing GLB ${animation.path}`);

@@ -41,6 +41,14 @@ export function wallPush(sphere: WallSphere, wall: Wall): Vec2 | null {
   return { x: normal.x * (r - d), z: normal.z * (r - d) };
 }
 
+/** Floor walls are local faces. The back of the skirt or aisle must not push from across the arena. */
+export function floorWallPush(sphere: WallSphere, wall: Wall, motion: Vec2): Vec2 | null {
+  const c = sphere.center, n = wall.normal;
+  const signed = (c.x - wall.a.x) * n.x + (c.z - wall.a.z) * n.z;
+  if (signed < 0 && signed < motion.x * n.x + motion.z * n.z) return null;
+  return wallPush(sphere, wall);
+}
+
 /** MOVEMENT §5.2: each player's turn applies its own share of body push-out. */
 export function bodyPush(center: Vec2, others: readonly { center: Vec2; radius: number; tieDirection: -1 | 1 }[], divisor: number): Vec2 {
   let x = 0, z = 0;

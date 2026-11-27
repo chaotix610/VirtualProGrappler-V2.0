@@ -25,6 +25,16 @@ export interface RingGeometry {
   readonly corners: readonly Vec3[];
   readonly walls: readonly Wall[];
   readonly matHeight: number;
+  readonly ringside?: RingsideGeometry;
+}
+export interface RingsideGeometry {
+  readonly walls: readonly Wall[];
+  readonly posts: readonly Vec2[];
+  readonly apron: {
+    readonly radial: number;
+    readonly limit: number;
+    readonly stepTrigger: number;
+  };
 }
 
 export const DEGREES = Math.PI / 180;

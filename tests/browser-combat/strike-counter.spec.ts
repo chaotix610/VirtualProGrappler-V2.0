@@ -439,3 +439,88 @@ test("a back grab still pauses at the missing lock-up setup", async ({ page }, i
   await page.screenshot({ path: info.outputPath("missing-back-lockup-setup.png") });
   checkRuntime();
 });
+
+test("real C-Up reaches the apron and floor, then held Run slides back onto the mat", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await control(page, 0);
+  const rock = players(page).nth(0), trace = motion(rock);
+  await page.keyboard.down("ArrowUp");
+  try {
+    await step(page, 30);
+    await tap(page, "KeyI");
+  } finally { await page.keyboard.up("ArrowUp"); }
+  await expect(state(rock)).toHaveText("110");
+  await expect(trace).toContainText("animation 12109 / 0");
+  await step(page, 24);
+  await expect(trace).toContainText("animation 12110 / 0");
+  await step(page, 33);
+  await expect(state(rock)).toHaveText("1");
+  await expect(trace).toContainText("z 265.0 · yaw 180.0° · y 0.00 m");
+  await expect(trace).toContainText("animation 11745 / 0 · location 2");
+  const apronX = Number((await trace.innerText()).match(/^x ([\d.-]+)/)![1]);
+  await walk(page, "ArrowRight", 4);
+  await expect(trace).toContainText(`x ${(apronX + 12).toFixed(1)} · z 265.0 · yaw 180.0°`);
+  await expect(trace).toContainText("animation 11757");
+  await step(page);
+  await expect(trace).toContainText("animation 11745");
+
+  await page.keyboard.down("ArrowUp");
+  try { await tap(page, "KeyI"); }
+  finally { await page.keyboard.up("ArrowUp"); }
+  await expect(state(rock)).toHaveText("110");
+  await expect(trace).toContainText("animation 12128 / 0");
+  await step(page, 26);
+  await expect(trace).toContainText("yaw 180.0° · y -0.90 m");
+  await expect(trace).toContainText("location 4");
+  await step(page);
+  await page.keyboard.down("ArrowDown");
+  await page.keyboard.down("KeyK");
+  try {
+    for (let i = 0; i < 9 && await state(rock).textContent() !== "155"; i++) await step(page);
+  } finally {
+    await page.keyboard.up("KeyK");
+    await page.keyboard.up("ArrowDown");
+  }
+  await expect(state(rock)).toHaveText("155");
+  await expect(trace).toContainText("animation 11853 / 0 · location 4");
+  await step(page, 35);
+  await expect(state(rock)).toHaveText("48");
+  await expect(trace).toContainText("y 0.00 m");
+  await expect(trace).toContainText("location 1");
+  await step(page);
+  await expect(state(rock)).toHaveText("1");
+  await expect(page.getByRole("status")).toHaveCount(0);
+  checkRuntime();
+});
+
+test("real running L plays the duck-around in 3 step 4 and finishes facing back through 48", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await control(page, 0);
+  const rock = players(page).nth(0), trace = motion(rock);
+  await page.keyboard.down("ArrowDown");
+  try { await tap(page, "KeyK"); }
+  finally { await page.keyboard.up("ArrowDown"); }
+  await expect(state(rock)).toHaveText("3");
+  await expect(trace).toContainText("yaw 180.0°");
+  const startZ = Number((await trace.innerText()).match(/z ([\d.-]+)/)![1]);
+  await tap(page, "KeyQ");
+  await expect(rock.locator(".state")).toHaveText("State 3 · step 4");
+  await expect(trace).toContainText("animation 11850 / 0");
+  await step(page, 9);
+  await expect(trace).toContainText("animation 11850 / 9");
+  await step(page);
+  await expect(trace).toContainText("animation 11851 / 0");
+  await step(page, 14);
+  await expect(trace).toContainText("animation 11851 / 14");
+  await step(page);
+  await expect(state(rock)).toHaveText("48");
+  await expect(trace).toContainText("yaw 360.0°");
+  const finishZ = Number((await trace.innerText()).match(/z ([\d.-]+)/)![1]);
+  expect(startZ - finishZ).toBeCloseTo(137.5, 0);
+  await step(page);
+  await expect(state(rock)).toHaveText("1");
+  await expect(page.getByRole("status")).toHaveCount(0);
+  checkRuntime();
+});

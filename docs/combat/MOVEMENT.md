@@ -10,7 +10,7 @@ This page owns space: ring geometry, location, walking, running and rebounds, co
 >
 > **Naming.** States and slots by number, with a name beside them.
 >
-> **Implementation status, 2026-10-26:** the tick, virtual input and six ring-locomotion leaves are built. The grapple core also uses §3.7's explicit pair-walking stand-in with supplied setup fixtures. Running R now plays Roll/Cartwheel (state 6, slot 208). Running L still lacks its numeric mapping; ring transit, apron traversal, climbing and dives remain milestone 9. The mat core now has rollover and ground-grapple handlers, with production setup/drag/crawl selectors still missing. See the [project handoff](../HANDOFF.md) for current boundaries, validation and next steps.
+> **Implementation status, 2026-11-27:** Package H Increment 1 adds ring, apron and floor transits (110, 111, 155), an inward-facing apron track, ringside obstacles and the rope and corner stuns (23, 24). Voluntary running L uses the provisional 11850 → 11851 duck-around in state 3 step 4. Running R plays Roll/Cartwheel (state 6, slot 208). Over-the-top falls, apron grapples and corner traversal, turnbuckle climbs and dives remain open.
 
 **Kickoff revision, 2026-10-21.** Rules marked **VPG design** incorporate the
 user's movement clarifications and override the exported No Mercy behavior.
@@ -418,11 +418,10 @@ the D-pad pointing into it. **C-Up tap versus hold uses 8 updates** (MOVE-SYSTEM
 |floor|a step face, toward it|C-Up|**110**, up the steps (source route)|
 |floor|climbable announce-table box, toward it|C-Up while walking|**111**, onto the table|
 
-The floor-to-ring held-C-Up path is intended as one animation; identify its
-clip before implementing it. Where a transit ends is set by the chosen clip's
-location code (§5.4). The tap and hold routes must use clips that finish on the
-requested surface. Specific step-end routes from the apron remain research
-data to reconcile with the corner rule (§6.4).
+The floor-to-ring held-C-Up path chains 12119 into 12121 in their shared
+authored origin. The chosen clip's location code sets the final surface
+(§5.4). Step-end routes from the apron remain open pending the corner rule
+(§6.4).
 
 ### 6.2 Transit Animations [Data]
 
@@ -432,20 +431,24 @@ Distances are along his facing at the start. The full list is in `nm-engine-anim
 |---|---|---|---|---|
 |11852 / 13019|roll out under the ropes, ring → floor|245 / 184 (2.45 / 1.84 m)|−87 / −90|30 / 29|
 |11853 / 13018|roll in under the ropes, floor → ring|206 / 152|+93 / +90|35 / 25|
-|11857|roll from the floor onto the apron|67|+92|24|
-|11855|roll at apron level|109|+2|31|
+|11857|climb from the floor onto the apron|67|+92|24|
+|11855|duck through the ropes onto the apron|109|+2|31|
 |12109 / 12112 / 12115|leave the ring, step 1 (through the ropes)|58 / 36 / 57|+9 / +63 / +9|24 / 18 / 29|
 |12110 / 12113 / 12116|step 2, staying on the apron|33 / 51 / 33|about −4 / −58 / −5|33 / 18 / 34|
 |12111 / 12114 / 12117|step 2, down to the floor|105 / 159 / 85|−98 / −153 / −100|33 / 25 / 43|
 |12128 / 13017|apron → floor|72 / 98|−93 / −90|26 / 31|
-|12119 + 12120 / 12121|floor → apron (two steps / one)|52 + 18 / 91|+53 + 41 / +34|25 + 10 / 46|
-|13016|floor → apron|113|+90|31|
-|12122–12126|along the apron (kinds 2–6)|72, 128, 63, 135, 176|about −4|38–58|
+|12119 → 12120|floor → apron, tap continuation|52 + 18|+53 + 41|25 + 10|
+|12119 → 12121|floor → ring, hold continuation|52 + 91|+53 + 34|25 + 46|
+|13016|floor entry ending inside the rope line|113|+90|31|
+|12122–12126|apron → ring (kinds 2–6)|72, 128, 63, 135, 176|about −4|38–58|
 |12143 / 12144|over the top rope (kinds 1–2)|206 / 197|−24 / −18, to lying|40 / 42|
 |11979|stepping over a wrestler on the mat (158)|208|0|24|
 |11980|running up to a wrestler on the mat (159)|174|0|17|
 
-Which kind plays in each case wasn't traced. **[Unverified]** Until it is, use the first of each set.
+**[Unverified]** Increment 1 selects 12109 → 12110/12111 for ring exits,
+12119 → 12120/12121 for floor entries, 12122 for apron → ring and 12128 for
+apron → floor. The source kind selector is open. The apron uses the inward-facing
+11745 stance and a 265-unit radial track clamped to ±178 along each side.
 
 ### 6.3 Over the Top Rope (112) [Confirmed]
 
