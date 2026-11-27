@@ -910,3 +910,45 @@ interactively.
   release) and `kind-4..13` variants. No catalog or runtime grapple selector
   changed; five explicit decisions are presented for user approval before
   Package D.
+
+## 26. Package D front lock-up integration and Package E recovery packet — 2026-11-27
+
+- **Delegated execution:** under Orca run `run_1b602f38c5fe`, Codex (`gpt-6.2-sol`,
+  `xhigh`) executed Package D (+ Package F Chromium extension) in child worktree
+  `pkg-d-front-lockup` (`981ad5f2`), and Claude (`claude-opus-5-5`, `xhigh`,
+  Blender 5.0.1 MCP) produced Package E's recovery evidence packet in child
+  worktree `pkg-e-recovery-packet` (`43f57724`). Both merged cleanly with zero
+  overlapping files onto `chaotix610/continue-project-implementation`.
+- **Package D (+ F) integrated:**
+  - Narrow schema exception `shared_front_lockup` in
+    `data/schemas/animations.schema.json` strictly for the four approved IDs
+    (`lock-up-actor`, `lock-up-target`, `lock-up-actor-kind-2`,
+    `lock-up-target-kind-2`), preserving existing strict rules for all other
+    shared clips.
+  - Added `11907/11908` to `animation-file-map.json`, `[0, 0, 0.74]` m / `180°`
+    `likely` placement (no `raw`) to `11906/11908`, and `UNVERIFIED`
+    `lockup-fallback` clocks (`30/26`) in `src/data/combat/animations.ts`.
+  - Added plain-TS `src/game/combat/frontLockup.ts` (grab contacts, 6-update
+    positioning, ring-clamped lock-up walking) and `src/data/combat/frontGrappleClips.ts`
+    (on-demand preflight loading only the selected move, reversal and
+    continuation; `grappleResources.ts` remains audit-only with zero production
+    callers).
+  - Unsupported variants (back, apron, turnbuckle lock-ups, `108/109` grab
+    counters, positional options and recovery states) remain explicit gaps.
+  - Extended `tests/browser-combat/strike-counter.spec.ts` to 4 real-input
+    Chromium/WebGL tests covering both reviewed counters, weak/strong front
+    lock-up → move + authored `t9` reversal, `11907/11908` break-off through `48`,
+    out-of-range miss, and strict `Missing lock-up setup` on a back grab.
+- **Package E evidence packet delivered:**
+  [recovery-source-packet.md](../animations/recovery-source-packet.md)
+  (`analysis.json`, `proposed-catalog-manifest.json`, 4 reproducible scripts,
+  5 Workbench contact sheets from Blender 5.0.1 scene `VPG Recovery Clip Review`).
+  Verified 275 candidate GLB embedded IDs; recovered the 645-clip numeric
+  `endCode -> 49` lying table (`20–43 -> 12877 + (code - 20)`,
+  `44/45/46/47 -> 12202/12227/12520/12521`, with `12603 -> 12520`); mapped
+  50/51/52 stun chains; demonstrated two-phase `79` get-up (`lying -> kneel -> 12157`)
+  to avoid 71–79 cm crouch-to-stand snaps; documented the `153` sideways roll
+  family; and flagged a cross-cutting CSV `end_turn` sign inversion (`295:75`
+  votes, affecting state-2 `11795/11796` and turned get-ups) for Sol triage.
+  Nine decisions in `recovery-source-packet.md` §7 await user approval before
+  Sol integrates Package E.

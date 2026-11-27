@@ -5,12 +5,14 @@ integration status and the test baseline updated **2026-11-27**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. The last full baseline is **440 passing unit tests in
-35 files** (2026-11-27), with **Package C closed** and **Package B's Blender
-evidence packet delivered** for user decision before Package D. The separate
-package-F development-Chromium target also passes. The approved counter slice
-has passed its headless, Blender and automated browser gates (see
-[current work](#current-work-and-delegation)).
+review, with their dates. The last full baseline is **444 passing unit tests in
+35 files** (2026-11-27): **Packages A, B, C and D are complete** (with the
+Package F development-Chromium target passing **4 real-input combat tests**
+covering both reviewed counters, front lock-up/move/reversal, `11907/11908`
+break-off, miss and strict back-grab gap), and **Package E's Blender recovery
+evidence packet is delivered** for user decision before Sol integrates Package E.
+See [current work](#current-work-and-delegation) and
+[decision log §26](combat/IMPLEMENTATION-DECISIONS.md#26-package-d-front-lock-up-integration-and-package-e-recovery-packet--2026-11-27).
 The [persistence roadmap](#persistence-roadmap) now has **S1–S3 implemented**:
 IndexedDB settings/user arenas, recovery drafts, local save management,
 imported texture images, `.vpg` backup/restore and explicit Exit reminders.
