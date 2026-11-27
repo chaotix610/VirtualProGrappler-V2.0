@@ -1135,3 +1135,46 @@ interactively.
     passed; `npm run test:browser:combat` **12/12 passed** in Chromium 1254.
   - **14 numbered decisions** in `ring-positions-inc2-packet.md` §6 await user
     approval before Sol integrates Package H Increment 2.
+
+## 30. Package H Increment 2 integration and full A–H plan completion — 2026-11-27
+
+- **Delegated execution:** under Orca run `run_1b602f38c5fe`, Codex (`gpt-6.2-sol`,
+  `xhigh`) executed Package H Increment 2 (+ Package F climbs/whips/apron-grapple
+  Chromium gate) in child worktree `pkg-h2-climbs-whips-integration` (`b8cb07e7`),
+  fast-forward merged onto `chaotix610/continue-project-implementation`.
+- **Package H Increment 2 (+ F) integrated (`b8cb07e7`):**
+  - Applied all 14 user-approved D1–D14 decisions: added narrow
+    `shared_increment_2_pair` exception in `data/schemas/animations.schema.json`
+    strictly for the 13 approved paired IDs (`11890/11891`, `13072/13073`,
+    `12912/12913`, `16871`, `11981–11984`, `12074/12075`, forbidding `raw`),
+    plus catalog/map entries for `12055`, `11955`, `12093`, `12095`, `16870`,
+    and `16871`.
+  - Added plain-TS `src/game/combat/positionPairs.ts` (Irish whip `11/12`
+    `11981/11982 → 11983/11984` re-based via `continueWith` into `11839` run,
+    tree of woe `62/63` `12074/12075 → 52`, and shared apron grapples `134/135`
+    & `156/157` slot `154` `16870/16871`, kinds `1/3/5` with surface-driven `y`)
+    and `src/game/combat/turnbuckle.ts` (ring climbs at `d0 = 56.6`, apron climbs
+    at `(178, 265)`, perch `12092`, climb-downs `12089/12090/12097/12098` +
+    out-facing apron `R`-cancel turn, top-rope/apron taunts `233/234` with
+    `locationCode = 4` stay perched, and dives `256/257/261/263/264/271`
+    including `t12 = 255` open-ended airborne descent).
+  - Wired rope rebounds `11953→11954`, first-rope counter `11955→11956`, step 5
+    `11958`, whip corner counter `25` (`12055`) and `26` (slot `207`), updated
+    `MOVEMENT.md`, `HFSM-BLUEPRINT.md`, `REVERSALS.md`, and `MOVE-SYSTEM.md`,
+    and added 361-line `tests/combat/ringPositions.test.ts` plus 4 new real-input
+    Chromium tests in `tests/browser-combat/strike-counter.spec.ts`.
+  - Preserved `grappleResources.ts` strictly audit-only (zero production callers)
+    and kept apron kinds `2/4/6` (and selectors for `3/5`), alternate whip clips
+    and `11957`, states `58/59`, `60/61`, `89/90`, `112`, broader dive-hit
+    reactions/auto-pins, and whip floor crashes explicitly gated.
+- **Full A–H Integrated Validation:**
+  - `npm test -- --maxWorkers=2`: **573 passed (37 files)**
+  - `npm run typecheck`: **passed**
+  - Temporary Vite production build (`/tmp/vpg-pkg-h2-integrated`): **passed**
+  - `npm run test:browser:combat` (Chromium 1254): **16/16 passed**
+- **Plan Completion:** All eight work packages (**A–H**) in
+  `docs/IMPLEMENTATION-PLAN.md` are now complete and verified through both
+  headless deterministic unit tests and real-input Chromium/WebGL combat gates.
+  Future milestones (back/corner lock-ups, `108/109` grab counters, broader
+  ground/dive placements, skinned-mesh renderer, director/CPU, and persistence
+  S4–S5) await their respective source studies or feature specifications.

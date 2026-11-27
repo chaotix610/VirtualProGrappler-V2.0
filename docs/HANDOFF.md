@@ -5,20 +5,20 @@ integration status and the test baseline updated **2026-11-27**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. The last full baseline is **536 passing unit tests in
-36 files** (2026-11-27): **Packages A, B, C, D, E, G and H (Increment 1) are
-complete** (with the Package F development-Chromium target passing **12
+review, with their dates. The last full baseline is **573 passing unit tests in
+37 files** (2026-11-27): **Packages A, B, C, D, E, G and H (Increments 1 & 2)
+are complete**, and the **Package F** development-Chromium target passes **16
 real-input combat tests** covering both reviewed counters, front
 lock-up/move/reversal, `11907/11908` break-off, miss, strict back-grab gap,
 repeatable recovery/two-phase `79` get-up, rollover `54/55`, ground setup
 `12168` + verified ground moves/submission escape, 4-approach manual pin
 cover/kick-out/release, `C-Up` ring/apron/floor transits, apron `11745` 1D
-track/walk, floor slide-in `11853`, and running-`L` `11850 → 11851` duck-around),
-and **Package H (Increment 2)'s Blender climbs/whips/apron-grapple evidence
-packet is delivered** for user decision before Sol integrates Package H
-Increment 2.
+track/walk, floor slide-in `11853`, running-`L` `11850 → 11851` duck-around,
+Irish whip `11/12 → 3 → 4` rebounds/counters (`25/26`), turnbuckle climbs `10`
+/ perch `12092` / top-rope & apron taunts (`233/234`) / dives (`256/271`),
+tree of woe `62/63 → 52`, and ringside/apron grapple `156/157` (slot `154`).
 See [current work](#current-work-and-delegation) and
-[decision log §29](combat/IMPLEMENTATION-DECISIONS.md#29-package-h-increment-1-integration-and-increment-2-evidence-packet--2026-11-27).
+[decision log §30](combat/IMPLEMENTATION-DECISIONS.md#30-package-h-increment-2-integration-and-full-a-h-plan-completion--2026-11-27).
 The [persistence roadmap](#persistence-roadmap) now has **S1–S3 implemented**:
 IndexedDB settings/user arenas, recovery drafts, local save management,
 imported texture images, `.vpg` backup/restore and explicit Exit reminders.
@@ -68,7 +68,7 @@ with export access. Multi Play/Single Play do not launch matches. There are
 |6 — Damage/Spirit|Health/max health/joints, damage log/formula, regeneration, bleeding/KO, Spirit/Special!, hurt locomotion/guard and ring taunts (27/28, kneel 12168, mock taunt)|Apron/top-rope/winner taunt triggers follow with 9/director; field-5 bleed Spirit bonus uses an approved UNVERIFIED stand-in|
 |7 — Reversals|Lock-up rolls/probability (`type 1`/`8`), `nm-reversal-variants.csv` loader, `t9` front/turnbuckle swaps, back/apron counters (`84/85/162/148/152`), chained grapple links (`73–80`, `108–123`) with automatic giant rolls, standing `L` (`107 -> 108/109`), simultaneous-grab swap and running `R` (`6`, slot `208`); ground Spirit-only reversals now live in the mat module|Whips/carries (`M9`), paired `108/109` selector/placement, dazed-counter animations and unmapped running `L` evade remain explicit hooks|
 |8 — Mat|Ground grapples `70/71` (`12168` setup + 4 Blender-verified Austin/Rock ground moves on-demand), 4-approach rollover `54/55` (`12358–12373`), 4-approach pinning `68/69` (`12256–12293` with `entry → hold → kick-out/release`), immediate submission release `72/73`, and approved M8 resolutions C1–C4 integrated and verified in Chromium|**Not complete:** `groundDrag`, `submissionCrawl`, director-owned `refereeCount`, and 142 unreviewed ground-grapple targets stay explicit hooks/gaps|
-|9 — Ring positions|Increment 1 integrated and verified in Chromium: 6 `C-Up` ring/apron/floor transits (`110/111`, re-based step chains via `AnimationPlayer.continueWith`, `UNVERIFIED` surface location codes), inward-facing `11745` 1D apron track (`265`, `±178`) + floor walls (`nm-ring-geometry.csv`), running slide-in (`155` → `11853`), running-`L` `11850 → 11851` duck-around, and corners `23/24`; Increment 2 evidence packet delivered|**Not complete:** Increment 2 integration (turnbuckle climbs/perch/dives/taunts `10`, Irish whips `11/12` + `25/26`, tree of woe `62/63`, apron grapples `134/135`/`156/157` kinds 1/154/3/5), plus explicit gaps `112`, `58/59`, `60/61`, `89/90`, apron grapple kinds 2/4/6, and corner continuation|
+|9 — Ring positions|Increments 1 & 2 integrated and verified in Chromium: 6 `C-Up` ring/apron/floor transits (`110/111`, re-based via `AnimationPlayer.continueWith`, `UNVERIFIED` surface codes), inward-facing `11745` 1D apron track (`265`, `±178`) + floor walls, running slide-in (`155` → `11853`), running-`L` `11850 → 11851`, corners `23/24`, Irish whips `11/12 → 3 → 4` rebounds & first-rope/corner counters (`25/26`), turnbuckle climbs `10` / perch `12092` / climb-downs / dives / taunts (`233/234`), tree of woe `62/63 → 52`, and apron grapples `134/135` & `156/157` (slot `154`)|**Explicit remaining gaps:** apron grapple kinds `2/4/6` (and selectors for `3/5`), alternate whip clips and `11957`, states `58/59`, `60/61`, `89/90` and `112`, broader dive-hit reactions/auto-pins, whip floor crashes, skirt corner pieces/step heights, and apron corner continuation|
 |10 — CPU|Virtual-pad writer interface only|Await the CPU specification; director implementation is also out of scope|
 
 The preview runs milestone 6's live condition and Spirit/Special! models (health
