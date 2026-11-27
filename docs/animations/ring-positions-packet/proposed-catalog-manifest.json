@@ -1,0 +1,1251 @@
+{
+ "status": "proposed_pending_approval",
+ "package": "H (Increment 1) - ring positions, apron, corner and running-L source packet",
+ "review_date": "2026-11-27",
+ "base_commit": "6761b1f5",
+ "evidence": "docs/animations/ring-positions-packet.md; analysis.json (sections noted per entry); screenshots/*.jpg",
+ "rule_boundary": "Nothing here is applied. data/animations/animations.json, data/animations/animation-file-map.json, data/schemas/, src/ and tests/ are unchanged. Identities, CSV timing and GLB measurements are verified facts. Every location code, chain rule, kind selection, stance, placement and running-L entry is a proposed stand-in that needs user approval (packet section 9) and an UNVERIFIED marker in code. No entry carries `raw`: no placement in this packet is a recovered source value.",
+ "conventions": {
+  "end_turn_deg_engine": "body.yaw += endTurn with endTurn = -end_turn_units*360/4096 (src/data/combat/animations.ts after cc155344). Confirmed again here on 24 turned clips (analysis.json end_turn_sign_check).",
+  "length_updates": "Gameplay clock from nm-engine-animations.csv; hold the final GLB sample when the CSV is one update longer (38 of 105 timed files).",
+  "rootMotion": "true for every transit clip with travel (MOVEMENT \u00a75.3 GLB precedence). Vertical surface changes stay in the raw pelvis y and are re-based by the location reset at the clip end (MOVEMENT \u00a75.4); the y channel is never extracted (AnimationPlayer.advance returns y = 0).",
+  "chain_rule": "A step-2 clip is authored in its step-1 clip's origin (frame-0 pelvis = step-1 end pelvis within 2-4 cm). Play it re-based so its frame-0 pelvis continues the extracted root (or concatenate the steps into one playback); today's AnimationPlayer would double-count step 1's travel (44-65 cm pops). Step-1 end turns are 0 for K1/K2/K3/F1/F2."
+ },
+ "increment_1_recommended_slice": {
+  "note": "121xx family K1 + F1 plus 12122/12128: all identities mapped, all CSV-timed, all landings consistent with nm-ring-geometry.csv, one shared apron stance (11745) facing the ring. Requires decisions 1-6.",
+  "routes": {
+   "ring_to_apron_tap_C_Up_110": {
+    "evidence": {
+     "chain": [
+      12109,
+      12110
+     ],
+     "total_csv_updates": 57,
+     "start_contact_pelvis_radial_units": 179.1,
+     "forward_travel_m": 0.91,
+     "surface_change_m": 0.0,
+     "landing": {
+      "pelvis_radial": 270.1,
+      "sphere_centre_radial": 256.7,
+      "sphere_radius": 39.2,
+      "area": "apron",
+      "push_out_units": 18.3
+     },
+     "final_facing": "in (toward the ring)",
+     "handoff_chain_cm": [
+      9.6
+     ],
+     "handoff_engine_as_is_cm": [
+      65.2
+     ],
+     "final_render_cm_into_12519": 35.4
+    },
+    "playbacks": [
+     {
+      "file": 12109,
+      "clipId": "leaving-the-ring-kind-1",
+      "path": "shared/ringside/leaving-the-ring/leaving-the-ring-kind-1.glb",
+      "use": "step 1: through the ropes",
+      "in_animation_file_map": true,
+      "timing": {
+       "source": "nm-engine-animations.csv",
+       "length_updates": 24,
+       "end_code": 0,
+       "end_turn_deg_engine": 0.0,
+       "csv_end_turn_deg": 0.0
+      },
+      "played_half_frames": 24,
+      "glb_root_travel_m": [
+       -0.19,
+       0.09,
+       0.58
+      ],
+      "loop": false,
+      "rootMotion": true,
+      "location_code_stand_in": {
+       "value": 0,
+       "status": "UNVERIFIED: inferred from GLB end height and the ring-geometry landing (analysis.json transit_routes); no location byte exists for engine clips (nm-engine-animations.csv has no location column, clipDefinition returns locationCode null)"
+      }
+     },
+     {
+      "file": 12110,
+      "clipId": "leaving-the-ring-kind-1-second-step",
+      "path": "shared/ringside/leaving-the-ring/leaving-the-ring-kind-1-second-step.glb",
+      "use": "step 2 (tap): stand on the apron facing the ring",
+      "in_animation_file_map": true,
+      "timing": {
+       "source": "nm-engine-animations.csv",
+       "length_updates": 33,
+       "end_code": 1,
+       "end_turn_deg_engine": 180.0,
+       "csv_end_turn_deg": -180.0
+      },
+      "played_half_frames": 33,
+      "glb_root_travel_m": [
+       0.07,
+       -0.045,
+       0.33
+      ],
+      "loop": false,
+      "rootMotion": true,
+      "location_code_stand_in": {
+       "value": 3,
+       "status": "UNVERIFIED: inferred from GLB end height and the ring-geometry landing (analysis.json transit_routes); no location byte exists for engine clips (nm-engine-animations.csv has no location column, clipDefinition returns locationCode null)"
+      }
+     }
+    ]
+   },
+   "ring_to_floor_hold_C_Up_110": {
+    "evidence": {
+     "chain": [
+      12109,
+      12111
+     ],
+     "total_csv_updates": 57,
+     "start_contact_pelvis_radial_units": 179.1,
+     "forward_travel_m": 1.62,
+     "surface_change_m": -0.9,
+     "landing": {
+      "pelvis_radial": 341.1,
+      "sphere_centre_radial": 328.2,
+      "sphere_radius": 37.7,
+      "area": "floor",
+      "push_out_units": 0.0
+     },
+     "final_facing": "in (toward the ring)",
+     "handoff_chain_cm": [
+      9.6
+     ],
+     "handoff_engine_as_is_cm": [
+      65.2
+     ],
+     "final_render_cm_into_12519": 2.8
+    },
+    "playbacks": [
+     {
+      "file": 12109,
+      "clipId": "leaving-the-ring-kind-1",
+      "path": "shared/ringside/leaving-the-ring/leaving-the-ring-kind-1.glb",
+      "use": "step 1 (shared with tap)",
+      "in_animation_file_map": true,
+      "timing": {
+       "source": "nm-engine-animations.csv",
+       "length_updates": 24,
+       "end_code": 0,
+       "end_turn_deg_engine": 0.0,
+       "csv_end_turn_deg": 0.0
+      },
+      "played_half_frames": 24,
+      "glb_root_travel_m": [
+       -0.19,
+       0.09,
+       0.58
+      ],
+      "loop": false,
+      "rootMotion": true,
+      "location_code_stand_in": {
+       "value": 0,
+       "status": "UNVERIFIED: inferred from GLB end height and the ring-geometry landing (analysis.json transit_routes); no location byte exists for engine clips (nm-engine-animations.csv has no location column, clipDefinition returns locationCode null)"
+      }
+     },
+     {
+      "file": 12111,
+      "clipId": "leaving-the-ring-kind-1-second-step-other-form",
+      "path": "shared/ringside/leaving-the-ring/leaving-the-ring-kind-1-second-step-other-form.glb",
+      "use": "step 2 (hold): drop to the floor, face the ring",
+      "in_animation_file_map": true,
+      "timing": {
+       "source": "nm-engine-animations.csv",
+       "length_updates": 33,
+       "end_code": 1,
+       "end_turn_deg_engine": 180.0,
+       "csv_end_turn_deg": -180.0
+      },
+      "played_half_frames": 33,
+      "glb_root_travel_m": [
+       0.14,
+       -1.005,
+       1.04
+      ],
+      "loop": false,
+      "rootMotion": true,
+      "location_code_stand_in": {
+       "value": 2,
+       "status": "UNVERIFIED: inferred from GLB end height and the ring-geometry landing (analysis.json transit_routes); no location byte exists for engine clips (nm-engine-animations.csv has no location column, clipDefinition returns locationCode null)"
+      }
+     }
+    ],
+    "hold_rule": "C-Up held at the 8-update tap/hold decision selects 12111; 12109 is common to both, so the decision can be made while 12109 plays (24 updates)"
+   },
+   "apron_to_floor_outward_C_Up_110": {
+    "evidence": {
+     "chain": [
+      12128
+     ],
+     "total_csv_updates": 26,
+     "start_contact_pelvis_radial_units": 276.6,
+     "forward_travel_m": -0.72,
+     "surface_change_m": -0.9,
+     "landing": {
+      "pelvis_radial": 348.6,
+      "sphere_centre_radial": 335.6,
+      "sphere_radius": 38.3,
+      "area": "floor",
+      "push_out_units": 0.0
+     },
+     "final_facing": "in (toward the ring)",
+     "handoff_chain_cm": [],
+     "handoff_engine_as_is_cm": [],
+     "final_render_cm_into_12519": 4.5
+    },
+    "playbacks": [
+     {
+      "file": 12128,
+      "clipId": "leaving-the-ring-kind-4",
+      "path": "shared/ringside/leaving-the-ring/leaving-the-ring-kind-4.glb",
+      "use": "hop backward off the apron; starts in the apron stance facing the ring",
+      "in_animation_file_map": true,
+      "timing": {
+       "source": "nm-engine-animations.csv",
+       "length_updates": 26,
+       "end_code": 1,
+       "end_turn_deg_engine": 0.0,
+       "csv_end_turn_deg": 0.0
+      },
+      "played_half_frames": 26,
+      "glb_root_travel_m": [
+       0.0,
+       -0.97,
+       -0.72
+      ],
+      "loop": false,
+      "rootMotion": true,
+      "location_code_stand_in": {
+       "value": 2,
+       "status": "UNVERIFIED: inferred from GLB end height and the ring-geometry landing (analysis.json transit_routes); no location byte exists for engine clips (nm-engine-animations.csv has no location column, clipDefinition returns locationCode null)"
+      }
+     }
+    ]
+   },
+   "apron_to_ring_inward_C_Up_111": {
+    "evidence": {
+     "chain": [
+      12122
+     ],
+     "total_csv_updates": 38,
+     "start_contact_pelvis_radial_units": 279.0,
+     "forward_travel_m": 0.74,
+     "surface_change_m": 0.0,
+     "landing": {
+      "pelvis_radial": 205.0,
+      "sphere_centre_radial": 190.1,
+      "sphere_radius": 37.0,
+      "area": "ring",
+      "push_out_units": 0.0
+     },
+     "final_facing": "in (toward the ring)",
+     "handoff_chain_cm": [],
+     "handoff_engine_as_is_cm": [],
+     "final_render_cm_into_12519": 5.6
+    },
+    "playbacks": [
+     {
+      "file": 12122,
+      "clipId": "on-the-apron-kind-2",
+      "path": "shared/apron/standing-on-apron/on-the-apron-kind-2.glb",
+      "use": "step between the ropes into the ring",
+      "in_animation_file_map": true,
+      "timing": {
+       "source": "nm-engine-animations.csv",
+       "length_updates": 38,
+       "end_code": 1,
+       "end_turn_deg_engine": 0.0,
+       "csv_end_turn_deg": 0.0
+      },
+      "played_half_frames": 38,
+      "glb_root_travel_m": [
+       -0.01,
+       -0.05,
+       0.74
+      ],
+      "loop": false,
+      "rootMotion": true,
+      "location_code_stand_in": {
+       "value": 1,
+       "status": "UNVERIFIED: inferred from GLB end height and the ring-geometry landing (analysis.json transit_routes); no location byte exists for engine clips (nm-engine-animations.csv has no location column, clipDefinition returns locationCode null)"
+      }
+     }
+    ]
+   },
+   "floor_to_apron_tap_C_Up_111": {
+    "evidence": {
+     "chain": [
+      12119,
+      12120
+     ],
+     "total_csv_updates": 35,
+     "start_contact_pelvis_radial_units": 334.0,
+     "forward_travel_m": 0.7,
+     "surface_change_m": 0.9,
+     "landing": {
+      "pelvis_radial": 264.0,
+      "sphere_centre_radial": 251.2,
+      "sphere_radius": 38.9,
+      "area": "apron",
+      "push_out_units": 22.7
+     },
+     "final_facing": "in (toward the ring)",
+     "handoff_chain_cm": [
+      3.5
+     ],
+     "handoff_engine_as_is_cm": [
+      55.3
+     ],
+     "final_render_cm_into_12519": 33.4
+    },
+    "playbacks": [
+     {
+      "file": 12119,
+      "clipId": "on-the-apron-kind-1",
+      "path": "shared/apron/standing-on-apron/on-the-apron-kind-1.glb",
+      "use": "step 1: climb onto the apron edge, kneeling",
+      "in_animation_file_map": true,
+      "timing": {
+       "source": "nm-engine-animations.csv",
+       "length_updates": 25,
+       "end_code": 0,
+       "end_turn_deg_engine": 0.0,
+       "csv_end_turn_deg": 0.0
+      },
+      "played_half_frames": 24,
+      "glb_root_travel_m": [
+       0.0,
+       0.53,
+       0.52
+      ],
+      "loop": false,
+      "rootMotion": true,
+      "location_code_stand_in": {
+       "value": 0,
+       "status": "UNVERIFIED: inferred from GLB end height and the ring-geometry landing (analysis.json transit_routes); no location byte exists for engine clips (nm-engine-animations.csv has no location column, clipDefinition returns locationCode null)"
+      }
+     },
+     {
+      "file": 12120,
+      "clipId": "on-the-apron-kind-1-second-step",
+      "path": "shared/apron/standing-on-apron/on-the-apron-kind-1-second-step.glb",
+      "use": "step 2 (tap): stand on the apron facing the ring",
+      "in_animation_file_map": true,
+      "timing": {
+       "source": "nm-engine-animations.csv",
+       "length_updates": 10,
+       "end_code": 1,
+       "end_turn_deg_engine": 0.0,
+       "csv_end_turn_deg": 0.0
+      },
+      "played_half_frames": 10,
+      "glb_root_travel_m": [
+       0.0,
+       0.41,
+       0.18
+      ],
+      "loop": false,
+      "rootMotion": true,
+      "location_code_stand_in": {
+       "value": 3,
+       "status": "UNVERIFIED: inferred from GLB end height and the ring-geometry landing (analysis.json transit_routes); no location byte exists for engine clips (nm-engine-animations.csv has no location column, clipDefinition returns locationCode null)"
+      }
+     }
+    ]
+   },
+   "floor_to_ring_hold_C_Up_111": {
+    "evidence": {
+     "chain": [
+      12119,
+      12121
+     ],
+     "total_csv_updates": 71,
+     "start_contact_pelvis_radial_units": 334.0,
+     "forward_travel_m": 1.43,
+     "surface_change_m": 0.9,
+     "landing": {
+      "pelvis_radial": 191.0,
+      "sphere_centre_radial": 176.6,
+      "sphere_radius": 37.0,
+      "area": "ring",
+      "push_out_units": 0.0
+     },
+     "final_facing": "in (toward the ring)",
+     "handoff_chain_cm": [
+      5.2
+     ],
+     "handoff_engine_as_is_cm": [
+      56.2
+     ],
+     "final_render_cm_into_12519": 6.9
+    },
+    "playbacks": [
+     {
+      "file": 12119,
+      "clipId": "on-the-apron-kind-1",
+      "path": "shared/apron/standing-on-apron/on-the-apron-kind-1.glb",
+      "use": "step 1 (shared with tap)",
+      "in_animation_file_map": true,
+      "timing": {
+       "source": "nm-engine-animations.csv",
+       "length_updates": 25,
+       "end_code": 0,
+       "end_turn_deg_engine": 0.0,
+       "csv_end_turn_deg": 0.0
+      },
+      "played_half_frames": 24,
+      "glb_root_travel_m": [
+       0.0,
+       0.53,
+       0.52
+      ],
+      "loop": false,
+      "rootMotion": true,
+      "location_code_stand_in": {
+       "value": 0,
+       "status": "UNVERIFIED: inferred from GLB end height and the ring-geometry landing (analysis.json transit_routes); no location byte exists for engine clips (nm-engine-animations.csv has no location column, clipDefinition returns locationCode null)"
+      }
+     },
+     {
+      "file": 12121,
+      "clipId": "on-the-apron-kind-1-second-step-other-form",
+      "path": "shared/apron/standing-on-apron/on-the-apron-kind-1-second-step-other-form.glb",
+      "use": "step 2 (hold): through the ropes into the ring, uninterrupted",
+      "in_animation_file_map": true,
+      "timing": {
+       "source": "nm-engine-animations.csv",
+       "length_updates": 46,
+       "end_code": 1,
+       "end_turn_deg_engine": 0.0,
+       "csv_end_turn_deg": 0.0
+      },
+      "played_half_frames": 46,
+      "glb_root_travel_m": [
+       0.09,
+       0.34,
+       0.91
+      ],
+      "loop": false,
+      "rootMotion": true,
+      "location_code_stand_in": {
+       "value": 1,
+       "status": "UNVERIFIED: inferred from GLB end height and the ring-geometry landing (analysis.json transit_routes); no location byte exists for engine clips (nm-engine-animations.csv has no location column, clipDefinition returns locationCode null)"
+      }
+     }
+    ]
+   },
+   "running_floor_to_ring_Run_held_155": {
+    "evidence": {
+     "chain": [
+      11853
+     ],
+     "total_csv_updates": 35,
+     "start_contact_pelvis_radial_units": 347.3,
+     "forward_travel_m": 2.06,
+     "surface_change_m": 0.9,
+     "landing": {
+      "pelvis_radial": 141.3,
+      "sphere_centre_radial": 128.7,
+      "sphere_radius": 37.1,
+      "area": "ring",
+      "push_out_units": 0.0
+     },
+     "final_facing": "in (toward the ring)",
+     "handoff_chain_cm": [],
+     "handoff_engine_as_is_cm": [],
+     "final_render_cm_into_12519": 4.2
+    },
+    "playbacks": [
+     {
+      "file": 11853,
+      "clipId": "rolling-under-the-ropes-kind-2",
+      "path": "shared/ropes/rolling-under-the-ropes-kind-2.glb",
+      "use": "slide under the bottom rope into the ring (mapped)",
+      "in_animation_file_map": true,
+      "timing": {
+       "source": "nm-engine-animations.csv",
+       "length_updates": 35,
+       "end_code": 1,
+       "end_turn_deg_engine": 0.0,
+       "csv_end_turn_deg": 0.0
+      },
+      "played_half_frames": 34,
+      "glb_root_travel_m": [
+       0.0,
+       0.93,
+       2.06
+      ],
+      "loop": false,
+      "rootMotion": true,
+      "location_code_stand_in": {
+       "value": 1,
+       "status": "UNVERIFIED: inferred from GLB end height and the ring-geometry landing (analysis.json transit_routes); no location byte exists for engine clips (nm-engine-animations.csv has no location column, clipDefinition returns locationCode null)"
+      }
+     }
+    ],
+    "note": "11854 (unmapped, no catalog entry) is the same slide-in starting from a run pose (19.2 cm to the 11839 run cycle vs 32.6 cm for 11853; analysis.json transit_start_poses)"
+   },
+   "running_ring_to_apron_C_Up_at_rope_110": {
+    "status": "no running-specific clip traced; propose reusing 12109 -> 12110 (decision 7). 11856 (unmapped, no catalog entry) is a run-pose roll under the ropes onto the apron ending in the apron stance facing the ring.",
+    "alternative": {
+     "chain": [
+      11856
+     ],
+     "total_csv_updates": 38,
+     "start_contact_pelvis_radial_units": 175.9,
+     "forward_travel_m": 1.13,
+     "surface_change_m": 0.0,
+     "landing": {
+      "pelvis_radial": 288.9,
+      "sphere_centre_radial": 274.1,
+      "sphere_radius": 39.2,
+      "area": "apron",
+      "push_out_units": 18.5
+     },
+     "final_facing": "in (toward the ring)",
+     "handoff_chain_cm": [],
+     "handoff_engine_as_is_cm": [],
+     "final_render_cm_into_12519": 36.3
+    }
+   }
+  },
+  "apron_stance": {
+   "file": 11745,
+   "path": "unidentified/unnamed/unnamed-11745.glb",
+   "catalog_entry": null,
+   "in_animation_file_map": false,
+   "timing": {
+    "source": "nm-engine-animations.csv (row exists, used_by empty)",
+    "length_updates": 24,
+    "end_code": 1,
+    "end_turn_deg_engine": 0.0
+   },
+   "loop": true,
+   "rootMotion": false,
+   "loop_wrap_cm": 0.0,
+   "use": "UNVERIFIED stand-in: idle on the apron (decision 4). Every 121xx apron arrival ends on its frame 0 (0.9-3.8 cm, analysis.json stances.apron_arrival_ends) and every apron departure starts from it (1.8-5.7 cm); 12519 is 22.5-27.0 cm away from all of them.",
+   "requires": "a new animations.json catalog entry (unidentified/ files are not catalogued) plus an animation-file-map.json entry"
+  }
+ },
+ "corner_states_23_24": {
+  "23_leaning_on_the_ropes": {
+   "enter": {
+    "file": 12147,
+    "clipId": "leaning-in-the-corner-kind-1",
+    "path": "shared/turnbuckle/corner/leaning-in-the-corner-kind-1.glb",
+    "use": "enter (end code 0)",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 19,
+     "end_code": 0,
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_deg": 0.0
+    },
+    "played_half_frames": 18,
+    "glb_root_travel_m": [
+     0.0,
+     -0.1,
+     -0.18
+    ],
+    "loop": false,
+    "rootMotion": true
+   },
+   "loop": {
+    "file": 12148,
+    "clipId": "leaning-in-the-corner-kind-2",
+    "path": "shared/turnbuckle/corner/leaning-in-the-corner-kind-2.glb",
+    "use": "loop",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 35,
+     "end_code": 0,
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_deg": 0.0
+    },
+    "played_half_frames": 34,
+    "glb_root_travel_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "loop": true,
+    "rootMotion": false
+   },
+   "hit": {
+    "file": 12150,
+    "clipId": "leaning-in-the-corner-kind-4",
+    "path": "shared/turnbuckle/corner/leaning-in-the-corner-kind-4.glb",
+    "use": "hit while leaning (returns to 12148 at 0.5 cm)",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 21,
+     "end_code": 0,
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_deg": 0.0
+    },
+    "played_half_frames": 20,
+    "glb_root_travel_m": [
+     0.0,
+     -0.01,
+     0.0
+    ],
+    "loop": false,
+    "rootMotion": false
+   },
+   "exit": {
+    "file": 12149,
+    "clipId": "leaning-in-the-corner-kind-3",
+    "path": "shared/turnbuckle/corner/leaning-in-the-corner-kind-3.glb",
+    "use": "exit to standing (end code 13 -> 48)",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 21,
+     "end_code": 13,
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_deg": 0.0
+    },
+    "played_half_frames": 20,
+    "glb_root_travel_m": [
+     0.01,
+     0.1,
+     0.4
+    ],
+    "loop": false,
+    "rootMotion": true
+   },
+   "continuity_cm": {
+    "12147_end_vs_12148_f0_cm": 20.0,
+    "12148_end_vs_12149_f0_cm": 4.4,
+    "12148_end_vs_12150_f0_cm": 11.5,
+    "12150_end_vs_12148_f0_cm": 0.5,
+    "12148_loop_wrap_cm": 0.5
+   },
+   "note": "12147 end -> 12148 frame 0 is 20.0 cm (authored). Placement against the rope is unresolved (decision 9)."
+  },
+  "24_stuck_in_the_corner": {
+   "enter": {
+    "file": 12052,
+    "clipId": "stuck-in-the-corner-12052",
+    "path": "shared/turnbuckle/corner/stuck-in-the-corner-12052.glb",
+    "use": "enter (end code 7 -> 24); not in animation-file-map.json, catalog entry exists",
+    "in_animation_file_map": false,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 14,
+     "end_code": 7,
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_deg": 0.0
+    },
+    "played_half_frames": 14,
+    "glb_root_travel_m": [
+     0.0,
+     -0.14,
+     0.0
+    ],
+    "loop": false,
+    "rootMotion": false
+   },
+   "loop_end7": {
+    "file": 12056,
+    "clipId": "stuck-in-the-corner-kind-2",
+    "path": "shared/turnbuckle/corner/stuck-in-the-corner-kind-2.glb",
+    "use": "slumped loop (end 7)",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 30,
+     "end_code": 7,
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_deg": 0.0
+    },
+    "played_half_frames": 30,
+    "glb_root_travel_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "loop": true,
+    "rootMotion": false
+   },
+   "exit_end7": {
+    "file": 12058,
+    "clipId": "stuck-in-the-corner-kind-3",
+    "path": "shared/turnbuckle/corner/stuck-in-the-corner-kind-3.glb",
+    "use": "exit to standing",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 10,
+     "end_code": 1,
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_deg": 0.0
+    },
+    "played_half_frames": 10,
+    "glb_root_travel_m": [
+     0.0,
+     0.11,
+     0.04
+    ],
+    "loop": false,
+    "rootMotion": true
+   },
+   "loop_end8": {
+    "file": 12057,
+    "clipId": "stuck-in-the-corner-kind-2-other-side",
+    "path": "shared/turnbuckle/corner/stuck-in-the-corner-kind-2-other-side.glb",
+    "use": "'other side' loop (end 8), bent over the turnbuckle",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 32,
+     "end_code": 8,
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_deg": 0.0
+    },
+    "played_half_frames": 32,
+    "glb_root_travel_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "loop": true,
+    "rootMotion": false
+   },
+   "exit_end8": {
+    "file": 12059,
+    "clipId": "stuck-in-the-corner-kind-3-other-side",
+    "path": "shared/turnbuckle/corner/stuck-in-the-corner-kind-3-other-side.glb",
+    "use": "exit, steps back 0.31 m",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 18,
+     "end_code": 1,
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_deg": 0.0
+    },
+    "played_half_frames": 18,
+    "glb_root_travel_m": [
+     0.0,
+     -0.04,
+     -0.31
+    ],
+    "loop": false,
+    "rootMotion": true
+   },
+   "hit": {
+    "file": 12050,
+    "clipId": "stuck-in-the-corner-kind-1",
+    "path": "shared/turnbuckle/corner/stuck-in-the-corner-kind-1.glb",
+    "use": "hit while stuck (12051 is sample-identical)",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 6,
+     "end_code": 0,
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_deg": 0.0
+    },
+    "played_half_frames": 6,
+    "glb_root_travel_m": [
+     0.0,
+     0.0,
+     -0.03
+    ],
+    "loop": false,
+    "rootMotion": false
+   },
+   "stagger_out_53": {
+    "file": 12060,
+    "clipId": "stuck-in-the-corner-stumbling-out",
+    "path": "shared/turnbuckle/corner/stuck-in-the-corner-stumbling-out.glb",
+    "use": "doubled-over shuffle out of the corner (end 3 -> 51)",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 81,
+     "end_code": 3,
+     "end_turn_deg_engine": 0.4,
+     "csv_end_turn_deg": -0.4
+    },
+    "played_half_frames": 80,
+    "glb_root_travel_m": [
+     0.0,
+     0.07,
+     2.82
+    ],
+    "loop": false,
+    "rootMotion": true
+   },
+   "continuity_cm": {
+    "11914_vs_12056_max_joint_cm_frame0": 4.6,
+    "12063_vs_12057_max_joint_cm_frame0": 0.0,
+    "12052_end_vs_12056_f0_cm": 2.7,
+    "12056_end_vs_12058_f0_cm": 4.5,
+    "12057_end_vs_12059_f0_cm": 1.3,
+    "12056_loop_wrap_cm": 0.0,
+    "12057_loop_wrap_cm": 1.3
+   },
+   "note": "End codes 7 and 8 both lead to 24; which loop follows which entry and the corner anchor/facing are unresolved (decision 9)."
+  }
+ },
+ "running_l_stand_in_candidate": {
+  "status": "UNVERIFIED VPG stand-in candidate (decision 8). The No Mercy L input for a voluntary runner remains a confirmed source gap.",
+  "playbacks": [
+   {
+    "file": 11850,
+    "clipId": null,
+    "path": "unidentified/unnamed/unnamed-11850.glb",
+    "use": "state 3 step 4 (engine CSV used_by): duck to the wrestler's left from a run pose; play frames 0-10 only, then branch",
+    "in_animation_file_map": false,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 25,
+     "end_code": 0,
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_deg": 0.0
+    },
+    "played_half_frames": 24,
+    "glb_root_travel_m": [
+     0.15,
+     0.0,
+     0.0
+    ],
+    "loop": false,
+    "rootMotion": true,
+    "catalog_entry": null
+   },
+   {
+    "file": 11851,
+    "clipId": null,
+    "path": "unidentified/unnamed/unnamed-11851.glb",
+    "use": "branch at 11850 frame 10 (7.9 cm same origin): swing around, end turned 180 deg in 12519",
+    "in_animation_file_map": false,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 15,
+     "end_code": 1,
+     "end_turn_deg_engine": 180.0,
+     "csv_end_turn_deg": -180.0
+    },
+    "played_half_frames": 15,
+    "glb_root_travel_m": [
+     -0.725,
+     0.145,
+     1.385
+    ],
+    "loop": false,
+    "rootMotion": true,
+    "catalog_entry": null
+   }
+  ],
+  "evidence": {
+   "branch_frame": 10,
+   "branch_cm": 7.9,
+   "11851_end_vs_12519": {
+    "glb_end_facing_deg": -177.5,
+    "match_cm": 7.8,
+    "engine_end_turn_deg": 180.0
+   },
+   "combined_travel_m": [
+    -0.055,
+    -0.005,
+    1.375
+   ],
+   "timing": {
+    "11850": {
+     "length_updates": 25,
+     "end_code": 0,
+     "engine_end_turn_deg": 0.0,
+     "used_by": "state 3 step 4"
+    },
+    "11851": {
+     "length_updates": 15,
+     "end_code": 1,
+     "engine_end_turn_deg": 180.0,
+     "used_by": ""
+    },
+    "combined_updates_if_branching_at_branch_frame": 25
+   },
+   "11850_f0_and_last_vs_run_cycle_11839_cm_frame": [
+    [
+     11.8,
+     15
+    ],
+    [
+     4.6,
+     15
+    ]
+   ]
+  },
+  "requires": "catalog + file-map entries for 11850 and 11851 (unidentified/), a branch-at-frame playback (or a two-phase plan 11850[0..10] -> 11851) and the input rule; never 6/208 and no new numeric leaf (state 3 step 4 is an existing source step)"
+ },
+ "deferred_to_increment_2_climbs_dives": {
+  "climb_from_ring_10": [
+   {
+    "file": 12084,
+    "clipId": "springing-onto-the-turnbuckle-kind-1",
+    "path": "shared/turnbuckle/climbing/springing-onto-the-turnbuckle-kind-1.glb",
+    "use": "kind 1: faces +Z on top (end turn -0.7)",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 40,
+     "end_code": 9,
+     "end_turn_deg_engine": -0.7,
+     "csv_end_turn_deg": 0.7
+    },
+    "played_half_frames": 40,
+    "glb_root_travel_m": [
+     0.0,
+     0.85,
+     0.61
+    ],
+    "loop": false,
+    "rootMotion": true
+   },
+   {
+    "file": 12085,
+    "clipId": "springing-onto-the-turnbuckle-kind-2",
+    "path": "shared/turnbuckle/climbing/springing-onto-the-turnbuckle-kind-2.glb",
+    "use": "kind 2: springs up, faces +Z",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 35,
+     "end_code": 9,
+     "end_turn_deg_engine": -0.7,
+     "csv_end_turn_deg": 0.7
+    },
+    "played_half_frames": 34,
+    "glb_root_travel_m": [
+     0.0,
+     0.88,
+     0.66
+    ],
+    "loop": false,
+    "rootMotion": true
+   },
+   {
+    "file": 12086,
+    "clipId": "springing-onto-the-turnbuckle-kind-3",
+    "path": "shared/turnbuckle/climbing/springing-onto-the-turnbuckle-kind-3.glb",
+    "use": "kind 3: turns round (end turn 179.3)",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 80,
+     "end_code": 9,
+     "end_turn_deg_engine": 179.3,
+     "csv_end_turn_deg": -179.3
+    },
+    "played_half_frames": 80,
+    "glb_root_travel_m": [
+     0.01,
+     0.89,
+     0.73
+    ],
+    "loop": false,
+    "rootMotion": true
+   },
+   {
+    "file": 12087,
+    "clipId": "springing-onto-the-turnbuckle-kind-4",
+    "path": "shared/turnbuckle/climbing/springing-onto-the-turnbuckle-kind-4.glb",
+    "use": "kind 4: turns round (end turn 179.3)",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 65,
+     "end_code": 9,
+     "end_turn_deg_engine": 179.3,
+     "csv_end_turn_deg": -179.3
+    },
+    "played_half_frames": 64,
+    "glb_root_travel_m": [
+     0.02,
+     0.89,
+     0.72
+    ],
+    "loop": false,
+    "rootMotion": true
+   }
+  ],
+  "perched_10": {
+   "file": 12092,
+   "clipId": "springing-onto-the-turnbuckle-crouching-on-top",
+   "path": "shared/turnbuckle/climbing/springing-onto-the-turnbuckle-crouching-on-top.glb",
+   "use": "perched loop (= 12091), pelvis 1.77 m",
+   "in_animation_file_map": true,
+   "timing": {
+    "source": "nm-engine-animations.csv",
+    "length_updates": 30,
+    "end_code": 9,
+    "end_turn_deg_engine": 0.0,
+    "csv_end_turn_deg": 0.0
+   },
+   "played_half_frames": 30,
+   "glb_root_travel_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loop": true,
+   "rootMotion": false
+  },
+  "climb_from_apron_10": [
+   {
+    "file": 12094,
+    "clipId": "springing-onto-the-turnbuckle-from-outside-the-ring-kind-1",
+    "path": "shared/turnbuckle/climbing/springing-onto-the-turnbuckle-from-outside-the-ring-kind-1.glb",
+    "use": "kind 1 (end turn -49.2)",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 52,
+     "end_code": 9,
+     "end_turn_deg_engine": -49.2,
+     "csv_end_turn_deg": 49.2
+    },
+    "played_half_frames": 52,
+    "glb_root_travel_m": [
+     0.49,
+     0.84,
+     0.32
+    ],
+    "loop": false,
+    "rootMotion": true
+   },
+   {
+    "file": 12096,
+    "clipId": "springing-onto-the-turnbuckle-from-outside-the-ring-kind-2",
+    "path": "shared/turnbuckle/climbing/springing-onto-the-turnbuckle-from-outside-the-ring-kind-2.glb",
+    "use": "kind 2 (end turn -135.7)",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 40,
+     "end_code": 9,
+     "end_turn_deg_engine": -135.7,
+     "csv_end_turn_deg": 135.7
+    },
+    "played_half_frames": 40,
+    "glb_root_travel_m": [
+     -0.39,
+     0.88,
+     0.5
+    ],
+    "loop": false,
+    "rootMotion": true
+   }
+  ],
+  "climb_downs": [
+   {
+    "file": 12090,
+    "clipId": "springing-onto-the-turnbuckle-getting-down-kinds-1-and-2",
+    "path": "shared/turnbuckle/climbing/springing-onto-the-turnbuckle-getting-down-kinds-1-and-2.glb",
+    "use": "kinds 1-2: backward into the ring",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 29,
+     "end_code": 1,
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_deg": 0.0
+    },
+    "played_half_frames": 28,
+    "glb_root_travel_m": [
+     0.05,
+     -0.88,
+     -0.71
+    ],
+    "loop": false,
+    "rootMotion": true
+   },
+   {
+    "file": 12089,
+    "clipId": "springing-onto-the-turnbuckle-getting-down-kinds-3-and-4",
+    "path": "shared/turnbuckle/climbing/springing-onto-the-turnbuckle-getting-down-kinds-3-and-4.glb",
+    "use": "kinds 3-4: forward into the ring",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 40,
+     "end_code": 1,
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_deg": 0.0
+    },
+    "played_half_frames": 40,
+    "glb_root_travel_m": [
+     0.11,
+     -0.88,
+     0.78
+    ],
+    "loop": false,
+    "rootMotion": true
+   },
+   {
+    "file": 12097,
+    "clipId": "springing-onto-the-turnbuckle-getting-down-from-outside-the-ring-kind-2",
+    "path": "shared/turnbuckle/climbing/springing-onto-the-turnbuckle-getting-down-from-outside-the-ring-kind-2.glb",
+    "use": "outside to the apron",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 42,
+     "end_code": 1,
+     "end_turn_deg_engine": 45.0,
+     "csv_end_turn_deg": -45.0
+    },
+    "played_half_frames": 42,
+    "glb_root_travel_m": [
+     -0.51,
+     -0.82,
+     0.11
+    ],
+    "loop": false,
+    "rootMotion": true
+   },
+   {
+    "file": 12098,
+    "clipId": "springing-onto-the-turnbuckle-getting-down-from-outside-the-ring-kind-1",
+    "path": "shared/turnbuckle/climbing/springing-onto-the-turnbuckle-getting-down-from-outside-the-ring-kind-1.glb",
+    "use": "outside to the apron",
+    "in_animation_file_map": true,
+    "timing": {
+     "source": "nm-engine-animations.csv",
+     "length_updates": 42,
+     "end_code": 1,
+     "end_turn_deg_engine": -45.7,
+     "csv_end_turn_deg": 45.7
+    },
+    "played_half_frames": 42,
+    "glb_root_travel_m": [
+     0.63,
+     -0.82,
+     0.24
+    ],
+    "loop": false,
+    "rootMotion": true
+   }
+  ],
+  "unmapped_mirrors": [
+   12093,
+   12095
+  ],
+  "note": "Climb ends match 12092 at 2.3-4.2 cm; 12092 end -> climb-down starts 3.0-4.9 cm. Kind selection (record flag 8 + profile bit, MOVEMENT \u00a77.1) and the corner anchor are increment-2 decisions."
+ },
+ "explicit_source_gaps": [
+  {
+   "item": "location codes for every engine transit clip",
+   "detail": "absent from all reference data; proposed stand-ins above are inferred"
+  },
+  {
+   "item": "transit kind selector (K1/K2/K3/K5, F1/F2, apron kinds 2-8, 130xx clips)",
+   "detail": "untraced (MOVEMENT \u00a76.2); end code 49 marks the movement-style-6 stance (11743 at 1.7 cm), so K5/F2/12127 look style-6-specific"
+  },
+  {
+   "item": "12129 step-1 end turn",
+   "detail": "CSV end turn -81.2 (engine +81.2) but 12130/12131 continue 12129 at 4.3 cm only with no turn (144.7 cm with it)"
+  },
+  {
+   "item": "apron geometry",
+   "detail": "apron box 60 units deep cannot hold the >=74-unit wall sphere of a standing pose; boxes stop at +-208 along the side; no corner connection (MOVEMENT \u00a76.4)"
+  },
+  {
+   "item": "apron walking clip and facing rule",
+   "detail": "no authored apron walk clip; no auto-turn on the apron (MOVEMENT \u00a73.3)"
+  },
+  {
+   "item": "shared apron grapples 134/135 and 156/157",
+   "detail": "12 files with no CSV timing, no catalog placement, no map entry; zero placement overlaps (44-329 core face pairs); a coarse BVH sweep has 32-141 core-free placements per kind with no unique optimum; only 11890 has a traced selector (slot 219 strike counter -> 134/135); slot 154 (156/157) plays move files 16870/16871",
+   "files": [
+    {
+     "file": 11890,
+     "timing": "UNVERIFIED: no CSV row; baked played_half_frames = 38",
+     "placement": null
+    },
+    {
+     "file": 11891,
+     "timing": "UNVERIFIED: no CSV row; baked played_half_frames = 44",
+     "placement": null
+    },
+    {
+     "file": 13070,
+     "timing": "UNVERIFIED: no CSV row; baked played_half_frames = 30",
+     "placement": null
+    },
+    {
+     "file": 13071,
+     "timing": "UNVERIFIED: no CSV row; baked played_half_frames = 32",
+     "placement": null
+    },
+    {
+     "file": 13072,
+     "timing": "UNVERIFIED: no CSV row; baked played_half_frames = 54",
+     "placement": null
+    },
+    {
+     "file": 13073,
+     "timing": "UNVERIFIED: no CSV row; baked played_half_frames = 54",
+     "placement": null
+    },
+    {
+     "file": 13074,
+     "timing": "UNVERIFIED: no CSV row; baked played_half_frames = 26",
+     "placement": null
+    },
+    {
+     "file": 13075,
+     "timing": "UNVERIFIED: no CSV row; baked played_half_frames = 26",
+     "placement": null
+    },
+    {
+     "file": 12912,
+     "timing": "UNVERIFIED: no CSV row; baked played_half_frames = 47",
+     "placement": null
+    },
+    {
+     "file": 12913,
+     "timing": "UNVERIFIED: no CSV row; baked played_half_frames = 47",
+     "placement": null
+    },
+    {
+     "file": 12914,
+     "timing": "UNVERIFIED: no CSV row; baked played_half_frames = 21",
+     "placement": null
+    },
+    {
+     "file": 12915,
+     "timing": "UNVERIFIED: no CSV row; baked played_half_frames = 21",
+     "placement": null
+    }
+   ]
+  },
+  {
+   "item": "apron grapple attempt 11902 / 11903",
+   "detail": "UNVERIFIED timing: no CSV row (baked 26 / 34 half-frames); not mapped; start in the apron stance (4.1-10.2 cm from 11745)"
+  },
+  {
+   "item": "other untimed files",
+   "detail": "13024/13025 (sample-identical; 58 baked), 11914 (30 baked), 12074/12075 (64 baked) and 12076/12081 (Package E stand-ins) have no CSV row: UNVERIFIED if ever used"
+  },
+  {
+   "item": "58/59 pull out of the corner",
+   "detail": "no shared clip identified; not in nm-engine-animations.csv"
+  },
+  {
+   "item": "running-L input",
+   "detail": "no L input for a voluntary runner in nm-player-states.csv (state 3 accepts_input) or nm-slot-map.csv; only the 11850/11851 motion candidate exists"
+  }
+ ]
+}
