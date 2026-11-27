@@ -369,11 +369,19 @@
                 },
                 "then": { "$ref": "#/$defs/shared_front_lockup" },
                 "else": {
-                  "properties": { "role": { "const": null } },
-                  "allOf": [
-                    { "not": { "required": ["pair"] } },
-                    { "not": { "required": ["placement"] } }
-                  ]
+                  "if": {
+                    "properties": {
+                      "id": { "pattern": "^(?:(?:pinning|pinned)-approach-[1-4]-step-[1-4]|(?:rolling-the-target-over|rolled-over-by-the-actor)(?:-the-other-way)?-approach-[1-4])$" }
+                    }
+                  },
+                  "then": { "$ref": "#/$defs/shared_mat_pair" },
+                  "else": {
+                    "properties": { "role": { "const": null } },
+                    "allOf": [
+                      { "not": { "required": ["pair"] } },
+                      { "not": { "required": ["placement"] } }
+                    ]
+                  }
                 }
               }
             ]
@@ -398,6 +406,22 @@
           }
         }
       ]
+    },
+    "shared_mat_pair": {
+      "description": "The 32 reviewed manual cover clips and 16 reviewed rollover clips in shared/pinning.",
+      "properties": { "directory": { "const": "shared/pinning" } },
+      "if": { "properties": { "id": { "pattern": "^(?:pinned-|rolled-over-)" } } },
+      "then": {
+        "required": ["pair", "placement"],
+        "properties": {
+          "role": { "const": "target" },
+          "placement": {
+            "properties": { "status": { "const": "likely" } },
+            "not": { "required": ["raw"] }
+          }
+        }
+      },
+      "else": { "properties": { "role": { "const": "actor" } } }
     },
     "shared_front_lockup": {
       "description": "The verified shared front lock-up and break-off pairs.",

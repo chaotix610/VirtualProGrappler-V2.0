@@ -712,7 +712,7 @@ describe("Milestone 8 — Pins (68/69), empty-continuation dive pins, pin-type h
 
     // 2nd pin on weakened defender: TimesPinnedBefore = 1 (+2 updates), referee reaches 3 -> pinfall!
     h.match.setState(attacker, 1);
-    h.match.setState(defender, 1);
+    h.match.setState(defender, 49);
     h.condition.set(defender, { health: 20, lastDamage: 50 });
     h.spirit.set(attacker, { spirit: 80 });
     h.spirit.set(defender, { spirit: 15 });
@@ -852,7 +852,7 @@ describe("Milestone 8 — Pins (68/69), empty-continuation dive pins, pin-type h
     // With rope-break rule disabled, touching z=190 (190+45=235 >= 230) does NOT break pin
     ropeRule = false;
     h.match.setState(attacker, 1);
-    h.match.setState(defender, 1);
+    h.match.setState(defender, 49);
     attacker.body!.position.z = 190;
     defender.body!.position.z = 190;
     h.mat.startPin(attacker, defender, h.match);
@@ -1034,6 +1034,7 @@ describe("Milestone 8 — Ground grapples (70/71), Special! steal, type-0 revers
     // Now BOTH in Special!: gate passes! Defender presses B, rolls type 0 (P=500 at Spirit 100),
     // and reverses actor's 155 into defender's OWN fixed regular reversal 237!
     h.match.release(actor.engagement!, 1, 49);
+    h.timers.extendGetUp(defender, 20);
     defender.posture = { lying: true, faceDown: false, sitting: false };
     h.spirit.set(actor, { spirit: 80, mode: "special", timer: 500 });
     h.spirit.set(defender, { spirit: 100, mode: "special", timer: 500 });
@@ -1054,10 +1055,33 @@ describe("Milestone 8 — Ground grapples (70/71), Special! steal, type-0 revers
     expect(drawSpy).toHaveBeenCalledTimes(1);
   });
 
+  it("samples ground reversal input on the last kneeling update with a looping receiver pose", () => {
+    const h = createHarness();
+    const [actor, defender] = h.players;
+    h.match.setState(defender, 49);
+    h.timers.extendGetUp(defender, 20);
+    h.setGroundSetup({
+      actor: { file: 11737, loop: false, rootMotion: false },
+      receiver: { file: 11738, loop: true, rootMotion: false },
+    });
+    const roll = vi.spyOn(h.match.rng, "roll").mockReturnValue(true);
+    expect(h.mat.requestGroundGrapple(actor, defender, h.match)).toBe(true);
+    h.ticks(3);
+    expect([actor.state, defender.state]).toEqual([70, 71]);
+    expect(roll).not.toHaveBeenCalled();
+    h.pads[1].setInput("a", true);
+    h.pads[1].setInput("a", false);
+    h.ticks(1);
+    expect([actor.state, defender.state]).toEqual([86, 85]);
+    expect(actor.engagement!.move!.move.slot).toBe(237);
+    expect(roll).toHaveBeenCalledTimes(1);
+  });
+
   it("runs standing C-Left rollover (54/55) when supplied and flips lying faceDown posture", () => {
     const h = createHarness();
     const [actor, target] = h.players;
     h.match.setState(target, 49);
+    h.timers.extendGetUp(target, 20);
     target.posture = { lying: true, faceDown: false, sitting: false };
     actor.body!.position.z = 50;
 
@@ -1075,8 +1099,24 @@ describe("Milestone 8 — Ground grapples (70/71), Special! steal, type-0 revers
     });
     h.pads[0].setInput("cLeft", true);
     h.pads[0].setInput("cLeft", false);
-    h.ticks(4);
+    h.ticks(5);
     expect([actor.state, target.state]).toEqual([48, 49]);
     expect(target.posture).toEqual({ lying: true, faceDown: true, sitting: false });
+  });
+
+  it.each([79, 153])("rejects ground grapple, rollover and manual cover against state %i", targetState => {
+    const h = createHarness();
+    const [actor, target] = h.players;
+    target.posture = { lying: true, faceDown: false, sitting: false };
+    h.match.setState(target, targetState);
+    actor.body!.position.z = 50;
+    actor.body!.focus = target;
+
+    expect(h.mat.requestGroundGrapple(actor, target, h.match)).toBe(false);
+    expect(h.mat.requestRollover(actor, h.match)).toBe(false);
+    expect(h.mat.startPin(actor, target, h.match)).toBeNull();
+    expect([actor.state, target.state]).toEqual([1, targetState]);
+    expect(h.match.engagements).toHaveLength(0);
+    expect(h.mat.pending(actor)).toBeNull();
   });
 });

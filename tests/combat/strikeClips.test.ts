@@ -14,7 +14,10 @@ import { stunDuration } from "../../src/game/combat/timerRules";
 import { StrikePreview } from "../../src/ui/combat/strikePreview";
 import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { Match } from "../../src/game/combat/Match";
-import { rotate } from "../../src/game/combat/geometry";
+import { angleDifference, rotate } from "../../src/game/combat/geometry";
+import { clipDefinition } from "../../src/data/combat/animations";
+import { groundSetupPlayback } from "../../src/data/combat/matPlayback";
+import { matApproach } from "../../src/game/combat/matSelectors";
 import { VirtualPad } from "../../src/game/VirtualController";
 import animationCatalog from "../../data/animations/animations.json";
 import type { AnimationClip } from "../../src/game/combat/animation";
@@ -43,15 +46,191 @@ function previewMatch(
   separation=66,
   load:ConstructorParameters<typeof StrikePreview>[3]=clips.load,
   seed=42n,
+  competitors:readonly (typeof roster)[number][]=roster.slice(0,2),
 ) {
   const preview=new StrikePreview(clips,radii,placement,load);
   const match=new Match({seed,states:preview.motion.states,animation:preview.motion}),pads=[new VirtualPad(),new VirtualPad()];
-  const players=pads.map((source,index)=>match.addWrestler({source,...roster[index],state:1,
+  const players=pads.map((source,index)=>match.addWrestler({source,...competitors[index],state:1,
     regions:preview.regions,
     body:{position:{x:0,y:90,z:index*separation},yaw:index*180,speed:2,movementStyle:0}}));
   preview.motion.initializeFocus(match);
   return {preview,match,pads,players};
 }
+
+type PreviewMatch = ReturnType<typeof previewMatch>;
+const animationFile = (w:PreviewMatch["players"][number]) => w.body!.animation!.clip.file;
+const leaves = (h:PreviewMatch) => h.players.map(w=>w.state);
+const files = (h:PreviewMatch) => h.players.map(animationFile);
+function putOnMat(h:PreviewMatch, code:number, offset:{x:number;z:number}, yaw=0):void {
+  const [actor,receiver]=h.players;
+  const world=rotate({...offset,y:0},yaw);
+  Object.assign(actor.body!.position,world,{y:90});
+  Object.assign(receiver.body!.position,{x:0,y:90,z:0});
+  receiver.body!.yaw=yaw;
+  receiver.setEndPosture(code);
+  h.match.setState(receiver,49);
+  h.preview.timers.extendGetUp(receiver,120);
+}
+function updates(h:PreviewMatch,count:number):void {
+  for(let update=0;update<count;update++)h.match.update();
+}
+function updateUntil(h:PreviewMatch,ready:()=>boolean,limit=130):void {
+  for(let update=0;update<limit && !ready();update++)h.match.update();
+  expect(ready()).toBe(true);
+}
+
+describe("reviewed mat playback",()=>{
+  const approaches=[{x:0,z:-85},{x:85,z:0},{x:0,z:85},{x:-85,z:0}] as const;
+  it.each([0,90,180,275])("preserves rollover head/feet at world heading %i on all four approaches in both directions",yaw=>{
+    for(const faceDown of [false,true])for(const [index,approach] of approaches.entries()){
+      const offset=faceDown ? {x:-approach.x,z:-approach.z} : approach;
+      const h=previewMatch(catalogPlacement);
+      putOnMat(h,faceDown ? 47 : 46,offset,yaw);
+      const [actor,target]=h.players;
+      expect(matApproach(actor.body!.position,target.body!.position,yaw,faceDown)).toBe(index+1);
+      const headBefore=target.body!.joints[4];
+      expect(h.preview.mat.requestRollover(actor,h.match)).toBe(true);
+      const base=(faceDown ? 12358 : 12366)+index*2;
+      expect(leaves(h)).toEqual([54,55]);
+      expect(files(h)).toEqual([base,base+1]);
+      expect(target.body!.yaw).toBe(yaw);
+      const clip=clipDefinition(base+1);
+      expect(clip).toMatchObject({timingSource:"mat-fallback",endTurn:180,endCode:faceDown ? 46 : 47});
+      expect(clip.length).toBe(clip.playedHalfFrames);
+      updates(h,clip.length-1);
+      expect(leaves(h)).toEqual([54,55]);
+      const headBeforeHandoff=target.body!.joints[4];
+      updates(h,1);
+      expect(leaves(h)).toEqual([48,49]);
+      expect(files(h)).toEqual([12519,faceDown ? 12520 : 12521]);
+      expect(target.lastEndCode).toBe(faceDown ? 46 : 47);
+      expect(target.posture.faceDown).toBe(!faceDown);
+      expect(Math.abs(angleDifference(target.body!.yaw,yaw))).toBe(180);
+      const headAfter=target.body!.joints[4];
+      expect(Math.hypot(headAfter.x-headBeforeHandoff.x,headAfter.z-headBeforeHandoff.z)).toBeLessThan(16);
+      expect(Math.hypot(headAfter.x-headBefore.x,headAfter.z-headBefore.z)).toBeLessThan(22);
+    }
+  });
+
+  const pins=[12256,12266,12276,12286] as const;
+  it.each(pins)("plays cover %i through entry, hold, kick-out and rope break",entry=>{
+    for(const kickOut of [true,false]){
+      const h=previewMatch(catalogPlacement);
+      const [actor,target]=h.players;
+      putOnMat(h,46,approaches[pins.indexOf(entry)]);
+      h.preview.sandboxRefereeCount=0;
+      expect(h.preview.mat.startPin(actor,target,h.match)).not.toBeNull();
+      expect(leaves(h)).toEqual([68,69]);
+      expect(files(h)).toEqual([entry,entry+1]);
+      expect(h.preview.mat.pinSnapshot(target)).toMatchObject({phase:"entry",lastRefereeCount:null});
+      const initial=h.preview.mat.pinSnapshot(target)!.remaining;
+      updates(h,clipDefinition(entry).length-1);
+      expect(files(h)).toEqual([entry,entry+1]);
+      expect(h.preview.mat.pinSnapshot(target)?.remaining).toBe(initial);
+      updates(h,1);
+      expect(files(h)).toEqual([entry+2,entry+3]);
+      expect(h.players.map(w=>w.frame)).toEqual([0,0]);
+      expect(h.players.every(w=>w.body!.animation!.loop)).toBe(true);
+      expect(h.preview.mat.pinSnapshot(target)?.phase).toBe("hold");
+      updates(h,1);
+      expect(h.preview.mat.pinSnapshot(target)?.remaining).toBe(initial-1);
+      const release=entry+(kickOut ? 4 : 6);
+      if(kickOut){
+        updates(h,initial-1);
+        expect(h.preview.mat.pinSnapshot(target)?.remaining).toBe(0);
+      }else{
+        target.body!.loc.touch(1); // Ring rope contact as reported by physics on the preceding update.
+      }
+      updates(h,1);
+      expect(h.preview.mat.pinSnapshot(target)?.phase).toBe("release");
+      expect(files(h)).toEqual([release,release+1]);
+      const actorYaw=actor.body!.yaw;
+      const releaseLength=Math.max(clipDefinition(release).length,clipDefinition(release+1).length);
+      updates(h,releaseLength-1);
+      expect(leaves(h)).toEqual([68,69]);
+      updates(h,1);
+      expect(leaves(h)).toEqual([kickOut ? 49 : 48,49]);
+      expect(target.lastEndCode).toBe(46);
+      expect(animationFile(target)).toBe(12520);
+      if(kickOut)expect(actor.lastEndCode).toBe(entry===12276 ? 47 : 46);
+      const endTurn=release===12260 ? 180 : release===12282 ? -90 : 0;
+      expect(actor.body!.yaw-actorYaw).toBeCloseTo(endTurn);
+    }
+  });
+
+  it.each([[44,12202],[45,12227],[46,12520],[47,12521]])("holds the current mat pose %i while kneeling", (code,file)=>{
+    const h=previewMatch(catalogPlacement);
+    putOnMat(h,code,{x:0,z:60});
+    const setup=groundSetupPlayback(h.players[1]);
+    expect(setup.actor.file).toBe(12168);
+    expect(setup.receiver.file).toBe(file);
+    expect(clipDefinition(12168)).toMatchObject({length:10,timingSource:"engine-csv"});
+  });
+
+  it.each([
+    {slot:236,owner:1,code:46,z:-75,pair:[15909,15910],continuation:[]},
+    {slot:238,owner:0,code:47,z:75,pair:[15975,15976],continuation:[15977,15978]},
+    {slot:240,owner:0,code:46,z:75,pair:[16422,16423],continuation:[]},
+    {slot:246,owner:0,code:45,z:75,pair:[16133,16134],continuation:[16135,16136]},
+  ])("runs ground setup into reviewed slot $slot with on-demand clips",async ({slot,owner,code,z,pair,continuation})=>{
+    // A resident but unreviewed continuation must still fail the placement gate.
+    if(slot===236)await clips.load([15911,15912]);
+    const load=vi.fn(clips.load);
+    const h=previewMatch(catalogPlacement,66,load,42n,[roster[owner],roster[1-owner]]);
+    putOnMat(h,code,{x:0,z});
+    const [actor,target]=h.players;
+    const targetPose=animationFile(target);
+    expect(h.preview.mat.requestGroundGrapple(actor,target,h.match)).toBe(true);
+    expect(leaves(h)).toEqual([70,71]);
+    expect(files(h)).toEqual([12168,targetPose]);
+    updates(h,9);
+    expect(load).not.toHaveBeenCalled();
+    updates(h,1);
+    expect(h.preview.loadingMove,h.preview.handoffReason ?? undefined).toBe(true);
+    expect(leaves(h)).toEqual([70,71]);
+    await vi.waitFor(()=>expect(h.preview.loadingMove).toBe(false));
+    expect(load.mock.calls.flat(2)).toEqual([...pair,...continuation]);
+    updates(h,1);
+    expect(leaves(h)).toEqual([85,86]);
+    expect(files(h)).toEqual(pair);
+    expect(actor.engagement?.move?.move.slot).toBe(slot);
+    if(slot===236){
+      updateUntil(h,()=>h.preview.handoffReason==="Missing hold continuation");
+      expect(leaves(h)).toEqual([85,86]);
+      expect(h.preview.mat.pending(actor)).toBe("hold continuation");
+      expect(load.mock.calls.flat(2)).toEqual(pair);
+      return;
+    }
+    if(slot===240){
+      updateUntil(h,()=>actor.state===48);
+      expect(leaves(h)).toEqual([48,49]);
+      return;
+    }
+    updateUntil(h,()=>actor.state===72 || actor.state===68);
+    expect(files(h)).toEqual(continuation);
+    expect(h.preview.nextSlot).toBe(slot===238 ? 319 : 322);
+    if(slot!==238)return;
+    expect(leaves(h)).toEqual([72,73]);
+    updates(h,h.preview.mat.submissionSnapshot(target)!.remaining);
+    expect(leaves(h)).toEqual([72,73]);
+    expect(h.preview.mat.submissionSnapshot(target)?.remaining).toBe(0);
+    updates(h,1);
+    expect(leaves(h)).toEqual([48,49]);
+    expect(h.preview.handoff).toBeNull();
+  });
+
+  it("reports Missing ground move for Rock's unreviewed slot 236 without loading it",()=>{
+    const load=vi.fn(clips.load);
+    const h=previewMatch(catalogPlacement,66,load);
+    putOnMat(h,46,{x:0,z:-75});
+    const [actor,target]=h.players;
+    expect(h.preview.mat.requestGroundGrapple(actor,target,h.match)).toBe(true);
+    updates(h,10);
+    expect(leaves(h)).toEqual([70,71]);
+    expect(h.preview.handoffReason).toBe("Missing ground move");
+    expect(load).not.toHaveBeenCalled();
+  });
+});
 
 describe("strike preview data boundary",()=>{
   it("loads numeric actor clips, taunt clips and both counter halves for the first four roster profiles",async()=>{

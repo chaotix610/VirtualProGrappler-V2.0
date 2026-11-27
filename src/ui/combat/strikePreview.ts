@@ -21,6 +21,8 @@ import type { RegionHooks } from "@/game/combat/hooks";
 import { Locomotion } from "@/game/combat/locomotion";
 import type { Match } from "@/game/combat/Match";
 import { Mat } from "@/game/combat/mat";
+import { GROUND_GRAPPLE_RANGE } from "@/game/combat/matRules";
+import type { RefereeCount } from "@/game/combat/matRules";
 import type { PairedMoveOptions } from "@/game/combat/pairedMoves";
 import { Recovery } from "@/game/combat/recovery";
 import { GIANT_WEIGHT_CLASS } from "@/game/combat/reversalRules";
@@ -29,10 +31,13 @@ import { CombatSpirit } from "@/game/combat/spirit";
 import { StrikeCombat } from "@/game/combat/strikeCombat";
 import { runningAt } from "@/game/combat/strikeGeometry";
 import { Taunts } from "@/game/combat/taunts";
+import { STATE } from "@/game/combat/types";
 import type { Wrestler } from "@/game/combat/Wrestler";
 import { combatCatalog } from "@/data/combat/catalog";
 import { frontGrappleClips } from "@/data/combat/frontGrappleClips";
 import type { FrontClipGap } from "@/data/combat/frontGrappleClips";
+import { groundGrappleClips } from "@/data/combat/groundGrappleClips";
+import { groundSetupPlayback, matReleasePlayback, pinCoverPlayback, rolloverPlayback } from "@/data/combat/matPlayback";
 import { movementData, ringGeometry } from "@/data/combat/movement";
 
 /** Development probe for live combat; pauses at missing move and state selectors. */
@@ -57,8 +62,10 @@ export class StrikePreview {
   wrenchEffects=0;
   blockEffects=0;
   freshCuts=0;
+  sandboxRefereeCount:RefereeCount|null=null;
   private readonly loadingMoves=new Set<Engagement>();
   private readonly moveLoads=new WeakMap<Engagement,{slot:number;result:"loading"|FrontClipGap|null}>();
+  private readonly groundLoads=new WeakMap<Engagement,{result:"loading"|"missing"|null}>();
 
   constructor(clips:ClipLibrary,radii:readonly number[],placement:PairedMoveOptions["placement"],
     private readonly loadMoveClips: (files:readonly number[])=>Promise<void> = async files=>{
@@ -162,17 +169,24 @@ export class StrikePreview {
       clips,
       catalog:combatCatalog,
       moves:this.combat.counters.moves,
-      placement,
+      placement:file=>{
+        const clip=combatCatalog.clip(file);
+        if(clip.path.startsWith("assets/animations/moves/ground/") && clip.placement?.status!=="likely") {
+          throw new Error(`Ground animation file ${file} lacks reviewed placement`);
+        }
+        return placement(file);
+      },
       spirit:this.spirit,
       condition:this.condition,
       walls:ringGeometry.walls,
-      refereeCount:()=>null,
-      pinPlayback:()=>null,
-      releasePlayback:()=>null,
+      refereeCount:()=>this.sandboxRefereeCount,
+      pinPlayback:(actor,receiver,_match,manual)=>pinCoverPlayback(actor,receiver,manual),
+      releasePlayback:matReleasePlayback,
       submissionCrawl:()=>null,
-      groundSetup:()=>null,
+      groundSetup:(_actor,receiver)=>groundSetupPlayback(receiver),
+      groundMoveResources:(pair,owner,attack)=>this.preflightGroundMove(pair,owner,attack),
       groundDrag:()=>null,
-      rollover:()=>null,
+      rollover:rolloverPlayback,
       onHoldDamage:()=>{this.wrenchEffects++;},
       onNextSlot:slot=>{this.nextSlot=slot;},
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
@@ -247,6 +261,28 @@ export class StrikePreview {
 
   get loadingMove():boolean { return this.loadingMoves.size>0; }
 
+  canStartSandboxPin(actor:Wrestler):boolean {
+    const body=actor.body,target=body?.focus;
+    return Boolean(actor.state===STATE.STANDING && !actor.engagement && body && target?.body?.available
+      && target.state===STATE.LYING && !target.engagement && !target.posture.sitting && !target.posture.faceDown
+      && (body.loc.bits & target.body.loc.bits) && distance(body.pelvis,target.body.pelvis)<GROUND_GRAPPLE_RANGE);
+  }
+
+  startSandboxPin(actor:Wrestler,match:Match):void {
+    if(this.canStartSandboxPin(actor))this.mat.startPin(actor,actor.body!.focus!,match);
+  }
+
+  private preflightGroundMove(pair:Engagement,owner:Wrestler,attack:AttackMove):"loading"|"missing"|null {
+    const current=this.groundLoads.get(pair);
+    if(current)return current.result;
+    const files=groundGrappleClips(owner.moveset!,attack,combatCatalog);
+    if(!files)return "missing";
+    const request:{result:"loading"|"missing"|null}={result:"loading"};
+    this.groundLoads.set(pair,request);
+    this.stageClips(pair,new Map(files.map(file=>[file,"missing"] as const)),gap=>{request.result=gap;});
+    return "loading";
+  }
+
   private preflightMove(pair:Engagement,choice:LockupMoveChoice,attack:AttackMove):"loading"|FrontClipGap|null {
     const current=this.moveLoads.get(pair);
     if(current?.slot===choice.slot) {
@@ -273,14 +309,18 @@ export class StrikePreview {
     // is paused between those updates while the browser fetches the selected files.
     const request:{slot:number;result:"loading"|FrontClipGap|null}={slot:choice.slot,result:"loading"};
     this.moveLoads.set(pair,request);
+    this.stageClips(pair,files,gap=>{request.result=gap;});
+    return "loading";
+  }
+
+  private stageClips<Gap extends string>(pair:Engagement,files:ReadonlyMap<number,Gap>,complete:(gap:Gap|null)=>void):void {
     this.loadingMoves.add(pair);
     const entries=[...files];
     void Promise.allSettled(entries.map(async ([file])=>this.loadMoveClips([file]))).then(results=>{
       const failed=results.findIndex(result=>result.status==="rejected");
-      request.result=failed===-1 ? null : entries[failed][1];
+      complete(failed===-1 ? null : entries[failed][1]);
       this.loadingMoves.delete(pair);
     });
-    return "loading";
   }
 
   private stop(w:Wrestler,reason:string|null=null):void {
@@ -293,6 +333,7 @@ export class StrikePreview {
   reset():void {
     this.spirit.reset();this.condition.reset();this.mat.reset();
     this.loadingMoves.clear();
+    this.sandboxRefereeCount=null;
     this.handoff=null;this.handoffState=null;this.nextSlot=null;this.handoffReason=null;
     this.strikeEffects=0;this.pairedEffects=0;this.wrenchEffects=0;this.blockEffects=0;this.freshCuts=0;
   }

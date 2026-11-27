@@ -434,7 +434,7 @@ D-pad/A inputs for the variant. No attack clip is selected while pending.
 |---|---|---|
 |**Run**|—|run (3); over a downed wrestler, step over (158)|
 |**R**|—|guard (76), pick up (56), out of the corner (58), or 64|
-|**A**|a lying opponent within 100|ground grapple (70 / 71; §6.4)|
+|**A**|an opponent in state 49 within 100|ground grapple (70 / 71; §6.4)|
 |**A**|otherwise|grapple attempt (80)|
 |**L**|no other L action applies|grapple block (107); one branch plays 9, a fallback that type 1 strikes always hit [Inferred purpose]|
 |**C‑Left**|opponent stuck in the corner, within 120|60 / 61|
@@ -573,14 +573,25 @@ The guard and blocking, strike counters (guard timing), the kick catch, dazed co
 
 ## 7. Timers [Confirmed]
 
-All count down 1 per update, floor at 0. Unless noted, mashing (A, B, L or R, accepted at most every 3 updates) takes 1 extra off for every 4th accepted press.
+Timers count down 1 per update. Stun and get-up timers floor at zero. Unless
+noted, mashing (A, B, L or R, accepted at most every 3 updates) takes 1 extra
+off for every 4th accepted press.
 
 **VPG rounding decision:** for stun and get-up durations, floor the **final
 computed result**, then clamp to zero. Keep fractional intermediate divisions;
-for get-up time, apply any location multiplier before flooring. This decision
-does not resolve the separate below-zero pin/submission termination conflict.
+for get-up time, apply any location multiplier before flooring.
 Countdowns run in each wrestler's final timer region (§2), once per update;
 state reruns reuse input and do not tick the clocks again.
+
+**Approved Package G resolutions**
+
+- **C1.** Pin kick-out and submission escape occur strictly below zero. A
+  tilted stick can hold a pin countdown at zero.
+- **C2.** Compute the submission escape duration once at hold entry with the
+  health formula in DAMAGE-SYSTEM.md §7.
+- **C3.** Both pins and submissions use ring-rope wall contact for rope breaks.
+- **C4.** Ground grapple, rollover and manual cover entry require state 49 on
+  the target. States 79 and 153 are ineligible.
 
 ### 7.1 Stun Timers
 
@@ -875,14 +886,15 @@ with the numeric table, six-update positioning, full pick clocks, release and mo
 dispatch. Required contact/setup/release and recovery selectors still report
 missing source choices. Tap/hold A previews the grab until its first missing
 contact query; A+B during an ordinary grab follows the strike path. Milestone 5
-is not complete while those source inputs are absent. Milestone 8 registers **54/55, 68/69, 70/71,
-72/73 and 74/75**. Available hold continuations now play; ground setup/drag,
-rollover, pin-cover/release, submission crawl and referee-count hooks remain
-missing in the preview. Standing A near a lying opponent tries the ground
-path; C-Left requests a rollover. The approved 15021 compromise and derived
-15023 hold placement are in the catalog; their real-clip handoff passes
-headlessly, with browser review pending. Other missing placement still fails explicitly. See the handoff
-for all 50 installed leaves and the remaining mat rule questions.
+is not complete while those source inputs are absent. Milestone 8 registers
+**54/55, 68/69, 70/71, 72/73 and 74/75**. Standing A near an opponent in 49
+starts the kneeling ground setup, and C-Left requests a rollover. Package G
+plays four reviewed ground move openings, the Sitting Reverse Armbar and
+Mahistrol Cradle continuations, four rollover approaches and four manual
+cover approaches. Head Pound pauses at its unreviewed continuation.
+Submission escape and rope break release immediately to 48/49. Ground drag
+and submission crawl still need source inputs. Referee count remains a
+director hook, with an opt-in count in the sandbox.
 
 ---
 

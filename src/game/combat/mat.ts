@@ -8,6 +8,7 @@
 import type { MoveRecord } from "../../data/combat/types";
 import { AnimationPlayer } from "./animation";
 import type { AnimationClip, ClipLibrary } from "./animation";
+import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
 import { wallPush, wallSphere } from "./collision";
 import type { CombatCondition } from "./condition";
@@ -50,6 +51,8 @@ export interface PinCoverPlan {
   readonly actor: MatPlayback;
   readonly receiver: MatPlayback;
   readonly placement?: PairPlacement;
+  readonly entry?: { readonly actor: MatPlayback; readonly receiver: MatPlayback };
+  readonly anchorReceiver?: boolean;
 }
 
 export interface GroundGrappleSetup {
@@ -62,9 +65,10 @@ export interface RolloverPlan {
   readonly actor: MatPlayback;
   readonly receiver: MatPlayback;
   readonly placement?: PairPlacement;
+  readonly anchorReceiver?: boolean;
 }
 
-export type MatReleaseReason = "kickOut" | "escape" | "ropeBreak";
+export type MatReleaseReason = "kickOut" | "escape" | "ropeBreak" | "release";
 
 export type MatReleasePlan =
   | {
@@ -73,6 +77,8 @@ export type MatReleasePlan =
     readonly receiver: MatPlayback;
     readonly actorState?: number;
     readonly receiverState?: number;
+    readonly placement?: PairPlacement;
+    readonly anchorReceiver?: boolean;
   }
   | {
     readonly kind: "immediate";
@@ -85,6 +91,7 @@ export type MatGap =
   | "pin playback"
   | "referee count"
   | "pin kick-out"
+  | "pin release"
   | "submission escape"
   | "submission crawl"
   | "rope break"
@@ -103,6 +110,7 @@ export interface MatDefeat {
 }
 
 export interface PinSnapshot {
+  readonly phase: "entry" | "hold" | "release" | "defeat";
   readonly remaining: number;
   readonly acceptedPresses: number;
   readonly updatesAtTwo: number;
@@ -131,10 +139,11 @@ export interface MatOptions {
   readonly walls?: readonly Wall[];
   readonly ropeBreakEnabled?: () => boolean;
   readonly refereeCount: (pair: Engagement, match: Match) => RefereeCount | null;
-  readonly pinPlayback?: (actor: Wrestler, receiver: Wrestler, match: Match) => PinCoverPlan | null;
+  readonly pinPlayback?: (actor: Wrestler, receiver: Wrestler, match: Match, manual: boolean) => PinCoverPlan | null;
   readonly releasePlayback: (pair: Engagement, reason: MatReleaseReason, match: Match) => MatReleasePlan | null;
   readonly submissionCrawl?: (pair: Engagement, match: Match) => Vec2 | false | null;
   readonly groundSetup: (actor: Wrestler, receiver: Wrestler, atHead: boolean, match: Match) => GroundGrappleSetup | null;
+  readonly groundMoveResources?: (pair: Engagement, owner: Wrestler, attack: AttackMove) => "loading" | "missing" | null;
   readonly groundDrag?: (pair: Engagement, match: Match) => (() => void) | null;
   readonly rollover?: (actor: Wrestler, receiver: Wrestler, match: Match) => RolloverPlan | null;
   readonly atHead?: (actor: Wrestler, receiver: Wrestler) => boolean;
@@ -157,6 +166,9 @@ interface ActivePin {
   readonly receiver: Wrestler;
   readonly actorPlayback: MatPlayback;
   readonly receiverPlayback: MatPlayback;
+  readonly entry: PinCoverPlan["entry"];
+  readonly entryComplete: [boolean, boolean];
+  entering: boolean;
   readonly record: MoveRecord | null;
   readonly parentRecord: MoveRecord | null;
   readonly pinHold: boolean;
@@ -198,6 +210,7 @@ interface ActiveGroundGrapple {
   readonly lastTick: [number, number];
   readonly complete: [boolean, boolean];
   stealRequested: boolean;
+  executing: boolean;
   finished: boolean;
 }
 
@@ -215,6 +228,7 @@ interface ActiveRollover {
 function releaseGap(reason: MatReleaseReason): MatGap {
   if (reason === "kickOut") return "pin kick-out";
   if (reason === "escape") return "submission escape";
+  if (reason === "release") return "pin release";
   return "rope break";
 }
 
@@ -340,6 +354,7 @@ export class Mat {
     const active = this.pins.get(w);
     if (!active) return null;
     return Object.freeze({
+      phase: active.entering ? "entry" : active.defeated ? "defeat" : active.pendingRelease ? "release" : "hold",
       remaining: active.timer.remaining,
       acceptedPresses: active.timer.acceptedPresses,
       updatesAtTwo: active.timer.updatesAtTwo,
@@ -398,8 +413,8 @@ export class Mat {
           );
         };
       }
-      const plan = this.options.pinPlayback?.(move.actor, move.receiver, match) ?? null;
-      if (!plan || !this.canPlayPair(plan.actor.file, plan.receiver.file, plan.placement)) {
+      const plan = this.options.pinPlayback?.(move.actor, move.receiver, match, false) ?? null;
+      if (!plan || !this.canPlayCover(plan)) {
         this.reportGap(move.actor, "pin playback", match);
         return null;
       }
@@ -479,8 +494,9 @@ export class Mat {
         this.hasUpdatedThisTick(actor, match) && this.hasUpdatedThisTick(receiver, match),
       );
     }
-    const plan = this.options.pinPlayback?.(actor, receiver, match) ?? null;
-    if (!plan || !this.canPlayPair(plan.actor.file, plan.receiver.file, plan.placement)) {
+    if (receiver.state !== STATE.LYING) return null;
+    const plan = this.options.pinPlayback?.(actor, receiver, match, true) ?? null;
+    if (!plan || !this.canPlayCover(plan)) {
       this.reportGap(actor, "pin playback", match);
       return null;
     }
@@ -497,6 +513,15 @@ export class Mat {
       existing,
       this.hasUpdatedThisTick(actor, match) && this.hasUpdatedThisTick(receiver, match),
     );
+  }
+
+  /** Release a completed cover at the pinner's request. */
+  requestPinRelease(actor: Wrestler): boolean {
+    const active = this.pins.get(actor);
+    if (!active || active.actor !== actor || active.pinHold || active.entering || active.finished
+        || active.defeated || active.pendingRelease) return false;
+    active.pendingRelease = "release";
+    return true;
   }
 
   /** Direct pin-type hold entry (74/75). */
@@ -568,7 +593,7 @@ export class Mat {
       || !actor.moveset
       || !target.body?.available
       || target.engagement
-      || !target.posture.lying
+      || target.state !== STATE.LYING
       || !(actor.body.loc.bits & target.body.loc.bits)
       || distance(actor.body.pelvis, target.body.pelvis) >= GROUND_GRAPPLE_RANGE
     ) {
@@ -576,7 +601,7 @@ export class Mat {
     }
     const atHead = this.resolveAtHead(actor, target);
     const setup = this.options.groundSetup(actor, target, atHead, match);
-    if (!setup || setup.actor.loop || setup.receiver.loop || !this.canPlayPair(setup.actor.file, setup.receiver.file, setup.placement)) {
+    if (!setup || setup.actor.loop || !this.canPlayPair(setup.actor.file, setup.receiver.file, setup.placement)) {
       this.reportGap(actor, "ground setup", match);
       return true;
     }
@@ -594,6 +619,7 @@ export class Mat {
       lastTick: [-1, target.ranThisUpdate ? match.tick : -1],
       complete: [false, false],
       stealRequested,
+      executing: false,
       finished: false,
     };
     this.grounds.set(actor, active);
@@ -613,7 +639,7 @@ export class Mat {
     if (
       !target?.body?.available
       || target.engagement
-      || !target.posture.lying
+      || target.state !== STATE.LYING
       || !(actor.body.loc.bits & target.body.loc.bits)
       || distance(actor.body.pelvis, target.body.pelvis) >= GROUND_GRAPPLE_RANGE
     ) {
@@ -625,7 +651,7 @@ export class Mat {
       return true;
     }
     this.clearPairGaps(actor, target);
-    if (plan.placement) this.alignReceiver(actor, target, plan.placement);
+    if (plan.placement) this.alignPair(actor, target, plan.placement, plan.anchorReceiver);
     const active: ActiveRollover = {
       actor,
       receiver: target,
@@ -656,7 +682,7 @@ export class Mat {
     existing: Engagement | undefined,
     createdThisTick: boolean,
   ): Engagement {
-    if (plan.placement) this.alignReceiver(actor, receiver, plan.placement);
+    if (plan.placement) this.alignPair(actor, receiver, plan.placement, plan.anchorReceiver);
     const pinnerCond = this.options.condition.snapshot(actor);
     const pinnedCond = this.options.condition.snapshot(receiver);
     const avgDamage30s = this.options.condition.damageLog(receiver, match.tick).average;
@@ -676,6 +702,9 @@ export class Mat {
       receiver,
       actorPlayback: plan.actor,
       receiverPlayback: plan.receiver,
+      entry: plan.entry,
+      entryComplete: [false, false],
+      entering: Boolean(plan.entry),
       record,
       parentRecord,
       pinHold,
@@ -763,7 +792,8 @@ export class Mat {
   private enterPin(w: Wrestler, id: number): void {
     const active = this.pins.get(w);
     if (!active || !w.body) throw new Error(`Enter state ${id} through Mat pin transitions`);
-    this.play(w, w === active.actor ? active.actorPlayback : active.receiverPlayback);
+    const entry = active.entering ? active.entry : undefined;
+    this.play(w, w === active.actor ? entry?.actor ?? active.actorPlayback : entry?.receiver ?? active.receiverPlayback);
   }
 
   private enterSubmission(w: Wrestler): void {
@@ -796,6 +826,17 @@ export class Mat {
     if (match.tick === active.createdAt || active.lastTick[index] === match.tick) return;
     active.lastTick[index] = match.tick;
     this.processedAt.set(w, match.tick);
+
+    if (active.entering) {
+      if (!active.entryComplete[index]) active.entryComplete[index] = this.advanceOnce(w);
+      this.options.afterUpdate?.(w, match);
+      if (active.entryComplete[0] && active.entryComplete[1] && active.lastTick.every(tick => tick === match.tick)) {
+        active.entering = false;
+        this.play(active.actor, active.actorPlayback);
+        this.play(active.receiver, active.receiverPlayback);
+      }
+      return;
+    }
 
     // A pin is a shared clock, not two independent animations. Each member
     // advances its own playback once, while the referee, rope, and escape
@@ -1009,6 +1050,11 @@ export class Mat {
     active.lastTick[index] = match.tick;
     this.processedAt.set(w, match.tick);
 
+    if (active.executing) {
+      this.executeGroundGrapple(pair, active, match);
+      return;
+    }
+
     // Ground setup is intentionally supplied by a hook because source data
     // can identify a legal relationship without identifying every authored
     // contact/placement clip. A missing hook is reported and the sandbox
@@ -1035,17 +1081,24 @@ export class Mat {
       this.gaps.delete(w);
     }
 
-    if (!active.complete[index]) {
+    if (index === 1 && active.setup.receiver.loop) {
+      this.advanceLoop(w);
+      active.complete[index] = true;
+    } else if (!active.complete[index]) {
       if (this.advanceOnce(w)) active.complete[index] = true;
     }
     this.options.afterUpdate?.(w, match);
 
-    if (active.complete[0] && active.complete[1] && !(active.actor.pad.down & BUTTON.C_LEFT)) {
+    // The receiver's pose may loop, but their final reversal input still
+    // belongs to the kneeling window before the move is selected.
+    if (active.complete[0] && active.complete[1] && active.lastTick.every(tick => tick === match.tick)
+        && !(active.actor.pad.down & BUTTON.C_LEFT)) {
       this.executeGroundGrapple(pair, active, match);
     }
   }
 
   private executeGroundGrapple(pair: Engagement, active: ActiveGroundGrapple, match: Match): void {
+    active.executing = true;
     const choice = chooseGroundGrapple({
       actor: active.actor,
       receiver: active.receiver,
@@ -1084,6 +1137,13 @@ export class Mat {
       return;
     }
 
+    const attack = choice.owner.moveset && availableAttack(choice.owner.moveset, choice.slot, this.options.catalog);
+    const resources = attack && this.options.groundMoveResources?.(pair, choice.owner, attack);
+    if (resources === "loading") return;
+    if (resources === "missing") {
+      this.reportGap(active.actor, "ground move", match);
+      return;
+    }
     const startMove = this.tryPreparePairedMove(
       choice.owner,
       choice.slot,
@@ -1094,6 +1154,7 @@ export class Mat {
       STATE.MOVE_RECEIVER,
       pair,
       "move",
+      Boolean(this.options.groundMoveResources),
     );
     if (!startMove) {
       this.reportGap(active.actor, "ground move", match);
@@ -1139,7 +1200,7 @@ export class Mat {
       b.position.x += delta.x;
       b.position.z += delta.z;
       w.frame = animation.frame;
-      if (animation.clip.length - animation.frame < 2) {
+      if (animation.done) {
         active.complete[index] = true;
         b.yaw += animation.clip.endTurn;
         b.loc.applyCode(animation.clip.locationCode ?? 0, b.position);
@@ -1181,7 +1242,7 @@ export class Mat {
       match.release(pair, plan.actorState, plan.receiverState);
       return true;
     }
-    if (plan.actor.loop || plan.receiver.loop || !this.canPlayPair(plan.actor.file, plan.receiver.file)) {
+    if (plan.actor.loop || plan.receiver.loop || !this.canPlayPair(plan.actor.file, plan.receiver.file, plan.placement)) {
       this.reportGap(pair.receiver, releaseGap(reason), match);
       return false;
     }
@@ -1191,6 +1252,7 @@ export class Mat {
       lastTick: [match.tick, match.tick],
       complete: [false, false],
     });
+    if (plan.placement) this.alignPair(pair.actor, pair.receiver, plan.placement, plan.anchorReceiver);
     this.play(pair.actor, plan.actor);
     this.play(pair.receiver, plan.receiver);
     match.setState(pair.actor, pair.actor.state, 2);
@@ -1217,7 +1279,9 @@ export class Mat {
       w.setEndPosture(clip.endCode);
     }
     this.options.afterUpdate?.(w, match);
-    if (release.complete[0] && release.complete[1]) {
+    // The shorter clip can finish earlier. Both wrestlers must consume their
+    // paired turn before entering recovery so neither can skip state 49.
+    if (release.complete[0] && release.complete[1] && release.lastTick.every(tick => tick === match.tick)) {
       markFinished();
       const actorState = release.plan.actorState ?? endState(pair.actor.body!.animation!.clip.endCode);
       const receiverState = release.plan.receiverState ?? endState(pair.receiver.body!.animation!.clip.endCode);
@@ -1311,12 +1375,39 @@ export class Mat {
     receiverState: number,
     existing: Engagement,
     kind: EngagementKind,
+    anchorReceiver = false,
   ): (() => Engagement) | null {
     try {
-      return this.options.moves.prepare(owner, slot, actor, receiver, match, actorState, receiverState, existing, kind);
+      const start = this.options.moves.prepare(owner, slot, actor, receiver, match, actorState, receiverState, existing, kind);
+      if (!anchorReceiver) return start;
+      const attack = availableAttack(owner.moveset!, slot, this.options.catalog)!;
+      const placement = this.options.placement(attack.master.receiverFile);
+      return () => {
+        this.alignPair(actor, receiver, placement, true);
+        return start();
+      };
     } catch {
       return null;
     }
+  }
+
+  private canPlayCover(plan: PinCoverPlan): boolean {
+    const { actor, receiver, placement, entry } = plan;
+    return this.canPlayPair(actor.file, receiver.file, placement) &&
+      (!entry || (!entry.actor.loop && !entry.receiver.loop && this.canPlayPair(entry.actor.file, entry.receiver.file)));
+  }
+
+  private alignPair(actor: Wrestler, receiver: Wrestler, placement: PairPlacement, anchorReceiver = false): void {
+    if (!anchorReceiver) {
+      this.alignReceiver(actor, receiver, placement);
+      return;
+    }
+    const a = actor.body!, b = receiver.body!;
+    a.yaw = b.yaw - placement.yaw;
+    const offset = rotate(placement.translation, a.yaw);
+    a.position.x = b.position.x - offset.x;
+    a.position.y = b.position.y - offset.y;
+    a.position.z = b.position.z - offset.z;
   }
 
   private alignReceiver(actor: Wrestler, receiver: Wrestler, placement: PairPlacement): void {

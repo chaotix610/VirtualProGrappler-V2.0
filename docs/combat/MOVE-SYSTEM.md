@@ -336,14 +336,12 @@ and no link slot. Supplied footage (`counters-1b.mp4`) shows an arm-catching
 takedown into a ground submission, consistent with continuation record **887**,
 files **15022/15023**. The ending resolver hands this to **72/73** with its
 allocated continuation (slot **312** for The Rock's counter slot **191**).
-Milestone 8's `Mat` module now plays available hold continuations, applies
-31-update wrench damage and runs escape/tap-out checks. The preview no longer
-stops solely on entering 72/73; it stops when a required crawl/release or other
-selector is absent. The user-approved numerical placement for receiver file
-**15021** and derived continuation **15023** is in the catalog. The real-clip
-handoff into the hold passes headlessly; the clips' authored split is not
-pose-continuous, and the test checks that jump exactly (decision log §22).
-Browser review is still pending. The parry 180
+Milestone 8's `Mat` module plays available hold continuations, applies
+31-update wrench damage and runs escape and tap-out checks. Escape and rope
+break return 72/73 to 48/49. Submission crawl remains an explicit source gap.
+The approved receiver placement for **15021** and derived placement for
+**15023** are in the catalog. The real-clip test measures the authored pose
+jump into the hold (decision log §22). The parry 180
 (15346/15347) now has a reviewed `hypothesis` placement and plays with real
 clips into the automatic Austin Punch.
 
@@ -431,12 +429,12 @@ K; it does not reduce the stored consecutive-knockdown count (Blueprint §7.2).
 
 ## 9. Pins [Confirmed]
 
-**Current implementation:** `matRules.ts` implements the timer below, sampled
-mashing and strictly below-zero expiry; `mat.ts` installs 68/69 and pin-type
-holds 74/75, tracks prior pins and exposes pinfall callbacks. The preview's
-referee count, cover and release selectors are missing. The zero-floor versus
-below-zero contradiction remains open in the decision log; this describes
-code behavior, not a newly approved reconciliation.
+**Current implementation:** `matRules.ts` implements the timer and sampled
+mashing. The preview uses four shared cover approaches in 68/69. Manual covers
+play entry before the hold loop. Kick-out sends both wrestlers to 49, and
+release sends the pinner to 48 and the target to 49. Pin-type holds use 74/75.
+The count and match result remain director-owned. The sandbox offers an opt-in
+count of zero to exercise kick-out.
 
 ### 9.1 The Kick-Out Timer
 
@@ -473,6 +471,15 @@ $$
 - Below 0 → **kick-out**, unless his stick is tilted that update (then it holds at 0).
 - **Rope break**: with the rule on and the pinned wrestler in the ring, touching the ropes breaks the pin.
 - **The count**: the referee counts once every 30 updates; at 3 the pin wins. **[Inferred]** that this ends the match.
+
+**Approved Package G resolutions**
+
+- **C1.** Both pin and submission countdowns end strictly below zero.
+- **C2.** Compute submission escape time once at hold entry using the written
+  health formula in DAMAGE-SYSTEM.md §7.
+- **C3.** Both pins and submissions use ring-rope wall contact for rope breaks.
+- **C4.** Manual covers, ground grapples and rollovers require the target to be
+  in state 49. States 79 and 153 are ineligible.
 
 ### 9.3 What It Means
 
@@ -763,4 +770,4 @@ moves.json v3                                    ▼
     - the open movement items (MOVEMENT.md §9).
 6. **Scope.** Weapons, ladders, the cage, tag partners, the referee's own states and the entrance overlay are in No Mercy's state list but not yet planned for VPG.
 7. **New running evade.** L's duck-around action is distinct from R's state 6/slot 208 Roll/Cartwheel. Its numeric mapping and timing are missing (REVERSALS.md §7.5).
-8. **Reaction probabilities and timers.** The source dazed weak-strike row in §10.2 for health 32–63 totals 900/1000; the approved, implemented provisional row is **500/200/300**. Original source values remain untraced; do not reopen the approved stand-in as an unanswered choice. Pin timer termination below zero (§9) still conflicts with Blueprint §7's blanket zero floor; see the implementation decisions.
+8. **Reaction probabilities and timers.** The source dazed weak-strike row in §10.2 for health 32–63 totals 900/1000. The approved provisional row is **500/200/300**. Original source values remain untraced. Package G resolves the hold timer and mat eligibility rules in §9.2.

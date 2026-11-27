@@ -5,7 +5,7 @@ import { attackEnding, ContinuationResolutionError } from "@/game/combat/moveEnd
 import { clipDefinition, clipGap } from "./animations";
 import type { ResolvedMoveset } from "./types";
 
-export type FrontClipGap = "lock-up move" | "lock-up reversal" | "lock-up continuation" | "pin playback";
+export type FrontClipGap = "lock-up move" | "lock-up reversal" | "lock-up continuation";
 type ClipPlan = { readonly files: ReadonlyMap<number, FrontClipGap> } | { readonly gap: FrontClipGap };
 interface FrontGrappleEndingContext {
   readonly actorMoveset: ResolvedMoveset;
@@ -44,7 +44,7 @@ export function frontGrappleClips(
       case "lockup":
         return null;
       case "pin":
-        if (!end.continuation) return "pin playback";
+        if (!end.continuation) return null; // Shared pin playback is loaded with the preview.
         return hasPair(end.continuation, "lock-up continuation") ? null : "lock-up continuation";
       case "hold":
         return hasPair(end.continuation, "lock-up continuation") ? null : "lock-up continuation";

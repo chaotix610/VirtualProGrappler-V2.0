@@ -20,6 +20,7 @@ import type { Match } from "./Match";
 import type { PairedMoves } from "./pairedMoves";
 import type { StateRegistry } from "./stateRegistry";
 import type { Wrestler } from "./Wrestler";
+import { STATE } from "./types";
 
 export type HoldBits = Engagement["hold"];
 export type ContactHold = Pick<HoldBits, "back" | "turnbuckle" | "defenderOnApron" | "attackerOnApron">;
@@ -125,7 +126,7 @@ export class Grapples {
   request(w: Wrestler, match: Match): boolean {
     if(w.state!==1 || w.engagement)return false;
     const target=w.body?.focus;
-    if(target?.posture.lying && !target.engagement && target.body?.available && w.body && Boolean(w.body.loc.bits&target.body.loc.bits) && distance(w.body.pelvis,target.body.pelvis)<100) {
+    if(target?.state===STATE.LYING && !target.engagement && target.body?.available && w.body && Boolean(w.body.loc.bits&target.body.loc.bits) && distance(w.body.pelvis,target.body.pelvis)<100) {
       if(this.options.groundGrapple)return this.options.groundGrapple(w,target,match);
       this.missing(w,"ground grapple",match);return true; // Milestone 8 owns 70/71.
     }

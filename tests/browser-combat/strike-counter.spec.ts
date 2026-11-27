@@ -141,6 +141,9 @@ test("real combat input reaches both reviewed counters and their links", async (
   await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0. Debug skeletons use AKI Man hit bounds.", { exact: true })).toBeVisible();
   await expect(page.getByRole("status")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("15022-15023-hold.png") });
+  // Rock is in ring-rope contact from this approach and breaks the hold.
+  await step(page);
+  await assertPair(page, [49, 48], [12520, 12519]);
   checkRuntime();
 });
 
@@ -196,6 +199,27 @@ async function startFrontLockup(page: Page, { strong = false, reversal = false }
     await assertPair(page, [81, 82], [11905, 11906], frame);
   }
   await assertPlacement(page, 74);
+}
+
+async function knockAustinDown(page: Page): Promise<void> {
+  await reset(page);
+  await startFrontLockup(page, { strong: true });
+  await page.keyboard.down("ArrowDown");
+  try { await tap(page, "Escape"); }
+  finally { await page.keyboard.up("ArrowDown"); }
+  await step(page);
+  await assertPair(page, [85, 86], [13539, 13540]);
+  await step(page, 74);
+  await assertPair(page, [48, 49], [12519, 12877]);
+}
+
+async function approachDownedAustin(page: Page): Promise<void> {
+  await knockAustinDown(page);
+  await step(page);
+  await walk(page, "ArrowLeft", 20);
+  await walk(page, "ArrowDown", 7);
+  await step(page);
+  await assertPair(page, [1, 49]);
 }
 
 test("real weak grab positions for six updates and R breaks off through 48", async ({ page }, info) => {
@@ -281,14 +305,7 @@ test("a fresh virtual-pad reversal switches the front grapple roles at t9", asyn
 
 test("real grapple input knocks a wrestler down, runs both get-up phases and allows another attack", async ({ page }, info) => {
   const checkRuntime = await loadPreview(page);
-  await reset(page);
-  await startFrontLockup(page, { strong: true });
-  await page.keyboard.down("ArrowDown");
-  try { await tap(page, "Escape"); }
-  finally { await page.keyboard.up("ArrowDown"); }
-  await step(page);
-  await assertPair(page, [85, 86], [13539, 13540]);
-  await step(page, 74);
+  await knockAustinDown(page);
   const austin = players(page).nth(1);
   await expect(state(austin)).toHaveText("49");
   await expect(motion(austin)).toContainText("animation 12877 /");
@@ -316,6 +333,94 @@ test("real grapple input knocks a wrestler down, runs both get-up phases and all
   await expect(page.getByRole("status")).toHaveCount(0);
   checkRuntime();
 });
+
+test("real C-Left rolls a lying target over and real A takes the reviewed ground hold", async ({ page }) => {
+  const groundFiles: string[] = [];
+  page.on("request", request => {
+    const path = new URL(request.url()).pathname;
+    if (request.resourceType()==="fetch" && path.includes("/moves/ground/") && path.endsWith(".glb")) {
+      groundFiles.push(path.split("/").at(-1)!);
+    }
+  });
+  const checkRuntime = await loadPreview(page);
+  await approachDownedAustin(page);
+  const before = await position(players(page).nth(1));
+  await tap(page, "KeyJ");
+  await assertPair(page, [54, 55], [12366, 12367]);
+  await step(page, 30);
+  // Kane's taunt blocks Austin's get-up after the rollover while Rock moves in.
+  await control(page, 3);
+  await expect(motion(players(page).nth(3))).toContainText("focus P2");
+  await walk(page, "KeyW", 1);
+  await expect(state(players(page).nth(3))).toHaveText("27");
+  await assertPair(page, [48, 49], [12519, 12521]);
+  const after = await position(players(page).nth(1));
+  expect(Math.abs(after.yaw - before.yaw)).toBeCloseTo(180);
+  await control(page, 0);
+  await step(page);
+  await walk(page, "ArrowRight", 7);
+  await step(page);
+  await tap(page, "Enter");
+  await assertPair(page, [70, 71], [12168, 12521]);
+  expect(groundFiles).toEqual([]);
+  await step(page, 10);
+  await assertPair(page, [85, 86], [15975, 15976]);
+  expect(groundFiles.sort()).toEqual([
+    "sitting-reverse-armbar-part-2-target.glb", "sitting-reverse-armbar-part-2.glb",
+    "sitting-reverse-armbar-target.glb", "sitting-reverse-armbar.glb",
+  ]);
+  await step(page, 53);
+  await assertPair(page, [72, 73], [15977, 15978]);
+  const timer=players(page).nth(1).getByText(/^Submission timer \d+$/);
+  const remaining=Number((await timer.innerText()).split(" ").at(-1));
+  await step(page, remaining);
+  await expect(timer).toHaveText("Submission timer 0");
+  await step(page);
+  await assertPair(page, [48, 49], [12519, 12520]);
+  checkRuntime();
+});
+
+for (const outcome of ["kick-out", "release", "missing referee count"] as const) {
+  test(`real knockdown and sandbox cover play entry and hold through ${outcome}`, async ({ page }) => {
+    const checkRuntime=await loadPreview(page);
+    await approachDownedAustin(page);
+    const referee=page.getByRole("checkbox", {name:"Sandbox referee count 0"});
+    await expect(referee).not.toBeChecked();
+    if (outcome !== "missing referee count") await referee.check();
+    await page.getByRole("button", {name:"Sandbox cover focused opponent"}).click();
+    await assertPair(page, [68, 69], [12256, 12257], 0);
+    const austin=players(page).nth(1);
+    await expect(austin.getByText(/^Pin entry · timer \d+$/)).toBeVisible();
+    await step(page, 16);
+    await assertPair(page, [68, 69], [12258, 12259], 0);
+    await expect(page.getByRole("status")).toHaveCount(0);
+
+    if (outcome === "missing referee count") {
+      await step(page);
+      await expect(page.getByRole("status")).toContainText("Missing referee count");
+      await expect(stepButton(page)).toBeDisabled();
+      await assertPair(page, [68, 69], [12258, 12259]);
+    } else if (outcome === "kick-out") {
+      await control(page, 1);
+      await tap(page, "Enter");
+      const timer=austin.getByText(/^Pin hold · timer \d+$/);
+      const remaining=Number((await timer.innerText()).split(" ").at(-1));
+      await step(page, remaining);
+      await expect(timer).toHaveText("Pin hold · timer 0");
+      await step(page);
+      await assertPair(page, [68, 69], [12260, 12261], 0);
+      await step(page, 38);
+      await assertPair(page, [49, 49], [12520, 12520]);
+    } else {
+      await page.getByRole("button", {name:"Sandbox release cover"}).click();
+      await step(page);
+      await assertPair(page, [68, 69], [12262, 12263], 0);
+      await step(page, 36);
+      await assertPair(page, [48, 49], [12519, 12520]);
+    }
+    checkRuntime();
+  });
+}
 
 test("a back grab still pauses at the missing lock-up setup", async ({ page }, info) => {
   const checkRuntime = await loadPreview(page);

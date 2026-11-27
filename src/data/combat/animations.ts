@@ -10,6 +10,7 @@ import fileMap from "#data/animations/animation-file-map.json";
 import engineText from "#data/reference/no-mercy/nm-engine-animations.csv?raw";
 import { requireAsset } from "../assets";
 import type { AnimationClip, ClipLibrary } from "@/game/combat/animation";
+import { DEGREES } from "@/game/combat/geometry";
 import type { Vec3 } from "@/game/combat/geometry";
 import { numericClip } from "./clips";
 import { csvNumber, researchCsv } from "./researchCsv";
@@ -60,6 +61,34 @@ const recoveryFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn
   // UNVERIFIED: HFSM-BLUEPRINT §7.1: tree-of-woe timing stand-ins; playback is deferred to M9.
   [12076,{length:44,endCode:10,endTurn:0}],[12081,{length:28,endCode:21,endTurn:-155}],
 ]);
+// UNVERIFIED: Package G baked half-frames (no nm-engine-animations.csv row)
+const matFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn?:number}>=new Map([
+  [12358,{length:32,endCode:2}],[12359,{length:32,endCode:46,endTurn:Math.PI}],
+  [12360,{length:24,endCode:2}],[12361,{length:24,endCode:46,endTurn:Math.PI}],
+  [12362,{length:32,endCode:2}],[12363,{length:32,endCode:46,endTurn:Math.PI}],
+  [12364,{length:24,endCode:2}],[12365,{length:24,endCode:46,endTurn:Math.PI}],
+  [12366,{length:32,endCode:2}],[12367,{length:32,endCode:47,endTurn:Math.PI}],
+  [12368,{length:24,endCode:2}],[12369,{length:24,endCode:47,endTurn:Math.PI}],
+  [12370,{length:32,endCode:2}],[12371,{length:32,endCode:47,endTurn:Math.PI}],
+  [12372,{length:24,endCode:2}],[12373,{length:24,endCode:47,endTurn:Math.PI}],
+  [12256,{length:16,endCode:0}],[12257,{length:16,endCode:0}],
+  [12258,{length:30,endCode:0}],[12259,{length:30,endCode:0}],
+  [12260,{length:30,endCode:46,endTurn:Math.PI}],[12261,{length:38,endCode:46}],
+  [12262,{length:36,endCode:2}],[12263,{length:13,endCode:46}],
+  [12266,{length:14,endCode:0}],[12267,{length:14,endCode:0}],
+  [12268,{length:30,endCode:0}],[12269,{length:30,endCode:0}],
+  [12270,{length:30,endCode:46}],[12271,{length:30,endCode:46}],
+  [12272,{length:58,endCode:2}],[12273,{length:58,endCode:46}],
+  [12276,{length:18,endCode:0}],[12277,{length:18,endCode:0}],
+  [12278,{length:30,endCode:0}],[12279,{length:30,endCode:0}],
+  [12280,{length:30,endCode:47}],[12281,{length:30,endCode:46}],
+  [12282,{length:45,endCode:2,endTurn:-Math.PI/2}],[12283,{length:26,endCode:46}],
+  [12286,{length:20,endCode:0}],[12287,{length:20,endCode:0}],
+  [12288,{length:30,endCode:0}],[12289,{length:30,endCode:0}],
+  [12290,{length:27,endCode:46}],[12291,{length:27,endCode:46}],
+  [12292,{length:58,endCode:2}],[12293,{length:36,endCode:46}],
+]);
+export const sharedMatFiles:readonly number[]=Object.freeze([...matFallbacks.keys()]);
 const jointNames=catalog.skeleton.map(joint=>joint.node);
 export const jointParents:readonly number[]=Object.freeze(catalog.skeleton.map(joint=>joint.parent===null ? -1 : jointNames.indexOf(joint.parent)));
 export const locomotionFiles:readonly number[]=Object.freeze([
@@ -76,7 +105,7 @@ export interface ClipDefinition {
   readonly endCode:number;
   readonly endTurn:number;
   readonly locationCode:number|null;
-  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback";
+  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback"|"mat-fallback";
   readonly events:AnimationTiming|null;
   readonly placement:{ readonly translation:Vec3; readonly yaw:number; readonly status:string }|null;
 }
@@ -84,7 +113,8 @@ export interface ClipDefinition {
 /** The reason clipDefinition would reject a file, without throwing. */
 export function clipGap(file:number):"identity"|"timing"|null {
   if (!identities.has(file)) return "identity";
-  return animationTimings.has(file) || engineTiming.has(file) || grabFallbacks.has(file) || lockupFallbacks.has(file) || recoveryFallbacks.has(file) ? null : "timing";
+  return animationTimings.has(file) || engineTiming.has(file) || grabFallbacks.has(file) || lockupFallbacks.has(file)
+    || recoveryFallbacks.has(file) || matFallbacks.has(file) ? null : "timing";
 }
 
 export function clipDefinition(file:number):ClipDefinition {
@@ -94,16 +124,18 @@ export function clipDefinition(file:number):ClipDefinition {
   const id=identities.get(file)!,clip=byId.get(id)!;
   const moveTiming=animationTimings.get(file),engine=engineTiming.get(file);
   const recovery=recoveryFallbacks.get(file);
-  const fallback=grabFallbacks.get(file) ?? lockupFallbacks.get(file) ?? recovery;
+  const mat=matFallbacks.get(file);
+  const fallback=grabFallbacks.get(file) ?? lockupFallbacks.get(file) ?? recovery ?? mat;
   const p=clip.placement;
   return Object.freeze({
     file,id,path:`assets/animations/${clip.path}`,playedHalfFrames:clip.played_half_frames,
     length:moveTiming?.length ?? (engine ? csvNumber(engine,"length_updates") : fallback!.length),
     endCode:moveTiming?.endCode ?? (engine ? csvNumber(engine,"end_code") : fallback!.endCode),
     // Engine CSV turns use the opposite sign to glTF +Y yaw (§6, recovery source packet).
-    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : recovery?.endTurn ?? 0),
+    // Convert Package G's authored radian constants to the simulation's degree yaw.
+    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : recovery?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
     locationCode:moveTiming?.locationCode ?? null,
-    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : recovery ? "recovery-fallback" : lockupFallbacks.has(file) ? "lockup-fallback" : "grab-fallback",
+    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockupFallbacks.has(file) ? "lockup-fallback" : "grab-fallback",
     events:moveTiming ?? null,
     placement:p ? Object.freeze({translation:Object.freeze({x:p.translation_m[0]*100,y:p.translation_m[1]*100,z:p.translation_m[2]*100}),yaw:p.yaw_degrees,status:p.status}) : null,
   });

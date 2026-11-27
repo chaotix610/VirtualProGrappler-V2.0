@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905–11908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata.",
+  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905\u201311908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata. Package G adds reviewed shared mat clips and the visually reviewed ground move pairs.",
   "animations": [
     {
       "file": 11737,
@@ -895,6 +895,198 @@
       "clipId": "getting-up-kind-7"
     },
     {
+      "file": 12256,
+      "clipId": "pinning-approach-1-step-1"
+    },
+    {
+      "file": 12257,
+      "clipId": "pinned-approach-1-step-1"
+    },
+    {
+      "file": 12258,
+      "clipId": "pinning-approach-1-step-2"
+    },
+    {
+      "file": 12259,
+      "clipId": "pinned-approach-1-step-2"
+    },
+    {
+      "file": 12260,
+      "clipId": "pinning-approach-1-step-3"
+    },
+    {
+      "file": 12261,
+      "clipId": "pinned-approach-1-step-3"
+    },
+    {
+      "file": 12262,
+      "clipId": "pinning-approach-1-step-4"
+    },
+    {
+      "file": 12263,
+      "clipId": "pinned-approach-1-step-4"
+    },
+    {
+      "file": 12266,
+      "clipId": "pinning-approach-2-step-1"
+    },
+    {
+      "file": 12267,
+      "clipId": "pinned-approach-2-step-1"
+    },
+    {
+      "file": 12268,
+      "clipId": "pinning-approach-2-step-2"
+    },
+    {
+      "file": 12269,
+      "clipId": "pinned-approach-2-step-2"
+    },
+    {
+      "file": 12270,
+      "clipId": "pinning-approach-2-step-3"
+    },
+    {
+      "file": 12271,
+      "clipId": "pinned-approach-2-step-3"
+    },
+    {
+      "file": 12272,
+      "clipId": "pinning-approach-2-step-4"
+    },
+    {
+      "file": 12273,
+      "clipId": "pinned-approach-2-step-4"
+    },
+    {
+      "file": 12276,
+      "clipId": "pinning-approach-3-step-1"
+    },
+    {
+      "file": 12277,
+      "clipId": "pinned-approach-3-step-1"
+    },
+    {
+      "file": 12278,
+      "clipId": "pinning-approach-3-step-2"
+    },
+    {
+      "file": 12279,
+      "clipId": "pinned-approach-3-step-2"
+    },
+    {
+      "file": 12280,
+      "clipId": "pinning-approach-3-step-3"
+    },
+    {
+      "file": 12281,
+      "clipId": "pinned-approach-3-step-3"
+    },
+    {
+      "file": 12282,
+      "clipId": "pinning-approach-3-step-4"
+    },
+    {
+      "file": 12283,
+      "clipId": "pinned-approach-3-step-4"
+    },
+    {
+      "file": 12286,
+      "clipId": "pinning-approach-4-step-1"
+    },
+    {
+      "file": 12287,
+      "clipId": "pinned-approach-4-step-1"
+    },
+    {
+      "file": 12288,
+      "clipId": "pinning-approach-4-step-2"
+    },
+    {
+      "file": 12289,
+      "clipId": "pinned-approach-4-step-2"
+    },
+    {
+      "file": 12290,
+      "clipId": "pinning-approach-4-step-3"
+    },
+    {
+      "file": 12291,
+      "clipId": "pinned-approach-4-step-3"
+    },
+    {
+      "file": 12292,
+      "clipId": "pinning-approach-4-step-4"
+    },
+    {
+      "file": 12293,
+      "clipId": "pinned-approach-4-step-4"
+    },
+    {
+      "file": 12358,
+      "clipId": "rolling-the-target-over-approach-1"
+    },
+    {
+      "file": 12359,
+      "clipId": "rolled-over-by-the-actor-approach-1"
+    },
+    {
+      "file": 12360,
+      "clipId": "rolling-the-target-over-approach-2"
+    },
+    {
+      "file": 12361,
+      "clipId": "rolled-over-by-the-actor-approach-2"
+    },
+    {
+      "file": 12362,
+      "clipId": "rolling-the-target-over-approach-3"
+    },
+    {
+      "file": 12363,
+      "clipId": "rolled-over-by-the-actor-approach-3"
+    },
+    {
+      "file": 12364,
+      "clipId": "rolling-the-target-over-approach-4"
+    },
+    {
+      "file": 12365,
+      "clipId": "rolled-over-by-the-actor-approach-4"
+    },
+    {
+      "file": 12366,
+      "clipId": "rolling-the-target-over-the-other-way-approach-1"
+    },
+    {
+      "file": 12367,
+      "clipId": "rolled-over-by-the-actor-the-other-way-approach-1"
+    },
+    {
+      "file": 12368,
+      "clipId": "rolling-the-target-over-the-other-way-approach-2"
+    },
+    {
+      "file": 12369,
+      "clipId": "rolled-over-by-the-actor-the-other-way-approach-2"
+    },
+    {
+      "file": 12370,
+      "clipId": "rolling-the-target-over-the-other-way-approach-3"
+    },
+    {
+      "file": 12371,
+      "clipId": "rolled-over-by-the-actor-the-other-way-approach-3"
+    },
+    {
+      "file": 12372,
+      "clipId": "rolling-the-target-over-the-other-way-approach-4"
+    },
+    {
+      "file": 12373,
+      "clipId": "rolled-over-by-the-actor-the-other-way-approach-4"
+    },
+    {
       "file": 12519,
       "clipId": "back-to-a-stance-after-an-action-stances"
     },
@@ -1317,6 +1509,54 @@
     {
       "file": 13019,
       "clipId": "rolling-under-the-ropes-kind-6"
+    },
+    {
+      "file": 15909,
+      "clipId": "head-pound"
+    },
+    {
+      "file": 15910,
+      "clipId": "head-pound-target"
+    },
+    {
+      "file": 15975,
+      "clipId": "sitting-reverse-armbar"
+    },
+    {
+      "file": 15976,
+      "clipId": "sitting-reverse-armbar-target"
+    },
+    {
+      "file": 15977,
+      "clipId": "sitting-reverse-armbar-part-2"
+    },
+    {
+      "file": 15978,
+      "clipId": "sitting-reverse-armbar-part-2-target"
+    },
+    {
+      "file": 16133,
+      "clipId": "mahistrol-cradle-upper-body-kneeling"
+    },
+    {
+      "file": 16134,
+      "clipId": "mahistrol-cradle-upper-body-kneeling-target"
+    },
+    {
+      "file": 16135,
+      "clipId": "mahistrol-cradle-upper-body-kneeling-part-2"
+    },
+    {
+      "file": 16136,
+      "clipId": "mahistrol-cradle-upper-body-kneeling-part-2-target"
+    },
+    {
+      "file": 16422,
+      "clipId": "groin-knee-drop"
+    },
+    {
+      "file": 16423,
+      "clipId": "groin-knee-drop-target"
     }
   ]
 }

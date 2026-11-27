@@ -154,7 +154,7 @@ describe("locomotion animation data boundary", () => {
   });
   it("validates the explicit map and loads all 63 entries as 19 numeric joints", () => {
     expect(new Ajv().validate(schema, fileMap)).toBe(true);
-    expect(new Set(fileMap.animations.map(entry => entry.file)).size).toBe(329);
+    expect(new Set(fileMap.animations.map(entry => entry.file)).size).toBe(389);
     expect(locomotionFiles).toHaveLength(63);
     for (const file of locomotionFiles) {
       const clip = clips.get(file);

@@ -7,9 +7,12 @@
  */
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import Ajv2020 from "ajv/dist/2020";
 import movesFile from "../data/combat/moves.json";
 import slotsFile from "../data/combat/move-slots.json";
 import animationsFile from "../data/animations/animations.json";
+import animationSchema from "../data/schemas/animations.schema.json";
+import animationMap from "../data/animations/animation-file-map.json";
 
 interface Animation {
   id: string;
@@ -39,6 +42,23 @@ const categories: Record<string, { id: number; vpg_slot_ids: string[]; vpg_group
 const splitIds = (value: string) => value.split(",");
 
 describe("combat and animation catalog integrity", () => {
+  it("allows the approved shared mat pairs and keeps other shared clips strict", () => {
+    const ajv = new Ajv2020({ strict: false });
+    ajv.addSchema(animationSchema);
+    const validate = ajv.getSchema(`${animationSchema.$id}#/$defs/animation`)!;
+    const isMatFile = (file: number) => (file >= 12358 && file <= 12373) ||
+      [12256, 12266, 12276, 12286].some(start => file >= start && file < start + 8);
+    const matClips = animationMap.animations.filter(({ file }) => isMatFile(file))
+      .map(({ clipId }) => animationsFile.animations.find(clip => clip.id === clipId)!);
+    expect(matClips).toHaveLength(48);
+    for (const clip of matClips) expect(validate(clip), JSON.stringify(validate.errors)).toBe(true);
+    const target = matClips.find(clip => clip.role === "target")!;
+    expect(validate({ ...target, placement: { ...target.placement, raw: { turn_units: 0, distance_units: 0 } } })).toBe(false);
+    expect(validate({ ...target, placement: undefined })).toBe(false);
+    const duplicate = animationsFile.animations.find(clip => clip.id === "pinned-12275")!;
+    expect(validate({ ...duplicate, role: "target", pair: target.pair, placement: target.placement })).toBe(false);
+    expect(validate({ ...duplicate, role: "actor" })).toBe(false);
+  });
   it("has unique slot IDs, move IDs, animation IDs, filenames, and paths", () => {
     for (const values of [
       slots.map((slot) => slot.slot_id),

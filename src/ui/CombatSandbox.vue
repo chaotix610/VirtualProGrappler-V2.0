@@ -18,6 +18,11 @@
       <button v-if="!catalog" :disabled="catalogLoading" @click="loadCatalog">{{ catalogLoading ? 'Loading data…' : 'Inspect combat data' }}</button>
       <span class="tick">Tick <strong>{{ tick }}</strong> · 30 Hz</span>
     </section>
+    <section v-if="strikePreview" class="toolbar" aria-label="Sandbox pin probe">
+      <label><input v-model="sandboxCount" type="checkbox" @change="setSandboxCount" /> Sandbox referee count 0</label>
+      <button :disabled="running || handoff !== null || loadingMove || simulationFailed || !rows[selected]?.canCover" @click="sandboxPin">Sandbox cover focused opponent</button>
+      <button :disabled="running || handoff !== null || loadingMove || simulationFailed || !rows[selected]?.canReleaseCover" @click="sandboxRelease">Sandbox release cover</button>
+    </section>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-if="handoff !== null" role="status">Player {{ handoff + 1 }} reached state {{ strikePreview?.handoffState }}<template v-if="strikePreview?.nextSlot">, next slot {{ strikePreview.nextSlot }}</template>. Preview paused: {{ strikePreview?.handoffReason ?? 'hold or positional gameplay is not implemented yet' }}. Reset to restart.</p>
     <p v-else-if="loadingMove" role="status">Loading selected grapple animations…</p>
@@ -40,6 +45,7 @@
         <p v-if="row.position" class="motion">{{ row.position }} · focus {{ row.focus }}<br />animation {{ row.animation }} · {{ row.location }}</p>
         <p v-if="row.condition" class="motion">{{ row.condition }}<br />{{ row.joints }}</p>
         <p v-if="row.recoveryTimer" class="motion">{{ row.recoveryTimer }}</p>
+        <p v-if="row.matTimer" class="motion">{{ row.matTimer }}</p>
         <dl>
           <dt>Down</dt><dd>{{ row.down }}</dd>
           <dt>Pressed</dt><dd>{{ row.pressed }}</dd>
@@ -124,6 +130,7 @@ const strikePreview = shallowRef<StrikePreview | null>(null);
 const handoff = ref<number|null>(null);
 const simulationFailed = ref(false);
 const loadingMove = ref(false);
+const sandboxCount = ref(false);
 const effects = shallowRef({strikes:0,counters:0,blocks:0,cuts:0});
 let debugScene: CombatDebugScene | undefined;
 let disposed = false;
@@ -169,6 +176,8 @@ function snapshot() {
     const cond = probe?.condition.snapshot(w);
     const sp = probe?.spirit.snapshot(w);
     const timers = probe?.timers.snapshot(w);
+    const pin = probe?.mat.pinSnapshot(w);
+    const submission = probe?.mat.submissionSnapshot(w);
     const flags = cond ? [
       cond.heldLimb !== null ? `hold ${limbNames[cond.heldLimb]}` : null,
       cond.bleeding ? 'bleeding' : null,
@@ -189,6 +198,10 @@ function snapshot() {
         : '',
       recoveryTimer: timers && w.state === 49 ? `Get-up timer ${timers.getUp}`
         : timers && (w.state === 50 || w.state === 51) ? `Stun timer ${timers.stun}` : '',
+      matTimer: w.state === 69 && pin ? `Pin ${pin.phase} · timer ${pin.remaining}`
+        : w.state === 73 && submission ? `Submission timer ${submission.remaining}` : '',
+      canCover: probe?.canStartSandboxPin(w) ?? false,
+      canReleaseCover: w.state === 68 && pin?.phase === "hold",
       down: hex(w.pad.down), pressed: hex(w.pad.pressed), recent: hex(w.pad.recent),
       stick: `${w.pad.stick.x}, ${w.pad.stick.y}${w.pad.stick.tilted ? ' · tilted' : ''}`,
       a: w.pad.tapHold(BUTTON.A), b: w.pad.tapHold(BUTTON.B), cUp: w.pad.tapHold(BUTTON.C_UP),
@@ -226,7 +239,7 @@ function reset(): boolean {
   try {
     const value = seed.value.trim();
     if (!value) throw new Error("Enter an unsigned 64-bit seed.");
-    strikePreview.value?.reset();simulationFailed.value=false;
+    strikePreview.value?.reset();simulationFailed.value=false;sandboxCount.value=false;
     const activeMotion = movement.value ? motion : undefined;
     const next = new Match({ seed: BigInt(value), states: activeMotion?.states, animation: activeMotion });
     const positions = [{ x:-110,z:110 },{ x:110,z:110 },{ x:-110,z:-110 },{ x:110,z:-110 }];
@@ -347,6 +360,17 @@ function updateSimulation() {
   }
 }
 function step() { if (!running.value) { updateSimulation(); refresh(); } }
+function setSandboxCount() {
+  if (strikePreview.value) strikePreview.value.sandboxRefereeCount = sandboxCount.value ? 0 : null;
+}
+function sandboxPin() {
+  strikePreview.value?.startSandboxPin(match.wrestlers[selected.value], match);
+  refresh();
+}
+function sandboxRelease() {
+  strikePreview.value?.mat.requestPinRelease(match.wrestlers[selected.value]);
+  refresh();
+}
 function press(event: PointerEvent, input: VirtualInput) {
   (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   pads[selected.value].setInput(input, true, `screen:${event.pointerId}`);
