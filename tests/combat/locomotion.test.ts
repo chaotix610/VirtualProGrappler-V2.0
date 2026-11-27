@@ -20,7 +20,7 @@ import { CombatTimers } from "../../src/game/combat/combatTimers";
 const clips: ClipLibrary = { get(file): AnimationClip {
   const length = file === 11795 || file === 11796 ? 47 : file === 11860 ? 45 : file === 11953 ? 5 : file === 11954 ? 13 : file === 12519 ? 1 : 18;
   return { file, id: String(file), length, playedHalfFrames: length, endCode: 1,
-    endTurn: file === 11795 ? -90 : file === 11796 ? 90 : 0,
+    endTurn: file === 11795 ? 90 : file === 11796 ? -90 : 0,
     frames: Array.from({ length: length+1 }, () => Array.from({ length: 19 }, () => ({ x: 0, y: 88, z: 0 }))) };
 } };
 

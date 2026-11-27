@@ -15,6 +15,7 @@ import { Body } from "./body";
 import type { BodySetup } from "./body";
 import type { Profile, ResolvedMoveset } from "../../data/combat/types";
 import type { StrikeReaction } from "./reactions";
+import { endPosture } from "./reactionRules";
 import type { EndPosture } from "./reactionRules";
 
 export interface WrestlerOptions {
@@ -41,7 +42,8 @@ export class Wrestler {
   strikeReaction: StrikeReaction | null = null;
   // UNVERIFIED: MOVE-SYSTEM §10.2: the hit-count reset is untraced; retain the capped count.
   strikeHitCount = 0;
-  posture: EndPosture = Object.freeze({lying:false,faceDown:false,sitting:false});
+  private currentPosture: EndPosture = Object.freeze({lying:false,faceDown:false,sitting:false});
+  lastEndCode: number | null = null;
   readonly input = new InputHistory();
   readonly source: PadSource;
   readonly control: ControlHooks;
@@ -65,6 +67,16 @@ export class Wrestler {
   get step(): number { return this.currentStep; }
   get pad(): InputWords { return this.currentPad; }
   get stateRevision(): number { return this.revision; }
+  get posture(): EndPosture { return this.currentPosture; }
+  set posture(posture: EndPosture) {
+    this.currentPosture = posture;
+    this.lastEndCode = null; // An explicit posture override has no authored end code.
+  }
+
+  setEndPosture(code: number): void {
+    this.posture = Object.freeze(endPosture(code));
+    this.lastEndCode = code;
+  }
 
   /** @internal Match is the transition owner. Same-leaf changes are steps, not re-entry. */
   commitState(state: StateId, step: number): void {

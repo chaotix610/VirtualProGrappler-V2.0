@@ -587,12 +587,20 @@
       "clipId": "hit-by-a-strike-other-reaction-kind-2"
     },
     {
+      "file": 12076,
+      "clipId": "hanging-upside-down-in-the-corner"
+    },
+    {
       "file": 12079,
       "clipId": "hit-by-a-strike-other-reaction-kind-3"
     },
     {
       "file": 12080,
       "clipId": "hit-by-a-strike-other-reaction-kind-4"
+    },
+    {
+      "file": 12081,
+      "clipId": "hanging-upside-down-in-the-corner-dropping-down"
     },
     {
       "file": 12084,
@@ -855,12 +863,24 @@
       "clipId": "getting-up-kind-5"
     },
     {
+      "file": 12202,
+      "clipId": "lying-on-the-mat-pose-25"
+    },
+    {
       "file": 12204,
       "clipId": "rolling-on-the-mat-kind-1"
     },
     {
       "file": 12218,
       "clipId": "rolling-on-the-mat-kind-2"
+    },
+    {
+      "file": 12220,
+      "clipId": "getting-up-kind-6"
+    },
+    {
+      "file": 12227,
+      "clipId": "lying-on-the-mat-pose-26"
     },
     {
       "file": 12229,
@@ -871,8 +891,20 @@
       "clipId": "rolling-on-the-mat-kind-4"
     },
     {
+      "file": 12245,
+      "clipId": "getting-up-kind-7"
+    },
+    {
       "file": 12519,
       "clipId": "back-to-a-stance-after-an-action-stances"
+    },
+    {
+      "file": 12520,
+      "clipId": "lying-on-the-mat-pose-27"
+    },
+    {
+      "file": 12521,
+      "clipId": "lying-on-the-mat-pose-28"
     },
     {
       "file": 12531,

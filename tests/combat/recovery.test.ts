@@ -13,7 +13,7 @@ import { CombatTimers } from "../../src/game/combat/combatTimers";
 import { LOCATION } from "../../src/game/combat/location";
 import { Match } from "../../src/game/combat/Match";
 import { Recovery } from "../../src/game/combat/recovery";
-import type { GetUpBlockers, LyingContext, RecoveryOptions, RecoveryPlayback } from "../../src/game/combat/recovery";
+import type { GetUpBlockers, LyingContext, RecoveryOptions, RecoveryPlayback, RecoverySequence } from "../../src/game/combat/recovery";
 import { StateRegistry } from "../../src/game/combat/stateRegistry";
 import type { TimerCondition } from "../../src/game/combat/timerRules";
 
@@ -27,7 +27,7 @@ const clips: ClipLibrary = { get(file): AnimationClip {
 const loop = (file:number): RecoveryPlayback => ({file,loop:true,rootMotion:false});
 const play = (file:number): RecoveryPlayback => ({file,loop:false,rootMotion:true});
 
-// Explicit fixture selectors isolate the state clocks; production has no approved default selectors.
+// Explicit fixture selectors isolate state clocks and missing selector behavior.
 function setup(condition:TimerCondition={health:100,spirit:40,special:false}, library=clips) {
   const states=new StateRegistry(),pad=new VirtualPad(),timers=new CombatTimers(()=>condition);
   for(const id of [1,48,46,47])states.define({id,name:`fixture ${id}`,parent:"Control",update:w=>{if(id===1)timers.standingUpdate(w);}});
@@ -35,10 +35,11 @@ function setup(condition:TimerCondition={health:100,spirit:40,special:false}, li
   let strong:boolean|null=false,force:boolean|null=false,next:79|153|null=79;
   let blockers:GetUpBlockers|null={obstructed:false,opponentTaunting:false,opponentRunningAtYou:false};
   let stunReady=true,lyingReady=true,recoveryReady=true,successReady=true;
+  let sequence:RecoverySequence|null=null;
   const missing=vi.fn(),success=vi.fn();
   let successAction:()=>void=()=>{success();};
   const choose=vi.fn(()=>next);
-  const recover=vi.fn((_w:unknown,state:79|153)=>recoveryReady?play(state===79?12153:12204):null);
+  const recover=vi.fn((_w:unknown,state:79|153)=>recoveryReady?(sequence??play(state===79?12153:12204)):null);
   const options:RecoveryOptions={states,clips:library,timers,condition:()=>condition,
     stunPlayback:w=>stunReady?{waiting:loop(w.state===51?12562:12556),recovering:play(w.state===51?12563:12557)}:null,
     lyingPlayback:()=>lyingReady?loop(12877):null,recoveryPlayback:recover,
@@ -55,7 +56,8 @@ function setup(condition:TimerCondition={health:100,spirit:40,special:false}, li
     force:(value:boolean|null)=>{force=value;},next:(value:79|153|null)=>{next=value;},
     blockers:(value:GetUpBlockers|null)=>{blockers=value;},stunReady:(value:boolean)=>{stunReady=value;},
     lyingReady:(value:boolean)=>{lyingReady=value;},recoveryReady:(value:boolean)=>{recoveryReady=value;},
-    successReady:(value:boolean)=>{successReady=value;},successAction:(value:()=>void)=>{successAction=value;}};
+    successReady:(value:boolean)=>{successReady=value;},successAction:(value:()=>void)=>{successAction=value;},
+    sequence:(value:RecoverySequence)=>{sequence=value;}};
 }
 
 describe("standing stun states 50–52",()=>{
@@ -191,6 +193,26 @@ describe("get-up eligibility, playback and missing choices",()=>{
     expect(s.w.body!.position.y).toBe(0);expect(s.w.body!.loc.bits).toBe(LOCATION.FLOOR);
     expect(s.w.posture).toEqual({lying:false,faceDown:false,sitting:false});expect(s.recovery.pending(s.w)).toBeNull();
     s.match.update();expect(s.w.body!.yaw).toBe(90);
+  });
+
+  it("applies each phase's turn and location without advancing the second phase on a rerun",()=>{
+    const library:ClipLibrary={get:file=>({...clips.get(file),...(file===12153?{endTurn:90,locationCode:2}:{endTurn:-30,endCode:1})})};
+    const s=setup({health:255,spirit:100,special:true},library);
+    s.sequence([play(12153),play(12157)]);
+    s.w.setEndPosture(20);
+    s.match.setState(s.w,49);s.match.update();
+    expect(s.w.lastEndCode).toBe(20);
+    s.ticks(32);
+    s.w.rerun=true;s.match.update();
+    expect([s.w.state,s.w.step,s.w.frame,s.w.body!.animation!.clip.file]).toEqual([79,1,0,12157]);
+    expect(s.w.lastEndCode).toBe(2);
+    expect(s.w.body!.yaw).toBe(90);
+    expect(s.w.body!.loc.bits).toBe(LOCATION.FLOOR);
+    s.ticks(10);
+    expect(s.w.state).toBe(48);expect(s.w.lastEndCode).toBe(1);
+    expect(s.w.body!.yaw).toBe(60);
+    expect(s.w.body!.position.x).toBeCloseTo(10);
+    expect(s.w.body!.position.z).toBeCloseTo(33);
   });
 
   it("honors a supplied 153 choice and its lying end code, with a fresh entry counted once",()=>{

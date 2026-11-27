@@ -16,7 +16,7 @@ import type { Guard } from "./guard";
 import { guardAnswer } from "./guardRules";
 import type { GuardAnswer, GuardDefender } from "./guardRules";
 import type { Match } from "./Match";
-import { HIT, endPosture, endState } from "./reactionRules";
+import { HIT, endState } from "./reactionRules";
 import type { Reactions } from "./reactions";
 import type { StateRegistry } from "./stateRegistry";
 import { hitFromBehind, inHitWindow, jointStrikeConnects, runningAt, strikeCandidates, strikeDirection } from "./strikeGeometry";
@@ -150,7 +150,7 @@ export class Strikes {
     if(player.done) {
       const next=instance.move.record.noReturnToStance?endState(player.clip.endCode):48;
       match.states.get(next);
-      b.yaw+=player.clip.endTurn;b.loc.applyCode(player.clip.locationCode??0,b.position);w.posture=endPosture(player.clip.endCode);
+      b.yaw+=player.clip.endTurn;b.loc.applyCode(player.clip.locationCode??0,b.position);w.setEndPosture(player.clip.endCode);
       match.setState(w,next);
     }
   }

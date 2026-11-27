@@ -60,7 +60,7 @@ describe("strike preview data boundary",()=>{
     expect(files).toContain(12544);expect(files).toContain(12168);expect(files).toContain(11878);expect(files).toContain(11858);expect(files).toContain(11859);
     expect(files).toContain(15022);expect(files).toContain(15023);
     for(const file of [11905,11906,11907,11908])expect(files).toContain(file);
-    for(const file of [11909,11910,11911,11912,13201,13202])expect(files).not.toContain(file);
+    for(const file of [11909,11910,11911,11912,13201,13202,12076,12081,12135,12172,12558,12559])expect(files).not.toContain(file);
     for(const moveset of movesets)for(const slot of [...tauntSlots,...evasionSlots]) {
       const move=availableAttack(moveset,slot,combatCatalog);
       if(move)expect(clips.get(move.master.actorFile).file).toBe(move.master.actorFile);
@@ -102,18 +102,90 @@ describe("strike preview data boundary",()=>{
     const {preview,match,pads,players}=previewMatch();
     vi.spyOn(match.rng,"draw").mockReturnValue(999); // Force the first weak hit's documented stagger branch.
     pads[0].setInput("b",true);pads[0].setInput("b",false);
-    for(let i=0;i<120 && preview.handoff===null;i++)match.update();
+    for(let i=0;i<120 && players[1].state!==51;i++)match.update();
     expect(preview.strikeEffects).toBe(1);
     const defenderCondition=preview.condition.snapshot(players[1]);
     expect(defenderCondition.health).toBeLessThan(255);
     expect(defenderCondition.maxHealth).toBeLessThan(255);
-    expect(preview.handoff).toBe(1);expect([49,51]).toContain(players[1].state);
-    expect(preview.handoffReason).toMatch(/^Missing /);
-    expect(preview.recovery.pending(players[1])).not.toBeNull();
+    expect(players[1].state).toBe(51);expect(preview.handoff).toBeNull();
+    expect(preview.recovery.pending(players[1])).toBeNull();
+    expect(players[1].body!.animation!.clip.file).toBe(12562);
     expect(preview.timers.snapshot(players[1]).stun).toBe(stunDuration({type:2},preview.condition.timerCondition(players[1]))-1);
+    for(let i=0;i<80 && players[1].state!==1;i++)match.update();
+    expect(players[1].state).toBe(1);expect(preview.handoff).toBeNull();
     expect(players[0].input.sampleCount).toBe(match.tick);
     preview.reset();expect(preview.handoff).toBeNull();expect(preview.strikeEffects).toBe(0);
     expect(preview.condition.snapshot(players[1]).health).toBe(255);
+  });
+
+  it("uses each numeric lying pose and falls back by posture when no lying code is available",()=>{
+    const {match,players}=previewMatch(catalogPlacement,150),w=players[1];
+    vi.spyOn(match.rng,"draw").mockReturnValue(999);
+    const files=[...Array.from({length:24},(_,i)=>12877+i),12202,12227,12520,12521];
+    for(const [index,file] of files.entries()) {
+      match.setState(w,1);
+      w.setEndPosture(index+20);
+      match.setState(w,49);
+      expect(w.lastEndCode).toBe(index+20);
+      expect(w.body!.animation).toMatchObject({clip:{file},loop:true,rootMotion:false});
+    }
+    for(const [sitting,faceDown,file] of [
+      [true,false,12202],[true,true,12227],[false,false,12520],[false,true,12521],
+    ] as const) {
+      match.setState(w,1);
+      w.posture={lying:true,sitting,faceDown};
+      match.setState(w,49);
+      expect(w.lastEndCode).toBeNull();
+      expect(w.body!.animation!.clip.file).toBe(file);
+    }
+    match.setState(w,1);
+    w.setEndPosture(2);
+    match.setState(w,49);
+    expect(w.body!.animation!.clip.file).toBe(12520);
+  });
+
+  it.each([[20,12153],[21,12158],[44,12220],[45,12245]] as const)("plays both real get-up phases after end code %i",(code,file)=>{
+    const {preview,match,players}=previewMatch(catalogPlacement,150),w=players[1],b=w.body!;
+    vi.spyOn(match.rng,"draw").mockReturnValue(999);
+    w.setEndPosture(code);
+    match.setState(w,49);
+    match.update();
+    expect([w.state,b.animation!.clip.file,w.frame]).toEqual([79,file,0]);
+    const initialYaw=b.yaw,first=b.animation!.clip;
+    for(let i=0;i<first.length;i++)match.update();
+    expect([w.state,b.animation!.clip.file,w.frame,w.lastEndCode]).toEqual([79,12157,0,2]);
+    expect(b.yaw).toBeCloseTo(initialYaw+first.endTurn);
+    const standing=b.animation!;
+    for(let i=0;i<standing.clip.length;i++)match.update();
+    expect([w.state,b.animation!.clip.file,w.lastEndCode]).toEqual([48,12519,1]);
+    const maxJointGap=Math.max(...standing.localJoints().map((joint,index)=>{
+      const next=b.animation!.localJoints()[index];
+      return Math.hypot(joint.x-next.x,joint.y-next.y,joint.z-next.z);
+    }));
+    expect(maxJointGap).toBeCloseTo(3.4,1);
+    match.update();
+    expect(w.state).toBe(1);expect(preview.handoff).toBeNull();
+  });
+
+  it("takes a successful lying-entry roll through the approved quick-recovery path",()=>{
+    const {preview,match,players}=previewMatch(catalogPlacement,150),w=players[1];
+    vi.spyOn(match.rng,"draw").mockReturnValue(0);
+    w.setEndPosture(46);
+    match.setState(w,49);
+    expect([w.state,w.body!.animation!.clip.file,w.frame]).toEqual([78,12153,0]);
+    for(let i=0;i<33;i++)match.update();
+    expect(w.state).toBe(48);
+    match.update();
+    expect(w.state).toBe(1);expect(preview.handoff).toBeNull();
+  });
+
+  it.each([[52,"tree-of-woe strength"],[153,"recovery animation"]] as const)("reports the real preview gap for state %i",(leaf,gap)=>{
+    const {preview,match,players}=previewMatch(),w=players[1];
+    const previous=w.body!.animation;
+    match.setState(w,leaf);
+    expect(w.body!.animation).toBe(previous);
+    expect(preview.recovery.pending(w)).toBe(gap);
+    expect(preview.handoffReason).toBe(`Missing ${gap}`);
   });
 
   it("plays Austin's reviewed parry 180 with real clips into his automatic Austin Punch",()=>{

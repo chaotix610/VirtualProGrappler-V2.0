@@ -14,7 +14,6 @@ import type { EngagementKind } from "./Engagement";
 import { rotate } from "./geometry";
 import type { Vec3 } from "./geometry";
 import type { Match } from "./Match";
-import { endPosture } from "./reactionRules";
 import { moveEnding } from "./moveEndings";
 import type { MoveEnding } from "./moveEndings";
 import type { Wrestler } from "./Wrestler";
@@ -132,7 +131,7 @@ export class PairedMoves {
       if(animation.clip.length-animation.frame<2) {
         move.complete[index]=true;
         b.yaw+=animation.clip.endTurn;b.loc.applyCode(animation.clip.locationCode??0,b.position);
-        w.posture=endPosture(animation.clip.endCode);
+        w.setEndPosture(animation.clip.endCode);
       }
     }
     move.frame=Math.min(move.actor.frame,move.receiver.frame);

@@ -15,8 +15,11 @@ for (const row of researchCsv(text)) {
   const file=n("anim_file");
   const hex=row.toki1_hex;
   if (!/^(?:[\da-f]{2}){20,}$/i.test(hex)) throw new Error(`Invalid timing bytes for ${file}`);
+  const csvTurn=n("end_angle_deg");
+  // The CSV stores an unsigned heading. GLB yaw rotates the other way (§6, recovery source packet).
+  const endTurn=csvTurn>=180 ? 360-csvTurn : 0-csvTurn;
   const timing:AnimationTiming=Object.freeze({
-    file,length:n("length_half_frames"),endCode:n("end_code"),endTurn:n("end_angle_deg"),
+    file,length:n("length_half_frames"),endCode:n("end_code"),endTurn,
     repeat:Boolean(n("repeat_flag")),locationCode:n("location_after_t0_low"),
     windowBegin:n("window_begin_effective"),windowEnd:n("window_end_effective"),reversalFrame:n("t9_reversal_frame_effective"),
     rawBytes:Object.freeze(Array.from({length:20},(_,index)=>parseInt(hex.slice(index*2,index*2+2),16))),

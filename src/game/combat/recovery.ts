@@ -10,7 +10,7 @@ import type { ClipLibrary } from "./animation";
 import type { CombatTimers } from "./combatTimers";
 import { rotate } from "./geometry";
 import type { Match } from "./Match";
-import { endPosture, endState } from "./reactionRules";
+import { endState } from "./reactionRules";
 import type { StateRegistry } from "./stateRegistry";
 import { lyingEntryChance } from "./timerRules";
 import type { TimerCondition } from "./timerRules";
@@ -21,6 +21,8 @@ export interface RecoveryPlayback {
   readonly loop: boolean;
   readonly rootMotion: boolean;
 }
+
+export type RecoverySequence = readonly [RecoveryPlayback, ...RecoveryPlayback[]];
 
 export interface StunPlayback {
   readonly waiting: RecoveryPlayback;
@@ -52,7 +54,7 @@ export interface RecoveryOptions {
   /** Null explicitly reports unavailable source/configuration; it never selects a fallback. */
   readonly stunPlayback: (w: Wrestler, match: Match) => StunPlayback | null;
   readonly lyingPlayback: (w: Wrestler, match: Match) => RecoveryPlayback | null;
-  readonly recoveryPlayback: (w: Wrestler, state: 79 | 153, match: Match) => RecoveryPlayback | null;
+  readonly recoveryPlayback: (w: Wrestler, state: 79 | 153, match: Match) => RecoveryPlayback | RecoverySequence | null;
   readonly lyingContext: (w: Wrestler, match: Match) => LyingContext | null;
   readonly treeOfWoeStrong: (w: Wrestler, match: Match) => boolean | null;
   readonly selectGetUp: (w: Wrestler, match: Match) => 79 | 153 | null;
@@ -73,13 +75,14 @@ interface RecoveryInstance {
   timerReady: boolean;
   entrySuccessPending: boolean;
   knockedFlat: boolean;
+  remainingPhases: AnimationPlayer[];
 }
 
 /** Blueprint §7: states own transitions; clocks tick later in the wrestler's timer region. */
 export class Recovery {
   private readonly active = new WeakMap<Wrestler, RecoveryInstance>();
   private readonly processedAt = new WeakMap<Wrestler, number>();
-  private readonly prepared = new WeakMap<Wrestler, { state: 79 | 153; player: AnimationPlayer }>();
+  private readonly prepared = new WeakMap<Wrestler, { state: 79 | 153; players: AnimationPlayer[] }>();
 
   constructor(private readonly options: RecoveryOptions) {
     for (const [id, name] of [[50, "dazed"], [51, "doubled over"], [52, "tree of woe"]] as const) {
@@ -100,7 +103,7 @@ export class Recovery {
     if (!w.body) throw new Error("Recovery states require a body");
     const instance: RecoveryInstance = {
       gap: null, stun: null, animationReady: false, timerReady: false,
-      entrySuccessPending: false, knockedFlat: w.prevState === 46 || w.prevState === 47,
+      entrySuccessPending: false, knockedFlat: w.prevState === 46 || w.prevState === 47, remainingPhases: [],
     };
     this.active.set(w, instance);
     if (w.state === 49) {
@@ -169,10 +172,12 @@ export class Recovery {
     if (!instance.animationReady) {
       if (w.state !== 79 && w.state !== 153) throw new Error("Invalid recovery destination");
       const prepared = this.prepared.get(w);
-      const player = prepared?.state === w.state ? prepared.player : this.recoveryPlayer(w, w.state, instance, match);
-      if (!player) return false;
+      const players = prepared?.state === w.state ? prepared.players : this.recoveryPlayers(w, w.state, instance, match);
+      if (!players) return false;
       this.prepared.delete(w);
-      this.play(w, player);
+      const [first, ...remaining] = players;
+      this.play(w, first);
+      instance.remainingPhases = remaining;
       instance.animationReady = true;
     }
     instance.gap = null;
@@ -203,9 +208,9 @@ export class Recovery {
     const next = this.options.selectGetUp(w, match);
     if (next === null) { this.missing(w, instance, "get-up selection", match); return; }
     if (next !== 79 && next !== 153) throw new Error("Get-up selection must be numeric state 79 or 153");
-    const player = this.recoveryPlayer(w, next, instance, match);
-    if (!player) return;
-    this.prepared.set(w, { state: next, player });
+    const players = this.recoveryPlayers(w, next, instance, match);
+    if (!players) return;
+    this.prepared.set(w, { state: next, players });
     match.setState(w, next);
   }
 
@@ -213,14 +218,18 @@ export class Recovery {
     const instance = this.instance(w);
     if (!this.initializeRecovery(w, instance, match)) return;
     if (w.state === 79 && this.options.gettingUpTaunt?.(w, match)) return;
-    if (this.advance(w, match)) this.finish(w, match);
+    if (this.advance(w, match)) this.finish(w, match, instance.remainingPhases.shift());
   }
 
-  private recoveryPlayer(w: Wrestler, state: 79 | 153, instance: RecoveryInstance, match: Match): AnimationPlayer | null {
+  private recoveryPlayers(w: Wrestler, state: 79 | 153, instance: RecoveryInstance, match: Match): AnimationPlayer[] | null {
     const playback = this.options.recoveryPlayback(w, state, match);
     if (!playback) { this.missing(w, instance, "recovery animation", match); return null; }
-    if (playback.loop) throw new Error("A get-up or mat-roll animation must finish");
-    return this.player(playback);
+    const phases = "file" in playback ? [playback] : playback;
+    // Preflight the whole sequence before leaving the current pose.
+    return phases.map(phase => {
+      if (phase.loop) throw new Error("A get-up or mat-roll animation must finish");
+      return this.player(phase);
+    });
   }
 
   private player(playback: RecoveryPlayback): AnimationPlayer {
@@ -240,14 +249,20 @@ export class Recovery {
     return player.done;
   }
 
-  private finish(w: Wrestler, match: Match): void {
-    const body = w.body!, clip = body.animation!.clip, next = endState(clip.endCode);
-    if (next === w.state) throw new Error("A recovery animation must end in another leaf");
-    if (match.states.get(next).paired) throw new Error("Recovery completion requires an unpaired destination");
+  private finish(w: Wrestler, match: Match, following?: AnimationPlayer): void {
+    const body = w.body!, clip = body.animation!.clip;
+    const next = following ? w.state : endState(clip.endCode);
+    if (!following) {
+      if (next === w.state) throw new Error("A recovery animation must end in another leaf");
+      if (match.states.get(next).paired) throw new Error("Recovery completion requires an unpaired destination");
+    }
     body.yaw += clip.endTurn;
     body.loc.applyCode(clip.locationCode ?? 0, body.position);
-    w.posture = Object.freeze(endPosture(clip.endCode));
-    match.setState(w, next);
+    w.setEndPosture(clip.endCode);
+    if (following) {
+      match.setState(w, next, w.step + 1);
+      this.play(w, following);
+    } else match.setState(w, next);
   }
 
   private instance(w: Wrestler): RecoveryInstance {

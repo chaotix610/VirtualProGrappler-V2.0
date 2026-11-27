@@ -18,7 +18,7 @@ import type { GrabContact, Grapples, HoldBits } from "./grapples";
 import { BUTTON } from "./input/buttons";
 import type { Match } from "./Match";
 import type { PairedMove, PairedMoves, PairPlacement, PendingMoveSwap } from "./pairedMoves";
-import { endPosture, endState } from "./reactionRules";
+import { endState } from "./reactionRules";
 import {
   effectiveReversalFrame,
   GIANT_WEIGHT_CLASS,
@@ -618,7 +618,7 @@ export class Reversals {
         active.complete[index] = true;
         b.yaw += animation.clip.endTurn;
         b.loc.applyCode(animation.clip.locationCode ?? 0, b.position);
-        w.posture = Object.freeze(endPosture(animation.clip.endCode));
+        w.setEndPosture(animation.clip.endCode);
       }
     }
     this.options.afterUpdate?.(w, match);
@@ -642,7 +642,7 @@ export class Reversals {
       const clip = w.body!.animation!.clip;
       w.body!.yaw += clip.endTurn;
       w.body!.loc.applyCode(clip.locationCode ?? 0, w.body!.position);
-      w.posture = Object.freeze(endPosture(clip.endCode));
+      w.setEndPosture(clip.endCode);
       match.setState(w, endState(clip.endCode));
     }
   }
@@ -655,7 +655,7 @@ export class Reversals {
       const clip = w.body!.animation!.clip;
       w.body!.yaw += clip.endTurn;
       w.body!.loc.applyCode(clip.locationCode ?? 0, w.body!.position);
-      w.posture = Object.freeze(endPosture(clip.endCode));
+      w.setEndPosture(clip.endCode);
       this.options.evadeComplete?.(w, move.record, match);
       match.setState(w, endState(clip.endCode));
     }

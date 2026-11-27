@@ -11,7 +11,7 @@ import type { ClipLibrary } from "./animation";
 import { rotate } from "./geometry";
 import { BUTTON } from "./input/buttons";
 import type { Match } from "./Match";
-import { HIT, REACTION_RESULT, chooseReaction, endPosture, endState, ordinaryReactionFile, quickRecoveryChance } from "./reactionRules";
+import { HIT, REACTION_RESULT, chooseReaction, endState, ordinaryReactionFile, quickRecoveryChance } from "./reactionRules";
 import type { ReactionSize } from "./reactionRules";
 import type { StateRegistry } from "./stateRegistry";
 import type { Wrestler } from "./Wrestler";
@@ -141,7 +141,7 @@ export class Reactions {
     const b=w.body!,clip=b.animation!.clip,next=endState(clip.endCode);
     match.states.get(next); // Future timer leaves must be registered; never fabricate a stand-up.
     b.yaw+=clip.endTurn;
-    w.posture=Object.freeze(endPosture(clip.endCode));
+    w.setEndPosture(clip.endCode);
     b.loc.applyCode(clip.locationCode ?? 0,b.position);
     if(w.state!==78)this.options.receiverEnd?.(w,next,match);
     match.setState(w,next);

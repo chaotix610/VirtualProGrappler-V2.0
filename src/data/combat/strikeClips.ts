@@ -17,11 +17,16 @@ export const strikeCounterSlots:readonly number[]=Object.freeze([180,181,182,183
 export const groundGrappleSlots:readonly number[]=Object.freeze([...Array.from({length:16},(_,i)=>236+i),155,156,157,158]);
 export const tauntSlots:readonly number[]=Object.freeze([227,228,229,230,231,232,233,234,235]);
 export const evasionSlots:readonly number[]=Object.freeze([208]);
+const recoveryFiles=[
+  12556,12557,12562,12563, // Standing stuns, 50/51.
+  ...Array.from({length:24},(_,i)=>12877+i),12202,12227,12520,12521, // Lying poses, 49.
+  12153,12158,12220,12245,12157, // Get-up phases, 79 (12153 is also used by 78).
+];
 const sharedFiles=[...locomotionFiles,11858,11859,11877,11878,11879,11880,11881,11882,11892,11893,11905,11906,11907,11908,
   11746,11747,11748,11749,...Array.from({length:24},(_,i)=>11797+i),
   ...Array.from({length:6},(_,i)=>11863+i),...Array.from({length:6},(_,i)=>11870+i),
   ...Array.from({length:10},(_,i)=>12531+i),12575,12576,12543,12544,
-  ...Array.from({length:10},(_,i)=>12565+i),...Array.from({length:10},(_,i)=>12579+i),12603,12153,12168];
+  ...Array.from({length:10},(_,i)=>12565+i),...Array.from({length:10},(_,i)=>12579+i),12603,12168,...recoveryFiles];
 
 export function strikeClipFiles(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog):readonly number[] {
   const files=new Set(sharedFiles);

@@ -31,7 +31,7 @@ import {
 } from "./matRules";
 import type { PinTimerState, RefereeCount, SubmissionTimerState } from "./matRules";
 import type { PairedMove, PairedMoves, PairPlacement } from "./pairedMoves";
-import { endPosture, endState } from "./reactionRules";
+import { endState } from "./reactionRules";
 import type { EndPosture } from "./reactionRules";
 import { REVERSAL_BUTTON_MASK, spiritReversalChance } from "./reversalRules";
 import type { CombatSpirit } from "./spirit";
@@ -1143,17 +1143,18 @@ export class Mat {
         active.complete[index] = true;
         b.yaw += animation.clip.endTurn;
         b.loc.applyCode(animation.clip.locationCode ?? 0, b.position);
+        w.setEndPosture(animation.clip.endCode);
       }
     }
     this.options.afterUpdate?.(w, match);
     if (active.complete[0] && active.complete[1]) {
       active.finished = true;
-      active.actor.posture = Object.freeze({ lying: false, faceDown: false, sitting: false });
-      active.receiver.posture = Object.freeze({
-        lying: true,
-        faceDown: !active.initialPosture.faceDown,
-        sitting: false,
-      });
+      normalizeUnpairedPosture(active.actor, STATE.BACK_TO_STANCE);
+      const faceDown = !active.initialPosture.faceDown;
+      const posture = active.receiver.posture;
+      if (!posture.lying || posture.faceDown !== faceDown || posture.sitting) {
+        active.receiver.posture = Object.freeze({ lying: true, faceDown, sitting: false });
+      }
       match.release(pair, STATE.BACK_TO_STANCE, STATE.LYING);
     }
   }
@@ -1213,7 +1214,7 @@ export class Mat {
       const clip = w.body!.animation!.clip;
       w.body!.yaw += clip.endTurn;
       w.body!.loc.applyCode(clip.locationCode ?? 0, w.body!.position);
-      w.posture = Object.freeze(endPosture(clip.endCode));
+      w.setEndPosture(clip.endCode);
     }
     this.options.afterUpdate?.(w, match);
     if (release.complete[0] && release.complete[1]) {

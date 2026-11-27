@@ -51,6 +51,15 @@ const lockupFallbacks:ReadonlyMap<number,{length:number;endCode:number}>=new Map
   [11905,{length:30,endCode:0}],[11906,{length:30,endCode:0}],
   [11907,{length:26,endCode:1}],[11908,{length:26,endCode:1}],
 ]);
+// UNVERIFIED: HFSM-BLUEPRINT §7.2: recovery-source-packet clocks and endings.
+// The authored turn stand-ins are already expressed in engine yaw.
+const recoveryFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn:number}>=new Map([
+  [12202,{length:42,endCode:44,endTurn:0}],[12227,{length:42,endCode:45,endTurn:0}],
+  [12520,{length:30,endCode:46,endTurn:0}],[12521,{length:30,endCode:47,endTurn:0}],
+  [12220,{length:30,endCode:2,endTurn:-110}],[12245,{length:24,endCode:2,endTurn:0}],
+  // UNVERIFIED: HFSM-BLUEPRINT §7.1: tree-of-woe timing stand-ins; playback is deferred to M9.
+  [12076,{length:44,endCode:10,endTurn:0}],[12081,{length:28,endCode:21,endTurn:-155}],
+]);
 const jointNames=catalog.skeleton.map(joint=>joint.node);
 export const jointParents:readonly number[]=Object.freeze(catalog.skeleton.map(joint=>joint.parent===null ? -1 : jointNames.indexOf(joint.parent)));
 export const locomotionFiles:readonly number[]=Object.freeze([
@@ -67,7 +76,7 @@ export interface ClipDefinition {
   readonly endCode:number;
   readonly endTurn:number;
   readonly locationCode:number|null;
-  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback";
+  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback";
   readonly events:AnimationTiming|null;
   readonly placement:{ readonly translation:Vec3; readonly yaw:number; readonly status:string }|null;
 }
@@ -75,7 +84,7 @@ export interface ClipDefinition {
 /** The reason clipDefinition would reject a file, without throwing. */
 export function clipGap(file:number):"identity"|"timing"|null {
   if (!identities.has(file)) return "identity";
-  return animationTimings.has(file) || engineTiming.has(file) || grabFallbacks.has(file) || lockupFallbacks.has(file) ? null : "timing";
+  return animationTimings.has(file) || engineTiming.has(file) || grabFallbacks.has(file) || lockupFallbacks.has(file) || recoveryFallbacks.has(file) ? null : "timing";
 }
 
 export function clipDefinition(file:number):ClipDefinition {
@@ -84,15 +93,17 @@ export function clipDefinition(file:number):ClipDefinition {
   if (gap==="timing") throw new Error(`Animation file ${file} has no gameplay timing`);
   const id=identities.get(file)!,clip=byId.get(id)!;
   const moveTiming=animationTimings.get(file),engine=engineTiming.get(file);
-  const fallback=grabFallbacks.get(file) ?? lockupFallbacks.get(file);
+  const recovery=recoveryFallbacks.get(file);
+  const fallback=grabFallbacks.get(file) ?? lockupFallbacks.get(file) ?? recovery;
   const p=clip.placement;
   return Object.freeze({
     file,id,path:`assets/animations/${clip.path}`,playedHalfFrames:clip.played_half_frames,
     length:moveTiming?.length ?? (engine ? csvNumber(engine,"length_updates") : fallback!.length),
     endCode:moveTiming?.endCode ?? (engine ? csvNumber(engine,"end_code") : fallback!.endCode),
-    endTurn:moveTiming?.endTurn ?? (engine ? csvNumber(engine,"end_turn_units")*360/4096 : 0),
+    // Engine CSV turns use the opposite sign to glTF +Y yaw (§6, recovery source packet).
+    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : recovery?.endTurn ?? 0),
     locationCode:moveTiming?.locationCode ?? null,
-    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : lockupFallbacks.has(file) ? "lockup-fallback" : "grab-fallback",
+    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : recovery ? "recovery-fallback" : lockupFallbacks.has(file) ? "lockup-fallback" : "grab-fallback",
     events:moveTiming ?? null,
     placement:p ? Object.freeze({translation:Object.freeze({x:p.translation_m[0]*100,y:p.translation_m[1]*100,z:p.translation_m[2]*100}),yaw:p.yaw_degrees,status:p.status}) : null,
   });

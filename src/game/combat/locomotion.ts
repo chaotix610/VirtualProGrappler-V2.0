@@ -98,7 +98,7 @@ export class Locomotion {
         const turn = this.body(w).turnDirection;
         if (turn === null) throw new Error("State 2 requires an explicit left/right turn");
         // UNVERIFIED: MOVEMENT §8: approved explicit-entry provisional rule.
-        this.play(w, turn < 0 ? 11795 : 11796, false, true, true);
+        this.play(w, turn < 0 ? 11796 : 11795, false, true, true);
       },
       update: (w, m) => { if (this.advance(w)) { this.endTurn(w); this.body(w).turnDirection = null; m.setState(w, 1); } } });
     this.define({ id: 48, name: "back to stance", parent: "Control",
@@ -399,5 +399,9 @@ export class Locomotion {
     return animation.done;
   }
 
-  private endTurn(w: Wrestler): void { this.body(w).yaw += this.body(w).animation!.clip.endTurn; }
+  private endTurn(w: Wrestler): void {
+    const body = this.body(w), clip = body.animation!.clip;
+    body.yaw += clip.endTurn;
+    w.setEndPosture(clip.endCode);
+  }
 }

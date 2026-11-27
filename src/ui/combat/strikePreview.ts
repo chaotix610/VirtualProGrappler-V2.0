@@ -8,10 +8,12 @@
 import type { ClipLibrary } from "@/game/combat/animation";
 import { availableAttack } from "@/game/combat/attackSelection";
 import type { AttackMove } from "@/game/combat/attackSelection";
+import { BODY_RADIUS } from "@/game/combat/collision";
 import { CombatCondition } from "@/game/combat/condition";
 import { CombatTimers } from "@/game/combat/combatTimers";
 import type { Engagement } from "@/game/combat/Engagement";
 import { clampLockupTravel, frontLockupPosition, grabContacts, inRingFrontHold } from "@/game/combat/frontLockup";
+import { distance } from "@/game/combat/geometry";
 import { Grapples } from "@/game/combat/grapples";
 import { lockupPick } from "@/game/combat/grappleRules";
 import type { LockupMoveChoice } from "@/game/combat/grappleRules";
@@ -25,6 +27,7 @@ import { GIANT_WEIGHT_CLASS } from "@/game/combat/reversalRules";
 import { Reversals } from "@/game/combat/reversals";
 import { CombatSpirit } from "@/game/combat/spirit";
 import { StrikeCombat } from "@/game/combat/strikeCombat";
+import { runningAt } from "@/game/combat/strikeGeometry";
 import { Taunts } from "@/game/combat/taunts";
 import type { Wrestler } from "@/game/combat/Wrestler";
 import { combatCatalog } from "@/data/combat/catalog";
@@ -32,7 +35,7 @@ import { frontGrappleClips } from "@/data/combat/frontGrappleClips";
 import type { FrontClipGap } from "@/data/combat/frontGrappleClips";
 import { movementData, ringGeometry } from "@/data/combat/movement";
 
-/** Development probe: wires live condition, Spirit and taunts; pauses at missing recovery/hold choices. */
+/** Development probe for live combat; pauses at missing move and state selectors. */
 export class StrikePreview {
   readonly spirit:CombatSpirit;
   readonly condition:CombatCondition;
@@ -86,10 +89,43 @@ export class StrikePreview {
       afterUpdate:(w,m)=>this.motion.physics(w,m),
     });
     this.recovery=new Recovery({states:this.motion.states,clips,timers:this.timers,condition:timerCondition,
-      stunPlayback:()=>null,lyingPlayback:()=>null,recoveryPlayback:()=>null,
-      lyingContext:w=>this.condition.lyingContext(w),treeOfWoeStrong:()=>null,selectGetUp:()=>null,blockers:()=>null,
-      // UNVERIFIED: HFSM-BLUEPRINT §7.2: neither source rule is replaced with a fabricated default.
-      forceFifteen:()=>null,prepareLyingEntrySuccess:()=>null,
+      stunPlayback:w=>{
+        // UNVERIFIED: HFSM-BLUEPRINT §7.1: style A for dazed; one-shot hold for doubled over.
+        if(w.state===50)return {
+          waiting:{file:12556,loop:true,rootMotion:false},recovering:{file:12557,loop:false,rootMotion:true},
+        };
+        if(w.state===51)return {
+          waiting:{file:12562,loop:false,rootMotion:false},recovering:{file:12563,loop:false,rootMotion:false},
+        };
+        return null; // State 52 requires the M9 corner hang.
+      },
+      lyingPlayback:w=>{
+        // UNVERIFIED: HFSM-BLUEPRINT §7.2: pose loop; posture fallback for synthetic entries.
+        const code=w.lastEndCode ?? -1;
+        const fallback=w.posture.sitting ? (w.posture.faceDown ? 12227 : 12202) : (w.posture.faceDown ? 12521 : 12520);
+        const file=code>=20 && code<=43 ? 12877+(code-20) : [12202,12227,12520,12521][code-44] ?? fallback;
+        return {file,loop:true,rootMotion:false};
+      },
+      recoveryPlayback:(w,state)=>{
+        if(state===153)return null; // Roll-away travel and exit are unresolved.
+        // UNVERIFIED: HFSM-BLUEPRINT §7.2: posture-to-kneel clip, then kneel-to-stand.
+        const file=w.posture.sitting ? (w.posture.faceDown ? 12245 : 12220) : (w.posture.faceDown ? 12158 : 12153);
+        return [{file,loop:false,rootMotion:true},{file:12157,loop:false,rootMotion:true}];
+      },
+      lyingContext:w=>this.condition.lyingContext(w),treeOfWoeStrong:()=>null,
+      // UNVERIFIED: HFSM-BLUEPRINT §7.2: 153 selection, the force-15 flag and the type-7 success action are untraced.
+      selectGetUp:()=>79,
+      forceFifteen:()=>false,
+      prepareLyingEntrySuccess:(w,m)=>()=>m.setState(w,78),
+      // UNVERIFIED: HFSM-BLUEPRINT §7.2: narrow world predicates for the get-up blockers.
+      blockers:(w,m)=>{
+        const others=m.wrestlers.filter(other=>other!==w && other.body?.available);
+        return {
+          obstructed:others.some(other=>distance(other.body!.pelvis,w.body!.pelvis)<=BODY_RADIUS),
+          opponentTaunting:others.some(other=>(other.state===27 || other.state===28) && other.body!.focus===w),
+          opponentRunningAtYou:others.some(other=>runningAt(other,w)),
+        };
+      },
       gettingUpTaunt:(w,m)=>this.taunts.requestGettingUp(w,m),
       missing:(w,gap,m)=>this.matGap(w,m,gap),
       afterUpdate:(w,m)=>{

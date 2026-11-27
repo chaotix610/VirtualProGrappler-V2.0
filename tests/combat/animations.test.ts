@@ -11,7 +11,7 @@ import Ajv from "ajv";
 import fileMap from "../../data/animations/animation-file-map.json";
 import schema from "../../data/schemas/animation-file-map.schema.json";
 import catalog from "../../data/animations/animations.json";
-import { clipDefinition, clipLoader, loadLocomotionClips, locomotionFiles } from "../../src/data/combat/animations";
+import { clipDefinition, clipGap, clipLoader, loadLocomotionClips, locomotionFiles } from "../../src/data/combat/animations";
 import { researchCsv } from "../../src/data/combat/researchCsv";
 import { AnimationPlayer } from "../../src/game/combat/animation";
 import type { ClipLibrary } from "../../src/game/combat/animation";
@@ -21,14 +21,25 @@ import { Match } from "../../src/game/combat/Match";
 import { movementData, ringGeometry } from "../../src/data/combat/movement";
 import { VirtualPad } from "../../src/game/VirtualController";
 import { wallSphere } from "../../src/game/combat/collision";
+import { angleDifference, bearing, rotate, type Vec3 } from "../../src/game/combat/geometry";
 
 let clips: ClipLibrary;
+const readClip = async (path: string): Promise<ArrayBuffer> => {
+  const bytes = await readFile(new URL(`../../${path}`, import.meta.url));
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+};
+const loadClip = clipLoader(readClip);
 beforeAll(async () => {
-  clips = await loadLocomotionClips(async path => {
-    const bytes = await readFile(new URL(`../../${path}`, import.meta.url));
-    return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
-  });
+  clips = await loadLocomotionClips(readClip);
 });
+
+function facing(joints: readonly Vec3[], yaw = 0): number {
+  const [pelvis, , , neck, , , leftHip, , , , , , , rightHip] = joints;
+  const hips = { x: leftHip.x - rightHip.x, y: leftHip.y - rightHip.y, z: leftHip.z - rightHip.z };
+  const spine = { x: neck.x - pelvis.x, y: neck.y - pelvis.y, z: neck.z - pelvis.z };
+  // Hips × spine points forward, calibrated against the standing GLB.
+  return bearing(rotate({ x: hips.y * spine.z - hips.z * spine.y, y: 0, z: hips.x * spine.y - hips.y * spine.x }, yaw));
+}
 
 describe("locomotion animation data boundary", () => {
   it("verifies the grab/lock-up, grapple-defense and kneel file identities against both embedded GLB source fields",async()=>{
@@ -78,6 +89,58 @@ describe("locomotion animation data boundary", () => {
     expect(()=>clipDefinition(11909)).toThrow("no verified GLB identity");
   });
 
+  it("uses the embedded recovery identities and the manifest's narrow fallback clocks",async()=>{
+    for(const [file,id,length,endCode,endTurn] of [
+      [12202,"lying-on-the-mat-pose-25",42,44,0],[12227,"lying-on-the-mat-pose-26",42,45,0],
+      [12520,"lying-on-the-mat-pose-27",30,46,0],[12521,"lying-on-the-mat-pose-28",30,47,0],
+      [12220,"getting-up-kind-6",30,2,-110],[12245,"getting-up-kind-7",24,2,0],
+      [12076,"hanging-upside-down-in-the-corner",44,10,0],
+      [12081,"hanging-upside-down-in-the-corner-dropping-down",28,21,-155],
+    ] as const) {
+      expect(clipGap(file)).toBeNull();
+      const definition=clipDefinition(file);
+      expect(definition).toMatchObject({id,length,endCode,endTurn,timingSource:"recovery-fallback"});
+      const bytes=Buffer.from(await readClip(definition.path));
+      const document=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString("utf8"));
+      expect(document.asset.extras.animation_file).toBe(file);
+      expect(document.animations[0].extras.file).toBe(file);
+      const clip=await loadClip(file);
+      expect(clip).toMatchObject({file,length,playedHalfFrames:length,endCode,endTurn});
+    }
+    expect(clipGap(12221)).toBe("identity");
+    expect(()=>clipDefinition(12221)).toThrow("no verified GLB identity");
+  });
+
+  it.each([[-1,11796],[1,11795]] as const)("turns in direction %i with GLB %i and preserves its final facing", (direction,file)=>{
+    const motion=new Locomotion({data:movementData,geometry:ringGeometry,clips});
+    const match=new Match({seed:42n,states:motion.states});
+    const initialYaw=35;
+    const w=match.addWrestler({state:1,body:{position:{x:0,y:90,z:0},yaw:initialYaw,speed:2,movementStyle:0}});
+    const b=w.body!;
+    motion.turn(w,match,direction);
+    const clip=b.animation!.clip;
+    expect(clip.file).toBe(file);
+    expect(clip.endTurn).toBe(direction*90);
+    for(let i=0;i<clip.length;i++)match.update();
+    expect(w.state).toBe(1);
+    expect(b.yaw).toBe(initialYaw+direction*90);
+    const glbFacing=facing(clip.frames[clip.playedHalfFrames],initialYaw);
+    expect(Math.abs(angleDifference(facing(clip.frames[0],b.yaw),glbFacing))).toBeLessThan(2);
+    // Style-0 idle has its own authored hip angle, separate from the state-2 turn.
+    expect(Math.abs(angleDifference(facing(b.joints),glbFacing))).toBeLessThan(12);
+  });
+
+  it.each([
+    [12154,12157,90],[12156,12157,1820*360/4096],[12161,12157,-228*360/4096],
+    [12617,12157,-936*360/4096],[13201,12519,51],
+  ])("matches GLB %i's final facing to its follow-up %i using the corrected CSV turn",async(file,followUp,csvTurn)=>{
+    const [clip,next]=await Promise.all([loadClip(file),loadClip(followUp)]);
+    const endFacing=facing(clip.frames[clip.playedHalfFrames]);
+    expect(clip.endTurn).toBeCloseTo(-csvTurn,6);
+    expect(Math.abs(angleDifference(facing(next.frames[0],clip.endTurn),endFacing))).toBeLessThan(2);
+    expect(Math.abs(angleDifference(facing(next.frames[0],csvTurn),endFacing))).toBeGreaterThan(38);
+  });
+
   it("verifies all numeric samples of file 12544 against its reviewed canonical clip",async()=>{
     const metadata=clipDefinition(12544);
     const decode=async(path:string)=>{
@@ -91,7 +154,7 @@ describe("locomotion animation data boundary", () => {
   });
   it("validates the explicit map and loads all 63 entries as 19 numeric joints", () => {
     expect(new Ajv().validate(schema, fileMap)).toBe(true);
-    expect(new Set(fileMap.animations.map(entry => entry.file)).size).toBe(321);
+    expect(new Set(fileMap.animations.map(entry => entry.file)).size).toBe(329);
     expect(locomotionFiles).toHaveLength(63);
     for (const file of locomotionFiles) {
       const clip = clips.get(file);

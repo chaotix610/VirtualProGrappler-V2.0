@@ -18,7 +18,6 @@ export type { LockupPick } from "./grappleRules";
 import { BUTTON, DPAD } from "./input/buttons";
 import type { Match } from "./Match";
 import type { PairedMoves } from "./pairedMoves";
-import { endPosture } from "./reactionRules";
 import type { StateRegistry } from "./stateRegistry";
 import type { Wrestler } from "./Wrestler";
 
@@ -200,7 +199,7 @@ export class Grapples {
       // UNVERIFIED: HFSM-BLUEPRINT §5.2: approved missed-grab fallback through state 48.
       const clip=w.body!.animation!.clip;
       w.body!.yaw+=clip.endTurn;w.body!.loc.applyCode(clip.locationCode??0,w.body!.position);
-      w.posture=Object.freeze(endPosture(clip.endCode));match.setState(w,48);
+      w.setEndPosture(clip.endCode);match.setState(w,48);
     }
   }
 
@@ -213,7 +212,7 @@ export class Grapples {
       if(!lock.releaseDone[index] && this.advance(w)) {
         lock.releaseDone[index]=true;
         const clip=w.body!.animation!.clip;
-        w.body!.yaw+=clip.endTurn;w.body!.loc.applyCode(clip.locationCode??0,w.body!.position);w.posture=endPosture(clip.endCode);
+        w.body!.yaw+=clip.endTurn;w.body!.loc.applyCode(clip.locationCode??0,w.body!.position);w.setEndPosture(clip.endCode);
       }
       // Finish on the receiver's turn so both members enter 48 before either advances it.
       if(!actor && lock.releaseDone[0] && lock.releaseDone[1])match.release(pair,48,48);

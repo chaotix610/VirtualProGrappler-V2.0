@@ -173,19 +173,26 @@ async function assertPlacement(page: Page, offset: number): Promise<void> {
   expect(Math.abs(Math.cos((target.yaw - actor.yaw) * Math.PI / 180) + 1)).toBeLessThan(1e-5);
 }
 
-async function startFrontLockup(page: Page): Promise<void> {
+async function startFrontLockup(page: Page, { strong = false, reversal = false } = {}): Promise<void> {
   await control(page, 0);
-  await walk(page, "ArrowRight", 11);
+  await walk(page, "ArrowRight", strong ? 17 : 11);
   const rock = players(page).nth(0);
-  await tap(page, "Enter");
+  const clip = strong ? 11893 : 11892;
+  const contact = strong ? 20 : 13;
+  if (strong) await walk(page, "Enter", 8);
+  else await tap(page, "Enter");
   await expect(state(rock)).toHaveText("80");
-  await expect(motion(rock)).toContainText("animation 11892 / 1");
-  await step(page, 11);
-  await expect(motion(rock)).toContainText("animation 11892 / 12");
+  await expect(motion(rock)).toContainText(`animation ${clip} / 1`);
+  await step(page, contact - 2);
+  await expect(motion(rock)).toContainText(`animation ${clip} / ${contact - 1}`);
   await step(page);
   await assertPair(page, [81, 82], [11905, 11906], 0);
   for (let frame = 1; frame <= 6; frame++) {
-    await step(page);
+    if (reversal && frame === 6) {
+      await control(page, 1);
+      await tap(page, "KeyE");
+      await control(page, 0);
+    } else await step(page);
     await assertPair(page, [81, 82], [11905, 11906], frame);
   }
   await assertPlacement(page, 74);
@@ -230,10 +237,11 @@ test("real weak grab plays the selected front grapple and a distant grab misses"
   expect([...frontFiles].sort()).toEqual(["headlock-and-punch-target.glb", "headlock-and-punch.glb"]);
   await page.screenshot({ path: info.outputPath("13201-13202-front-grapple.png") });
   await step(page, 54);
-  await assertPair(page, [48, 49]);
+  // Rock finishes on his turn (releasing Austin to 49 sitting face-down), and Austin's turn on the same tick starts 79 (get-up timer 0 for a fresh target) with 12245.
+  await assertPair(page, [48, 79], [12519, 12245], 0);
   await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0. Debug skeletons use AKI Man hit bounds.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("status")).toHaveText("Player 2 reached state 49. Preview paused: Missing force-15 flag. Reset to restart.");
-  await expect(stepButton(page)).toBeDisabled();
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(stepButton(page)).toBeEnabled();
 
   await reset(page);
   await control(page, 0);
@@ -245,6 +253,66 @@ test("real weak grab plays the selected front grapple and a distant grab misses"
   await assertPair(page, [48, 1]);
   await step(page);
   await assertPair(page, [1, 1]);
+  await expect(page.getByRole("status")).toHaveCount(0);
+  checkRuntime();
+});
+
+test("a fresh virtual-pad reversal switches the front grapple roles at t9", async ({ page }, info) => {
+  const checkRuntime = await loadPreview(page);
+  await page.getByRole("textbox", { name: "Match seed" }).fill("7");
+  await reset(page);
+  await startFrontLockup(page, { reversal: true });
+  await tap(page, "Escape");
+  await step(page);
+  await assertPair(page, [85, 86], [13397, 13398]);
+  await expect(motion(players(page).nth(0))).toContainText("animation 13397 / 0");
+  await step(page, 46);
+  await expect(motion(players(page).nth(0))).toContainText("animation 13397 / 46");
+  await assertPair(page, [85, 86]);
+  await step(page);
+  // Rock swaps at t9 on his turn (13402 / 0), then Austin takes his one turn on the same tick (13401 / 1).
+  await assertPair(page, [86, 85], [13402, 13401]);
+  await expect(motion(players(page).nth(0))).toContainText("animation 13402 / 0");
+  await expect(motion(players(page).nth(1))).toContainText("animation 13401 / 1");
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath("front-grapple-t9.png") });
+  checkRuntime();
+});
+
+test("real grapple input knocks a wrestler down, runs both get-up phases and allows another attack", async ({ page }, info) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await startFrontLockup(page, { strong: true });
+  await page.keyboard.down("ArrowDown");
+  try { await tap(page, "Escape"); }
+  finally { await page.keyboard.up("ArrowDown"); }
+  await step(page);
+  await assertPair(page, [85, 86], [13539, 13540]);
+  await step(page, 74);
+  const austin = players(page).nth(1);
+  await expect(state(austin)).toHaveText("49");
+  await expect(motion(austin)).toContainText("animation 12877 /");
+  const timer = austin.getByText(/^Get-up timer \d+$/);
+  const updates = Number((await timer.innerText()).split(" ").at(-1));
+  expect(updates).toBeGreaterThan(0);
+  await step(page, updates);
+  await expect(timer).toHaveText("Get-up timer 0");
+  await step(page);
+  await assertPair(page, [1, 79]);
+  await expect(motion(austin)).toContainText("animation 12153 / 0");
+  await step(page, 33);
+  await expect(state(austin)).toHaveText("79");
+  await expect(motion(austin)).toContainText("animation 12157 / 0");
+  await page.screenshot({ path: info.outputPath("12157-kneel-to-stand.png") });
+  await step(page, 10);
+  await assertPair(page, [1, 48]);
+  await expect(motion(austin)).toContainText("animation 12519 / 0");
+  await step(page);
+  await assertPair(page, [1, 1]);
+
+  await tap(page, "Escape");
+  await step(page, 12);
+  await expect(page.getByText(/^Effect dispatches: strikes 1 · counters 1 · blocks 0 · cuts 0\./)).toBeVisible();
   await expect(page.getByRole("status")).toHaveCount(0);
   checkRuntime();
 });

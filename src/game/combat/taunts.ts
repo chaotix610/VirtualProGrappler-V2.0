@@ -14,7 +14,7 @@ import type { CombatCondition } from "./condition";
 import { rotate } from "./geometry";
 import { LOCATION } from "./location";
 import type { Match } from "./Match";
-import { endPosture, endState } from "./reactionRules";
+import { endState } from "./reactionRules";
 import type { CombatSpirit } from "./spirit";
 import type { StateRegistry } from "./stateRegistry";
 import { STATE } from "./types";
@@ -249,7 +249,7 @@ export class Taunts {
       if (record) this.options.condition.completeTaunt(w, b.focus, record);
       b.yaw += player.clip.endTurn;
       b.loc.applyCode(player.clip.locationCode ?? 0, b.position);
-      w.posture = Object.freeze(endPosture(player.clip.endCode));
+      w.setEndPosture(player.clip.endCode);
       match.setState(w, next);
     }
   }

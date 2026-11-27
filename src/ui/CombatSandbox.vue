@@ -39,6 +39,7 @@
         <p class="state">State <strong>{{ row.state }}</strong> · step {{ row.step }}</p>
         <p v-if="row.position" class="motion">{{ row.position }} · focus {{ row.focus }}<br />animation {{ row.animation }} · {{ row.location }}</p>
         <p v-if="row.condition" class="motion">{{ row.condition }}<br />{{ row.joints }}</p>
+        <p v-if="row.recoveryTimer" class="motion">{{ row.recoveryTimer }}</p>
         <dl>
           <dt>Down</dt><dd>{{ row.down }}</dd>
           <dt>Pressed</dt><dd>{{ row.pressed }}</dd>
@@ -65,7 +66,7 @@
         <div v-else class="clip-list">
           <div v-for="clip in inspectedClips" :key="clip.role">
             <strong>{{ clip.role }}</strong> · file {{ clip.file }}
-            <template v-if="clip.definition"> · {{ clip.definition.id }} · {{ clip.definition.length }} updates<template v-if="clip.definition.timingSource === 'grab-fallback' || clip.definition.timingSource === 'lockup-fallback'"> · provisional timing</template> <button :disabled="previewLoading" @click="loadPreview(clip.file)">Load samples</button></template>
+            <template v-if="clip.definition"> · {{ clip.definition.id }} · {{ clip.definition.length }} updates<template v-if="clip.definition.timingSource.endsWith('-fallback')"> · provisional timing</template> <button :disabled="previewLoading" @click="loadPreview(clip.file)">Load samples</button></template>
             <span v-else class="error"> · {{ clip.error }}</span>
           </div>
         </div>
@@ -167,6 +168,7 @@ function snapshot() {
   return match.wrestlers.map(w => {
     const cond = probe?.condition.snapshot(w);
     const sp = probe?.spirit.snapshot(w);
+    const timers = probe?.timers.snapshot(w);
     const flags = cond ? [
       cond.heldLimb !== null ? `hold ${limbNames[cond.heldLimb]}` : null,
       cond.bleeding ? 'bleeding' : null,
@@ -185,6 +187,8 @@ function snapshot() {
       joints: cond
         ? `joints [${cond.joints.map(j => j.toFixed(1)).join(', ')}]${flags ? ` · ${flags}` : ''}`
         : '',
+      recoveryTimer: timers && w.state === 49 ? `Get-up timer ${timers.getUp}`
+        : timers && (w.state === 50 || w.state === 51) ? `Stun timer ${timers.stun}` : '',
       down: hex(w.pad.down), pressed: hex(w.pad.pressed), recent: hex(w.pad.recent),
       stick: `${w.pad.stick.x}, ${w.pad.stick.y}${w.pad.stick.tilted ? ' · tilted' : ''}`,
       a: w.pad.tapHold(BUTTON.A), b: w.pad.tapHold(BUTTON.B), cUp: w.pad.tapHold(BUTTON.C_UP),
