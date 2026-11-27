@@ -880,3 +880,33 @@ interactively.
   input, playback, placement and WebGL runtime behavior, not skinned-mesh
   alignment. Other browser engines remain untested, and milestone 4 retains
   its separately documented placeholders/restricted target filter.
+
+## 25. Package C closure and Package B evidence packet — 2026-11-27
+
+- **Package C closed:** reviewed `src/data/combat/grappleResources.ts`,
+  `src/game/combat/moveEndings.ts`, `tests/combat/grappleResources.test.ts` and
+  `docs/combat/GRAPPLE-CONTRACT-AUDIT.md`. Added `ContinuationResolutionError`
+  in `moveEndings.ts` so `grappleResourceAudit` classifies only missing or
+  unavailable hold/pin continuations as `"continuation"` gaps and rethrows
+  unexpected errors instead of swallowing them. Confirmed zero production
+  callers (audit-only 238-file boundary preserved) and added unit tests proving
+  exact parity between runtime `moveEnding` and data-only `attackEnding` across
+  every `MoveEnding` kind (`release`, `strike`, `counter`, `pin` filled/empty,
+  `hold` 72/73 and 74/75, `lockup`, `link`) plus error-classification behavior.
+- **Package B evidence packet delivered:** built and verified a reproducible
+  Blender 5.0.1 review under
+  [ordinary-grapple-source-packet.md](../animations/ordinary-grapple-source-packet.md)
+  (`analysis.json`, `proposed-catalog-manifest.json`, Workbench scripts and
+  five contact sheets). Confirmed embedded GLB numeric identities for all files
+  in `shared/grappling/lock-up/`, confirmed absence of CSV gameplay timing for
+  `11892–11940`, identified `11907/11908` (`lock-up-actor/target-kind-2`) as
+  the front lock-up release pair (starts `6.55/4.01 cm` from `11905/11906[0]`,
+  steps back `-0.49/-0.58 m`, ends `6.75/4.72 cm` from `12519`), measured
+  `11905/11906` + `11907/11908` as 100% core-free (`0/31` and `0/27` core
+  frames) with continuous grip at `[0, 0, 0.74]` m / `180°` (`likely`) vs.
+  66-pair core overlap at front-grapple move distance `[0, 0, 0.63]` m,
+  measured `11892/11893` clean front contact bands (`66–96 u` / `61–91 u`
+  pelvis-to-pelvis), and visually identified `11909–11912` (back lock-up +
+  release) and `kind-4..13` variants. No catalog or runtime grapple selector
+  changed; five explicit decisions are presented for user approval before
+  Package D.

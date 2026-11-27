@@ -11,6 +11,13 @@ import type { AttackCatalog, AttackMove } from "./attackSelection";
 import type { PairedMove } from "./pairedMoves";
 import { endState } from "./reactionRules";
 
+export class ContinuationResolutionError extends Error {
+  constructor(message:string) {
+    super(message);
+    this.name="ContinuationResolutionError";
+  }
+}
+
 export type MoveEnding =
   | {readonly kind:"release";readonly actorState:number;readonly receiverState:number}
   | {readonly kind:"strike";readonly state:35|7;readonly slot:number;readonly receiverState:number}
@@ -39,9 +46,9 @@ export function attackEnding(moveset:ResolvedMoveset,attack:AttackMove,actorEndC
   }
   if(record.flags&0x400) {
     const continuationSlot=moveset.slots.get(slot)?.continuationSlot;
-    if(!continuationSlot)throw new Error(`Hold at slot ${slot} has no allocated continuation`);
+    if(!continuationSlot)throw new ContinuationResolutionError(`Hold at slot ${slot} has no allocated continuation`);
     const continuation=availableAttack(moveset,continuationSlot,catalog);
-    if(!continuation)throw new Error(`Hold continuation ${continuationSlot} is unavailable`);
+    if(!continuation)throw new ContinuationResolutionError(`Hold continuation ${continuationSlot} is unavailable`);
     return record.flags&0x200
       ? {kind:"hold",actorState:74,receiverState:75,continuation}
       : {kind:"hold",actorState:72,receiverState:73,continuation};
@@ -52,7 +59,7 @@ export function attackEnding(moveset:ResolvedMoveset,attack:AttackMove,actorEndC
       return {kind:"pin",actorState:68,receiverState:69,continuation:null};
     }
     const continuation=availableAttack(moveset,continuationSlot,catalog);
-    if(!continuation)throw new Error(`Pin continuation ${continuationSlot} is unavailable`);
+    if(!continuation)throw new ContinuationResolutionError(`Pin continuation ${continuationSlot} is unavailable`);
     return {kind:"pin",actorState:68,receiverState:69,continuation};
   }
   if(receiverEndCode===6)return {kind:"lockup",actorState:81,receiverState:82};

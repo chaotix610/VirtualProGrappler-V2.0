@@ -17,6 +17,9 @@ import type { GrappleResource } from "../../src/data/combat/grappleResources";
 import { strikeClipFiles } from "../../src/data/combat/strikeClips";
 import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { Match } from "../../src/game/combat/Match";
+import { availableAttack } from "../../src/game/combat/attackSelection";
+import { attackEnding, ContinuationResolutionError, moveEnding } from "../../src/game/combat/moveEndings";
+import type { MoveEnding } from "../../src/game/combat/moveEndings";
 import { StrikePreview } from "../../src/ui/combat/strikePreview";
 import { VirtualPad } from "../../src/game/VirtualController";
 import type { AnimationClip, ClipLibrary } from "../../src/game/combat/animation";
@@ -114,6 +117,88 @@ describe("ordinary grapple resource audit",()=>{
     const gaps=new Set(all.flatMap(row=>row.gaps));
     expect(gaps).toEqual(new Set(["receiver placement","continuation rule"]));
     expect(new Set(all.filter(row=>row.gaps.includes("continuation rule")).map(row=>row.record))).toEqual(new Set([188,190,206,335]));
+  });
+
+  it("matches runtime moveEnding across every ending kind",()=>{
+    const kinds=new Map<string,{movesetIndex:number;slot:number}>();
+    for(let i=0;i<combatCatalog.wrestlers.length;i++) {
+      const ms=combatCatalog.wrestlers[i].moveset;
+      for(const [slot,entry] of ms.slots) {
+        if(!entry || slot>=292)continue;
+        const move=availableAttack(ms,slot,combatCatalog);
+        if(!move || clipGap(move.master.actorFile) || clipGap(move.master.receiverFile))continue;
+        const aDef=combatCatalog.clip(move.master.actorFile),rDef=combatCatalog.clip(move.master.receiverFile);
+        let end:MoveEnding;
+        try{end=attackEnding(ms,move,aDef.endCode,rDef.endCode,combatCatalog);}catch{continue;}
+        const tag=end.kind==="pin" ? (end.continuation ? "pin:filled" : "pin:empty")
+          : end.kind==="hold" ? `hold:${end.actorState}` : end.kind;
+        if(!kinds.has(tag))kinds.set(tag,{movesetIndex:i,slot});
+      }
+      if(kinds.size>=8)break;
+    }
+    expect([...kinds.keys()].sort()).toEqual([
+      "counter","hold:72","link","lockup","pin:empty","pin:filled","release","strike",
+    ]);
+    for(const {movesetIndex,slot} of kinds.values()) {
+      const ms=combatCatalog.wrestlers[movesetIndex].moveset;
+      const move=availableAttack(ms,slot,combatCatalog)!;
+      const aDef=combatCatalog.clip(move.master.actorFile),rDef=combatCatalog.clip(move.master.receiverFile);
+      const stubClip=(def:typeof aDef):AnimationClip=>({
+        file:def.file,id:def.id,length:def.length,playedHalfFrames:def.playedHalfFrames,
+        endCode:def.endCode,endTurn:def.endTurn,locationCode:def.locationCode,frames:[],
+      });
+      const dataEnd=attackEnding(ms,move,aDef.endCode,rDef.endCode,combatCatalog);
+      const fakeOwner={moveset:ms} as Parameters<typeof moveEnding>[0]["owner"];
+      const runtimeEnd=moveEnding({
+        owner:fakeOwner,move,actor:fakeOwner,receiver:fakeOwner,
+        actorClip:stubClip(aDef),receiverClip:stubClip(rDef),
+        swap:null,lastTick:[-1,-1],complete:[true,true],frame:0,finished:false,
+      },combatCatalog);
+      expect(runtimeEnd).toEqual(dataEnd);
+      if(dataEnd.kind==="hold") {
+        // Also confirm pin-type hold (flags 0x400|0x200 -> 74/75) parity between runtime and data-only resolvers.
+        const pinHoldMove={...move,record:{...move.record,flags:move.record.flags|0x200}};
+        const dataPinHold=attackEnding(ms,pinHoldMove,aDef.endCode,rDef.endCode,combatCatalog);
+        const runtimePinHold=moveEnding({
+          owner:fakeOwner,move:pinHoldMove,actor:fakeOwner,receiver:fakeOwner,
+          actorClip:stubClip(aDef),receiverClip:stubClip(rDef),
+          swap:null,lastTick:[-1,-1],complete:[true,true],frame:0,finished:false,
+        },combatCatalog);
+        expect(dataPinHold.kind).toBe("hold");
+        expect(dataPinHold).toMatchObject({actorState:74,receiverState:75});
+        expect(runtimePinHold).toEqual(dataPinHold);
+      }
+    }
+  });
+
+  it("classifies ContinuationResolutionError as a continuation gap and rethrows unexpected errors",()=>{
+    // Find a front-grapple hold slot and remove its continuation to trigger ContinuationResolutionError.
+    const holdRow=audit.find(row=>row.moveset===0 && row.ending==="hold" && row.next!==null)!;
+    expect(holdRow).toBeDefined();
+    const brokenSlots=new Map(movesets[0].slots);
+    brokenSlots.set(holdRow.next!,null);
+    const brokenMoveset={...movesets[0],slots:brokenSlots};
+    const brokenAudit=grappleResourceAudit([brokenMoveset],combatCatalog);
+    const auditedHold=brokenAudit.find(row=>row.slot===holdRow.slot)!;
+    expect(auditedHold.status).toBe("blocked");
+    expect(auditedHold.gaps).toContain("continuation");
+    expect(()=>{
+      const move=availableAttack(brokenMoveset,holdRow.slot,combatCatalog)!;
+      const aDef=combatCatalog.clip(move.master.actorFile),rDef=combatCatalog.clip(move.master.receiverFile);
+      attackEnding(brokenMoveset,move,aDef.endCode,rDef.endCode,combatCatalog);
+    }).toThrow(ContinuationResolutionError);
+
+    // An unexpected error inside ending resolution (not ContinuationResolutionError) must propagate, never become "continuation".
+    const poisonedSlots=new Map(movesets[0].slots);
+    const poisonedMap=Object.assign(poisonedSlots,{
+      get(key:number) {
+        if(key===holdRow.slot && poisonedCalls++>0)throw new TypeError("Simulated unexpected catalog error");
+        return Map.prototype.get.call(this,key);
+      },
+    });
+    let poisonedCalls=0;
+    const poisonedMoveset={...movesets[0],slots:poisonedMap};
+    expect(()=>grappleResourceAudit([poisonedMoveset],combatCatalog)).toThrow("Simulated unexpected catalog error");
   });
 });
 

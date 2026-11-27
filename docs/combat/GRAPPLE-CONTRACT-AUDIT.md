@@ -1,6 +1,6 @@
 # Ordinary grapple contract audit
 
-Status: preparation for implementation plan package C, reviewed 2026-11-03.
+Status: **Package C closed 2026-11-27** (audit-only scope confirmed, `moveEnding`/`attackEnding` parity verified across all ending kinds, and narrow `ContinuationResolutionError` classification enforced). See [ordinary-grapple-source-packet.md](../animations/ordinary-grapple-source-packet.md) for Package B's Blender evidence packet and pending user approvals.
 
 This is an implementation boundary, not an approval of missing gameplay rules.
 The source-backed numeric identities below may be loaded or preflighted only

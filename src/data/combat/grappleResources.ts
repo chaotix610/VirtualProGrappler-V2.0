@@ -12,7 +12,7 @@ import { soloStrikeSlots } from "./strikeClips";
 import type { ResolvedMoveset } from "./types";
 import { availableAttack } from "@/game/combat/attackSelection";
 import type { AttackCatalog } from "@/game/combat/attackSelection";
-import { attackEnding } from "@/game/combat/moveEndings";
+import { attackEnding, ContinuationResolutionError } from "@/game/combat/moveEndings";
 import type { MoveEnding } from "@/game/combat/moveEndings";
 import { effectiveReversalFrame, reversalVariantOffset } from "@/game/combat/reversalRules";
 
@@ -78,7 +78,10 @@ function resource(moveset:ResolvedMoveset,index:number,slot:number,role:GrappleR
   if(receiverFile!==null && !actorGap && !receiverGap && role!=="continuation") {
     const actor=clipDefinition(actorFile);
     try{ending=attackEnding(moveset,move,actor.endCode,clipDefinition(receiverFile).endCode,catalog);}
-    catch{gaps.push("continuation");}
+    catch(error){
+      if(error instanceof ContinuationResolutionError)gaps.push("continuation");
+      else throw error;
+    }
     // The continuation is allocated for this master, but the ending dispatch never plays it.
     if(entry.continuationSlot!==null && ending && ending.kind!=="hold" && ending.kind!=="pin")gaps.push("continuation rule");
     if((role==="front" || slot===159) && move.record.reversible) {

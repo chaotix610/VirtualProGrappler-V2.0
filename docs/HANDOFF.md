@@ -1,12 +1,13 @@
 # Project handoff
 
 Reviewed **2026-10-26** against the current source, catalogs and test suite;
-integration status and the test baseline updated **2026-11-04**.
+integration status and the test baseline updated **2026-11-27**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. The last full baseline is **438 passing unit tests in
-35 files** (2026-11-04), including package C's resource audit. The separate
+review, with their dates. The last full baseline is **440 passing unit tests in
+35 files** (2026-11-27), with **Package C closed** and **Package B's Blender
+evidence packet delivered** for user decision before Package D. The separate
 package-F development-Chromium target also passes. The approved counter slice
 has passed its headless, Blender and automated browser gates (see
 [current work](#current-work-and-delegation)).

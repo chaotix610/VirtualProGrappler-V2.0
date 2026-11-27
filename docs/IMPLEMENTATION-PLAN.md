@@ -17,6 +17,11 @@ the 15023 hold's overlap at P2 is an accepted known limitation. Browser
 validation (F) stays open. Next: B (Opus) and C (coding). The starting point
 below records the plan's original 2026-10-26 state.
 
+**Status 2026-11-27:** **Package C is closed** and **Package B's Blender evidence packet is ready for user decision**
+([decision log §25](combat/IMPLEMENTATION-DECISIONS.md#25-package-c-closure-and-package-b-evidence-packet--2026-11-27)).
+Package C (`grappleResources.ts` + `moveEndings.ts` + 9 unit tests) passed integration review: `ContinuationResolutionError` now separates missing/unavailable continuations from unexpected runtime errors, runtime `moveEnding` and data-only `attackEnding` are tested for exact parity across every `MoveEnding` kind (`release`, `strike`, `counter`, `pin` filled/empty, `hold` 72/73 & 74/75, `lockup`, `link`), and the 238-file audit remains audit-only with zero production callers.
+Package B's Blender 5.0.1 review ([ordinary-grapple-source-packet.md](animations/ordinary-grapple-source-packet.md)) verified numeric identities, BVH mesh-contact placement, grab-window kinematics, multi-heading handoff continuity and visual classification of `11892–11940`: front lock-up `11905/11906` and visually confirmed front release `11907/11908` are both 100% core-free (`0/31` and `0/27` core frames) at `[0, 0, 0.74]` m / `180°` (`likely`), while matching `[0, 0, 0.63]` m introduces 66-pair forehead/chest overlap. Gameplay timing for `11905–11908` is confirmed absent from all reference CSVs. Five narrow contract decisions (placement tradeoff, timing stand-ins, grab contact search policy, 6-update positioning interpolation and front-only slice scope) await user approval before Package D enables ordinary grabs.
+
 **Status 2026-11-04:** package A remains closed, and its package-F
 browser/runtime slice now passes
 ([decision log §24](combat/IMPLEMENTATION-DECISIONS.md#24-combat-browser-gate--2026-11-04)).
