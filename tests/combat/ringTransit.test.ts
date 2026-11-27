@@ -385,17 +385,11 @@ it.each([
   expect(damage).toHaveBeenCalledTimes(2);
 });
 
-it("keeps 112 and both apron grapple pairs as explicit hooks", () => {
+it("keeps 112 as an explicit transit hook", () => {
   const { match, w, step, gaps } = setup();
   match.setState(w, 112);
   step();
-  const target = match.addWrestler({ state: 0 });
-  const pair = match.pair("lockup", w, 134, target, 135);
-  step();
-  match.pair("lockup", w, 156, target, 157, pair);
-  step();
-  expect(gaps).toEqual(["over-the-top rope fall", "apron strike counter", "apron strike counter",
-    "ringside grapple at an apron opponent", "ringside grapple at an apron opponent"]);
+  expect(gaps).toEqual(["over-the-top rope fall"]);
 });
 
 it("uses the reviewed catalog identities and CSV clocks for the four additions", () => {

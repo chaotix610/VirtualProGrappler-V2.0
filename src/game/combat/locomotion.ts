@@ -15,6 +15,7 @@ import { BUTTON, DPAD } from "./input/buttons";
 import { HOLD_UPDATES } from "./input/inputWords";
 import { LOCATION } from "./location";
 import type { Match } from "./Match";
+import { REVERSAL_BUTTON_MASK, whipCounterChance } from "./reversalRules";
 import { StateRegistry } from "./stateRegistry";
 import { CORNER_STAGGER_STEP, STATE } from "./types";
 import type { StateDef } from "./types";
@@ -49,6 +50,19 @@ export interface LocomotionActions {
   standing?(w:Wrestler,match:Match):boolean;
   running?(w:Wrestler,match:Match):boolean;
   blockedCollision?(w:Wrestler):void;
+}
+
+export interface PositionalActions {
+  climb?(w: Wrestler, match: Match, corner: number, apronSide?: number): boolean;
+  apron?(w: Wrestler, match: Match): boolean;
+  whipSpirit?(w: Wrestler): number;
+  whipCornerAttack?(w: Wrestler, match: Match): boolean;
+}
+
+interface WhippedRun {
+  readonly whipper: Wrestler;
+  cornerChecked: boolean;
+  ropeChecked: boolean;
 }
 
 interface Transit {
@@ -100,7 +114,10 @@ export class Locomotion {
   private readonly injury: (wrestler: Wrestler) => { readonly limb: number | null; readonly stamina: number };
   private readonly transits = new WeakMap<Wrestler, Transit>();
   private readonly positionalStuns = new WeakMap<Wrestler, PositionalStun>();
+  private readonly whips = new WeakMap<Wrestler, WhippedRun>();
+  private readonly finishingWhip = new WeakSet<Wrestler>();
   private actions:LocomotionActions={};
+  private positions: PositionalActions = {};
   // UNVERIFIED: MOVEMENT §5.1: exact minimum-radius states are untraced.
   // Approved milestone-2 stand-in: all six locomotion leaves have minimum 30.
   readonly minimumWallRadius = 30;
@@ -115,6 +132,9 @@ export class Locomotion {
       enter: w => {
         const b = this.body(w);
         b.run.ropes = 0;
+        b.run.bits &= ~0x20;
+        b.run.strongWhip = b.run.whipAMark = false;
+        this.whips.delete(w);
         this.alignApron(b);
         this.play(w, this.standingIdleFile(w), true);
       },
@@ -129,14 +149,32 @@ export class Locomotion {
       update: (w, m) => { if (this.advance(w)) { this.endTurn(w); this.body(w).turnDirection = null; m.setState(w, 1); } } });
     this.define({ id: 48, name: "back to stance", parent: "Control",
       // UNVERIFIED: MOVEMENT §8: provisional one-update 12519, then state 1.
-      enter: w => this.play(w, 12519, false, false, true),
-      update: (w, m) => { if (this.advance(w)) { this.endTurn(w); m.setState(w, 1); } } });
+      enter: w => {
+        if (this.finishingWhip.has(w)) w.frame = this.body(w).animation!.frame;
+        else this.play(w, 12519, false, false, true);
+      },
+      update: (w, m) => {
+        if (!this.advance(w)) return;
+        this.endTurn(w);
+        if (this.finishingWhip.delete(w)) this.play(w, 12519, false, false, true);
+        else m.setState(w, 1);
+      }, exit: w => this.finishingWhip.delete(w) });
     this.define({ id: 3, name: "running", parent: "Moving.Running",
-      enter: w => { if (!length(this.body(w).run.direction)) throw new Error("Use Locomotion.startRun to enter state 3"); this.play(w, this.body(w).movementStyle === 6 ? 11836 : 11835, false, false, true); },
+      enter: w => {
+        const b = this.body(w);
+        if (!length(b.run.direction)) throw new Error("Use Locomotion.startRun to enter state 3");
+        if (b.run.bits & 0x20) this.play(w, 11839, true, false, true);
+        else this.play(w, b.movementStyle === 6 ? 11836 : 11835, false, false, true);
+      },
       update: (w, m) => this.running(w, m) });
     this.define({ id: 4, name: "rebounding off the ropes", parent: "Moving.Running",
       enter: w => { this.body(w).run.ropes++; this.play(w, 11953, false, false, true); },
       update: (w, m) => this.rebound(w, m) });
+    this.define({ id: 25, name: "whip corner stop and turn", parent: "Moving.Whipped",
+      enter: w => this.play(w, 12055, false, true, true),
+      update: (w, m) => {
+        if (this.advance(w)) { this.endTurn(w); m.setState(w, STATE.BACK_TO_STANCE); }
+      } });
     this.define({ id: 5, name: "running into each other", parent: "Moving.Running",
       // UNVERIFIED: MOVEMENT §4.6: approved first-variant collision clip.
       enter: w => this.play(w, 11860, false, true, true),
@@ -159,12 +197,8 @@ export class Locomotion {
       this.define({ id, name, parent: "Stunned", enter: w => this.enterPositionalStun(w),
         update: (w, m) => this.positionalStun(w, m), exit: w => this.positionalStuns.delete(w) });
     }
-    // Increment 2 owns the fall selector and shared apron pair placement.
-    for (const [id, gap] of [[112, "over-the-top rope fall"], [134, "apron strike counter"], [135, "apron strike counter"],
-      [156, "ringside grapple at an apron opponent"], [157, "ringside grapple at an apron opponent"]] as const) {
-      this.states.define({ id, name: gap, parent: id === 112 ? "Moving.RingTransit" : "Engaged.Apron", paired: id !== 112,
-        update: w => this.missingPosition(w, gap) });
-    }
+    const gap = "over-the-top rope fall";
+    this.states.define({ id: 112, name: gap, parent: "Moving.RingTransit", update: w => this.missingPosition(w, gap) });
   }
 
   initializeFocus(match: Match): void {
@@ -172,6 +206,25 @@ export class Locomotion {
   }
 
   setActions(actions:LocomotionActions):void {this.actions=actions;}
+  setPositionalActions(actions: PositionalActions): void { this.positions = actions; }
+
+  selectFocus(w: Wrestler, match: Match, cycle: boolean): void { this.focus(w, match, cycle); }
+
+  prepareWhippedRun(w: Wrestler, whipper: Wrestler, match: Match, corner: number | null, strongWhip = false): void {
+    const b = this.body(w);
+    // The release hands off at the cycle origin with its existing heading.
+    b.run.direction = heading(b.yaw);
+    b.run.corner = corner;
+    b.run.bits = 0x20 | (corner === null ? 4 : 2 | 8);
+    b.run.ropes = 0;
+    b.run.strongWhip = strongWhip;
+    b.run.whipAMark = false;
+    b.run.reboundsLeft = -1;
+    b.run.startedAt = match.tick;
+    this.whips.set(w, { whipper, cornerChecked: false, ropeChecked: false });
+  }
+
+  prepareWhipFollowThrough(w: Wrestler): void { this.finishingWhip.add(w); }
 
   // UNVERIFIED: MOVEMENT §3.7: shared pair translation using the attacker's existing walk rules.
   lockupWalkDelta(actor:Wrestler,receiver:Wrestler):Vec2 {
@@ -229,6 +282,7 @@ export class Locomotion {
       b.run.turnFrom = oldYaw;
       b.run.timer = 0;
       match.setState(w, STATE.REBOUND, 5);
+      this.play(w, 11958, false, false, true);
     } else b.yaw = bearing(direction);
     return true;
   }
@@ -282,16 +336,25 @@ export class Locomotion {
     this.faceFocus(w,match,Boolean(w.pad.pressed&BUTTON.C_RIGHT));
     if (this.standingTransit(w, match)) return;
     if (b.loc.bits === LOCATION.APRON) {
+      if (this.positions.apron?.(w, match)) return;
       if (this.actions.standing?.(w, match)) return;
       const input = rotate({ ...dpadDirection(w.pad.down), y: 0 }, -b.loc.baseSide * 90);
       const along = Math.round(input.x);
       const delta = rotate({ x: along * this.data.apronWalk, y: 0, z: 0 }, b.loc.baseSide * 90);
       b.position.x += delta.x;
       b.position.z += delta.z;
+      const track = this.geometry.ringside?.apron;
+      const side = b.loc.baseSide;
+      const local = rotate(b.position, -side * 90);
+      if (track && along && Math.abs(local.x) >= track.limit && (w.pad.down & BUTTON.C_DOWN)
+        && this.positions.climb?.(w, match, (side + (along < 0 ? 3 : 0)) % 4, side)) return;
       this.play(w, along ? this.walkingFile(w, along < 0 ? 2 : 5) : this.standingIdleFile(w), true);
       this.advance(w);
       return;
     }
+    const corner = diagonalCorner(dpadDirection(w.pad.down));
+    if ((w.pad.down & BUTTON.C_DOWN) && corner !== null && this.inCorner(w)
+      && this.positions.climb?.(w, match, corner)) return;
     if (w.pad.pressed & BUTTON.C_DOWN && this.startRun(w, match)) {
       if (w.state === STATE.REBOUND) this.rebound(w, match);
       else this.running(w, match);
@@ -305,7 +368,6 @@ export class Locomotion {
       const level = speedLevel(b.speed, b.leg, b.special);
       const speed = walkingSpeed(direction, gap, this.data.toward[level], this.data.away[level]);
       let step = speed;
-      const corner = diagonalCorner(dpadDirection(w.pad.down));
       if (corner !== null && b.loc.bits === LOCATION.RING) step = Math.min(step, distance(b.position, cornerApproach(this.geometry.corners[corner], this.minimumWallRadius)));
       b.position.x += direction.x * step; b.position.z += direction.z * step;
       // UNVERIFIED: MOVEMENT §3.4: approved nearest-angle clip selector and provisional side ordering.
@@ -502,12 +564,18 @@ export class Locomotion {
     const level = speedLevel(b.speed, b.leg, b.special);
     let step = this.data.run[level];
     if (b.run.corner !== null) {
+      if (this.whipCornerCounter(w, match, b.run.corner)) return;
+      const corner = this.geometry.corners[b.run.corner];
+      const fromCorner = distance(b.position, corner);
       const point = cornerApproach(this.geometry.corners[b.run.corner], this.minimumWallRadius);
-      const remaining = distance(b.position, point);
+      const remaining = b.run.bits & 0x20 ? Math.max(0, fromCorner - this.data.cornerRadii[1]) : distance(b.position, point);
       step = Math.min(step, remaining);
-      if (remaining <= this.data.run[level]) {
-        b.position.x = point.x; b.position.z = point.z;
-        // Corner climbing is installed in milestone 9; arrival itself is a plain stop.
+      const arrived = b.run.bits & 0x20 ? fromCorner <= this.data.cornerRadii[1] : remaining <= this.data.run[level];
+      if (arrived) {
+        if (!(b.run.bits & 0x20)) {
+          b.position.x = point.x; b.position.z = point.z;
+          if ((w.pad.down & BUTTON.C_DOWN) && this.positions.climb?.(w, match, b.run.corner)) return;
+        }
         match.setState(w, STATE.STANDING);
         return;
       }
@@ -521,8 +589,15 @@ export class Locomotion {
   }
 
   private rebound(w: Wrestler, match: Match): void {
-    if (this.stopPressed(w, match)) return;
     const b = this.body(w), run = b.run;
+    if (w.step === 2) {
+      if (this.advance(w)) {
+        this.endTurn(w);
+        match.setState(w, STATE.BACK_TO_STANCE);
+      }
+      return;
+    }
+    if (this.stopPressed(w, match)) return;
     const outward = run.reboundSide * 90;
     if ((w.step === 0 || w.step === 5) && w.pad.pressed & BUTTON.C_UP && !(run.bits & 0x20)) {
       this.startTransit(w, match, STATE.LEAVE_RING, outward, 12109, 12110);
@@ -531,18 +606,34 @@ export class Locomotion {
     if (w.step === 5) {
       run.timer++;
       b.yaw = run.turnFrom + angleDifference(outward, run.turnFrom) * run.timer / this.data.ropeStartTurn;
+      this.advance(w);
       if (run.timer >= this.data.ropeStartTurn) { b.yaw = outward; match.setState(w, 4, 0); this.play(w, 11953, false, false, true); }
       return;
     }
     if (w.step === 0) {
       b.yaw = outward;
+      const whip = this.whips.get(w);
+      const buttons = w.pad.pressed & REVERSAL_BUTTON_MASK;
+      if (whip && run.bits & 0x20 && run.ropes === 1 && w.frame < 3 && buttons && !whip.ropeChecked) {
+        whip.ropeChecked = true;
+        if (this.rollWhipCounter(w, match, whip)) {
+          if (buttons & BUTTON.A) run.whipAMark = true;
+          else {
+            const elapsed = w.frame;
+            this.play(w, 11955, false, false, true);
+            b.animation!.elapsed = w.frame = elapsed;
+          }
+        }
+      }
       if (this.advance(w)) {
-        match.setState(w, 4, 1);
+        const hold = b.animation!.clip.file === 11955;
+        match.setState(w, 4, hold ? 2 : 1);
         run.direction = heading(outward + 180);
         run.corner = null;
         run.bits = (run.bits & ~(4 | 0x20 | 0x80)) | 3;
+        this.whips.delete(w);
         b.yaw = outward + 180;
-        this.play(w, 11954, false, false, true);
+        this.play(w, hold ? 11956 : 11954, false, false, true);
       }
       return;
     }
@@ -557,10 +648,33 @@ export class Locomotion {
     b.yaw = bearing(run.direction);
   }
 
+  private rollWhipCounter(w: Wrestler, match: Match, whip: WhippedRun): boolean {
+    if (!((w.profile?.parameters[45] ?? 0) & 0x2000) || (whip.whipper.body!.special && !w.body!.special)) return false;
+    return match.rng.roll(whipCounterChance(this.positions.whipSpirit?.(w) ?? 0));
+  }
+
+  private whipCornerCounter(w: Wrestler, match: Match, corner: number): boolean {
+    const whip = this.whips.get(w);
+    const buttons = w.pad.pressed & REVERSAL_BUTTON_MASK;
+    if (!whip || whip.cornerChecked || !buttons) return false;
+    const gap = distance(this.body(w).position, this.geometry.corners[corner]);
+    if (gap < 75 || gap > 175) return false;
+    whip.cornerChecked = true;
+    if (!this.rollWhipCounter(w, match, whip)) return false;
+    if (buttons & BUTTON.A) return this.positions.whipCornerAttack?.(w, match) ?? false;
+    this.body(w).run.bits &= ~0x20;
+    match.setState(w, 25);
+    return true;
+  }
+
   physics(w: Wrestler, match: Match): void {
     const b = this.body(w);
     b.loc.touched=[];
-    if (this.transits.has(w) || this.positionalStuns.has(w)) return;
+    if (this.transits.has(w) || this.positionalStuns.has(w) || [10, 52, 62, 63, 117, 121, 122, 123, 134, 135, 156, 157].includes(w.state)
+      || b.loc.bits === LOCATION.TURNBUCKLE) {
+      b.loc.updateSides(b.position, b.pelvis);
+      return;
+    }
     const travel = { x: b.position.x - b.previousPosition.x, z: b.position.z - b.previousPosition.z };
     const floor = b.loc.bits === LOCATION.FLOOR;
     const ducking = w.state === STATE.RUNNING && w.step === RUN_DUCK_STEP;
@@ -568,7 +682,8 @@ export class Locomotion {
     // MOVE-SYSTEM §6.2: preserve placement within a pair; clear self-overlap after release.
     const others = match.wrestlers.filter(other => other !== w && other.body && (other.body.loc.bits & b.loc.bits)
       && !this.transits.has(other) && !(other.state === STATE.RUNNING && other.step === RUN_DUCK_STEP)
-      && (!w.engagement || other.engagement!==w.engagement));
+      && (!w.engagement || other.engagement!==w.engagement)
+      && (!(b.run.bits & 0x20) || other !== this.whips.get(w)?.whipper));
     if (!ducking && (w.state === 3 || w.state === 4 && w.step === 1)) {
       const otherRunner = others.find(other => (other.state === 3 || other.state === 4) && distance(b.pelvis, other.body!.pelvis) <= this.data.runnerCollisionDistance
         && Math.abs(angleDifference(bearing(b.run.direction), bearing(other.body!.run.direction))) >= 60);
@@ -603,6 +718,8 @@ export class Locomotion {
       // the diagonal run, without a rebound or a collision animation.
       const sides=new Set(this.geometry.walls.filter(wall=>b.loc.touched.includes(wall.id)).map(wall=>wall.side));
       if (sides.has(b.run.corner) && sides.has((b.run.corner+1)%4)) {
+        if (!(b.run.bits & 0x20) && (w.pad.down & BUTTON.C_DOWN)
+          && this.positions.climb?.(w, match, b.run.corner)) return;
         match.setState(w,1);
         // The new stance can have different bounds; keep that pose inside too.
         for (const wall of this.geometry.walls) {

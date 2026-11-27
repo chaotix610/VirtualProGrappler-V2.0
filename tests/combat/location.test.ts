@@ -27,7 +27,8 @@ describe("ring geometry and location (MOVEMENT §§1–2)", () => {
     }
     location.applyCode(0, base); expect(location.bits).toBe(1);
     location.applyCode(6, base); expect(location.bits).toBe(0x400);
-    expect(() => location.applyCode(4, base)).toThrow("Unspecified");
+    location.applyCode(4, base);
+    expect(location.bits).toBe(LOCATION.TURNBUCKLE);
     for (const id of [0,1,0,2]) location.touch(id);
     expect(location.touched).toEqual([0,1,2]); expect(location.lastWalls).toEqual([2,0]);
   });

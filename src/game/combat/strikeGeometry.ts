@@ -57,6 +57,21 @@ export function jointStrikeConnects(
   return false;
 }
 
+/** MOVE-SYSTEM §10.1: dive hit types read the first byte as a joint-list selector. */
+export function diveStrikePoints(list: number): readonly number[] {
+  if (list === 1) return [1, 2, 7, 14];
+  if (list === 2) return [2, 1, 3];
+  if (list === 3) return [3, 2, 5];
+  if (list === 4 || list === 5) return [5, 3];
+  if (list >= 6 && list <= 8) return [8, 6, 7];
+  if (list >= 9 && list <= 12) return [9, 11, 12];
+  if (list >= 13 && list <= 15) return [15, 13, 14];
+  if (list >= 16 && list <= 19) return [17, 16, 19];
+  if (list === 20) return [9, 11, 12, 17, 16, 19];
+  if (list === 21) return [8, 6, 7, 15, 13, 14];
+  return [];
+}
+
 /** MOVE-SYSTEM §10.2: circular mean, so 179° and -179° average to 180°. */
 export function strikeDirection(yaw: number, attacker: Vec3, target: Vec3, reverse = false): number {
   const aim = bearing({x:target.x-attacker.x,z:target.z-attacker.z});

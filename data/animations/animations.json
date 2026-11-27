@@ -304,7 +304,8 @@
     "shared/running/rope-rebounds": 6,
     "shared/running/running": 20,
     "shared/running/running-grapple": 1,
-    "unidentified/unnamed": 3,
+    "unidentified/unnamed": 4,
+    "unidentified/named-by-similarity": 1,
     "shared/standing/stances": 37,
     "shared/standing/turning": 2,
     "shared/standing/walking": 68,
@@ -3728,12 +3729,16 @@
       "name": "Grappling from the apron, kind 1",
       "group": "shared",
       "directory": "shared/apron/grapples",
-      "role": null,
+      "role": "actor",
       "keyframes": 20,
       "played_half_frames": 38,
       "samples": 39,
       "duration_seconds": 1.2667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "grappled-from-the-apron-kind-1",
+        "target_path": "shared/apron/grapples/grappled-from-the-apron-kind-1.glb"
+      }
     },
     {
       "id": "grappled-from-the-apron-kind-1",
@@ -3742,12 +3747,31 @@
       "name": "Grappled from the apron, kind 1",
       "group": "shared",
       "directory": "shared/apron/grapples",
-      "role": null,
+      "role": "target",
       "keyframes": 23,
       "played_half_frames": 44,
       "samples": 45,
       "duration_seconds": 1.4667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "grappling-from-the-apron-kind-1",
+        "actor_path": "shared/apron/grapples/grappling-from-the-apron-kind-1.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.35,
+          0.9,
+          0.85
+        ],
+        "yaw_degrees": 340.0,
+        "rotation_xyzw": [
+          0,
+          0.1736481777,
+          0,
+          -0.984807753
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "grapple-attempt-weak",
@@ -4854,12 +4878,16 @@
       "name": "Irish whip, actor, start",
       "group": "shared",
       "directory": "shared/irish-whip",
-      "role": null,
+      "role": "actor",
       "keyframes": 15,
       "played_half_frames": 28,
       "samples": 29,
       "duration_seconds": 0.9333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "irish-whip-target-start",
+        "target_path": "shared/irish-whip/irish-whip-target-start.glb"
+      }
     },
     {
       "id": "irish-whip-target-start",
@@ -4868,12 +4896,31 @@
       "name": "Irish whip, target, start",
       "group": "shared",
       "directory": "shared/irish-whip",
-      "role": null,
+      "role": "target",
       "keyframes": 15,
       "played_half_frames": 28,
       "samples": 29,
       "duration_seconds": 0.9333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "irish-whip-actor-start",
+        "actor_path": "shared/irish-whip/irish-whip-actor-start.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.74
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "irish-whip-actor-release",
@@ -4882,12 +4929,16 @@
       "name": "Irish whip, actor, release",
       "group": "shared",
       "directory": "shared/irish-whip",
-      "role": null,
+      "role": "actor",
       "keyframes": 14,
       "played_half_frames": 25,
       "samples": 26,
       "duration_seconds": 0.8333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "irish-whip-target-release",
+        "target_path": "shared/irish-whip/irish-whip-target-release.glb"
+      }
     },
     {
       "id": "irish-whip-target-release",
@@ -4896,12 +4947,31 @@
       "name": "Irish whip, target, release",
       "group": "shared",
       "directory": "shared/irish-whip",
-      "role": null,
+      "role": "target",
       "keyframes": 10,
       "played_half_frames": 17,
       "samples": 18,
       "duration_seconds": 0.5667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "irish-whip-actor-release",
+        "actor_path": "shared/irish-whip/irish-whip-actor-release.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.74
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "irish-whip-target-kind-6",
@@ -5488,12 +5558,16 @@
       "name": "Hanging the target upside down in the corner",
       "group": "shared",
       "directory": "shared/turnbuckle/corner",
-      "role": null,
+      "role": "actor",
       "keyframes": 33,
       "played_half_frames": 64,
       "samples": 65,
       "duration_seconds": 2.1333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "hung-upside-down-in-the-corner",
+        "target_path": "shared/turnbuckle/corner/hung-upside-down-in-the-corner.glb"
+      }
     },
     {
       "id": "hung-upside-down-in-the-corner",
@@ -5502,12 +5576,31 @@
       "name": "Hung upside down in the corner",
       "group": "shared",
       "directory": "shared/turnbuckle/corner",
-      "role": null,
+      "role": "target",
       "keyframes": 33,
       "played_half_frames": 64,
       "samples": 65,
       "duration_seconds": 2.1333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "hanging-the-target-upside-down-in-the-corner",
+        "actor_path": "shared/turnbuckle/corner/hanging-the-target-upside-down-in-the-corner.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.2,
+          0.0,
+          0.8
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "hanging-upside-down-in-the-corner",
@@ -14992,7 +15085,7 @@
       "name": "Grappling from the apron, kind 5",
       "group": "shared",
       "directory": "shared/apron/grapples",
-      "role": null,
+      "role": "actor",
       "keyframes": 25,
       "played_half_frames": 47,
       "samples": 48,
@@ -15007,7 +15100,11 @@
           "id": "pull-out-of-ring-table-16043",
           "path": "moves/ringside/pull-out-of-ring/pull-out-of-ring-table-16043.glb"
         }
-      ]
+      ],
+      "pair": {
+        "target_id": "grappled-from-the-apron-kind-5",
+        "target_path": "shared/apron/grapples/grappled-from-the-apron-kind-5.glb"
+      }
     },
     {
       "id": "grappled-from-the-apron-kind-5",
@@ -15016,7 +15113,7 @@
       "name": "Grappled from the apron, kind 5",
       "group": "shared",
       "directory": "shared/apron/grapples",
-      "role": null,
+      "role": "target",
       "keyframes": 25,
       "played_half_frames": 47,
       "samples": 48,
@@ -15031,7 +15128,26 @@
           "id": "pull-out-of-ring-table-16043-target",
           "path": "moves/ringside/pull-out-of-ring/pull-out-of-ring-table-16043-target.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "grappling-from-the-apron-kind-5",
+        "actor_path": "shared/apron/grapples/grappling-from-the-apron-kind-5.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.2,
+          0.9,
+          1.5
+        ],
+        "yaw_degrees": 175.0,
+        "rotation_xyzw": [
+          0,
+          0.9990482216,
+          0,
+          0.0436193874
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "grappling-from-the-apron-kind-6",
@@ -16190,12 +16306,16 @@
       "name": "Grappling from the apron, kind 3",
       "group": "shared",
       "directory": "shared/apron/grapples",
-      "role": null,
+      "role": "actor",
       "keyframes": 28,
       "played_half_frames": 54,
       "samples": 55,
       "duration_seconds": 1.8,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "grappled-from-the-apron-kind-3",
+        "target_path": "shared/apron/grapples/grappled-from-the-apron-kind-3.glb"
+      }
     },
     {
       "id": "grappled-from-the-apron-kind-3",
@@ -16204,12 +16324,31 @@
       "name": "Grappled from the apron, kind 3",
       "group": "shared",
       "directory": "shared/apron/grapples",
-      "role": null,
+      "role": "target",
       "keyframes": 28,
       "played_half_frames": 54,
       "samples": 55,
       "duration_seconds": 1.8,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "grappling-from-the-apron-kind-3",
+        "actor_path": "shared/apron/grapples/grappling-from-the-apron-kind-3.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.9,
+          1.15
+        ],
+        "yaw_degrees": 175.0,
+        "rotation_xyzw": [
+          0,
+          0.9990482216,
+          0,
+          0.0436193874
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "grappling-from-the-apron-kind-4",
@@ -145811,7 +145950,11 @@
       "category_ids": [
         35
       ],
-      "wrestlers": []
+      "wrestlers": [],
+      "pair": {
+        "target_id": "grappled-across-the-ropes",
+        "target_path": "unidentified/named-by-similarity/grappled-across-the-ropes.glb"
+      }
     },
     {
       "id": "dropkick-apron-flying-to-standing",
@@ -169576,6 +169719,53 @@
           "path": "shared/running/running/run-movement-style-5.glb"
         }
       ]
+    },
+    {
+      "id": "grappled-across-the-ropes",
+      "path": "unidentified/named-by-similarity/grappled-across-the-ropes.glb",
+      "filename": "grappled-across-the-ropes.glb",
+      "name": "Grappled across the ropes",
+      "group": "shared",
+      "directory": "unidentified/named-by-similarity",
+      "role": "target",
+      "keyframes": 23,
+      "played_half_frames": 44,
+      "samples": 45,
+      "duration_seconds": 1.4667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unused-special",
+        "actor_path": "moves/special/unused-special.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.2,
+          0.9,
+          0.65
+        ],
+        "yaw_degrees": 345.0,
+        "rotation_xyzw": [
+          0,
+          0.1305261922,
+          0,
+          -0.9914448614
+        ],
+        "status": "hypothesis"
+      }
+    },
+    {
+      "id": "unnamed-12055",
+      "path": "unidentified/unnamed/unnamed-12055.glb",
+      "filename": "unnamed-12055.glb",
+      "name": "Unnamed 12055",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": null,
+      "keyframes": 9,
+      "played_half_frames": 16,
+      "samples": 17,
+      "duration_seconds": 0.5333,
+      "shared_by_all_wrestlers": true
     }
   ]
 }

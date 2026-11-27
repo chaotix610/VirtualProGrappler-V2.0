@@ -146,6 +146,13 @@ export class Taunts {
     });
   }
 
+  requestApron(w: Wrestler, match: Match): boolean {
+    if (w.state !== STATE.STANDING || w.body?.loc.bits !== LOCATION.APRON) return false;
+    return this.startSlot(w, match, STATE.TAUNT, 234, {
+      startsSpecialWhenFull: true, advanceFirstFrame: true,
+    });
+  }
+
   startKneel(w: Wrestler, match: Match, advanceFirstFrame = false): boolean {
     if (match.wrestlers[w.index] !== w || !w.body || w.engagement) {
       throw new Error("A kneel requires an unpaired match member with a body");
@@ -244,7 +251,8 @@ export class Taunts {
 
     if (player.done) {
       const record = instance.record;
-      const next = record ? (record.noReturnToStance ? endState(player.clip.endCode) : STATE.BACK_TO_STANCE) : endState(player.clip.endCode);
+      const next = instance.slot === 234 ? STATE.STANDING
+        : record ? (record.noReturnToStance ? endState(player.clip.endCode) : STATE.BACK_TO_STANCE) : endState(player.clip.endCode);
       match.states.get(next);
       if (record) this.options.condition.completeTaunt(w, b.focus, record);
       b.yaw += player.clip.endTurn;

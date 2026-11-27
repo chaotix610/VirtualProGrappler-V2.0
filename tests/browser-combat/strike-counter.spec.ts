@@ -524,3 +524,119 @@ test("real running L plays the duck-around in 3 step 4 and finishes facing back 
   await expect(page.getByRole("status")).toHaveCount(0);
   checkRuntime();
 });
+
+async function stepUntil(page: Page, player: Locator, leaf: number, limit: number): Promise<void> {
+  for (let i = 0; i < limit && await state(player).textContent() !== String(leaf); i++) await step(page);
+  await expect(state(player)).toHaveText(String(leaf));
+}
+
+for (const counter of [false, true]) test(`real Run selects an Irish whip and ${counter ? "B holds the first rope" : "rebound plays at the first rope"}`, async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  if (counter) await page.getByRole("textbox", { name: "Match seed" }).fill("7");
+  await reset(page);
+  await startFrontLockup(page);
+  const [rock, austin] = [players(page).nth(0), players(page).nth(1)];
+  await tap(page, "KeyK");
+  await assertPair(page, [11, 12], [11981, 11982], 0);
+  await step(page, 28);
+  await assertPair(page, [11, 12], [11983, 11984], 0);
+  await step(page, 17);
+  await expect(state(austin)).toHaveText("3");
+  await expect(motion(austin)).toContainText("animation 11839 / 0");
+  await expect(motion(rock)).toContainText("animation 11983 / 17");
+  await stepUntil(page, austin, 4, 45);
+  await expect(motion(austin)).toContainText("animation 11953 / 0");
+  if (counter) {
+    await control(page, 1);
+    await tap(page, "Escape");
+    await expect(motion(austin)).toContainText("animation 11955 / 1");
+    await step(page, 4);
+    await expect(motion(austin)).toContainText("animation 11956 / 0");
+    await step(page, 34);
+    await expect(state(austin)).toHaveText("48");
+  } else {
+    await step(page, 5);
+    await expect(motion(austin)).toContainText("animation 11954 / 0");
+    await step(page, 3);
+    await expect(state(austin)).toHaveText("4");
+    await expect(motion(austin)).toContainText("animation 11954 / 3");
+  }
+  await expect(page.getByRole("status")).toHaveCount(0);
+  checkRuntime();
+});
+
+test("real corner Run climbs to a perch, taunts, dives and can cancel back into the ring", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  const rock = players(page).nth(0), trace = motion(rock);
+  async function climb(cancel = false) {
+    await control(page, 0);
+    for (const key of ["ArrowUp", "ArrowLeft", "KeyK"]) await page.keyboard.down(key);
+    try {
+      await stepUntil(page, rock, 10, 50);
+      await expect(trace).toContainText(/animation 1208[4-7] \/ 0/);
+      if (cancel) await tap(page, "KeyE");
+      const min = cancel ? "120(?:89|90)" : "12092";
+      const pattern = new RegExp(`animation ${min} / 0`);
+      for (let i = 0; i < 81 && !pattern.test(await trace.innerText()); i++) await step(page);
+      await expect(trace).toContainText(pattern);
+      if (!cancel) {
+        await page.keyboard.down("Enter");
+        await step(page);
+      }
+    } finally {
+      for (const key of ["KeyK", "ArrowLeft", "ArrowUp"]) await page.keyboard.up(key);
+    }
+  }
+  await reset(page);
+  await climb();
+  try {
+    await walk(page, "KeyW", 1);
+    await step(page);
+    await expect(trace).toContainText("animation 17144 / 0");
+    await step(page, 119);
+    await expect(trace).toContainText("animation 12092 / 0 · location 2048");
+  } finally { await page.keyboard.up("Enter"); }
+  await stepUntil(page, rock, 121, 4);
+  await expect(trace).toContainText("animation 16566 / 0");
+  await stepUntil(page, rock, 48, 43);
+  await expect(trace).toContainText("location 1");
+  await reset(page);
+  await climb(true);
+  await stepUntil(page, rock, 48, 42);
+  await expect(trace).toContainText("animation 12519 / 0 · location 1");
+  await expect(page.getByRole("status")).toHaveCount(0);
+  checkRuntime();
+});
+
+test("real ringside A grabs a standing apron opponent with slot 154 down to the floor", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  const [rock, austin] = [players(page).nth(0), players(page).nth(1)];
+  async function goToApron(index: number) {
+    await control(page, index);
+    await page.keyboard.down("ArrowUp");
+    try { await step(page, 30); await tap(page, "KeyI"); }
+    finally { await page.keyboard.up("ArrowUp"); }
+    await step(page, 57);
+    await expect(motion(players(page).nth(index))).toContainText("animation 11745 / 0 · location 2");
+  }
+  await goToApron(1);
+  await goToApron(0);
+  await walk(page, "ArrowRight", 65);
+  await page.keyboard.down("ArrowUp");
+  try { await tap(page, "KeyI"); }
+  finally { await page.keyboard.up("ArrowUp"); }
+  await step(page, 27);
+  await expect(motion(rock)).toContainText("y -0.90 m");
+  await step(page, 4);
+  await tap(page, "Enter");
+  await stepUntil(page, rock, 156, 14);
+  await assertPair(page, [156, 157], [16870, 16871], 0);
+  await expect(motion(austin)).toContainText("y 0.00 m");
+  await step(page, 45);
+  await assertPair(page, [48, 51], [12519, 12562]);
+  await expect(motion(austin)).toContainText("y -0.90 m");
+  await expect(motion(austin)).toContainText("location 4");
+  await expect(page.getByRole("status")).toHaveCount(0);
+  checkRuntime();
+});

@@ -40,6 +40,8 @@ export class Location {
       case 1: this.bits = LOCATION.RING; base.y = MAT_HEIGHT; return;
       case 2: this.bits = LOCATION.FLOOR; base.y = 0; return;
       case 3: this.bits = LOCATION.APRON; base.y = MAT_HEIGHT; return;
+      // UNVERIFIED: Package H inc 2 D11, top-rope taunts stay perched.
+      case 4: this.bits = LOCATION.TURNBUCKLE; return;
       case 6: this.bits = LOCATION.CAGE_LADDER; return;
       case 7: this.bits = LOCATION.AREA_7; base.y = MAT_HEIGHT; return;
       default: throw new Error(`Unspecified animation location code: ${code}`);

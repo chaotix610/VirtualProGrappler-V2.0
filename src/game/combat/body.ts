@@ -28,6 +28,8 @@ export interface Run {
   reboundSide: number;
   turnFrom: number;
   timer: number;
+  strongWhip: boolean;
+  whipAMark: boolean;
 }
 
 /** Spatial state only. Condition/Spirit implementations will supply leg/Special!. */
@@ -49,7 +51,7 @@ export class Body {
   turnDirection: -1 | 1 | null = null;
   readonly run: Run = {
     direction: { x: 0, z: 0 }, corner: null, bits: 0, ropes: 0,
-    reboundsLeft: -1, startedAt: -1, reboundSide: 0, turnFrom: 0, timer: 0,
+    reboundsLeft: -1, startedAt: -1, reboundSide: 0, turnFrom: 0, timer: 0, strongWhip: false, whipAMark: false,
   };
 
   constructor(setup: BodySetup) {

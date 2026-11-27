@@ -58,8 +58,10 @@ export interface GrappleOptions {
   /** MOVEMENT §3.7 stand-in: a shared translation at the attacker's walking speed. */
   readonly walkDelta: (pair: Engagement, match: Match) => Vec2 | null;
   readonly outsideSlot: (pair: Engagement, choice: LockupMoveChoice, match: Match) => number | null;
+  readonly carry?: (pair: Engagement, attack: AttackMove, match: Match) => (() => void) | null;
   readonly divertToStrike: (w: Wrestler, match: Match) => void;
   readonly groundGrapple?: (actor: Wrestler, target: Wrestler, match: Match) => boolean;
+  readonly ringsideGrab?: (actor: Wrestler, contact: GrabContact, match: Match) => boolean;
   readonly missing: (w: Wrestler, gap: GrappleGap, match: Match) => void;
   readonly afterUpdate?: (w: Wrestler, match: Match) => void;
 }
@@ -179,6 +181,7 @@ export class Grapples {
       for(const contact of contacts) {
         const target=contact.target;
         if(target===w || match.wrestlers[target.index]!==target || target.engagement || !target.body?.available)continue;
+        if(this.options.ringsideGrab?.(w,contact,match))return;
         const other=this.grabs.get(target);
         const exceptional=target.state===107 || [50,51,53].includes(target.state) &&
           (target.pad.pressAge(BUTTON.L)<3 || target.pad.pressAge(BUTTON.A)<3) ||
@@ -275,6 +278,8 @@ export class Grapples {
       move=lookup(slot);if(!move)return null;
     }
     const selected={...choice,slot:move.slot};
+    const carry=this.options.carry?.(pair,move,match);
+    if(carry)return carry;
     const resourceGap=this.options.moveResources?.(pair,selected,move);
     if(resourceGap==="loading")return resourceGap;
     if(resourceGap){this.missing(pair.actor,resourceGap,match);return null;}

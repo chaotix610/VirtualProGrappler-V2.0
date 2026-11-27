@@ -14,14 +14,16 @@ import type { ResolvedMoveset } from "./types";
 
 export const soloStrikeSlots:readonly number[]=Object.freeze([172,173,174,175,186,188,190,192,194,196,198,200,202,204,205,217]);
 export const strikeCounterSlots:readonly number[]=Object.freeze([180,181,182,183,184,185,187,189,191,193,195,197,199,201,203]);
-export const tauntSlots:readonly number[]=Object.freeze([227,228,229,230,231,232,233,234,235]);
+export const tauntSlots:readonly number[]=Object.freeze([227,228,229,230,231,232,235]);
 export const evasionSlots:readonly number[]=Object.freeze([208]);
 const recoveryFiles=[
   12556,12557,12562,12563, // Standing stuns, 50/51.
   ...Array.from({length:24},(_,i)=>12877+i),12202,12227,12520,12521, // Lying poses, 49.
   12153,12158,12220,12245,12157, // Get-up phases, 79 (12153 is also used by 78).
+  12076,12081, // Tree of woe loop and drop, 52.
 ];
 const sharedFiles=[...locomotionFiles,11858,11859,11877,11878,11879,11880,11881,11882,11892,11893,11905,11906,11907,11908,
+  11981,11982,11983,11984,12074,12075,11890,11891,13072,13073,12912,12913,16870,16871,
   11746,11747,11748,11749,...Array.from({length:24},(_,i)=>11797+i),
   ...Array.from({length:6},(_,i)=>11863+i),...Array.from({length:6},(_,i)=>11870+i),
   ...Array.from({length:10},(_,i)=>12531+i),12575,12576,12543,12544,
@@ -30,7 +32,7 @@ const sharedFiles=[...locomotionFiles,11858,11859,11877,11878,11879,11880,11881,
 export function strikeClipFiles(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog):readonly number[] {
   const files=new Set(sharedFiles);
   for(const moveset of movesets) {
-    for(const slot of [...soloStrikeSlots,...tauntSlots,...evasionSlots]) {
+    for(const slot of [...soloStrikeSlots,...tauntSlots,...evasionSlots,207,219]) {
       const move=availableAttack(moveset,slot,catalog);
       // MOVE-SYSTEM §§8.4, 10: solo strikes and taunts use only the actor file.
       if(move)files.add(move.master.actorFile);

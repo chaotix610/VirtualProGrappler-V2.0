@@ -10,7 +10,7 @@ This page owns space: ring geometry, location, walking, running and rebounds, co
 >
 > **Naming.** States and slots by number, with a name beside them.
 >
-> **Implementation status, 2026-11-27:** Package H Increment 1 adds ring, apron and floor transits (110, 111, 155), an inward-facing apron track, ringside obstacles and the rope and corner stuns (23, 24). Voluntary running L uses the provisional 11850 → 11851 duck-around in state 3 step 4. Running R plays Roll/Cartwheel (state 6, slot 208). Over-the-top falls, apron grapples and corner traversal, turnbuckle climbs and dives remain open.
+> **Package H status, 2026-11-27.** Increment 1 added ring, apron and floor transits (110, 111, 155), ringside obstacles, stuns 23/24 and the running L evade. Increment 2 adds the front Irish whip and its first-rope and corner counters, turnbuckle climbs and climb-downs, perch and apron dives, and the reviewed apron grapple and tree-of-woe playbacks. The over-the-top fall (112), apron corner traversal and whip crashes (21/22) remain open.
 
 **Kickoff revision, 2026-10-21.** Rules marked **VPG design** incorporate the
 user's movement clarifications and override the exported No Mercy behavior.
@@ -100,6 +100,7 @@ Each wrestler has a set of **location bits**:
 Location changes **only** through an animation's **location code** (§5.4) and the transit states (§6). Walking can't change it, because the walls keep a wrestler inside his area.
 
 **Location codes** (the low half of an animation's `t0` byte): **1** ring (y 90), **2** ringside floor (y 0), **3** apron (y 90), **6** the cage or ladder area, **7** location `0x20` (y 90).
+**4** keeps the existing perch base and sets the `0x800` turnbuckle location for top-rope taunts. **[Unverified, Package H Increment 2 D11]**
 
 ### 2.6 Walls [Confirmed]
 
@@ -254,6 +255,11 @@ The direction is fixed at the start. VPG uses the focused opponent and the direc
 - **No limit** on a player's own run: standing and lying reset the rebound counter, so it never runs out. Only state 165 (turn and start a run, used by the CPU or the director) sets a limit: 3 rebounds, then the run stops (state 3 step 3).
 - **After any rebound**: first leg without D‑pad (4) is cleared, **whipped** (`0x20`) is cleared, `0x80` is cleared, and bits 1 and 2 are set.
 
+11953 and 11954 play the ordinary 5- and 13-update phases. A successful B/L/R
+counter uses 11955 for the in phase and 11956 for a stationary, 34-update rope
+hold. The turn at the start of a run against the ropes samples 11958 in
+state 4 step 5 using the existing six-update turn clock. 11957 remains unassigned.
+
 ### 4.4 The Run Bits
 
 |Bit|Meaning|True when|
@@ -277,6 +283,10 @@ at the first rope, the A-mark and the stop rule are in REVERSALS.md §7.3.
 The exported behavior clears whipped bit `0x20` at every rebound (§4.3). When a
 previously whipped wrestler gains voluntary stopping control is still an open
 VPG decision; a separate restriction beyond that cleared bit is not yet specified.
+
+The implemented runner enters 3 with 11839 at loop frame 0, the release
+heading and ordinary code run speed. The existing voluntary controls apply
+when the out phase clears the whipped bit.
 
 ### 4.6 Collisions and Crashes [Confirmed]
 
@@ -488,6 +498,15 @@ Its animations end lying (dazed for two of them) after 0.7–2.1 m of travel. [D
 - If Run is released during climbing and neither A nor B is held, finish the climb and immediately jump, unless canceled with R. **VPG design**
 - Focus persists during climbing, and C-Right may change it (§2.7). The selected opponent need not remain in the same posture or location throughout the climb.
 
+**Package H Increment 2 D9/D10 [Unverified].** The ring climb starts 56.6
+units inward from the rope corner. The apron climb starts 178 units along
+the apron centre line at radial 265. The selected dive's backward flag
+chooses the facing, and movement-style parity selects between the two ring
+clips for that facing until the source profile bit is traced. Climb playback
+allows the reviewed post overlap. The climb-down returns to the original
+surface with 12089 or 12090 in the ring, or 12098/12097 on the two adjacent
+apron sides. An out-facing apron perch turns inward before the descent.
+
 ### 7.2 Perched
 
 - He crouches on top in a 30-update loop, facing out or in.
@@ -522,6 +541,13 @@ The yaw is clamped around a reference direction by slot:
 |272|a point 4.81 m out from the corner|—|
 
 A record with flag 8 turns him backward (+180°).
+
+**Package H Increment 2 D11 [Unverified].** The perch uses 12092 with root
+motion disabled. Dives start at the perch base and use the selected
+record's t11/t12. Knee Drop 16643 and Body Splash 16602 use code-driven
+descent when t12 is 255. The last airborne sample holds until the diver
+reaches the landing surface and enters lying. Apron dive 271 starts from
+the apron stance and uses the floor as its landing surface.
 
 ### 7.4 Hit, Miss and Landing [Confirmed]
 

@@ -503,6 +503,14 @@
       "clipId": "grapple-attempt-countered-11882"
     },
     {
+      "file": 11890,
+      "clipId": "grappling-from-the-apron-kind-1"
+    },
+    {
+      "file": 11891,
+      "clipId": "grappled-from-the-apron-kind-1"
+    },
+    {
       "file": 11892,
       "clipId": "grapple-attempt-weak"
     },
@@ -535,6 +543,10 @@
       "clipId": "bouncing-off-the-ropes-out-of-them"
     },
     {
+      "file": 11955,
+      "clipId": "bouncing-off-the-ropes-11955"
+    },
+    {
       "file": 11956,
       "clipId": "bouncing-off-the-ropes-out-of-them-kind-2"
     },
@@ -549,6 +561,22 @@
     {
       "file": 11980,
       "clipId": "running-up-to-a-wrestler-on-the-mat"
+    },
+    {
+      "file": 11981,
+      "clipId": "irish-whip-actor-start"
+    },
+    {
+      "file": 11982,
+      "clipId": "irish-whip-target-start"
+    },
+    {
+      "file": 11983,
+      "clipId": "irish-whip-actor-release"
+    },
+    {
+      "file": 11984,
+      "clipId": "irish-whip-target-release"
     },
     {
       "file": 12003,
@@ -573,6 +601,10 @@
     {
       "file": 12052,
       "clipId": "stuck-in-the-corner-12052"
+    },
+    {
+      "file": 12055,
+      "clipId": "unnamed-12055"
     },
     {
       "file": 12056,
@@ -601,6 +633,14 @@
     {
       "file": 12064,
       "clipId": "hit-by-a-strike-other-reaction-kind-2"
+    },
+    {
+      "file": 12074,
+      "clipId": "hanging-the-target-upside-down-in-the-corner"
+    },
+    {
+      "file": 12075,
+      "clipId": "hung-upside-down-in-the-corner"
     },
     {
       "file": 12076,
@@ -647,8 +687,16 @@
       "clipId": "springing-onto-the-turnbuckle-crouching-on-top"
     },
     {
+      "file": 12093,
+      "clipId": "springing-onto-the-turnbuckle-12093"
+    },
+    {
       "file": 12094,
       "clipId": "springing-onto-the-turnbuckle-from-outside-the-ring-kind-1"
+    },
+    {
+      "file": 12095,
+      "clipId": "springing-onto-the-turnbuckle-12095"
     },
     {
       "file": 12096,
@@ -1511,6 +1559,14 @@
       "clipId": "falling-over-the-top-rope-kind-9"
     },
     {
+      "file": 12912,
+      "clipId": "grappling-from-the-apron-kind-5"
+    },
+    {
+      "file": 12913,
+      "clipId": "grappled-from-the-apron-kind-5"
+    },
+    {
       "file": 13016,
       "clipId": "on-the-apron-kind-10"
     },
@@ -1525,6 +1581,14 @@
     {
       "file": 13019,
       "clipId": "rolling-under-the-ropes-kind-6"
+    },
+    {
+      "file": 13072,
+      "clipId": "grappling-from-the-apron-kind-3"
+    },
+    {
+      "file": 13073,
+      "clipId": "grappled-from-the-apron-kind-3"
     },
     {
       "file": 15909,
@@ -1573,6 +1637,14 @@
     {
       "file": 16423,
       "clipId": "groin-knee-drop-target"
+    },
+    {
+      "file": 16870,
+      "clipId": "unused-special"
+    },
+    {
+      "file": 16871,
+      "clipId": "grappled-across-the-ropes"
     }
   ]
 }

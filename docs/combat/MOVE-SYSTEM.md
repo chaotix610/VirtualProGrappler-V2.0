@@ -11,6 +11,8 @@ This page owns the pieces no other document does: time, input, the slot and move
 > **Naming.** States and slots by number, with a name beside them: "state 45 (hit by a strike)", "slot 205 (strike at a runner)".
 >
 > **Implementation status, 2026-10-26:** milestones 1–3, 6 and the milestone-7 reversal slice are implemented. Strike/reaction/guard/counter handlers, the grapple/timer/recovery core and lock-up/grapple reversals and running Roll/Cartwheel are built. Milestones 4–5 remain incomplete: the approved 15021/15023 placements need integration validation and browser review; contact/lock-up/recovery source inputs remain missing. Milestone 8 now has ground grapple/rollover/pin/submission handlers, hold playback, escape timers, wrench damage and defeat callbacks; missing production selectors/referee integration and cross-spec questions keep it incomplete. Paired 108/109 selector/placement, whip/carry reversals, running L evade and apron/top-rope/winner taunt triggers remain source/milestone-9/director work. See the [project handoff](../HANDOFF.md) for installed leaves, validation and next steps.
+>
+> **Package H Increment 2, 2026-11-27.** Slot 154 uses the fixed record 746. The selected slot supplies the actor clip for corner counter 207, apron taunt 234, top-rope taunt 233 and positional dives. The taunt and dive resources load when selected. Top-rope taunt location code 4 returns to the perch.
 
 **Kickoff revision, 2026-10-21.** User-approved controls and implementation
 choices are marked **VPG design**. They override exported No Mercy input prose;

@@ -26,8 +26,8 @@ describe("normalized combat data", () => {
     expect(combatCatalog.reversalVariants.get(87)).toEqual({record:87,reversible:true,styles:[1,0,1,0,0,0]});
   });
 
-  it("joins 3114 move files by record and role alongside the 393 explicit identities", () => {
-    expect(moveFileMappingCount).toBe(3114); expect(animationFileIds.size).toBe(3114+393);
+  it("joins 3113 move files by record and role alongside the 411 explicit identities", () => {
+    expect(moveFileMappingCount).toBe(3113); expect(animationFileIds.size).toBe(3113+411);
     expect(clipDefinition(13201)).toMatchObject({id:"headlock-and-punch",path:"assets/animations/moves/grappling/front-grapple/headlock-and-punch.glb"});
     expect(clipDefinition(13202).id).toBe("headlock-and-punch-target");
     const target=clipDefinition(13202);
@@ -45,7 +45,7 @@ describe("normalized combat data", () => {
   });
 
   it("reports every unmapped master file and the missing 17524 timing without guessing aliases", () => {
-    expect(combatCatalog.issues.map(issue=>issue.file)).toEqual([14793,14903,15014,15019,15076,15096,15099,15102,15114,15127,15247,15257,15286,15292,15295,15311,15334,15338,16871,17524]);
+    expect(combatCatalog.issues.map(issue=>issue.file)).toEqual([14793,14903,15014,15019,15076,15096,15099,15102,15114,15127,15247,15257,15286,15292,15295,15311,15334,15338,17524]);
     expect(combatCatalog.issues.every(issue=>!issue.hasIdentity)).toBe(true);
     expect(combatCatalog.issues.filter(issue=>!issue.hasTiming).map(issue=>issue.file)).toEqual([17524]);
     expect(() => clipDefinition(14793)).toThrow("no verified GLB identity");

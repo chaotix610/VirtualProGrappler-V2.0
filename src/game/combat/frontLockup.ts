@@ -16,19 +16,22 @@ const BODY_JOINTS = [0, 2, 4];
 export function grabContacts(grabber: Wrestler, wrestlers: readonly Wrestler[]): readonly GrabContact[] | null {
   const body = grabber.body;
   if (!body?.animation) return null;
-  if (!(body.loc.bits & LOCATION.RING)) return [];
+  const floor = body.loc.bits === LOCATION.FLOOR;
+  if (!(body.loc.bits & (LOCATION.RING | LOCATION.FLOOR))) return [];
   const joints = body.joints, pelvis = joints[0];
   const hands = HANDS.map(index => ({ point: joints[index], radius: BODY_RADIUS * 0.8 + distance(pelvis, joints[index]) / 2 }));
   const contacts: GrabContact[] = [];
   for (const target of [...wrestlers].sort((a, b) => a.index - b.index)) {
     const other = target.body;
-    if (target === grabber || !other?.available || !(other.loc.bits & LOCATION.RING) ||
+    if (target === grabber || !other?.available || !(other.loc.bits & (floor ? LOCATION.RING | LOCATION.APRON | LOCATION.FLOOR : LOCATION.RING)) ||
         target.engagement || target.posture.lying || !TARGET_STATES.has(target.state)) continue;
     if (!other.animation) return null;
     const targetJoints = other.joints, targetPelvis = targetJoints[0];
     if (distance(pelvis, targetPelvis) > 96) continue;
     const aim = bearing({ x: targetPelvis.x - pelvis.x, z: targetPelvis.z - pelvis.z });
     if (Math.abs(angleDifference(aim, body.yaw)) > 80) continue;
+    // UNVERIFIED: Package H inc 2. Reuse horizontal grab reach across the
+    // skirt; the two starting heights come from the wrestlers' own surfaces.
     if (!hands.some(hand => BODY_JOINTS.some(index => distance(hand.point, targetJoints[index]) <= hand.radius))) continue;
     contacts.push({
       target,

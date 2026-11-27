@@ -19,6 +19,7 @@ import { lockupPick } from "@/game/combat/grappleRules";
 import type { LockupMoveChoice } from "@/game/combat/grappleRules";
 import type { RegionHooks } from "@/game/combat/hooks";
 import { Locomotion } from "@/game/combat/locomotion";
+import { PositionPairs } from "@/game/combat/positionPairs";
 import type { Match } from "@/game/combat/Match";
 import { Mat } from "@/game/combat/mat";
 import { GROUND_GRAPPLE_RANGE } from "@/game/combat/matRules";
@@ -31,9 +32,11 @@ import { CombatSpirit } from "@/game/combat/spirit";
 import { StrikeCombat } from "@/game/combat/strikeCombat";
 import { runningAt } from "@/game/combat/strikeGeometry";
 import { Taunts } from "@/game/combat/taunts";
+import { Turnbuckle } from "@/game/combat/turnbuckle";
 import { STATE } from "@/game/combat/types";
 import type { Wrestler } from "@/game/combat/Wrestler";
 import { combatCatalog } from "@/data/combat/catalog";
+import { clipGap } from "@/data/combat/animations";
 import { frontGrappleClips } from "@/data/combat/frontGrappleClips";
 import type { FrontClipGap } from "@/data/combat/frontGrappleClips";
 import { groundGrappleClips } from "@/data/combat/groundGrappleClips";
@@ -53,6 +56,8 @@ export class StrikePreview {
   readonly reversals:Reversals;
   readonly grapples:Grapples;
   readonly mat:Mat;
+  readonly positionPairs: PositionPairs;
+  readonly turnbuckle: Turnbuckle;
   handoff:number|null=null;
   handoffState:number|null=null;
   nextSlot:number|null=null;
@@ -63,9 +68,12 @@ export class StrikePreview {
   blockEffects=0;
   freshCuts=0;
   sandboxRefereeCount:RefereeCount|null=null;
-  private readonly loadingMoves=new Set<Engagement>();
+  private readonly loadingMoves=new Set<object>();
   private readonly moveLoads=new WeakMap<Engagement,{slot:number;result:"loading"|FrontClipGap|null}>();
   private readonly groundLoads=new WeakMap<Engagement,{result:"loading"|"missing"|null}>();
+  private readonly positionalLoads = new Map<number, { status: "loading" | "ready" | "missing" }>();
+  private readonly apronTaunts = new WeakMap<Wrestler, number>();
+  private readonly treeStrength = new WeakMap<Wrestler, boolean>();
 
   constructor(clips:ClipLibrary,radii:readonly number[],placement:PairedMoveOptions["placement"],
     private readonly loadMoveClips: (files:readonly number[])=>Promise<void> = async files=>{
@@ -107,7 +115,7 @@ export class StrikePreview {
         if(w.state===51)return {
           waiting:{file:12562,loop:false,rootMotion:false},recovering:{file:12563,loop:false,rootMotion:false},
         };
-        return null; // State 52 requires the M9 corner hang.
+        return { waiting:{file:12076,loop:true,rootMotion:false},recovering:{file:12081,loop:false,rootMotion:true} };
       },
       lyingPlayback:w=>{
         // UNVERIFIED: HFSM-BLUEPRINT §7.2: pose loop; posture fallback for synthetic entries.
@@ -122,7 +130,7 @@ export class StrikePreview {
         const file=w.posture.sitting ? (w.posture.faceDown ? 12245 : 12220) : (w.posture.faceDown ? 12158 : 12153);
         return [{file,loop:false,rootMotion:true},{file:12157,loop:false,rootMotion:true}];
       },
-      lyingContext:w=>this.condition.lyingContext(w),treeOfWoeStrong:()=>null,
+      lyingContext:w=>this.condition.lyingContext(w),treeOfWoeStrong:w=>this.treeStrength.get(w)??null,
       // UNVERIFIED: HFSM-BLUEPRINT §7.2: 153 selection, the force-15 flag and the type-7 success action are untraced.
       selectGetUp:()=>79,
       forceFifteen:()=>false,
@@ -160,6 +168,7 @@ export class StrikePreview {
       freshCut:w=>{this.freshCuts++;this.condition.markBleeding(w);},
       blockSpirit:w=>{this.blockEffects++;this.condition.blockSpirit(w);},
       tauntSpirit:target=>{this.condition.tauntInterrupted(target);},
+      apronCounter:(defender,attacker,match)=>this.positionPairs.sharedApron(1,defender,attacker,match),
       prepareHold:(move,end,match)=>this.mat.prepareHold(move,end,match),
       prepareOtherLink:(move,end,match)=>{
         if(end.kind==="lockup")return this.grapples.prepareLockup(move.actor,move.receiver,{...move.actor.engagement!.hold},match,move.actor.engagement!);
@@ -249,7 +258,9 @@ export class StrikePreview {
       checkReversal:(defender,pair,m)=>this.reversals.checkLockupReversal(defender,pair,m),
       reversedMove:(pair,choice,m)=>this.reversals.reversedMove(pair,choice,m),
       moveResources:(pair,choice,attack)=>this.preflightMove(pair,choice,attack),
-      option:()=>null,outsideSlot:()=>null,
+      option:(pair,pick,match)=>this.positionPairs.lockupOption(pair,pick.button,match),outsideSlot:()=>null,
+      carry:(pair,move,match)=>move.record.flags&0x1800 ? ()=>{match.pair("carry",pair.actor,89,pair.receiver,90,pair);} : null,
+      ringsideGrab:(actor,contact,match)=>this.positionPairs.ringsideGrab(actor,contact,match),
       walkDelta:pair=>clampLockupTravel(ringGeometry,pair.actor.body!.position,pair.receiver.body!.position,
         this.motion.lockupWalkDelta(pair.actor,pair.receiver)),
       divertToStrike:(w,m)=>{m.setState(w,1);this.combat.strikes.requestStanding(w,m);},
@@ -261,9 +272,73 @@ export class StrikePreview {
         if(body.animation?.clip.file===11905 || body.animation?.clip.file===11906)body.loc.updateSides(body.position,body.pelvis);
         else this.motion.physics(w,m);
       }});
+    this.positionPairs = new PositionPairs({ motion:this.motion, geometry:ringGeometry, clips, catalog:combatCatalog, placement,
+      missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
+      treeOfWoe:(w,strong)=>this.treeStrength.set(w,strong),
+      finishApron:(pair,move,match)=>{
+        if (move) {
+          this.pairedEffects++;
+          this.condition.applyRecordHit(pair.actor,pair.actor,pair.receiver,move.record,move.slot,match);
+        }
+        if (pair.receiver.lastEndCode === 3) this.timers.startStun(pair.receiver,{type:2});
+      },
+    });
+    this.turnbuckle = new Turnbuckle({ states:this.motion.states, clips, catalog:combatCatalog,
+      timings:combatCatalog.timings, geometry:ringGeometry, radii,
+      focus:(w,m,cycle)=>this.motion.selectFocus(w,m,cycle),
+      extendGetUp:(w,length)=>this.timers.extendGetUp(w,length),
+      resource:(w,file)=>this.positionalResource(w,file),
+      startSpecial:w=>{ if(this.spirit.snapshot(w).mode==="full")this.spirit.startSpecial(w); },
+      completeTaunt:(w,move)=>this.condition.completeTaunt(w,w.body!.focus,move.record),
+      apronTaunt:(w,m)=>{
+        if(!this.apronTaunts.has(w)) {
+          if(!w.pad.stick.tilted || !w.moveset)return false;
+          const move=availableAttack(w.moveset,234,combatCatalog);
+          if(!move)return false;
+          this.apronTaunts.set(w,move.master.actorFile);
+        }
+        if(!this.positionalResource(w,this.apronTaunts.get(w)!))return true;
+        this.apronTaunts.delete(w);
+        return this.taunts.requestApron(w,m);
+      },
+      apronStrike:(w,m)=>this.combat.strikes.start(w,m,32,219),
+      diveHit:(w,target,move,m)=>{
+        this.strikeEffects++;
+        this.condition.applyRecordHit(w,w,target,move.record,move.slot,m);
+        if(target.state!==49) {
+          target.setEndPosture(20);
+          m.setState(target,49);
+        }
+      },
+      diveMiss:(w,move,lying)=>{
+        this.spirit.change(w,move.record.diveMissSpirit);
+        if(lying)this.condition.set(w,{lastDamage:25});
+      },
+    });
+    this.motion.setPositionalActions({
+      climb:(w,m,corner,side)=>this.turnbuckle.climb(w,m,corner,side),
+      apron:(w,m)=>this.turnbuckle.apron(w,m),
+      whipSpirit:w=>this.spirit.snapshot(w).spirit,
+      whipCornerAttack:(w,m)=>this.combat.strikes.start(w,m,26,207),
+    });
   }
 
   get loadingMove():boolean { return this.loadingMoves.size>0; }
+
+  private positionalResource(w: Wrestler, file: number): boolean {
+    const current=this.positionalLoads.get(file);
+    if(current?.status==="ready")return true;
+    if(current?.status==="missing" || clipGap(file)) {
+      this.stop(w,`Missing positional animation ${file}`);
+      return false;
+    }
+    if(!current) {
+      const request: { status: "loading" | "ready" | "missing" } = { status: "loading" };
+      this.positionalLoads.set(file,request);
+      this.stageClips(request,new Map([[file,"missing" as const]]),gap=>{request.status=gap ?? "ready";});
+    }
+    return false;
+  }
 
   canStartSandboxPin(actor:Wrestler):boolean {
     const body=actor.body,target=body?.focus;
@@ -317,7 +392,7 @@ export class StrikePreview {
     return "loading";
   }
 
-  private stageClips<Gap extends string>(pair:Engagement,files:ReadonlyMap<number,Gap>,complete:(gap:Gap|null)=>void):void {
+  private stageClips<Gap extends string>(pair:object,files:ReadonlyMap<number,Gap>,complete:(gap:Gap|null)=>void):void {
     this.loadingMoves.add(pair);
     const entries=[...files];
     void Promise.allSettled(entries.map(async ([file])=>this.loadMoveClips([file]))).then(results=>{
@@ -337,6 +412,9 @@ export class StrikePreview {
   reset():void {
     this.spirit.reset();this.condition.reset();this.mat.reset();
     this.loadingMoves.clear();
+    for (const [file, request] of this.positionalLoads) {
+      if (request.status !== "ready") this.positionalLoads.delete(file);
+    }
     this.sandboxRefereeCount=null;
     this.handoff=null;this.handoffState=null;this.nextSlot=null;this.handoffReason=null;
     this.strikeEffects=0;this.pairedEffects=0;this.wrenchEffects=0;this.blockEffects=0;this.freshCuts=0;

@@ -99,7 +99,7 @@ describe("locomotion animation data boundary", () => {
     ] as const) {
       expect(clipGap(file)).toBeNull();
       const definition=clipDefinition(file);
-      expect(definition).toMatchObject({id,length,endCode,endTurn,timingSource:"recovery-fallback"});
+      expect(definition).toMatchObject({id,length,endCode,endTurn,timingSource:file===12076 || file===12081 ? "ring-position-fallback" : "recovery-fallback"});
       const bytes=Buffer.from(await readClip(definition.path));
       const document=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString("utf8"));
       expect(document.asset.extras.animation_file).toBe(file);
@@ -155,7 +155,7 @@ describe("locomotion animation data boundary", () => {
   it("validates the explicit map and loads locomotion entries as 19 numeric joints", () => {
     expect(new Ajv().validate(schema, fileMap)).toBe(true);
     expect(new Set(fileMap.animations.map(entry => entry.file)).size).toBe(fileMap.animations.length);
-    expect(new Set(locomotionFiles).size).toBe(86);
+    expect(new Set(locomotionFiles).size).toBe(103);
     for (const file of locomotionFiles) {
       const clip = clips.get(file);
       expect(clip.id).toBe(fileMap.animations.find(entry=>entry.file===file)!.clipId); expect(clip.frames.length).toBe(clip.playedHalfFrames + 1);

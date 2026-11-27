@@ -17,6 +17,8 @@ The wrestler state machine for VPG: its states, how they're grouped, how two wre
 >
 > **Implementation status, 2026-10-27:** milestones 1–3, 6 and the milestone-7 reversal slice are implemented. Milestone 4's strike/guard/counter handlers need browser review; the user-approved 15021/15023 placements are in the catalog and their real-clip handoff passes headlessly. Milestone 5's grappling/timer/recovery core still needs contact/lock-up/recovery selectors. Milestone 8 now has ground grapple, rollover, pin and submission handlers with timers, wrench damage and defeat callbacks, but production selectors/referee integration and cross-spec review remain. The full tree below is intended behavior, not a list of installed handlers. See the [project handoff](../HANDOFF.md) for the exact installed leaves, validation and next steps.
 
+> **Package H Increment 2, 2026-11-27.** The installed positional leaves include 10, 11/12, 25/26, 32, 52, 62/63, 117, 121–123, 134/135 and 156/157. 58/59, 60/61, 89/90 and 112 have explicit playback gaps. The carry flags on a lock-up selection route to 89/90.
+
 **Kickoff revision, 2026-10-21.** The agreed input, focus, movement and transit
 changes are **VPG design** rules, not new No Mercy research claims. They take
 precedence over the unchanged research exports. See
@@ -367,6 +369,12 @@ Each update, the engagement:
 1. Advances each member's clip one half-frame in that member's own turn, after his CPU and input steps and before his regions. Paired strike counters use this approved **VPG design** rule; neither member advances twice during a rerun.
 2. **Front reversal**: when the actor reaches his clip's reversal frame (`t9`) and front reversal is pending, the actor plays the receiver half of the reversal record and the receiver its actor half. Actor and receiver swap: defender 85, attacker 86.
 3. **Whip reversal**: for 11 / 12, the whipped wrestler checks **reversed** at the whip's reversal frame and the roles swap.
+
+The standard whip re-bases 11983/11984 on 11981/11982's extracted roots.
+The shorter receiver clip enters 3 at its endpoint. The actor retains the
+remaining 11983 frames in 48 before 12519. The tree-of-woe option (62/63)
+releases the receiver into 52 with the lock-up's strength preserved for the
+type-7 timer, then plays 12076 and 12081.
 4. **Location switch**: the location code in `t0` applies at the end of the clip (below). Whether frame `t16` also switches it part-way through an apron move wasn't checked. **[Unverified]**
 5. **End**: when both halves have fewer than 2 half-frames remaining, release the pair atomically. A shorter half holds its final processed pose until the other completes. At completion:
     - apply the record's damage, spirit, KO and bleed (DAMAGE-SYSTEM.md);

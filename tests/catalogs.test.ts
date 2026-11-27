@@ -42,6 +42,23 @@ const categories: Record<string, { id: number; vpg_slot_ids: string[]; vpg_group
 const splitIds = (value: string) => value.split(",");
 
 describe("combat and animation catalog integrity", () => {
+  it("validates the full catalog and limits Increment 2 placements to approved pairs without raw metadata", () => {
+    const ajv = new Ajv2020({ strict: false });
+    const validateCatalog = ajv.compile(animationSchema);
+    expect(validateCatalog(animationsFile), JSON.stringify(validateCatalog.errors)).toBe(true);
+    const validate = ajv.getSchema(`${animationSchema.$id}#/$defs/animation`)!;
+    const clip = (file: number) => animationsFile.animations.find(entry =>
+      entry.id === animationMap.animations.find(animation => animation.file === file)!.clipId)!;
+    for (const file of [11891, 13073, 12913, 16871, 11982, 11984, 12075]) {
+      const target = clip(file);
+      expect(validate(target)).toBe(true);
+      expect(validate({ ...target, placement: { ...target.placement, raw: { turn_units: 0, distance_units: 0 } } })).toBe(false);
+      expect(validate({ ...target, placement: undefined })).toBe(false);
+      expect(validate({ ...target, pair: clip(11891 === file ? 11982 : 11891).pair })).toBe(false);
+    }
+    const unapproved = animationsFile.animations.find(entry => entry.id === "grappled-from-the-apron-kind-2")!;
+    expect(validate({ ...unapproved, role: "target", placement: clip(11891).placement, pair: clip(11891).pair })).toBe(false);
+  });
   it("allows the approved shared mat pairs and keeps other shared clips strict", () => {
     const ajv = new Ajv2020({ strict: false });
     ajv.addSchema(animationSchema);
@@ -169,7 +186,8 @@ describe("combat and animation catalog integrity", () => {
       if (animation.filename !== `${animation.id}.glb`) errors.push(`${animation.id}: filename mismatch`);
       if (animation.path !== `${animation.directory}/${animation.filename}`) errors.push(`${animation.id}: path mismatch`);
       if (!animation.directory.startsWith(`${animation.group}/`) &&
-        !(animation.group === "shared" && animation.directory === "unidentified/unnamed")) {
+        !(animation.group === "shared" && (animation.directory === "unidentified/unnamed" ||
+          animation.path === "unidentified/named-by-similarity/grappled-across-the-ropes.glb"))) {
         errors.push(`${animation.id}: directory/group mismatch`);
       }
       // The schema prohibits traversal; check disk presence independently of

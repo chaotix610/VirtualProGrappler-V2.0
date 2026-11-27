@@ -58,13 +58,24 @@ const recoveryFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn
   [12202,{length:42,endCode:44,endTurn:0}],[12227,{length:42,endCode:45,endTurn:0}],
   [12520,{length:30,endCode:46,endTurn:0}],[12521,{length:30,endCode:47,endTurn:0}],
   [12220,{length:30,endCode:2,endTurn:-110}],[12245,{length:24,endCode:2,endTurn:0}],
-  // UNVERIFIED: HFSM-BLUEPRINT §7.1: tree-of-woe timing stand-ins; playback is deferred to M9.
-  [12076,{length:44,endCode:10,endTurn:0}],[12081,{length:28,endCode:21,endTurn:-155}],
+]);
+// UNVERIFIED: Package H inc 2. GLB played half-frames, with kind 5's endings
+// from its sample-identical records 717/718. Turns below use engine yaw.
+const ringPositionFallbacks = new Map<number, {length:number;endCode:number;endTurn?:number}>([
+  [11890,{length:38,endCode:1}],[11891,{length:44,endCode:3}],
+  [13072,{length:54,endCode:1}],[13073,{length:54,endCode:22}],
+  [12912,{length:47,endCode:1,endTurn:60.1}],[12913,{length:47,endCode:22,endTurn:0.7}],
+  [11981,{length:28,endCode:0}],[11982,{length:28,endCode:0}],
+  [11983,{length:25,endCode:1,endTurn:180}],[11984,{length:17,endCode:12}],
+  [12074,{length:64,endCode:1}],[12075,{length:64,endCode:10}],
+  [12076,{length:44,endCode:10}],[12081,{length:28,endCode:21,endTurn:-155}],
 ]);
 // UNVERIFIED: Package H inc 1 inferred surface transition.
 const engineLocationCodes: ReadonlyMap<number, number> = new Map([
   [12110, 3], [12120, 3], [12111, 2], [12128, 2], [12121, 1], [12122, 1], [11853, 1],
   [12109, 0], [12119, 0],
+  // UNVERIFIED: Package H inc 2 D3 receiver surfaces.
+  [11891, 2], [13073, 2], [12913, 2],
 ]);
 // UNVERIFIED: Package G baked half-frames (no nm-engine-animations.csv row)
 const matFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn?:number}>=new Map([
@@ -98,9 +109,10 @@ const jointNames=catalog.skeleton.map(joint=>joint.node);
 export const jointParents:readonly number[]=Object.freeze(catalog.skeleton.map(joint=>joint.parent===null ? -1 : jointNames.indexOf(joint.parent)));
 export const locomotionFiles:readonly number[]=Object.freeze([
   ...Array.from({length:7},(_,i)=>11737+i),...Array.from({length:42},(_,i)=>11752+i),
-  11795,11796,11835,11836,11839,11840,11841,11842,11846,11847,11860,11953,11954,12519,
+  11795,11796,11835,11836,11839,11840,11841,11842,11846,11847,11860,11953,11954,11955,11956,11958,12055,12519,
   11745,11850,11851,11853,12109,12110,12111,12119,12120,12121,12122,12128,
   12147,12148,12149,12150,12050,12052,12056,12057,12058,12059,12060,
+  12084,12085,12086,12087,12089,12090,12092,12093,12094,12095,12096,12097,12098,
 ]);
 
 export interface ClipDefinition {
@@ -112,7 +124,7 @@ export interface ClipDefinition {
   readonly endCode:number;
   readonly endTurn:number;
   readonly locationCode:number|null;
-  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback"|"mat-fallback";
+  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback"|"mat-fallback"|"ring-position-fallback";
   readonly events:AnimationTiming|null;
   readonly placement:{ readonly translation:Vec3; readonly yaw:number; readonly status:string }|null;
 }
@@ -121,7 +133,7 @@ export interface ClipDefinition {
 export function clipGap(file:number):"identity"|"timing"|null {
   if (!identities.has(file)) return "identity";
   return animationTimings.has(file) || engineTiming.has(file) || grabFallbacks.has(file) || lockupFallbacks.has(file)
-    || recoveryFallbacks.has(file) || matFallbacks.has(file) ? null : "timing";
+    || recoveryFallbacks.has(file) || matFallbacks.has(file) || ringPositionFallbacks.has(file) ? null : "timing";
 }
 
 export function clipDefinition(file:number):ClipDefinition {
@@ -132,7 +144,8 @@ export function clipDefinition(file:number):ClipDefinition {
   const moveTiming=animationTimings.get(file),engine=engineTiming.get(file);
   const recovery=recoveryFallbacks.get(file);
   const mat=matFallbacks.get(file);
-  const fallback=grabFallbacks.get(file) ?? lockupFallbacks.get(file) ?? recovery ?? mat;
+  const ringPosition=ringPositionFallbacks.get(file);
+  const fallback=grabFallbacks.get(file) ?? lockupFallbacks.get(file) ?? recovery ?? mat ?? ringPosition;
   const p=clip.placement;
   return Object.freeze({
     file,id,path:`assets/animations/${clip.path}`,playedHalfFrames:clip.played_half_frames,
@@ -140,9 +153,9 @@ export function clipDefinition(file:number):ClipDefinition {
     endCode:moveTiming?.endCode ?? (engine ? csvNumber(engine,"end_code") : fallback!.endCode),
     // Engine CSV turns use the opposite sign to glTF +Y yaw (§6, recovery source packet).
     // Convert Package G's authored radian constants to the simulation's degree yaw.
-    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : recovery?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
+    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : recovery?.endTurn ?? ringPosition?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
     locationCode:moveTiming?.locationCode ?? engineLocationCodes.get(file) ?? null,
-    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockupFallbacks.has(file) ? "lockup-fallback" : "grab-fallback",
+    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : ringPosition ? "ring-position-fallback" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockupFallbacks.has(file) ? "lockup-fallback" : "grab-fallback",
     events:moveTiming ?? null,
     placement:p ? Object.freeze({translation:Object.freeze({x:p.translation_m[0]*100,y:p.translation_m[1]*100,z:p.translation_m[2]*100}),yaw:p.yaw_degrees,status:p.status}) : null,
   });
