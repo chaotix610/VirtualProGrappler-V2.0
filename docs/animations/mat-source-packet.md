@@ -2,8 +2,8 @@
 
 **Status:** Evidence packet complete; awaiting user approval of Section 8 decisions before Sol integrates Package G.  
 **Environment:** Blender 5.0.1 MCP (`VPG Mat Source Review` scene only; no other scene, GLB, production catalog, `src/`, or `tests/` file touched).  
-**Machine-readable outputs:** [analysis.json](file:///home/chris/orca/workspaces/VirtualProGrappler-V2/coral/docs/animations/mat-source-packet/analysis.json), [proposed-catalog-manifest.json](file:///home/chris/orca/workspaces/VirtualProGrappler-V2/coral/docs/animations/mat-source-packet/proposed-catalog-manifest.json).  
-**Reproducible scripts:** [glb_tools.py](file:///home/chris/orca/workspaces/VirtualProGrappler-V2/coral/docs/animations/mat-source-packet/scripts/glb_tools.py), [survey.py](file:///home/chris/orca/workspaces/VirtualProGrappler-V2/coral/docs/animations/mat-source-packet/scripts/survey.py), [mat_review.py](file:///home/chris/orca/workspaces/VirtualProGrappler-V2/coral/docs/animations/mat-source-packet/scripts/mat_review.py), [build_sheets.py](file:///home/chris/orca/workspaces/VirtualProGrappler-V2/coral/docs/animations/mat-source-packet/scripts/build_sheets.py).
+**Machine-readable outputs:** [analysis.json](mat-source-packet/analysis.json), [proposed-catalog-manifest.json](mat-source-packet/proposed-catalog-manifest.json).  
+**Reproducible scripts:** [glb_tools.py](mat-source-packet/scripts/glb_tools.py), [survey.py](mat-source-packet/scripts/survey.py), [mat_review.py](mat-source-packet/scripts/mat_review.py), [build_sheets.py](mat-source-packet/scripts/build_sheets.py).
 
 ---
 
@@ -63,7 +63,7 @@ All placements below are **visually inferred** from Blender 5.0.1 Workbench rend
 
 ### 4.1 Ground Setup `12168` (`70/71`)
 
-![Ground Setup 12168](file:///home/chris/orca/workspaces/VirtualProGrappler-V2/coral/docs/animations/mat-source-packet/screenshots/ground_setup_12168.jpg)
+![Ground Setup 12168](mat-source-packet/screenshots/ground_setup_12168.jpg)
 
 - `12168` starts `3.4 cm` from standing stance `12519[0]` and drops cleanly onto one knee at `pelvis = [0.00, 0.70, 0.00]`.
 - Every ground grapple actor (`3.6–8.8 cm`), rollover actor (`6.3–16.7 cm`), and pin step-1 actor (`8.5–10.3 cm`) starts in that exact kneeling posture (`nm-player-states.csv` also names *"Going down on one knee"* as state `54`'s sample animation).
@@ -71,7 +71,7 @@ All placements below are **visually inferred** from Blender 5.0.1 Workbench rend
 
 ### 4.2 Rollover (`54/55`) — 4 Cardinal Approaches × 2 Directions
 
-![Rollover 54/55 Approaches](file:///home/chris/orca/workspaces/VirtualProGrappler-V2/coral/docs/animations/mat-source-packet/screenshots/rollover_54_55_approaches.jpg)
+![Rollover 54/55 Approaches](mat-source-packet/screenshots/rollover_54_55_approaches.jpg)
 
 | Approach & Side | Direction | Actor / Target | Baked hf | Placement `[x, y, z]` (m) | Yaw | Target Start Ref | Target End Ref (needs `180°` turn) | Multi-heading `55→49` error (`0°/90°/180°/275°`) |
 |---|---|---|---:|---|---:|---|---|---|
@@ -88,9 +88,9 @@ All placements below are **visually inferred** from Blender 5.0.1 Workbench rend
 
 ### 4.3 Pinning (`68/69`) — 4 Cardinal Approaches × 4 Steps (Entry, Hold, Kick-Out, Release)
 
-![Pin 68/69 Approaches](file:///home/chris/orca/workspaces/VirtualProGrappler-V2/coral/docs/animations/mat-source-packet/screenshots/pin_68_69_approaches.jpg)
+![Pin 68/69 Approaches](mat-source-packet/screenshots/pin_68_69_approaches.jpg)
 
-![Pin Kick-Out and Release](file:///home/chris/orca/workspaces/VirtualProGrappler-V2/coral/docs/animations/mat-source-packet/screenshots/pin_kickout_and_release.jpg)
+![Pin Kick-Out and Release](mat-source-packet/screenshots/pin_kickout_and_release.jpg)
 
 | Approach & Style | Shared Placement `[x, y, z]` / Yaw | Entry (Step 1) | Hold Loop (Step 2) | Kick-Out (Step 3) | Release / Rope Break (Step 4) | Step Continuity (`1→2` / `2→3` / `2→4` act/tgt) |
 |---|---|---|---|---|---|---|
@@ -103,7 +103,7 @@ All four step chains share one exact placement per approach and preserve identic
 
 ### 4.4 Ground Grapple Spot-Check — Catalog `[0, 0, 0] / 0°` Disproved
 
-![Ground Grapple Assumed Zero vs Verified](file:///home/chris/orca/workspaces/VirtualProGrappler-V2/coral/docs/animations/mat-source-packet/screenshots/ground_grapple_zero_vs_verified.jpg)
+![Ground Grapple Assumed Zero vs Verified](mat-source-packet/screenshots/ground_grapple_zero_vs_verified.jpg)
 
 | Move (Austin / Rock Slot) | Actor / Target | Catalog Status | Pelvis Distance @ Mid (`[0,0,0] / 0°`) | Blender-Verified Placement | Pelvis Distance @ Mid (Verified) | Visual Result |
 |---|---|---|---:|---|---:|---|
