@@ -11,7 +11,7 @@ import type { AnimationClip, ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
 import type { Engagement, EngagementKind } from "./Engagement";
-import { clampLockupTravel } from "./frontLockup";
+import { clampLockupTravel, inRingHold } from "./frontLockup";
 import { bearing, distance, rotate } from "./geometry";
 import type { RingGeometry, Vec2 } from "./geometry";
 import { DIRECT_CHAIN_SLOTS } from "./grappleRules";
@@ -368,6 +368,7 @@ export class Reversals {
     const target = contact.target;
 
     if (target.state === STATE.GRAPPLE_BLOCK) {
+      if (!inRingHold(grabber, target, contact.hold)) return false;
       // UNVERIFIED: back-corner-counter-packet §7.13. Rear contact bypasses a standing block.
       if (contact.hold.back || !this.isInCounterWindow(target, match)) return false;
       const plan = this.options.grabCounter(grabber, contact, match);

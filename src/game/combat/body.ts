@@ -75,4 +75,11 @@ export class Body {
   }
 
   get pelvis(): Vec3 { return this.joints[0]; }
+
+  /** Match a new pose to the previous world pelvis while keeping the surface height. */
+  rebasePelvis(endpoint: Vec2): void {
+    const pelvis = this.pelvis;
+    this.position.x += endpoint.x - pelvis.x;
+    this.position.z += endpoint.z - pelvis.z;
+  }
 }

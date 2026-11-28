@@ -82,7 +82,7 @@ describe("locomotion animation data boundary", () => {
       const bytes=await readFile(new URL(`../../${path}`,import.meta.url));
       return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer;
     });
-    for(const [file,length] of [[11892,22],[11893,34]]) {
+    for(const [file,length] of [[11892,22],[11893,34],[11902,26],[11903,34]]) {
       expect(clipDefinition(file)).toMatchObject({length,timingSource:"grab-fallback",endCode:1,endTurn:0});
       const clip=await load(file);expect(clip.length).toBe(length);expect(clip.frames).toHaveLength(length+1);
     }
@@ -90,6 +90,8 @@ describe("locomotion animation data boundary", () => {
       [11905,30,0],[11906,30,0],[11907,26,1],[11908,26,1],
       [11909,30,0],[11910,30,0],[11911,38,1],[11912,38,1,180],
       [11913,30,0],[11914,30,0],[11917,24,0],[11918,24,0],[11919,42,1],[11920,42,1,180],
+      [11921,30,0],[11922,30,0],[11923,16,1],[11924,33,1],
+      [11925,30,0],[11926,30,0],[11927,40,1],[11928,34,1],
     ]) {
       expect(clipDefinition(file)).toMatchObject({length,timingSource:"lockup-fallback",endCode,endTurn});
       const clip=await load(file);
@@ -100,7 +102,7 @@ describe("locomotion animation data boundary", () => {
       expect(clipDefinition(file).placement).toEqual({translation:{x:0,y:0,z:74},yaw:180,status:"likely"});
       expect(catalog.animations.find(entry=>entry.id===clipDefinition(file).id)?.placement).not.toHaveProperty("raw");
     }
-    for(const file of [11915,11916,11921,11924,11925,11928,11929,11940,12438]) {
+    for(const file of [11915,11916,11929,11940,12006,12007,12438,12910]) {
       expect(clipGap(file)).toBe("identity");
     }
   });
@@ -171,7 +173,7 @@ describe("locomotion animation data boundary", () => {
   it("validates the explicit map and loads locomotion entries as 19 numeric joints", () => {
     expect(new Ajv().validate(schema, fileMap)).toBe(true);
     expect(new Set(fileMap.animations.map(entry => entry.file)).size).toBe(fileMap.animations.length);
-    expect(new Set(locomotionFiles).size).toBe(113);
+    expect(new Set(locomotionFiles).size).toBe(129);
     for (const file of locomotionFiles) {
       const clip = clips.get(file);
       expect(clip.id).toBe(fileMap.animations.find(entry=>entry.file===file)!.clipId); expect(clip.frames.length).toBe(clip.playedHalfFrames + 1);

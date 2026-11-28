@@ -15,6 +15,7 @@ import { BUTTON, DPAD } from "./input/buttons";
 import { HOLD_UPDATES } from "./input/inputWords";
 import { LOCATION } from "./location";
 import type { Match } from "./Match";
+import { endState } from "./reactionRules";
 import { REVERSAL_BUTTON_MASK, whipCounterChance } from "./reversalRules";
 import { StateRegistry } from "./stateRegistry";
 import { CORNER_STAGGER_STEP, STATE } from "./types";
@@ -43,6 +44,7 @@ export interface LocomotionOptions {
   /** Condition/timer integration, before state-1 input can start another action. */
   readonly standingUpdate?: (wrestler: Wrestler, match: Match) => void;
   readonly startPositionalStun?: (wrestler: Wrestler) => void;
+  readonly startWallCrashStun?: (wrestler: Wrestler) => void;
   readonly positionalStunRemaining?: (wrestler: Wrestler) => number;
   readonly missingPosition?: (wrestler: Wrestler, gap: string) => void;
 }
@@ -57,6 +59,7 @@ export interface PositionalActions {
   apron?(w: Wrestler, match: Match): boolean;
   whipSpirit?(w: Wrestler): number;
   whipCornerAttack?(w: Wrestler, match: Match): boolean;
+  overTopFromRopeLean?(w: Wrestler, match: Match): boolean;
 }
 
 interface WhippedRun {
@@ -77,7 +80,14 @@ interface PositionalStun {
   hit?: () => boolean;
   stagger: boolean;
 }
+interface ApronCorner {
+  readonly side: number;
+  readonly direction: number;
+  progress: number;
+}
 const RUN_DUCK_STEP = 4;
+const WALL_CRASH_DECISION = 1;
+const WALL_CRASH_RECOVERY = 2;
 
 export function speedLevel(speed: BodySetup["speed"], leg: number, special: boolean): number {
   const joint = special ? 50 : leg;
@@ -116,6 +126,8 @@ export class Locomotion {
   private readonly positionalStuns = new WeakMap<Wrestler, PositionalStun>();
   private readonly whips = new WeakMap<Wrestler, WhippedRun>();
   private readonly finishingWhip = new WeakSet<Wrestler>();
+  private readonly apronCorners = new WeakMap<Wrestler, ApronCorner>();
+  private readonly overTopFiles = new WeakMap<Wrestler, number>();
   private actions:LocomotionActions={};
   private positions: PositionalActions = {};
   // UNVERIFIED: MOVEMENT §5.1: exact minimum-radius states are untraced.
@@ -138,7 +150,8 @@ export class Locomotion {
         this.alignApron(b);
         this.play(w, this.standingIdleFile(w), true);
       },
-      update: (w, m) => { options.standingUpdate?.(w, m); this.standing(w, m); } });
+      update: (w, m) => { options.standingUpdate?.(w, m); this.standing(w, m); },
+      exit: w => this.apronCorners.delete(w) });
     this.define({ id: 2, name: "turning to face another wrestler", parent: "Control",
       enter: w => {
         const turn = this.body(w).turnDirection;
@@ -148,12 +161,14 @@ export class Locomotion {
       },
       update: (w, m) => { if (this.advance(w)) { this.endTurn(w); this.body(w).turnDirection = null; m.setState(w, 1); } } });
     this.define({ id: 48, name: "back to stance", parent: "Control",
-      // UNVERIFIED: MOVEMENT §8: provisional one-update 12519, then state 1.
+      // UNVERIFIED: MOVEMENT §8 and apron-lockup-m9-packet §8.3.
+      // Use one update of the appropriate surface stance before state 1.
       enter: w => {
         if (this.finishingWhip.has(w)) w.frame = this.body(w).animation!.frame;
-        else this.play(w, 12519, false, false, true);
+        else this.play(w, this.body(w).loc.bits === LOCATION.APRON ? 11745 : 12519, false, false, true);
       },
       update: (w, m) => {
+        if (this.body(w).animation!.clip.file === 11745) { m.setState(w, 1); return; }
         if (!this.advance(w)) return;
         this.endTurn(w);
         if (this.finishingWhip.delete(w)) this.play(w, 12519, false, false, true);
@@ -170,6 +185,13 @@ export class Locomotion {
     this.define({ id: 4, name: "rebounding off the ropes", parent: "Moving.Running",
       enter: w => { this.body(w).run.ropes++; this.play(w, 11953, false, false, true); },
       update: (w, m) => this.rebound(w, m) });
+    this.define({ id: STATE.WHIPPED_WALL_CRASH, name: "whipped into an outside wall", parent: "Moving.Whipped",
+      enter: w => this.play(w, 12005, false, true, true),
+      update: (w, m) => this.wallCrash(w, m),
+      exit: w => {
+        this.body(w).run.bits &= ~0x20;
+        this.whips.delete(w);
+      } });
     this.define({ id: 25, name: "whip corner stop and turn", parent: "Moving.Whipped",
       enter: w => this.play(w, 12055, false, true, true),
       update: (w, m) => {
@@ -197,8 +219,24 @@ export class Locomotion {
       this.define({ id, name, parent: "Stunned", enter: w => this.enterPositionalStun(w),
         update: (w, m) => this.positionalStun(w, m), exit: w => this.positionalStuns.delete(w) });
     }
-    const gap = "over-the-top rope fall";
-    this.states.define({ id: 112, name: gap, parent: "Moving.RingTransit", update: w => this.missingPosition(w, gap) });
+    this.define({ id: STATE.OVER_TOP_ROPE, name: "over-the-top rope fall", parent: "Moving.RingTransit",
+      enter: w => {
+        const file = this.overTopFiles.get(w);
+        if (!file) throw new Error("Over-the-top fall requires a rope contact");
+        this.play(w, file, false, true, true);
+      },
+      update: (w, m) => {
+        if (!this.advance(w)) return;
+        const b = this.body(w), clip = b.animation!.clip, endpoint = b.pelvis;
+        const next = endState(clip.endCode);
+        m.states.get(next);
+        this.endTurn(w);
+        b.loc.applyCode(clip.locationCode ?? 0, b.position);
+        b.run.bits &= ~(0x20 | 0x80 | 0x100);
+        m.setState(w, next);
+        b.rebasePelvis(endpoint);
+      },
+      exit: w => { this.overTopFiles.delete(w); this.whips.delete(w); } });
   }
 
   initializeFocus(match: Match): void {
@@ -293,6 +331,10 @@ export class Locomotion {
       const b = this.body(w);
       b.previousPosition = { ...b.position }; b.previousYaw = b.yaw;
       update(w, m);
+      if (w.state !== definition.id && (definition.id === STATE.OVER_TOP_ROPE || definition.id === STATE.WHIPPED_WALL_CRASH)) {
+        b.loc.updateSides(b.position, b.pelvis);
+        return;
+      }
       this.physics(w, m);
     } });
   }
@@ -333,23 +375,16 @@ export class Locomotion {
 
   private standing(w: Wrestler, match: Match): void {
     const b = this.body(w);
+    if (this.apronCorners.has(w)) {
+      if (!this.standingTransit(w, match)) this.walkApron(w, match);
+      return;
+    }
     this.faceFocus(w,match,Boolean(w.pad.pressed&BUTTON.C_RIGHT));
     if (this.standingTransit(w, match)) return;
     if (b.loc.bits === LOCATION.APRON) {
       if (this.positions.apron?.(w, match)) return;
       if (this.actions.standing?.(w, match)) return;
-      const input = rotate({ ...dpadDirection(w.pad.down), y: 0 }, -b.loc.baseSide * 90);
-      const along = Math.round(input.x);
-      const delta = rotate({ x: along * this.data.apronWalk, y: 0, z: 0 }, b.loc.baseSide * 90);
-      b.position.x += delta.x;
-      b.position.z += delta.z;
-      const track = this.geometry.ringside?.apron;
-      const side = b.loc.baseSide;
-      const local = rotate(b.position, -side * 90);
-      if (track && along && Math.abs(local.x) >= track.limit && (w.pad.down & BUTTON.C_DOWN)
-        && this.positions.climb?.(w, match, (side + (along < 0 ? 3 : 0)) % 4, side)) return;
-      this.play(w, along ? this.walkingFile(w, along < 0 ? 2 : 5) : this.standingIdleFile(w), true);
-      this.advance(w);
+      this.walkApron(w, match);
       return;
     }
     const corner = diagonalCorner(dpadDirection(w.pad.down));
@@ -379,6 +414,54 @@ export class Locomotion {
     this.advance(w);
   }
 
+  // UNVERIFIED: apron-lockup-m9-packet §8.12. Keep the incoming tangent
+  // through both straight legs, including when it becomes radial on exit.
+  private walkApron(w: Wrestler, match: Match): void {
+    const b = this.body(w), track = this.geometry.ringside?.apron;
+    const corner = this.apronCorners.get(w);
+    const side = corner?.side ?? b.loc.baseSide, outward = side * 90;
+    const input = rotate({ ...dpadDirection(w.pad.down), y: 0 }, -outward);
+    const along = Math.round(input.x);
+    if (track && corner) {
+      corner.progress += along * corner.direction * this.data.apronWalk;
+      this.positionApronCorner(w, corner, track);
+    } else if (track && along) {
+      const local = rotate(b.position, -outward);
+      const next = local.x + along * this.data.apronWalk;
+      if (next * along >= track.limit - 1e-8) {
+        Object.assign(b.position, rotate({ ...local, x: along * track.limit, z: track.radial }, outward));
+        if ((w.pad.down & BUTTON.C_DOWN) &&
+            this.positions.climb?.(w, match, (side + (along < 0 ? 3 : 0)) % 4, side)) return;
+        const entry = { side, direction: along, progress: next * along - track.limit };
+        if (entry.progress > 0) {
+          this.apronCorners.set(w, entry);
+          this.positionApronCorner(w, entry, track);
+        }
+      } else Object.assign(b.position, rotate({ ...local, x: next, z: track.radial }, outward));
+    }
+    const cornerWalking = corner || this.apronCorners.has(w);
+    const clip = along && track
+      ? cornerWalking ? (along < 0 ? 11754 : 11757) : this.walkingFile(w, along < 0 ? 2 : 5)
+      : this.standingIdleFile(w);
+    this.play(w, clip, true);
+    this.advance(w);
+  }
+
+  private positionApronCorner(w: Wrestler, corner: ApronCorner, track: NonNullable<RingGeometry["ringside"]>["apron"]): void {
+    const b = this.body(w), leg = track.radial - track.limit;
+    const progress = Math.max(0, Math.min(2 * leg, corner.progress));
+    const outward = corner.side * 90, turn = corner.direction * 90;
+    const nextSide = (corner.side + corner.direction + 4) % 4;
+    Object.assign(b.position, rotate({
+      x: corner.direction * (track.limit + Math.min(leg, corner.progress)),
+      y: b.position.y,
+      z: track.radial - Math.max(0, progress - leg),
+    }, outward));
+    b.yaw = outward + 180 + turn * progress / (2 * leg);
+    b.loc.baseSide = progress > leg ? nextSide : corner.side;
+    if (progress === 0 || progress === 2 * leg) this.apronCorners.delete(w);
+  }
+
   private alignApron(b: Body): void {
     const track = this.geometry.ringside?.apron;
     if (b.loc.bits !== LOCATION.APRON || !track) return;
@@ -394,6 +477,18 @@ export class Locomotion {
     if (!(w.pad.pressed & BUTTON.C_UP)) return false;
     const b = this.body(w), input = dpadDirection(w.pad.down);
     if (b.loc.bits === LOCATION.APRON) {
+      const cornerRoute = this.apronCorners.get(w);
+      if (cornerRoute) {
+        const { side, direction, progress } = cornerRoute;
+        const track = this.geometry.ringside!.apron;
+        const corner = (side + (direction < 0 ? 3 : 0)) % 4;
+        const tangent = rotate({ ...input, y: 0 }, -side * 90).x;
+        if (progress <= track.radial - track.limit && corner % 2 === 0 && tangent * direction > 0) {
+          this.missingPosition(w, "apron step transit");
+          return true;
+        }
+        return false;
+      }
       this.alignApron(b);
       const yaw = b.loc.baseSide * 90, track = this.geometry.ringside?.apron;
       if (!track) return false;
@@ -527,6 +622,11 @@ export class Locomotion {
       const hit = stun.hit;
       stun.hit = undefined;
       if (hit()) return;
+      // UNVERIFIED: MOVEMENT §6.3. Type-18's profile field is untraced.
+      if (lean && this.positions.overTopFromRopeLean?.(w, match)) {
+        const wall = this.geometry.walls.find(wall => wall.side === b.loc.baseSide);
+        if (wall) { this.startOverTop(w, match, wall); return; }
+      }
       this.play(w, lean ? 12150 : 12050, false, false, true);
     }
     if (b.animation!.loop && (this.options.positionalStunRemaining?.(w) ?? 0) === 0) {
@@ -667,10 +767,86 @@ export class Locomotion {
     return true;
   }
 
+  // UNVERIFIED: apron-lockup-m9-packet §8.9 and REVERSALS §7.3. A single
+  // decision update follows impact. Only a fresh reversal press can roll.
+  private wallCrash(w: Wrestler, match: Match): void {
+    const b = this.body(w);
+    if (w.step === WALL_CRASH_DECISION) {
+      const whip = this.whips.get(w);
+      const success = whip && Boolean(w.pad.pressed & REVERSAL_BUTTON_MASK) && this.rollWhipCounter(w, match, whip);
+      const endpoint = b.pelvis;
+      this.continuePlayback(w, success ? 12004 : 12003);
+      b.rebasePelvis(endpoint);
+      match.setState(w, STATE.WHIPPED_WALL_CRASH, WALL_CRASH_RECOVERY);
+      return;
+    }
+    if (!this.advance(w)) return;
+    if (w.step === 0) {
+      match.setState(w, STATE.WHIPPED_WALL_CRASH, WALL_CRASH_DECISION);
+      return;
+    }
+    const endpoint = b.pelvis, next = endState(b.animation!.clip.endCode);
+    match.states.get(next);
+    this.endTurn(w);
+    if (next === STATE.DAZED) this.options.startWallCrashStun?.(w);
+    match.setState(w, next);
+    b.rebasePelvis(endpoint);
+  }
+
+  private whippedFloorContact(w: Wrestler, match: Match, walls: readonly Wall[]): boolean {
+    const b = this.body(w), pelvis = b.pelvis, direction = b.run.direction;
+    const toward = (point: Vec2) => (point.x - pelvis.x) * direction.x + (point.z - pelvis.z) * direction.z;
+    if (this.geometry.ringside?.posts.some(post => distance(post, pelvis) <= 55 && toward(post) >= 0)) {
+      this.missingPosition(w, "whipped ring-post crash (state 22)");
+      return true;
+    }
+    // UNVERIFIED: apron-lockup-m9-packet §8.9. The authored recoil needs
+    // one metre of clearance from the solid face, before normal wall push.
+    let contact: Wall | undefined, nearest = 100;
+    for (const wall of walls) {
+      const dx = pelvis.x - wall.a.x, dz = pelvis.z - wall.a.z;
+      const gap = dx * wall.normal.x + dz * wall.normal.z;
+      if (gap < 0 || gap > nearest || direction.x * wall.normal.x + direction.z * wall.normal.z >= 0) continue;
+      const sx = wall.b.x - wall.a.x, sz = wall.b.z - wall.a.z;
+      const projection = dx * sx + dz * sz;
+      if (projection < 0 || projection > sx * sx + sz * sz) continue;
+      contact = wall;
+      nearest = gap;
+    }
+    if (!contact) return false;
+    for (const file of [12005, 12004, 12003]) this.clips.get(file);
+    b.yaw = bearing({ x: -contact.normal.x, z: -contact.normal.z });
+    b.loc.touch(contact.id);
+    match.setState(w, STATE.WHIPPED_WALL_CRASH);
+    return true;
+  }
+
+  // UNVERIFIED: apron-lockup-m9-packet §8.10. Retain the forward/backward
+  // relationship to the triggering plane while aligning travel to its normal.
+  private startOverTop(w: Wrestler, match: Match, wall: Wall): void {
+    const b = this.body(w), outward = wall.side * 90;
+    const backward = Math.abs(angleDifference(outward, b.yaw)) > 90;
+    const file = backward ? 12144 : 12143;
+    this.clips.get(file);
+    this.overTopFiles.set(w, file);
+    const normal = wall.normal;
+    const gap = (b.position.x - wall.a.x) * normal.x + (b.position.z - wall.a.z) * normal.z;
+    const clearance = Math.max(0, this.minimumWallRadius - gap);
+    b.position.x += normal.x * clearance;
+    b.position.z += normal.z * clearance;
+    b.yaw = outward + (backward ? 180 : 0);
+    match.setState(w, STATE.OVER_TOP_ROPE);
+  }
+
   physics(w: Wrestler, match: Match): void {
     const b = this.body(w);
     b.loc.touched=[];
+    if (this.apronCorners.has(w)) {
+      b.loc.pelvisSide = sideOf(b.pelvis);
+      return;
+    }
     if (this.transits.has(w) || this.positionalStuns.has(w) || [10, 52, 62, 63, 117, 121, 122, 123, 134, 135, 156, 157].includes(w.state)
+      || w.state === STATE.OVER_TOP_ROPE || w.state === STATE.WHIPPED_WALL_CRASH || w.engagement?.move?.crossRope
       || b.loc.bits === LOCATION.TURNBUCKLE) {
       b.loc.updateSides(b.position, b.pelvis);
       return;
@@ -679,6 +855,10 @@ export class Locomotion {
     const floor = b.loc.bits === LOCATION.FLOOR;
     const ducking = w.state === STATE.RUNNING && w.step === RUN_DUCK_STEP;
     const walls = this.surfaceWalls(b);
+    if (floor && w.state === STATE.RUNNING && (b.run.bits & 0x20) && this.whippedFloorContact(w, match, walls)) {
+      b.loc.updateSides(b.position, b.pelvis);
+      return;
+    }
     // MOVE-SYSTEM §6.2: preserve placement within a pair; clear self-overlap after release.
     const others = match.wrestlers.filter(other => other !== w && other.body && (other.body.loc.bits & b.loc.bits)
       && !this.transits.has(other) && !(other.state === STATE.RUNNING && other.step === RUN_DUCK_STEP)
@@ -712,6 +892,10 @@ export class Locomotion {
       }
     }
     if (floor) this.pushOffPosts(b);
+    if (b.loc.bits === LOCATION.RING && this.overTopContact(w, match, walls, travel)) {
+      b.loc.updateSides(b.position, b.pelvis);
+      return;
+    }
     if (w.state === 3 && b.run.corner !== null) {
       // VPG corner-contact rule (MOVEMENT §§2.4, 5.1): animated bounds can
       // block the nominal approach point. Touching both adjacent ropes ends
@@ -755,6 +939,19 @@ export class Locomotion {
       }
     }
     b.loc.updateSides(b.position, b.pelvis);
+  }
+
+  private overTopContact(w: Wrestler, match: Match, walls: readonly Wall[], travel: Vec2): boolean {
+    const b = this.body(w);
+    const heavy = w.state === STATE.STRIKE_REACTION && w.strikeReaction?.size === "heavy" && w.frame <= 5;
+    const fastRun = w.state === STATE.RUNNING && Boolean(b.run.bits & (0x80 | 0x100)) && match.tick - b.run.startedAt < 20;
+    if (!heavy && !fastRun) return false;
+    const direction = heavy ? unit(travel) : b.run.direction;
+    const wall = walls.find(wall => b.loc.touched.includes(wall.id) &&
+      -(direction.x * wall.normal.x + direction.z * wall.normal.z) >= (heavy ? Math.cos(20 * Math.PI / 180) : Number.EPSILON));
+    if (!wall) return false;
+    this.startOverTop(w, match, wall);
+    return true;
   }
 
   private pushOffPosts(b: Body): void {

@@ -404,11 +404,20 @@
                       ] } } },
                       "then": { "$ref": "#/$defs/shared_package_i_pair" },
                       "else": {
-                        "properties": { "role": { "const": null } },
-                        "allOf": [
-                          { "not": { "required": ["pair"] } },
-                          { "not": { "required": ["placement"] } }
-                        ]
+                        "if": { "properties": { "id": { "enum": [
+                          "lock-up-actor-kind-8", "lock-up-target-kind-8",
+                          "lock-up-actor-kind-11", "lock-up-target-kind-11",
+                          "lock-up-actor-kind-4", "lock-up-target-kind-4",
+                          "lock-up-actor-kind-12", "lock-up-target-kind-12"
+                        ] } } },
+                        "then": { "$ref": "#/$defs/shared_package_j_pair" },
+                        "else": {
+                          "properties": { "role": { "const": null } },
+                          "allOf": [
+                            { "not": { "required": ["pair"] } },
+                            { "not": { "required": ["placement"] } }
+                          ]
+                        }
                       }
                     }
                   }
@@ -466,6 +475,23 @@
         "properties": {
           "role": { "const": "target" },
           "placement": { "not": { "required": ["raw"] } }
+        }
+      },
+      "else": { "properties": { "role": { "const": "actor" } } }
+    },
+    "shared_package_j_pair": {
+      "description": "Reviewed Package J apron lock-up loops and releases.",
+      "required": ["pair"],
+      "properties": { "directory": { "const": "shared/grappling/lock-up" } },
+      "if": { "properties": { "id": { "enum": [
+        "lock-up-target-kind-8", "lock-up-target-kind-11",
+        "lock-up-target-kind-4", "lock-up-target-kind-12"
+      ] } } },
+      "then": {
+        "required": ["placement"],
+        "properties": {
+          "role": { "const": "target" },
+          "placement": { "properties": { "status": { "const": "likely" } }, "not": { "required": ["raw"] } }
         }
       },
       "else": { "properties": { "role": { "const": "actor" } } }

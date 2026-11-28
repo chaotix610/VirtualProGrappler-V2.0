@@ -92,6 +92,22 @@ describe("combat and animation catalog integrity", () => {
     expect(validate(actor)).toBe(true);
     expect(validate({ ...actor, path: "unidentified/named-by-similarity/grappled-across-the-ropes.glb" })).toBe(false);
   });
+  it("limits Package J shared placement to the four approved apron receivers", () => {
+    const ajv = new Ajv2020({ strict: false });
+    ajv.addSchema(animationSchema);
+    const validate = ajv.getSchema(`${animationSchema.$id}#/$defs/animation`)!;
+    for (const kind of [4, 8, 11, 12]) {
+      const target = animationsFile.animations.find(entry => entry.id === `lock-up-target-kind-${kind}`)!;
+      const actor = animationsFile.animations.find(entry => entry.id === `lock-up-actor-kind-${kind}`)!;
+      expect(validate(target)).toBe(true);
+      expect(validate(actor)).toBe(true);
+      expect(validate({ ...actor, pair: undefined })).toBe(false);
+      expect(validate({ ...actor, placement: target.placement })).toBe(false);
+      expect(validate({ ...target, placement: undefined })).toBe(false);
+      expect(validate({ ...target, placement: { ...target.placement, raw: { turn_units: 0, distance_units: 0 } } })).toBe(false);
+      expect(validate({ ...target, id: "unapproved-apron-lockup-receiver" })).toBe(false);
+    }
+  });
   it("has unique slot IDs, move IDs, animation IDs, filenames, and paths", () => {
     for (const values of [
       slots.map((slot) => slot.slot_id),

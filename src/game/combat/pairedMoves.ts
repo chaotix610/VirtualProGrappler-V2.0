@@ -13,6 +13,7 @@ import type { Engagement } from "./Engagement";
 import type { EngagementKind } from "./Engagement";
 import { rotate } from "./geometry";
 import type { Vec3 } from "./geometry";
+import { LOCATION } from "./location";
 import type { Match } from "./Match";
 import { moveEnding } from "./moveEndings";
 import type { MoveEnding } from "./moveEndings";
@@ -31,6 +32,7 @@ export interface PairedMove {
   readonly actorClip:AnimationClip;
   readonly receiverClip:AnimationClip;
   readonly swap:PendingMoveSwap|null;
+  readonly crossRope?:boolean;
   readonly lastTick:[number,number];
   readonly complete:[boolean,boolean];
   frame:number;
@@ -83,7 +85,8 @@ export class PairedMoves {
     const actorClip=this.options.clips.get(move.master.actorFile),receiverClip=this.options.clips.get(move.master.receiverFile);
     const placement=this.options.placement(move.master.receiverFile);
     if(![placement.translation.x,placement.translation.y,placement.translation.z,placement.yaw].every(Number.isFinite))throw new Error("Invalid paired placement");
-    const instance:PairedMove={owner,move,actor,receiver,actorClip,receiverClip,swap,lastTick:[-1,-1],complete:[false,false],frame:0,finished:false};
+    const crossRope=slot>=145 && slot<=152 && (actor.body.loc.bits|receiver.body.loc.bits)===(LOCATION.RING|LOCATION.APRON);
+    const instance:PairedMove={owner,move,actor,receiver,actorClip,receiverClip,swap,crossRope,lastTick:[-1,-1],complete:[false,false],frame:0,finished:false};
     return ()=>{
       instance.lastTick[0]=this.processedAt.get(actor)??-1;
       instance.lastTick[1]=this.processedAt.get(receiver)??-1;
@@ -91,7 +94,7 @@ export class PairedMoves {
       const actorWasSame=actor.state===actorState,receiverWasSame=receiver.state===receiverState;
       this.active.set(actor,instance);this.active.set(receiver,instance);
       receiver.body!.position.x=actor.body!.position.x+offset.x;
-      receiver.body!.position.y=actor.body!.position.y+offset.y;
+      if(!crossRope)receiver.body!.position.y=actor.body!.position.y+offset.y;
       receiver.body!.position.z=actor.body!.position.z+offset.z;
       receiver.body!.yaw=actor.body!.yaw+placement.yaw;
       const pair=match.pair(kind,actor,actorState,receiver,receiverState,existing);
@@ -127,16 +130,16 @@ export class PairedMoves {
         this.options.afterUpdate(w,match);
         return;
       }
-      // The source ends a move when fewer than two half-frames remain.
-      if(animation.clip.length-animation.frame<2) {
+      // The ordinary move clock uses the penultimate update. Cross-rope
+      // landings need the terminal authored sample before changing floors.
+      if(move.crossRope ? animation.done : animation.clip.length-animation.frame<2) {
         move.complete[index]=true;
-        b.yaw+=animation.clip.endTurn;b.loc.applyCode(animation.clip.locationCode??0,b.position);
-        w.setEndPosture(animation.clip.endCode);
+        if(!move.crossRope)this.applyEnding(w,animation.clip);
       }
     }
     move.frame=Math.min(move.actor.frame,move.receiver.frame);
     this.options.afterUpdate(w,match);
-    if(move.complete[0] && move.complete[1])this.finish(move,match);
+    if(move.complete[0] && move.complete[1] && (!move.crossRope || index===1))this.finish(move,match);
   }
 
   instance(w:Wrestler):PairedMove {
@@ -148,11 +151,24 @@ export class PairedMoves {
     if(!pair || pair!==move.receiver.engagement || pair.move!==move)throw new Error("Paired move ownership changed during playback");
     const end=moveEnding(move,this.options.catalog),transition=this.options.prepareEnd(move,end,match);
     if(!transition)return;
+    // A finished half holds its last pose on its original surface until
+    // the pair can enter both destinations. This applies the descent once.
+    if(move.crossRope) {
+      this.applyEnding(move.actor,move.actorClip);
+      this.applyEnding(move.receiver,move.receiverClip);
+    }
     move.finished=true;
     this.options.damage(move,match);
     if(end.kind==="release" || end.kind==="strike")this.options.receiverEnd(move,end.receiverState,match);
     if(move.actor.engagement!==pair || move.receiver.engagement!==pair)throw new Error("Move effect hooks must preserve engagement ownership");
     transition();
     if(move.actor.engagement===pair && pair.move===move)throw new Error("Move completion must release or replace the finished move");
+  }
+
+  private applyEnding(w: Wrestler, clip: AnimationClip): void {
+    const body=w.body!;
+    body.yaw+=clip.endTurn;
+    body.loc.applyCode(clip.locationCode??0,body.position);
+    w.setEndPosture(clip.endCode);
   }
 }

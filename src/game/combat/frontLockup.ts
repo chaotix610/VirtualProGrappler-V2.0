@@ -1,6 +1,6 @@
 import { BODY_RADIUS } from "./collision";
-import { angleDifference, bearing, distance, rotate } from "./geometry";
-import type { RingGeometry, Vec2 } from "./geometry";
+import { angleDifference, bearing, distance, rotate, sideOf } from "./geometry";
+import type { RingGeometry, Vec2, Wall } from "./geometry";
 import type { ContactHold, GrabContact, LockupSetup } from "./grapples";
 import { LOCATION } from "./location";
 import type { PairPlacement } from "./pairedMoves";
@@ -13,20 +13,41 @@ const TARGET_STATES: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, STATE.ROPE_LE
 const HANDS = [8, 16];
 const BODY_JOINTS = [0, 2, 4];
 
+function crossesRope(from: Vec2, to: Vec2, wall: Wall): boolean {
+  const { a, b, normal } = wall;
+  const start = (from.x - a.x) * normal.x + (from.z - a.z) * normal.z;
+  const end = (to.x - a.x) * normal.x + (to.z - a.z) * normal.z;
+  if (start * end > 0 || start === end) return false;
+  const t = start / (start - end);
+  const x = from.x + (to.x - from.x) * t - a.x, z = from.z + (to.z - from.z) * t - a.z;
+  const sx = b.x - a.x, sz = b.z - a.z;
+  const along = x * sx + z * sz;
+  return along >= 0 && along <= sx * sx + sz * sz;
+}
+
 // UNVERIFIED: HFSM-BLUEPRINT §5.2: use animated horizontal pelvis-to-hand reach and
 // cap pelvis separation at the source packet's outer contact distance (96 u).
-export function grabContacts(grabber: Wrestler, wrestlers: readonly Wrestler[]): readonly GrabContact[] | null {
+export function grabContacts(grabber: Wrestler, wrestlers: readonly Wrestler[], geometry?: RingGeometry): readonly GrabContact[] | null {
   const body = grabber.body;
   if (!body?.animation) return null;
   const floor = body.loc.bits === LOCATION.FLOOR;
-  if (!(body.loc.bits & (LOCATION.RING | LOCATION.FLOOR))) return [];
+  const apron = body.loc.bits === LOCATION.APRON;
+  if (!floor && !apron && body.loc.bits !== LOCATION.RING) return [];
+  const targets = LOCATION.RING | (apron ? 0 : LOCATION.APRON) | (floor ? LOCATION.FLOOR : 0);
   const joints = body.joints, pelvis = joints[0];
   const hands = HANDS.map(index => ({ point: joints[index], radius: BODY_RADIUS * 0.8 + distance(pelvis, joints[index]) / 2 }));
   const contacts: GrabContact[] = [];
   for (const target of [...wrestlers].sort((a, b) => a.index - b.index)) {
     const other = target.body;
-    if (target === grabber || !other?.available || !(other.loc.bits & (floor ? LOCATION.RING | LOCATION.APRON | LOCATION.FLOOR : LOCATION.RING)) ||
+    if (target === grabber || !other?.available || !(other.loc.bits & targets) ||
         target.engagement || target.posture.lying || !TARGET_STATES.has(target.state)) continue;
+    // UNVERIFIED: apron-lockup-m9-packet §8.4. Both sides of a cross-rope
+    // grab must be on the same rope sector, excluding reach around a corner.
+    const targetOnApron = other.loc.bits === LOCATION.APRON;
+    const crossRope = !floor && (apron || targetOnApron);
+    const side = sideOf(body.position);
+    if (crossRope && side !== sideOf(other.position)) continue;
+    const rope = crossRope ? geometry?.walls.find(wall => wall.side === side) : undefined;
     if (!other.animation) return null;
     const targetJoints = other.joints, targetPelvis = targetJoints[0];
     if (distance(pelvis, targetPelvis) > 96) continue;
@@ -34,7 +55,11 @@ export function grabContacts(grabber: Wrestler, wrestlers: readonly Wrestler[]):
     if (Math.abs(angleDifference(aim, body.yaw)) > 80) continue;
     // UNVERIFIED: Package H inc 2. Reuse horizontal grab reach across the
     // skirt; the two starting heights come from the wrestlers' own surfaces.
-    if (!hands.some(hand => BODY_JOINTS.some(index => distance(hand.point, targetJoints[index]) <= hand.radius))) continue;
+    if (!hands.some(hand => BODY_JOINTS.some(index => {
+      const joint = targetJoints[index];
+      return distance(hand.point, joint) <= hand.radius &&
+        (!rope || crossesRope(hand.point, joint, rope) || crossesRope(pelvis, hand.point, rope));
+    }))) continue;
     // UNVERIFIED: back-corner-counter-packet §7.7–8. Mat-side stun selects
     // the corner hold, including the code-7 entry and hit poses.
     const turnbuckle = body.loc.bits === LOCATION.RING && other.loc.bits === LOCATION.RING &&
@@ -42,7 +67,7 @@ export function grabContacts(grabber: Wrestler, wrestlers: readonly Wrestler[]):
     contacts.push({
       target,
       hold: {
-        back: turnbuckle
+        back: crossRope ? false : turnbuckle
           ? target.state === STATE.CORNER_STUCK && target.lastEndCode === 8
           : Math.abs(angleDifference(aim + 180, other.yaw)) > 90,
         turnbuckle,
@@ -57,6 +82,45 @@ export function grabContacts(grabber: Wrestler, wrestlers: readonly Wrestler[]):
 export function inRingHold(actor: Wrestler, receiver: Wrestler, hold: Readonly<ContactHold>): boolean {
   return actor.body?.loc.bits === LOCATION.RING && receiver.body?.loc.bits === LOCATION.RING &&
     !hold.defenderOnApron && !hold.attackerOnApron;
+}
+
+export function apronHold(hold: Readonly<ContactHold>): boolean {
+  return hold.attackerOnApron !== hold.defenderOnApron;
+}
+
+// UNVERIFIED: apron-lockup-m9-packet §8.4. The apron track determines
+// the pairing origin and the ring member closes the gap over six updates.
+export function apronLockupPosition(
+  actor: Wrestler, receiver: Wrestler, hold: Readonly<ContactHold>, placement: PairPlacement, geometry: RingGeometry,
+): LockupSetup["position"] | null {
+  if (!apronHold(hold)) return null;
+  const apron = (hold.attackerOnApron ? actor : receiver).body!;
+  const ringMember = hold.attackerOnApron ? receiver : actor;
+  const ring = ringMember.body!, track = geometry.ringside?.apron;
+  const side = sideOf(apron.position);
+  if (!track || apron.loc.bits !== LOCATION.APRON || ring.loc.bits !== LOCATION.RING || sideOf(ring.position) !== side) return null;
+  const outward = side * 90;
+  const local = rotate(apron.position, -outward);
+  const anchor = rotate({ x: local.x, y: local.y, z: track.radial }, outward);
+  const apronYaw = outward + 180;
+  const actorYaw = hold.attackerOnApron ? apronYaw : apronYaw - placement.yaw;
+  const offset = rotate(placement.translation, actorYaw);
+  const sign = hold.attackerOnApron ? 1 : -1;
+  const from = { ...ring.position };
+  const fromYaw = ring.yaw;
+  const turn = angleDifference(hold.attackerOnApron ? actorYaw + placement.yaw : actorYaw, fromYaw);
+  return (member, _pair, progress) => {
+    if (member !== ringMember) {
+      apron.position.x = anchor.x;
+      apron.position.z = anchor.z;
+      apron.yaw = apronYaw;
+      return;
+    }
+    const phase = progress / 6;
+    ring.position.x = from.x + (anchor.x + sign * offset.x - from.x) * phase;
+    ring.position.z = from.z + (anchor.z + sign * offset.z - from.z) * phase;
+    ring.yaw = fromYaw + turn * phase;
+  };
 }
 
 /** Fit both origins and any supplied world joints with one shared translation. */

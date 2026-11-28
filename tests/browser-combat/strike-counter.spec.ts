@@ -9,6 +9,10 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Match } from "../../src/game/combat/Match";
 import type { StrikePreview } from "../../src/ui/combat/strikePreview";
 
+interface PreviewElement extends HTMLElement {
+  __vueParentComponent: { setupState: { match: Match; refresh: () => void; strikePreview: StrikePreview } };
+}
+
 const stepButton = (page: Page) => page.getByRole("button", { name: "Step one update", exact: true });
 const players = (page: Page) => page.getByRole("region", { name: "Wrestlers" }).locator("article");
 const state = (player: Locator) => player.locator(".state strong");
@@ -720,6 +724,252 @@ async function stepUntil(page: Page, player: Locator, leaf: number, limit: numbe
   for (let i = 0; i < limit && await state(player).textContent() !== String(leaf); i++) await step(page);
   await expect(state(player)).toHaveText(String(leaf));
 }
+
+const previewElement = (page: Page) => page.locator("main.sandbox");
+
+async function combatUpdates(page: Page, count: number): Promise<void> {
+  await expect(stepButton(page)).toBeEnabled();
+  await stepButton(page).evaluate(async (element, updates) => {
+    for (let i = 0; i < updates; i++) {
+      (element as HTMLButtonElement).click();
+      await Promise.resolve();
+    }
+  }, count);
+}
+
+async function combatPose(page: Page, index: number) {
+  return previewElement(page).evaluate((element, i) => {
+    const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+    const w = match.wrestlers[i], b = w.body!, move = w.engagement?.move;
+    return {
+      state: w.state, step: w.step, frame: w.frame, file: b.animation!.clip.file,
+      position: { ...b.position }, pelvisY: b.pelvis.y, side: b.loc.baseSide, location: b.loc.bits, yaw: b.yaw,
+      slot: move?.move.slot ?? null, owner: move?.owner.index ?? null,
+      endCode: w.lastEndCode, stun: strikePreview.timers.snapshot(w).stun, effects: strikePreview.pairedEffects,
+    };
+  }, index);
+}
+
+async function seedApronGrab(page: Page, actor: number, target: number, apronActor: boolean, special: boolean) {
+  await previewElement(page).evaluate((element, settings) => {
+    const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const actor = match.wrestlers[settings.actor], target = match.wrestlers[settings.target];
+    for (const [w, apron] of [[actor, settings.apronActor], [target, !settings.apronActor]] as const) {
+      const b = w.body!;
+      Object.assign(b.position, { x: 0, z: apron ? 265 : 195 });
+      b.loc.applyCode(apron ? 3 : 1, b.position);
+      b.yaw = apron ? 180 : 0;
+      b.focus = w === actor ? target : actor;
+      b.loc.updateSides(b.position, b.pelvis);
+    }
+    if (settings.special) strikePreview.spirit.startSpecial(actor, true);
+    match.rng.draw = () => 999;
+    refresh();
+  }, { actor, target, apronActor, special });
+}
+
+async function startApronGrab(page: Page, actor: number, target: number, apronActor: boolean, strong: boolean, special = false) {
+  await seedApronGrab(page, actor, target, apronActor, special);
+  await control(page, actor);
+  if (strong) await walk(page, "Enter", 8);
+  else await tap(page, "Enter");
+  const attempt = apronActor ? (strong ? 11903 : 11902) : (strong ? 11893 : 11892);
+  const loop = apronActor ? 11925 : 11921;
+  await expect(motion(players(page).nth(actor))).toContainText(`animation ${attempt} / 1`);
+  const contact = apronActor ? (strong ? 17 : 8) : (strong ? 20 : 13);
+  await combatUpdates(page, contact - 1);
+  const grabbed = await combatPose(page, actor);
+  expect([grabbed.state, grabbed.file]).toEqual([81, loop]);
+  expect((await combatPose(page, target)).file).toBe(loop + 1);
+  await combatUpdates(page, 6);
+  expect((await combatPose(page, apronActor ? actor : target)).position.z).toBeCloseTo(265);
+  expect((await combatPose(page, apronActor ? target : actor)).position.z).toBeCloseTo(apronActor ? 180 : 192);
+}
+
+test("real ring and apron grabs pick slots 145, 146, 149, 150 and 151 and keep both landing surfaces", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  const cases = [
+    { actor: 0, target: 1, apronActor: false, strong: false, special: false, slot: 145, file: 16827, ends: [1, 4], states: [48, 49] },
+    { actor: 0, target: 1, apronActor: false, strong: true, special: true, slot: 146, file: 16825, ends: [1, 1], states: [49, 49] },
+    { actor: 0, target: 1, apronActor: true, strong: false, special: false, slot: 149, file: 16841, ends: [2, 1], states: [48, 49] },
+    { actor: 1, target: 0, apronActor: true, strong: true, special: false, slot: 150, file: 16837, ends: [4, 1], states: [48, 49] },
+    { actor: 2, target: 1, apronActor: true, strong: true, special: true, slot: 151, file: 16853, ends: [4, 4], states: [48, 49] },
+  ];
+  for (const route of cases) {
+    await reset(page);
+    await startApronGrab(page, route.actor, route.target, route.apronActor, route.strong, route.special);
+    if (route.special) await walk(page, "KeyW", 1);
+    else await tap(page, "Escape");
+    await combatUpdates(page, 1);
+    const start = await combatPose(page, route.actor), other = await combatPose(page, route.target);
+    expect([start.state, other.state, start.slot, start.owner, start.file, other.file]).toEqual([
+      85, 86, route.slot, route.actor, route.file, route.file + 1,
+    ]);
+    const remaining = await previewElement(page).evaluate((element, index) => {
+      const { match } = (element as PreviewElement).__vueParentComponent.setupState;
+      const move = match.wrestlers[index].engagement!.move!;
+      return Math.max(move.actorClip.length - move.actor.frame, move.receiverClip.length - move.receiver.frame);
+    }, route.actor);
+    await combatUpdates(page, remaining - 1);
+    const before = [await combatPose(page, route.actor), await combatPose(page, route.target)];
+    await combatUpdates(page, 1);
+    const after = [await combatPose(page, route.actor), await combatPose(page, route.target)];
+    expect(after.map(pose => pose.state)).toEqual(route.states);
+    expect(after.map(pose => pose.location)).toEqual(route.ends);
+    expect(after.map(pose => pose.position.y)).toEqual(route.ends.map(location => location === 4 ? 0 : 90));
+    for (const [index, pose] of after.entries()) expect(Math.abs(pose.pelvisY - before[index].pelvisY)).toBeLessThanOrEqual(3.001);
+    expect(after[0].effects).toBe(1);
+  }
+  checkRuntime();
+});
+
+test("real defender R chooses immediate apron counters 148 and 152 and actor R re-bases both releases", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  for (const apronActor of [false, true]) {
+    await reset(page);
+    await startApronGrab(page, 0, 1, apronActor, false);
+    await previewElement(page).evaluate(element => {
+      const { match } = (element as PreviewElement).__vueParentComponent.setupState;
+      let first = true;
+      match.rng.draw = () => { const roll = first ? 0 : 999; first = false; return roll; };
+    });
+    await reverseLockup(page);
+    await tap(page, "Escape");
+    await combatUpdates(page, 1);
+    const counter = await combatPose(page, 1);
+    expect([counter.state, counter.slot, counter.owner, counter.file]).toEqual(apronActor ? [85, 152, 1, 16859] : [85, 148, 1, 16831]);
+
+    await reset(page);
+    await startApronGrab(page, 0, 1, apronActor, false);
+    await tap(page, "KeyE");
+    await assertPair(page, [81, 82], apronActor ? [11927, 11928] : [11923, 11924]);
+    if (apronActor) {
+      await combatUpdates(page, 40);
+      expect((await combatPose(page, 0)).file).toBe(12559);
+      await combatUpdates(page, 13);
+    } else await combatUpdates(page, 32);
+    await assertPair(page, [48, 48], apronActor ? [11745, 12519] : [12519, 11745]);
+    await combatUpdates(page, 1);
+    await assertPair(page, [1, 1], apronActor ? [11745, 11737] : [11737, 11745]);
+  }
+  checkRuntime();
+});
+
+test("real reversal input branches the whipped floor wall crash into stance or type-4 stun", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  for (const success of [true, false]) {
+    await reset(page);
+    await control(page, 1);
+    // Set the already-whipped floor-run precondition. Run, impact, input and
+    // recovery advance through the same Step control used by the other cases.
+    await previewElement(page).evaluate((element, wins) => {
+      const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+      const [whipper, runner] = match.wrestlers;
+      const b = runner.body!;
+      Object.assign(b.position, { x: 0, z: 395 });
+      b.loc.applyCode(2, b.position);
+      b.yaw = 180;
+      strikePreview.spirit.set(runner, { spirit: 31 });
+      strikePreview.motion.prepareWhippedRun(runner, whipper, match, null);
+      match.rng.draw = () => wins ? 0 : 999;
+      match.setState(runner, 3);
+      refresh();
+    }, success);
+    await stepUntil(page, players(page).nth(1), 21, 6);
+    expect((await combatPose(page, 1)).file).toBe(12005);
+    await combatUpdates(page, 11);
+    expect((await combatPose(page, 1)).step).toBe(1);
+    await tap(page, "KeyQ");
+    expect((await combatPose(page, 1)).file).toBe(success ? 12004 : 12003);
+    await combatUpdates(page, success ? 25 : 49);
+    const finish = await combatPose(page, 1);
+    expect([finish.state, finish.location, finish.position.y]).toEqual([success ? 48 : 50, 4, 0]);
+    expect(finish.stun).toBe(success ? 0 : 99);
+  }
+  checkRuntime();
+});
+
+test("running with over-the-top bits and a heavy strike produce both rope falls in WebGL", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  for (const backward of [false, true]) {
+    await reset(page);
+    await control(page, 0);
+    await previewElement(page).evaluate((element, strike) => {
+      const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+      const [rock, austin] = match.wrestlers;
+      const b = rock.body!, target = austin.body!;
+      // The clothesline travels right before impact. Start it from the
+      // southwest so Austin is still facing into the ring at contact.
+      Object.assign(b.position, { x: strike ? -34 : 0, z: strike ? 124 : 155 });
+      Object.assign(target.position, { x: strike ? 0 : 110, z: strike ? 199 : 0 });
+      b.yaw = strike ? 25 : 0; target.yaw = strike ? 205 : 180;
+      b.focus = austin; target.focus = rock;
+      match.rng.draw = () => 999;
+      refresh();
+    }, backward);
+    if (backward) await walk(page, "Escape", 8);
+    else {
+      await page.keyboard.down("ArrowUp");
+      try { await tap(page, "KeyK"); }
+      finally { await page.keyboard.up("ArrowUp"); }
+      await previewElement(page).evaluate(element => {
+        const { match } = (element as PreviewElement).__vueParentComponent.setupState;
+        match.wrestlers[0].body!.run.bits |= 0x80; // The native setter is untraced.
+      });
+    }
+    const index = backward ? 1 : 0;
+    await stepUntil(page, players(page).nth(index), 112, backward ? 35 : 7);
+    const fall = await combatPose(page, index);
+    expect([fall.file, fall.location]).toEqual([backward ? 12144 : 12143, 1]);
+    await combatUpdates(page, (backward ? 42 : 40) - 1);
+    const before = await combatPose(page, index);
+    await combatUpdates(page, 1);
+    const finish = await combatPose(page, index);
+    expect([finish.state, finish.location, finish.position.y, finish.endCode]).toEqual([49, 4, 0, backward ? 20 : 21]);
+    expect(Math.abs(finish.pelvisY - before.pelvisY)).toBeLessThanOrEqual(3.001);
+  }
+  checkRuntime();
+});
+
+test("real South + Right crosses the SE apron corner and held Run climbs instead", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  for (const climb of [false, true]) {
+    await reset(page);
+    await control(page, 0);
+    await previewElement(page).evaluate(element => {
+      const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+      const b = match.wrestlers[0].body!;
+      Object.assign(b.position, { x: 175, z: -265 });
+      b.loc.applyCode(3, b.position);
+      b.yaw = 360;
+      b.loc.updateSides(b.position, b.pelvis);
+      refresh();
+    });
+    await page.keyboard.down("ArrowRight");
+    if (climb) await page.keyboard.down("KeyK");
+    try {
+      await combatUpdates(page, 1);
+      if (climb) {
+        expect((await combatPose(page, 0)).state).toBe(10);
+        continue;
+      }
+      await combatUpdates(page, 29);
+      const tip = await combatPose(page, 0);
+      expect(tip.position.x).toBeCloseTo(265);
+      expect(tip.position.z).toBeCloseTo(-265);
+      expect(tip.yaw).toBeCloseTo(315);
+      await combatUpdates(page, 29);
+      const end = await combatPose(page, 0);
+      expect([end.state, end.location, end.side, end.yaw]).toEqual([1, 2, 1, 270]);
+      expect(end.position.x).toBeCloseTo(265);
+      expect(end.position.z).toBeCloseTo(-178);
+    } finally {
+      await page.keyboard.up("ArrowRight");
+      if (climb) await page.keyboard.up("KeyK");
+    }
+  }
+  checkRuntime();
+});
 
 for (const counter of [false, true]) test(`real Run selects an Irish whip and ${counter ? "B holds the first rope" : "rebound plays at the first rope"}`, async ({ page }) => {
   const checkRuntime = await loadPreview(page);

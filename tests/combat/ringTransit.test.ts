@@ -128,15 +128,15 @@ describe.each(sides)("ring transit on the $yaw° side", side => {
     }
   });
 
-  it("walks the apron tangentially at 3 units per update and clamps at both ends", () => {
+  it("walks both directions on the straight apron track at 3 units per update", () => {
     const { b, pad, step, file } = setup(3, rotate({ x: 0, y: 0, z: 265 }, side.yaw), side.yaw);
     expect(file()).toBe(11745);
     pad.setInput(side.along, true);
     step(4);
     expect(rotate(b.position, -side.yaw).x).toBeCloseTo(12);
     expect(file()).toBe(11757);
-    step(65);
-    expect(rotate(b.position, -side.yaw).x).toBeCloseTo(178);
+    step(16);
+    expect(rotate(b.position, -side.yaw).x).toBeCloseTo(60);
     expect(rotate(b.position, -side.yaw).z).toBeCloseTo(265);
     expect(angleDifference(b.yaw, side.yaw + 180)).toBeCloseTo(0);
     pad.clear();
@@ -144,8 +144,8 @@ describe.each(sides)("ring transit on the $yaw° side", side => {
     expect(file()).toBe(11745);
     const reverse = sides[(sides.indexOf(side) + 2) % 4].along;
     pad.setInput(reverse, true);
-    step(130);
-    expect(rotate(b.position, -side.yaw).x).toBeCloseTo(-178);
+    step(40);
+    expect(rotate(b.position, -side.yaw).x).toBeCloseTo(-60);
     expect(rotate(b.position, -side.yaw).z).toBeCloseTo(265);
     expect(file()).toBe(11754);
   });
@@ -385,11 +385,9 @@ it.each([
   expect(damage).toHaveBeenCalledTimes(2);
 });
 
-it("keeps 112 as an explicit transit hook", () => {
-  const { match, w, step, gaps } = setup();
-  match.setState(w, 112);
-  step();
-  expect(gaps).toEqual(["over-the-top rope fall"]);
+it("registers 112 among the ring transits", () => {
+  const { match } = setup();
+  expect(match.states.isIn(112, "Moving.RingTransit")).toBe(true);
 });
 
 it("uses the reviewed catalog identities and CSV clocks for the four additions", () => {

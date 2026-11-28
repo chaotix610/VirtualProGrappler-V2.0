@@ -16,6 +16,7 @@ import { grabTiming, inGrabWindow, lockupPickDuration } from "./grappleRules";
 import type { LockupMoveChoice, LockupPick } from "./grappleRules";
 export type { LockupPick } from "./grappleRules";
 import { BUTTON, DPAD } from "./input/buttons";
+import { LOCATION } from "./location";
 import type { Match } from "./Match";
 import type { PairedMoves } from "./pairedMoves";
 import type { StateRegistry } from "./stateRegistry";
@@ -26,6 +27,7 @@ export type HoldBits = Engagement["hold"];
 export type ContactHold = Pick<HoldBits, "back" | "turnbuckle" | "defenderOnApron" | "attackerOnApron">;
 export interface GrabContact { readonly target: Wrestler; readonly hold: ContactHold }
 export interface LockupPlayback { readonly file: number; readonly loop: boolean; readonly rootMotion: boolean }
+interface ReleasePlayback extends LockupPlayback { readonly followThrough?: number }
 export interface LockupSetup {
   readonly actor: LockupPlayback;
   readonly receiver: LockupPlayback;
@@ -34,8 +36,8 @@ export interface LockupSetup {
   readonly onEnter?: () => void;
 }
 export interface LockupRelease {
-  readonly actor: LockupPlayback;
-  readonly receiver: LockupPlayback;
+  readonly actor: ReleasePlayback;
+  readonly receiver: ReleasePlayback;
   readonly rebaseStance?: boolean;
 }
 export type GrappleGap = "grab contact" | "grab response" | "lock-up setup" | "lock-up release" |
@@ -84,6 +86,7 @@ interface Lockup {
   phase: "positioning" | "picking" | "releasing";
   pendingChoice: LockupMoveChoice | null;
   releaseDone: [boolean, boolean];
+  releaseFollowThrough: [number | undefined, number | undefined];
   rebaseStance: boolean;
   walk: Vec2;
   walkTick: number;
@@ -158,7 +161,7 @@ export class Grapples {
       pair.move=null;pair.pickTimer=lockupPickDuration(hold.strong,this.options.special(receiver));
       const alreadyUpdated=[actor,receiver].some(w=>this.processedAt.get(w)===match.tick || this.options.moves.hasUpdated(w,match.tick));
       this.locks.set(pair,{setup,createdAt:alreadyUpdated?match.tick:-1,positionAge:0,phase:"positioning",pendingChoice:null,
-        releaseDone:[false,false],rebaseStance:false,walk:{x:0,z:0},walkTick:-1});
+        releaseDone:[false,false],releaseFollowThrough:[undefined,undefined],rebaseStance:false,walk:{x:0,z:0},walkTick:-1});
       setup.onEnter?.();
       this.gaps.delete(actor);this.gaps.delete(receiver);
       return pair;
@@ -168,17 +171,20 @@ export class Grapples {
   private grab(w: Wrestler, match: Match): void {
     if(!this.once(w,match))return;
     const grab=this.grabs.get(w);if(!grab)throw new Error("Missing grapple attempt");
+    const apron=w.body!.loc.bits===LOCATION.APRON;
     if(grab.strong===null) {
       if((w.pad.down|w.pad.pressed)&BUTTON.B){this.options.divertToStrike(w,match);return;}
       const decision=w.pad.tapHold(BUTTON.A);
       if(decision==="pending")return;
       grab.strong=decision==="hold";
-      const file=grab.strong?11893:11892,clip=this.options.clips.get(file);
-      if(clip.length!==grabTiming(grab.strong).length)throw new Error("Grab animation clock contradicts Blueprint §5.2");
-      this.play(w,{file,loop:false,rootMotion:true});match.setState(w,80,3);
+      const file=apron?(grab.strong?11903:11902):(grab.strong?11893:11892);
+      const clip=this.options.clips.get(file);
+      if(clip.length!==grabTiming(grab.strong,apron).length)throw new Error("Grab animation clock contradicts its contact window");
+      // UNVERIFIED: apron-lockup-m9-packet §8.4. Play apron attempts on their track without a lunge.
+      this.play(w,{file,loop:false,rootMotion:!apron});match.setState(w,80,3);
     }
     if(!grab.contactPending)this.advance(w);
-    if(inGrabWindow(grab.strong,w.frame)) {
+    if(inGrabWindow(grab.strong,w.frame,apron)) {
       if(grab.windowAt===null)grab.windowAt=match.tick;
       match.setState(w,80,4);
       grab.contactPending=true;
@@ -221,10 +227,20 @@ export class Grapples {
     const actor=w===pair.actor,index=actor?0:1;
     if(lock.phase==="releasing") {
       if(!lock.releaseDone[index] && this.advance(w)) {
-        lock.releaseDone[index]=true;
-        const clip=w.body!.animation!.clip;
-        if(!lock.rebaseStance)w.body!.yaw+=clip.endTurn;
-        w.body!.loc.applyCode(clip.locationCode??0,w.body!.position);w.setEndPosture(clip.endCode);
+        const body=w.body!, clip=body.animation!.clip;
+        const continuation=lock.releaseFollowThrough[index];
+        if(continuation!==undefined) {
+          lock.releaseFollowThrough[index]=undefined;
+          const endpoint=body.pelvis;
+          body.yaw+=clip.endTurn;
+          body.animation=body.animation!.continueWith(this.options.clips.get(continuation));
+          body.rebasePelvis(endpoint);
+          w.frame=0;
+        } else {
+          lock.releaseDone[index]=true;
+          if(!lock.rebaseStance)body.yaw+=clip.endTurn;
+          body.loc.applyCode(clip.locationCode??0,body.position);w.setEndPosture(clip.endCode);
+        }
       }
       // Finish on the receiver's turn so both members enter 48 before either advances it.
       if(!actor && lock.releaseDone[0] && lock.releaseDone[1])this.finishRelease(pair,lock,match);
@@ -280,7 +296,10 @@ export class Grapples {
     if(pair.receiver.profile?.weightClass===0x1000 && !move.record.worksOnGiant) {
       move=lookup(pair.hold.back?161:159);if(!move)return null;
     }
-    if(!(pair.actor.body!.loc.bits&1)) {
+    const actorLocation=pair.actor.body!.loc.bits;
+    const apronTablePick=actorLocation===LOCATION.APRON && pair.receiver.body!.loc.bits===LOCATION.RING &&
+      pair.hold.attackerOnApron && !pair.hold.defenderOnApron && !choice.stolen && move.slot>=149 && move.slot<=151;
+    if(!(actorLocation&LOCATION.RING) && !apronTablePick) {
       const slot=this.options.outsideSlot(pair,{...choice,slot:move.slot},match);
       if(slot===null){this.missing(pair.actor,"outside substitution",match);return null;}
       move=lookup(slot);if(!move)return null;
@@ -305,6 +324,8 @@ export class Grapples {
     if(!plan){this.missing(pair.actor,"lock-up release",match);return;}
     if(plan.actor.loop || plan.receiver.loop)throw new Error("Lock-up release clips must finish");
     this.player(plan.actor);this.player(plan.receiver);
+    lock.releaseFollowThrough=[plan.actor.followThrough,plan.receiver.followThrough];
+    for(const file of lock.releaseFollowThrough)if(file!==undefined)this.options.clips.get(file);
     lock.phase="releasing";
     lock.rebaseStance=plan.rebaseStance??false;
     for(const [w,playback] of [[pair.actor,plan.actor],[pair.receiver,plan.receiver]] as const) {
@@ -322,9 +343,7 @@ export class Grapples {
     for(const body of bodies)body.yaw+=body.animation!.clip.endTurn;
     match.release(pair,48,48);
     bodies.forEach((body,index)=>{
-      const stance=body.pelvis;
-      body.position.x+=endpoints[index].x-stance.x;
-      body.position.z+=endpoints[index].z-stance.z;
+      body.rebasePelvis(endpoints[index]);
       body.previousPosition={...body.position};
       body.previousYaw=body.yaw;
     });

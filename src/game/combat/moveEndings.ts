@@ -63,5 +63,9 @@ export function attackEnding(moveset:ResolvedMoveset,attack:AttackMove,actorEndC
     return {kind:"pin",actorState:68,receiverState:69,continuation};
   }
   if(receiverEndCode===6)return {kind:"lockup",actorState:81,receiverState:82};
-  return {kind:"release",actorState:record.noReturnToStance?endState(actorEndCode):48,receiverState:endState(receiverEndCode)};
+  // The two apron suplexes finish with the actor lying on the mat too.
+  // Honor the authored lying end code to preserve their landing pose.
+  const actorState=endState(actorEndCode);
+  const landsLying=(slot===146 || slot===152) && actorState===49;
+  return {kind:"release",actorState:record.noReturnToStance || landsLying?actorState:48,receiverState:endState(receiverEndCode)};
 }

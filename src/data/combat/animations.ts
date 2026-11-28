@@ -46,6 +46,8 @@ const engineTiming=new Map(researchCsv(engineText).map(row=>[csvNumber(row,"anim
 // approved missed-grab -> 48 stand-in; end code 1 encodes that fallback, with no added end turn.
 const grabFallbacks:ReadonlyMap<number,{length:number;endCode:number}>=new Map([
   [11892,{length:22,endCode:1}],[11893,{length:34,endCode:1}],
+  // UNVERIFIED: apron-lockup-m9-packet §8.4, authored half-frame clocks.
+  [11902,{length:26,endCode:1}],[11903,{length:34,endCode:1}],
 ]);
 // UNVERIFIED: HFSM-BLUEPRINT §5.3: approved front lock-up and release clocks.
 const lockupFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn?:number}>=new Map([
@@ -57,6 +59,11 @@ const lockupFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn?:
   [11913,{length:30,endCode:0}],[11914,{length:30,endCode:0}],
   [11917,{length:24,endCode:0}],[11918,{length:24,endCode:0}],
   [11919,{length:42,endCode:1}],[11920,{length:42,endCode:1,endTurn:180}],
+  // UNVERIFIED: apron-lockup-m9-packet §8.1–2, authored half-frame clocks and release turns.
+  [11921,{length:30,endCode:0}],[11922,{length:30,endCode:0}],
+  [11923,{length:16,endCode:1,endTurn:0}],[11924,{length:33,endCode:1,endTurn:0}],
+  [11925,{length:30,endCode:0}],[11926,{length:30,endCode:0}],
+  [11927,{length:40,endCode:1,endTurn:0}],[11928,{length:34,endCode:1,endTurn:0}],
 ]);
 // UNVERIFIED: HFSM-BLUEPRINT §7.2: recovery-source-packet clocks and endings.
 // The authored turn stand-ins are already expressed in engine yaw.
@@ -82,6 +89,8 @@ const engineLocationCodes: ReadonlyMap<number, number> = new Map([
   [12109, 0], [12119, 0],
   // UNVERIFIED: Package H inc 2 D3 receiver surfaces.
   [11891, 2], [13073, 2], [12913, 2],
+  // UNVERIFIED: apron-lockup-m9-packet §8.10, both selected falls land on the floor.
+  [12143, 2], [12144, 2],
 ]);
 // UNVERIFIED: Package G baked half-frames (no nm-engine-animations.csv row)
 const matFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn?:number}>=new Map([
@@ -120,6 +129,8 @@ export const locomotionFiles:readonly number[]=Object.freeze([
   12147,12148,12149,12150,12050,12052,12056,12057,12058,12059,12060,
   12084,12085,12086,12087,12089,12090,12092,12093,12094,12095,12096,12097,12098,
   11909,11910,11911,11912,11913,11914,11917,11918,11919,11920,
+  11902,11903,11921,11922,11923,11924,11925,11926,11927,11928,12559,
+  12003,12004,12005,12143,12144,
 ]);
 
 export interface ClipDefinition {

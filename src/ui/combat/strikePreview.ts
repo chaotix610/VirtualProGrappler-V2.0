@@ -12,7 +12,7 @@ import { BODY_RADIUS } from "@/game/combat/collision";
 import { CombatCondition } from "@/game/combat/condition";
 import { CombatTimers } from "@/game/combat/combatTimers";
 import type { Engagement } from "@/game/combat/Engagement";
-import { clampLockupTravel, cornerLockupPosition, frontLockupPosition, grabContacts, inRingHold } from "@/game/combat/frontLockup";
+import { apronHold, apronLockupPosition, clampLockupTravel, cornerLockupPosition, frontLockupPosition, grabContacts, inRingHold } from "@/game/combat/frontLockup";
 import { angleDifference, bearing, distance } from "@/game/combat/geometry";
 import { Grapples } from "@/game/combat/grapples";
 import type { HoldBits } from "@/game/combat/grapples";
@@ -50,7 +50,12 @@ const FRONT_LOCKUP = { loop: [11905,11906], release: [11907,11908] } as const;
 const BACK_LOCKUP = { loop: [11909,11910], release: [11911,11912] } as const;
 const CORNER_FRONT_LOCKUP = { loop: [11913,11914], release: null } as const;
 const CORNER_BACK_LOCKUP = { loop: [11917,11918], release: [11919,11920] } as const;
+// UNVERIFIED: apron-lockup-m9-packet §8.1–3, surface-specific shared pairs.
+const RING_TO_APRON_LOCKUP = { loop: [11921,11922], release: [11923,11924], followThrough: undefined } as const;
+const APRON_TO_RING_LOCKUP = { loop: [11925,11926], release: [11927,11928], followThrough: 12559 } as const;
 function lockupFiles(hold: Readonly<HoldBits>) {
+  if (hold.defenderOnApron) return RING_TO_APRON_LOCKUP;
+  if (hold.attackerOnApron) return APRON_TO_RING_LOCKUP;
   if (hold.turnbuckle) return hold.back ? CORNER_BACK_LOCKUP : CORNER_FRONT_LOCKUP;
   return hold.back ? BACK_LOCKUP : FRONT_LOCKUP;
 }
@@ -109,6 +114,7 @@ export class StrikePreview {
       injury:w=>this.condition.injury(w),
       standingUpdate:w=>this.timers.standingUpdate(w),
       startPositionalStun:w=>this.timers.startStun(w,{type:2}),
+      startWallCrashStun:w=>this.timers.startStun(w,{type:4}),
       positionalStunRemaining:w=>this.timers.snapshot(w).stun,
       missingPosition:(w,gap)=>this.stop(w,`Missing ${gap}`),
     });
@@ -254,9 +260,10 @@ export class StrikePreview {
     });
     this.grapples=new Grapples({states:this.motion.states,clips,catalog:combatCatalog,moves:this.combat.counters.moves,
       special:w=>this.spirit.snapshot(w).special,
-      contacts:(w,m)=>grabContacts(w,m.wrestlers),
+      contacts:(w,m)=>grabContacts(w,m.wrestlers,ringGeometry),
       lockup:(actor,receiver,hold)=>{
-        if(!inRingHold(actor,receiver,hold))return null;
+        const apron=apronHold(hold);
+        if(!apron && !inRingHold(actor,receiver,hold))return null;
         const files=lockupFiles(hold),[actorFile,receiverFile]=files.loop;
         const placement=combatCatalog.clip(receiverFile).placement;
         if(!placement)return null;
@@ -265,22 +272,28 @@ export class StrikePreview {
           if(!release || release.yaw!==placement.yaw ||
             (["x","y","z"] as const).some(axis=>release.translation[axis]!==placement.translation[axis]))return null;
         }
-        try { for(const file of [...files.loop,...(files.release??[])])clips.get(file); }
+        const preflight: number[] = [...files.loop,...(files.release??[])];
+        if ("followThrough" in files && files.followThrough !== undefined) preflight.push(files.followThrough);
+        try { for(const file of preflight)clips.get(file); }
         catch { return null; }
-        const position=hold.turnbuckle?cornerLockupPosition:frontLockupPosition;
+        const position=apron ? apronLockupPosition(actor,receiver,hold,placement,ringGeometry)
+          : (hold.turnbuckle?cornerLockupPosition:frontLockupPosition)(actor,receiver,placement,ringGeometry);
+        if (!position) return null;
         const wasStunned=receiver.state===STATE.CORNER_STUCK || receiver.state===STATE.ROPE_LEAN;
         return {
           actor:{file:actorFile,loop:true,rootMotion:false},receiver:{file:receiverFile,loop:true,rootMotion:false},
-          position:position(actor,receiver,placement,ringGeometry),
+          position,
           onEnter:wasStunned?()=>this.timers.clearStun(receiver):undefined,
         };
       },
       release:pair=>{
-        const files=lockupFiles(pair.hold).release;
-        if(!files || !inRingHold(pair.actor,pair.receiver,pair.hold))return null;
+        const plan=lockupFiles(pair.hold), files=plan.release;
+        const apron=apronHold(pair.hold);
+        if(!files || !apron && !inRingHold(pair.actor,pair.receiver,pair.hold))return null;
         return {
-          actor:{file:files[0],loop:false,rootMotion:true},receiver:{file:files[1],loop:false,rootMotion:true},
-          rebaseStance:pair.hold.back,
+          actor:{file:files[0],loop:false,rootMotion:true,followThrough:"followThrough" in plan?plan.followThrough:undefined},
+          receiver:{file:files[1],loop:false,rootMotion:true},
+          rebaseStance:apron || pair.hold.back,
         };
       },
       pick:pair=>lockupPick(pair,pair.actor.pad,this.spirit.isCompanion(pair.receiver)),
@@ -294,7 +307,7 @@ export class StrikePreview {
       carry:(pair,move,match)=>move.record.flags&0x1800 ? ()=>{match.pair("carry",pair.actor,89,pair.receiver,90,pair);} : null,
       ringsideGrab:(actor,contact,match)=>this.positionPairs.ringsideGrab(actor,contact,match),
       // UNVERIFIED: back-corner-counter-packet §7.7. Preserve the corner anchor while picking.
-      walkDelta:pair=>pair.hold.turnbuckle?{x:0,z:0}:clampLockupTravel(ringGeometry,pair.actor.body!.position,pair.receiver.body!.position,
+      walkDelta:pair=>pair.hold.turnbuckle || apronHold(pair.hold)?{x:0,z:0}:clampLockupTravel(ringGeometry,pair.actor.body!.position,pair.receiver.body!.position,
         this.motion.lockupWalkDelta(pair.actor,pair.receiver)),
       divertToStrike:(w,m)=>{m.setState(w,1);this.combat.strikes.requestStanding(w,m);},
       groundGrapple:(actor,target,m)=>this.mat.requestGroundGrapple(actor,target,m),
@@ -302,7 +315,8 @@ export class StrikePreview {
       afterUpdate:(w,m)=>{
         if(this.grapples.pending(w))return;
         const body=w.body!;
-        if((w.state===STATE.LOCKUP_ACTOR || w.state===STATE.LOCKUP_RECEIVER) && body.animation?.loop)body.loc.updateSides(body.position,body.pelvis);
+        const lockup=w.state===STATE.LOCKUP_ACTOR || w.state===STATE.LOCKUP_RECEIVER;
+        if(lockup && (body.animation?.loop || apronHold(w.engagement!.hold)))body.loc.updateSides(body.position,body.pelvis);
         else this.motion.physics(w,m);
       }});
     this.positionPairs = new PositionPairs({ motion:this.motion, geometry:ringGeometry, clips, catalog:combatCatalog, placement,

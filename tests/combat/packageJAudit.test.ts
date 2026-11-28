@@ -2,6 +2,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import animationCatalog from "../../data/animations/animations.json";
+import manifest from "../../docs/animations/apron-lockup-m9-packet/proposed-catalog-manifest.json";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { packageJGrappleResourceAudit } from "../../src/data/combat/grappleResources";
 import { availableAttack } from "../../src/game/combat/attackSelection";
@@ -42,9 +44,9 @@ describe("Package J grapple resource audit", () => {
     expect(apron.filter(row => row.status === "empty")).toHaveLength(7);
     expect(apron.filter(row => row.status === "no animation")).toEqual([]);
     for (const row of assigned) {
-      expect(row.status, rowKey(row)).toBe("blocked");
-      expect(row.placement, rowKey(row)).toBeNull();
-      expect(row.gaps, rowKey(row)).toEqual(["receiver placement"]);
+      expect(row.status, rowKey(row)).toBe("ready");
+      expect(row.placement, rowKey(row)).toBe("hypothesis");
+      expect(row.gaps, rowKey(row)).toEqual([]);
       expect([row.ending, row.next, row.allocatedContinuation], rowKey(row)).toEqual(["release", null, null]);
     }
     expect([...new Set(assigned.map(row => row.receiverFile))].sort((a, b) => a! - b!))
@@ -99,6 +101,22 @@ describe("Package J grapple resource audit", () => {
       "actor:2>1": 2, "actor:2>4": 8,
       "receiver:1>4": 3, "receiver:2>1": 8, "receiver:2>4": 4,
     });
+  });
+
+  it("applies only the nine sandbox placements and the four approved receiver anchors without raw", () => {
+    const byId = new Map(animationCatalog.animations.map(clip => [clip.id, clip]));
+    const sandbox = manifest.move_placements.filter(move => move.apply === "now (sandbox movesets)");
+    expect(sandbox).toHaveLength(9);
+    for (const move of manifest.move_placements) {
+      const clip = byId.get(move.target_clip)!;
+      if (sandbox.includes(move)) expect(clip.placement).toEqual(move.placement);
+      else expect(clip.placement).toBeUndefined();
+    }
+    for (const pair of manifest.catalog_shared_pairs) {
+      expect(byId.get(pair.id)).toMatchObject(pair.set);
+      const placement = byId.get(pair.id)?.placement;
+      if (placement) expect(placement).not.toHaveProperty("raw");
+    }
   });
 
   it("finds both carry-flagged assignments, including the allocated part 2", () => {
@@ -185,7 +203,8 @@ describe("Package J grapple resource audit", () => {
       for (let tick = 0; tick < updates && actor.engagement; tick++) match.update();
       expect(runtimeEndings.slice(priorEndCount), rowKey(row)).toEqual([expected]);
       expect(expected, rowKey(row)).toEqual({
-        kind: row.ending, actorState: 48, receiverState: row.receiverFile === 16832 ? 51 : 49,
+        kind: row.ending, actorState: [146, 152].includes(row.slot) ? 49 : 48,
+        receiverState: row.receiverFile === 16832 ? 51 : 49,
       });
       expect(actor.engagement, rowKey(row)).toBeNull();
       for (const [index, wrestler] of [actor, receiver].entries()) {

@@ -4401,12 +4401,16 @@
       "name": "Lock-up, actor, kind 8",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 16,
       "played_half_frames": 30,
       "samples": 31,
       "duration_seconds": 1.0,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "lock-up-target-kind-8",
+        "target_path": "shared/grappling/lock-up/lock-up-target-kind-8.glb"
+      }
     },
     {
       "id": "lock-up-target-kind-8",
@@ -4415,12 +4419,31 @@
       "name": "Lock-up, target, kind 8",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "target",
       "keyframes": 16,
       "played_half_frames": 30,
       "samples": 31,
       "duration_seconds": 1.0,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "lock-up-actor-kind-8",
+        "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-8.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.73
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "lock-up-actor-kind-11",
@@ -4429,12 +4452,16 @@
       "name": "Lock-up, actor, kind 11",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 9,
       "played_half_frames": 16,
       "samples": 17,
       "duration_seconds": 0.5333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "lock-up-target-kind-11",
+        "target_path": "shared/grappling/lock-up/lock-up-target-kind-11.glb"
+      }
     },
     {
       "id": "lock-up-target-kind-11",
@@ -4443,12 +4470,31 @@
       "name": "Lock-up, target, kind 11",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "target",
       "keyframes": 18,
       "played_half_frames": 33,
       "samples": 34,
       "duration_seconds": 1.1,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "lock-up-actor-kind-11",
+        "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-11.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.73
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "lock-up-actor-kind-4",
@@ -4457,12 +4503,16 @@
       "name": "Lock-up, actor, kind 4",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 16,
       "played_half_frames": 30,
       "samples": 31,
       "duration_seconds": 1.0,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "lock-up-target-kind-4",
+        "target_path": "shared/grappling/lock-up/lock-up-target-kind-4.glb"
+      }
     },
     {
       "id": "lock-up-target-kind-4",
@@ -4471,12 +4521,31 @@
       "name": "Lock-up, target, kind 4",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "target",
       "keyframes": 16,
       "played_half_frames": 30,
       "samples": 31,
       "duration_seconds": 1.0,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "lock-up-actor-kind-4",
+        "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-4.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.85
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "lock-up-actor-kind-12",
@@ -4485,12 +4554,16 @@
       "name": "Lock-up, actor, kind 12",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 21,
       "played_half_frames": 40,
       "samples": 41,
       "duration_seconds": 1.3333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "lock-up-target-kind-12",
+        "target_path": "shared/grappling/lock-up/lock-up-target-kind-12.glb"
+      }
     },
     {
       "id": "lock-up-target-kind-12",
@@ -4499,12 +4572,31 @@
       "name": "Lock-up, target, kind 12",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "target",
       "keyframes": 18,
       "played_half_frames": 34,
       "samples": 35,
       "duration_seconds": 1.1333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "lock-up-actor-kind-12",
+        "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-12.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.85
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "lock-up-actor-kind-5",
@@ -144170,7 +144262,22 @@
           "id": "suplex-to-inside-suplex-reversal-into-ring-target",
           "path": "moves/ringside/grapple-to-apron/suplex-to-inside-suplex-reversal-into-ring-target.glb"
         }
-      ]
+      ],
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.73
+        ],
+        "yaw_degrees": -178.0,
+        "rotation_xyzw": [
+          0,
+          -0.9998476952,
+          0,
+          0.0174524064
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "club-to-chest",
@@ -144390,6 +144497,21 @@
       "pair": {
         "actor_id": "club-to-chest",
         "actor_path": "moves/ringside/grapple-to-apron/club-to-chest.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.01,
+          0,
+          0.72
+        ],
+        "yaw_degrees": 177.0,
+        "rotation_xyzw": [
+          0,
+          0.999657325,
+          0,
+          0.0261769483
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -144650,6 +144772,21 @@
       "pair": {
         "actor_id": "suplex-reverse",
         "actor_path": "moves/apron/grapple-from-apron/suplex-reverse.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.01,
+          0,
+          0.72
+        ],
+        "yaw_degrees": -179.0,
+        "rotation_xyzw": [
+          0,
+          -0.9999619231,
+          0,
+          0.0087265355
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -144756,6 +144893,21 @@
       "pair": {
         "actor_id": "suplex-reverse-to-outside",
         "actor_path": "moves/apron/grapple-from-apron/suplex-reverse-to-outside.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.01,
+          0,
+          0.73
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -144986,6 +145138,21 @@
       "pair": {
         "actor_id": "guillotine-drop",
         "actor_path": "moves/apron/grapple-from-apron/guillotine-drop.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.01,
+          0,
+          0.76
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -145172,6 +145339,21 @@
       "pair": {
         "actor_id": "guillotine-apron-strong-grapple",
         "actor_path": "moves/apron/grapple-from-apron/guillotine-apron-strong-grapple.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.01,
+          0,
+          0.84
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -145320,6 +145502,21 @@
       "pair": {
         "actor_id": "arm-breaker-apron-strong-grapple",
         "actor_path": "moves/apron/grapple-from-apron/arm-breaker-apron-strong-grapple.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.01,
+          0,
+          0.76
+        ],
+        "yaw_degrees": 178.0,
+        "rotation_xyzw": [
+          0,
+          0.9998476952,
+          0,
+          0.0174524064
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -145624,6 +145821,21 @@
       "pair": {
         "actor_id": "chokeslam-to-outside",
         "actor_path": "moves/apron/grapple-from-apron/chokeslam-to-outside.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.01,
+          0,
+          0.85
+        ],
+        "yaw_degrees": -177.0,
+        "rotation_xyzw": [
+          0,
+          -0.999657325,
+          0,
+          0.0261769483
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -145988,6 +146200,21 @@
       "pair": {
         "actor_id": "suplex-reversal-to-inside",
         "actor_path": "moves/ringside/grapple-to-apron/suplex-reversal-to-inside.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.82
+        ],
+        "yaw_degrees": -178.0,
+        "rotation_xyzw": [
+          0,
+          -0.9998476952,
+          0,
+          0.0174524064
+        ],
+        "status": "hypothesis"
       }
     },
     {

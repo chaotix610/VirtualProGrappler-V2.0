@@ -34,11 +34,14 @@ export type LockupPick = { readonly kind: "none" } | { readonly kind: "release" 
 /** Blueprint §5.3: strength/Special! are captured at grab start; the move reads current input words. */
 export function lockupMoveChoice(pair: Engagement, pad: InputWords, defenderCompanion: boolean): LockupMoveChoice | null {
   const buttons = pad.recent & (BUTTON.A | BUTTON.B), hold = pair.hold;
-  if (buttons === (BUTTON.A | BUTTON.B) && hold.strong && hold.specialAtGrab && !defenderCompanion) {
+  if (buttons === (BUTTON.A | BUTTON.B) && hold.strong && hold.specialAtGrab && !defenderCompanion &&
+      !hold.attackerOnApron && !hold.defenderOnApron) {
     return {owner:pair.receiver,slot:hold.back ? 81 : 70,stolen:true};
   }
   const button = buttons & BUTTON.A ? BUTTON.A : buttons & BUTTON.B ? BUTTON.B : null;
-  const slot = lockupMoveSlot(hold, button, grappleDirection(pad));
+  const direction = grappleDirection(pad);
+  let slot = lockupMoveSlot(hold, button, direction);
+  if ((slot === 147 || slot === 151) && !pair.actor.moveset?.capabilities.has(slot)) slot--;
   return slot === null ? null : {owner:pair.actor,slot,stolen:false};
 }
 
@@ -47,6 +50,8 @@ export function lockupPick(pair: Engagement, pad: InputWords, defenderCompanion:
   if(pad.recent===BUTTON.R)return {kind:"release"};
   if(pair.hold.strong && pair.hold.specialAtGrab && pad.stick.tilted)pair.hold.specialRequested=true;
   const move=lockupMoveChoice(pair,pad,defenderCompanion);
+  // UNVERIFIED: apron-lockup-m9-packet §8.4. Apron holds use only the apron pick table and release.
+  if (pair.hold.attackerOnApron || pair.hold.defenderOnApron) return move ? {kind:"move",choice:move} : {kind:"none"};
   if(move?.stolen)return {kind:"move",choice:move};
   const choices:Extract<LockupPick,{kind:"option"}>[]=[];
   if(pad.recent&BUTTON.C_DOWN)choices.push({kind:"option",button:BUTTON.C_DOWN,actorState:pair.hold.back?127:11,receiverState:pair.hold.back?128:12});
@@ -61,14 +66,18 @@ export function lockupPick(pair: Engagement, pad: InputWords, defenderCompanion:
 
 const WEAK_GRAB = Object.freeze({ length: 22, begin: 13, end: 14 });
 const STRONG_GRAB = Object.freeze({ length: 34, begin: 20, end: 21 });
+// UNVERIFIED: apron-lockup-m9-packet §8.4, windows from maximum authored hand reach.
+const WEAK_APRON_GRAB = Object.freeze({ length: 26, begin: 8, end: 10 });
+const STRONG_APRON_GRAB = Object.freeze({ length: 34, begin: 17, end: 19 });
 
 /** Blueprint §5.2 / REVERSALS §4.1: grab clocks, independent of an untraced clip selector. */
-export function grabTiming(strong: boolean): Readonly<{ length: number; begin: number; end: number }> {
+export function grabTiming(strong: boolean, apron = false): Readonly<{ length: number; begin: number; end: number }> {
+  if (apron) return strong ? STRONG_APRON_GRAB : WEAK_APRON_GRAB;
   return strong ? STRONG_GRAB : WEAK_GRAB;
 }
 
-export function inGrabWindow(strong: boolean, frame: number): boolean {
-  const timing = grabTiming(strong);
+export function inGrabWindow(strong: boolean, frame: number, apron = false): boolean {
+  const timing = grabTiming(strong, apron);
   return frame >= timing.begin && frame <= timing.end;
 }
 

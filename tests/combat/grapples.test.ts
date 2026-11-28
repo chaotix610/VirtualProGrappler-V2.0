@@ -92,7 +92,7 @@ describe("state 80 virtual-pad grab lifecycle",()=>{
     expect(grabContacts(actor,[second,first,actor])?.map(({target,hold})=>[target.index,hold.back])).toEqual([[1,false],[2,true]]);
     expect(inRingHold(actor,second,{...hold,back:true})).toBe(true);
     first.posture={lying:true,faceDown:true,sitting:false};
-    second.body!.loc.bits=LOCATION.APRON;
+    second.body!.loc.bits=LOCATION.FLOOR;
     expect(grabContacts(actor,[first,second])).toEqual([]);
     first.posture={lying:false,faceDown:false,sitting:false};
     first.body!.position.z=97;

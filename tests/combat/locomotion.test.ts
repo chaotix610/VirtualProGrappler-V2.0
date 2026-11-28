@@ -187,7 +187,7 @@ describe("voluntary runs, rebounds and collisions", () => {
 
   it("keeps an oblique rebound perpendicular and clears the documented run bits", () => {
     const { match, pads, players } = setup([{ x:0,z:190 },{ x:150,z:-150 }]); const b=body(players[0]);
-    b.run.direction=heading(30); b.run.corner=null; b.run.bits=4|0x20|0x80; b.run.startedAt=0; b.run.reboundSide=0;
+    b.run.direction=heading(30); b.run.corner=null; b.run.bits=4|0x20|0x80; b.run.startedAt=-20; b.run.reboundSide=0;
     match.setState(players[0],3); match.update(); expect(players[0].state).toBe(4);
     pads[0].clear(); for (let i=0;i<5;i++) match.update();
     expect(b.run.direction.x).toBeCloseTo(0); expect(b.run.direction.z).toBeCloseTo(-1); expect(b.run.bits).toBe(3);
