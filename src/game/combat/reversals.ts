@@ -622,9 +622,7 @@ export class Reversals {
     for (const body of [blocker, grabber]) {
       body.previousPosition = { ...body.position };
       body.previousYaw = body.yaw;
-      // The preview interpolates world joints. Start that interpolation at
-      // the counter's first pose using the same re-based transforms.
-      body.pose = body.previousPose = body.joints;
+      body.commitPose(true);
     }
   }
 

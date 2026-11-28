@@ -163,6 +163,8 @@ export class Grapples {
       this.locks.set(pair,{setup,createdAt:alreadyUpdated?match.tick:-1,positionAge:0,phase:"positioning",pendingChoice:null,
         releaseDone:[false,false],releaseFollowThrough:[undefined,undefined],rebaseStance:false,walk:{x:0,z:0},walkTick:-1});
       setup.onEnter?.();
+      actor.body!.commitPose(true);
+      receiver.body!.commitPose(true);
       this.gaps.delete(actor);this.gaps.delete(receiver);
       return pair;
     };
@@ -346,6 +348,7 @@ export class Grapples {
       body.rebasePelvis(endpoints[index]);
       body.previousPosition={...body.position};
       body.previousYaw=body.yaw;
+      body.commitPose(true);
     });
   }
 

@@ -28,7 +28,27 @@
     <p v-else-if="loadingMove" role="status">Loading selected grapple animations…</p>
     <p v-if="strikePreview" class="motion">Effect dispatches: strikes {{ effects.strikes }} · counters {{ effects.counters }} · blocks {{ effects.blocks }} · cuts {{ effects.cuts }}. Debug skeletons use AKI Man hit bounds.</p>
     <section v-if="movement" class="ring-view" aria-label="Locomotion preview">
-      <canvas ref="sceneCanvas" aria-label="Ring and animated wrestler skeletons"></canvas>
+      <div class="ring-canvas">
+        <canvas ref="sceneCanvas" aria-label="Ring and animated wrestler skeletons"></canvas>
+        <span v-for="(_, index) in models" :key="index" :ref="element => setBadge(index, element)" class="ring-badge" hidden>P{{ index + 1 }}</span>
+      </div>
+      <p v-if="rendererError" class="error" role="status">{{ rendererError }}</p>
+      <div class="overlay-controls" role="group" aria-label="Ring overlays">
+        <label><input v-model="overlays.skeleton" type="checkbox" /> Debug skeleton</label>
+        <label><input v-model="overlays.hitBounds" type="checkbox" /> Hit bounds</label>
+        <label><input v-model="overlays.focus" type="checkbox" /> Focus lines</label>
+      </div>
+      <div class="model-controls" role="group" aria-label="Wrestler models">
+        <div v-for="(path, index) in models" :key="index" class="model-control">
+          <label>P{{ index + 1 }} model
+            <select v-model="models[index]" :aria-describedby="`model-status-${index + 1}`" @change="changeModel(index)">
+              <option v-for="model in rosterModels" :key="model.path" :value="model.path">{{ model.name }}</option>
+            </select>
+          </label>
+          <span :id="`model-status-${index + 1}`" class="model-status" aria-live="polite">{{ rendererStatus[modelStatus[index]] }}</span>
+          <button v-if="modelStatus[index] === 'error'" :aria-label="`Retry P${index + 1} model`" @click="changeModel(index)">Retry</button>
+        </div>
+      </div>
       <p>D-pad walks · C-Down starts a run · fresh D-pad/C-Down stops it · C-Right cycles focus. C-Up with a direction at the ropes or skirt switches surfaces. Hold C-Up for 8 updates to cross both edges. L ducks around while running in the strike preview.</p>
       <p v-if="strikePreview">Tap B for a weak strike or hold for 8 updates for a strong strike. Tap or hold A for a weak or strong grab. In a lock-up, A or B with the D-pad selects a move. R breaks off ordinary and back corner lock-ups. While standing, time L against a front grab or use R to guard against strikes. A fresh guard counters. B strikes while running. Stick ↑/←/→ taunts (or mocks on an opposite swing within 7 updates), Stick ↓ kneels, D-pad into a corner + Stick taunts in 28, and Stick when Full starts Special!. Switch Human pad to control a defender.</p>
     </section>
@@ -99,7 +119,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from "vue";
+import type { ComponentPublicInstance } from "vue";
+import { knownAssetPaths } from "@/data/assets";
 import { VirtualPad, connectVirtualController } from "@/game/VirtualController";
 import type { VirtualInput } from "@/game/VirtualController";
 import { Match } from "@/game/combat/Match";
@@ -107,8 +129,9 @@ import { FixedTick } from "@/game/combat/fixedTick";
 import { BUTTON } from "@/game/combat/input/buttons";
 import { SeededRng } from "@/game/combat/rng";
 import type { Locomotion } from "@/game/combat/locomotion";
-import type { CombatDebugScene } from "@/renderer/CombatDebugScene";
+import type { CharacterStatus, CombatDebugScene, CombatOverlays } from "@/renderer/CombatDebugScene";
 import type { AnimationClip } from "@/game/combat/animation";
+import type { RingGeometry } from "@/game/combat/geometry";
 import type { combatCatalog as CombatCatalog } from "@/data/combat/catalog";
 import type { StrikePreview } from "./combat/strikePreview";
 import { MAT_HEIGHT } from "@/game/combat/location";
@@ -134,6 +157,22 @@ const loadingMove = ref(false);
 const sandboxCount = ref(false);
 const effects = shallowRef({strikes:0,counters:0,blocks:0,cuts:0});
 let debugScene: CombatDebugScene | undefined;
+const rendererError = ref("");
+const models = ref(Array<string>(4).fill("assets/characters/models/steve_austin.glb"));
+const rosterModels = knownAssetPaths().filter(path => /^assets\/characters\/models\/[^/]+\.glb$/.test(path)).map(path => ({
+  path,
+  name: path.slice(path.lastIndexOf("/") + 1, -4).replaceAll("_", " ").replace(/\b\w/g, letter => letter.toUpperCase()),
+}));
+const overlays = reactive<CombatOverlays>({ skeleton: false, hitBounds: false, focus: true });
+const modelStatus = ref<CharacterStatus[]>(models.value.map(() => "loading"));
+const rendererStatus: Record<CharacterStatus, string> = {
+  loading: "Loading model · showing skeleton",
+  ready: "Skinned model",
+  "missing-channels": "Clip has no rig channels · showing skeleton",
+  error: "Model unavailable · showing skeleton",
+};
+const badges: (HTMLElement | undefined)[] = [];
+let hitRadii: Promise<readonly number[]> | undefined;
 let disposed = false;
 const catalog = shallowRef<typeof CombatCatalog | null>(null);
 const catalogLoading = ref(false);
@@ -212,6 +251,43 @@ function snapshot() {
 }
 const rows = shallowRef<ReturnType<typeof snapshot>>([]);
 
+defineExpose(import.meta.env.DEV ? { getCombatRenderer: () => debugScene?.developmentReadback() } : {});
+
+function setBadge(index: number, element: Element | ComponentPublicInstance | null) {
+  badges[index] = element instanceof HTMLElement ? element : undefined;
+}
+
+function changeModel(index: number) {
+  modelStatus.value[index] = "loading";
+  void debugScene?.setModel(index, models.value[index], badges[index]);
+}
+
+function loadHitRadii(): Promise<readonly number[]> {
+  return hitRadii ??= import("@/data/combat/hitRadii")
+    .then(({ loadModelHitRadii }) => loadModelHitRadii("assets/characters/models/legacy/aki_man_2x.glb"))
+    .catch(error => { hitRadii = undefined; throw error; });
+}
+
+function mountRenderer(Scene: typeof CombatDebugScene, geometry: RingGeometry, parents: readonly number[]) {
+  if (disposed || !sceneCanvas.value || debugScene) return;
+  rendererError.value = "";
+  try {
+    const scene = new Scene(sceneCanvas.value, geometry, parents, () => match, (index, status) => {
+      modelStatus.value[index] = status;
+    });
+    debugScene = scene;
+    scene.overlays = overlays;
+    models.value.forEach((_, index) => changeModel(index));
+    void loadHitRadii().then(radii => {
+      if (!disposed && debugScene === scene) scene.setHitRadii(radii);
+    }).catch(() => {
+      if (!disposed && debugScene === scene) rendererError.value = "Hit bounds unavailable";
+    });
+  } catch (reason) {
+    rendererError.value = `Ring renderer unavailable · ${reason instanceof Error ? reason.message : String(reason)}`;
+  }
+}
+
 const controls: { input: VirtualInput; label: string }[] = [
   { input: "up", label: "↑" }, { input: "down", label: "↓" },
   { input: "left", label: "←" }, { input: "right", label: "→" },
@@ -281,7 +357,7 @@ async function loadMovement() {
     movement.value = true;
     if (!reset()) { motion=previousMotion;strikePreview.value=previousStrike;movement.value=previousMovement;return; }
     await nextTick();
-    if (!disposed && sceneCanvas.value) debugScene = new CombatDebugScene(sceneCanvas.value,ringGeometry,jointParents,() => match);
+    mountRenderer(CombatDebugScene, ringGeometry, jointParents);
   } catch (reason) {
     debugScene?.dispose(); debugScene = undefined;
     movement.value = false;
@@ -302,13 +378,13 @@ async function loadStrikes() {
   loading.value=true;
   const previousMotion=motion,previousStrike=strikePreview.value,previousMovement=movement.value;
   try {
-    const [{combatCatalog},{loadStrikeClips},{loadModelHitRadii},{StrikePreview},{jointParents},{ringGeometry},{CombatDebugScene}]=await Promise.all([
-      import("@/data/combat/catalog"),import("@/data/combat/strikeClips"),import("@/data/combat/hitRadii"),import("./combat/strikePreview"),
+    const [{combatCatalog},{loadStrikeClips},{StrikePreview},{jointParents},{ringGeometry},{CombatDebugScene}]=await Promise.all([
+      import("@/data/combat/catalog"),import("@/data/combat/strikeClips"),import("./combat/strikePreview"),
       import("@/data/combat/animations"),import("@/data/combat/movement"),import("@/renderer/CombatDebugScene"),
     ]);
     const [clips,radii]=await Promise.all([
       loadStrikeClips(combatCatalog.wrestlers.slice(0,4).map(w=>w.moveset),combatCatalog),
-      loadModelHitRadii("assets/characters/models/legacy/aki_man_2x.glb"),
+      loadHitRadii(),
     ]);
     if(disposed)return;
     const probe=new StrikePreview(clips,radii,file=>{
@@ -321,7 +397,8 @@ async function loadStrikes() {
     strikePreview.value=probe;motion=probe.motion;movement.value=true;
     if(!reset()){motion=previousMotion;strikePreview.value=previousStrike;movement.value=previousMovement;return;}
     await nextTick();
-    if(!disposed && sceneCanvas.value && !debugScene)debugScene=new CombatDebugScene(sceneCanvas.value,ringGeometry,jointParents,()=>match);
+    mountRenderer(CombatDebugScene, ringGeometry, jointParents);
+    debugScene?.setHitRadii(radii);
   } catch(reason) {error.value=reason instanceof Error?reason.message:String(reason);}
   finally {loading.value=false;}
 }
@@ -419,7 +496,15 @@ h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.3rem); } h2 { font-size: 1rem; m
 .eyebrow { color: #d0aa72; text-transform: uppercase; letter-spacing: .13em; font-size: .7rem; }
 .intro, .pad-panel p, .history-label { color: #a5b1c3; line-height: 1.6; }
 .ring-view { margin: 1rem 0; border: 1px solid #303b49; border-radius: .5rem; overflow: hidden; }
+.ring-canvas { position: relative; }
 .ring-view canvas { display: block; width: 100%; height: clamp(20rem, 48vh, 34rem); touch-action: none; }
+.ring-badge { position: absolute; padding: .12rem .42rem; border: 1px solid var(--player-color); border-radius: .3rem; background: #101720; color: var(--player-color); transform: translate(-50%, -50%); font-size: .85rem; font-weight: 700; pointer-events: none; }
+.overlay-controls, .model-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin: .8rem 1rem; }
+.overlay-controls input { width: auto; margin: 0 .2rem 0 0; }
+.model-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.model-control select { display: block; width: 100%; margin: .2rem 0; }
+.model-status { color: #a5b1c3; font-size: .8rem; }
+.model-control button { margin-left: .4rem; font-size: .8rem; }
 .ring-view p { margin: .7rem 1rem; color: #a5b1c3; font-size: .85rem; line-height: 1.5; }
 .motion { color: #a5b1c3; font: .75rem/1.6 ui-monospace, monospace; }
 .data-panel { margin: 1.5rem 0; padding: 1rem; border: 1px solid #405168; border-radius: .5rem; font-size: .85rem; line-height: 1.6; }

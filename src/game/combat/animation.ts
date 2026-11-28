@@ -7,6 +7,19 @@
  */
 import type { Vec3 } from "./geometry";
 
+/** Right-handed glTF rotation in XYZW order. */
+export type PoseQuaternion = readonly [number, number, number, number];
+
+export interface LocalPoseChannels {
+  readonly rotations: readonly PoseQuaternion[];
+  readonly translations: readonly Readonly<Vec3>[];
+}
+
+export function multiplyQuaternion(a: PoseQuaternion, b: PoseQuaternion): PoseQuaternion {
+  const [x, y, z, w] = a, [X, Y, Z, W] = b;
+  return [w*X + x*W + y*Z - z*Y, w*Y - x*Z + y*W + z*X, w*Z + x*Y - y*X + z*W, w*W - x*X - y*Y - z*Z];
+}
+
 /** Numeric samples supplied by src/data; joint order is catalog skeleton index + 1. */
 export interface AnimationClip {
   readonly file: number;
@@ -18,6 +31,8 @@ export interface AnimationClip {
   /** Null/absent for engine exports without a traced location byte. */
   readonly locationCode?: number | null;
   readonly frames: readonly (readonly Vec3[])[];
+  /** Clip-local joint rotations and translations (metres), in frame order. */
+  readonly localChannels?: readonly LocalPoseChannels[];
 }
 
 export interface ClipLibrary { get(file: number): AnimationClip }
@@ -46,7 +61,15 @@ export class AnimationPlayer {
 
   /** CSV clock; clamp sampling to the GLB endpoint, without time stretching. */
   sample(frame: number): readonly Vec3[] {
-    return this.clip.frames[Math.max(0, Math.min(Math.floor(frame), this.clip.playedHalfFrames))];
+    return this.clip.frames[this.sampleIndex(frame)];
+  }
+
+  localChannels(frame = this.frame): LocalPoseChannels | undefined {
+    return this.clip.localChannels?.[this.sampleIndex(frame)];
+  }
+
+  private sampleIndex(frame: number): number {
+    return Math.max(0, Math.min(Math.floor(frame), this.clip.playedHalfFrames));
   }
 
   advance(): Vec3 {

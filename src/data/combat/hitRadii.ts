@@ -5,10 +5,10 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import catalog from "#data/animations/animations.json";
 import { requireAsset } from "../assets";
 import { jointHitRadius } from "@/game/combat/strikeGeometry";
 import type { ClipBytes } from "./animations";
+import { jointNames, modelBoneNames } from "./skeleton";
 
 interface Node {name?:string;children?:number[];translation?:number[];rotation?:number[];scale?:number[];matrix?:number[];mesh?:number;skin?:number}
 interface Document {
@@ -79,11 +79,9 @@ export function numericHitRadii(buffer:ArrayBuffer):readonly number[] {
     const parent=parents.get(index),m=multiply(parent===undefined?identity():world(parent),transform(g.nodes[index]));
     visiting.delete(index);worlds.set(index,m);return m;
   }
-  const names=catalog.skeleton.map(j=>j.node);
-  const modelBones=["Pelvis","LowerAbdomen","UpperBody","Neck","Head","LeftLowerLeg","LeftUpperLeg","LeftFoot","LeftHand","LeftFingers","LeftForearm","LeftUpperArm","RightLowerLeg","RightUpperLeg","RightFoot","RightForearm","RightHand","RightFingers","RightUpperArm"];
   const boneIndices=new Map<string,number>();
-  names.forEach((name,i)=>{boneIndices.set(name,i);boneIndices.set(modelBones[i],i);});
-  const bounds=names.map(()=>({minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity,count:0}));
+  jointNames.forEach((name,i)=>{boneIndices.set(name,i);boneIndices.set(modelBoneNames[i],i);});
+  const bounds=jointNames.map(()=>({minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity,count:0}));
   let vertices=0;
   for(const [index,node] of g.nodes.entries())if(node.mesh!==undefined && node.skin!==undefined) {
     const skin=g.skins[node.skin],mesh=g.meshes[node.mesh];

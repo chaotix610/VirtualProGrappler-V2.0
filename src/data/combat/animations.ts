@@ -17,6 +17,8 @@ import { csvNumber, researchCsv } from "./researchCsv";
 import { moveRecords } from "./records";
 import { animationTimings } from "./timing";
 import type { AnimationTiming } from "./types";
+import { jointNames } from "./skeleton";
+export { jointParents } from "./skeleton";
 
 const byId=new Map(catalog.animations.map(clip=>[clip.id,clip]));
 const identities=new Map<number,string>();
@@ -120,8 +122,6 @@ const matFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn?:num
   [12292,{length:58,endCode:2}],[12293,{length:36,endCode:46}],
 ]);
 export const sharedMatFiles:readonly number[]=Object.freeze([...matFallbacks.keys()]);
-const jointNames=catalog.skeleton.map(joint=>joint.node);
-export const jointParents:readonly number[]=Object.freeze(catalog.skeleton.map(joint=>joint.parent===null ? -1 : jointNames.indexOf(joint.parent)));
 export const locomotionFiles:readonly number[]=Object.freeze([
   ...Array.from({length:7},(_,i)=>11737+i),...Array.from({length:42},(_,i)=>11752+i),
   11795,11796,11835,11836,11839,11840,11841,11842,11846,11847,11860,11953,11954,11955,11956,11958,12055,12519,

@@ -240,7 +240,7 @@ export class Locomotion {
   }
 
   initializeFocus(match: Match): void {
-    for (const w of match.wrestlers) if (w.body) { this.focus(w, match, false); this.samplePose(w); }
+    for (const w of match.wrestlers) if (w.body) { this.focus(w, match, false); w.body.commitPose(true); }
   }
 
   setActions(actions:LocomotionActions):void {this.actions=actions;}
@@ -281,11 +281,7 @@ export class Locomotion {
 
   /** Blueprint §2 step 4: immutable numeric poses for renderer interpolation. */
   samplePose(wrestler: Wrestler): void {
-    const b = wrestler.body;
-    if (!b?.animation) return;
-    const pose = b.joints;
-    b.previousPose = b.pose.length ? b.pose : pose;
-    b.pose = pose;
+    wrestler.body?.commitPose();
   }
 
   turn(w: Wrestler, match: Match, direction: -1 | 1): void {

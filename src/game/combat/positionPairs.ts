@@ -150,6 +150,8 @@ export class PositionPairs {
     }
     a.animation = aPlayer;
     b.animation = bPlayer;
+    a.commitPose(true);
+    b.commitPose(true);
     pair.move = null;
     pair.hold.whipMode = actorState === 11;
     this.active.set(pair, { startedAt: match.tick, corner, reversalFrame, origin: [a.yaw, b.yaw],

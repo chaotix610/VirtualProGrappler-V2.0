@@ -7,9 +7,14 @@
  */
 import type { Wrestler } from "./Wrestler";
 import type { Vec2, Vec3 } from "./geometry";
-import { rotate } from "./geometry";
+import { DEGREES, rotate } from "./geometry";
 import { Location } from "./location";
-import type { AnimationPlayer } from "./animation";
+import { multiplyQuaternion } from "./animation";
+import type { AnimationPlayer, LocalPoseChannels, PoseQuaternion } from "./animation";
+
+export interface BodyPoseChannels extends LocalPoseChannels {
+  readonly pelvisRotation: PoseQuaternion;
+}
 
 export interface BodySetup {
   readonly position: Vec3;
@@ -48,6 +53,10 @@ export class Body {
   animation: AnimationPlayer | null = null;
   pose: readonly Vec3[] = [];
   previousPose: readonly Vec3[] = [];
+  poseChannels: BodyPoseChannels | undefined;
+  previousPoseChannels: BodyPoseChannels | undefined;
+  poseYaw: number;
+  previousPoseYaw: number;
   turnDirection: -1 | 1 | null = null;
   readonly run: Run = {
     direction: { x: 0, z: 0 }, corner: null, bits: 0, ropes: 0,
@@ -62,6 +71,7 @@ export class Body {
     this.position = { ...setup.position };
     this.previousPosition = { ...setup.position };
     this.yaw = this.previousYaw = setup.yaw;
+    this.poseYaw = this.previousPoseYaw = setup.yaw;
     this.speed = setup.speed;
     this.movementStyle = setup.movementStyle;
   }
@@ -75,6 +85,25 @@ export class Body {
   }
 
   get pelvis(): Vec3 { return this.joints[0]; }
+
+  /** Publish both pose representations before presentation reads them. */
+  commitPose(snap = false): void {
+    if (!this.animation) return;
+    const pose = this.joints;
+    const local = this.animation.localChannels();
+    const halfYaw = this.yaw * DEGREES / 2;
+    const channels = local && {
+      ...local,
+      pelvisRotation: Object.freeze(multiplyQuaternion([0, Math.sin(halfYaw), 0, Math.cos(halfYaw)], local.rotations[0])),
+    };
+    const seed = snap || !this.pose.length;
+    this.previousPose = seed ? pose : this.pose;
+    this.previousPoseChannels = seed ? channels : this.poseChannels;
+    this.previousPoseYaw = seed ? this.yaw : this.poseYaw;
+    this.pose = pose;
+    this.poseChannels = channels && Object.freeze(channels);
+    this.poseYaw = this.yaw;
+  }
 
   /** Match a new pose to the previous world pelvis while keeping the surface height. */
   rebasePelvis(endpoint: Vec2): void {

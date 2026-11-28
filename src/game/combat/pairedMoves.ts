@@ -107,6 +107,7 @@ export class PairedMoves {
   enter(w:Wrestler):void {
     const move=this.instance(w),clip=w===move.actor?move.actorClip:move.receiverClip;
     w.body!.animation=new AnimationPlayer(clip,false,true);w.frame=0;
+    w.body!.commitPose(true);
   }
 
   update(w:Wrestler,match:Match):void {

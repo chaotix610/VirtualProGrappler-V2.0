@@ -794,6 +794,7 @@ export class Mat {
     if (!active || !w.body) throw new Error(`Enter state ${id} through Mat pin transitions`);
     const entry = active.entering ? active.entry : undefined;
     this.play(w, w === active.actor ? entry?.actor ?? active.actorPlayback : entry?.receiver ?? active.receiverPlayback);
+    w.body.commitPose(true);
   }
 
   private enterSubmission(w: Wrestler): void {
@@ -801,12 +802,14 @@ export class Mat {
     if (!active || !w.body) throw new Error("Enter states 72/73 through Mat submission transitions");
     const file = w === active.actor ? active.continuation.master.actorFile : active.continuation.master.receiverFile;
     this.play(w, { file, loop: true, rootMotion: false });
+    w.body.commitPose(true);
   }
 
   private enterGround(w: Wrestler): void {
     const active = this.grounds.get(w);
     if (!active || !w.body) throw new Error("Enter states 70/71 through Mat.requestGroundGrapple");
     this.play(w, w === active.actor ? active.setup.actor : active.setup.receiver);
+    w.body.commitPose(true);
   }
 
   private enterRollover(w: Wrestler): void {
@@ -815,6 +818,7 @@ export class Mat {
     const clip = w === active.actor ? active.actorClip : active.receiverClip;
     w.body.animation = new AnimationPlayer(clip, false, true);
     w.frame = 0;
+    w.body.commitPose(true);
   }
 
   private updatePin(w: Wrestler, match: Match): void {
@@ -1255,6 +1259,10 @@ export class Mat {
     if (plan.placement) this.alignPair(pair.actor, pair.receiver, plan.placement, plan.anchorReceiver);
     this.play(pair.actor, plan.actor);
     this.play(pair.receiver, plan.receiver);
+    if (plan.placement) {
+      pair.actor.body!.commitPose(true);
+      pair.receiver.body!.commitPose(true);
+    }
     match.setState(pair.actor, pair.actor.state, 2);
     match.setState(pair.receiver, pair.receiver.state, 2);
     return true;
