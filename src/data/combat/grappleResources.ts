@@ -8,6 +8,7 @@ import type { ClipDefinition } from "./animations";
 import { reversalVariants } from "./reversalVariants";
 import { slotDefinitions } from "./slots";
 import { soloStrikeSlots } from "./strikeClips";
+import { animationTimings } from "./timing";
 import type { ResolvedMoveset } from "./types";
 import { availableAttack } from "@/game/combat/attackSelection";
 import type { AttackCatalog } from "@/game/combat/attackSelection";
@@ -33,7 +34,8 @@ export const turnbuckleFrontReversalSlots:readonly number[]=Object.freeze(range(
 export const turnbuckleBackReversalSlots:readonly number[]=Object.freeze([131,133,135,137]);
 
 export type GrappleRole="front"|"front reversal"|"finisher"|"back"|"back counter"|"giant fallback"|
-  "turnbuckle front"|"turnbuckle front reversal"|"turnbuckle back"|"turnbuckle back reversal"|"link"|"continuation";
+  "turnbuckle front"|"turnbuckle front reversal"|"turnbuckle back"|"turnbuckle back reversal"|
+  "defender on apron"|"attacker on apron"|"apron reversal"|"carry"|"link"|"continuation";
 export type GrappleResourceGap=`${"actor"|"receiver"} ${"identity"|"timing"}`|"receiver placement"|"continuation"|"continuation rule"|"swap frame"|"reversal variant";
 export interface GrappleClipResource {
   readonly id:string|null;
@@ -64,6 +66,24 @@ export interface GrappleResource {
   readonly gaps:readonly GrappleResourceGap[];
 }
 
+export interface GrappleTimingResource {
+  readonly length:number;
+  readonly endCode:number;
+  /** Engine yaw in degrees. */
+  readonly endTurn:number;
+  readonly locationCode:number|null;
+  /** Raw move CSV byte t16. Zero means no marked frame. */
+  readonly t16:number|null;
+}
+
+export interface PackageJGrappleResource extends GrappleResource {
+  readonly actorTiming:GrappleTimingResource|null;
+  readonly receiverTiming:GrappleTimingResource|null;
+  readonly carryFlags:number;
+  readonly allocatedContinuation:number|null;
+  readonly parentSlot:number|null;
+}
+
 type AuditSeeds = readonly (readonly [readonly number[],GrappleRole])[];
 const ordinarySeeds:AuditSeeds=[
   [frontLockupSlots,"front"],[frontReversalSlots,"front reversal"],[lockupFinisherSlots,"finisher"],
@@ -73,6 +93,10 @@ const packageISeeds:AuditSeeds=[
   [backLockupSlots,"back"],[[81],"finisher"],[backCounterSlots,"back counter"],[[161,162],"giant fallback"],
   [turnbuckleFrontSlots,"turnbuckle front"],[turnbuckleFrontReversalSlots,"turnbuckle front reversal"],
   [turnbuckleBackSlots,"turnbuckle back"],[turnbuckleBackReversalSlots,"turnbuckle back reversal"],
+];
+const apronSeeds:AuditSeeds=[
+  [[145,146,147],"defender on apron"],[[148],"apron reversal"],
+  [[149,150,151],"attacker on apron"],[[152],"apron reversal"],
 ];
 
 const clipsById=new Map(animationCatalog.animations.map(clip=>[clip.id,clip]));
@@ -128,24 +152,28 @@ function resource(moveset:ResolvedMoveset,index:number,slot:number,role:GrappleR
     actorFile,receiverFile,actorClip,receiverClip,placement,ending:ending?.kind ?? null,next,swapFrame,variants,gaps:Object.freeze(gaps)});
 }
 
-function auditGrappleTables(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog,seeds:AuditSeeds):readonly GrappleResource[] {
+function auditGrappleTable(moveset:ResolvedMoveset,index:number,catalog:AttackCatalog,seeds:AuditSeeds):GrappleResource[] {
   const rows:GrappleResource[]=[];
-  movesets.forEach((moveset,index)=>{
-    const queue:[number,GrappleRole][]=seeds.flatMap(([slots,role])=>slots.map(slot=>[slot,role] as [number,GrappleRole]));
-    const seen=new Set<number>();
-    for(let item=queue.shift();item;item=queue.shift()) {
-      const [slot,role]=item;
-      if(seen.has(slot))continue;
-      seen.add(slot);
-      const row=resource(moveset,index,slot,role,catalog);
-      rows.push(row);
-      if(row.next===null)continue;
-      // MOVE-SYSTEM §6.4: a back-grapple link picks one of its group of four.
-      const linked=row.next>=73 && row.next<=76 ? range(73,76) : row.next>=77 && row.next<=80 ? range(77,80) : [row.next];
-      for(const slot of linked)queue.push([slot,row.ending==="hold" || row.ending==="pin" ? "continuation" : "link"]);
-    }
-  });
-  return Object.freeze(rows);
+  const queue:[number,GrappleRole][]=seeds.flatMap(([slots,role])=>slots.map(slot=>[slot,role] as [number,GrappleRole]));
+  const seen=new Set<number>();
+  for(let item=queue.shift();item;item=queue.shift()) {
+    const [slot,role]=item;
+    if(seen.has(slot))continue;
+    seen.add(slot);
+    const row=resource(moveset,index,slot,role,catalog);
+    rows.push(row);
+    const continuation=moveset.slots.get(slot)?.continuationSlot;
+    if(role==="carry" && continuation!=null)queue.push([continuation,"continuation"]);
+    if(row.next===null)continue;
+    // MOVE-SYSTEM §6.4: a back-grapple link picks one of its group of four.
+    const linked=row.next>=73 && row.next<=76 ? range(73,76) : row.next>=77 && row.next<=80 ? range(77,80) : [row.next];
+    for(const slot of linked)queue.push([slot,row.ending==="hold" || row.ending==="pin" ? "continuation" : "link"]);
+  }
+  return rows;
+}
+
+function auditGrappleTables(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog,seeds:AuditSeeds):readonly GrappleResource[] {
+  return Object.freeze(movesets.flatMap((moveset,index)=>auditGrappleTable(moveset,index,catalog,seeds)));
 }
 
 /** Package C audit: in-ring lock-up, reversal and back-counter slots, plus every link/continuation they reach. */
@@ -156,6 +184,34 @@ export function grappleResourceAudit(movesets:readonly ResolvedMoveset[],catalog
 /** Package I includes all derived corner slots, even ones no current defender style selects. */
 export function packageIGrappleResourceAudit(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog):readonly GrappleResource[] {
   return auditGrappleTables(movesets,catalog,packageISeeds);
+}
+
+function timingResource(file:number|null):GrappleTimingResource|null {
+  if(file===null)return null;
+  const moveTiming=animationTimings.get(file);
+  const timing=moveTiming ?? (clipGap(file)===null ? clipDefinition(file) : null);
+  if(!timing)return null;
+  const {length,endCode,endTurn,locationCode}=timing;
+  return Object.freeze({length,endCode,endTurn,locationCode,t16:moveTiming?.rawBytes[16] ?? null});
+}
+
+/** Package J inventories both apron tables and every carry-flagged assignment, including allocated continuations. */
+export function packageJGrappleResourceAudit(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog):readonly PackageJGrappleResource[] {
+  return Object.freeze(movesets.flatMap((moveset,index)=>{
+    const carryFlags=new Map<number,number>();
+    const carrySeeds:AuditSeeds=[...moveset.slots.values()].flatMap(entry=>{
+      if(!entry)return [];
+      const flags=(catalog.records.get(entry.record)?.flags ?? 0)&0x1800;
+      if(!flags)return [];
+      carryFlags.set(entry.slot,flags);
+      return [[[entry.slot],entry.parentSlot===null ? "carry" : "continuation"] as const];
+    });
+    return auditGrappleTable(moveset,index,catalog,[...apronSeeds,...carrySeeds]).map(row=>{
+      const entry=moveset.slots.get(row.slot);
+      return Object.freeze({...row,actorTiming:timingResource(row.actorFile),receiverTiming:timingResource(row.receiverFile),
+        carryFlags:carryFlags.get(row.slot) ?? 0,allocatedContinuation:entry?.continuationSlot ?? null,parentSlot:entry?.parentSlot ?? null});
+    });
+  }));
 }
 
 /** Explicit numeric files for the audited slots; files without identity or timing are reported, not loaded. */
