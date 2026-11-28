@@ -1,0 +1,483 @@
+import { expect, test, type Page } from "@playwright/test";
+import { addGamepads, displayFrames, gamepadInput } from "../gamepadMock";
+import { OUTPUT_PANELS } from "../../src/ui/combat/matchDevSnapshots";
+import type { MatchRun } from "../../src/ui/combat/matchBootstrap";
+import type { Match } from "../../src/game/combat/Match";
+import type { PreparedMatch } from "../../src/ui/combat/matchBootstrap";
+
+interface MatchElement extends HTMLElement {
+  __vueParentComponent: {
+    setupState: {
+      session: {
+        frame(time: number): void;
+        run: MatchRun;
+        assets: { prepared: PreparedMatch };
+      };
+    };
+  };
+}
+
+const stagePath = "assets/environments/arenas/shared/models/stage/raw_stage.glb";
+const snapshots = (page: Page) => page.evaluate(() => window.__matchDevTool?.snapshot());
+const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" });
+const tick = (page: Page) => page.evaluate(() => window.__matchDevTool?.snapshot().gameplay?.clock.tick ?? 0);
+const start = (page: Page) => page.keyboard.press("Space");
+
+async function until(page: Page, ticks: number) {
+  const end = await tick(page) + ticks;
+  await expect.poll(() => tick(page)).toBeGreaterThanOrEqual(end);
+}
+
+async function launch(page: Page) {
+  await page.goto("/?match=1");
+  await expect(button(page, "Pause")).toBeVisible({ timeout: 60_000 });
+  await expect.poll(() => page.evaluate(() => window.__matchDevTool?.renderer()?.inspect().map(row => row.status)))
+    .toEqual(["ready", "ready"]);
+}
+
+function watchErrors(page: Page, expectedPath?: string) {
+  const unexpected: string[] = [];
+  page.on("pageerror", error => unexpected.push(error.message));
+  page.on("console", message => {
+    if (message.type() === "error" && !(expectedPath && message.text().includes("404"))) unexpected.push(message.text());
+    if (message.type() === "warning" && /GL_INVALID|WebGL.*(lost|error)/i.test(message.text())) unexpected.push(message.text());
+  });
+  page.on("response", response => {
+    if (response.status() >= 400 && !response.url().includes(expectedPath ?? "\0")) {
+      unexpected.push(`${response.status()} ${response.url()}`);
+    }
+  });
+  page.on("requestfailed", request => {
+    if (request.failure()?.errorText !== "net::ERR_ABORTED") unexpected.push(`${request.failure()?.errorText} ${request.url()}`);
+  });
+  return () => expect(unexpected).toEqual([]);
+}
+
+test("launches from the root menu, confirms Exit, cleans the URL and preserves sandbox priority", async ({ page }) => {
+  const checkErrors = watchErrors(page);
+  await page.addInitScript(() => {
+    const prototype = AudioContext.prototype;
+    const original = prototype.createBufferSource;
+    const listeners = new Map<string, Set<EventListenerOrEventListenerObject>>();
+    const tracked = new Set(["keydown", "pointerdown", "focus", "blur", "visibilitychange", "focusin"]);
+    const originalAdd = EventTarget.prototype.addEventListener;
+    const originalRemove = EventTarget.prototype.removeEventListener;
+    EventTarget.prototype.addEventListener = function (type, listener, options) {
+      originalAdd.call(this, type, listener, options);
+      if ((this === window || this === document) && tracked.has(type) && listener) {
+        const callbacks = listeners.get(type) ?? new Set();
+        callbacks.add(listener);
+        listeners.set(type, callbacks);
+      }
+    };
+    EventTarget.prototype.removeEventListener = function (type, listener, options) {
+      originalRemove.call(this, type, listener, options);
+      if ((this === window || this === document) && listener) listeners.get(type)?.delete(listener);
+    };
+    const metrics = { live: 0, maximum: 0, listenerCounts: () =>
+      [...tracked].map(type => listeners.get(type)?.size ?? 0) };
+    Object.assign(window, { matchTestAudio: metrics });
+    prototype.createBufferSource = function () {
+      const node = original.call(this);
+      const start = node.start.bind(node), stop = node.stop.bind(node);
+      let counted = false;
+      node.start = (...args) => {
+        start(...args);
+        if (node.loop && !counted) {
+          counted = true;
+          metrics.maximum = Math.max(metrics.maximum, ++metrics.live);
+        }
+      };
+      node.stop = (...args) => {
+        stop(...args);
+        if (counted) { counted = false; metrics.live--; }
+      };
+      return node;
+    };
+  });
+  const audio = () => page.evaluate(() => Reflect.get(window, "matchTestAudio") as { live: number; maximum: number });
+  const listeners = () => page.evaluate(() => Reflect.get(window, "matchTestAudio").listenerCounts() as number[]);
+  await page.goto("/");
+  const launcher = button(page, "Match Dev Tool");
+  await launcher.focus();
+  const menuListeners = await listeners();
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Pause")).toBeVisible({ timeout: 60_000 });
+  await start(page);
+  await expect(page.getByRole("heading", { name: "Match paused" })).toBeVisible();
+  await expect.poll(async () => (await audio()).live).toBe(1);
+  const frozen = await snapshots(page);
+  await button(page, "Exit").click();
+  await expect(button(page, "No")).toBeFocused();
+  await button(page, "No").click();
+  await expect(button(page, "Exit")).toBeFocused();
+  expect(await snapshots(page)).toEqual(frozen);
+  await button(page, "Exit").click();
+  await button(page, "Yes").click();
+  await expect(launcher).toBeVisible();
+  expect(await snapshots(page)).toBeUndefined();
+  expect(await listeners()).toEqual(menuListeners);
+  await launcher.click();
+  await expect(button(page, "Pause")).toBeVisible({ timeout: 60_000 });
+  await button(page, "Pause").click();
+  await expect.poll(async () => (await audio()).live).toBe(1);
+  expect((await audio()).maximum).toBeLessThanOrEqual(3);
+  await button(page, "Exit").click();
+  await button(page, "Yes").click();
+  await expect(launcher).toBeVisible();
+  expect(await listeners()).toEqual(menuListeners);
+
+  await page.goto("/?match=1&theme=red&match=2#ring");
+  await expect(button(page, "Pause")).toBeVisible({ timeout: 60_000 });
+  await button(page, "Pause").click();
+  await button(page, "Exit").click();
+  await button(page, "Yes").click();
+  await expect(page).toHaveURL(/\?theme=red&match=2#ring$/);
+  await page.goto("/?combat=1&match=1");
+  await expect(page.getByRole("heading", { name: "Combat state machine" })).toBeVisible();
+  expect(await snapshots(page)).toBeUndefined();
+  checkErrors();
+});
+
+test("loads strict RAW assets with two skinned rigs and the approved alignment, lighting and camera", async ({ page }, info) => {
+  const checkErrors = watchErrors(page);
+  await launch(page);
+  const inspect = () => page.evaluate(() => {
+    const renderer = window.__matchDevTool?.renderer();
+    return { arena: renderer?.inspectArena(), characters: renderer?.inspect(true) };
+  });
+  const initial = await inspect();
+  expect(initial.arena).toMatchObject({
+    ready: true, rightHanded: true, preset: "B2", lightingPreset: "D", bloom: true,
+    floorWalls: false, camera: { mode: "default", orbitEnabled: false, alpha: -Math.PI / 2 },
+    wrappers: { ring_platform: { scaling: [0.825314, 0.825314, 0.825314] } },
+    steps: [{ position: [2.895939, 0.472763, 3.004894] }, { position: [-2.895939, 0.472763, -3.004894] }],
+  });
+  expect(initial.characters).toHaveLength(2);
+  expect(initial.characters?.map(row => row.path)).toEqual([
+    "assets/characters/models/steve_austin.glb", "assets/characters/models/aki_man.glb",
+  ]);
+  expect(new Set(initial.characters?.map(row => row.skeletonId)).size).toBe(2);
+  expect(initial.characters?.every(row => row.jointIds.length === 19 && row.activePrimitives > 0)).toBe(true);
+  const canvasBounds = initial.arena?.landmarks.find(row => row.name === "canvas")?.bounds;
+  expect(canvasBounds?.max[1]).toBeCloseTo(0.90, 1);
+  expect(initial.arena?.landmarks.some(row => row.name === "canvas")).toBe(true);
+  expect(initial.arena?.lights.map(row => row.name)).toEqual(["arena-fill", "wrestler-fill", "wrestler-key"]);
+  await start(page);
+  await expect(page.getByRole("heading", { name: "Match paused" })).toBeVisible();
+  await info.attach("RAW match camera", { body: await page.screenshot(), contentType: "image/png" });
+  await button(page, "Camera & Overlays").click();
+  await page.getByLabel("Camera preset").selectOption("stageWide");
+  for (const label of ["Dev orbit", "Debug skeleton", "Hit bounds", "Focus lines", "Floor walls"]) {
+    await button(page, new RegExp(`^${label}`)).click();
+  }
+  await expect.poll(async () => (await inspect()).arena?.camera).toMatchObject({ mode: "stageWide", orbitEnabled: true });
+  await expect.poll(async () => (await inspect()).arena?.floorWalls).toBe(true);
+  await expect.poll(async () => (await inspect()).characters?.map(row => row.overlays)).toEqual([
+    { skeleton: true, hitBounds: true, focus: true }, { skeleton: true, hitBounds: true, focus: true },
+  ]);
+  const previousAngle = (await inspect()).arena!.camera.alpha;
+  await page.mouse.move(160, 795);
+  await page.mouse.down();
+  await page.mouse.move(255, 795, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(async () => (await inspect()).arena?.camera.alpha).not.toBe(previousAngle);
+  await button(page, /^Dev orbit/).click();
+  await page.getByLabel("Camera preset").selectOption("default");
+  await expect.poll(async () => (await inspect()).arena?.camera).toMatchObject({
+    mode: "default", orbitEnabled: false, alpha: -Math.PI / 2,
+  });
+  const contextReady = await page.getByLabel("RAW is WAR match").evaluate(node => {
+    const gl = (node as HTMLCanvasElement).getContext("webgl2");
+    return Boolean(gl && !gl.isContextLost() && gl.getError() === gl.NO_ERROR);
+  });
+  expect(contextReady).toBe(true);
+  checkErrors();
+});
+
+test("allows Exit while a strict asset waits and names a failed RAW asset", async ({ page }) => {
+  const checkErrors = watchErrors(page, stagePath);
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  let requested = false;
+  await page.route(`**/${stagePath}`, async route => {
+    requested = true;
+    await held;
+    await route.fulfill({ status: 404, body: "Stage fixture missing" }).catch(() => {});
+  });
+  await page.goto("/?match=1");
+  await expect(page.getByRole("status", { name: "" }).filter({ hasText: "Loading match…" })).toBeVisible();
+  await expect.poll(() => requested).toBe(true);
+  expect(await tick(page)).toBe(0);
+  await button(page, "Exit").click();
+  await expect(button(page, "No")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("Loading match…")).toBeVisible();
+  await button(page, "Exit").click();
+  await button(page, "Yes").click();
+  await expect(button(page, "Match Dev Tool")).toBeVisible();
+  release();
+  await page.unroute(`**/${stagePath}`);
+  await page.route(`**/${stagePath}`, route => route.fulfill({ status: 404, body: "Stage fixture missing" }));
+  await button(page, "Match Dev Tool").click();
+  await expect(page.getByRole("heading", { name: "Match unavailable" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("alert")).toContainText(stagePath);
+  await expect(page.getByRole("alert")).toContainText("404");
+  await button(page, "Exit").click();
+  await button(page, "No").click();
+  await expect(page.getByRole("heading", { name: "Match unavailable" })).toBeVisible();
+  await button(page, "Exit").click();
+  await button(page, "Yes").click();
+  await expect(button(page, "Match Dev Tool")).toBeVisible();
+  checkErrors();
+});
+
+test("runs real P1 combat, preserves neutral Idle turns and gates Controller 2 through explicit rejoin", async ({ page }) => {
+  const checkErrors = watchErrors(page);
+  await addGamepads(page, [{ index: 3, id: "Second controller" }]);
+  await launch(page);
+  expect((await snapshots(page))?.opponent).toBe("idle");
+  await page.keyboard.down("ArrowRight");
+  await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[0].spatial.x).toBeGreaterThan(12);
+  await page.keyboard.up("ArrowRight");
+  await page.keyboard.press("Escape");
+  await expect.poll(async () => (await snapshots(page))!.effects.some(effect => effect.kind === "strike")).toBe(true);
+  const hit = (await snapshots(page))!.gameplay!.participants[1];
+  expect(hit.condition.health).toBeLessThan(255);
+  expect((await snapshots(page))!.gameplay!.participants.some(row => row.attitude.spirit !== 50)).toBe(true);
+  expect(hit.input).toMatchObject({ down: 0, pressed: 0, stick: { x: 0, y: 0 } });
+  await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[1].state.leaf).toBe(1);
+
+  await start(page);
+  await button(page, /^Opponent Control/).click();
+  const cpu = button(page, "CPU");
+  await expect(cpu).toBeDisabled();
+  await expect(cpu).toHaveAttribute("aria-disabled", "true");
+  expect(await page.evaluate(() => window.__matchDevTool!.setOpponent("cpu"))).toBe(false);
+  await button(page, "Controller 2").click();
+  await expect(page.getByRole("status").filter({ hasText: "Unassigned" })).toBeVisible();
+  const select = page.getByLabel("P2 device");
+  await select.selectOption({ label: "Gamepad #4 · Second controller" });
+  await expect(page.getByRole("status").filter({ hasText: "Connected · Gamepad #4 · Second controller" })).toBeVisible();
+  await button(page, "Back").click();
+  await start(page);
+  await expect(button(page, "Pause")).toBeVisible();
+  await displayFrames(page);
+  const initialZ = (await snapshots(page))!.gameplay!.participants[0].spatial.z;
+  await page.keyboard.down("ArrowUp");
+  await gamepadInput(page, 3, { axes: { 0: -0.8 }, buttons: { 9: 1, 5: 1 } });
+  await expect.poll(async () => (await snapshots(page))!.gameplay!.participants.map(row => row.input.down)).toEqual([0x800, 0x10]);
+  await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[1].state.leaf).toBe(76);
+  await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[0].spatial.z).toBeGreaterThan(initialZ);
+  const before = await tick(page);
+  await until(page, 3);
+  expect(await tick(page)).toBeGreaterThan(before);
+  expect((await snapshots(page))?.screen).toBe("running");
+  await page.keyboard.up("ArrowUp");
+  await page.evaluate(() => window.mockGamepads.disconnect(3));
+  await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[1].input.stick.x).toBe(0);
+  await expect(page.getByText(/P2 ·.*Second controller/)).toBeVisible();
+
+  await start(page);
+  await button(page, /^Opponent Control/).click();
+  await expect(page.getByRole("status").filter({ hasText: "Disconnected · Gamepad #4 · Second controller" })).toBeVisible();
+  await page.evaluate(() => window.mockGamepads.connect(3, "Second controller", { axes: { 0: -0.8 }, buttons: { 0: 1 } }));
+  await select.selectOption({ label: "Rejoin · Gamepad #4 · Second controller" });
+  await button(page, "Back").click();
+  await start(page);
+  await until(page, 5);
+  expect((await snapshots(page))!.gameplay!.participants[1].input).toMatchObject({ down: 0, pressed: 0, stick: { x: 0, y: 0 } });
+  await gamepadInput(page, 3, { axes: { 0: 0 }, buttons: { 0: 0 } });
+  await gamepadInput(page, 3, { axes: { 0: 0.85 }, buttons: { 1: 1 } });
+  await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[1].input).toMatchObject({
+    down: 0x4000, stick: { x: 68 },
+  });
+  checkErrors();
+});
+
+test("freezes gameplay at Start and keeps HUD, all developer panels and both audio switches independent", async ({ page }) => {
+  const checkErrors = watchErrors(page);
+  await launch(page);
+  await expect(page.getByRole("meter", { name: "AUSTIN Spirit / Attitude" })).toHaveAttribute("value", "50");
+  await expect(page.getByRole("meter", { name: "AKI MAN Spirit / Attitude" })).toHaveAttribute("value", "50");
+  await page.keyboard.down("Escape");
+  await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[0].state.leaf,
+    { intervals: [5, 10, 20] }).toBe(34);
+  await start(page);
+  const frozen = (await snapshots(page))!.gameplay;
+  await page.waitForTimeout(350);
+  expect((await snapshots(page))!.gameplay).toEqual(frozen);
+
+  await button(page, /^Sound Effects/).click();
+  await expect(button(page, /^Sound Effects/)).toHaveAttribute("aria-pressed", "false");
+  await expect(button(page, /^Background Music/)).toHaveAttribute("aria-pressed", "true");
+  await button(page, /^Background Music/).click();
+  await expect(button(page, /^Background Music/)).toHaveAttribute("aria-pressed", "false");
+  await button(page, /^Sound Effects/).click();
+  await expect(button(page, /^Sound Effects/)).toHaveAttribute("aria-pressed", "true");
+  await button(page, /^HUD/).click();
+  await button(page, /^Dev Outputs/).click();
+  for (const panel of OUTPUT_PANELS) {
+    await page.getByRole("dialog").getByRole("button", { name: `${panel} Off`, exact: true }).click();
+  }
+  await start(page);
+  await expect(page.getByRole("heading", { name: "Dev Outputs", exact: true })).toBeVisible();
+  await button(page, "Back").click();
+  await start(page);
+  await expect(button(page, "Pause")).toBeVisible();
+  expect(await tick(page)).toBeLessThan((frozen?.clock.tick ?? 0) + 15);
+  await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[0].state.leaf).toBe(1);
+  await page.keyboard.up("Escape");
+  await expect(page.getByRole("meter")).toHaveCount(0);
+  for (const panel of OUTPUT_PANELS) await expect(page.getByRole("heading", { name: panel, exact: true })).toBeVisible();
+  const fixture = page.getByRole("region", { name: "Fixture & Movesets" });
+  await expect(fixture).toContainText("raw_is_war");
+  await expect(fixture).toContainText("steve-austin");
+  await expect(fixture).toContainText("157");
+  await expect(fixture).toContainText("367");
+  checkErrors();
+});
+
+const root = (page: Page) => page.locator("main.match-tool");
+const advance = (page: Page, updates = 0) => page.evaluate(count => Reflect.get(window, "advanceMatch")(count), updates);
+
+test("commits authored pinfall and submission results, prefers named gaps and replays a reset identically", async ({ page }) => {
+  const checkErrors = watchErrors(page);
+  await launch(page);
+  await root(page).evaluate(element => {
+    const { session } = (element as MatchElement).__vueParentComponent.setupState;
+    const frame = session.frame.bind(session);
+    let time = performance.now();
+    session.frame = () => {};
+    Object.assign(window, { advanceMatch: (ticks: number) => frame(time += ticks * (1000 / 30)) });
+  });
+
+  await start(page);
+  await button(page, /^HUD/).click();
+  await button(page, /^Opponent Control/).click();
+  await button(page, "Controller 2").click();
+  await button(page, "Back").click();
+  await button(page, /^Dev Outputs/).click();
+  await button(page, "Clock Off").click();
+  await button(page, "Back").click();
+  await button(page, "Reset match").click();
+  expect(await tick(page)).toBe(0);
+  expect((await snapshots(page))?.opponent).toBe("idle");
+
+  const replay = async () => {
+    await advance(page);
+    await page.keyboard.down("ArrowRight");
+    await advance(page, 21);
+    await page.keyboard.up("ArrowRight");
+    await page.keyboard.press("Escape");
+    await advance(page, 28);
+    const view = (await snapshots(page))!;
+    return { game: view.gameplay, effects: view.effects.map(({ generation: _generation, ...event }) => event) };
+  };
+  const first = await replay();
+  expect(first.effects).toEqual([expect.objectContaining({ kind: "strike", target: 1 })]);
+  await start(page);
+  await button(page, "Reset match").click();
+  expect(await replay()).toEqual(first);
+  expect((await snapshots(page))?.presentation).toMatchObject({ hud: false, outputs: ["Clock"] });
+
+  await start(page);
+  await button(page, "Reset match").click();
+  await root(page).evaluate(element => {
+    const { match, runtime } = (element as MatchElement).__vueParentComponent.setupState.session.run;
+    const [actor, receiver] = match.wrestlers;
+    // Seed the reviewed rear lock-up so the real A selection chooses Austin's School Boy.
+    actor.body!.position.x = -32;
+    receiver.body!.position.x = 32;
+    receiver.body!.yaw = actor.body!.yaw;
+    match.rng.draw = () => 999;
+    runtime.condition.set(receiver, { health: 0, lastDamage: 60 });
+    const enter = runtime.grapples.prepareLockup(actor, receiver, {
+      strong: true, back: true, turnbuckle: false, defenderOnApron: false, attackerOnApron: false,
+      specialAtGrab: false, specialRequested: false, swapped: false, whipMode: false,
+    }, match);
+    if (!enter) throw new Error("Rear lock-up setup failed");
+    enter();
+  });
+  await advance(page);
+  await advance(page, 8);
+  await page.keyboard.press("Enter");
+  await advance(page, 1);
+  expect((await snapshots(page))?.blockReason).toBe("Loading selected animation");
+  expect((await snapshots(page))?.gameplay?.participants[0].state.move?.slot).toBe(77);
+  await expect.poll(async () => {
+    await advance(page);
+    return (await snapshots(page))?.blockReason;
+  }).toBeNull();
+  await advance(page, 1);
+  expect((await snapshots(page))?.gameplay?.participants[0].state.clip).toBe(14414);
+  const pin = async () => (await snapshots(page))?.gameplay?.participants[1].timers.pin;
+  for (let check = 0; check < 100 && !(await pin()); check++) await advance(page, 1);
+  expect(await pin()).toMatchObject({ holdOrdinal: 0 });
+  for (const [ordinal, count] of [[29, 0], [30, 1], [59, 1], [60, 2], [89, 2]]) {
+    await advance(page, ordinal - (await pin())!.holdOrdinal);
+    expect(await pin()).toMatchObject({ holdOrdinal: ordinal, lastRefereeCount: count });
+    if (ordinal === 30) {
+      await start(page);
+      const frozen = await snapshots(page);
+      await advance(page, 60);
+      expect(await snapshots(page)).toEqual(frozen);
+      await start(page);
+      await advance(page);
+      expect(await pin()).toMatchObject({ holdOrdinal: 30, lastRefereeCount: 1 });
+    }
+  }
+  const beforeFall = await tick(page);
+  await advance(page, 20);
+  await expect(page.getByRole("heading", { name: "Development result" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toContainText("Pinfall");
+  await expect(page.getByRole("dialog")).toContainText("AUSTIN");
+  await expect(page.getByRole("dialog")).toContainText("AKI MAN");
+  expect(await tick(page)).toBe(beforeFall + 1);
+  expect(await pin()).toMatchObject({ phase: "defeat", holdOrdinal: 90, lastRefereeCount: 3 });
+  await button(page, "Exit").click();
+  await button(page, "No").click();
+  expect(await tick(page)).toBe(beforeFall + 1);
+  await button(page, "Reset match").click();
+
+  for (const gap of [false, true]) {
+    await root(page).evaluate(async (element, competingGap) => {
+      const { session } = (element as MatchElement).__vueParentComponent.setupState;
+      const { match, runtime } = session.run;
+      const [actor, receiver] = match.wrestlers;
+      const catalogPath = "/src/data/combat/catalog.ts";
+      const selectionPath = "/src/game/combat/attackSelection.ts";
+      const { combatCatalog }: typeof import("../../src/data/combat/catalog") = await import(catalogPath);
+      const { availableAttack }: typeof import("../../src/game/combat/attackSelection") = await import(selectionPath);
+      const continuation = availableAttack(actor.moveset!, actor.moveset!.continuations.get(238)!, combatCatalog)!;
+      await session.assets.prepared.clips.load([continuation.master.actorFile, continuation.master.receiverFile]);
+      actor.body!.position.x = -40;
+      runtime.condition.set(receiver, { health: 20, joints: [0, 0, 0, 0, 0] });
+      if (!runtime.mat.startSubmission(actor, continuation, actor, receiver, match)) throw new Error("Submission setup failed");
+      if (competingGap) {
+        const { director } = match as unknown as { director: { afterWrestlers?(match: Match): void } };
+        director.afterWrestlers = () => {
+          if (runtime.mat.submissionSnapshot(receiver)?.phase !== "defeat") return;
+          // Simulate an unreviewed continuation reported during the same source tick.
+          const unresolved = { ...continuation, master: { ...continuation.master, receiverFile: -1 } };
+          runtime.mat.startSubmission(actor, unresolved, actor, receiver, match);
+        };
+      }
+    }, gap);
+    await advance(page);
+    await advance(page, 40);
+    if (gap) {
+      await expect(page.getByRole("heading", { name: "Named gap" })).toBeVisible();
+      await expect(page.getByRole("alert")).toContainText("hold continuation");
+      expect((await snapshots(page))?.result).toBeNull();
+    } else {
+      await expect(page.getByRole("heading", { name: "Development result" })).toBeVisible();
+      await expect(page.getByRole("dialog")).toContainText("Submission");
+      expect((await snapshots(page))?.effects).toEqual([expect.objectContaining({ kind: "wrench", sequence: 1 })]);
+    }
+    expect(await tick(page)).toBe(31);
+    await button(page, "Reset match").click();
+    expect(await tick(page)).toBe(0);
+  }
+  checkErrors();
+});

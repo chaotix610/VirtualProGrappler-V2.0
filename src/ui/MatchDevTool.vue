@@ -1,0 +1,332 @@
+<template>
+  <main class="match-tool" @keydown.capture="onKeyboard" @click.capture="onClickCue">
+    <canvas ref="canvas" class="match-canvas" aria-label="RAW is WAR match" />
+
+    <div v-if="view.gameplay" class="match-interface" :inert="view.screen !== 'running'">
+      <MatchParticipantHud v-if="view.presentation.hud" :participants="view.gameplay.participants" />
+      <div class="match-tools">
+        <button v-if="view.screen === 'running'" ref="pauseButton" @click="session.pause()">Pause</button>
+        <p v-if="view.blockReason === 'Loading selected animation'" role="status">Loading selected animation…</p>
+        <p v-if="view.opponent === 'controller2'" class="controller-status">P2 · {{ describeDevice(devices.slots[1]) }}</p>
+      </div>
+    </div>
+    <div v-if="view.gameplay && view.presentation.outputs.length" class="outputs-position" :inert="view.screen !== 'running'">
+      <MatchDevOutputs :view="view" :fixture="fixtureDetails" :devices="devices" />
+    </div>
+
+    <div v-if="view.screen !== 'running'" v-show="!view.confirmingExit" class="match-shade"
+      :class="{ 'match-shade--orbit': view.deck === 'camera' && view.presentation.orbit }">
+      <section ref="underlying" class="match-dialog" role="dialog" aria-modal="true" aria-labelledby="match-dialog-title">
+        <MatchDevPause v-if="view.screen === 'paused'" :view="view" :session="session" :devices="devices" />
+        <template v-else>
+          <h1 id="match-dialog-title" :role="view.screen === 'loading' ? 'status' : undefined">{{ screenTitle }}</h1>
+          <p v-if="view.screen === 'error'" role="alert" class="diagnostic">{{ view.error }}</p>
+          <dl v-if="view.result">
+            <dt>Kind</dt><dd>{{ view.result.kind === 'pinfall' ? 'Pinfall' : 'Submission' }}</dd>
+            <dt>Winner</dt><dd>{{ view.result.winnerName }}</dd>
+            <dt>Loser</dt><dd>{{ view.result.loserName }}</dd>
+            <dt>Tick</dt><dd>{{ view.result.tick }}</dd>
+          </dl>
+          <template v-if="view.diagnostic">
+            <p role="alert" class="diagnostic">{{ view.diagnostic.reason }}</p>
+            <dl>
+              <dt>Tick</dt><dd>{{ view.diagnostic.tick }}</dd>
+              <dt>Participant</dt><dd>{{ diagnosticParticipant }}</dd>
+              <dt>State / Frame</dt><dd>{{ view.diagnostic.state ?? 'Unavailable' }} / {{ view.diagnostic.frame ?? 'Unavailable' }}</dd>
+              <dt>Slot / Master / Record</dt><dd>{{ diagnosticMove }}</dd>
+              <dt>Clip</dt><dd>{{ view.diagnostic.clip ?? 'Unavailable' }}</dd>
+              <template v-if="view.diagnostic.path"><dt>File</dt><dd>{{ view.diagnostic.path }}</dd></template>
+              <template v-if="view.diagnostic.dependency"><dt>Dependency</dt><dd>{{ view.diagnostic.dependency }}</dd></template>
+            </dl>
+            <p v-if="view.diagnostic.error" class="diagnostic">{{ view.diagnostic.error }}</p>
+          </template>
+          <div class="dialog-actions">
+            <button v-if="view.screen === 'result' || view.screen === 'gap'" data-initial @click="session.reset()">Reset match</button>
+            <button :data-initial="view.screen === 'loading' || view.screen === 'error' ? '' : undefined" @click="session.requestExit()">Exit</button>
+          </div>
+        </template>
+      </section>
+    </div>
+
+    <div v-if="view.confirmingExit" class="match-shade">
+      <section ref="confirmation" class="match-dialog" role="alertdialog" aria-modal="true" aria-labelledby="match-exit-title">
+        <h1 id="match-exit-title">Exit match?</h1>
+        <div class="dialog-actions">
+          <button @click="confirmExit">Yes</button>
+          <button data-initial @click="session.cancelExit()">No</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
+import { acquireAudioLease } from "@/audio/menuAudio";
+import { inputRouter, type RoutedMenuInput } from "@/game/InputRouter";
+import { isMenuDown, isMenuUp } from "@/game/VirtualController";
+import type { MatchArenaScene } from "@/renderer/MatchArenaScene";
+import MatchDevPause from "./combat/MatchDevPause.vue";
+import MatchParticipantHud from "./combat/MatchParticipantHud.vue";
+import MatchDevOutputs from "./combat/MatchDevOutputs.vue";
+import { describeDevice } from "./combat/matchDevInput";
+import { MatchDevSession } from "./combat/matchDevSession";
+import { readFixture, type FixtureSnapshot } from "./combat/matchDevSnapshots";
+
+type RendererReadback = ReturnType<MatchArenaScene["developmentReadback"]>;
+declare global {
+  interface Window {
+    __matchDevTool?: {
+      snapshot: MatchDevSession["snapshot"];
+      fixture: () => FixtureSnapshot | null;
+      renderer: () => RendererReadback;
+      setOpponent: (mode: string) => boolean;
+    };
+  }
+}
+
+const emit = defineEmits<{ exit: [] }>();
+const canvas = ref<HTMLCanvasElement | null>(null);
+const underlying = ref<HTMLElement | null>(null);
+const confirmation = ref<HTMLElement | null>(null);
+const pauseButton = ref<HTMLButtonElement | null>(null);
+const fixtureDetails = shallowRef<FixtureSnapshot | null>(null);
+const devices = shallowRef(inputRouter.devices());
+const signalController = new AbortController();
+const assetController = new AbortController();
+const audio = acquireAudioLease("match", { sfx: true, bgm: true });
+let renderer: MatchArenaScene | undefined;
+let appliedPresentation: ReturnType<MatchDevSession["snapshot"]>["presentation"] | undefined;
+let stopDevices: (() => void) | undefined;
+let frameId = 0;
+let focusBeforeExit: HTMLElement | null = null;
+let focused = true;
+
+const session = new MatchDevSession({
+  router: inputRouter, audio, changed: () => { view.value = session.snapshot(); },
+  render: ({ match }, alpha) => renderer?.render(match.wrestlers, alpha),
+  menuInput: onMenuInput,
+});
+const view = shallowRef(session.snapshot());
+
+const screenTitle = computed(() => ({
+  loading: "Loading match…", error: "Match unavailable", result: "Development result", gap: "Named gap",
+  paused: "Match paused", running: "",
+})[view.value.screen]);
+
+const diagnosticParticipant = computed(() => {
+  const index = view.value.diagnostic?.participant;
+  return index == null ? "Unavailable" : view.value.gameplay?.participants[index]?.name ?? `P${index + 1}`;
+});
+const diagnosticMove = computed(() => {
+  const move = view.value.diagnostic?.move;
+  return [move?.slot, move?.master, move?.record].map(value => value ?? "Unavailable").join(" / ");
+});
+
+const modal = () => view.value.confirmingExit ? confirmation.value : underlying.value;
+const fields = () => [...(modal()?.querySelectorAll<HTMLElement>("button:not(:disabled), select:not(:disabled)") ?? [])];
+const focusInitial = () => (modal()?.querySelector<HTMLElement>("[data-initial]") ?? fields()[0])?.focus();
+watch(() => [view.value.screen, view.value.deck, view.value.confirmingExit] as const, async (next, previous) => {
+  if (next.every((value, index) => value === previous?.[index])) return;
+  if (next[2] && !previous?.[2]) focusBeforeExit = document.activeElement as HTMLElement;
+  await nextTick();
+  if (signalController.signal.aborted) return;
+  if (!next[2] && previous?.[2] && focusBeforeExit?.offsetParent) {
+    focusBeforeExit.focus();
+    focusBeforeExit = null;
+    return;
+  }
+  if (next[0] === "running" && pauseButton.value) {
+    if (previous?.[0] !== "loading") pauseButton.value.focus();
+    return;
+  }
+  if (next[0] === "paused" && next[1] === "main" && previous?.[1] !== "main") {
+    const action = underlying.value?.querySelector<HTMLElement>(`[data-open-deck="${previous?.[1]}"]`);
+    if (action) { action.focus(); return; }
+  }
+  focusInitial();
+});
+
+function keepModalFocus(event: FocusEvent) {
+  const dialog = modal();
+  if (dialog?.offsetParent && event.target instanceof Node && !dialog.contains(event.target)) focusInitial();
+}
+
+function back() {
+  if (view.value.confirmingExit) session.cancelExit();
+  else if (view.value.screen === "paused") {
+    if (view.value.deck === "main") session.resume();
+    else session.setDeck("main");
+  } else if (view.value.screen === "running") session.pause();
+  else session.requestExit();
+}
+
+function focusField(direction: number) {
+  const choices = fields();
+  if (!choices.length) return;
+  const current = choices.indexOf(document.activeElement as HTMLElement);
+  const next = current < 0 ? (direction > 0 ? 0 : choices.length - 1)
+    : (current + direction + choices.length) % choices.length;
+  choices[next]?.focus();
+}
+
+function onMenuInput({ input, event }: RoutedMenuInput): boolean {
+  if (view.value.screen === "running") return false;
+  if (!event) void audio.retry();
+  if (input === "b") {
+    audio.playMenuCue("back");
+    back();
+  } else if (isMenuUp(input) || isMenuDown(input)) {
+    audio.playMenuCue("move");
+    focusField(isMenuDown(input) ? 1 : -1);
+  } else if (input === "a" && document.activeElement instanceof HTMLButtonElement && fields().includes(document.activeElement)) {
+    document.activeElement.click();
+  } else if (document.activeElement instanceof HTMLSelectElement &&
+    ["left", "right", "stickLeft", "stickRight"].includes(input)) {
+    const select = document.activeElement;
+    const delta = input === "left" || input === "stickLeft" ? -1 : 1;
+    let index = select.selectedIndex + delta;
+    while (select.options[index]?.disabled) index += delta;
+    if (!select.options[index]) return true;
+    select.selectedIndex = index;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  } else {
+    return false;
+  }
+  return true;
+}
+
+function onKeyboard(event: KeyboardEvent) {
+  if (event.defaultPrevented || view.value.screen === "running") return;
+  if (event.key === "Escape" && !event.repeat) {
+    event.preventDefault();
+    event.stopPropagation();
+    audio.playMenuCue("back");
+    back();
+  } else if (event.key === "Tab" && modal()) {
+    event.preventDefault();
+    focusField(event.shiftKey ? -1 : 1);
+  }
+}
+
+function onClickCue(event: MouseEvent) {
+  const button = event.target instanceof Element && event.target.closest("button:not(:disabled)");
+  if (button) audio.playMenuCue(button.textContent?.trim() === "Back" || button.textContent?.trim() === "No" ? "back" : "select");
+}
+
+function retryAudio(event: Event) { if (event.isTrusted) void audio.retry(); }
+
+function visibility() { session.setForeground(focused && !document.hidden); }
+function blur() { focused = false; visibility(); }
+function focus() { focused = true; visibility(); }
+
+function frame(time: number) {
+  if (signalController.signal.aborted) return;
+  const presentation = view.value.presentation;
+  if (renderer && presentation !== appliedPresentation) {
+    renderer.overlays = { ...presentation.overlays };
+    if (presentation.camera !== appliedPresentation?.camera) renderer.setCameraPreset(presentation.camera);
+    if (presentation.orbit !== appliedPresentation?.orbit) renderer.setOrbitEnabled(presentation.orbit);
+    appliedPresentation = presentation;
+  }
+  session.frame(time);
+  frameId = requestAnimationFrame(frame);
+}
+
+async function load() {
+  const { signal } = signalController;
+  try {
+    const [{ resolveMatchDevFixture, loadMatchDevResources }, { prepareMatch, createMatch },
+      { MatchArenaScene }, { RAW_MATCH_ARENA_PRESET }] = await Promise.all([
+      import("@/data/combat/matchDevFixture"), import("./combat/matchBootstrap"),
+      import("@/renderer/MatchArenaScene"), import("@/renderer/matchArenaPresets"),
+    ]);
+    signal.throwIfAborted();
+    const fixture = resolveMatchDevFixture();
+    renderer = new MatchArenaScene(canvas.value, fixture, { signal: assetController.signal, onResize: () => session.invalidateRender() });
+    const [prepared] = await Promise.all([
+      prepareMatch(fixture.participants, () => loadMatchDevResources(fixture, { signal: assetController.signal })), renderer.load(),
+    ]);
+    signal.throwIfAborted();
+    renderer.setHitRadii(prepared.radii);
+    fixtureDetails.value = readFixture(fixture, RAW_MATCH_ARENA_PRESET.id, RAW_MATCH_ARENA_PRESET.lighting.id);
+    session.ready(fixture, prepared, createMatch);
+  } catch (error) {
+    if (signal.aborted) return;
+    assetController.abort();
+    renderer?.dispose();
+    renderer = undefined;
+    session.fail(error instanceof Error ? error.message : String(error));
+  }
+}
+
+const readback = {
+  snapshot: () => session.snapshot(), fixture: () => fixtureDetails.value,
+  renderer: () => renderer?.developmentReadback(),
+  setOpponent: (mode: string) => session.setOpponent(mode),
+};
+
+onMounted(() => {
+  stopDevices = inputRouter.subscribeDevices(snapshot => { devices.value = snapshot; });
+  window.addEventListener("keydown", retryAudio, true);
+  window.addEventListener("pointerdown", retryAudio, true);
+  window.addEventListener("focus", focus);
+  window.addEventListener("blur", blur);
+  document.addEventListener("visibilitychange", visibility);
+  document.addEventListener("focusin", keepModalFocus);
+  visibility();
+  focusInitial();
+  if (import.meta.env.DEV) window.__matchDevTool = readback;
+  frameId = requestAnimationFrame(frame);
+  void load();
+});
+
+function dispose() {
+  if (signalController.signal.aborted) return;
+  cancelAnimationFrame(frameId);
+  window.removeEventListener("keydown", retryAudio, true);
+  window.removeEventListener("pointerdown", retryAudio, true);
+  window.removeEventListener("focus", focus);
+  window.removeEventListener("blur", blur);
+  document.removeEventListener("visibilitychange", visibility);
+  document.removeEventListener("focusin", keepModalFocus);
+  stopDevices?.();
+  session.dispose();
+  signalController.abort();
+  assetController.abort();
+  renderer?.dispose();
+  renderer = undefined;
+  if (import.meta.env.DEV && window.__matchDevTool === readback) delete window.__matchDevTool;
+}
+
+function confirmExit() {
+  dispose();
+  emit("exit");
+}
+
+onBeforeUnmount(dispose);
+</script>
+
+<style scoped>
+.match-tool { position: absolute; inset: 0; background: #0d0e13; color: #f8f3ed; color-scheme: dark; }
+.match-canvas { display: block; width: 100%; height: 100%; }
+.match-interface { position: absolute; inset: max(.85rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) auto max(1rem, env(safe-area-inset-left)); pointer-events: none; }
+.match-tools { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .65rem; }
+.match-tools button { pointer-events: auto; }
+.match-tools p { background: #14151c; padding: .4rem .65rem; margin: 0; }
+.outputs-position { position: absolute; right: max(1rem, env(safe-area-inset-right)); top: 9rem; bottom: max(1rem, env(safe-area-inset-bottom)); max-width: calc(100% - 2rem); pointer-events: none; }
+.match-shade { position: absolute; inset: 0; display: grid; place-items: center; background: #0a0a10ad; padding: 1rem; }
+.match-shade--orbit { pointer-events: none; }
+.match-dialog { box-sizing: border-box; width: min(100%, 29rem); max-height: 100%; overflow: auto; padding: 1.2rem; border: 1px solid #70513a; border-top: 3px solid #e2a46b; background: #15161e; box-shadow: 0 12px 48px #0009; pointer-events: auto; }
+.match-dialog h1 { margin: 0 0 .9rem; font-size: clamp(1.3rem, 4vw, 1.9rem); }
+.match-dialog dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem .85rem; }
+.match-dialog dt { color: #c9bcc1; }
+.match-dialog dd { margin: 0; overflow-wrap: anywhere; }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.diagnostic { color: #ffd4aa; overflow-wrap: anywhere; }
+.match-tool :deep(button), .match-tool :deep(select) { font: inherit; border: 1px solid #66564e; color: inherit; background: #242530; padding: .5rem .75rem; }
+.match-tool :deep(button:not(:disabled)), .match-tool :deep(select) { cursor: pointer; }
+.match-tool :deep(button:disabled) { color: #aaa5ad; }
+.match-tool :deep(button:focus-visible), .match-tool :deep(select:focus-visible) { outline: 2px solid #ffc184; outline-offset: -1px; }
+.match-tool :deep(button:hover:not(:disabled)) { background: #37313b; }
+</style>

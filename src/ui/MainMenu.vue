@@ -16,21 +16,30 @@
       <h1 v-else class="menu__heading-text">{{ page.displayName }}</h1>
 
       <ul class="items">
-        <li
-          v-for="(item, index) in page.menuItems"
-          :key="item.id"
-          class="item"
-          role="button"
-          tabindex="0"
-          @focus="cursor = index"
-          @keydown.enter="selectNative(index, $event)"
-          @keydown.space="selectNative(index, $event)"
-          :class="{ 'item--active': index === cursor }"
-          @click="select(index)"
-          @mouseenter="cursor = index"
-        >
-          {{ item.displayName }}
-        </li>
+        <template v-for="(item, index) in visibleItems" :key="item.id">
+          <li v-if="item.id === 'match-dev-tool'">
+            <button
+              type="button"
+              class="item"
+              :class="{ 'item--active': index === cursor }"
+              @focus="cursor = index"
+              @click="select(index)"
+              @mouseenter="cursor = index"
+            >{{ item.displayName }}</button>
+          </li>
+          <li
+            v-else
+            class="item"
+            role="button"
+            tabindex="0"
+            @focus="cursor = index"
+            @keydown.enter="selectNative(index, $event)"
+            @keydown.space="selectNative(index, $event)"
+            :class="{ 'item--active': index === cursor }"
+            @click="select(index)"
+            @mouseenter="cursor = index"
+          >{{ item.displayName }}</li>
+        </template>
       </ul>
 
       <p class="menu__hint">
@@ -72,7 +81,7 @@
 </template>
 
 <script lang="ts">
-import { defineAsyncComponent, defineComponent, h } from "vue";
+import { defineAsyncComponent, defineComponent, h, markRaw } from "vue";
 import {
   MenuItem,
   MenuPage,
@@ -84,7 +93,7 @@ import {
 import { resolveAsset } from "@/data/assets";
 import { isMenuDown, isMenuUp, type VirtualInput } from "@/game/VirtualController";
 import { inputRouter } from "@/game/InputRouter";
-import { playMenuCue, setMenuMusicDepth, startMenuMusic, stopMenuMusic } from "@/audio/menuAudio";
+import { acquireAudioLease, type AudioLease } from "@/audio/menuAudio";
 import ControlMapper from "./ControlMapper.vue";
 import SceneLoading from "./SceneLoading.vue";
 import dPadIcon from "../../assets/ui/textures/controller/ButtonIcon-N64-D-Pad.svg";
@@ -122,12 +131,18 @@ const ROUTE_CONTROLS = "commissioner.controls";
 const ROUTE_ARENA_VIEWER = "commissioner.arena_viewer";
 const ROUTE_ARENA_EDITOR = "commissioner.arena_editor";
 const SaveData = defineAsyncComponent(() => import("./SaveData.vue"));
+const matchDevItem: MenuItem = {
+  id: "match-dev-tool", displayName: "Match Dev Tool", target: "",
+  instructions: { title: "Match Dev Tool", blocks: [
+    { type: "paragraph", text: "Play Austin vs. AKI Man in RAW is WAR. Press Start to pause and open the match options." },
+  ] },
+};
 
 export default defineComponent({
   name: "MainMenu",
 
   components: { ControlMapper, ArenaViewer, ArenaEditor, SaveData },
-  emits: ["exit"],
+  emits: ["exit", "open-match-dev-tool"],
 
   data() {
     return {
@@ -141,6 +156,7 @@ export default defineComponent({
       saveDataOpen: false,
       status: "",
       stopMenuInput: null as (() => void) | null,
+      audioLease: null as AudioLease | null,
       menuIcons: {
         dPad: dPadIcon,
         a: aIcon,
@@ -160,8 +176,13 @@ export default defineComponent({
       return pageByKey(this.stack[this.stack.length - 1])!;
     },
 
+    visibleItems(): MenuItem[] {
+      return import.meta.env.DEV && this.stack.at(-1) === ROOT_PAGE
+        ? [...this.page.menuItems, matchDevItem] : this.page.menuItems;
+    },
+
     active(): MenuItem | null {
-      return this.page.menuItems[this.cursor] ?? null;
+      return this.visibleItems[this.cursor] ?? null;
     },
 
     heading(): string | null {
@@ -180,27 +201,27 @@ export default defineComponent({
 
   watch: {
     musicDepth(depth: number) {
-      setMenuMusicDepth(depth);
+      this.audioLease?.setMusicDepth(depth);
     },
   },
 
   mounted() {
-    setMenuMusicDepth(this.musicDepth);
+    this.audioLease = markRaw(acquireAudioLease("menu", { musicDepth: this.musicDepth }));
     window.addEventListener("keydown", this.unlockMusic);
     window.addEventListener("pointerdown", this.unlockMusic);
     this.stopMenuInput = inputRouter.openMenu(({ input }) => this.onMappedInput(input));
   },
 
   beforeUnmount() {
-    stopMenuMusic();
+    this.audioLease?.release();
     window.removeEventListener("keydown", this.unlockMusic);
     window.removeEventListener("pointerdown", this.unlockMusic);
     this.stopMenuInput?.();
   },
 
   methods: {
-    unlockMusic() {
-      void startMenuMusic();
+    unlockMusic(event: Event) {
+      if (event.isTrusted) void this.audioLease?.retry();
     },
 
     selectNative(index: number, event: KeyboardEvent) {
@@ -215,7 +236,7 @@ export default defineComponent({
       if (this.showInstructions) {
         if (input !== "z" && input !== "b") return false;
         this.showInstructions = false;
-        playMenuCue("toggle");
+        this.audioLease?.playMenuCue("toggle");
       } else if (isMenuUp(input)) this.move(-1);
       else if (isMenuDown(input)) this.move(1);
       else if (input === "a") this.select(this.cursor);
@@ -226,29 +247,34 @@ export default defineComponent({
     },
 
     move(delta: number) {
-      const count = this.page.menuItems.length;
+      const count = this.visibleItems.length;
       this.cursor = (this.cursor + delta + count) % count;
       this.status = "";
-      playMenuCue("move");
+      this.audioLease?.playMenuCue("move");
     },
 
     toggleInstructions() {
       if (!this.active) return;
       this.showInstructions = !this.showInstructions;
-      playMenuCue("toggle");
+      this.audioLease?.playMenuCue("toggle");
     },
 
     select(index: number) {
       this.cursor = index;
-      const item = this.page.menuItems[index];
+      const item = this.visibleItems[index];
       if (!item) return;
 
       this.status = "";
+      if (import.meta.env.DEV && item.id === matchDevItem.id) {
+        this.audioLease?.playMenuCue("select");
+        this.$emit("open-match-dev-tool");
+        return;
+      }
       const target = resolveTarget(item.target);
 
       if (target.kind === "route" && target.id === "commissioner.save_data") {
         this.saveDataOpen = true;
-        playMenuCue("select");
+        this.audioLease?.playMenuCue("select");
         return;
       }
       if (target.kind === "route" && target.id === "session.exit") { this.$emit("exit"); return; }
@@ -256,39 +282,39 @@ export default defineComponent({
       if (target.kind === "page") {
         this.stack.push(target.key);
         this.cursor = 0;
-        playMenuCue("select");
+        this.audioLease?.playMenuCue("select");
         return;
       }
 
       if (target.id === ROUTE_CONTROLS) {
         this.mapperOpen = true;
-        playMenuCue("select");
+        this.audioLease?.playMenuCue("select");
         return;
       }
 
       if (target.id === ROUTE_ARENA_VIEWER) {
         this.arenaViewerOpen = true;
-        playMenuCue("select");
+        this.audioLease?.playMenuCue("select");
         return;
       }
 
       if (target.id === ROUTE_ARENA_EDITOR) {
         this.arenaEditorOpen = true;
-        playMenuCue("select");
+        this.audioLease?.playMenuCue("select");
         return;
       }
 
       this.status = `${item.displayName} is not implemented yet.`;
-      playMenuCue("deny");
+      this.audioLease?.playMenuCue("deny");
     },
 
     back() {
       // The root page has nowhere to go, so the refusal is what is heard.
-      if (!this.canGoBack) return playMenuCue("deny");
+      if (!this.canGoBack) return this.audioLease?.playMenuCue("deny");
       this.stack.pop();
       this.cursor = 0;
       this.status = "";
-      playMenuCue("back");
+      this.audioLease?.playMenuCue("back");
     },
 
     closeMapper() {

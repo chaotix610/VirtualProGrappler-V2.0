@@ -9,7 +9,7 @@ import type { ClipLibrary } from "@/game/combat/animation";
 import { availableAttack } from "@/game/combat/attackSelection";
 import type { AttackMove } from "@/game/combat/attackSelection";
 import { BODY_RADIUS } from "@/game/combat/collision";
-import { CombatCondition } from "@/game/combat/condition";
+import { CombatCondition, type ConfirmedHitEvent } from "@/game/combat/condition";
 import { CombatTimers } from "@/game/combat/combatTimers";
 import type { Engagement } from "@/game/combat/Engagement";
 import { apronHold, apronLockupPosition, clampLockupTravel, cornerLockupPosition, frontLockupPosition, grabContacts, inRingHold } from "@/game/combat/frontLockup";
@@ -22,7 +22,7 @@ import type { RegionHooks } from "@/game/combat/hooks";
 import { Locomotion } from "@/game/combat/locomotion";
 import { PositionPairs } from "@/game/combat/positionPairs";
 import type { Match } from "@/game/combat/Match";
-import { Mat } from "@/game/combat/mat";
+import { Mat, type MatOptions } from "@/game/combat/mat";
 import { GROUND_GRAPPLE_RANGE } from "@/game/combat/matRules";
 import type { RefereeCount } from "@/game/combat/matRules";
 import type { PairedMoveOptions } from "@/game/combat/pairedMoves";
@@ -37,11 +37,12 @@ import { Turnbuckle } from "@/game/combat/turnbuckle";
 import { STATE } from "@/game/combat/types";
 import type { Wrestler } from "@/game/combat/Wrestler";
 import { combatCatalog } from "@/data/combat/catalog";
-import { clipGap } from "@/data/combat/animations";
+import { clipDefinition, clipGap } from "@/data/combat/animations";
 import { frontGrappleClips } from "@/data/combat/frontGrappleClips";
 import type { FrontClipGap } from "@/data/combat/frontGrappleClips";
 import { groundGrappleClips } from "@/data/combat/groundGrappleClips";
 import { groundSetupPlayback, matReleasePlayback, pinCoverPlayback, rolloverPlayback } from "@/data/combat/matPlayback";
+import type { ActiveMoveIdentity } from "@/data/combat/types";
 import { movementData, ringGeometry } from "@/data/combat/movement";
 
 // UNVERIFIED: HFSM-BLUEPRINT §5.3 and back-corner-counter-packet §7.1–2, 7–9.
@@ -58,6 +59,40 @@ function lockupFiles(hold: Readonly<HoldBits>) {
   if (hold.attackerOnApron) return APRON_TO_RING_LOCKUP;
   if (hold.turnbuckle) return hold.back ? CORNER_BACK_LOCKUP : CORNER_FRONT_LOCKUP;
   return hold.back ? BACK_LOCKUP : FRONT_LOCKUP;
+}
+
+type HitKind = "strike" | "paired" | "dive" | "wrench";
+export type CombatEffect =
+  | (ConfirmedHitEvent & { readonly kind: HitKind })
+  | { readonly kind: "block"; readonly tick: number; readonly target: number };
+
+export interface StrikePreviewHooks {
+  readonly onEffect?: (effect: CombatEffect) => void;
+  readonly refereeCount?: MatOptions["refereeCount"];
+  readonly onDefeat?: MatOptions["onDefeat"];
+}
+
+interface ClipFailure {
+  readonly file: number;
+  readonly path: string | null;
+  readonly dependency: string;
+  readonly error: string;
+}
+
+export interface CombatGap {
+  readonly reason: string;
+  readonly participant: number | null;
+  readonly state: number | null;
+  readonly frame: number | null;
+  readonly move: ActiveMoveIdentity | null;
+  readonly clip: number | null;
+  readonly path: string | null;
+  readonly dependency: string | null;
+  readonly error: string | null;
+}
+
+function clipPath(file: number): string | null {
+  return clipGap(file) ? null : clipDefinition(file).path;
 }
 
 /** Development probe for live combat; pauses at missing move and state selectors. */
@@ -85,6 +120,10 @@ export class StrikePreview {
   blockEffects=0;
   freshCuts=0;
   sandboxRefereeCount:RefereeCount|null=null;
+  private hitKind: HitKind = "wrench";
+  private gap: CombatGap | null = null;
+  private readonly clipFailures = new WeakMap<object, ClipFailure>();
+  private readonly selectedMoves = new WeakMap<Engagement, ActiveMoveIdentity>();
   private readonly loadingMoves=new Set<object>();
   private readonly moveLoads=new WeakMap<Engagement,{slot:number;result:"loading"|FrontClipGap|null}>();
   private readonly groundLoads=new WeakMap<Engagement,{result:"loading"|"missing"|null}>();
@@ -96,11 +135,13 @@ export class StrikePreview {
     private readonly loadMoveClips: (files:readonly number[])=>Promise<void> = async files=>{
       for(const file of files)clips.get(file);
     },
+    hooks: StrikePreviewHooks = {},
   ) {
     this.spirit=new CombatSpirit();
     this.condition=new CombatCondition({
       spirit:this.spirit,
       isSpecialSlot:slot=>Boolean(combatCatalog.slots.get(slot)?.special),
+      onDamage: hooks.onEffect && (event => hooks.onEffect?.(Object.freeze({ ...event, kind: this.hitKind }))),
     });
     const timerCondition=(w:Wrestler)=>this.condition.timerCondition(w);
     this.timers=new CombatTimers(timerCondition);
@@ -180,11 +221,14 @@ export class StrikePreview {
       },
       mat:{rollover:(w,m)=>this.mat.requestRollover(w,m)},
       gettingUpTaunt:(w,m)=>this.taunts.requestGettingUp(w,m),
-      strikeDamage:(target,hit,match)=>{this.strikeEffects++;return this.condition.applyStrikeHit(target,hit,match);},
-      pairedDamage:(move,match)=>{this.pairedEffects++;this.condition.applyPairedHit(move,match);},
+      strikeDamage:(target,hit,match)=>{this.strikeEffects++;return this.hit("strike", () => this.condition.applyStrikeHit(target,hit,match));},
+      pairedDamage:(move,match)=>{this.pairedEffects++;this.hit("paired", () => this.condition.applyPairedHit(move,match));},
       receiverEnd:move=>this.timers.startStun(move.receiver,{type:2}),reactionEnd:w=>this.timers.startStun(w,{type:2}),
       freshCut:w=>{this.freshCuts++;this.condition.markBleeding(w);},
-      blockSpirit:w=>{this.blockEffects++;this.condition.blockSpirit(w);},
+      blockSpirit:(w,_amount,match)=>{
+        this.blockEffects++;this.condition.blockSpirit(w);
+        hooks.onEffect?.(Object.freeze({ kind:"block", tick:match.tick, target:w.index }));
+      },
       tauntSpirit:target=>{this.condition.tauntInterrupted(target);},
       apronCounter:(defender,attacker,match)=>this.positionPairs.sharedApron(1,defender,attacker,match),
       prepareHold:(move,end,match)=>this.mat.prepareHold(move,end,match),
@@ -195,7 +239,7 @@ export class StrikePreview {
         }
         const chained=this.reversals.prepareChainedLink(move,end.slot,match);
         if(chained)return chained;
-        return ()=>{this.nextSlot=end.slot;move.actor.engagement!.move=null;this.stop(move.actor);};
+        return ()=>{this.nextSlot=end.slot;this.stop(move.actor);move.actor.engagement!.move=null;};
       }});
     this.mat=new Mat({
       states:this.motion.states,
@@ -212,7 +256,8 @@ export class StrikePreview {
       spirit:this.spirit,
       condition:this.condition,
       walls:ringGeometry.walls,
-      refereeCount:()=>this.sandboxRefereeCount,
+      refereeCount:hooks.refereeCount ?? (()=>this.sandboxRefereeCount),
+      onDefeat:hooks.onDefeat,
       pinPlayback:(actor,receiver,_match,manual)=>pinCoverPlayback(actor,receiver,manual),
       releasePlayback:matReleasePlayback,
       submissionCrawl:()=>null,
@@ -325,7 +370,7 @@ export class StrikePreview {
       finishApron:(pair,move,match)=>{
         if (move) {
           this.pairedEffects++;
-          this.condition.applyRecordHit(pair.actor,pair.actor,pair.receiver,move.record,move.slot,match);
+          this.hit("paired", () => this.condition.applyRecordHit(pair.actor,pair.actor,pair.receiver,move.record,move.slot,match));
         }
         if (pair.receiver.lastEndCode === 3) this.timers.startStun(pair.receiver,{type:2});
       },
@@ -351,7 +396,7 @@ export class StrikePreview {
       apronStrike:(w,m)=>this.combat.strikes.start(w,m,32,219),
       diveHit:(w,target,move,m)=>{
         this.strikeEffects++;
-        this.condition.applyRecordHit(w,w,target,move.record,move.slot,m);
+        this.hit("dive", () => this.condition.applyRecordHit(w,w,target,move.record,move.slot,m));
         if(target.state!==49) {
           target.setEndPosture(20);
           m.setState(target,49);
@@ -372,11 +417,51 @@ export class StrikePreview {
 
   get loadingMove():boolean { return this.loadingMoves.size>0; }
 
+  discardLoads(): void { this.loadingMoves.clear(); }
+
+  namedGap(): CombatGap | null { return this.gap; }
+
+  activeMove(w: Wrestler): ActiveMoveIdentity | null {
+    const pair = w.engagement;
+    const paired = pair?.move;
+    return paired ? this.moveIdentity(paired.owner, paired.move)
+      : this.mat.activeMove(w) ?? this.combat.strikes.activeMove(w)
+        ?? this.turnbuckle.activeMove(w) ?? this.taunts.activeMove(w)
+        ?? (pair && (pair.kind === "ground" || pair.kind === "lockup") ? this.selectedMoves.get(pair) : null) ?? null;
+  }
+
+  clocks(w: Wrestler) {
+    return Object.freeze({
+      ...this.timers.snapshot(w),
+      lockUpPick: w.engagement?.kind === "lockup" ? w.engagement.pickTimer : null,
+      pin: this.mat.pinSnapshot(w),
+      submission: this.mat.submissionSnapshot(w),
+    });
+  }
+
+  private hit<T>(kind: HitKind, apply: () => T): T {
+    const previous = this.hitKind;
+    this.hitKind = kind;
+    try { return apply(); }
+    finally { this.hitKind = previous; }
+  }
+
+  private moveIdentity(owner: Wrestler, move: AttackMove): ActiveMoveIdentity {
+    return Object.freeze({
+      slot: move.slot, master: move.master.id, record: move.record.id,
+      owner: owner.index, ownerId: owner.profile?.id ?? null,
+      nextSlot: owner.moveset?.continuations.get(move.slot) ?? null,
+    });
+  }
+
   private positionalResource(w: Wrestler, file: number): boolean {
     const current=this.positionalLoads.get(file);
     if(current?.status==="ready")return true;
     if(current?.status==="missing" || clipGap(file)) {
-      this.stop(w,`Missing positional animation ${file}`);
+      const failure = current && this.clipFailures.get(current);
+      this.stop(w,`Missing positional animation ${file}`, failure ?? {
+        file, path: clipPath(file), dependency: "positional animation", error: clipGap(file) ?? "Missing animation",
+      });
       return false;
     }
     if(!current) {
@@ -406,6 +491,7 @@ export class StrikePreview {
   }
 
   private preflightGroundMove(pair:Engagement,owner:Wrestler,attack:AttackMove):"loading"|"missing"|null {
+    this.selectedMoves.set(pair, this.moveIdentity(owner, attack));
     const current=this.groundLoads.get(pair);
     if(current)return current.result;
     const files=groundGrappleClips(owner.moveset!,attack,combatCatalog);
@@ -417,6 +503,7 @@ export class StrikePreview {
   }
 
   private preflightMove(pair:Engagement,choice:LockupMoveChoice,attack:AttackMove):"loading"|FrontClipGap|null {
+    this.selectedMoves.set(pair, this.moveIdentity(choice.owner, attack));
     const current=this.moveLoads.get(pair);
     if(current?.slot===choice.slot) {
       if(current.result!=="loading")this.moveLoads.delete(pair);
@@ -444,6 +531,7 @@ export class StrikePreview {
     // Every selection stages for one update, including a warm cache. Match time
     // is paused between those updates while the browser fetches the selected files.
     const request:{slot:number;result:"loading"|FrontClipGap|null}={slot:choice.slot,result:"loading"};
+    this.clipFailures.delete(pair);
     this.moveLoads.set(pair,request);
     this.stageClips(pair,files,gap=>{request.result=gap;});
     return "loading";
@@ -465,14 +553,33 @@ export class StrikePreview {
     this.loadingMoves.add(pair);
     const entries=[...files];
     void Promise.allSettled(entries.map(async ([file])=>this.loadMoveClips([file]))).then(results=>{
+      if (!this.loadingMoves.has(pair)) return;
       const failed=results.findIndex(result=>result.status==="rejected");
+      const rejected = results[failed];
+      if (rejected?.status === "rejected") {
+        const [file, dependency] = entries[failed];
+        this.clipFailures.set(pair, Object.freeze({
+          file, path: clipPath(file), dependency,
+          error: rejected.reason instanceof Error ? rejected.reason.message : String(rejected.reason),
+        }));
+      }
       complete(failed===-1 ? null : entries[failed][1]);
       this.loadingMoves.delete(pair);
     });
   }
 
-  private stop(w:Wrestler,reason:string|null=null):void {
-    if(this.handoff===null){this.handoff=w.index;this.handoffState=w.state;this.handoffReason=reason;}
+  private stop(w:Wrestler,reason:string|null=null, failure = w.engagement ? this.clipFailures.get(w.engagement) : undefined):void {
+    if(this.handoff!==null) return;
+    this.handoff=w.index;this.handoffState=w.state;this.handoffReason=reason;
+    const clip = failure?.file ?? w.body?.animation?.clip.file ?? null;
+    this.gap = Object.freeze({
+      reason: reason ?? (this.nextSlot === null ? "Unresolved move handoff" : `Missing continuation slot ${this.nextSlot}`),
+      participant: w.index, state: w.state, frame: w.frame, move: this.activeMove(w),
+      clip,
+      path: failure?.path ?? (clip === null ? null : clipPath(clip)),
+      dependency: failure?.dependency ?? reason?.replace(/^Missing /, "") ?? null,
+      error: failure?.error ?? null,
+    });
   }
   private matGap(w:Wrestler,match:Match,gap:string):void {
     // Let an already-armed automatic strike resolve before pausing its target's missing selector.
@@ -480,11 +587,12 @@ export class StrikePreview {
   }
   reset():void {
     this.spirit.reset();this.condition.reset();this.mat.reset();
-    this.loadingMoves.clear();
+    this.discardLoads();
     for (const [file, request] of this.positionalLoads) {
       if (request.status !== "ready") this.positionalLoads.delete(file);
     }
     this.sandboxRefereeCount=null;
+    this.gap=null;
     this.handoff=null;this.handoffState=null;this.nextSlot=null;this.handoffReason=null;
     this.strikeEffects=0;this.pairedEffects=0;this.wrenchEffects=0;this.blockEffects=0;this.freshCuts=0;
   }

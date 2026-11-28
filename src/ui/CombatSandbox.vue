@@ -155,6 +155,7 @@ import type { AnimationClip } from "@/game/combat/animation";
 import type { RingGeometry } from "@/game/combat/geometry";
 import type { combatCatalog as CombatCatalog } from "@/data/combat/catalog";
 import type { StrikePreview } from "./combat/strikePreview";
+import type { createMatch, PreparedMatch } from "./combat/matchBootstrap";
 import { MAT_HEIGHT } from "@/game/combat/location";
 
 defineEmits<{ back: [] }>();
@@ -177,6 +178,7 @@ const movement = ref(false);
 const loading = ref(false);
 const sceneCanvas = ref<HTMLCanvasElement>();
 let motion: Locomotion | undefined;
+let strikeSetup: { create: typeof createMatch; prepared: PreparedMatch } | undefined;
 const strikePreview = shallowRef<StrikePreview | null>(null);
 const handoff = ref<number|null>(null);
 const simulationFailed = ref(false);
@@ -388,9 +390,9 @@ function reset(): boolean {
   try {
     const value = seed.value.trim();
     if (!value) throw new Error("Enter an unsigned 64-bit seed.");
-    strikePreview.value?.reset();simulationFailed.value=false;sandboxCount.value=false;
+    const matchSeed = BigInt(value);
+    const probe = new SeededRng(matchSeed); // Validate before changing the current input route.
     const activeMotion = movement.value ? motion : undefined;
-    const next = new Match({ seed: BigInt(value), states: activeMotion?.states, animation: activeMotion });
     const positions = [{ x:-110,z:110 },{ x:110,z:110 },{ x:-110,z:-110 },{ x:110,z:-110 }];
     const writers = layout();
     if (participantCount !== writers.length) {
@@ -402,17 +404,34 @@ function reset(): boolean {
     }
     inputSession.setPhase(phase.value);
     inputSession.reset();
-    for (const [index] of writers.entries()) {
-      const data=catalog.value?.wrestlers[index];
-      next.addWrestler({ source: inputSession.sourceFor(index as WrestlerIndex), state: activeMotion ? 1 : 0,
-        regions: strikePreview.value ? strikePreview.value.regions : undefined,
-        profile:data?.profile,moveset:data?.moveset,
-        body: activeMotion ? { position: { ...positions[index], y:MAT_HEIGHT }, yaw:0, speed:(data?.profile.parameters[0] ?? 2) as 1|2|3, movementStyle:0 } : undefined });
+    const rows = writers.map((_, index) => {
+      const data = catalog.value?.wrestlers[index];
+      return {
+        profile: data?.profile, moveset: data?.moveset,
+        source: inputSession.sourceFor(index as WrestlerIndex),
+        setup: { position: { ...positions[index], y: MAT_HEIGHT }, yaw: 0,
+          speed: (data?.profile.parameters[0] ?? 2) as 1 | 2 | 3, movementStyle: 0 },
+      };
+    });
+    if (movement.value && strikeSetup) {
+      const run = strikeSetup.create(strikeSetup.prepared, rows.map(row => ({
+        ...row, profile: row.profile!, moveset: row.moveset!,
+      })), matchSeed);
+      strikePreview.value?.reset();
+      strikePreview.value = run.runtime;
+      match = run.match;
+    } else {
+      const next = new Match({ seed: matchSeed, states: activeMotion?.states, animation: activeMotion });
+      for (const { setup, ...row } of rows) {
+        next.addWrestler({ ...row, state: activeMotion ? 1 : 0, body: activeMotion ? setup : undefined });
+      }
+      activeMotion?.initializeFocus(next);
+      strikePreview.value?.reset();
+      strikePreview.value = null;
+      match = next;
     }
-    activeMotion?.initializeFocus(next);
-    match = next;
+    simulationFailed.value=false;sandboxCount.value=false;
     clock = new FixedTick(updateSimulation);
-    const probe = new SeededRng(match.rng.seed);
     preview.value = Array.from({ length: 6 }, () => probe.draw()).join(", ");
     lastTime = null;
     error.value = "";
@@ -426,7 +445,7 @@ function reset(): boolean {
 
 async function loadMovement() {
   loading.value = true;
-  const previousMotion=motion,previousStrike=strikePreview.value,previousMovement=movement.value;
+  const previousMotion=motion,previousSetup=strikeSetup,previousMovement=movement.value;
   try {
     const [{ loadLocomotionClips, jointParents }, { movementData, ringGeometry }, { Locomotion }, { CombatDebugScene }] = await Promise.all([
       import("@/data/combat/animations"), import("@/data/combat/movement"), import("@/game/combat/locomotion"), import("@/renderer/CombatDebugScene"),
@@ -434,9 +453,9 @@ async function loadMovement() {
     const clips = await loadLocomotionClips();
     if (disposed) return;
     motion = new Locomotion({ data:movementData, geometry:ringGeometry, clips });
-    strikePreview.value=null;
+    strikeSetup=undefined;
     movement.value = true;
-    if (!reset()) { motion=previousMotion;strikePreview.value=previousStrike;movement.value=previousMovement;return; }
+    if (!reset()) { motion=previousMotion;strikeSetup=previousSetup;movement.value=previousMovement;return; }
     await nextTick();
     mountRenderer(CombatDebugScene, ringGeometry, jointParents);
   } catch (reason) {
@@ -448,38 +467,30 @@ async function loadMovement() {
 }
 
 function showInputOnly() {
-  const previousStrike=strikePreview.value;
-  strikePreview.value=null;
   movement.value = false;
-  if (!reset()) { movement.value=true;strikePreview.value=previousStrike;return; }
+  if (!reset()) { movement.value=true;return; }
+  strikeSetup=undefined;
   debugScene?.dispose(); debugScene = undefined;
 }
 
 async function loadStrikes() {
   loading.value=true;
-  const previousMotion=motion,previousStrike=strikePreview.value,previousMovement=movement.value;
+  const previousSetup=strikeSetup,previousMovement=movement.value;
   try {
-    const [{combatCatalog},{loadStrikeClips},{StrikePreview},{jointParents},{ringGeometry},{CombatDebugScene}]=await Promise.all([
-      import("@/data/combat/catalog"),import("@/data/combat/strikeClips"),import("./combat/strikePreview"),
+    const [{combatCatalog},bootstrap,{jointParents,clipLoader},{ringGeometry},{CombatDebugScene}]=await Promise.all([
+      import("@/data/combat/catalog"),import("./combat/matchBootstrap"),
       import("@/data/combat/animations"),import("@/data/combat/movement"),import("@/renderer/CombatDebugScene"),
     ]);
-    const [clips,radii]=await Promise.all([
-      loadStrikeClips(combatCatalog.wrestlers.slice(0,4).map(w=>w.moveset),combatCatalog),
-      loadHitRadii(),
-    ]);
+    const prepared = await bootstrap.prepareMatch(combatCatalog.wrestlers.slice(0,4),
+      movesets => bootstrap.loadSandboxCombat(movesets, loadHitRadii()));
     if(disposed)return;
-    const probe=new StrikePreview(clips,radii,file=>{
-      const placement=combatCatalog.clip(file).placement;
-      if(!placement)throw new Error(`Animation file ${file} lacks paired placement (MOVE-SYSTEM §6.2). Reset to restart the preview.`);
-      return placement;
-    },clips.load);
     catalog.value=combatCatalog;
-    const {clipLoader}=await import("@/data/combat/animations");loadClip=clipLoader();
-    strikePreview.value=probe;motion=probe.motion;movement.value=true;
-    if(!reset()){motion=previousMotion;strikePreview.value=previousStrike;movement.value=previousMovement;return;}
+    loadClip=clipLoader();
+    strikeSetup={ create: bootstrap.createMatch, prepared };movement.value=true;
+    if(!reset()){strikeSetup=previousSetup;movement.value=previousMovement;return;}
     await nextTick();
     mountRenderer(CombatDebugScene, ringGeometry, jointParents);
-    debugScene?.setHitRadii(radii);
+    debugScene?.setHitRadii(prepared.radii);
   } catch(reason) {error.value=reason instanceof Error?reason.message:String(reason);}
   finally {loading.value=false;}
 }

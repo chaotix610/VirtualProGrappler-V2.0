@@ -19,6 +19,7 @@ export interface MatchArenaOverlays extends CombatOverlays { floorWalls: boolean
 export interface MatchArenaSceneOptions {
   readonly signal?: AbortSignal;
   readonly onStatus?: (index: number, status: CharacterStatus) => void;
+  readonly onResize?: () => void;
   /** Supply a headless engine for inspection. This scene owns its disposal. */
   readonly engine?: AbstractEngine;
   readonly loadCharacter?: (scene: Scene, path: string, signal: AbortSignal) => Promise<AssetContainer>;
@@ -82,6 +83,7 @@ export class MatchArenaScene {
       this.resize = new ResizeObserver(() => {
         this.engine.resize();
         this.fitCamera();
+        options.onResize?.();
       });
       this.resize.observe(canvas);
     }
@@ -125,6 +127,19 @@ export class MatchArenaScene {
     if (!this.ready || this.disposed) return;
     this.characters.overlays = this.overlays;
     this.characters.applyPoses(wrestlers, alpha);
+    if (!this.orbitEnabled) {
+      const base = this.preset.camera[this.cameraMode].radius;
+      const ringEdge = ringGeometry.ringside!.apron.radial * METRES_PER_GAME_UNIT;
+      const reach = Math.max(ringEdge, ...wrestlers.map(({ body }) => {
+        const current = body?.pose[0];
+        if (!current) return 0;
+        const previous = body.previousPose[0] ?? current;
+        const x = previous.x + (current.x - previous.x) * alpha;
+        const z = previous.z + (current.z - previous.z) * alpha;
+        return Math.max(Math.abs(x), Math.abs(z)) * METRES_PER_GAME_UNIT;
+      }));
+      this.camera.radius = Math.min(this.preset.orbit.radius[1], base + (reach - ringEdge) * 1.75);
+    }
     this.floorWalls.setEnabled(this.overlays.floorWalls);
     this.scene.render();
   }

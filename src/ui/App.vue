@@ -4,8 +4,9 @@
   <ExitSession v-else-if="exitOpen" @cancel="exitOpen = false" @exit="exitOpen = false; ended = true" />
   <div v-else-if="ended" class="session-screen"><h1>Session ended</h1><button @click="ended = false">Return to Main Menu</button></div>
   <CombatSandbox v-else-if="combatOpen" @back="combatOpen = false" />
+  <MatchDevTool v-else-if="development && matchOpen" @exit="closeMatch" />
   <template v-else>
-    <MainMenu @exit="exitOpen = true" />
+    <MainMenu @exit="exitOpen = true" @open-match-dev-tool="development && (matchOpen = true)" />
     <button v-if="development" class="combat-shortcut" @click="combatOpen = true">Combat sandbox</button>
   </template>
   <div v-if="saves.status.ready && (saves.status.mode === 'temporary' || saves.status.error)" class="storage-status" role="status">
@@ -22,18 +23,35 @@ import { saves, startSaves } from "@/data/save/runtime";
 
 export default defineComponent({
   name: "App",
-  components: { MainMenu, ExitSession, CombatSandbox: defineAsyncComponent(() => import("./CombatSandbox.vue")) },
+  components: {
+    MainMenu, ExitSession,
+    CombatSandbox: defineAsyncComponent(() => import("./CombatSandbox.vue")),
+    ...(import.meta.env.DEV ? { MatchDevTool: defineAsyncComponent(() => import("./MatchDevTool.vue")) } : {}),
+  },
   data() {
+    const params = new URLSearchParams(window.location.search);
+    const combat = import.meta.env.DEV && params.get("combat") === "1";
     return {
       saves: markRaw(saves),
       exitOpen: false,
       ended: false,
       development: import.meta.env.DEV,
-      combatOpen: import.meta.env.DEV && new URLSearchParams(window.location.search).get("combat") === "1",
+      combatOpen: combat,
+      matchOpen: import.meta.env.DEV && !combat && params.get("match") === "1",
     };
   },
   mounted() { inputRouter.start(); },
   beforeUnmount() { inputRouter.dispose(); },
+  methods: {
+    closeMatch() {
+      this.matchOpen = false;
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("match", "1")) {
+        url.searchParams.delete("match", "1");
+        window.history.replaceState(window.history.state, "", url);
+      }
+    },
+  },
   created() {
     // Save startup is intentionally asynchronous. The template shows a
     // loading screen until the coordinator has either opened IndexedDB or
