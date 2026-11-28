@@ -1,7 +1,10 @@
 # Combat implementation decisions
 
-Updated **2026-11-28**. All ten work packages (**A–J**) of the
-[implementation plan](../IMPLEMENTATION-PLAN.md) are complete and integrated:
+Updated **2026-11-28**. All ten work packages (**A–J**), the **Skinned-Mesh
+Combat Renderer & AKI Man Austin-rig rebuild**, **Local Multiplayer (P1–P4
+Controllers)**, and the **Match Dev Tool (Austin vs. AKI Man in RAW is WAR)**
+of the [implementation plan](../IMPLEMENTATION-PLAN.md) are complete and
+integrated:
 the tick/input foundation (M1), ring locomotion (M2), reference data pipeline
 (M3), strikes/reactions/guards/counters with approved `15021`/`15023` placement
 (M4), front/back/mat-side-corner/apron lock-ups (`11905–11914`, `11917–11928`),
@@ -28,11 +31,12 @@ alignment, and the unauthored CPU/director specs.
 
 For a new session, use [the project handoff](../HANDOFF.md) for the exact
 79-leaf preview registry, current validation, source-input checklist and
-ordered next steps. **Sections 1–4 describe current decisions/gaps; §§5–32 are
+ordered next steps. **Sections 1–4 describe current decisions/gaps; §§5–34 are
 dated checkpoints**, with test counts and module availability at that point in
-time. The current integrated baseline is **687 unit tests passed in 41 files**
-on 2026-11-28. Typecheck, a temporary-output production build, and **25/25**
-headless Playwright Chromium/WebGL combat tests pass.
+time. The current integrated baseline is **794 unit tests passed in 50 files**
+on 2026-11-28. Typecheck, a temporary-output production build, **40/40**
+headless Playwright Chromium/WebGL combat tests, and **15/15** production
+Chromium persistence/multiplayer tests pass.
 
 This records the kickoff decisions and the remaining questions. The owning specs
 contain the agreed rules: [HFSM-BLUEPRINT.md](HFSM-BLUEPRINT.md),
@@ -1369,3 +1373,99 @@ interactively.
   - Invariants verified: zero `@babylonjs/*` imports in `src/game/`, zero
     production callers of `grappleResources.ts`, zero edits to
     `data/reference/*`, `data/animations/*`, `dist/`, or `node_modules/`.
+
+## 34. Match Dev Tool (Austin vs. AKI Man in RAW is WAR) and Local Multiplayer (P1–P4) — 2026-11-28
+
+- **Delegated execution:** under Orca run `run_e2307e6c9333` on branch
+  `chaotix610/coordinate-project-implementation` (fast-forwarded to `910c58a7`),
+  three parallel Stage 1 passes delivered the Match Dev Tool architecture
+  contract (`6b342317`, [MATCH-DEV-TOOL-CONTRACT.md](MATCH-DEV-TOOL-CONTRACT.md)),
+  the Local Multiplayer & Controller Mapping contract (`3ea6ae31`,
+  [MULTIPLAYER-CONTROLS-CONTRACT.md](../settings/MULTIPLAYER-CONTROLS-CONTRACT.md)),
+  and the Blender 5.0.1 + Babylon 9.30 RAW is WAR arena alignment packet
+  (`d60470a9`, [raw-arena-alignment-packet.md](../animations/raw-arena-alignment-packet.md)
+  with `analysis.json`, 11 reproducible scripts, and 3 contact sheets).
+- **Approved user decisions (2026-11-28):** the user approved all recommended
+  Stage 1 defaults (**DEV-D1–D8**, **MP-D1–D9**, **ARENA-D1–D15**):
+  - **DEV-D1–D8:** restore authored `data/characters/aki_man.json` (`8,021` bytes,
+    SHA-256 `7b8d1c58...`) with authored attribute/billed-weight precedence and
+    read-only Austin donor moveset (`367` distinct startup clips = `320` shared +
+    `47` Austin-specific); retain shared legacy `assets/characters/models/legacy/aki_man_2x.glb`
+    hit radii in both tools until CHAR-02 (`DEV-D2` Option A); strict bundled-only
+    `bundledArenaById("raw")` loading (`DEV-D3`); elevated hard-cam preset with
+    dev orbit toggle and overlays Off by default (`DEV-D4`); P1 Start pause freeze,
+    release/center input gating, unresolved `34`/`80` cancellation on writer/phase
+    boundaries, and `CPU` disabled/programmatically rejected (`DEV-D5`);
+    development-only `30/60/90` eligible pin-hold ordinal referee cadence, first
+    `Mat.onDefeat` capture, and named-gap priority (`DEV-D6`); HUD/SFX/BGM On and
+    Dev Outputs Off with memory-only lifetimes and token-scoped `menuAudio.ts`
+    leases (`DEV-D7`); dev-only root Main Menu **Match Dev Tool** action +
+    `?match=1` (`?combat=1` takes precedence, confirmed Exit clears `match=1`,
+    production ignores both, `DEV-D8`).
+  - **MP-D1–D9:** one active device per P1–P4 slot (`P1` Keyboard & Mouse default,
+    switchable to a gamepad; `P2–P4` unassigned gamepad-only; duplicate-owner
+    rejection); W3C Standard Gamepad preset (`data/settings/gamepad-control-mappings.json`),
+    dual-family fresh/reset P1 + P1 gamepad-only reset; session-only device
+    assignments (zero hardware IDs in saves/backups); disconnect reservation with
+    **explicit rejoin** and release/center gating; `DATABASE_VERSION = 2`,
+    `FORMAT_VERSION = 2`, `WORKSPACE_VERSION = 3`, `COMPONENTS.controls = 2`
+    (`data/settings/controls/p1..p4.json`) with full v1 & v2 IndexedDB and `.vpg`
+    migration/restore compatibility; isolated per-slot `ControlMapper.vue` capture
+    and per-slot JSON export; P1-owned menu/pause navigation; default 4-wrestler
+    Single-pad `CombatSandbox` plus Local multiplayer (2) & (4) modes; and shared
+    input reset + unresolved `34`/`80` cancellation (`InputHistory.reset`,
+    `Wrestler.resetInput`, `StrikePreview.cancelPendingDecision`).
+  - **ARENA-D1–D15:** load RAW into the right-handed match scene with `loadArena`
+    unchanged (`0 m` mirror error across 110 meshes, `ArenaViewer`/`ArenaEditor`
+    left-handed untouched); identity orientation; **B2** split `TransformNode`
+    wrappers (`ring_platform` uniform `0.825314` skirt, `ring_turnbuckles`
+    `0.828694`, `ring_ropes_x`/`ring_ropes_z` `0.828694 × 0.760197`, `environment`
+    `0.833333` with floor at `y = 0`, detached billboards parented to `environment`,
+    and `ring-steps` nodes rotated/scaled `0.700389` onto sim corners `c0/c2`);
+    accept far-barricade/announce-table gap (`-5.26 m` vs sim `-6.90 m`, logged for
+    future asset follow-up with `Floor walls` overlay toggle), `±2.80` skirt line,
+    and `12005` clip wall-crash overshoot; default hard cam `α = -90°, β = 1.24,
+    r = 11.0, target = (0, 1.8, 1.5)` (note: P1 at `x = -110` sits screen-right in
+    RH stage-facing view with world-relative D-pad preserved) plus `{stageWide,
+    highAngle}` presets & dev orbit toggle; split lighting **D** (arena `hemi 1.0`,
+    wrestlers Setup B with key `(0.35, -0.8, +0.6)` via `includedOnlyMeshes`);
+    keep `lightCardBloom`; zero simulation, hit-bound, or GLB asset mutations.
+- **Stage 2 implementation commits (disjoint parallel 2A + 2B, then 2C):**
+  - **Stage 2B (`efbd2ef3`, from `e2de4980`):** `data/characters/aki_man.json`,
+    `src/data/combat/{profiles,types,matchDevFixture}.ts`, `src/data/arenas.ts`
+    (`bundledArenaById`), `src/game/combat/{condition,mat,strikes,taunts,turnbuckle}.ts`
+    (confirmed-damage callback, per-pin eligible referee ordinal, active move/mat
+    readbacks), `src/renderer/{ArenaLoader,matchArenaPresets,MatchArenaScene,CombatCharacterViews,CombatDebugScene}.ts`,
+    `src/audio/menuAudio.ts` (token-scoped `AudioLease` + SFX/BGM gains + impact
+    cues), and unit tests (`matchDevFixture`, `matchArenaScene`, `matchAudio`).
+  - **Stage 2A (`dbe4ea1a`, from `bbc7f55e`):** `src/game/InputRouter.ts`,
+    `src/game/VirtualController.ts`, `src/game/combat/input/inputWords.ts`,
+    `src/game/combat/Wrestler.ts`, `src/ui/combat/strikePreview.ts`,
+    `data/settings/gamepad-control-mappings.json`, `src/data/controls.ts`,
+    `data/schemas/{player-control-mappings,save-v3,backup-v2-controls-v2}.schema.json`,
+    `src/data/save/{types,validation,migrations,archive,runtime}.ts`,
+    `src/ui/{App,MainMenu,ControlMapper,ArenaEditor,ArenaViewer,SaveData,CombatSandbox}.vue`,
+    `src/ui/menuForm.ts`, `docs/settings/save-storage.md`, and unit + browser tests
+    (`inputRouter`, `gamepadMock`, `multiplayer-controls.spec.ts`,
+    `multiplayer-input.spec.ts`).
+  - **Stage 2C (`086b892f`, from `48d4bb31`):** `src/ui/combat/matchBootstrap.ts`,
+    `src/ui/combat/strikePreview.ts`, `src/ui/CombatSandbox.vue` (full-strike path
+    routed through shared bootstrap), `src/ui/{App,MainMenu,MatchDevTool}.vue`,
+    `src/ui/combat/{MatchDevPause,MatchParticipantHud,MatchDevOutputs}.vue`,
+    `src/ui/combat/{matchDevSession,matchDevInput,matchDevSnapshots}.ts`, and tests
+    (`matchBootstrap`, `matchDevSession`, `matchDevInput`, `match-dev-tool.spec.ts`).
+- **Integrated Validation on `gramma` (`086b892f`):**
+  - `npm run typecheck`: **passed** (`vue-tsc --noEmit`)
+  - `npm test -- --maxWorkers=2`: **794 passed (50 files)**
+  - Temporary Vite production build (`/tmp/vpg-gramma-final-build`): **passed**
+    (tracked `dist/` unchanged)
+  - `npm run test:browser:combat` (Chromium 1254, single uninterrupted pass):
+    **40/40 passed** (25 Packages A–J gameplay + 6 Skinned-Mesh Renderer + 3 Local
+    Multiplayer Input + 6 Match Dev Tool acceptance; zero page/console/WebGL errors)
+  - Production Chromium persistence & multiplayer suite (`tests/browser/*.spec.ts`):
+    **15/15 passed** (13 S1–S3 saves/arenas/images + 2 ControlMapper/v3/v2
+    multiplayer persistence tests; `dist/` restored clean)
+  - Invariants verified: zero `@babylonjs/*` or `.csv` imports in `src/game/`,
+    zero production callers of `grappleResources.ts`, zero edits to
+    `data/reference/*`, `assets/environments/*`, `assets/animations/*`, `dist/`,
+    or `node_modules/`. Physical-controller hardware smoke testing remains manual.

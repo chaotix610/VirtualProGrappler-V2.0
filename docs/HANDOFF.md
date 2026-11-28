@@ -5,12 +5,17 @@ integration status and the test baseline updated **2026-11-28**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. The last full baseline is **720 passing unit tests in
-43 files** (2026-11-28): **Packages A, B, C, D, E, G, H (Increments 1 & 2), I
-and J**, plus the **Skinned-Mesh Combat Renderer & AKI Man Austin-rig rebuild**,
-are complete, and the **Package F** development-Chromium target passes
-**31 real-input combat & WebGL alignment tests** (25 gameplay + 6 skinned-renderer
-alignment, hot-swap, overlay and per-player fallback tests) covering both reviewed
+review, with their dates. The last full baseline is **794 passing unit tests in
+50 files** (2026-11-28): **Packages A, B, C, D, E, G, H (Increments 1 & 2), I
+and J**, the **Skinned-Mesh Combat Renderer & AKI Man Austin-rig rebuild**,
+**Local Multiplayer (P1–P4 Controllers, Workspace v3 / Controls v2)**, and the
+**Match Dev Tool (Austin vs. AKI Man in RAW is WAR)** are complete. The
+**Package F** development-Chromium target passes **40 real-input combat & WebGL
+tests** (25 Packages A–J gameplay + 6 skinned-renderer alignment, hot-swap,
+overlay & fallback + 3 local multiplayer input + 6 Match Dev Tool acceptance),
+and the production Chromium persistence/multiplayer suite passes **15/15 tests**
+(13 S1–S3 save/arena/image + 2 multiplayer ControlMapper/migration/backup tests).
+Covered combat flows include both reviewed
 strike counters, front/back/mat-side-corner/apron lock-ups (`11905–11914`,
 `11917–11928`), apron attempts (`11902/11903`), moves, defender-owned back &
 apron reversals (`84/85`, `148/152`), `t9` front & corner reversals (`131/133 → 85`),
@@ -24,14 +29,18 @@ corner continuation, floor slide-in `11853`, whipped floor wall crash `21`
 running-`L` `11850 → 11851` duck-around, Irish whip `11/12 → 3 → 4` rebounds/
 counters (`25/26`), turnbuckle climbs `10` / perch `12092` / top-rope & apron
 taunts (`233/234`) / dives (`256/271`), tree of woe `62/63 → 52`, ringside/
-apron grapple `156/157` (slot `154`), and skinned-mesh WebGL alignment
+apron grapple `156/157` (slot `154`), skinned-mesh WebGL alignment
 (`0.562 µm` max joint error, `0.394 µm` across `15020/15021 → 15022/15023`,
-`0.143 µm` midpoint bone-length error).
+`0.143 µm` midpoint bone-length error), P1–P4 independent device routing, and
+Austin vs. AKI Man in the B2-aligned RAW is WAR arena with pause/HUD/audio/Dev
+Outputs/deterministic reset.
 See [current work](#current-work-and-delegation) and
-[decision log §33](combat/IMPLEMENTATION-DECISIONS.md#33-skinned-mesh-combat-renderer-and-aki-man-rig-rebuild--2026-11-28).
-The [persistence roadmap](#persistence-roadmap) now has **S1–S3 implemented**:
-IndexedDB settings/user arenas, recovery drafts, local save management,
-imported texture images, `.vpg` backup/restore and explicit Exit reminders.
+[decision log §34](combat/IMPLEMENTATION-DECISIONS.md#34-match-dev-tool-austin-vs-aki-man-in-raw-is-war-and-local-multiplayer-p1p4--2026-11-28).
+The [persistence roadmap](#persistence-roadmap) now has **S1–S3 implemented**
+(upgraded to **Workspace v3 / Controls component v2** with full v1/v2 backward
+compatibility): IndexedDB P1–P4 controls/audio/user arenas, recovery drafts,
+local save management, imported texture images, `.vpg` backup/restore and
+explicit Exit reminders.
 
 ## Read first
 
@@ -40,13 +49,15 @@ imported texture images, `.vpg` backup/restore and explicit Exit reminders.
    build order**; then all five companion specs linked there.
 3. [Settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions)
    and [open questions](combat/IMPLEMENTATION-DECISIONS.md#4-questions-still-open).
-   §§5–33 of that log are dated implementation/review checkpoints.
+   §§5–34 of that log are dated implementation/review checkpoints.
 4. [Resource layout](resource-layout.md), [animation guide](animations/README.md)
    and [counter placement review](animations/strike-counter-placement-review.md).
 5. [Save-system plan](settings/save-file-plan.md): agreed storage/backup
    behavior, application tasks S1–S5 and feature release gates.
-   The [storage contract](settings/save-storage.md) records the implemented v2
-   database/workspace/backup details and v1 compatibility.
+   The [storage contract](settings/save-storage.md) records the implemented
+   database v2 / workspace v3 / backup format v2 (controls v2) details and v1/v2
+   compatibility. See also [MULTIPLAYER-CONTROLS-CONTRACT.md](settings/MULTIPLAYER-CONTROLS-CONTRACT.md)
+   and [MATCH-DEV-TOOL-CONTRACT.md](combat/MATCH-DEV-TOOL-CONTRACT.md).
 6. [Agent implementation plan](IMPLEMENTATION-PLAN.md): work packages,
    Sol/Blender-enabled Opus assignments, dependencies and evidence gates.
 
@@ -110,8 +121,22 @@ npm run build
 npm run test:browser:combat
 ```
 
-The dev server defaults to `http://localhost:8080`. Open the **Combat sandbox**
-development shortcut or `http://localhost:8080/?combat=1`.
+The dev server defaults to `http://localhost:8080`.
+- Open the **Match Dev Tool** from the development root Main Menu or
+  `http://localhost:8080/?match=1` (Austin vs. initially Idle AKI Man in
+  B2-aligned RAW is WAR; P1 Start opens pause with Opponent Control
+  `Idle / Controller 2 / CPU (disabled)`, independent `Sound Effects` &
+  `Background Music`, `HUD`, camera presets & dev orbit, 4 debug overlays,
+  9 read-only `Dev Outputs` panels, `Reset match`, and confirmed `Exit`).
+- Open the **Combat sandbox** development shortcut or
+  `http://localhost:8080/?combat=1` (`?combat=1` takes precedence if both query
+  flags are set; production builds ignore both). The sandbox defaults to
+  4-wrestler Single-pad mode and also offers **Local multiplayer (2)** and
+  **Local multiplayer (4)** routed through `InputRouter`.
+- **Commissioner → Controls** maps **P1–P4** independently with per-slot device
+  assignment (P1 Keyboard & Mouse default; P2–P4 gamepad-only), isolated device
+  capture, explicit disconnect rejoin, Standard Gamepad defaults, and per-slot
+  JSON export.
 
 - Input-only mode registers **0**. **Load ring locomotion** adds **1, 2, 3, 4,
   5, 48**. **Inspect combat data** loads the inspector and on-demand sample
@@ -180,7 +205,7 @@ posture rules.
 
 |Responsibility|Files|
 |---|---|
-|Virtual devices and sampled words|`src/game/VirtualController.ts`, `src/game/combat/input/`|
+|Virtual devices, P1–P4 routing and sampled words|`src/game/InputRouter.ts`, `src/game/VirtualController.ts`, `src/game/combat/input/`, `src/data/controls.ts`, `data/settings/{control-mappings,gamepad-control-mappings}.json`|
 |Scheduling, HFSM and pair ownership|`src/game/combat/{fixedTick,Match,Wrestler,Engagement,stateRegistry,hooks}.ts`|
 |Locomotion, bounds, location, samples|`src/game/combat/{locomotion,body,collision,geometry,location,animation}.ts`|
 |Strike composition/execution|`src/game/combat/{strikeCombat,strikeInput,strikes,attackSelection,strikeGeometry,reactions,reactionRules,guard,guardRules,strikeCounters}.ts`|
@@ -191,9 +216,10 @@ posture rules.
 |Reversals and running/grapple defenses|`src/game/combat/{reversalRules,reversals}.ts`, `src/data/combat/reversalVariants.ts`|
 |Ground grapples, pins, submissions and rollover|`src/game/combat/{matRules,mat,matSelectors,matPlayback}.ts`, `tests/combat/mat.test.ts`; on-demand ground clips in `src/data/combat/groundGrappleClips.ts`|
 |Ring transits, apron/floor, whips, climbs/dives, apron grapples|`src/game/combat/{positionPairs,turnbuckle}.ts`, `src/game/combat/{locomotion,location,geometry,taunts}.ts`; tests in `tests/combat/{ringTransit,ringPositions}.test.ts`|
-|Reference loading/normalization|`src/data/combat/`; `referenceExpectations.ts` is a test oracle only; preview preload list in `src/data/combat/strikeClips.ts`|
-|Preview composition and UI|`src/ui/combat/strikePreview.ts`, `src/ui/CombatSandbox.vue`|
-|Babylon visualization|`src/renderer/CombatDebugScene.ts`, `src/renderer/CombatCharacterRig.ts`, `src/data/combat/skeleton.ts`; character rig rebuild tool `tools/rebuild-character-on-austin-rig.mjs`|
+|Reference loading/normalization & Match Dev fixture|`src/data/combat/`; `matchDevFixture.ts` (Austin + `data/characters/aki_man.json`); `referenceExpectations.ts` is a test oracle only; preview preload list in `src/data/combat/strikeClips.ts`|
+|Shared match bootstrap, Sandbox and Match Dev Tool UI|`src/ui/combat/{matchBootstrap,strikePreview,matchDevSession,matchDevInput,matchDevSnapshots}.ts`, `src/ui/combat/{MatchDevPause,MatchParticipantHud,MatchDevOutputs}.vue`, `src/ui/{CombatSandbox,MatchDevTool}.vue`|
+|Babylon visualization|`src/renderer/{CombatDebugScene,CombatCharacterViews,CombatCharacterRig,MatchArenaScene,matchArenaPresets}.ts`, `src/data/combat/skeleton.ts`; character rig rebuild tool `tools/rebuild-character-on-austin-rig.mjs`|
+|Audio ownership & cues|`src/audio/menuAudio.ts` (token-scoped menu/match leases, independent SFX/BGM gains, placeholder impact cues)|
 |Arena persistence|`src/data/{arenas,arenaDraft,arenaStore}.ts`; Vite endpoint retained for explicit developer authoring only|
 |Player saves and backups|`src/data/save/` types, schemas/validation, migrations, repository, coordinator, archive and runtime adapters; `src/ui/{SaveData,ExitSession}.vue`; [storage contract](settings/save-storage.md)|
 |Imported texture images|`src/data/save/{images,imageCodec}.ts` (references, header checks, import processing, browser codec), `src/data/userImages.ts` (object URL leases), `src/renderer/{ArenaScene,ArenaLoader}.ts` texture resolver; editor slot import in `src/ui/ArenaEditor.vue`|
@@ -208,38 +234,42 @@ per-member tick guards; completion and linked-phase effects apply once.
 ## Next work, in order
 
 All ten work packages in the [implementation plan](IMPLEMENTATION-PLAN.md)
-(**A–J**) are complete and verified on branch
-`chaotix610/continue-project-implementation`. See
-[decision log §§25–32](combat/IMPLEMENTATION-DECISIONS.md#25-package-c-closure-and-package-b-evidence-packet--2026-11-27)
-and the [follow-up backlog](IMPLEMENTATION-PLAN.md#follow-up-backlog-post-aj)
-for the exact post-A–J scope.
+(**A–J**), the **Skinned-Mesh Combat Renderer**, **Local Multiplayer (P1–P4)**,
+and the **Match Dev Tool (Austin vs. AKI Man in RAW is WAR)** are complete and
+verified on branch `chaotix610/coordinate-project-implementation`. See
+[decision log §§25–34](combat/IMPLEMENTATION-DECISIONS.md#25-package-c-closure-and-package-b-evidence-packet--2026-11-27)
+and the [follow-up backlog](IMPLEMENTATION-PLAN.md#follow-up-backlog-post-aj-skinned-renderer-mp--match-dev-tool)
+for the exact remaining scope.
 
-1. **Keep the full regression gate green.** Every combat change must preserve
-   the **720 unit tests** (43 files), `npm run typecheck`, temporary-dir Vite
-   build, and **31/31 Package F Chromium/WebGL tests** (25 gameplay + 6
-   skinned-renderer alignment/swap/overlay/fallback), plus zero production
+1. **Keep the full regression gate green.** Every change must preserve the
+   **794 unit tests** (50 files), `npm run typecheck`, temporary-dir Vite build,
+   **40/40 Package F Chromium/WebGL combat tests** (25 gameplay + 6
+   skinned-renderer + 3 multiplayer input + 6 Match Dev Tool), and **15/15
+   production Chromium persistence/multiplayer tests**, plus zero production
    callers of `grappleResources.ts` and strict missing-placement checks (never
    promote fixture plans or catalog sample counts into source rules).
 2. **Normalized per-model hit radii (gameplay balance package):** moving
-   `StrikePreview` off the legacy `2x` hit-size fixture
+   `StrikePreview` and Match Dev Tool off the legacy `2x` hit-size fixture
    (`assets/characters/models/legacy/aki_man_2x.glb`, ~2.10× native body) onto
    `0.01`-normalized per-model hit radii (including rebuilt `aki_man.glb`'s
    5 cm Neck quad) is a separate gameplay-affecting decision requiring approval
    and strike-reach test updates.
 3. **Director, CPU, and Persistence S4–S5:** await the Match Director
    (`refereeCount`, match victory/winner taunt `235`) and CPU specifications
-   before implementing Milestone 10 or director-owned rules. Persistence
-   **S1–S3 is complete**; S4 (created wrestlers) waits for an approved
-   Create-a-Wrestler schema/UI and S5 waits for playable modes and director
-   rules. Extend the existing repository, workspace schema (v2) and backup
-   format (v2) explicitly when they land.
-4. **Remaining source-evidence slices & animation blending:** elevated corner
-   climbs (`12099–12102`) into Superplex/Super Back Drop (`123/128/134/136/138`),
-   corner whip starts (`11991–11994`), handling states (`58/59`, `60/61`,
-   `89/90`), apron grapple kinds `2/4/6`, post crash `22`, front-corner
-   break-off, lock-up spins (`kinds 5/6/13`), `dazedCounter` (`50/51/53`),
-   `groundDrag`, `submissionCrawl`, `153` roll-away entry, broader ground/dive
-   targets, kick-catch clip reconciliation, and cross-clip animation blending.
+   before implementing Milestone 10 or replacing the Match Dev Tool's
+   development-only `30/60/90` referee cadence and disabled `CPU` choice.
+   Persistence **S1–S3 is complete** (Workspace v3 / Controls v2); S4 (created
+   wrestlers) waits for an approved Create-a-Wrestler schema/UI and S5 waits
+   for playable modes and director rules. Extend the existing repository,
+   workspace schema and backup format explicitly when they land.
+4. **Remaining source-evidence slices, RAW far-side asset & animation blending:**
+   elevated corner climbs (`12099–12102`) into Superplex/Super Back Drop
+   (`123/128/134/136/138`), corner whip starts (`11991–11994`), handling states
+   (`58/59`, `60/61`, `89/90`), apron grapple kinds `2/4/6`, post crash `22`,
+   front-corner break-off, lock-up spins (`kinds 5/6/13`), `dazedCounter`
+   (`50/51/53`), `groundDrag`, `submissionCrawl`, `153` roll-away entry, broader
+   ground/dive targets, kick-catch clip reconciliation, RAW far-barricade /
+   announce-table asset follow-up (`ARENA-D7`), and cross-clip animation blending.
 
 Do not re-ask settled decisions: front diagonals use Up/Down priority; finisher
 steal precedes **Run → L → C-Up → C-Right → A → B**; positioning gets six full
@@ -407,10 +437,48 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   roster model selector, `Debug skeleton` / `Hit bounds` / `Focus lines`
   toggles, per-player fallback, and **31-test Chromium/WebGL gate**
   ([§33](combat/IMPLEMENTATION-DECISIONS.md#33-skinned-mesh-combat-renderer-and-aki-man-rig-rebuild--2026-11-28)).
+- **Match Dev Tool (Austin vs. AKI Man in RAW is WAR) & Local Multiplayer P1–P4 (2026-11-28, `6b342317` / `3ea6ae31` / `d60470a9` / `efbd2ef3` / `dbe4ea1a` / `086b892f`):**
+  [Match Dev Tool contract](combat/MATCH-DEV-TOOL-CONTRACT.md),
+  [Local Multiplayer contract](settings/MULTIPLAYER-CONTROLS-CONTRACT.md),
+  [RAW is WAR Blender/Babylon alignment packet](animations/raw-arena-alignment-packet.md),
+  `src/game/InputRouter.ts` (P1–P4 independent slots, Standard Gamepad preset,
+  Workspace v3 / Format 2 controls v2 migration & backups, isolated
+  `ControlMapper.vue`, explicit disconnect rejoin + release/center gating,
+  `CombatSandbox` 2/4-player modes), restored `data/characters/aki_man.json`
+  with donor Austin moveset (`367` startup clips), strict `bundledArenaById("raw")`
+  loading + B2 split-wrapper `MatchArenaScene` (uniform `0.825314` skirt,
+  `c0/c2` steps override, split lighting **D**, `-Z` hard cam + presets + dev
+  orbit), token-scoped `menuAudio.ts` SFX/BGM lease, shared `matchBootstrap.ts`,
+  `MatchDevTool.vue` (pause freeze, Opponent Control `Idle / Controller 2 / CPU
+  disabled`, HUD, 9 read-only Dev Outputs panels, development `30/60/90`
+  referee/result/gap handling, deterministic Reset, confirmed Exit), and
+  **40/40 combat WebGL + 15/15 production Chromium gates**
+  ([§34](combat/IMPLEMENTATION-DECISIONS.md#34-match-dev-tool-austin-vs-aki-man-in-raw-is-war-and-local-multiplayer-p1p4--2026-11-28)).
 
 ## Validation and session notes
 
-**Current baseline, 2026-11-28**, at `77ed6c1f` (plus docs-only sync commit):
+**Current baseline, 2026-11-28**, at `086b892f` (plus docs-only sync commit):
+- `npm test -- --maxWorkers=2`: **794 tests passed across 50 files** (adding
+  `inputRouter.test.ts`, `matchDevFixture.test.ts`, `matchArenaScene.test.ts`,
+  `matchAudio.test.ts`, `matchBootstrap.test.ts`, `matchDevSession.test.ts`,
+  and `matchDevInput.test.ts`), with tracked Vitest cache restored after the run.
+- `npm run typecheck`: passed (`vue-tsc --noEmit`).
+- Temporary-output production build (`npx vite build --outDir /tmp/vpg-gramma-final-build --emptyOutDir`):
+  passed, leaving tracked `dist/` untouched.
+- `npm run test:browser:combat`: **40/40 Playwright Chromium/WebGL combat tests
+  passed** in one uninterrupted run (`7.8m`, Playwright 1.64.1, Chromium 1254):
+  all **25** Package A–J gameplay tests + **6** skinned-renderer WebGL tests +
+  **3** multiplayer input tests (`tests/browser-combat/multiplayer-input.spec.ts`)
+  + **6** Match Dev Tool acceptance tests (`tests/browser-combat/match-dev-tool.spec.ts`).
+  Zero page/console/WebGL errors; zero production callers of `grappleResources.ts`;
+  zero `@babylonjs/*` or `.csv` imports in `src/game/`.
+- Production Chromium persistence & multiplayer suite (`tests/browser/*.spec.ts`):
+  **15/15 passed** (`1.2m`, restoring `dist/` clean afterward): all **13** S1–S3
+  save/arena/image tests + **2** new multiplayer ControlMapper/Workspace v3/
+  Backup v2 tests (`tests/browser/multiplayer-controls.spec.ts`). Physical
+  gamepad hardware smoke testing remains manual.
+
+**Historical baseline, 2026-11-28 (Skinned-Mesh Renderer)**, at `77ed6c1f` (`910c58a7`):
 - `npm test -- --maxWorkers=2`: **720 tests passed across 43 files** (including
   `rigAudit.test.ts` 26/26 and `skinnedRetarget.test.ts`), with tracked Vitest
   cache restored after the run.

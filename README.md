@@ -103,7 +103,11 @@ What runs today:
 
 - A data-driven main menu built from `data/ui/main-menu.json`.
 - A single main menu with Multi Play, Single Play, and Commissioner submenus.
-- A Commissioner Controls screen with remappable keyboard, mouse, gamepad button, and stick direction bindings, saved automatically in browser storage.
+- A Commissioner Controls screen supporting **P1–P4 independent player slots**,
+  per-slot device assignment (`P1` Keyboard & Mouse default; `P2–P4` gamepad-only
+  with explicit disconnect rejoin and Standard Gamepad defaults), isolated device
+  capture, per-slot JSON export, and automatic browser persistence (**Workspace v3
+  / Controls v2** with full v1/v2 save & `.vpg` backup compatibility).
 - UI button texture support for D-pad, control stick, C-buttons, A, B, Z, Start, L, and R.
 - An Arena Viewer selection screen with arena preview images.
 - Babylon.js arena loading only after an arena is selected/opened.
@@ -119,15 +123,27 @@ What runs today:
   Exit action.
 - Layered menu music and menu sound cues.
 - Vite build/dev tooling and Vitest test setup.
-- A development combat sandbox with a fixed 30 Hz tick, seeded PCG32, four
-  virtual pads, input histories, HFSM transitions (**79 registered leaves**),
-  controllable ring/apron/floor locomotion, and a **Babylon.js skinned-mesh
-  combat renderer** driving all 23 Austin-rig character GLBs (including rebuilt
-  `aki_man.glb`) via skeleton-exact `0.01 m/unit` Form L local-channel
-  retargeting, key+fill PBR lighting, P1–P4 badges, live roster model
-  selection, per-player skeleton fallback, and `Debug skeleton` / `Hit bounds`
-  / `Focus lines` overlay toggles (verified to **0.562 µm** max joint error in
-  Chromium/WebGL across **31/31** browser tests and **720/720** unit tests).
+- A development **Match Dev Tool** (root Main Menu action or `?match=1` in dev)
+  running **Steve Austin (P1) vs. AKI Man (P2)** inside the B2-aligned bundled
+  **RAW is WAR** arena with skinned 3D meshes, split character/arena lighting,
+  elevated hard-cam presets + dev orbit toggle, P1 Start pause freeze, Opponent
+  Control (`Idle` / `Controller 2` / disabled `CPU`), independent Sound Effects
+  & Background Music controls with token-scoped audio ownership, Participant HUD
+  (name fallback + live Spirit / Special! meter), 9 selectable read-only Dev
+  Outputs panels, development 30/60/90 pinfall/submission result & named-gap
+  diagnostics, deterministic Reset, and confirmed Exit.
+- A development combat sandbox (`?combat=1` in dev) with a fixed 30 Hz tick,
+  seeded PCG32, four virtual pads, Single-pad plus **Local multiplayer (2)** and
+  **Local multiplayer (4)** modes, input histories, HFSM transitions (**79
+  registered leaves**), controllable ring/apron/floor locomotion, and a
+  **Babylon.js skinned-mesh combat renderer** driving all 23 Austin-rig
+  character GLBs (including rebuilt `aki_man.glb`) via skeleton-exact
+  `0.01 m/unit` Form L local-channel retargeting, key+fill PBR lighting, P1–P4
+  badges, live roster model selection, per-player skeleton fallback, and
+  `Debug skeleton` / `Hit bounds` / `Focus lines` overlay toggles (verified to
+  **0.562 µm** max joint error in Chromium/WebGL across **40/40** combat WebGL
+  tests, **15/15** production Chromium persistence/multiplayer tests, and
+  **794/794** unit tests across 50 files).
 - A combat data inspector for resolved numeric slots, masters, records, timing
   and GLB joint samples, including explicit reports of source-data gaps.
 - A strike/combat preview supporting weak/strong/running strikes, guard,
