@@ -91,10 +91,10 @@ the [handoff's Git note](docs/HANDOFF.md#validation-and-session-notes).
 
 ## Current State
 
-Reviewed **2026-11-27**. Start a future session with the
+Reviewed **2026-11-28**. Start a future session with the
 [project handoff](docs/HANDOFF.md): current milestone status, verified baseline,
-file map, remaining explicit gaps and next directions. All nine combat work
-packages (**A–I**) in the [agent implementation plan](docs/IMPLEMENTATION-PLAN.md)
+file map, remaining explicit gaps and next directions. All ten combat work
+packages (**A–J**) in the [agent implementation plan](docs/IMPLEMENTATION-PLAN.md)
 are complete. The six combat documents specify intended behavior; their state
 lists still include unimplemented or hook-gated handlers beyond the completed
 vertical slices.
@@ -120,7 +120,7 @@ What runs today:
 - Layered menu music and menu sound cues.
 - Vite build/dev tooling and Vitest test setup.
 - A development combat sandbox with a fixed 30 Hz tick, seeded PCG32, four
-  virtual pads, input histories, HFSM transitions (**78 registered leaves**),
+  virtual pads, input histories, HFSM transitions (**79 registered leaves**),
   and controllable ring/apron/floor locomotion.
 - A combat data inspector for resolved numeric slots, masters, records, timing
   and GLB joint samples, including explicit reports of source-data gaps.
@@ -142,13 +142,18 @@ What runs today:
   and approved M8 conflict rules C1–C4. `groundDrag`, `submissionCrawl`,
   director-owned `refereeCount`, and unreviewed ground moves stay explicitly
   gated.
-- Integrated ring-position gameplay (Milestone 9 Increments 1 & 2): six `C-Up`
+- Integrated ring-position gameplay (Milestone 9 Increments 1–3): six `C-Up`
   ring/apron/floor transits (`110/111`, re-based via `AnimationPlayer.continueWith`),
-  inward-facing `11745` 1D apron track and outside floor walls, running slide-in
-  (`155` → `11853`), corners (`23/24`), Irish whips (`11/12 → 3 → 4` rebounds &
-  counters `25/26`), turnbuckle climbs (`10`) / perch (`12092`) / climb-downs /
-  dives (`256–271`) / taunts (`233/234`), tree of woe (`62/63 → 52`), and shared
-  apron grapples (`134/135`, `156/157` slot `154`).
+  inward-facing `11745` 1D apron track with L-path corner continuation and
+  outside floor walls, running slide-in (`155` → `11853`), whipped floor wall
+  crashes (`21`, `12005 → 12004/12003` with type-3 roll & type-4 stun),
+  over-the-top-rope falls (`112`, `12143/12144` ring → floor), corners
+  (`23/24`), Irish whips (`11/12 → 3 → 4` rebounds & counters `25/26`),
+  turnbuckle climbs (`10`) / perch (`12092`) / climb-downs / dives (`256–271`) /
+  taunts (`233/234`), tree of woe (`62/63 → 52`), apron lock-ups (`kind-8`
+  `11921–11924` & `kind-4` `11925–11928`, apron attempts `11902/11903`, slots
+  `145–152` & immediate `148/152` counters), and shared apron grapples
+  (`134/135`, `156/157` slot `154`).
 
 Multi Play and Single Play submenus are navigable, but their game modes are not implemented yet. Options currently contains Save Data. There are no complete playable wrestling matches yet (director/referee and CPU specifications remain future work).
 
@@ -165,24 +170,25 @@ progress are integrated with their future features (S4–S5).
 Combat implementation follows [HFSM-BLUEPRINT.md](docs/combat/HFSM-BLUEPRINT.md)
 (§10 build order) and the
 [implementation decisions](docs/combat/IMPLEMENTATION-DECISIONS.md) (§1 settled
-rules, §4 open gaps, §§5–31 dated checkpoints). Blender 5.0.1 source-evidence
+rules, §4 open gaps, §§5–32 dated checkpoints). Blender 5.0.1 source-evidence
 packets under `docs/animations/` document the reviewed placements, timing
 stand-ins and continuity measurements for strike counters, ordinary front
-lock-ups, recovery, mat combat, ring positions (Increments 1 & 2), and
-back/corner lock-ups + `108/109` grab counters.
+lock-ups, recovery, mat combat, ring positions (Increments 1 & 2), back/corner
+lock-ups + `108/109` grab counters, and apron lock-ups (`145–152`) + states
+`21`/`112` + apron corners.
 
 Open **Combat sandbox** from its development shortcut or append `?combat=1` to
 the development URL. Its seed reset, pause and single-update controls expose
 the tick order and virtual pad words. Choose **Load ring locomotion** to test
 ring/apron/floor movement, transits, focus and rebounds, **Inspect combat data**
 to inspect resolved slots and sample clips, or **Load strike preview** to drive
-the full 78-leaf combat sandbox (The Rock, Steve Austin, Undertaker, Kane).
+the full 79-leaf combat sandbox (The Rock, Steve Austin, Undertaker, Kane).
 Unsupported variants and unreviewed placements stop with an explicit named gap
 instead of guessing; Reset restarts the probe.
 
-Current integrated baseline, **2026-11-27** (`chaotix610/continue-project-implementation`):
-**631** passing unit tests in **39 files**, `npm run typecheck`, a temporary
-production Vite build outside tracked `dist/`, and **20/20** passing real-input
+Current integrated baseline, **2026-11-28** (`chaotix610/continue-project-implementation`):
+**687** passing unit tests in **41 files**, `npm run typecheck`, a temporary
+production Vite build outside tracked `dist/`, and **25/25** passing real-input
 development Chromium/WebGL combat tests (`npm run test:browser:combat`).
 Production persistence/arena Chromium checks (**13/13**) remain recorded in the
 [handoff](docs/HANDOFF.md#validation-and-session-notes). The combat renderer
