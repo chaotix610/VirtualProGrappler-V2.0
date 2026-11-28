@@ -23,6 +23,8 @@ export interface MatchArenaSceneOptions {
   /** Supply a headless engine for inspection. This scene owns its disposal. */
   readonly engine?: AbstractEngine;
   readonly loadCharacter?: (scene: Scene, path: string, signal: AbortSignal) => Promise<AssetContainer>;
+  /** Shared tool-session GLB bytes, so the numeric radii and this import share one request (CHAR-D2). */
+  readonly modelBytes?: (path: string, signal: AbortSignal) => Promise<ArrayBuffer>;
 }
 
 /** Owns the match presentation. The session supplies committed poses and the render clock. */
@@ -98,7 +100,7 @@ export class MatchArenaScene {
     });
   }
 
-  setHitRadii(radii: readonly number[]): void { this.characters.setHitRadii(radii); }
+  setHitRadii(index: number, radii: readonly number[] | undefined): void { this.characters.setHitRadii(index, radii); }
 
   setCameraPreset(mode: MatchCameraMode): void {
     this.cameraMode = mode;
@@ -245,13 +247,17 @@ export class MatchArenaScene {
   private async loadCharacter(path: string): Promise<AssetContainer> {
     const { signal } = this.controller;
     signal.throwIfAborted();
+    const buffer = await (this.options.modelBytes?.(path, signal) ?? this.fetchCharacter(path, signal));
+    signal.throwIfAborted();
+    return loadCharacterContainer(this.scene, new Uint8Array(buffer));
+  }
+
+  private async fetchCharacter(path: string, signal: AbortSignal): Promise<ArrayBuffer> {
     const url = this.fixture.resolveAsset(path);
     if (!url) throw new Error("required character model is missing");
     const response = await fetch(url, { signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    signal.throwIfAborted();
-    return loadCharacterContainer(this.scene, bytes);
+    return response.arrayBuffer();
   }
 
   private applyAlignment(arena: LoadedArena): void {

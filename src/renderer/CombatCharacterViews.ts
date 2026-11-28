@@ -1,4 +1,4 @@
-import { Color3, MeshBuilder, Vector3 } from "@babylonjs/core";
+import { Color3, MeshBuilder, Vector3, VertexBuffer } from "@babylonjs/core";
 import type { AssetContainer, LinesMesh, Scene } from "@babylonjs/core";
 import { requireAsset } from "@/data/assets";
 import { angleDifference, heading } from "@/game/combat/geometry";
@@ -25,13 +25,26 @@ interface PlayerView {
 
 const HIT_CIRCLE_SEGMENTS = 24;
 
+/** Imports each model from shared tool-session bytes instead of a second URL request (CHAR-D2). */
+export function characterBytesLoader(
+  scene: Scene, bytes: (path: string) => Promise<ArrayBuffer>,
+): (path: string) => Promise<AssetContainer> {
+  return async path => loadCharacterContainer(scene, new Uint8Array(await bytes(path)));
+}
+
+function validRadii(radii: readonly number[]): boolean {
+  return radii.length === 19 && radii.every(radius => Number.isFinite(radius) && radius >= 0);
+}
+
 /** Owns character instances and presentation overlays for a single scene. */
 export class CombatCharacterViews {
   private readonly slots = new Map<number, PlayerView>();
   private readonly containers = new Map<string, Promise<AssetContainer>>();
+  private readonly readyContainers = new Map<string, AssetContainer>();
   private readonly loaded = new Set<AssetContainer>();
   private disposed = false;
-  private radii?: readonly number[];
+  /** Per-slot game-unit hit radii, independent of any instantiated rig. */
+  private readonly radii = new Map<number, readonly number[]>();
   overlays: CombatOverlays = { skeleton: false, hitBounds: false, focus: false };
 
   constructor(
@@ -42,7 +55,72 @@ export class CombatCharacterViews {
       path => loadCharacterContainer(scene, requireAsset(path)),
   ) {}
 
-  setHitRadii(radii: readonly number[]): void { this.radii = radii; }
+  /** The slot's effective hit radii in game units; drawn for skinned and skeleton views alike. */
+  setHitRadii(index: number, radii: readonly number[] | undefined): void {
+    if (radii === undefined) {
+      this.radii.delete(index);
+      return;
+    }
+    if (!validRadii(radii)) throw new RangeError(`P${index + 1} hit radii need nineteen finite non-negative values`);
+    this.radii.set(index, radii);
+  }
+
+  hitRadii(index: number): readonly number[] | undefined { return this.radii.get(index); }
+
+  /** Imports the model container without touching any slot, for a later atomic commit. */
+  async stageModel(path: string): Promise<void> {
+    if (this.disposed) throw new Error("Combat scene disposed");
+    try {
+      await this.getContainer(path);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Error(detail.includes(path) ? detail : `${path}: ${detail}`, { cause: error });
+    }
+  }
+
+  /**
+   * Synchronously instantiates a staged container and installs its hit radii
+   * together (CHAR-D4). If rig validation throws, the slot's previous rig and
+   * hit radii remain untouched.
+   */
+  commitStagedModel(index: number, path: string, radii: readonly number[]): void {
+    if (this.disposed) throw new Error("Combat scene disposed");
+    if (!validRadii(radii)) throw new RangeError(`P${index + 1} hit radii need nineteen finite non-negative values`);
+    const container = this.readyContainers.get(path);
+    if (!container) throw new Error(`${path}: model container is not staged`);
+    const rig = CombatCharacterRig.instantiate(container, index);
+    let slot = this.slots.get(index);
+    if (!slot) {
+      slot = { generation: 0, path, shadersReady: false, status: "loading", overlays: {}, badgeAnchor: new Vector3() };
+      this.slots.set(index, slot);
+    }
+    slot.generation++;
+    slot.rig?.dispose();
+    slot.rig = rig;
+    slot.shadersReady = false;
+    slot.path = path;
+    slot.error = undefined;
+    this.radii.set(index, radii);
+    this.updateStatus(index, slot, "loading");
+  }
+
+  /** Shows the per-slot skeleton fallback for a requested model that could not be prepared. */
+  failModel(index: number, path: string, error: unknown): void {
+    if (this.disposed) return;
+    let slot = this.slots.get(index);
+    if (!slot) {
+      slot = { generation: 0, path, shadersReady: false, status: "loading", overlays: {}, badgeAnchor: new Vector3() };
+      this.slots.set(index, slot);
+    }
+    slot.generation++;
+    slot.rig?.dispose();
+    slot.rig = undefined;
+    slot.shadersReady = false;
+    slot.path = path;
+    const detail = error instanceof Error ? error.message : String(error);
+    slot.error = detail.includes(path) ? detail : `${path}: ${detail}`;
+    this.updateStatus(index, slot, "error");
+  }
 
   async setModel(index: number, path: string): Promise<void> {
     if (this.disposed) return;
@@ -80,9 +158,11 @@ export class CombatCharacterViews {
         throw new Error("Combat scene disposed");
       }
       this.loaded.add(container);
+      this.readyContainers.set(path, container);
       return container;
     }).catch(error => {
       this.containers.delete(path);
+      this.readyContainers.delete(path);
       throw error;
     });
     this.containers.set(path, pending);
@@ -122,13 +202,15 @@ export class CombatCharacterViews {
       const head = body.pose.length > 4 ? point(4) : pelvis;
       slot.badgeAnchor.set(head.x, Math.max(head.y, pelvis.y) + .27, head.z);
       const showSkeleton = this.overlays.skeleton || !skinned;
-      if (showSkeleton || this.overlays.hitBounds && this.radii) {
+      const radii = this.overlays.hitBounds ? this.radii.get(index) : undefined;
+      if (showSkeleton || radii) {
         const points = body.pose.map((_, joint) => point(joint));
         this.drawLines(slot, index, "skeleton", showSkeleton
           ? this.parents.flatMap((parent, joint) => points[parent] && points[joint] ? [[points[parent], points[joint]]] : [])
           : undefined);
-        this.drawLines(slot, index, "hitBounds", this.overlays.hitBounds && this.radii
-          ? points.map((position, joint) => this.hitCircle(position, this.radii![joint] * METRES_PER_GAME_UNIT))
+        // Game centimetres become world metres only at this presentation boundary.
+        this.drawLines(slot, index, "hitBounds", radii
+          ? points.map((position, joint) => this.hitCircle(position, radii[joint] * METRES_PER_GAME_UNIT))
           : undefined);
       } else {
         this.drawLines(slot, index, "skeleton");
@@ -187,6 +269,23 @@ export class CombatCharacterViews {
     });
   }
 
+  /** World-space radius of each drawn hit circle, measured from the overlay's own vertices. */
+  private drawnHitCircles(slot: PlayerView): number[] | null {
+    const mesh = slot.overlays.hitBounds;
+    if (!mesh?.isEnabled()) return null;
+    const positions = mesh.getVerticesData(VertexBuffer.PositionKind);
+    if (!positions) return null;
+    const world = mesh.computeWorldMatrix(true);
+    const points = Array.from({ length: positions.length / 3 }, (_, i) =>
+      Vector3.TransformCoordinatesFromFloatsToRef(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2], world, new Vector3()));
+    const stride = HIT_CIRCLE_SEGMENTS + 1;
+    return Array.from({ length: Math.floor(points.length / stride) }, (_, circle) => {
+      const ring = points.slice(circle * stride, circle * stride + HIT_CIRCLE_SEGMENTS);
+      const center = ring.reduce((sum, point) => sum.addInPlace(point), new Vector3()).scaleInPlace(1 / ring.length);
+      return Vector3.Distance(ring[0], center);
+    });
+  }
+
   badgeAnchor(index: number): Vector3 | undefined { return this.slots.get(index)?.badgeAnchor; }
 
   primitiveMeshes() {
@@ -209,6 +308,10 @@ export class CombatCharacterViews {
           hitBounds: slot.overlays.hitBounds?.isEnabled() ?? false,
           focus: slot.overlays.focus?.isEnabled() ?? false,
         },
+        /** The slot's effective game-unit vector, present with or without a rig. */
+        hitRadii: this.radii.get(index) ?? null,
+        /** Drawn circle radii in world metres (`hitRadii × 0.01`) while Hit Bounds is shown. */
+        hitCircles: this.drawnHitCircles(slot),
         bounds: includeBounds && rig ? rig.meshes.map(mesh => {
           mesh.refreshBoundingInfo({ applySkeleton: true });
           const box = mesh.getBoundingInfo().boundingBox;
@@ -227,7 +330,9 @@ export class CombatCharacterViews {
     }
     for (const container of this.loaded) container.dispose();
     this.slots.clear();
+    this.radii.clear();
     this.containers.clear();
+    this.readyContainers.clear();
     this.loaded.clear();
   }
 }

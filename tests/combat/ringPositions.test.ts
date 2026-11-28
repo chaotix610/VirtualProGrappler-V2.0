@@ -1,10 +1,13 @@
 import { readFile } from "node:fs/promises";
-import { beforeAll, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { clipDefinition, clipGap } from "../../src/data/combat/animations";
 import { combatCatalog } from "../../src/data/combat/catalog";
+import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { movementData, ringGeometry } from "../../src/data/combat/movement";
+import { COMBAT_MODEL_ROOT_SCALE } from "../../src/data/combat/skeleton";
 import { loadStrikeClips } from "../../src/data/combat/strikeClips";
 import type { StrikeClipLibrary } from "../../src/data/combat/strikeClips";
+import { AnimationPlayer } from "../../src/game/combat/animation";
 import { angleDifference, distance, heading, rotate } from "../../src/game/combat/geometry";
 import { LOCATION, MAT_HEIGHT } from "../../src/game/combat/location";
 import { Match } from "../../src/game/combat/Match";
@@ -13,17 +16,33 @@ import { VirtualPad } from "../../src/game/VirtualController";
 import { StrikePreview } from "../../src/ui/combat/strikePreview";
 
 const roster = combatCatalog.wrestlers.slice(0, 2);
+const bytes = async (path: string) => {
+  const data = await readFile(new URL(`../../${path}`, import.meta.url));
+  return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
+};
+const normalized = { rootScale: COMBAT_MODEL_ROOT_SCALE };
 let clips: StrikeClipLibrary;
+let austinRadii: readonly number[];
+let akiRadii: readonly number[];
+let chynaRadii: readonly number[];
+let cactusRadii: readonly number[];
+let legacyRadii: readonly number[];
 beforeAll(async () => {
-  clips = await loadStrikeClips(roster.map(w => w.moveset), combatCatalog, async path => {
-    const bytes = await readFile(new URL(`../../${path}`, import.meta.url));
-    return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
-  });
+  [clips, austinRadii, akiRadii, chynaRadii, cactusRadii, legacyRadii] = await Promise.all([
+    loadStrikeClips(roster.map(w => w.moveset), combatCatalog, bytes),
+    loadModelHitRadii("assets/characters/models/steve_austin.glb", normalized, bytes),
+    loadModelHitRadii("assets/characters/models/aki_man.glb", normalized, bytes),
+    loadModelHitRadii("assets/characters/models/chyna.glb", normalized, bytes),
+    loadModelHitRadii("assets/characters/models/cactus_jack.glb", normalized, bytes),
+    loadModelHitRadii("assets/characters/models/legacy/aki_man_2x.glb", bytes),
+  ]);
 });
 
-function setup(style = 0, reverseRoster = false, radius = 0) {
+function setup(style = 0, reverseRoster = false, radius: number | ((w: Wrestler) => readonly number[]) = 0) {
   const load = vi.fn(clips.load);
-  const preview = new StrikePreview(clips, Array(19).fill(radius), file => clipDefinition(file).placement!, load);
+  const fixed = typeof radius === "number" ? Array(19).fill(radius) : null;
+  const radii = fixed ? () => fixed : radius as (w: Wrestler) => readonly number[];
+  const preview = new StrikePreview(clips, radii, file => clipDefinition(file).placement!, load);
   const match = new Match({ seed: 42n, states: preview.motion.states, animation: preview.motion });
   const pads = [new VirtualPad(), new VirtualPad()];
   const [actor, receiver] = (reverseRoster ? [...roster].reverse() : roster).map((entry, i) => match.addWrestler({
@@ -358,4 +377,146 @@ it.each([[58, 59], [60, 61], [89, 90]] as const)("reaches %i/%i as an explicit p
   s.tick();
   expect(s.preview.handoffState).toBe(a);
   expect(s.preview.handoffReason).toMatch(/^Missing /);
+});
+
+describe("normalized per-model positional dive calibration (CHAR-D2/D6/D7)", () => {
+  type Vectors = readonly [attacker: readonly number[], receiver: readonly number[]];
+  async function dive(d: number, [attacker, receiver]: Vectors, {
+    reverseRoster = false, outside = false, downed = false,
+  } = {}) {
+    const vectors = [attacker, receiver];
+    const radiiFor = vi.fn((w: Wrestler) => vectors[w.index]);
+    const s = setup(0, reverseRoster, radiiFor);
+    const { actor, target } = { actor: s.actor, target: s.receiver };
+    if (outside) surface(target, 2, 0, 395, 180);
+    if (downed) {
+      target.setEndPosture(20);
+      s.match.setState(target, 49);
+      s.preview.timers.extendGetUp(target, 200);
+    }
+    s.pads[0].setInput("cDown", true);
+    expect(s.preview.turnbuckle.climb(actor, s.match, 0)).toBe(true);
+    s.tick(clipDefinition(file(actor)).length);
+    // Stage the dive clip so the launch tick ends with match.start === 0, matching
+    // a fresh dive where diving update 1 runs actor first against target at frame 0.
+    if (s.match.start === 1) s.tick();
+    s.pads[0].setInput("cDown", false);
+    s.tick();
+    await s.wait();
+    expect(s.match.start).toBe(1);
+    Object.assign(actor.body!.position, { x: 193, y: MAT_HEIGHT, z: 193 });
+    actor.body!.loc.applyCode(4, actor.body!.position);
+    actor.body!.commitPose(true);
+    const rayYaw = outside ? 45 : 225;
+    const ray = heading(rayYaw);
+    const seatTarget = (active: boolean) => {
+      Object.assign(target.body!.position, { x: 193 + ray.x * d, y: outside ? 0 : MAT_HEIGHT, z: 193 + ray.z * d });
+      target.body!.loc.applyCode(outside ? 2 : 1, target.body!.position);
+      target.body!.yaw = rayYaw + 180;
+      s.match.setState(target, 0);
+      if (downed) target.setEndPosture(20);
+      if (!active) {
+        target.body!.animation = new AnimationPlayer(clips.get(downed ? 12877 : 11737), true, false);
+      } else if (downed) {
+        s.match.setState(target, 49);
+        s.preview.timers.extendGetUp(target, 200);
+      } else {
+        s.match.setState(target, 1);
+      }
+      target.body!.commitPose(true);
+    };
+    seatTarget(false);
+    s.tick();
+    expect(s.match.start).toBe(0);
+    seatTarget(true);
+    const launchState = actor.state;
+    const clip = file(actor);
+    const launchSlot = s.preview.turnbuckle.activeMove(actor)?.slot ?? null;
+    let contactFrame: number | null = null;
+    let receiverStateAtContact: number | null = null;
+    for (let i = 0; i < 80 && actor.state === launchState; i++) {
+      s.tick();
+      if (contactFrame === null && s.preview.strikeEffects > 0) {
+        contactFrame = actor.frame;
+        receiverStateAtContact = target.state;
+      }
+    }
+    return {
+      launchState, launchSlot, clip, contactFrame, receiverStateAtContact,
+      dispatches: s.preview.strikeEffects,
+      health: s.preview.condition.snapshot(target).health,
+      endState: actor.state,
+      endPosition: { ...actor.body!.position },
+      endLoc: actor.body!.loc.bits,
+      callers: new Set(radiiFor.mock.calls.map(([w]) => w.index)),
+    };
+  }
+
+  it("calibrates Rock slot 256 / 16566 short overshoot, 235 cm frame delay and 370/371 cm far edge", async () => {
+    const shortMiss = await dive(40, [austinRadii, austinRadii]);
+    const shortLegacy = await dive(40, [legacyRadii, legacyRadii]);
+    const shortHit = await dive(45, [austinRadii, austinRadii]);
+    expect(shortMiss).toMatchObject({ launchState: 121, launchSlot: 256, clip: 16566, contactFrame: null, dispatches: 0, health: 255 });
+    expect(shortLegacy).toMatchObject({ launchSlot: 256, dispatches: 1, receiverStateAtContact: 49 });
+    expect(shortLegacy.health).toBeLessThan(255);
+    expect(shortHit).toMatchObject({ launchSlot: 256, dispatches: 1, receiverStateAtContact: 49 });
+    expect(shortHit.health).toBeLessThan(255);
+    expect(shortHit.callers).toEqual(new Set([0, 1]));
+
+    const midNorm = await dive(235, [austinRadii, austinRadii]);
+    const midLegacy = await dive(235, [legacyRadii, legacyRadii]);
+    expect(midNorm).toMatchObject({ contactFrame: 20, dispatches: 1, receiverStateAtContact: 49, endState: 48, endLoc: LOCATION.RING });
+    expect(midLegacy).toMatchObject({ contactFrame: 19, dispatches: 1, endState: 48, endLoc: LOCATION.RING });
+    expect(midNorm.endPosition).toEqual(midLegacy.endPosition);
+
+    const farHit = await dive(370, [austinRadii, austinRadii]);
+    const farMiss = await dive(371, [austinRadii, austinRadii]);
+    const farLegacy = await dive(371, [legacyRadii, legacyRadii]);
+    expect(farHit).toMatchObject({ launchSlot: 256, dispatches: 1, receiverStateAtContact: 49, endState: 48 });
+    expect(farHit.health).toBeLessThan(255);
+    expect(farHit.callers).toEqual(new Set([0, 1]));
+    expect(farMiss).toMatchObject({ launchSlot: 256, contactFrame: null, dispatches: 0, health: 255, endState: 48 });
+    expect(farLegacy).toMatchObject({ launchSlot: 256, dispatches: 1, endState: 48 });
+    // Hit vs miss at the same target distance keeps the attacker's flight and landing identical.
+    expect(farMiss.endPosition).toEqual(farLegacy.endPosition);
+  });
+
+  it("calibrates Rock slot 261 / 16643 at 383/384 cm and Austin slot 264 / 16602 pocket at 125/134 cm", async () => {
+    const hit261 = await dive(383, [austinRadii, austinRadii], { downed: true });
+    const miss261 = await dive(384, [austinRadii, austinRadii], { downed: true });
+    const legacy261 = await dive(384, [legacyRadii, legacyRadii], { downed: true });
+    expect(hit261).toMatchObject({ launchState: 123, launchSlot: 261, clip: 16643, dispatches: 1, endState: 49, endLoc: LOCATION.RING });
+    expect(hit261.health).toBeLessThan(255);
+    expect(hit261.callers).toEqual(new Set([0, 1]));
+    expect(miss261).toMatchObject({ launchSlot: 261, contactFrame: null, dispatches: 0, health: 255, endState: 49 });
+    expect(legacy261).toMatchObject({ launchSlot: 261, dispatches: 1, endState: 49 });
+    expect(miss261.endPosition).toEqual(legacy261.endPosition);
+
+    const pocketMiss = await dive(125, [austinRadii, austinRadii], { reverseRoster: true, outside: true, downed: true });
+    const pocketLegacy = await dive(125, [legacyRadii, legacyRadii], { reverseRoster: true, outside: true, downed: true });
+    const pocketHit = await dive(134, [austinRadii, austinRadii], { reverseRoster: true, outside: true, downed: true });
+    expect(pocketMiss).toMatchObject({ launchState: 122, launchSlot: 264, clip: 16602, contactFrame: null, dispatches: 0, health: 255, endLoc: LOCATION.FLOOR });
+    expect(pocketLegacy).toMatchObject({ launchSlot: 264, dispatches: 1, endLoc: LOCATION.FLOOR });
+    expect(pocketMiss.endPosition).toEqual(pocketLegacy.endPosition);
+    expect(pocketHit).toMatchObject({ launchSlot: 264, dispatches: 1, endLoc: LOCATION.FLOOR });
+    expect(pocketHit.health).toBeLessThan(255);
+    expect(pocketHit.callers).toEqual(new Set([0, 1]));
+  });
+
+  it("reads distinct attacker and target model vectors at dive contact (Chyna vs Cactus Jack and Austin vs AKI Man)", async () => {
+    // At 385 cm, Chyna's narrow body misses Chyna, while Cactus Jack's 66.3 cm pelvis
+    // connects when he is the receiver; passing Chyna's vector for both would miss.
+    const chynaOnCactus = await dive(385, [chynaRadii, cactusRadii]);
+    const chynaOnChyna = await dive(385, [chynaRadii, chynaRadii]);
+    expect(chynaOnCactus).toMatchObject({ launchSlot: 256, dispatches: 1, receiverStateAtContact: 49 });
+    expect(chynaOnCactus.callers).toEqual(new Set([0, 1]));
+    expect(chynaOnChyna).toMatchObject({ launchSlot: 256, contactFrame: null, dispatches: 0, health: 255 });
+
+    // Attacker radius also matters independently of receiver: Austin -> AKI Man hits at 370.5 cm,
+    // whereas AKI Man -> Austin misses at 370.5 cm (audit table: 370.9990 vs 369.9963 cm).
+    const austinOnAki = await dive(370.5, [austinRadii, akiRadii], { reverseRoster: true });
+    const akiOnAustin = await dive(370.5, [akiRadii, austinRadii], { reverseRoster: true });
+    expect(austinOnAki).toMatchObject({ launchSlot: 256, dispatches: 1, receiverStateAtContact: 49 });
+    expect(akiOnAustin).toMatchObject({ launchSlot: 256, contactFrame: null, dispatches: 0, health: 255 });
+  });
 });

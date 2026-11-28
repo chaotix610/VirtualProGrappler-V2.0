@@ -5,8 +5,9 @@ import type { AnimationClip } from "@/game/combat/animation";
 import type { BodySetup } from "@/game/combat/body";
 import { clipDefinition, clipLoader, type ClipBytes } from "./animations";
 import { combatCatalog } from "./catalog";
-import { loadModelHitRadii } from "./hitRadii";
+import { CombatModelResources } from "./hitRadii";
 import { normalizeAuthoredProfile, rosterSource } from "./profiles";
+import { COMBAT_MODEL_ROOT_SCALE } from "./skeleton";
 import { strikeClipFiles, type StrikeClipLibrary } from "./strikeClips";
 import type { AuthoredProfile, ResolvedMoveset } from "./types";
 
@@ -18,7 +19,8 @@ const documents = import.meta.glob<string>([
 const donorId = "steve-austin";
 const dataset = "data/reference/no-mercy/_all-wrestlers.json";
 const arenaPath = "data/environments/arenas/raw.json";
-export const MATCH_DEV_HIT_RADII_PATH = "assets/characters/models/legacy/aki_man_2x.glb";
+/** CHAR-D3: each participant's own GLB supplies its hit radii, normalized to the renderer scale. */
+export const MATCH_DEV_HIT_RADII = Object.freeze({ mode: "normalized", rootScale: COMBAT_MODEL_ROOT_SCALE } as const);
 
 const participants = [
   { id: "steve-austin", file: "steve_austin", x: -110, yaw: 90, initialControl: "player1" },
@@ -91,23 +93,26 @@ export function resolveMatchDevFixture(
   if (!stage) throw new Error(`data/environments/stages.json: missing stage ${arena.stage}`);
   const startupClipFiles = strikeClipFiles(players.map(player => player.moveset), combatCatalog);
   for (const file of startupClipFiles) requireAsset(clipDefinition(file).path);
-  requireAsset(MATCH_DEV_HIT_RADII_PATH);
   return Object.freeze({
     seed: 42n,
     participants: Object.freeze(players),
     arena, arenaPath, stage, resolveAsset,
     startupClipFiles,
-    hitRadiiPath: MATCH_DEV_HIT_RADII_PATH,
+    hitRadii: MATCH_DEV_HIT_RADII,
   });
 }
 
 export type MatchDevFixture = ReturnType<typeof resolveMatchDevFixture>;
 
-/** Prepares data shared by both wrestlers and retained across match resets. */
+/**
+ * Prepares data shared by both wrestlers and retained across match resets:
+ * the startup clips and one frozen normalized hit-radius vector per model
+ * path. Pass the tool's `models` so the renderer reuses the same GLB bytes.
+ */
 export async function loadMatchDevResources(
   fixture: MatchDevFixture,
-  { signal, bytes }: { signal?: AbortSignal; bytes?: ClipBytes } = {},
-): Promise<{ clips: StrikeClipLibrary; radii: readonly number[] }> {
+  { signal, bytes, models }: { signal?: AbortSignal; bytes?: ClipBytes; models?: CombatModelResources } = {},
+): Promise<{ clips: StrikeClipLibrary; radii: ReadonlyMap<string, readonly number[]> }> {
   const read: ClipBytes = async path => {
     signal?.throwIfAborted();
     const buffer = await (bytes ? bytes(path) : fetchBytes(path, signal));
@@ -128,12 +133,22 @@ export async function loadMatchDevResources(
       }
     }));
   };
-  const [, radii] = await Promise.all([
-    load(fixture.startupClipFiles),
-    loadModelHitRadii(fixture.hitRadiiPath, read).catch(cause => {
-      throw new Error(`${fixture.hitRadiiPath}: ${errorMessage(cause)}`, { cause });
-    }),
-  ]);
+  const resources = models ?? new CombatModelResources(path => read(path), signal);
+  const paths = fixture.participants.map(row => row.modelPath);
+  let vectors: (readonly number[])[];
+  try {
+    [vectors] = await Promise.all([
+      Promise.all(paths.map(async path => {
+        const vector = await resources.radii(path);
+        signal?.throwIfAborted();
+        return vector;
+      })),
+      load(fixture.startupClipFiles),
+    ]);
+  } finally {
+    if (!models) resources.dispose();
+  }
+  const radii = new Map(paths.map((path, index) => [path, vectors[index]]));
   return {
     clips: {
       load,

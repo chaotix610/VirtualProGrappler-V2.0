@@ -1,5 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
+import type { CombatDebugScene } from "../../src/renderer/CombatDebugScene";
 import { addGamepads, displayFrames, gamepadInput } from "../gamepadMock";
+
+type Readback = NonNullable<ReturnType<CombatDebugScene["developmentReadback"]>>;
+interface SandboxElement extends HTMLElement {
+  __vueParentComponent: {
+    exposed: {
+      getCombatRenderer: () => Readback | undefined;
+      getModelState: () => { committed: string[]; pending: boolean[] };
+    };
+  };
+}
 
 const players = (page: Page) => page.getByRole("region", { name: "Wrestlers" }).locator("article");
 const down = (page: Page, player: number) => players(page).nth(player - 1).locator("dd").nth(0);
@@ -149,10 +160,44 @@ test("a rendered mode rebuilds for participant changes and a disconnect cancels 
   await expect(pressed(page, 2)).toHaveText("0000");
   await expect(players(page).nth(1).locator(".decisions")).toContainText("B: pending");
 
+  const inspect = () => page.locator("main.sandbox").evaluate(element =>
+    (element as SandboxElement).__vueParentComponent.exposed.getCombatRenderer()?.inspect() ?? []);
+  const pending = () => page.locator("main.sandbox").evaluate(element =>
+    (element as SandboxElement).__vueParentComponent.exposed.getModelState().pending);
+  const slotModel = (index: number) => page.getByRole("combobox", { name: `P${index + 1} model`, exact: true });
+  const aki = "assets/characters/models/aki_man.glb";
+  const chyna = "assets/characters/models/chyna.glb";
+  const cactus = "assets/characters/models/cactus_jack.glb";
+  const austin = "assets/characters/models/steve_austin.glb";
+
+  await page.getByRole("checkbox", { name: "Hit bounds", exact: true }).check();
+  await slotModel(0).selectOption(aki);
+  await slotModel(1).selectOption(chyna);
+  await expect.poll(pending).toEqual([false, false, false, false]);
+  await expect(page.locator("#model-status-1")).toHaveText("Skinned model", { timeout: 60_000 });
+  await expect(page.locator("#model-status-2")).toHaveText("Skinned model", { timeout: 60_000 });
+  await expect.poll(async () => (await inspect()).map(slot => slot.path)).toEqual([aki, chyna]);
+  const twoInitial = await inspect();
+  expect(twoInitial[0].hitCircles![4]).toBeCloseTo(0.1875, 4);
+  expect(twoInitial[1].hitCircles![0]).toBeCloseTo(0.325, 4);
+
   await changeMode(page, "four");
   await expect(players(page)).toHaveCount(4);
   await expect(preview.getByRole("combobox")).toHaveCount(4);
   await expect(page.locator("#model-status-4")).toHaveText("Skinned model", { timeout: 60_000 });
+  await expect.poll(async () => (await inspect()).map(slot => [slot.path, slot.status])).toEqual([
+    [aki, "ready"], [chyna, "ready"], [austin, "ready"], [austin, "ready"],
+  ]);
+  const fourInitial = await inspect();
+  expect(fourInitial[0].hitCircles![4]).toBeCloseTo(0.1875, 4);
+  expect(fourInitial[1].hitCircles![0]).toBeCloseTo(0.325, 4);
+  expect(fourInitial[2].hitCircles![4]).toBeCloseTo(0.1725, 4);
+  expect(fourInitial[3].hitCircles![4]).toBeCloseTo(0.1725, 4);
+  await slotModel(2).selectOption(cactus);
+  await expect.poll(pending).toEqual([false, false, false, false]);
+  await expect(page.locator("#model-status-3")).toHaveText("Skinned model", { timeout: 60_000 });
+  await expect.poll(async () => (await inspect())[2].hitCircles?.[0] ?? 0).toBeCloseTo(0.663, 4);
+
   await players(page).nth(3).getByRole("button", { name: "Inspect" }).click();
   await changeMode(page, "two");
   await expect(players(page)).toHaveCount(2);
@@ -163,5 +208,12 @@ test("a rendered mode rebuilds for participant changes and a disconnect cancels 
     return Boolean(context && !context.isContextLost());
   })).toBe(true);
   await expect(page.locator("#model-status-2")).toHaveText("Skinned model", { timeout: 60_000 });
+  await expect.poll(async () => (await inspect()).map(slot => [slot.path, slot.status])).toEqual([
+    [aki, "ready"], [chyna, "ready"],
+  ]);
+  const twoRebuilt = await inspect();
+  expect(twoRebuilt).toHaveLength(2);
+  expect(twoRebuilt[0].hitCircles![4]).toBeCloseTo(0.1875, 4);
+  expect(twoRebuilt[1].hitCircles![0]).toBeCloseTo(0.325, 4);
   expect(errors).toEqual([]);
 });

@@ -61,7 +61,8 @@ interface TurnbuckleOptions {
   readonly apronStrike: (w: Wrestler, m: Match) => boolean;
   readonly diveHit: (w: Wrestler, target: Wrestler, move: AttackMove, m: Match) => void;
   readonly diveMiss: (w: Wrestler, move: AttackMove, lying: boolean) => void;
-  readonly radii: readonly number[];
+  /** Each participant's fixed model hit radii for this update (CHAR-D2). */
+  readonly radii: (w: Wrestler) => readonly number[];
 }
 
 export class Turnbuckle {
@@ -273,7 +274,7 @@ export class Turnbuckle {
       b.position.y = Math.max(height, dive.endHeight) - player.joints[0].y;
       const target = dive.target;
       if (!dive.hit && target.body?.available && !target.engagement && jointStrikeConnects(
-        dive.strikePoints, b.joints, this.options.radii, target.body.joints, this.options.radii,
+        dive.strikePoints, b.joints, this.options.radii(w), target.body.joints, this.options.radii(target),
       )) {
         dive.hit = true;
         this.options.diveHit(w, target, dive.move, match);

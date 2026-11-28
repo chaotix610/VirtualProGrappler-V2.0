@@ -29,9 +29,14 @@ const bytes=async(path:string)=>{
   const buffer=await readFile(new URL(`../../${path}`,import.meta.url));
   return buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength) as ArrayBuffer;
 };
-let clips:StrikeClipLibrary,radii:readonly number[];
+const normalized={rootScale:0.01};
+let clips:StrikeClipLibrary,radii:readonly number[],akiRadii:readonly number[],legacyRadii:readonly number[];
 beforeAll(async()=>{
-  [clips,radii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),loadModelHitRadii("assets/characters/models/legacy/aki_man_2x.glb",bytes)]);
+  // CHAR-D2/D3: the preview fixtures use normalized Austin; legacy stays a raw control.
+  [clips,radii,akiRadii,legacyRadii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),
+    loadModelHitRadii("assets/characters/models/steve_austin.glb",normalized,bytes),
+    loadModelHitRadii("assets/characters/models/aki_man.glb",normalized,bytes),
+    loadModelHitRadii("assets/characters/models/legacy/aki_man_2x.glb",bytes)]);
 });
 
 // Same strict lookup as CombatSandbox: catalog placement only, no fallback.
@@ -48,7 +53,7 @@ function previewMatch(
   seed=42n,
   competitors:readonly (typeof roster)[number][]=roster.slice(0,2),
 ) {
-  const preview=new StrikePreview(clips,radii,placement,load);
+  const preview=new StrikePreview(clips,()=>radii,placement,load);
   const match=new Match({seed,states:preview.motion.states,animation:preview.motion}),pads=[new VirtualPad(),new VirtualPad()];
   const players=pads.map((source,index)=>match.addWrestler({source,...competitors[index],state:1,
     regions:preview.regions,
@@ -545,5 +550,88 @@ describe("strike preview data boundary",()=>{
     expect(players[0].body!.animation!.clip.file).toBe(preview.combat.strikes.instance(players[0]).move.master.actorFile);
     expect(players[0].frame).toBe(1);
     expect(players[0].input.sampleCount).toBe(2);
+  });
+});
+
+describe("normalized per-model strike reach (CHAR-D6)",()=>{
+  type Vectors=readonly [attacker:readonly number[],receiver:readonly number[]];
+  interface Approach {
+    /** Fixed slot started directly in its strike state, or a real input sequence. */
+    readonly forced?:{state:34|35;slot:number};
+    readonly input?:"weak tap"|"diagonal run";
+    /** Roster indices for P1 (attacker) and P2. */
+    readonly cast?:readonly [number,number];
+  }
+  /**
+   * P1 at (0, 90, -206) facing +Z and P2 `d` cm ahead facing back, or the
+   * northeast running diagonal; seed 42 with the stagger draw pinned to 999.
+   */
+  function reach(d:number,[attacker,receiver]:Vectors,{forced,input="weak tap",cast=[0,1]}:Approach) {
+    const vectors=[attacker,receiver];
+    const radiiFor=vi.fn((w:{index:number})=>vectors[w.index]);
+    const preview=new StrikePreview(clips,radiiFor,catalogPlacement,clips.load);
+    const match=new Match({seed:42n,states:preview.motion.states,animation:preview.motion}),pads=[new VirtualPad(),new VirtualPad()];
+    const diagonal=!forced && input==="diagonal run";
+    const players=pads.map((source,index)=>match.addWrestler({source,...roster[cast[index]],state:1,regions:preview.regions,
+      body:diagonal
+        ? {position:{x:-190+index*d*Math.SQRT1_2,y:90,z:-190+index*d*Math.SQRT1_2},yaw:index?225:45,speed:2,movementStyle:0}
+        : {position:{x:0,y:90,z:-206+index*d},yaw:index*180,speed:2,movementStyle:0}}));
+    preview.motion.initializeFocus(match);
+    vi.spyOn(match.rng,"draw").mockReturnValue(999);
+    const [actor,target]=players,strikes=preview.combat.strikes;
+    if(forced)expect(strikes.start(actor,match,forced.state,forced.slot)).toBe(true);
+    else if(input==="weak tap"){pads[0].setInput("b",true);pads[0].setInput("b",false);}
+    else {
+      pads[0].setInput("up",true);pads[0].setInput("right",true);pads[0].setInput("cDown",true);match.update();
+      pads[0].setInput("cDown",false);
+      updates({match} as PreviewMatch,8);
+      pads[0].setInput("b",true);match.update();
+      pads[0].setInput("b",false);pads[0].setInput("up",false);pads[0].setInput("right",false);
+    }
+    let contactFrame:number|null=null,slot:number|null=null,clip:number|null=null;
+    for(let update=0;update<80;update++){
+      match.update();
+      const active=strikes.activeMove(actor);
+      if(active){slot=active.slot;clip=actor.body!.animation!.clip.file;}
+      if(contactFrame===null && active && strikes.instance(actor).connected)contactFrame=actor.frame;
+    }
+    return {contactFrame,slot,clip,dispatches:preview.strikeEffects,health:preview.condition.snapshot(target).health,
+      callers:new Set(radiiFor.mock.calls.map(([w])=>w.index))};
+  }
+  const austin=()=>[radii,radii] as const,legacy=()=>[legacyRadii,legacyRadii] as const;
+
+  it("lands Rock's weak-tap Front Kick at 142 cm and misses at 148 cm with normalized Austin",()=>{
+    const near=reach(142,austin(),{}),far=reach(148,austin(),{});
+    expect(near).toMatchObject({slot:174,clip:13116,contactFrame:9,dispatches:1,health:252});
+    expect(near.callers).toEqual(new Set([0,1]));
+    expect(far).toMatchObject({slot:174,clip:13116,contactFrame:null,dispatches:0,health:255});
+    // The legacy 2x vector still reaches the farther receiver.
+    expect(reach(148,legacy(),{})).toMatchObject({slot:174,contactFrame:9,dispatches:1});
+    expect(reach(147,austin(),{forced:{state:34,slot:174}}).contactFrame).toBe(9);
+    expect(reach(148,austin(),{forced:{state:34,slot:174}}).contactFrame).toBeNull();
+  });
+
+  it("limits Rock's real running Clothesline 196 to 354 cm on the diagonal",()=>{
+    expect(reach(354,austin(),{input:"diagonal run"})).toMatchObject({slot:196,clip:15306,contactFrame:12,dispatches:1});
+    expect(reach(355,austin(),{input:"diagonal run"})).toMatchObject({slot:196,contactFrame:null,dispatches:0,health:255});
+    expect(reach(355,legacy(),{input:"diagonal run"})).toMatchObject({slot:196,dispatches:1});
+  });
+
+  it("calibrates forced Standing Clothesline 190 at 204/205 cm, asymmetric between Austin and AKI Man",()=>{
+    const forced={state:35,slot:190} as const;
+    expect(reach(204,austin(),{forced})).toMatchObject({clip:15030,contactFrame:18,dispatches:1});
+    expect(reach(205,austin(),{forced})).toMatchObject({contactFrame:null,dispatches:0});
+    expect(reach(205,legacy(),{forced}).dispatches).toBe(1);
+    // Austin attacking hits at 204 cm; AKI Man's attacker vector misses the same Austin receiver.
+    expect(reach(204,[radii,akiRadii],{forced}).dispatches).toBe(1);
+    expect(reach(204,[akiRadii,radii],{forced})).toMatchObject({contactFrame:null,dispatches:0});
+  });
+
+  it("calibrates Austin's forced Austin Punch 188 at 167/168 cm",()=>{
+    const forced={state:35,slot:188} as const,cast=[1,0] as const;
+    expect(reach(167,austin(),{forced,cast})).toMatchObject({clip:15198,contactFrame:17,dispatches:1});
+    expect(reach(168,austin(),{forced,cast})).toMatchObject({contactFrame:null,dispatches:0});
+    expect(reach(167,[radii,akiRadii],{forced,cast}).dispatches).toBe(1);
+    expect(reach(168,legacy(),{forced,cast}).dispatches).toBe(1);
   });
 });

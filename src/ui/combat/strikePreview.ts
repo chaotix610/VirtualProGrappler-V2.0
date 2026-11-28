@@ -131,7 +131,11 @@ export class StrikePreview {
   private readonly apronTaunts = new WeakMap<Wrestler, number>();
   private readonly treeStrength = new WeakMap<Wrestler, boolean>();
 
-  constructor(clips:ClipLibrary,radii:readonly number[],placement:PairedMoveOptions["placement"],
+  /**
+   * `radii(w)` returns each participant's fixed model hit radii for the
+   * current update (CHAR-D2); single strikes and dives read both actors.
+   */
+  constructor(clips:ClipLibrary,radii:(w:Wrestler)=>readonly number[],placement:PairedMoveOptions["placement"],
     private readonly loadMoveClips: (files:readonly number[])=>Promise<void> = async files=>{
       for(const file of files)clips.get(file);
     },
@@ -210,7 +214,7 @@ export class StrikePreview {
         if(gap)this.matGap(w,m,gap);else this.motion.physics(w,m);
       }});
     this.combat=new StrikeCombat({motion:this.motion,clips,catalog:combatCatalog,timings:combatCatalog.timings,placement,
-      radii:()=>radii,
+      radii,
       condition:timerCondition,injury:w=>this.condition.injury(w),companion:()=>false,
       grab:(w,m)=>this.grapples.request(w,m),
       taunt:{corner:(w,m)=>this.taunts.requestCorner(w,m),standing:(w,m)=>this.taunts.requestStanding(w,m)},

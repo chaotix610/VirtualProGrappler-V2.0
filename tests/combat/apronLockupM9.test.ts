@@ -26,7 +26,8 @@ beforeAll(async () => {
 });
 
 function setup(actorIndex = 0, receiverIndex = 1, counterFlag = true) {
-  const preview = new StrikePreview(clips, Array(19).fill(10), file => clipDefinition(file).placement!, clips.load);
+  const radii = Array(19).fill(10);
+  const preview = new StrikePreview(clips, () => radii, file => clipDefinition(file).placement!, clips.load);
   const match = new Match({ seed: 7n, states: preview.motion.states, animation: preview.motion });
   const pads = [new VirtualPad(), new VirtualPad()];
   const [actor, receiver] = [actorIndex, receiverIndex].map((rosterIndex, i) => {

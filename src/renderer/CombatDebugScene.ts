@@ -5,7 +5,9 @@ import {
 import type { Match } from "@/game/combat/Match";
 import type { RingGeometry } from "@/game/combat/geometry";
 import { METRES_PER_GAME_UNIT } from "./CombatCharacterRig";
-import { CombatCharacterViews, combatPalette, type CharacterStatus, type CombatOverlays } from "./CombatCharacterViews";
+import {
+  characterBytesLoader, CombatCharacterViews, combatPalette, type CharacterStatus, type CombatOverlays,
+} from "./CombatCharacterViews";
 
 export type { CharacterStatus, CombatOverlays } from "./CombatCharacterViews";
 
@@ -26,11 +28,14 @@ export class CombatDebugScene {
   constructor(
     canvas: HTMLCanvasElement, geometry: RingGeometry, parents: readonly number[],
     private readonly match: () => Match, onStatus: (slot: number, status: CharacterStatus) => void,
+    /** Shared tool-session GLB bytes; without it each scene fetches model URLs itself. */
+    modelBytes?: (path: string) => Promise<ArrayBuffer>,
   ) {
     this.engine = new Engine(canvas, true);
     this.scene = new Scene(this.engine);
     this.scene.useRightHandedSystem = true;
-    this.characters = new CombatCharacterViews(this.scene, parents, onStatus);
+    this.characters = new CombatCharacterViews(this.scene, parents, onStatus,
+      modelBytes && characterBytesLoader(this.scene, modelBytes));
     this.overlays.focus = true;
     this.scene.clearColor = new Color4(.055, .075, .1, 1);
     this.camera = new ArcRotateCamera("combat-camera", Math.PI / 2, 1.04, 8.5, new Vector3(0, 1.2, 0), this.scene);
@@ -66,7 +71,27 @@ export class CombatDebugScene {
     this.resize.observe(canvas);
   }
 
-  setHitRadii(radii: readonly number[]): void { this.characters.setHitRadii(radii); }
+  setHitRadii(index: number, radii: readonly number[] | undefined): void { this.characters.setHitRadii(index, radii); }
+
+  /** Imports a model for a later atomic swap; the slot keeps its current rig meanwhile. */
+  stageModel(path: string): Promise<void> {
+    return this.disposed ? Promise.reject(new Error("Combat scene disposed")) : this.characters.stageModel(path);
+  }
+
+  /** Synchronously commits a staged rig and its hit radii together (CHAR-D4). */
+  commitStagedModel(index: number, path: string, radii: readonly number[], badge?: HTMLElement): void {
+    if (this.disposed) throw new Error("Combat scene disposed");
+    this.characters.commitStagedModel(index, path, radii);
+    if (badge) {
+      this.badges.set(index, badge);
+      badge.style.setProperty("--player-color", combatPalette[index].toHexString());
+    }
+  }
+
+  /** Shows the slot's skeleton fallback and names the failed requested model. */
+  failModel(index: number, path: string, error: unknown): void {
+    if (!this.disposed) this.characters.failModel(index, path, error);
+  }
 
   async setModel(index: number, path: string, badge?: HTMLElement): Promise<void> {
     if (this.disposed) return;

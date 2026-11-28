@@ -2,12 +2,26 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import type { Match } from "../../src/game/combat/Match";
 import type { CombatDebugScene } from "../../src/renderer/CombatDebugScene";
+import type { ModelSwap } from "../../src/ui/combat/matchBootstrap";
+import type { StrikePreview } from "../../src/ui/combat/strikePreview";
 
 type Readback = NonNullable<ReturnType<CombatDebugScene["developmentReadback"]>>;
+interface ModelStateReadback {
+  requested: string[];
+  committed: string[];
+  pending: boolean[];
+  swaps: ModelSwap[];
+  runSwaps: ModelSwap[];
+  radii: (readonly number[] | null)[];
+  counts: { reads: number; decodes: number } | null;
+}
 interface Sandbox extends HTMLElement {
   __vueParentComponent: {
-    setupState: { match: Match };
-    exposed: { getCombatRenderer: () => Readback | undefined };
+    setupState: { match: Match; strikePreview: StrikePreview; refresh: () => void };
+    exposed: {
+      getCombatRenderer: () => Readback | undefined;
+      getModelState: () => ModelStateReadback;
+    };
   };
 }
 
@@ -27,7 +41,12 @@ function inspect(page: Page, bounds = false) {
     (element as Sandbox).__vueParentComponent.exposed.getCombatRenderer()?.inspect(includeBounds) ?? [], bounds);
 }
 
+function modelState(page: Page) {
+  return sandbox(page).evaluate(element => (element as Sandbox).__vueParentComponent.exposed.getModelState());
+}
+
 async function ready(page: Page) {
+  await expect.poll(async () => (await modelState(page)).pending).toEqual([false, false, false, false]);
   await expect.poll(async () => (await inspect(page)).map(slot => slot.status)).toEqual(Array(4).fill("ready"));
   await sandbox(page).evaluate(element => (element as Sandbox).__vueParentComponent.exposed.getCombatRenderer()!.whenReadyAsync());
 }
@@ -126,6 +145,9 @@ test("four independent Austin rigs render from one GLB request", async ({ page }
     expect(rig.animationGroupCount).toBe(0);
     expect(rig.activePrimitives).toBe(13);
     expect(rig.overlays).toEqual({ skeleton: false, hitBounds: false, focus: true });
+    expect(rig.hitRadii?.[0]).toBeCloseTo(41.6, 4);
+    expect(rig.hitRadii?.[3]).toBeCloseTo(5, 4);
+    expect(rig.hitRadii?.[4]).toBeCloseTo(17.25, 4);
     expect(rig.bounds).toHaveLength(13);
     for (const { min, max } of rig.bounds!) {
       expect(min.every((value, axis) => Number.isFinite(value) && value <= max[axis])).toBe(true);
@@ -135,6 +157,16 @@ test("four independent Austin rigs render from one GLB request", async ({ page }
   }
   expect(await slotModel(page, 0).locator("option").count()).toBe(23);
   expect(requests).toHaveLength(1);
+  expect((await modelState(page)).counts).toEqual({ reads: 1, decodes: 1 });
+  const hitBounds = page.getByRole("checkbox", { name: "Hit bounds", exact: true });
+  await hitBounds.check();
+  await expect.poll(async () => (await inspect(page)).every(slot => slot.hitCircles?.length === 19)).toBe(true);
+  for (const slot of await inspect(page)) {
+    expect(slot.hitCircles![0]).toBeCloseTo(0.416, 4);
+    expect(slot.hitCircles![3]).toBeCloseTo(0.05, 4);
+    expect(slot.hitCircles![4]).toBeCloseTo(0.1725, 4);
+  }
+  await hitBounds.uncheck();
   await expect(page.getByRole("checkbox", { name: "Debug skeleton" })).not.toBeChecked();
   const pixels = await sandbox(page).evaluate(element => {
     const renderer = (element as Sandbox).__vueParentComponent.exposed.getCombatRenderer()!;
@@ -153,25 +185,81 @@ test("model selection hot-swaps and reuses cached GLBs without a match reset", a
     if (request.resourceType() !== "script" && new URL(request.url()).pathname === "/" + modelPath("aki_man")) requests.push(request.url());
   });
   await start(page);
+  await page.getByRole("checkbox", { name: "Hit bounds", exact: true }).check();
   await step(page, 7);
+  await expect.poll(async () => (await inspect(page)).every(slot => slot.hitCircles?.length === 19)).toBe(true);
   const before = await inspect(page);
+  expect(before[0].hitCircles![4]).toBeCloseTo(0.1725, 4);
   await slotModel(page, 0).selectOption(modelPath("aki_man"));
   await ready(page);
+  await expect.poll(async () => (await inspect(page))[0].hitCircles?.[4] ?? 0).toBeCloseTo(0.1875, 4);
   const after = await inspect(page, true);
   expect(after[0]).toMatchObject({ path: modelPath("aki_man"), animationGroupCount: 0, activePrimitives: 21 });
   expect(after[0].joints).toHaveLength(19);
   expect(after[0].skeletonId).not.toBe(before[0].skeletonId);
-  for (const index of [1, 2, 3]) expect(after[index].skeletonId).toBe(before[index].skeletonId);
+  expect(after[0].hitCircles![4]).toBeCloseTo(0.1875, 4);
+  for (const index of [1, 2, 3]) {
+    expect(after[index].skeletonId).toBe(before[index].skeletonId);
+    expect(after[index].hitCircles![4]).toBeCloseTo(0.1725, 4);
+  }
   await expect(page.locator(".tick strong")).toHaveText("7");
+  await expect(page.getByText("P1 hit radii · Aki Man · normalized 0.01 m/unit", { exact: true })).toBeVisible();
+  expect((await modelState(page)).runSwaps).toEqual([{ slot: 0, path: modelPath("aki_man"), tick: 7 }]);
   await checkAlignment(page, "rebuilt AKI Man");
+
+  // Same-path reuse in another slot requires no extra fetch or numeric decode.
+  const countsAfterAki = (await modelState(page)).counts;
   await slotModel(page, 1).selectOption(modelPath("aki_man"));
   await ready(page);
   expect(requests).toHaveLength(1);
+  expect((await modelState(page)).counts).toEqual(countsAfterAki);
   const shared = await inspect(page);
   expect(shared[1].skeletonId).not.toBe(shared[0].skeletonId);
+  expect(shared[1].hitCircles![4]).toBeCloseTo(0.1875, 4);
+
+  // Starting a swap during live play pauses at the completed tick, gates controls and stays paused after commit.
+  const chyna = modelPath("chyna");
+  let releaseChyna!: () => void;
+  const holdChyna = new Promise<void>(resolve => { releaseChyna = resolve; });
+  let chynaRequested = false;
+  let chynaContinued!: () => void;
+  const chynaDone = new Promise<void>(resolve => { chynaContinued = resolve; });
+  await page.route(`**/${chyna}`, async route => {
+    chynaRequested = true;
+    await holdChyna;
+    await route.continue();
+    chynaContinued();
+  });
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect.poll(async () => Number(await page.locator(".tick strong").textContent())).toBeGreaterThan(7);
+  await slotModel(page, 3).selectOption(chyna);
+  await expect.poll(() => chynaRequested).toBe(true);
+  const pausedTick = Number(await page.locator(".tick strong").textContent());
+  await expect(stepButton(page)).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Run", exact: true })).toBeDisabled();
+  await expect(page.getByText(`Preparing the selected model · paused at tick ${pausedTick}.`, { exact: true })).toBeVisible();
+  await page.waitForTimeout(150);
+  expect(Number(await page.locator(".tick strong").textContent())).toBe(pausedTick);
+  releaseChyna();
+  await chynaDone;
+  await page.unroute(`**/${chyna}`);
+  await ready(page);
+  expect(Number(await page.locator(".tick strong").textContent())).toBe(pausedTick);
+  await expect(page.getByRole("button", { name: "Run", exact: true })).toBeEnabled();
+  await expect(stepButton(page)).toBeEnabled();
+  expect((await modelState(page)).runSwaps.at(-1)).toEqual({ slot: 3, path: chyna, tick: pausedTick });
+  await expect.poll(async () => (await inspect(page))[3].hitCircles?.[0] ?? 0).toBeCloseTo(0.325, 4);
+
+  const beforeReset = await inspect(page);
+  const countsBeforeReset = (await modelState(page)).counts;
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await expect(page.locator(".tick strong")).toHaveText("0");
-  expect((await inspect(page)).map(slot => slot.skeletonId)).toEqual(shared.map(slot => slot.skeletonId));
+  expect((await modelState(page)).runSwaps).toEqual([]);
+  expect((await modelState(page)).committed).toEqual([
+    modelPath("aki_man"), modelPath("aki_man"), modelPath("steve_austin"), chyna,
+  ]);
+  expect((await modelState(page)).counts).toEqual(countsBeforeReset);
+  expect((await inspect(page)).map(slot => slot.skeletonId)).toEqual(beforeReset.map(slot => slot.skeletonId));
   await checkAlignment(page, "reset", [0, 1, 2, 3]);
 });
 
@@ -186,18 +274,56 @@ test("overlay toggles and a failed model request fall back per player and allow 
     await expect.poll(async () => (await inspect(page)).every(slot => slot.overlays[kind] === !initial)).toBe(true);
     await checkbox.setChecked(initial);
   }
+
+  // Rapid P1 choice race: a late-finishing superseded request must never overwrite the later selection.
+  const slowModel = modelPath("al_snow");
+  const winnerModel = modelPath("edge");
+  let releaseSlow!: () => void;
+  const holdSlow = new Promise<void>(resolve => { releaseSlow = resolve; });
+  let slowRequested = false;
+  let slowContinued!: () => void;
+  const slowDone = new Promise<void>(resolve => { slowContinued = resolve; });
+  await page.route(`**/${slowModel}`, async route => {
+    slowRequested = true;
+    await holdSlow;
+    await route.continue();
+    slowContinued();
+  });
+  await slotModel(page, 0).selectOption(slowModel);
+  await expect.poll(() => slowRequested).toBe(true);
+  await slotModel(page, 0).selectOption(winnerModel);
+  await ready(page);
+  releaseSlow();
+  await slowDone;
+  await page.unroute(`**/${slowModel}`);
+  await page.waitForTimeout(150);
+  const afterRace = await modelState(page);
+  expect(afterRace.committed[0]).toBe(winnerModel);
+  expect(afterRace.radii[0]?.[1]).toBeCloseTo(22.5, 4);
+  expect((await inspect(page))[0].path).toBe(winnerModel);
+
+  // Failed P3 request keeps previous Austin collision geometry and draws its hit circles on the skeleton fallback.
+  await page.getByRole("checkbox", { name: "Hit bounds", exact: true }).check();
   const model = modelPath("chris_jericho");
   await page.route(`**/${model}`, route => route.abort("failed"));
   await slotModel(page, 2).selectOption(model);
   await expect(page.getByText("Model unavailable · showing skeleton", { exact: true })).toBeVisible();
-  await expect.poll(async () => (await inspect(page)).map(slot => [slot.status, slot.overlays.skeleton])).toEqual([
-    ["ready", false], ["ready", false], ["error", true], ["ready", false],
+  await expect.poll(async () => (await inspect(page)).map(slot => [slot.status, slot.overlays.skeleton, slot.overlays.hitBounds])).toEqual([
+    ["ready", false, true], ["ready", false, true], ["error", true, true], ["ready", false, true],
   ]);
+  const failedState = await modelState(page);
+  expect(failedState.requested[2]).toBe(model);
+  expect(failedState.committed[2]).toBe(modelPath("steve_austin"));
+  expect(failedState.radii[2]?.[4]).toBeCloseTo(17.25, 4);
+  expect((await inspect(page))[2].hitCircles![4]).toBeCloseTo(0.1725, 4);
+  await expect(page.getByText("P3 hit radii · Steve Austin · normalized 0.01 m/unit", { exact: true })).toBeVisible();
   await step(page, 5);
   await expect(page.locator(".tick strong")).toHaveText("5");
   await page.unroute(`**/${model}`);
   await page.getByRole("button", { name: "Retry P3 model" }).click();
   await ready(page);
+  await expect.poll(async () => (await inspect(page))[2].hitCircles?.[4] ?? 0).toBeCloseTo(0.1875, 4);
+  expect((await modelState(page)).committed[2]).toBe(model);
 
   await sandbox(page).evaluate(element => {
     const body = (element as Sandbox).__vueParentComponent.setupState.match.wrestlers[2].body!;
@@ -209,8 +335,55 @@ test("overlay toggles and a failed model request fall back per player and allow 
   });
   await expect(page.getByText("Clip has no rig channels · showing skeleton", { exact: true })).toBeVisible();
   const withoutChannels = await inspect(page);
-  expect(withoutChannels[2]).toMatchObject({ activePrimitives: 0, overlays: { skeleton: true } });
+  expect(withoutChannels[2]).toMatchObject({ activePrimitives: 0, overlays: { skeleton: true, hitBounds: true } });
+  expect(withoutChannels[2].hitCircles![4]).toBeCloseTo(0.1875, 4);
   expect(withoutChannels.filter(slot => slot.index !== 2).every(slot => slot.activePrimitives > 0)).toBe(true);
+});
+
+test("live model swap changes forced 190 reach at 204 cm as well as overlay radius", async ({ page }) => {
+  await start(page);
+  await page.getByRole("checkbox", { name: "Hit bounds", exact: true }).check();
+  await expect.poll(async () => (await inspect(page)).every(slot => slot.hitCircles?.length === 19)).toBe(true);
+
+  const runForced190 = async () => {
+    await sandbox(page).evaluate(element => {
+      const { match, strikePreview, refresh } = (element as Sandbox).__vueParentComponent.setupState;
+      const [rock, austin, taker, kane] = match.wrestlers;
+      Object.assign(rock.body!.position, { x: 0, y: 90, z: -206 });
+      rock.body!.yaw = 0;
+      rock.body!.focus = austin;
+      Object.assign(austin.body!.position, { x: 0, y: 90, z: -2 });
+      austin.body!.yaw = 180;
+      austin.body!.focus = rock;
+      Object.assign(taker.body!.position, { x: -200, y: 90, z: 200 });
+      Object.assign(kane.body!.position, { x: 200, y: 90, z: 200 });
+      for (const w of match.wrestlers) w.body!.commitPose(true);
+      match.rng.draw = () => 999;
+      if (!strikePreview.combat.strikes.start(rock, match, 35, 190)) throw new Error("Forced 190 failed to start");
+      refresh();
+    });
+    await step(page, 30);
+    return sandbox(page).evaluate(element => {
+      const { match, strikePreview } = (element as Sandbox).__vueParentComponent.setupState;
+      return {
+        dispatches: strikePreview.strikeEffects,
+        health: strikePreview.condition.snapshot(match.wrestlers[1]).health,
+      };
+    });
+  };
+
+  expect((await inspect(page))[0].hitCircles![4]).toBeCloseTo(0.1725, 4);
+  const asAustin = await runForced190();
+  expect(asAustin.dispatches).toBe(1);
+  expect(asAustin.health).toBeLessThan(255);
+
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await slotModel(page, 0).selectOption(modelPath("aki_man"));
+  await ready(page);
+  await expect.poll(async () => (await inspect(page))[0].hitCircles?.[4] ?? 0).toBeCloseTo(0.1875, 4);
+  expect((await inspect(page))[1].hitCircles![4]).toBeCloseTo(0.1725, 4);
+  const asAkiMan = await runForced190();
+  expect(asAkiMan).toEqual({ dispatches: 0, health: 255 });
 });
 
 async function expectPair(page: Page, leaves: number[], files: number[], frame?: number) {

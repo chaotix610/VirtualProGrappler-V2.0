@@ -4,11 +4,15 @@ import { combatCatalog } from "@/data/combat/catalog";
 import { strikeClipFiles } from "@/data/combat/strikeClips";
 import { availableAttack } from "@/game/combat/attackSelection";
 import { UNCONNECTED_PAD } from "@/game/combat/input/inputWords";
-import { createMatch } from "@/ui/combat/matchBootstrap";
+import { createMatch, prepareMatch, type PreparedMatch } from "@/ui/combat/matchBootstrap";
 import { developmentRefereeCount } from "@/ui/combat/matchDevSession";
 import { participantLabel, readGameplay } from "@/ui/combat/matchDevSnapshots";
 import { StrikePreview } from "@/ui/combat/strikePreview";
-import { loadFixture } from "./matchDevHarness";
+import { bytes, loadFixture } from "./matchDevHarness";
+import { CombatModelResources } from "@/data/combat/hitRadii";
+
+const austinModel = "assets/characters/models/steve_austin.glb";
+const akiModel = "assets/characters/models/aki_man.glb";
 
 let loaded: Awaited<ReturnType<typeof loadFixture>>;
 beforeAll(async () => { loaded = await loadFixture(); }, 30_000);
@@ -25,9 +29,8 @@ it("uses the same 79 leaves and clip selection as the preview with separate muta
   expect(first.match.wrestlers.map(w => w.body?.position)).toEqual([{ x: -110, y: 90, z: 0 }, { x: 110, y: 90, z: 0 }]);
   first.match.update();
   expect(second.match.tick).toBe(0);
-  expect(Object.isFrozen(prepared.radii)).toBe(true);
 
-  const sandbox = new StrikePreview(prepared.clips, prepared.radii, prepared.placement, prepared.clips.load);
+  const sandbox = new StrikePreview(prepared.clips, w => first.models.radii(w.index), prepared.placement, prepared.clips.load);
   const registered = (run: StrikePreview) => Array.from({ length: 211 }, (_, id) => {
     try { return run.motion.states.get(id).name; }
     catch { return ""; }
@@ -37,13 +40,77 @@ it("uses the same 79 leaves and clip selection as the preview with separate muta
   expect(sandbox.sandboxRefereeCount).toBeNull();
   const referenceRows = combatCatalog.wrestlers.slice(0, 4);
   const four = createMatch(prepared, referenceRows.map((row, index) => ({
-    ...row, source: UNCONNECTED_PAD, setup: { ...rows[index % 2].setup,
+    ...row, source: UNCONNECTED_PAD, modelPath: rows[index % 2].modelPath, setup: { ...rows[index % 2].setup,
       position: { x: index % 2 ? 110 : -110, y: 90, z: index < 2 ? 110 : -110 }, yaw: 0 },
   })), 42n);
   expect(four.match.wrestlers.map(w => w.profile)).toEqual(referenceRows.map(row => row.profile));
   expect(fixture.startupClipFiles).toEqual(strikeClipFiles(rows.map(row => row.moveset), combatCatalog));
   expect(fixture.startupClipFiles).toHaveLength(367);
   expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(412);
+});
+
+it("looks up each slot's own cached vector and keeps live commits inside one run (CHAR-D2)", () => {
+  const { fixture, prepared } = loaded;
+  const rows = fixture.participants.map(row => ({ ...row, source: UNCONNECTED_PAD }));
+  const [austin, aki] = [austinModel, akiModel].map(path => prepared.radii.get(path)!);
+  expect(austin[4]).toBeCloseTo(17.25, 4);
+  expect(aki[4]).toBeCloseTo(18.75, 4);
+  const first = createMatch(prepared, rows, 42n);
+  const second = createMatch(prepared, rows, 42n);
+  // A reset reuses the same immutable cached vectors.
+  for (const run of [first, second]) {
+    expect([run.models.path(0), run.models.path(1)]).toEqual([austinModel, akiModel]);
+    expect(run.models.radii(0)).toBe(austin);
+    expect(run.models.radii(1)).toBe(aki);
+  }
+  expect(Object.isFrozen(austin) && Object.isFrozen(aki)).toBe(true);
+  expect(first.models.commit(1, austinModel, 7)).toBe(austin);
+  expect(first.models.radii(1)).toBe(austin);
+  expect(first.models.swaps).toEqual([{ slot: 1, path: austinModel, tick: 7 }]);
+  expect(second.models.radii(1)).toBe(aki);
+  expect(second.models.swaps).toEqual([]);
+  expect(() => first.models.commit(0, "assets/characters/models/edge.glb", 8))
+    .toThrow("P1 model assets/characters/models/edge.glb: hit radii were not prepared");
+  expect(first.models.radii(0)).toBe(austin);
+  expect(() => createMatch(prepared, [rows[0], { ...rows[1], modelPath: "assets/characters/models/edge.glb" }], 42n))
+    .toThrow("P2 model assets/characters/models/edge.glb");
+});
+
+it("reads both the attacker's and the target's slot vector at strike contact", async () => {
+  const { fixture, prepared } = loaded;
+  const { match, runtime, models } = createMatch(prepared, fixture.participants.map(row => ({ ...row, source: UNCONNECTED_PAD })), 42n);
+  const [actor, target] = match.wrestlers;
+  Object.assign(actor.body!.position, { x: 0, z: -206 });
+  Object.assign(target.body!.position, { x: 0, z: -96 });
+  actor.body!.yaw = 0;
+  target.body!.yaw = 180;
+  for (const w of [actor, target]) w.body!.commitPose(true);
+  const radii = vi.spyOn(models, "radii");
+  expect(runtime.combat.strikes.start(actor, match, 34, 174)).toBe(true);
+  for (let i = 0; i < 20 && !runtime.strikeEffects; i++) match.update();
+  expect(runtime.strikeEffects).toBe(1);
+  expect(new Set(radii.mock.calls.map(([index]) => index))).toEqual(new Set([0, 1]));
+});
+
+it("prepares every two- or four-player model before a run and names a missing vector", async () => {
+  const shared = new CombatModelResources(path => bytes(path));
+  const rows = combatCatalog.wrestlers.slice(0, 4).map((row, index) => ({ ...row, modelPath: index === 2 ? akiModel : austinModel }));
+  const requested: (readonly string[])[] = [];
+  const quiet = { load: async () => {}, get: loaded.prepared.clips.get } as PreparedMatch["clips"];
+  const load = async (_: unknown, paths: readonly string[]) => {
+    requested.push(paths);
+    await Promise.all(paths.map(path => shared.radii(path)));
+    return { clips: quiet, radii: shared.vectors };
+  };
+  const two = await prepareMatch(rows.slice(0, 2), load);
+  expect(shared.counts).toEqual({ reads: 1, decodes: 1 });
+  const four = await prepareMatch(rows, load);
+  expect(requested).toEqual([[austinModel, austinModel], [austinModel, austinModel, akiModel, austinModel]]);
+  expect(shared.counts).toEqual({ reads: 2, decodes: 2 });
+  expect(two.radii.get(akiModel)).toBe(four.radii.get(akiModel));
+  await expect(prepareMatch(rows, async () => ({ clips: quiet, radii: new Map([[austinModel, shared.peek(austinModel)!]]) })))
+    .rejects.toThrow(`P3 model ${akiModel}: hit radii were not prepared`);
+  shared.dispose();
 });
 
 it("prefers a trimmed authored display name and falls back to the short name", () => {

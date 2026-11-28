@@ -71,11 +71,16 @@ export function readFixture(fixture: MatchDevFixture, alignment: string, lightin
   return Object.freeze({
     arena: fixture.arena.id, stage: fixture.stage.id, provenance: "Bundled arena",
     arenaPath: fixture.arenaPath, seed: fixture.seed.toString(), selectedClips: fixture.startupClipFiles.length,
-    hitRadii: fixture.hitRadiiPath, alignment, lighting,
+    hitRadii: Object.freeze({
+      mode: `Normalized per model · ${fixture.hitRadii.rootScale} m/unit`,
+      sources: Object.freeze(fixture.participants.map(row => Object.freeze({ index: row.index, model: row.modelPath }))),
+    }),
+    alignment, lighting,
     referee: "Development-only · counts 1 / 2 / 3 on eligible pin-hold updates 30 / 60 / 90",
     participants: Object.freeze(fixture.participants.map(row => Object.freeze({
       index: row.index, id: row.id, name: participantLabel(row.profile), costume: row.costume,
-      rosterIndex: row.profile.rosterIndex, profile: row.profilePath, model: row.modelPath, moveset: row.movesetProvenance,
+      rosterIndex: row.profile.rosterIndex, profile: row.profilePath, model: row.modelPath, hitRadii: row.modelPath,
+      moveset: row.movesetProvenance,
       weightLb: row.profile.weightLb, weightFactor: row.profile.weightFactor, weightClass: row.profile.weightClass,
       sourceParameters: row.profile.sourceParameters, parameters: row.profile.parameters,
     }))),

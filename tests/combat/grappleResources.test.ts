@@ -16,6 +16,7 @@ import {
 import type { GrappleResource } from "../../src/data/combat/grappleResources";
 import { strikeClipFiles } from "../../src/data/combat/strikeClips";
 import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
+import { COMBAT_MODEL_ROOT_SCALE } from "../../src/data/combat/skeleton";
 import { Match } from "../../src/game/combat/Match";
 import { availableAttack } from "../../src/game/combat/attackSelection";
 import { attackEnding, ContinuationResolutionError, moveEnding } from "../../src/game/combat/moveEndings";
@@ -210,7 +211,7 @@ describe("ordinary grapple loading boundary",()=>{
     const load=clipLoader(bytes),library=[...new Set([...files,...locomotionFiles])];
     const loaded=new Map<number,AnimationClip>(await Promise.all(library.map(async file=>[file,await load(file)] as const)));
     clips={get:file=>{const clip=loaded.get(file);if(!clip)throw new Error(`Animation file ${file} is not loaded`);return clip;}};
-    radii=await loadModelHitRadii("assets/characters/models/legacy/aki_man_2x.glb",bytes);
+    radii=await loadModelHitRadii("assets/characters/models/steve_austin.glb",{rootScale:COMBAT_MODEL_ROOT_SCALE},bytes);
   });
 
   it("lists only explicit numeric files from audited slots",()=>{
@@ -231,7 +232,7 @@ describe("ordinary grapple loading boundary",()=>{
       expect(clip.frames).toHaveLength(clip.playedHalfFrames+1);
       expect(clip.frames.every(frame=>frame.length===19 && frame.every(j=>[j.x,j.y,j.z].every(Number.isFinite)))).toBe(true);
     }
-    const preview=new StrikePreview(clips,radii,catalogPlacement);
+    const preview=new StrikePreview(clips,()=>radii,catalogPlacement);
     const match=new Match({seed:7n,states:preview.motion.states,animation:preview.motion});
     const players=roster.map((wrestler,index)=>match.addWrestler({source:new VirtualPad(),...wrestler,state:1,regions:preview.regions,
       body:{position:{x:0,y:90,z:index*200},yaw:0,speed:2,movementStyle:0}}));

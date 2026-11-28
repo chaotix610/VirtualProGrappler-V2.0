@@ -11,3 +11,10 @@ export const modelBoneNames = Object.freeze([
   "LeftFoot", "LeftHand", "LeftFingers", "LeftForearm", "LeftUpperArm", "RightLowerLeg",
   "RightUpperLeg", "RightFoot", "RightForearm", "RightHand", "RightFingers", "RightUpperArm",
 ]);
+
+/**
+ * Combat model root scale (metres per authored skeleton unit) after normalization.
+ * The renderer maps 1 game unit (cm) to this many metres, and normalized hit radii
+ * rescale each GLB's authored root scale to it (§33 D1, CHAR-D1).
+ */
+export const COMBAT_MODEL_ROOT_SCALE = 0.01;

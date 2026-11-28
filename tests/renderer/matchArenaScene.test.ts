@@ -220,13 +220,34 @@ it("loads the actual RAW assets, positions both wrestlers, and splits lighting a
       }
     }
 
-    arena.setHitRadii(Array(19).fill(30));
+    const slot0Radii = Array.from({ length: 19 }, (_, joint) => 15 + joint);
+    const slot1Radii = Array.from({ length: 19 }, (_, joint) => 35 + joint);
+    arena.setHitRadii(0, slot0Radii);
+    arena.setHitRadii(1, slot1Radii);
     arena.overlays = { skeleton: true, hitBounds: true, focus: true, floorWalls: true };
     arena.setCameraPreset("stageWide");
     arena.setOrbitEnabled(true);
     arena.render(wrestlers, 0.5);
     expect(dev.inspectArena()).toMatchObject({ floorWalls: true, camera: { mode: "stageWide", radius: 15.75, orbitEnabled: true } });
-    expect(dev.inspect()[0].overlays).toEqual({ skeleton: true, hitBounds: true, focus: true });
+    const withBounds = dev.inspect();
+    expect(withBounds[0].overlays).toEqual({ skeleton: true, hitBounds: true, focus: true });
+    expect(withBounds[1].overlays).toEqual({ skeleton: true, hitBounds: true, focus: true });
+    expect(withBounds[0].hitRadii).toEqual(slot0Radii);
+    expect(withBounds[1].hitRadii).toEqual(slot1Radii);
+    expect(withBounds[0].hitCircles).toHaveLength(19);
+    expect(withBounds[1].hitCircles).toHaveLength(19);
+    slot0Radii.forEach((radius, joint) => expect(withBounds[0].hitCircles![joint]).toBeCloseTo(radius * 0.01, 5));
+    slot1Radii.forEach((radius, joint) => expect(withBounds[1].hitCircles![joint]).toBeCloseTo(radius * 0.01, 5));
+    // Updating or clearing slot 0 never disturbs slot 1's overlay vector.
+    arena.setHitRadii(0, undefined);
+    arena.render(wrestlers, 0.5);
+    const isolated = dev.inspect();
+    expect(isolated[0].hitRadii).toBeNull();
+    expect(isolated[0].hitCircles).toBeNull();
+    expect(isolated[0].overlays.hitBounds).toBe(false);
+    expect(isolated[1].hitRadii).toEqual(slot1Radii);
+    expect(isolated[1].hitCircles![4]).toBeCloseTo(slot1Radii[4] * 0.01, 5);
+
     arena.setOrbitEnabled(false);
     arena.setCameraPreset("highAngle");
     arena.render(wrestlers, 1);
@@ -235,3 +256,44 @@ it("loads the actual RAW assets, positions both wrestlers, and splits lighting a
     arena.dispose();
   }
 }, 20_000);
+
+it("keeps per-slot hit radii independent of an instantiated rig and converts fallback overlays to metres", async () => {
+  const { engine, scene } = fixtureScene();
+  const definition = clipDefinition(11737);
+  const clip = numericClip(Uint8Array.from(await assets(definition.path)).buffer, definition, jointNames);
+  const wrestlers = [0, 1].map(index => {
+    const w = new Wrestler(index, {
+      body: { position: { x: index ? 110 : -110, y: 90, z: 0 }, yaw: index ? -90 : 90, speed: 2, movementStyle: 0 },
+    });
+    w.body!.animation = new AnimationPlayer(clip, true, true);
+    w.body!.commitPose(true);
+    return w;
+  });
+  const path = "assets/characters/models/steve_austin.glb";
+  const load = vi.fn(async () => loadCharacterContainer(scene, await assets(path), true));
+  const views = new CombatCharacterViews(scene, jointParents, undefined, load);
+  try {
+    expect(() => views.setHitRadii(0, Array(18).fill(10))).toThrow(RangeError);
+    expect(() => views.setHitRadii(0, [-1, ...Array(18).fill(10)])).toThrow(RangeError);
+    const p1Radii = Array.from({ length: 19 }, (_, joint) => 12 + joint);
+    const p2Radii = Array.from({ length: 19 }, (_, joint) => 40 + joint);
+    views.setHitRadii(0, p1Radii);
+    views.setHitRadii(1, p2Radii);
+    await views.setModel(0, path);
+    await scene.whenReadyAsync();
+    views.failModel(1, "assets/characters/models/missing.glb", new Error("HTTP 404"));
+    views.overlays = { skeleton: false, hitBounds: true, focus: false };
+    views.applyPoses(wrestlers, 1);
+    const [skinned, fallback] = views.inspect();
+    expect(skinned.status).toBe("ready");
+    expect(fallback.status).toBe("error");
+    expect(fallback.overlays).toEqual({ skeleton: true, hitBounds: true, focus: false });
+    expect(skinned.hitRadii).toEqual(p1Radii);
+    expect(fallback.hitRadii).toEqual(p2Radii);
+    expect(skinned.hitCircles![4]).toBeCloseTo(p1Radii[4] * 0.01, 5);
+    expect(fallback.hitCircles![4]).toBeCloseTo(p2Radii[4] * 0.01, 5);
+  } finally {
+    views.dispose();
+    engine.dispose();
+  }
+});

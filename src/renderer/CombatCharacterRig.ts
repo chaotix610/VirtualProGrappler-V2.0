@@ -4,12 +4,13 @@ import {
 import type { AssetContainer, InstantiatedEntries, Scene } from "@babylonjs/core";
 import "@babylonjs/loaders/glTF";
 import { GLTFLoaderAnimationStartMode } from "@babylonjs/loaders/glTF";
-import { jointNames, jointParents, modelBoneNames } from "@/data/combat/skeleton";
+import { COMBAT_MODEL_ROOT_SCALE, jointNames, jointParents, modelBoneNames } from "@/data/combat/skeleton";
 import type { Body } from "@/game/combat/body";
 import type { PoseQuaternion } from "@/game/combat/animation";
 import type { Vec3 } from "@/game/combat/geometry";
 
-export const METRES_PER_GAME_UNIT = 0.01;
+/** The skeleton-exact combat scale shared with normalized hit radii (§33 D1, CHAR-D1). */
+export const METRES_PER_GAME_UNIT = COMBAT_MODEL_ROOT_SCALE;
 
 /** The scene supplies a URL; headless rigs can pass the same GLB as bytes. */
 export async function loadCharacterContainer(

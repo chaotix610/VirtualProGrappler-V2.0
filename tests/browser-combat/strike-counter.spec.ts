@@ -105,7 +105,10 @@ test("real combat input reaches both reviewed counters and their links", async (
   await expect(state(players(page).nth(0))).toHaveText("51");
   await expect(state(players(page).nth(1))).toHaveText("35");
   await expect(motion(players(page).nth(1))).toContainText("animation 15198 / 0");
-  await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0. Debug skeletons use AKI Man hit bounds.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0.", { exact: true })).toBeVisible();
+  for (let slot = 1; slot <= 4; slot++) {
+    await expect(page.getByText(`P${slot} hit radii · Steve Austin · normalized 0.01 m/unit`, { exact: true })).toBeVisible();
+  }
   await page.screenshot({ path: info.outputPath("automatic-austin-punch.png") });
 
   // Real strong A+B selection: Rock 190 -> reviewed 15020/15021 -> hold 15022/15023.
@@ -144,7 +147,7 @@ test("real combat input reaches both reviewed counters and their links", async (
   await expect(motion(players(page).nth(0))).toContainText("animation 15023 / 0");
   await expect(motion(players(page).nth(1))).toContainText("x 105.8 · z 143.0 · yaw -116.4°");
   await expect(motion(players(page).nth(1))).toContainText("animation 15022 / 0");
-  await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0. Debug skeletons use AKI Man hit bounds.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0.", { exact: true })).toBeVisible();
   await expect(page.getByRole("status")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("15022-15023-hold.png") });
   // Rock is in ring-rope contact from this approach and breaks the hold.
@@ -269,7 +272,7 @@ test("real weak grab plays the selected front grapple and a distant grab misses"
   await step(page, 54);
   // Rock finishes on his turn (releasing Austin to 49 sitting face-down), and Austin's turn on the same tick starts 79 (get-up timer 0 for a fresh target) with 12245.
   await assertPair(page, [48, 79], [12519, 12245], 0);
-  await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0. Debug skeletons use AKI Man hit bounds.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0.", { exact: true })).toBeVisible();
   await expect(page.getByRole("status")).toHaveCount(0);
   await expect(stepButton(page)).toBeEnabled();
 
@@ -1078,6 +1081,140 @@ test("real ringside A grabs a standing apron opponent with slot 154 down to the 
   await assertPair(page, [48, 51], [12519, 12562]);
   await expect(motion(austin)).toContainText("y -0.90 m");
   await expect(motion(austin)).toContainText("location 4");
+  await expect(page.getByRole("status")).toHaveCount(0);
+  checkRuntime();
+});
+
+test("real weak B Front Kick hits at 142 cm and misses at 148 cm with normalized Austin radii", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  for (const [separation, shouldHit] of [[142, true], [148, false]] as const) {
+    await reset(page);
+    await control(page, 0);
+    await previewElement(page).evaluate((element, d) => {
+      const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+      const [rock, austin, taker, kane] = match.wrestlers;
+      Object.assign(rock.body!.position, { x: 0, y: 90, z: -206 });
+      rock.body!.yaw = 0;
+      rock.body!.focus = austin;
+      Object.assign(austin.body!.position, { x: 0, y: 90, z: -206 + d });
+      austin.body!.yaw = 180;
+      austin.body!.focus = rock;
+      Object.assign(taker.body!.position, { x: -200, y: 90, z: 200 });
+      Object.assign(kane.body!.position, { x: 200, y: 90, z: 200 });
+      for (const w of match.wrestlers) w.body!.commitPose(true);
+      match.rng.draw = () => 999;
+      refresh();
+    }, separation);
+    await tap(page, "Escape");
+    await expect(motion(players(page).nth(0))).toContainText("animation 13116 / 1");
+    let contactFrame: number | null = null;
+    for (let update = 0; update < 18; update++) {
+      await step(page);
+      const read = await previewElement(page).evaluate(element => {
+        const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+        return {
+          frame: match.wrestlers[0].frame,
+          dispatches: strikePreview.strikeEffects,
+          health: strikePreview.condition.snapshot(match.wrestlers[1]).health,
+        };
+      });
+      if (contactFrame === null && read.dispatches > 0) contactFrame = read.frame;
+    }
+    const result = await previewElement(page).evaluate(element => {
+      const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+      return {
+        dispatches: strikePreview.strikeEffects,
+        health: strikePreview.condition.snapshot(match.wrestlers[1]).health,
+      };
+    });
+    expect(contactFrame).toBe(shouldHit ? 9 : null);
+    expect(result).toEqual({ dispatches: shouldHit ? 1 : 0, health: shouldHit ? 252 : 255 });
+    await expect(page.getByText(
+      `Effect dispatches: strikes ${shouldHit ? 1 : 0} · counters 0 · blocks 0 · cuts 0.`,
+      { exact: true },
+    )).toBeVisible();
+  }
+  await expect(page.getByRole("status")).toHaveCount(0);
+  checkRuntime();
+});
+
+test("controlled turnbuckle dive hits at 370 cm and misses at 371 cm with exact health and dispatch checks", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  for (const [separation, shouldHit] of [[370, true], [371, false]] as const) {
+    await reset(page);
+    await control(page, 0);
+    const climbLength = await previewElement(page).evaluate(element => {
+      const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+      const [rock, austin, taker, kane] = match.wrestlers;
+      Object.assign(taker.body!.position, { x: -200, y: 90, z: -200 });
+      Object.assign(kane.body!.position, { x: 200, y: 90, z: -200 });
+      rock.body!.focus = austin;
+      austin.body!.focus = rock;
+      match.rng.draw = () => 999;
+      strikePreview.turnbuckle.climb(rock, match, 0);
+      refresh();
+      return rock.body!.animation!.clip.length;
+    });
+    await page.keyboard.down("KeyK");
+    try {
+      await combatUpdates(page, climbLength);
+      await expect(motion(players(page).nth(0))).toContainText("animation 12092 / 0 · location 2048");
+    } finally {
+      await page.keyboard.up("KeyK");
+    }
+    // Stage 16566 first, then place perched P1 at (193, 90, 193) and P2 along ray 225° so launch runs cleanly.
+    await step(page);
+    await expect(stepButton(page)).toBeEnabled();
+    await previewElement(page).evaluate((element, d) => {
+      const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+      const [rock, austin] = match.wrestlers;
+      Object.assign(rock.body!.position, { x: 193, y: 90, z: 193 });
+      rock.body!.loc.applyCode(4, rock.body!.position);
+      rock.body!.commitPose(true);
+      const stepRay = -Math.SQRT1_2;
+      Object.assign(austin.body!.position, { x: 193 + stepRay * d, y: 90, z: 193 + stepRay * d });
+      austin.body!.loc.applyCode(1, austin.body!.position);
+      austin.body!.yaw = 45;
+      match.setState(austin, 0);
+      match.setState(austin, 1);
+      austin.body!.commitPose(true);
+      refresh();
+    }, separation);
+    await step(page);
+    await expect(state(players(page).nth(0))).toHaveText("121");
+    await expect(motion(players(page).nth(0))).toContainText("animation 16566 / 0");
+    let receiverStateAtContact: number | null = null;
+    for (let i = 0; i < 45 && await state(players(page).nth(0)).textContent() === "121"; i++) {
+      await step(page);
+      if (receiverStateAtContact === null) {
+        receiverStateAtContact = await previewElement(page).evaluate(element => {
+          const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+          return strikePreview.strikeEffects > 0 ? match.wrestlers[1].state : null;
+        });
+      }
+    }
+    await expect(state(players(page).nth(0))).toHaveText("48");
+    const outcome = await previewElement(page).evaluate(element => {
+      const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+      const [rock, austin] = match.wrestlers;
+      return {
+        rockLoc: rock.body!.loc.bits,
+        austinState: austin.state,
+        austinHealth: strikePreview.condition.snapshot(austin).health,
+        dispatches: strikePreview.strikeEffects,
+      };
+    });
+    expect(outcome.rockLoc).toBe(1);
+    expect(outcome.dispatches).toBe(shouldHit ? 1 : 0);
+    if (shouldHit) {
+      expect(receiverStateAtContact).toBe(49);
+      expect(outcome.austinHealth).toBeLessThan(255);
+    } else {
+      expect(receiverStateAtContact).toBeNull();
+      expect(outcome.austinState).toBe(1);
+      expect(outcome.austinHealth).toBe(255);
+    }
+  }
   await expect(page.getByRole("status")).toHaveCount(0);
   checkRuntime();
 });

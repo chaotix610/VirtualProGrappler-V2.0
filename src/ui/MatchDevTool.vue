@@ -65,6 +65,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch 
 import { acquireAudioLease } from "@/audio/menuAudio";
 import { inputRouter, type RoutedMenuInput } from "@/game/InputRouter";
 import { isMenuDown, isMenuUp } from "@/game/VirtualController";
+import type { CombatModelResources } from "@/data/combat/hitRadii";
 import type { MatchArenaScene } from "@/renderer/MatchArenaScene";
 import MatchDevPause from "./combat/MatchDevPause.vue";
 import MatchParticipantHud from "./combat/MatchParticipantHud.vue";
@@ -96,6 +97,8 @@ const signalController = new AbortController();
 const assetController = new AbortController();
 const audio = acquireAudioLease("match", { sfx: true, bgm: true });
 let renderer: MatchArenaScene | undefined;
+/** Tool-session GLB bytes and normalized radii, shared by the numeric reader and the scene (CHAR-D2). */
+let models: CombatModelResources | undefined;
 let appliedPresentation: ReturnType<MatchDevSession["snapshot"]>["presentation"] | undefined;
 let stopDevices: (() => void) | undefined;
 let frameId = 0;
@@ -237,18 +240,28 @@ async function load() {
   const { signal } = signalController;
   try {
     const [{ resolveMatchDevFixture, loadMatchDevResources }, { prepareMatch, createMatch },
-      { MatchArenaScene }, { RAW_MATCH_ARENA_PRESET }] = await Promise.all([
+      { MatchArenaScene }, { RAW_MATCH_ARENA_PRESET }, { CombatModelResources }] = await Promise.all([
       import("@/data/combat/matchDevFixture"), import("./combat/matchBootstrap"),
-      import("@/renderer/MatchArenaScene"), import("@/renderer/matchArenaPresets"),
+      import("@/renderer/MatchArenaScene"), import("@/renderer/matchArenaPresets"), import("@/data/combat/hitRadii"),
     ]);
     signal.throwIfAborted();
     const fixture = resolveMatchDevFixture();
-    renderer = new MatchArenaScene(canvas.value, fixture, { signal: assetController.signal, onResize: () => session.invalidateRender() });
+    const resources = models = new CombatModelResources(async (path, modelSignal) => {
+      const url = fixture.resolveAsset(path);
+      if (!url) throw new Error("required character model is missing");
+      const response = await fetch(url, { signal: modelSignal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.arrayBuffer();
+    }, assetController.signal);
+    renderer = new MatchArenaScene(canvas.value, fixture, {
+      signal: assetController.signal, onResize: () => session.invalidateRender(), modelBytes: path => resources.bytes(path),
+    });
     const [prepared] = await Promise.all([
-      prepareMatch(fixture.participants, () => loadMatchDevResources(fixture, { signal: assetController.signal })), renderer.load(),
+      prepareMatch(fixture.participants, () => loadMatchDevResources(fixture, { signal: assetController.signal, models: resources })),
+      renderer.load(),
     ]);
     signal.throwIfAborted();
-    renderer.setHitRadii(prepared.radii);
+    for (const { index, modelPath } of fixture.participants) renderer.setHitRadii(index, prepared.radii.get(modelPath));
     fixtureDetails.value = readFixture(fixture, RAW_MATCH_ARENA_PRESET.id, RAW_MATCH_ARENA_PRESET.lighting.id);
     session.ready(fixture, prepared, createMatch);
   } catch (error) {
@@ -256,6 +269,7 @@ async function load() {
     assetController.abort();
     renderer?.dispose();
     renderer = undefined;
+    models?.dispose();
     session.fail(error instanceof Error ? error.message : String(error));
   }
 }
@@ -296,6 +310,8 @@ function dispose() {
   assetController.abort();
   renderer?.dispose();
   renderer = undefined;
+  models?.dispose();
+  models = undefined;
   if (import.meta.env.DEV && window.__matchDevTool === readback) delete window.__matchDevTool;
 }
 

@@ -9,6 +9,7 @@ import { readFile } from "node:fs/promises";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
+import { COMBAT_MODEL_ROOT_SCALE } from "../../src/data/combat/skeleton";
 import { loadStrikeClips } from "../../src/data/combat/strikeClips";
 import { VirtualPad } from "../../src/game/VirtualController";
 import type { ClipLibrary } from "../../src/game/combat/animation";
@@ -28,12 +29,12 @@ let radii: readonly number[];
 beforeAll(async () => {
   [clips, radii] = await Promise.all([
     loadStrikeClips(roster.map(w => w.moveset), combatCatalog, bytes),
-    loadModelHitRadii("assets/characters/models/legacy/aki_man_2x.glb", bytes),
+    loadModelHitRadii("assets/characters/models/steve_austin.glb", { rootScale: COMBAT_MODEL_ROOT_SCALE }, bytes),
   ]);
 });
 
 function createArena(positions: readonly [{ x: number; z: number }, { x: number; z: number }] = [{ x: -60, z: 0 }, { x: 60, z: 0 }]) {
-  const preview = new StrikePreview(clips, radii, () => ({ translation: { x: 0, y: 0, z: 60 }, yaw: 180 }));
+  const preview = new StrikePreview(clips, () => radii, () => ({ translation: { x: 0, y: 0, z: 60 }, yaw: 180 }));
   const pads = [new VirtualPad(), new VirtualPad()];
   const match = new Match({ seed: 42n, states: preview.motion.states, animation: preview.motion });
   const players = pads.map((source, index) => match.addWrestler({

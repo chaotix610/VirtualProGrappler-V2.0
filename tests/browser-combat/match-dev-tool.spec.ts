@@ -18,6 +18,8 @@ interface MatchElement extends HTMLElement {
 }
 
 const stagePath = "assets/environments/arenas/shared/models/stage/raw_stage.glb";
+const akiModelPath = "assets/characters/models/aki_man.glb";
+const austinModelPath = "assets/characters/models/steve_austin.glb";
 const snapshots = (page: Page) => page.evaluate(() => window.__matchDevTool?.snapshot());
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" });
 const tick = (page: Page) => page.evaluate(() => window.__matchDevTool?.snapshot().gameplay?.clock.tick ?? 0);
@@ -35,15 +37,16 @@ async function launch(page: Page) {
     .toEqual(["ready", "ready"]);
 }
 
-function watchErrors(page: Page, expectedPath?: string) {
+function watchErrors(page: Page, expectedPaths: string | readonly string[] = []) {
+  const expected = typeof expectedPaths === "string" ? [expectedPaths] : expectedPaths;
   const unexpected: string[] = [];
   page.on("pageerror", error => unexpected.push(error.message));
   page.on("console", message => {
-    if (message.type() === "error" && !(expectedPath && message.text().includes("404"))) unexpected.push(message.text());
+    if (message.type() === "error" && !(expected.length && message.text().includes("404"))) unexpected.push(message.text());
     if (message.type() === "warning" && /GL_INVALID|WebGL.*(lost|error)/i.test(message.text())) unexpected.push(message.text());
   });
   page.on("response", response => {
-    if (response.status() >= 400 && !response.url().includes(expectedPath ?? "\0")) {
+    if (response.status() >= 400 && !expected.some(path => response.url().includes(path))) {
       unexpected.push(`${response.status()} ${response.url()}`);
     }
   });
@@ -141,7 +144,15 @@ test("launches from the root menu, confirms Exit, cleans the URL and preserves s
 
 test("loads strict RAW assets with two skinned rigs and the approved alignment, lighting and camera", async ({ page }, info) => {
   const checkErrors = watchErrors(page);
+  const modelRequests: string[] = [];
+  page.on("request", request => {
+    const pathname = new URL(request.url()).pathname.slice(1);
+    if (request.resourceType() !== "script" && pathname.startsWith("assets/characters/models/") && pathname.endsWith(".glb")) {
+      modelRequests.push(pathname);
+    }
+  });
   await launch(page);
+  expect(modelRequests.sort()).toEqual([akiModelPath, austinModelPath]);
   const inspect = () => page.evaluate(() => {
     const renderer = window.__matchDevTool?.renderer();
     return { arena: renderer?.inspectArena(), characters: renderer?.inspect(true) };
@@ -176,6 +187,15 @@ test("loads strict RAW assets with two skinned rigs and the approved alignment, 
   await expect.poll(async () => (await inspect()).characters?.map(row => row.overlays)).toEqual([
     { skeleton: true, hitBounds: true, focus: true }, { skeleton: true, hitBounds: true, focus: true },
   ]);
+  const withHitBounds = (await inspect()).characters!;
+  expect(withHitBounds[0].hitRadii?.[4]).toBeCloseTo(17.25, 4);
+  expect(withHitBounds[1].hitRadii?.[4]).toBeCloseTo(18.75, 4);
+  expect(withHitBounds[0].hitCircles?.[0]).toBeCloseTo(0.416, 4);
+  expect(withHitBounds[0].hitCircles?.[3]).toBeCloseTo(0.05, 4);
+  expect(withHitBounds[0].hitCircles?.[4]).toBeCloseTo(0.1725, 4);
+  expect(withHitBounds[1].hitCircles?.[0]).toBeCloseTo(0.416, 4);
+  expect(withHitBounds[1].hitCircles?.[3]).toBeCloseTo(0.05, 4);
+  expect(withHitBounds[1].hitCircles?.[4]).toBeCloseTo(0.1875, 4);
   const previousAngle = (await inspect()).arena!.camera.alpha;
   await page.mouse.move(160, 795);
   await page.mouse.down();
@@ -196,7 +216,7 @@ test("loads strict RAW assets with two skinned rigs and the approved alignment, 
 });
 
 test("allows Exit while a strict asset waits and names a failed RAW asset", async ({ page }) => {
-  const checkErrors = watchErrors(page, stagePath);
+  const checkErrors = watchErrors(page, [stagePath, akiModelPath]);
   let release!: () => void;
   const held = new Promise<void>(resolve => { release = resolve; });
   let requested = false;
@@ -226,6 +246,16 @@ test("allows Exit while a strict asset waits and names a failed RAW asset", asyn
   await button(page, "Exit").click();
   await button(page, "No").click();
   await expect(page.getByRole("heading", { name: "Match unavailable" })).toBeVisible();
+  await button(page, "Exit").click();
+  await button(page, "Yes").click();
+  await expect(button(page, "Match Dev Tool")).toBeVisible();
+
+  await page.unroute(`**/${stagePath}`);
+  await page.route(`**/${akiModelPath}`, route => route.fulfill({ status: 404, body: "AKI model missing" }));
+  await button(page, "Match Dev Tool").click();
+  await expect(page.getByRole("heading", { name: "Match unavailable" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("alert")).toContainText(akiModelPath);
+  await expect(page.getByRole("alert")).toContainText("404");
   await button(page, "Exit").click();
   await button(page, "Yes").click();
   await expect(button(page, "Match Dev Tool")).toBeVisible();
@@ -335,6 +365,10 @@ test("freezes gameplay at Start and keeps HUD, all developer panels and both aud
   await expect(fixture).toContainText("steve-austin");
   await expect(fixture).toContainText("157");
   await expect(fixture).toContainText("367");
+  await expect(fixture).toContainText("Normalized per model · 0.01 m/unit");
+  await expect(fixture).toContainText(austinModelPath);
+  await expect(fixture).toContainText(akiModelPath);
+  await expect(fixture).not.toContainText("aki_man_2x");
   checkErrors();
 });
 

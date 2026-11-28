@@ -4,6 +4,7 @@ import { clipDefinition } from "../../src/data/combat/animations";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { ringGeometry } from "../../src/data/combat/movement";
+import { COMBAT_MODEL_ROOT_SCALE } from "../../src/data/combat/skeleton";
 import { loadStrikeClips, type StrikeClipLibrary } from "../../src/data/combat/strikeClips";
 import { AnimationPlayer } from "../../src/game/combat/animation";
 import { availableAttack } from "../../src/game/combat/attackSelection";
@@ -35,7 +36,7 @@ let radii: readonly number[];
 beforeAll(async () => {
   [clips, radii] = await Promise.all([
     loadStrikeClips(roster.map(w => w.moveset), combatCatalog, bytes),
-    loadModelHitRadii("assets/characters/models/legacy/aki_man_2x.glb", bytes),
+    loadModelHitRadii("assets/characters/models/steve_austin.glb", { rootScale: COMBAT_MODEL_ROOT_SCALE }, bytes),
   ]);
 });
 
@@ -43,7 +44,7 @@ function setup({ actorId = 0, targetId = 1, heading = 0, separation = 145, giant
   load = clips.load }: { actorId?: number; targetId?: number; heading?: number; separation?: number; giant?: boolean;
     reversedIndices?: boolean; load?: StrikeClipLibrary["load"] } = {}) {
   const requests = vi.fn(load);
-  const preview = new StrikePreview(clips, radii, file => {
+  const preview = new StrikePreview(clips, () => radii, file => {
     const placement = clipDefinition(file).placement;
     if (!placement) throw new Error(`Missing catalog placement ${file}`);
     return placement;

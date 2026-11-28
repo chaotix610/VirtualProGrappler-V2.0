@@ -4,6 +4,7 @@ import austin from "../../data/characters/steve_austin.json";
 import { arenaById, bundledArenaById, publishUserArenas } from "@/data/arenas";
 import { clipDefinition } from "@/data/combat/animations";
 import { combatCatalog } from "@/data/combat/catalog";
+import { CombatModelResources } from "@/data/combat/hitRadii";
 import { loadMatchDevResources, resolveMatchDevFixture } from "@/data/combat/matchDevFixture";
 import { ringGeometry } from "@/data/combat/movement";
 import { normalizeAuthoredProfile, profiles } from "@/data/combat/profiles";
@@ -60,8 +61,63 @@ it("resolves the authored players, their shared donor, and exactly 367 distinct 
   expect(new Set(fixture.startupClipFiles).size).toBe(367);
   expect(fixture.startupClipFiles).toHaveLength(367);
   expect(fixture.startupClipFiles.every(file => resources.clips.get(file).localChannels?.length)).toBe(true);
-  expect(resources.radii).toHaveLength(19);
-  expect(resources.radii[0]).toBeCloseTo(91.52, 2);
+});
+
+it("prepares one frozen normalized hit-radius vector per authored model path (CHAR-D3)", () => {
+  const [austinRow, akiRow] = fixture.participants;
+  expect(fixture.hitRadii).toEqual({ mode: "normalized", rootScale: 0.01 });
+  expect([austinRow.modelPath, akiRow.modelPath]).toEqual([
+    "assets/characters/models/steve_austin.glb", "assets/characters/models/aki_man.glb",
+  ]);
+  expect([...resources.radii.keys()]).toEqual([austinRow.modelPath, akiRow.modelPath]);
+  const [austinRadii, akiRadii] = [austinRow, akiRow].map(row => resources.radii.get(row.modelPath)!);
+  for (const radii of [austinRadii, akiRadii]) {
+    expect(radii).toHaveLength(19);
+    expect(Object.isFrozen(radii)).toBe(true);
+    expect(radii[0]).toBeCloseTo(41.6, 4);
+    expect(radii[3]).toBeCloseTo(5, 4);
+  }
+  expect(austinRadii[4]).toBeCloseTo(17.25, 4);
+  expect(akiRadii[4]).toBeCloseTo(18.75, 4);
+  expect(austinRadii).not.toBe(akiRadii);
+});
+
+it("shares one byte read per model with a supplied tool-session resource set", async () => {
+  const reads: string[] = [];
+  const models = new CombatModelResources(async path => { reads.push(path); return bytes(path); });
+  const loaded = await loadMatchDevResources({ ...fixture, startupClipFiles: fixture.startupClipFiles.slice(0, 1) }, { bytes, models });
+  await Promise.all(fixture.participants.map(row => models.bytes(row.modelPath)));
+  expect(reads).toEqual(fixture.participants.map(row => row.modelPath));
+  expect(fixture.participants.map(row => loaded.radii.get(row.modelPath))).toEqual(
+    fixture.participants.map(row => models.peek(row.modelPath)));
+  models.dispose();
+});
+
+it.each([
+  ["missing", () => Promise.reject(new Error("HTTP 404")), "HTTP 404"],
+  ["malformed", () => Promise.resolve(new ArrayBuffer(24)), "Invalid model GLB"],
+] as const)("names the path of a %s character model", async (_, read, message) => {
+  const model = fixture.participants[1].modelPath;
+  await expect(loadMatchDevResources({ ...fixture, startupClipFiles: fixture.startupClipFiles.slice(0, 1) }, {
+    bytes: input => input === model ? read() : bytes(input),
+  })).rejects.toThrow(`${model}: ${message}`);
+});
+
+it("stops a pending character model read on abort", async () => {
+  const controller = new AbortController();
+  const model = fixture.participants[0].modelPath;
+  let requested = false;
+  const loading = loadMatchDevResources({ ...fixture, startupClipFiles: [] }, {
+    signal: controller.signal,
+    bytes: input => {
+      if (input !== model) return bytes(input);
+      requested = true;
+      return new Promise<ArrayBuffer>(() => {});
+    },
+  });
+  await vi.waitFor(() => expect(requested).toBe(true));
+  controller.abort(new Error("Exit during load"));
+  await expect(loading).rejects.toThrow("Exit during load");
 });
 
 it("honors zero overrides and uses literal billed pounds without altering reference weights", () => {
@@ -218,7 +274,8 @@ it("checks a rope break before an eligible referee update", () => {
 });
 
 it("reads active strike, taunt and positional dive move identities", async () => {
-  const preview = new StrikePreview(resources.clips, resources.radii, placement, resources.clips.load);
+  const radii = fixture.participants.map(row => resources.radii.get(row.modelPath)!);
+  const preview = new StrikePreview(resources.clips, w => radii[w.index], placement, resources.clips.load);
   const match = new Match({ seed: fixture.seed, states: preview.motion.states, animation: preview.motion });
   const source = new VirtualPad();
   const [actor, target] = fixture.participants.map(({ profile, moveset, setup }, index) =>

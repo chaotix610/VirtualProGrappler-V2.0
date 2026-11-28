@@ -17,8 +17,8 @@
       </label>
       <label>64-bit seed <input v-model="seed" spellcheck="false" aria-label="Match seed" /></label>
       <button @click="reset">Reset</button>
-      <button :disabled="handoff !== null || simulationFailed" @click="toggleRunning">{{ running ? 'Pause' : 'Run' }}</button>
-      <button :disabled="phase !== 'stepping' || handoff !== null || simulationFailed || loadingMove" @click="step">Step one update</button>
+      <button :disabled="handoff !== null || simulationFailed || swapping" @click="toggleRunning">{{ running ? 'Pause' : 'Run' }}</button>
+      <button :disabled="phase !== 'stepping' || handoff !== null || simulationFailed || loadingMove || swapping" @click="step">Step one update</button>
       <button v-if="!movement" :disabled="loading" @click="loadMovement">{{ loading ? 'Loading locomotion…' : 'Load ring locomotion' }}</button>
       <button v-else @click="showInputOnly">Input only</button>
       <button v-if="!strikePreview" :disabled="loading" @click="loadStrikes">{{ loading ? 'Loading…' : 'Load strike preview' }}</button>
@@ -39,13 +39,14 @@
     </section>
     <section v-if="strikePreview" class="toolbar" aria-label="Sandbox pin probe">
       <label><input v-model="sandboxCount" type="checkbox" @change="setSandboxCount" /> Sandbox referee count 0</label>
-      <button :disabled="phase !== 'stepping' || handoff !== null || loadingMove || simulationFailed || !rows[selected]?.canCover" @click="sandboxPin">Sandbox cover focused opponent</button>
-      <button :disabled="phase !== 'stepping' || handoff !== null || loadingMove || simulationFailed || !rows[selected]?.canReleaseCover" @click="sandboxRelease">Sandbox release cover</button>
+      <button :disabled="phase !== 'stepping' || handoff !== null || loadingMove || simulationFailed || swapping || !rows[selected]?.canCover" @click="sandboxPin">Sandbox cover focused opponent</button>
+      <button :disabled="phase !== 'stepping' || handoff !== null || loadingMove || simulationFailed || swapping || !rows[selected]?.canReleaseCover" @click="sandboxRelease">Sandbox release cover</button>
     </section>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-if="handoff !== null" role="status">Player {{ handoff + 1 }} reached state {{ strikePreview?.handoffState }}<template v-if="strikePreview?.nextSlot">, next slot {{ strikePreview.nextSlot }}</template>. Preview paused: {{ strikePreview?.handoffReason ?? 'hold or positional gameplay is not implemented yet' }}. Reset to restart.</p>
     <p v-else-if="loadingMove" role="status">Loading selected grapple animations…</p>
-    <p v-if="strikePreview" class="motion">Effect dispatches: strikes {{ effects.strikes }} · counters {{ effects.counters }} · blocks {{ effects.blocks }} · cuts {{ effects.cuts }}. Debug skeletons use AKI Man hit bounds.</p>
+    <p v-if="swapping" role="status">Preparing the selected model · paused at tick {{ tick }}.</p>
+    <p v-if="strikePreview" class="motion">Effect dispatches: strikes {{ effects.strikes }} · counters {{ effects.counters }} · blocks {{ effects.blocks }} · cuts {{ effects.cuts }}.</p>
     <section v-if="movement" class="ring-view" aria-label="Locomotion preview">
       <div class="ring-canvas">
         <canvas ref="sceneCanvas" aria-label="Ring and animated wrestler skeletons"></canvas>
@@ -64,8 +65,9 @@
               <option v-for="model in rosterModels" :key="model.path" :value="model.path">{{ model.name }}</option>
             </select>
           </label>
-          <span :id="`model-status-${index + 1}`" class="model-status" aria-live="polite">{{ rendererStatus[modelStatus[index]] }}</span>
-          <button v-if="modelStatus[index] === 'error'" :aria-label="`Retry P${index + 1} model`" @click="changeModel(index)">Retry</button>
+          <span :id="`model-status-${index + 1}`" class="model-status" aria-live="polite">{{ swapPending[index] ? 'Preparing model · previous model active' : rendererStatus[modelStatus[index]] }}</span>
+          <span class="model-status model-radii">P{{ index + 1 }} hit radii · {{ modelName(committedModels[index]) }} · normalized 0.01 m/unit</span>
+          <button v-if="modelStatus[index] === 'error' && !swapPending[index]" :aria-label="`Retry P${index + 1} model`" @click="changeModel(index)">Retry</button>
         </div>
       </div>
       <p>D-pad walks · C-Down starts a run · fresh D-pad/C-Down stops it · C-Right cycles focus. C-Up with a direction at the ropes or skirt switches surfaces. Hold C-Up for 8 updates to cross both edges. L ducks around while running in the strike preview.</p>
@@ -155,7 +157,8 @@ import type { AnimationClip } from "@/game/combat/animation";
 import type { RingGeometry } from "@/game/combat/geometry";
 import type { combatCatalog as CombatCatalog } from "@/data/combat/catalog";
 import type { StrikePreview } from "./combat/strikePreview";
-import type { createMatch, PreparedMatch } from "./combat/matchBootstrap";
+import type { createMatch, MatchModels, ModelSwap, PreparedMatch } from "./combat/matchBootstrap";
+import type { CombatModelResources } from "@/data/combat/hitRadii";
 import { MAT_HEIGHT } from "@/game/combat/location";
 
 defineEmits<{ back: [] }>();
@@ -188,11 +191,22 @@ const effects = shallowRef({strikes:0,counters:0,blocks:0,cuts:0});
 let debugScene: CombatDebugScene | undefined;
 let rendererSetup: [typeof CombatDebugScene, RingGeometry, readonly number[]] | undefined;
 const rendererError = ref("");
-const models = ref(Array<string>(4).fill("assets/characters/models/steve_austin.glb"));
+// §33 D4 / CHAR-D3: four Austin stand-ins by default; every roster GLB stays selectable.
+const DEFAULT_MODEL = "assets/characters/models/steve_austin.glb";
+/** Requested model per slot (the selectors). */
+const models = ref(Array<string>(4).fill(DEFAULT_MODEL));
+/** Effective model per slot: its rig, overlay and collision radii agree (CHAR-D4). */
+const committedModels = ref(Array<string>(4).fill(DEFAULT_MODEL));
+const swapPending = ref(Array<boolean>(4).fill(false));
+const swapping = computed(() => swapPending.value.some(Boolean));
+const swapGenerations = Array<number>(4).fill(0);
+let swapLog: ModelSwap[] = [];
+let runModels: MatchModels | undefined;
 const activeModels = computed(() => models.value.slice(0, activeSlots.value.length));
+const modelName = (path: string) =>
+  path.slice(path.lastIndexOf("/") + 1, -4).replaceAll("_", " ").replace(/\b\w/g, letter => letter.toUpperCase());
 const rosterModels = knownAssetPaths().filter(path => /^assets\/characters\/models\/[^/]+\.glb$/.test(path)).map(path => ({
-  path,
-  name: path.slice(path.lastIndexOf("/") + 1, -4).replaceAll("_", " ").replace(/\b\w/g, letter => letter.toUpperCase()),
+  path, name: modelName(path),
 }));
 const overlays = reactive<CombatOverlays>({ skeleton: false, hitBounds: false, focus: true });
 const modelStatus = ref<CharacterStatus[]>(models.value.map(() => "loading"));
@@ -203,7 +217,9 @@ const rendererStatus: Record<CharacterStatus, string> = {
   error: "Model unavailable · showing skeleton",
 };
 const badges: (HTMLElement | undefined)[] = [];
-let hitRadii: Promise<readonly number[]> | undefined;
+/** Tool-session GLB bytes and normalized radii shared by the numeric reader and every scene (CHAR-D2). */
+let modelResources: Promise<CombatModelResources> | undefined;
+let resources: CombatModelResources | undefined;
 let disposed = false;
 const catalog = shallowRef<typeof CombatCatalog | null>(null);
 const catalogLoading = ref(false);
@@ -284,38 +300,96 @@ function snapshot() {
 }
 const rows = shallowRef<ReturnType<typeof snapshot>>([]);
 
-defineExpose(import.meta.env.DEV ? { getCombatRenderer: () => debugScene?.developmentReadback() } : {});
+defineExpose(import.meta.env.DEV ? {
+  getCombatRenderer: () => debugScene?.developmentReadback(),
+  /** Requested/effective paths, pending swaps and the replayable swap log for this run. */
+  getModelState: () => ({
+    requested: [...models.value], committed: [...committedModels.value], pending: [...swapPending.value],
+    swaps: [...swapLog], runSwaps: [...runModels?.swaps ?? []],
+    radii: match.wrestlers.map(w => runModels?.radii(w.index) ?? null),
+    counts: resources ? { ...resources.counts } : null,
+  }),
+} : {});
 
 function setBadge(index: number, element: Element | ComponentPublicInstance | null) {
   badges[index] = element instanceof HTMLElement ? element : undefined;
 }
 
-function changeModel(index: number) {
-  modelStatus.value[index] = "loading";
-  void debugScene?.setModel(index, models.value[index], badges[index]);
+function loadModelResources(): Promise<CombatModelResources> {
+  return modelResources ??= import("@/data/combat/hitRadii").then(({ CombatModelResources }) => {
+    resources = new CombatModelResources();
+    if (disposed) resources.dispose();
+    return resources;
+  }).catch(error => { modelResources = undefined; throw error; });
 }
 
-function loadHitRadii(): Promise<readonly number[]> {
-  return hitRadii ??= import("@/data/combat/hitRadii")
-    .then(({ loadModelHitRadii }) => loadModelHitRadii("assets/characters/models/legacy/aki_man_2x.glb"))
-    .catch(error => { hitRadii = undefined; throw error; });
+/**
+ * CHAR-D4: a model request pauses at the current completed tick and gates
+ * Step/Resume while the numeric radii resolve and the rig import stages. The
+ * vector, rig and overlay then commit together at that tick and playback stays
+ * paused for an explicit Resume. Stale completions are ignored per slot.
+ */
+function changeModel(index: number) {
+  const scene = debugScene;
+  const shared = resources;
+  if (!scene || !shared) return;
+  const path = models.value[index];
+  const generation = ++swapGenerations[index];
+  if (phase.value === "running") setPhase("stepping");
+  else { clock.reset(); lastTime = null; }
+  swapPending.value[index] = true;
+  void commitModel(scene, shared, index, path, generation);
+}
+
+async function commitModel(scene: CombatDebugScene, shared: CombatModelResources, index: number, path: string, generation: number) {
+  const current = () => !disposed && debugScene === scene && swapGenerations[index] === generation;
+  try {
+    const [radii] = await Promise.all([shared.radii(path), scene.stageModel(path)]);
+    if (!current()) return;
+    const tick = match.tick;
+    scene.commitStagedModel(index, path, radii, badges[index]);
+    runModels?.commit(index, path, tick);
+    committedModels.value[index] = path;
+    swapLog.push(Object.freeze({ slot: index, path, tick }));
+  } catch (reason) {
+    // The previous effective vector stays in the simulation and the overlay.
+    if (current()) scene.failModel(index, path, reason);
+  } finally {
+    if (current()) swapPending.value[index] = false;
+  }
+}
+
+/** Shows a slot's committed model and vector without a swap transaction. */
+function showCommitted(scene: CombatDebugScene, shared: CombatModelResources, index: number) {
+  const path = committedModels.value[index];
+  const ready = shared.peek(path);
+  if (ready) scene.setHitRadii(index, ready);
+  else {
+    void shared.radii(path).then(radii => {
+      if (!disposed && debugScene === scene && committedModels.value[index] === path) scene.setHitRadii(index, radii);
+    }).catch(() => {
+      if (!disposed && debugScene === scene) rendererError.value = "Hit bounds unavailable";
+    });
+  }
+  modelStatus.value[index] = "loading";
+  void scene.setModel(index, path, badges[index]);
 }
 
 function mountRenderer(Scene: typeof CombatDebugScene, geometry: RingGeometry, parents: readonly number[]) {
-  if (disposed || !sceneCanvas.value || debugScene) return;
+  const shared = resources;
+  if (disposed || !sceneCanvas.value || debugScene || !shared) return;
   rendererSetup = [Scene, geometry, parents];
   rendererError.value = "";
   try {
     const scene = new Scene(sceneCanvas.value, geometry, parents, () => match, (index, status) => {
       if (debugScene === scene) modelStatus.value[index] = status;
-    });
+    }, path => shared.bytes(path));
     debugScene = scene;
     scene.overlays = overlays;
-    activeModels.value.forEach((_, index) => changeModel(index));
-    void loadHitRadii().then(radii => {
-      if (!disposed && debugScene === scene) scene.setHitRadii(radii);
-    }).catch(() => {
-      if (!disposed && debugScene === scene) rendererError.value = "Hit bounds unavailable";
+    // A new or resized scene starts from the committed slots.
+    activeModels.value.forEach((_, index) => {
+      models.value[index] = committedModels.value[index];
+      showCommitted(scene, shared, index);
     });
   } catch (reason) {
     rendererError.value = `Ring renderer unavailable · ${reason instanceof Error ? reason.message : String(reason)}`;
@@ -386,6 +460,16 @@ async function changeMode(event: Event) {
   if (movement.value && rendererSetup) mountRenderer(...rendererSetup);
 }
 
+/** Reset during a swap invalidates it; the run keeps the last committed models. */
+function cancelSwaps() {
+  swapPending.value.forEach((pending, index) => {
+    if (!pending) return;
+    swapGenerations[index]++;
+    swapPending.value[index] = false;
+    models.value[index] = committedModels.value[index];
+  });
+}
+
 function reset(): boolean {
   try {
     const value = seed.value.trim();
@@ -407,7 +491,7 @@ function reset(): boolean {
     const rows = writers.map((_, index) => {
       const data = catalog.value?.wrestlers[index];
       return {
-        profile: data?.profile, moveset: data?.moveset,
+        profile: data?.profile, moveset: data?.moveset, modelPath: committedModels.value[index],
         source: inputSession.sourceFor(index as WrestlerIndex),
         setup: { position: { ...positions[index], y: MAT_HEIGHT }, yaw: 0,
           speed: (data?.profile.parameters[0] ?? 2) as 1 | 2 | 3, movementStyle: 0 },
@@ -419,6 +503,7 @@ function reset(): boolean {
       })), matchSeed);
       strikePreview.value?.reset();
       strikePreview.value = run.runtime;
+      runModels = run.models;
       match = run.match;
     } else {
       const next = new Match({ seed: matchSeed, states: activeMotion?.states, animation: activeMotion });
@@ -428,8 +513,11 @@ function reset(): boolean {
       activeMotion?.initializeFocus(next);
       strikePreview.value?.reset();
       strikePreview.value = null;
+      runModels = undefined;
       match = next;
     }
+    cancelSwaps();
+    swapLog = [];
     simulationFailed.value=false;sandboxCount.value=false;
     clock = new FixedTick(updateSimulation);
     preview.value = Array.from({ length: 6 }, () => probe.draw()).join(", ");
@@ -449,6 +537,7 @@ async function loadMovement() {
   try {
     const [{ loadLocomotionClips, jointParents }, { movementData, ringGeometry }, { Locomotion }, { CombatDebugScene }] = await Promise.all([
       import("@/data/combat/animations"), import("@/data/combat/movement"), import("@/game/combat/locomotion"), import("@/renderer/CombatDebugScene"),
+      loadModelResources(),
     ]);
     const clips = await loadLocomotionClips();
     if (disposed) return;
@@ -477,12 +566,15 @@ async function loadStrikes() {
   loading.value=true;
   const previousSetup=strikeSetup,previousMovement=movement.value;
   try {
-    const [{combatCatalog},bootstrap,{jointParents,clipLoader},{ringGeometry},{CombatDebugScene}]=await Promise.all([
+    const [{combatCatalog},bootstrap,{jointParents,clipLoader},{ringGeometry},{CombatDebugScene},shared]=await Promise.all([
       import("@/data/combat/catalog"),import("./combat/matchBootstrap"),
       import("@/data/combat/animations"),import("@/data/combat/movement"),import("@/renderer/CombatDebugScene"),
+      loadModelResources(),
     ]);
-    const prepared = await bootstrap.prepareMatch(combatCatalog.wrestlers.slice(0,4),
-      movesets => bootstrap.loadSandboxCombat(movesets, loadHitRadii()));
+    // Every slot's committed vector resolves before any combat run starts.
+    const prepared = await bootstrap.prepareMatch(
+      combatCatalog.wrestlers.slice(0,4).map((row,index)=>({ ...row, modelPath: committedModels.value[index] })),
+      (movesets, paths) => bootstrap.loadSandboxCombat(movesets, paths, shared));
     if(disposed)return;
     catalog.value=combatCatalog;
     loadClip=clipLoader();
@@ -490,7 +582,6 @@ async function loadStrikes() {
     if(!reset()){strikeSetup=previousSetup;movement.value=previousMovement;return;}
     await nextTick();
     mountRenderer(CombatDebugScene, ringGeometry, jointParents);
-    debugScene?.setHitRadii(prepared.radii);
   } catch(reason) {error.value=reason instanceof Error?reason.message:String(reason);}
   finally {loading.value=false;}
 }
@@ -524,10 +615,10 @@ function setPhase(next: MatchInputPhase) {
   lastTime = null;
 }
 
-function toggleRunning() { setPhase(running.value ? "stepping" : "running"); }
+function toggleRunning() { if (!swapping.value) setPhase(running.value ? "stepping" : "running"); }
 
 function pauseInput({ input }: RoutedMenuInput): boolean {
-  if (input !== "start" || strikePreview.value?.loadingMove || handoff.value !== null || simulationFailed.value) return false;
+  if (input !== "start" || strikePreview.value?.loadingMove || handoff.value !== null || simulationFailed.value || swapping.value) return false;
   if (phase.value === "running") setPhase("paused");
   else if (phase.value === "paused") setPhase("running");
   else return false;
@@ -535,7 +626,7 @@ function pauseInput({ input }: RoutedMenuInput): boolean {
 }
 
 function updateSimulation() {
-  if (phase.value === "paused" || !focused || document.hidden ||
+  if (phase.value === "paused" || swapping.value || !focused || document.hidden ||
     strikePreview.value?.loadingMove || (strikePreview.value && strikePreview.value.handoff !== null) || simulationFailed.value) return;
   try {
     const invalidated = inputSession.prepareUpdate();
@@ -551,7 +642,7 @@ function updateSimulation() {
   }
 }
 
-function step() { if (phase.value === "stepping") { updateSimulation(); refresh(); } }
+function step() { if (phase.value === "stepping" && !swapping.value) { updateSimulation(); refresh(); } }
 function setSandboxCount() {
   if (strikePreview.value) strikePreview.value.sandboxRefereeCount = sandboxCount.value ? 0 : null;
 }
@@ -587,7 +678,7 @@ onMounted(() => {
   window.addEventListener("blur", blur);
   window.addEventListener("focus", focus);
   const render = (time: number) => {
-    if (lastTime !== null && running.value && !strikePreview.value?.loadingMove && !document.hidden && focused) clock.advance(time - lastTime);
+    if (lastTime !== null && running.value && !swapping.value && !strikePreview.value?.loadingMove && !document.hidden && focused) clock.advance(time - lastTime);
     else clock.reset();
     lastTime = time;
     refresh();
@@ -599,6 +690,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   disposed = true;
   debugScene?.dispose();
+  resources?.dispose();
   cancelAnimationFrame(frame);
   stopDevices?.();
   inputSession.dispose();

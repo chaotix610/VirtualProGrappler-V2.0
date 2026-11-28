@@ -1,7 +1,10 @@
+import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import catalog from "#data/animations/animations.json";
+import { knownAssetPaths, resolveAsset } from "@/data/assets";
 import { numericHitRadii } from "@/data/combat/hitRadii";
+import { COMBAT_MODEL_ROOT_SCALE } from "@/data/combat/skeleton";
 
 const models = new URL("../../assets/characters/models/", import.meta.url);
 const native = new URL("../../assets/animations/shared/standing/stances/standing-movement-style-0.glb", import.meta.url);
@@ -322,9 +325,31 @@ describe("checked-in combat character rig audit", () => {
     expect(radii).toHaveLength(19);
     expect(radii.every(radius => Number.isFinite(radius) && radius >= 0)).toBe(true);
     expect(radii.some(radius => radius > 0)).toBe(true);
+    // CHAR-D1/D7: every roster rig yields a usable normalized vector.
+    const normalized = numericHitRadii(buffer, { rootScale: COMBAT_MODEL_ROOT_SCALE });
+    expect(normalized.every(radius => Number.isFinite(radius) && radius > 0)).toBe(true);
+    expect(normalized[3]).toBeCloseTo(5, 4);
+    expect(normalized[0]).toBeGreaterThanOrEqual(32.4);
+    expect(normalized[0]).toBeLessThanOrEqual(66.4);
+    normalized.forEach((radius, joint) => expect(radius).toBeCloseTo(radii[joint] * 0.01 / 0.010966712608933449, 6));
   });
 
-  it("retains the legacy 2x AKI Man hit-size fixture intact for gameplay hit bounds (D2/D3)", async () => {
+  it("accepts the measured normalized pelvis extrema of Chyna and Cactus Jack (CHAR-D7)", async () => {
+    const pelvis = new Map(await Promise.all(inventory.map(async ([id]) => {
+      const { buffer } = await readGlb(new URL(`${id}.glb`, models));
+      return [id, numericHitRadii(buffer, { rootScale: COMBAT_MODEL_ROOT_SCALE })[0]] as const;
+    })));
+    const ordered = [...pelvis].sort((a, b) => a[1] - b[1]);
+    expect(ordered[0][0]).toBe("chyna");
+    expect(ordered[0][1]).toBeCloseTo(32.5, 4);
+    expect(ordered.at(-1)![0]).toBe("cactus_jack");
+    expect(ordered.at(-1)![1]).toBeCloseTo(66.3, 4);
+    expect(pelvis.get("buh_buh_ray_dudley")).toBeCloseTo(57.2, 4);
+    expect(pelvis.get("andre_the_giant")).toBeCloseTo(50.7, 4);
+    expect(pelvis.get("steve_austin")).toBeCloseTo(41.6, 4);
+  });
+
+  it("retains the legacy 2x AKI Man export intact as historical regression evidence (CHAR-D5)", async () => {
     const glb = await readGlb(new URL("legacy/aki_man_2x.glb", models));
     const { document, buffer } = glb;
     const rig = inspectRig(document, modelBones);
@@ -336,6 +361,11 @@ describe("checked-in combat character rig audit", () => {
     expect(root.rotation ?? identityRotation).toEqual(identityRotation);
     expect(rig.rest).toEqual(akiRest);
     expect(buffer.byteLength).toBe(94792);
+    expect(createHash("sha256").update(new Uint8Array(buffer)).digest("hex"))
+      .toBe("5ebd18f227fba1ce360451274f2887f5bd7e8ff228014412c710bbeeb8120be3");
+    // Test-only: the runtime asset registry never bundles the historical export.
+    expect(resolveAsset("assets/characters/models/legacy/aki_man_2x.glb")).toBeNull();
+    expect(knownAssetPaths().filter(path => path.startsWith("assets/characters/models/legacy/"))).toEqual([]);
     expect(document.textures).toHaveLength(20);
     expect(document.materials).toHaveLength(20);
     expect(document.animations ?? []).toHaveLength(0);
