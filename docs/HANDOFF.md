@@ -5,14 +5,16 @@ integration status and the test baseline updated **2026-11-28**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. The last full baseline is **687 passing unit tests in
-41 files** (2026-11-28): **Packages A, B, C, D, E, G, H (Increments 1 & 2), I
-and J are complete**, and the **Package F** development-Chromium target passes
-**25 real-input combat tests** covering both reviewed strike counters, front/
-back/mat-side-corner/apron lock-ups (`11905–11914`, `11917–11928`), apron
-attempts (`11902/11903`), moves, defender-owned back & apron reversals
-(`84/85`, `148/152`), `t9` front & corner reversals (`131/133 → 85`), re-based
-break-offs (`11927 → 12559 → 11745`), front-only standing grab counters
+review, with their dates. The last full baseline is **720 passing unit tests in
+43 files** (2026-11-28): **Packages A, B, C, D, E, G, H (Increments 1 & 2), I
+and J**, plus the **Skinned-Mesh Combat Renderer & AKI Man Austin-rig rebuild**,
+are complete, and the **Package F** development-Chromium target passes
+**31 real-input combat & WebGL alignment tests** (25 gameplay + 6 skinned-renderer
+alignment, hot-swap, overlay and per-player fallback tests) covering both reviewed
+strike counters, front/back/mat-side-corner/apron lock-ups (`11905–11914`,
+`11917–11928`), apron attempts (`11902/11903`), moves, defender-owned back &
+apron reversals (`84/85`, `148/152`), `t9` front & corner reversals (`131/133 → 85`),
+re-based break-offs (`11927 → 12559 → 11745`), front-only standing grab counters
 (`107 → 108/109`, `11858/11859 → 48/51`) + rear-grab bypass, repeatable
 recovery/two-phase `79` get-up, rollover `54/55`, ground setup `12168` +
 verified ground moves/submission escape, 4-approach manual pin cover/kick-out/
@@ -21,10 +23,12 @@ corner continuation, floor slide-in `11853`, whipped floor wall crash `21`
 (`12005 → 12004/12003` + type-4 stun), over-the-top falls `112` (`12143/12144`),
 running-`L` `11850 → 11851` duck-around, Irish whip `11/12 → 3 → 4` rebounds/
 counters (`25/26`), turnbuckle climbs `10` / perch `12092` / top-rope & apron
-taunts (`233/234`) / dives (`256/271`), tree of woe `62/63 → 52`, and ringside/
-apron grapple `156/157` (slot `154`).
+taunts (`233/234`) / dives (`256/271`), tree of woe `62/63 → 52`, ringside/
+apron grapple `156/157` (slot `154`), and skinned-mesh WebGL alignment
+(`0.562 µm` max joint error, `0.394 µm` across `15020/15021 → 15022/15023`,
+`0.143 µm` midpoint bone-length error).
 See [current work](#current-work-and-delegation) and
-[decision log §32](combat/IMPLEMENTATION-DECISIONS.md#32-package-j-apron-lock-ups-145152-states-21112-and-apron-corners--2026-11-28).
+[decision log §33](combat/IMPLEMENTATION-DECISIONS.md#33-skinned-mesh-combat-renderer-and-aki-man-rig-rebuild--2026-11-28).
 The [persistence roadmap](#persistence-roadmap) now has **S1–S3 implemented**:
 IndexedDB settings/user arenas, recovery drafts, local save management,
 imported texture images, `.vpg` backup/restore and explicit Exit reminders.
@@ -36,7 +40,7 @@ imported texture images, `.vpg` backup/restore and explicit Exit reminders.
    build order**; then all five companion specs linked there.
 3. [Settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions)
    and [open questions](combat/IMPLEMENTATION-DECISIONS.md#4-questions-still-open).
-   §§5–32 of that log are dated implementation/review checkpoints.
+   §§5–33 of that log are dated implementation/review checkpoints.
 4. [Resource layout](resource-layout.md), [animation guide](animations/README.md)
    and [counter placement review](animations/strike-counter-placement-review.md).
 5. [Save-system plan](settings/save-file-plan.md): agreed storage/backup
@@ -69,7 +73,7 @@ with export access. Multi Play/Single Play do not launch matches. There are
 |1 — Tick/input|Complete: fixed 30 Hz, PCG32, rotating/pairs-first turns, virtual input and HFSM ownership|Preserve determinism and the approved rerun stand-in|
 |2 — Locomotion|Complete for ring states 1/2/48/3/4/5, focus, walls and push-out|Full outside/apron geometry, transits, climbing and dives belong to 9; style decoding remains a source gap|
 |3 — Data|Complete reference adapters, moveset construction, numeric clip join and inspector|Known source holes remain explicit; migration off research exports is future work|
-|4 — Strikes|Handlers, hit/reaction tables, guard, counter/kick-catch playback and automatic links implemented; parry 180 plays into Austin Punch; approved 15021 and derived 15023 placements are in the catalog, and their real-clip 100/101 → 72/73 handoff passes headlessly and through automated real input in development Chromium/WebGL|**Not complete:** other placeholders and the restricted target filter remain, and the debug renderer does not prove skinned-mesh alignment. The 15023 overlap is an accepted documented limitation, not an open approval|
+|4 — Strikes|Handlers, hit/reaction tables, guard, counter/kick-catch playback and automatic links implemented; parry 180 plays into Austin Punch; approved 15021 and derived 15023 placements are in the catalog, and their real-clip 100/101 → 72/73 handoff passes headlessly and through automated real input in development Chromium/WebGL with skinned-mesh alignment verified (`0.394 µm` max joint error on `steve_austin.glb`, exact 36/23 core series match)|**Not complete:** other placeholders and the restricted target filter remain. The 15023 overlap is an accepted documented limitation, not an open approval|
 |5 — Grappling/timers|80 → 81/82 → 85/86, numeric chooser, positioning/pick clocks, move endings, stun/get-up timers, front (`11905–11908`), back (`11909–11912`, 76 back moves at `[0,0,0.39]`), mat-side corner (`11913/11914` front, `11917–11920` back, 29 front flurry moves + `15706/15707`), and apron (`11921–11928`, attempts `11902/11903`, slots `145–152`) lock-ups, and Package E recovery (`49` lying table, `50/51/52` stun chains, two-phase `79` get-up, `end_turn` sign fix) integrated and verified in Chromium|**Not complete:** front-corner release, elevated corner moves (`123/128/134/136/138`), lock-up spins (`kinds 5/6/13`), unsupported back/corner/apron options, `153` roll entry and remaining positional variants stay explicit hooks|
 |6 — Damage/Spirit|Health/max health/joints, damage log/formula, regeneration, bleeding/KO, Spirit/Special!, hurt locomotion/guard and ring/apron/top-rope taunts (27/28, kneel 12168, mock taunt, 233/234)|Winner taunt trigger (`235`) follows with the director; field-5 bleed Spirit bonus uses an approved UNVERIFIED stand-in|
 |7 — Reversals|Lock-up rolls/probability (`type 1`/`8`), `nm-reversal-variants.csv` loader, `t9` front/corner swaps (including `131/133 →` new actor's slot `85`), immediate back (`84/85/162`) and apron (`148/152`) reversals, chained grapple links (`73–80`, `108–123`) with automatic giant rolls, standing `L` (`107`) → front-only paired grab counter (`108/109`, `11858/11859 → 48/51`), simultaneous-grab swap, running `R` (`6`, slot `208`), running `L` (`11850 → 11851`), Irish whip/corner counters (`11/12`, `25/26`), and state `21` type-3 wall-crash counter (`12004`); ground Spirit-only reversals live in the mat module|Carries (`89/90`), `dazedCounter` (`50/51/53`), elevated corner reversals and alternate block clips (`11879/11880`) remain explicit hooks|
@@ -80,9 +84,18 @@ with export access. Multi Play/Single Play do not launch matches. There are
 The preview runs milestone 6's live condition and Spirit/Special! models (health
 **255**, max health **255**, five joints at **50.0**, Spirit **50**, movement
 style **0**), updating hurt locomotion/guard, KO/bleeding and ring taunts.
-The debug renderer shows 19-joint skeletons with AKI Man hit bounds. Its real
-input/playback path now passes in automated headless Chromium/WebGL; skinned
-character rendering, blending and mesh-alignment validation remain pending.
+The combat sandbox now renders **skinned 3D character meshes** in Babylon.js
+(defaulting P1–P4 to `steve_austin.glb` with P1–P4 badges and a live 23-model
+roster selector, including rebuilt Austin-rig `aki_man.glb`), driven by plain-TS
+Form L local channels with skeleton-exact `0.01 m/unit` normalization, key+fill
+PBR lighting, `Debug skeleton` (off by default once loaded) / `Hit bounds` /
+`Focus lines` toggles, and per-player skeleton fallback. Gameplay hit bounds
+deliberately retain the legacy `assets/characters/models/legacy/aki_man_2x.glb`
+fixture (D2/D3) so combat reach is unchanged; switching to normalized per-model
+hit radii remains a separate future gameplay decision. Real input, skinned-mesh
+alignment (`≤ 0.562 µm` in Chromium), hot-swap and fallback all pass in
+automated headless Chromium/WebGL (**31/31** tests); animation blending between
+different clips remains future work.
 
 ## Run and inspect
 
@@ -180,7 +193,7 @@ posture rules.
 |Ring transits, apron/floor, whips, climbs/dives, apron grapples|`src/game/combat/{positionPairs,turnbuckle}.ts`, `src/game/combat/{locomotion,location,geometry,taunts}.ts`; tests in `tests/combat/{ringTransit,ringPositions}.test.ts`|
 |Reference loading/normalization|`src/data/combat/`; `referenceExpectations.ts` is a test oracle only; preview preload list in `src/data/combat/strikeClips.ts`|
 |Preview composition and UI|`src/ui/combat/strikePreview.ts`, `src/ui/CombatSandbox.vue`|
-|Babylon visualization|`src/renderer/CombatDebugScene.ts`|
+|Babylon visualization|`src/renderer/CombatDebugScene.ts`, `src/renderer/CombatCharacterRig.ts`, `src/data/combat/skeleton.ts`; character rig rebuild tool `tools/rebuild-character-on-austin-rig.mjs`|
 |Arena persistence|`src/data/{arenas,arenaDraft,arenaStore}.ts`; Vite endpoint retained for explicit developer authoring only|
 |Player saves and backups|`src/data/save/` types, schemas/validation, migrations, repository, coordinator, archive and runtime adapters; `src/ui/{SaveData,ExitSession}.vue`; [storage contract](settings/save-storage.md)|
 |Imported texture images|`src/data/save/{images,imageCodec}.ts` (references, header checks, import processing, browser codec), `src/data/userImages.ts` (object URL leases), `src/renderer/{ArenaScene,ArenaLoader}.ts` texture resolver; editor slot import in `src/ui/ArenaEditor.vue`|
@@ -202,13 +215,17 @@ and the [follow-up backlog](IMPLEMENTATION-PLAN.md#follow-up-backlog-post-aj)
 for the exact post-A–J scope.
 
 1. **Keep the full regression gate green.** Every combat change must preserve
-   the **687 unit tests** (41 files), `npm run typecheck`, temporary-dir Vite
-   build, and **25/25 Package F Chromium/WebGL tests**, plus zero production
+   the **720 unit tests** (43 files), `npm run typecheck`, temporary-dir Vite
+   build, and **31/31 Package F Chromium/WebGL tests** (25 gameplay + 6
+   skinned-renderer alignment/swap/overlay/fallback), plus zero production
    callers of `grappleResources.ts` and strict missing-placement checks (never
    promote fixture plans or catalog sample counts into source rules).
-2. **Skinned-mesh combat renderer & visual alignment:** upgrade beyond the
-   19-joint debug skeleton to skinned character meshes and verify placement
-   alignment in WebGL.
+2. **Normalized per-model hit radii (gameplay balance package):** moving
+   `StrikePreview` off the legacy `2x` hit-size fixture
+   (`assets/characters/models/legacy/aki_man_2x.glb`, ~2.10× native body) onto
+   `0.01`-normalized per-model hit radii (including rebuilt `aki_man.glb`'s
+   5 cm Neck quad) is a separate gameplay-affecting decision requiring approval
+   and strike-reach test updates.
 3. **Director, CPU, and Persistence S4–S5:** await the Match Director
    (`refereeCount`, match victory/winner taunt `235`) and CPU specifications
    before implementing Milestone 10 or director-owned rules. Persistence
@@ -216,13 +233,13 @@ for the exact post-A–J scope.
    Create-a-Wrestler schema/UI and S5 waits for playable modes and director
    rules. Extend the existing repository, workspace schema (v2) and backup
    format (v2) explicitly when they land.
-4. **Remaining source-evidence slices:** elevated corner climbs (`12099–12102`)
-   into Superplex/Super Back Drop (`123/128/134/136/138`), corner whip starts
-   (`11991–11994`), handling states (`58/59`, `60/61`, `89/90`), apron grapple
-   kinds `2/4/6`, post crash `22`, front-corner break-off, lock-up spins
-   (`kinds 5/6/13`), `dazedCounter` (`50/51/53`), `groundDrag`,
-   `submissionCrawl`, `153` roll-away entry, broader ground/dive targets, and
-   kick-catch clip reconciliation.
+4. **Remaining source-evidence slices & animation blending:** elevated corner
+   climbs (`12099–12102`) into Superplex/Super Back Drop (`123/128/134/136/138`),
+   corner whip starts (`11991–11994`), handling states (`58/59`, `60/61`,
+   `89/90`), apron grapple kinds `2/4/6`, post crash `22`, front-corner
+   break-off, lock-up spins (`kinds 5/6/13`), `dazedCounter` (`50/51/53`),
+   `groundDrag`, `submissionCrawl`, `153` roll-away entry, broader ground/dive
+   targets, kick-catch clip reconciliation, and cross-clip animation blending.
 
 Do not re-ask settled decisions: front diagonals use Up/Down priority; finisher
 steal precedes **Run → L → C-Up → C-Right → A → B**; positioning gets six full
@@ -372,13 +389,50 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   counters, `outsideSlot` exemption for `149–151`, empty Special! `147/151`
   fallback, state `21` whipped floor wall crash (`12005 → 12004/12003` + type-4
   stun), state `112` over-the-top falls (`12143/12144` ring → floor), apron
-  corner L-path continuation with held-Run climb priority, and **25-test
-  Chromium gate**
+  corner L-path continuation with held-Run climb priority, and 25-test
+  Chromium gate
   ([§32](combat/IMPLEMENTATION-DECISIONS.md#32-package-j-apron-lock-ups-145152-states-21112-and-apron-corners--2026-11-28)).
+- **Skinned-Mesh Combat Renderer & AKI Man Rig Rebuild (2026-11-28, `33b6c706` / `dd1b0bd6` / `bafed57f` / `77ed6c1f`):**
+  [23-model rig & architecture audit](combat/SKINNED-RENDERER-AUDIT.md),
+  [Blender 5.0.1 + Babylon 9.30 retargeting & alignment packet](characters/skinned-renderer-rig-packet.md),
+  reproducible Austin-rig rebuild of `assets/characters/models/aki_man.glb`
+  (`4,115,648` bytes, `--neck-quad`, via `tools/rebuild-character-on-austin-rig.mjs`)
+  with legacy `94,792`-byte hit-size fixture retained at
+  `assets/characters/models/legacy/aki_man_2x.glb` (D2/D3), plain-TS Form L
+  local-channel snapshots (`clips.ts` → `AnimationPlayer` → `Body`) with
+  explicit snap vs continuous rebase handling, Babylon.js `CombatCharacterRig`
+  (`0.01 m/unit` normalization wrapper, dynamic `B(j)` conjugation, `NONE`
+  animation start & disposal, `alwaysSelectAsActiveMesh`, cached
+  `AssetContainer` clones, Setup B key+fill lighting), P1–P4 badges, live
+  roster model selector, `Debug skeleton` / `Hit bounds` / `Focus lines`
+  toggles, per-player fallback, and **31-test Chromium/WebGL gate**
+  ([§33](combat/IMPLEMENTATION-DECISIONS.md#33-skinned-mesh-combat-renderer-and-aki-man-rig-rebuild--2026-11-28)).
 
 ## Validation and session notes
 
-**Current baseline, 2026-11-28**, at `2069995b` (plus docs-only sync commit):
+**Current baseline, 2026-11-28**, at `77ed6c1f` (plus docs-only sync commit):
+- `npm test -- --maxWorkers=2`: **720 tests passed across 43 files** (including
+  `rigAudit.test.ts` 26/26 and `skinnedRetarget.test.ts`), with tracked Vitest
+  cache restored after the run.
+- `npm run typecheck`: passed (`vue-tsc --noEmit`).
+- Temporary-output production build (`npx vite build --outDir <temporary dir>
+  --emptyOutDir`): passed, leaving tracked `dist/` untouched.
+- `npm run test:browser:combat`: **31/31 Playwright Chromium/WebGL combat tests
+  passed** (Playwright 1.64.1, Chromium revision 1254): all **25** Package A–J
+  real-input combat scenarios plus **6** new skinned-renderer WebGL tests
+  (`tests/browser-combat/skinned-renderer.spec.ts`) covering cached startup,
+  4 independent skeletons, sub-micron joint alignment (**0.562 µm** max across
+  all checkpoints, **0.394 µm** across `15020/15021 → 15022/15023`,
+  **0.143 µm** max midpoint bone-length error at `alpha = 0.5`), live roster
+  model hot-swap (`aki_man.glb`), overlay toggles, and per-player load-failure
+  fallback. Zero page/console/WebGL errors; zero production callers of
+  `grappleResources.ts`; zero `@babylonjs/*` imports in `src/game/`.
+- NullEngine verification: **0.362 µm** max joint error on Austin and rebuilt
+  AKI Man; **0.390 µm** max across the full 23-model roster sweep.
+- The 13 production persistence/arena Chromium tests were not rerun (save/arena
+  files were untouched).
+
+**Historical baseline, 2026-11-28 (A–J)**, at `2069995b` (docs `2d4ddf71`):
 - `npm test -- --maxWorkers=2`: **687 tests passed across 41 files** (including
   `packageJAudit.test.ts`, `apronLockupM9.test.ts`, `packageIAudit.test.ts`,
   `backCornerCounter.test.ts`, `ringTransit.test.ts`, and `ringPositions.test.ts`),
@@ -396,8 +450,6 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   or failed requests; zero production callers of `grappleResources.ts`; zero
   `raw` fields on inferred placements; `animations.schema.json` validation
   passes.
-- The 13 production persistence/arena Chromium tests were not rerun (save/arena
-  files were untouched by Packages A–J).
 
 **Historical baseline, 2026-11-27 (A–I)**, at `c4f69366` (code `74bfc00c`):
 **631 tests passed across 39 files**, `npm run typecheck`, temporary Vite build,
@@ -463,11 +515,11 @@ changed catalog data and tests only, with no engine source change.
 - Sandbox SSR smoke and the **79-leaf** preview registry check are verified
   against the current `StrikePreview` registry.
 - Markdown links/anchors, fences and trailing whitespace are checked. Design
-  equations and dated decision-log checkpoints §§5–32 are preserved; §32 is
-  the 2026-11-28 Package J completion checkpoint.
-- Other browser engines and skinned-mesh alignment remain unverified. The
-  package-F target establishes combat input and WebGL debug-skeleton playback;
-  arena/menu persistence checks do not establish those properties.
+  equations and dated decision-log checkpoints §§5–33 are preserved; §33 is
+  the 2026-11-28 Skinned-Mesh Combat Renderer & AKI Man rig rebuild checkpoint.
+- Other browser engines (Firefox/WebKit) remain unverified; Chromium/WebGL
+  skinned-mesh alignment is now verified (`31/31` combat browser tests).
+  Arena/menu persistence checks have separate scope.
 
 **Test-harness note:** a fresh wrestler (Health 255, Spirit 50, no damage)
 entering 49 gets `B4 = 180 − 152.5 − 80 < 0`, so the get-up timer is **0** and

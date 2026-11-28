@@ -9,11 +9,14 @@ has separate clips for the **actor** performing it and the **target** receiving 
 
 The catalog and assets exist today (**3,960** catalog entries, **431** explicit
 shared/mapped file identities, **3,544** resolved numeric animation files). The
-combat sandbox loads numeric GLB joint samples, displays ring/apron/floor/turnbuckle
-locomotion skeletons and interpolates between simulation poses. Its data inspector
-loads individual move clips on demand; front, back, corner, and apron grapples,
-reviewed ground grapples, and turnbuckle dives/taunts also load on demand.
-Skinned character rendering and blending remain future work. Paired playback is
+combat sandbox loads numeric GLB joint samples and Form L local channels, renders
+skinned 3D Austin-rig character meshes in Babylon.js with skeleton-exact
+`0.01 m/unit` normalization and optional `Debug skeleton` / `Hit bounds` /
+`Focus lines` overlays, and interpolates between simulation poses in local space
+(preserving bone lengths to `0.143 µm`). Its data inspector loads individual
+move clips on demand; front, back, corner, and apron grapples, reviewed ground
+grapples, and turnbuckle dives/taunts also load on demand. Cross-clip animation
+blending remains future work. Paired playback is
 implemented and Chromium-verified for reviewed strike counters, front
 (`11905–11908`), back (`11909–11912`), mat-side corner (`11913/11914` front,
 `11917–11920` back), and apron (`11921–11928`) lock-ups, standing front grab

@@ -1298,3 +1298,74 @@ interactively.
   - `npm run typecheck`: **passed**
   - Temporary Vite production build (`/tmp/vpg-pkg-j-build`): **passed**
   - `npm run test:browser:combat` (Chromium 1254): **25/25 passed**
+
+## 33. Skinned-mesh combat renderer and AKI Man rig rebuild — 2026-11-28
+
+- **Delegated execution:** under Orca run `run_f7f126b589f8`, parallel Stage 1
+  passes completed the Sol 23-model rig & architecture audit (`33b6c706`,
+  [SKINNED-RENDERER-AUDIT.md](SKINNED-RENDERER-AUDIT.md),
+  `tests/combat/rigAudit.test.ts`) and the Opus Blender 5.0.1 + Babylon 9.30
+  retargeting & alignment packet (`dd1b0bd6`,
+  [skinned-renderer-rig-packet.md](../characters/skinned-renderer-rig-packet.md)
+  with 9 reproducible scripts and 7 contact sheets).
+- **Approved user decisions (D1–D10, 2026-11-28):** the user selected the **D2
+  alternative** (rebuild `aki_man.glb` on Austin's rig and keep the legacy
+  hit-size fixture) and approved all recommended decisions for **D1** and
+  **D3–D10**:
+  - **D1:** skeleton-exact `0.01 m/unit` normalization wrapper above `__root__`,
+    reading root yaw `φ_N`, uniform root scale `s_N`, and per-joint bind
+    rotations `B(j)` dynamically from each GLB.
+  - **D2 (alternative, committed at `bafed57f`):** added
+    `tools/rebuild-character-on-austin-rig.mjs`, rebuilt
+    `assets/characters/models/aki_man.glb` (`4,115,648` bytes, `--neck-quad`,
+    exact Austin rig/skin/IBMs/119 animations, `0.000153 mm` bind error,
+    `0.000328 mm` max pose error across 5,077 keyframes), and preserved the
+    byte-for-byte legacy `94,792`-byte export at
+    `assets/characters/models/legacy/aki_man_2x.glb`.
+  - **D3:** gameplay hit bounds continue reading
+    `assets/characters/models/legacy/aki_man_2x.glb` so combat reach is
+    unchanged; moving to `0.01`-normalized per-model hit radii stays a separate
+    gameplay package.
+  - **D4:** default P1–P4 rendered model `assets/characters/models/steve_austin.glb`
+    with accessible P1–P4 badges and a live sandbox model selector covering all
+    23 roster GLBs.
+  - **D5:** plain-TS **Form L** local-channel pipeline (`clips.ts` →
+    `AnimationPlayer` → `Body`, zero Babylon imports in `src/game/`), local
+    slerp/lerp between 30 Hz ticks to prevent mid-tick limb shortening.
+  - **D6:** `Debug skeleton` OFF by default once meshes load (drawn from
+    skinned rig bone world positions when toggled ON), plus separate `Hit bounds`
+    and `Focus lines` (ON by default) toggles in `CombatSandbox.vue`.
+  - **D7:** Setup B key + fill PBR lighting (`HemisphericLight` fill `0.55`,
+    ground `[0.35, 0.35, 0.35]` + `DirectionalLight` key `1.6`), zero shadow
+    passes/bloom/env-map download.
+  - **D8:** minor body-shape contact differences on non-Austin roster models
+    accepted as cosmetic while placements stay canonically verified on Austin.
+  - **D9:** load with `GLTFLoaderAnimationStartMode.NONE`, exclude and dispose
+    embedded `AnimationGroup`s, clone via `instantiateModelsToScene` with
+    `doNotInstantiate: true`, and set `alwaysSelectAsActiveMesh = true` on
+    wrestler primitives.
+  - **D10:** clips without channel data and failed/loading GLBs fall back
+    per-player to skeleton lines with visible status; explicit placement snaps
+    avoid cross-snap slerp while continuous `rebasePelvis` / `continueWith`
+    transitions remain smooth.
+- **Stage 2 integration (`138878d1`, cherry-picked as `77ed6c1f`):** Codex
+  (`gpt-6.2-sol`, `xhigh`) implemented `src/data/combat/skeleton.ts`,
+  `src/renderer/CombatCharacterRig.ts`, updated `clips.ts`, `animation.ts`,
+  `body.ts`, `locomotion.ts`, `pairedMoves.ts`, `positionPairs.ts`,
+  `grapples.ts`, `mat.ts`, `reversals.ts`, `CombatDebugScene.ts`, and
+  `CombatSandbox.vue`, and added `tests/combat/skinnedRetarget.test.ts` and
+  `tests/browser-combat/skinned-renderer.spec.ts`.
+- **Integrated Validation & Measured Alignment:**
+  - `npm test -- --maxWorkers=2`: **720 passed (43 files)** (max joint error
+    **0.362 µm** for Austin & rebuilt AKI Man in NullEngine; **0.390 µm**
+    across all 23 roster models)
+  - `npm run typecheck`: **passed**
+  - Temporary Vite production build: **passed**
+  - `npm run test:browser:combat` (Chromium 1254): **31/31 passed** (25
+    existing + 6 new skinned-renderer tests; **0.562 µm** max joint error in
+    Chromium, **0.394 µm** across reviewed `15020/15021 → 15022/15023`,
+    **0.143 µm** max midpoint bone-length error at `alpha = 0.5`; zero
+    page/console/WebGL errors)
+  - Invariants verified: zero `@babylonjs/*` imports in `src/game/`, zero
+    production callers of `grappleResources.ts`, zero edits to
+    `data/reference/*`, `data/animations/*`, `dist/`, or `node_modules/`.

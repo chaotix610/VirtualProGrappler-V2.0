@@ -58,7 +58,7 @@ possible.
 │   └── ui/               Fonts, audio, controller textures, and artwork
 ├── docs/                 Design notes and implementation documentation
 │   ├── animations/       Animation catalog and workflow notes
-│   ├── characters/       Character documentation (empty locally; not in Git)
+│   ├── characters/       Character cleanup plan and skinned-renderer rig packet
 │   ├── combat/           Combat, movement, moves, and reversal specifications
 │   ├── settings/         Save-system plan and storage contract
 │   ├── HANDOFF.md        Current status and next steps
@@ -121,7 +121,13 @@ What runs today:
 - Vite build/dev tooling and Vitest test setup.
 - A development combat sandbox with a fixed 30 Hz tick, seeded PCG32, four
   virtual pads, input histories, HFSM transitions (**79 registered leaves**),
-  and controllable ring/apron/floor locomotion.
+  controllable ring/apron/floor locomotion, and a **Babylon.js skinned-mesh
+  combat renderer** driving all 23 Austin-rig character GLBs (including rebuilt
+  `aki_man.glb`) via skeleton-exact `0.01 m/unit` Form L local-channel
+  retargeting, key+fill PBR lighting, P1–P4 badges, live roster model
+  selection, per-player skeleton fallback, and `Debug skeleton` / `Hit bounds`
+  / `Focus lines` overlay toggles (verified to **0.562 µm** max joint error in
+  Chromium/WebGL across **31/31** browser tests and **720/720** unit tests).
 - A combat data inspector for resolved numeric slots, masters, records, timing
   and GLB joint samples, including explicit reports of source-data gaps.
 - A strike/combat preview supporting weak/strong/running strikes, guard,
