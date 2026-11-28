@@ -5,7 +5,7 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import type { AnimationTiming } from "../../data/combat/types";
+import type { ActiveMoveIdentity, AnimationTiming } from "../../data/combat/types";
 import { availableAttack, standingStrikeChoice } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
 import { AnimationPlayer } from "./animation";
@@ -21,6 +21,9 @@ import type { Reactions } from "./reactions";
 import type { StateRegistry } from "./stateRegistry";
 import { hitFromBehind, inHitWindow, jointStrikeConnects, runningAt, strikeCandidates, strikeDirection } from "./strikeGeometry";
 import type { Wrestler } from "./Wrestler";
+
+const strikeStates = [[34,"weak strike"],[35,"strong strike"],[36,"strike at a runner"],[37,"recovering attack"],[7,"running strike"],
+  [26,"whip corner counter attack"],[32,"apron strike to floor"]] as const;
 
 export interface StrikeInstance {
   readonly owner:Wrestler;
@@ -51,8 +54,7 @@ export class Strikes {
   private readonly active=new WeakMap<Wrestler,StrikeInstance>();
   private readonly pending=new WeakMap<Wrestler,{range:number;running:boolean}>();
   constructor(private readonly options:StrikeOptions) {
-    for(const [id,name] of [[34,"weak strike"],[35,"strong strike"],[36,"strike at a runner"],[37,"recovering attack"],[7,"running strike"],
-      [26,"whip corner counter attack"],[32,"apron strike to floor"]] as const) {
+    for(const [id,name] of strikeStates) {
       options.states.define({id,name,parent:"Attacking.Strikes",enter:w=>{if(!this.pending.has(w))this.play(w);},exit:w=>{if(id===34)this.pending.delete(w);},update:(w,m)=>{
         this.update(w,m);options.afterUpdate(w,m);
       }});
@@ -120,6 +122,16 @@ export class Strikes {
   advanceStarted(w:Wrestler,match:Match):void {this.update(w,match,false);}
 
   isPending(w:Wrestler):boolean {return this.pending.has(w);}
+  activeMove(w: Wrestler): ActiveMoveIdentity | null {
+    const instance = this.active.get(w);
+    if (!instance || this.pending.has(w) || !strikeStates.some(([id]) => id === w.state)) return null;
+    const { move, owner } = instance;
+    return Object.freeze({
+      slot: move.slot, master: move.master.id, record: move.record.id,
+      owner: owner.index, ownerId: owner.profile?.id ?? null,
+      nextSlot: owner.moveset?.continuations.get(move.slot) ?? null,
+    });
+  }
   instance(w:Wrestler):StrikeInstance {
     const instance=this.active.get(w);if(!instance)throw new Error(`State ${w.state} requires a selected strike`);return instance;
   }

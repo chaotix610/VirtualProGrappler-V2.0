@@ -1,0 +1,286 @@
+import {
+  ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
+  MeshBuilder, Quaternion, Scene, TransformNode, Vector3,
+} from "@babylonjs/core";
+import type { AbstractEngine, AbstractMesh, AssetContainer, LinesMesh } from "@babylonjs/core";
+import type { MatchDevFixture } from "@/data/combat/matchDevFixture";
+import { ringGeometry } from "@/data/combat/movement";
+import { jointParents } from "@/data/combat/skeleton";
+import { RING } from "@/game/ringConfig";
+import type { Wrestler } from "@/game/combat/Wrestler";
+import { allArenaMeshes, disposeArena, isLightCard, loadArena, type LoadedArena } from "./ArenaLoader";
+import { loadCharacterContainer, METRES_PER_GAME_UNIT } from "./CombatCharacterRig";
+import { CombatCharacterViews, type CharacterStatus, type CombatOverlays } from "./CombatCharacterViews";
+import { matchArenaPresetFor, matchRingGroup } from "./matchArenaPresets";
+import type { MatchArenaGroup, MatchArenaTransform, MatchCameraMode } from "./matchArenaPresets";
+
+export interface MatchArenaOverlays extends CombatOverlays { floorWalls: boolean }
+
+export interface MatchArenaSceneOptions {
+  readonly signal?: AbortSignal;
+  readonly onStatus?: (index: number, status: CharacterStatus) => void;
+  /** Supply a headless engine for inspection. This scene owns its disposal. */
+  readonly engine?: AbstractEngine;
+  readonly loadCharacter?: (scene: Scene, path: string, signal: AbortSignal) => Promise<AssetContainer>;
+}
+
+/** Owns the match presentation. The session supplies committed poses and the render clock. */
+export class MatchArenaScene {
+  private readonly engine: AbstractEngine;
+  private readonly scene: Scene;
+  private readonly camera: ArcRotateCamera;
+  private readonly characters: CombatCharacterViews;
+  private readonly floorWalls: LinesMesh;
+  private readonly resize?: ResizeObserver;
+  private readonly controller = new AbortController();
+  private readonly preset: NonNullable<ReturnType<typeof matchArenaPresetFor>>;
+  private readonly groups = new Map<MatchArenaGroup, TransformNode>();
+  private loading?: Promise<void>;
+  private arena?: LoadedArena;
+  private cameraMode: MatchCameraMode = "default";
+  private orbitEnabled = false;
+  private ready = false;
+  private disposed = false;
+  overlays: MatchArenaOverlays = { skeleton: false, hitBounds: false, focus: false, floorWalls: false };
+
+  constructor(
+    private readonly canvas: HTMLCanvasElement | null,
+    private readonly fixture: MatchDevFixture,
+    private readonly options: MatchArenaSceneOptions = {},
+  ) {
+    const preset = matchArenaPresetFor(fixture.arena.id, fixture.arena.stage);
+    if (!preset) throw new Error(`${fixture.arenaPath}: no approved match arena preset`);
+    if (!canvas && !options.engine) throw new Error("Match scene needs a canvas or engine");
+    options.signal?.throwIfAborted();
+    this.preset = preset;
+    this.engine = options.engine ?? new Engine(canvas!, true);
+    this.scene = new Scene(this.engine);
+    this.scene.useRightHandedSystem = true;
+    this.scene.clearColor = new Color4(0.05, 0.05, 0.08, 1);
+    this.scene.imageProcessingConfiguration.exposure = preset.lighting.exposure;
+    this.scene.imageProcessingConfiguration.contrast = preset.lighting.contrast;
+    this.characters = new CombatCharacterViews(this.scene, jointParents, options.onStatus, path =>
+      options.loadCharacter?.(this.scene, path, this.controller.signal) ?? this.loadCharacter(path));
+
+    this.camera = new ArcRotateCamera("match-camera", 0, 0, 1, Vector3.Zero(), this.scene);
+    this.camera.minZ = preset.minZ;
+    [this.camera.lowerBetaLimit, this.camera.upperBetaLimit] = preset.orbit.beta;
+    [this.camera.lowerRadiusLimit, this.camera.upperRadiusLimit] = preset.orbit.radius;
+    this.setCameraPreset("default");
+
+    const lines = ringGeometry.ringside!.walls.flatMap(wall => {
+      const point = (x: number, y: number, z: number) => new Vector3(x, y, z).scaleInPlace(METRES_PER_GAME_UNIT);
+      return [[point(wall.a.x, wall.yMin, wall.a.z), point(wall.b.x, wall.yMin, wall.b.z),
+        point(wall.b.x, wall.yMax, wall.b.z), point(wall.a.x, wall.yMax, wall.a.z), point(wall.a.x, wall.yMin, wall.a.z)]];
+    });
+    this.floorWalls = MeshBuilder.CreateLineSystem("match-floor-walls", { lines }, this.scene);
+    this.floorWalls.color = new Color3(.4, .85, 1);
+    this.floorWalls.isPickable = false;
+    this.floorWalls.renderingGroupId = 1;
+    this.floorWalls.setEnabled(false);
+    if (canvas) {
+      this.resize = new ResizeObserver(() => {
+        this.engine.resize();
+        this.fitCamera();
+      });
+      this.resize.observe(canvas);
+    }
+    options.signal?.addEventListener("abort", this.abort, { once: true });
+  }
+
+  /** Resolves once all arena textures, skins and scene shaders are ready. */
+  load(): Promise<void> {
+    return this.loading ??= this.prepare().catch(error => {
+      this.dispose();
+      throw error;
+    });
+  }
+
+  setHitRadii(radii: readonly number[]): void { this.characters.setHitRadii(radii); }
+
+  setCameraPreset(mode: MatchCameraMode): void {
+    this.cameraMode = mode;
+    const { target, alpha, beta, radius } = this.preset.camera[mode];
+    const camera = this.camera;
+    camera.setTarget(new Vector3(...target));
+    Object.assign(camera, {
+      alpha, beta, radius,
+      inertialAlphaOffset: 0, inertialBetaOffset: 0, inertialRadiusOffset: 0,
+      inertialPanningX: 0, inertialPanningY: 0,
+    });
+    this.fitCamera();
+  }
+
+  setOrbitEnabled(enabled: boolean): void {
+    if (this.disposed || enabled === this.orbitEnabled) return;
+    this.orbitEnabled = enabled;
+    if (enabled && this.canvas) this.camera.attachControl(this.canvas, true);
+    if (!enabled) {
+      this.camera.detachControl();
+      this.setCameraPreset(this.cameraMode);
+    }
+  }
+
+  render(wrestlers: readonly Wrestler[], alpha: number): void {
+    if (!this.ready || this.disposed) return;
+    this.characters.overlays = this.overlays;
+    this.characters.applyPoses(wrestlers, alpha);
+    this.floorWalls.setEnabled(this.overlays.floorWalls);
+    this.scene.render();
+  }
+
+  developmentReadback() {
+    if (!import.meta.env.DEV) return;
+    const transform = (node: TransformNode) => ({
+      position: node.position.asArray(), scaling: node.scaling.asArray(),
+      rotationQuaternion: node.rotationQuaternion?.asArray() ?? null,
+    });
+    const world = (mesh: AbstractMesh) => {
+      mesh.computeWorldMatrix(true);
+      const { minimumWorld, maximumWorld } = mesh.getBoundingInfo().boundingBox;
+      return { name: mesh.name, parent: mesh.parent?.name ?? null, position: mesh.getAbsolutePosition().asArray(),
+        bounds: { min: minimumWorld.asArray(), max: maximumWorld.asArray() } };
+    };
+    return {
+      whenReadyAsync: () => this.load(),
+      inspect: (includeBounds = false) => this.characters.inspect(includeBounds),
+      inspectArena: () => ({
+        ready: this.ready, rightHanded: this.scene.useRightHandedSystem,
+        preset: this.preset.id, lightingPreset: this.preset.lighting.id,
+        counts: this.arena && { ring: this.arena.ring.length, steps: this.arena.steps.length,
+          arena: this.arena.arena.length, ceiling: this.arena.ceiling.length },
+        wrappers: Object.fromEntries([...this.groups].map(([name, node]) => [name, transform(node)])),
+        steps: this.arena?.steps.filter(mesh => mesh.name === "ring-steps").map(mesh => ({ ...transform(mesh), bounds: world(mesh).bounds })) ?? [],
+        landmarks: this.arena ? allArenaMeshes(this.arena).filter(mesh => mesh.getTotalVertices() > 0).map(world) : [],
+        lights: this.scene.lights.map(light => ({
+          name: light.name, intensity: light.intensity,
+          direction: light instanceof DirectionalLight || light instanceof HemisphericLight ? light.direction.asArray() : null,
+          includedMeshes: light.includedOnlyMeshes.map(mesh => mesh.uniqueId),
+        })),
+        bloom: Boolean(this.scene.getGlowLayerByName(this.preset.lighting.bloom)),
+        floorWalls: this.floorWalls.isEnabled(),
+        camera: {
+          mode: this.cameraMode, orbitEnabled: this.orbitEnabled, alpha: this.camera.alpha,
+          beta: this.camera.beta, radius: this.camera.radius, fov: this.camera.fov,
+          minZ: this.camera.minZ, target: this.camera.target.asArray(),
+          position: this.camera.position.asArray(),
+        },
+      }),
+    };
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.ready = false;
+    this.controller.abort();
+    this.options.signal?.removeEventListener("abort", this.abort);
+    this.resize?.disconnect();
+    this.camera.detachControl();
+    this.characters.dispose();
+    if (this.arena) disposeArena(this.arena);
+    this.scene.dispose();
+    this.engine.dispose();
+  }
+
+  private readonly abort = () => this.dispose();
+
+  private fitCamera(): void {
+    const aspect = this.engine.getAspectRatio(this.camera);
+    const scale = aspect > 0 ? Math.max(1, this.preset.framingAspect / aspect) : 1;
+    this.camera.fov = 2 * Math.atan(scale * Math.tan(this.preset.fov / 2));
+  }
+
+  private async prepare(): Promise<void> {
+    const { signal } = this.controller;
+    signal.throwIfAborted();
+    let rejectAbort!: (reason: unknown) => void;
+    const aborted = new Promise<never>((_, reject) => { rejectAbort = reject; });
+    const onAbort = () => rejectAbort(signal.reason);
+    signal.addEventListener("abort", onAbort, { once: true });
+    try {
+      await Promise.race([aborted, this.loadContent()]);
+      this.ready = true;
+    } finally {
+      signal.removeEventListener("abort", onAbort);
+    }
+  }
+
+  private async loadContent(): Promise<void> {
+    const { signal } = this.controller;
+    const load = loadArena(this.scene, this.fixture.arena, this.fixture.resolveAsset, {
+      strict: true, staticLightCards: true, signal,
+    }).then(arena => {
+      if (signal.aborted) {
+        disposeArena(arena);
+        signal.throwIfAborted();
+      }
+      this.arena = arena;
+      this.applyAlignment(arena);
+      return arena;
+    });
+    const [arena] = await Promise.all([
+      load, ...this.fixture.participants.map(({ index, modelPath }) => this.characters.setModel(index, modelPath)),
+    ]);
+    signal.throwIfAborted();
+    this.addLights(arena);
+    await this.scene.whenReadyAsync();
+  }
+
+  private async loadCharacter(path: string): Promise<AssetContainer> {
+    const { signal } = this.controller;
+    signal.throwIfAborted();
+    const url = this.fixture.resolveAsset(path);
+    if (!url) throw new Error("required character model is missing");
+    const response = await fetch(url, { signal });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    signal.throwIfAborted();
+    return loadCharacterContainer(this.scene, bytes);
+  }
+
+  private applyAlignment(arena: LoadedArena): void {
+    const apply = (node: TransformNode, transform: MatchArenaTransform) => {
+      node.position.set(...transform.position);
+      node.scaling.set(...transform.scaling);
+      node.rotationQuaternion = new Quaternion(...transform.rotationQuaternion).normalize();
+    };
+    for (const name of Object.keys(this.preset.groups) as MatchArenaGroup[]) {
+      const node = new TransformNode(`match-${name}`, this.scene);
+      apply(node, this.preset.groups[name]);
+      this.groups.set(name, node);
+    }
+    // In the RH scene the ring's glTF loader root is identity. The authored
+    // local TRS stays intact when its individual meshes get their B2 parents.
+    for (const mesh of arena.ring) {
+      if (mesh.name === "__root__") continue;
+      const group = matchRingGroup(mesh.name);
+      if (!group) throw new Error(`${RING.file}: no B2 group for ${mesh.name}`);
+      mesh.parent = this.groups.get(group)!;
+    }
+    const steps = arena.steps.filter(mesh => mesh.name === "ring-steps");
+    this.preset.steps.forEach((placement, index) => apply(steps[index], placement));
+    for (const mesh of [...arena.arena, ...arena.ceiling]) {
+      if (!mesh.parent) {
+        const group = isLightCard(mesh) ? this.preset.detachedBillboardsParent : "environment";
+        mesh.parent = this.groups.get(group)!;
+      }
+    }
+  }
+
+  private addLights(arena: LoadedArena): void {
+    const lighting = this.preset.lighting;
+    const ambient = new HemisphericLight("arena-fill", Vector3.Up(), this.scene);
+    ambient.intensity = lighting.arenaFill;
+    ambient.includedOnlyMeshes = allArenaMeshes(arena).filter(mesh => mesh.getTotalVertices() > 0);
+
+    const primitives = this.characters.primitiveMeshes();
+    const fill = new HemisphericLight("wrestler-fill", Vector3.Up(), this.scene);
+    fill.intensity = lighting.wrestlerFill;
+    fill.groundColor = new Color3(...lighting.wrestlerGround);
+    fill.includedOnlyMeshes = primitives;
+    const key = new DirectionalLight("wrestler-key", new Vector3(...lighting.wrestlerKeyDirection), this.scene);
+    key.intensity = lighting.wrestlerKey;
+    key.includedOnlyMeshes = primitives;
+  }
+}

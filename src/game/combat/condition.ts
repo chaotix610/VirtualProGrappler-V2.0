@@ -44,6 +44,7 @@ export interface ConditionOptions {
   readonly partners?: (a: Wrestler, b: Wrestler) => boolean;
   readonly matchOptions?: () => number;
   readonly isSpecialSlot?: (slot: number) => boolean;
+  readonly onDamage?: (event: ConfirmedHitEvent) => void;
 }
 
 export interface HitOutcome {
@@ -51,6 +52,20 @@ export interface HitOutcome {
   readonly maxHealthDamage: number;
   readonly ko: boolean;
   readonly freshCut: boolean;
+}
+
+/** One committed hit, with simulation indices and the tick at dispatch. */
+export interface ConfirmedHitEvent extends HitOutcome {
+  readonly tick: number;
+  readonly actor: number;
+  readonly owner: number;
+  readonly target: number;
+  readonly slot: number | null;
+  readonly master: number | null;
+  readonly record: number;
+  readonly healthDelta: number;
+  readonly maxHealthDelta: number;
+  readonly jointDeltas: Joints;
 }
 
 interface PlayerCondition {
@@ -84,6 +99,7 @@ export class CombatCondition {
   private readonly partners: (a: Wrestler, b: Wrestler) => boolean;
   private readonly matchOptions: () => number;
   private readonly isSpecialSlot: (slot: number) => boolean;
+  private readonly onDamage?: ConditionOptions["onDamage"];
   readonly region: NonNullable<RegionHooks["condition"]> = (w, match) => this.update(w, match);
 
   constructor(options: ConditionOptions) {
@@ -92,6 +108,7 @@ export class CombatCondition {
     this.partners = options.partners ?? (() => false);
     this.matchOptions = options.matchOptions ?? (() => 0);
     this.isSpecialSlot = options.isSpecialSlot ?? (() => false);
+    this.onDamage = options.onDamage;
     this.spirit.setBleedingBonus(w => this.bleedingBonus(w));
   }
 
@@ -211,7 +228,8 @@ export class CombatCondition {
     const mode = damageMode(defender.state, record.technicalNoHealthLoss);
     att.previousRecord = record.id;
 
-    const nextHealth = applyHealthDamage(def.health, def.maxHealth, damage.total, damage.maxHealthDamage, mode);
+    const { health, maxHealth, joints } = def;
+    const nextHealth = applyHealthDamage(health, maxHealth, damage.total, damage.maxHealthDamage, mode);
     def.health = nextHealth.health;
     def.maxHealth = nextHealth.maxHealth;
     if (mode === 0) def.damageLog.record(match.tick, damage.total);
@@ -262,12 +280,24 @@ export class CombatCondition {
     if (koRoll) def.ko = true;
     if (bleedRoll) this.markBleeding(defender);
 
-    return Object.freeze({
+    const outcome = Object.freeze({
       mainDamage: damage.total,
       maxHealthDamage: damage.maxHealthDamage,
       ko: koRoll,
       freshCut: bleedRoll,
     });
+    if (this.onDamage) {
+      const assignment = slot === null ? null : slotOwner.moveset?.slots.get(slot);
+      this.onDamage(Object.freeze({
+        ...outcome,
+        tick: match.tick, actor: attacker.index, owner: slotOwner.index, target: defender.index,
+        slot, master: assignment?.record === record.id ? assignment.master : null, record: record.id,
+        healthDelta: def.health - health,
+        maxHealthDelta: def.maxHealth - maxHealth,
+        jointDeltas: Object.freeze(def.joints.map((value, index) => value - joints[index])) as unknown as Joints,
+      }));
+    }
+    return outcome;
   }
 
   /** MOVE-SYSTEM §8.4: taunt Spirit gain/drain and previousRecord apply on completion. */

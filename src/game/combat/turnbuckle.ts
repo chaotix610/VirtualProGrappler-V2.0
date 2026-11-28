@@ -12,7 +12,7 @@ import { endState } from "./reactionRules";
 import type { StateRegistry } from "./stateRegistry";
 import { diveStrikePoints, jointStrikeConnects } from "./strikeGeometry";
 import type { Wrestler } from "./Wrestler";
-import type { AnimationTiming } from "../../data/combat/types";
+import type { ActiveMoveIdentity, AnimationTiming } from "../../data/combat/types";
 
 const HOLD_PERCH = BUTTON.A | BUTTON.B | BUTTON.C_DOWN;
 const FLYING_SLOTS = [256, 257, 261, 262, 263, 264];
@@ -76,6 +76,16 @@ export class Turnbuckle {
       options.states.define({ id, name: "positional dive", parent: "Attacking.Dives",
         update: (w, m) => this.diving(w, m), exit: w => this.dives.delete(w) });
     }
+  }
+
+  activeMove(w: Wrestler): ActiveMoveIdentity | null {
+    const move = this.dives.get(w)?.move ?? this.climbs.get(w)?.taunt;
+    if (!move) return null;
+    return Object.freeze({
+      slot: move.slot, master: move.master.id, record: move.record.id,
+      owner: w.index, ownerId: w.profile?.id ?? null,
+      nextSlot: w.moveset?.continuations.get(move.slot) ?? null,
+    });
   }
 
   climb(w: Wrestler, match: Match, corner: number, apronSide?: number): boolean {

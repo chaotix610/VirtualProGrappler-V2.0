@@ -83,6 +83,10 @@ export function isBundledArena(id: string): boolean { return byId.has(id); }
 
 export function bundledArenaIds(): string[] { return [...byId.keys()]; }
 
+export function bundledArenaById(id: string): ArenaData | null {
+  return byId.get(id) ?? null;
+}
+
 /**
  * Every arena, ordered by display name.
  *

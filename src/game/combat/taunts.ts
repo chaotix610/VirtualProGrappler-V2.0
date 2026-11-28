@@ -5,7 +5,7 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import type { MoveRecord } from "../../data/combat/types";
+import type { ActiveMoveIdentity, MoveRecord } from "../../data/combat/types";
 import { AnimationPlayer } from "./animation";
 import type { ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
@@ -32,6 +32,7 @@ export interface StickVector {
 export interface TauntInstance {
   owner: Wrestler;
   slot: number | null;
+  master: number | null;
   file: number;
   record: MoveRecord | null;
   readonly initialStick: StickVector;
@@ -94,6 +95,16 @@ export class Taunts {
 
   instance(w: Wrestler): TauntInstance | null {
     return this.active.get(w) ?? null;
+  }
+
+  activeMove(w: Wrestler): ActiveMoveIdentity | null {
+    const instance = this.active.get(w);
+    if (!instance) return null;
+    const { owner, slot, master, record } = instance;
+    return Object.freeze({
+      slot, master, record: record?.id ?? null, owner: owner.index, ownerId: owner.profile?.id ?? null,
+      nextSlot: slot === null ? null : owner.moveset?.continuations.get(slot) ?? null,
+    });
   }
 
   /** State-1 corner contact handler (nm-slot-map row 232): D-pad into corner + stick tilted -> 28. */
@@ -161,6 +172,7 @@ export class Taunts {
     const instance: TauntInstance = {
       owner: w,
       slot: null,
+      master: null,
       file: KNEEL_FILE,
       record: null,
       initialStick: { x: w.pad.stick.x, y: w.pad.stick.y },
@@ -200,6 +212,7 @@ export class Taunts {
     const instance: TauntInstance = {
       owner: w,
       slot,
+      master: move.master.id,
       file: move.master.actorFile,
       record: move.record,
       initialStick: { x: w.pad.stick.x, y: w.pad.stick.y },
@@ -272,6 +285,7 @@ export class Taunts {
     this.options.clips.get(move.master.actorFile);
     instance.owner = focus;
     instance.slot = slot;
+    instance.master = move.master.id;
     instance.file = move.master.actorFile;
     instance.record = move.record;
     instance.mocked = true;

@@ -5,7 +5,7 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import type { MoveRecord } from "../../data/combat/types";
+import type { ActiveMoveIdentity, MoveRecord } from "../../data/combat/types";
 import { AnimationPlayer } from "./animation";
 import type { AnimationClip, ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
@@ -109,18 +109,34 @@ export interface MatDefeat {
   readonly tick: number;
 }
 
+export interface MatReleaseSnapshot {
+  readonly actorFile: number;
+  readonly receiverFile: number;
+  readonly actorFrame: number;
+  readonly receiverFrame: number;
+  readonly actorComplete: boolean;
+  readonly receiverComplete: boolean;
+}
+
 export interface PinSnapshot {
   readonly phase: "entry" | "hold" | "release" | "defeat";
   readonly remaining: number;
   readonly acceptedPresses: number;
   readonly updatesAtTwo: number;
   readonly lastRefereeCount: RefereeCount | null;
+  readonly holdOrdinal: number;
+  readonly pinHold: boolean;
+  readonly releaseReason: MatReleaseReason | null;
+  readonly release: MatReleaseSnapshot | null;
   readonly wrenchAge: number;
   readonly wrenches: number;
   readonly defeated: boolean;
 }
 
 export interface SubmissionSnapshot {
+  readonly phase: "hold" | "release" | "defeat";
+  readonly releaseReason: MatReleaseReason | null;
+  readonly release: MatReleaseSnapshot | null;
   readonly remaining: number;
   readonly acceptedPresses: number;
   readonly wrenchAge: number;
@@ -138,7 +154,8 @@ export interface MatOptions {
   readonly condition: CombatCondition;
   readonly walls?: readonly Wall[];
   readonly ropeBreakEnabled?: () => boolean;
-  readonly refereeCount: (pair: Engagement, match: Match) => RefereeCount | null;
+  /** Called only after an eligible receiver hold update passes the rope-break check. */
+  readonly refereeCount: (actor: Wrestler, receiver: Wrestler, match: Match, holdOrdinal?: number) => RefereeCount | null;
   readonly pinPlayback?: (actor: Wrestler, receiver: Wrestler, match: Match, manual: boolean) => PinCoverPlan | null;
   readonly releasePlayback: (pair: Engagement, reason: MatReleaseReason, match: Match) => MatReleasePlan | null;
   readonly submissionCrawl?: (pair: Engagement, match: Match) => Vec2 | false | null;
@@ -169,13 +186,14 @@ interface ActivePin {
   readonly entry: PinCoverPlan["entry"];
   readonly entryComplete: [boolean, boolean];
   entering: boolean;
-  readonly record: MoveRecord | null;
+  readonly continuation: AttackMove | null;
   readonly parentRecord: MoveRecord | null;
   readonly pinHold: boolean;
   readonly createdAt: number;
   readonly lastTick: [number, number];
   timer: PinTimerState;
   lastRefereeCount: RefereeCount | null;
+  holdOrdinal: number;
   wrenchAge: number;
   wrenches: number;
   pendingRelease: MatReleaseReason | null;
@@ -223,6 +241,15 @@ interface ActiveRollover {
   readonly lastTick: [number, number];
   readonly complete: [boolean, boolean];
   finished: boolean;
+}
+
+function releaseSnapshot({ releasing, actor, receiver }: ActivePin | ActiveSubmission): MatReleaseSnapshot | null {
+  if (!releasing) return null;
+  return Object.freeze({
+    actorFile: releasing.plan.actor.file, receiverFile: releasing.plan.receiver.file,
+    actorFrame: actor.frame, receiverFrame: receiver.frame,
+    actorComplete: releasing.complete[0], receiverComplete: releasing.complete[1],
+  });
 }
 
 function releaseGap(reason: MatReleaseReason): MatGap {
@@ -359,6 +386,10 @@ export class Mat {
       acceptedPresses: active.timer.acceptedPresses,
       updatesAtTwo: active.timer.updatesAtTwo,
       lastRefereeCount: active.lastRefereeCount,
+      holdOrdinal: active.holdOrdinal,
+      pinHold: active.pinHold,
+      releaseReason: active.pendingRelease,
+      release: releaseSnapshot(active),
       wrenchAge: active.wrenchAge,
       wrenches: active.wrenches,
       defeated: active.defeated,
@@ -369,11 +400,26 @@ export class Mat {
     const active = this.submissions.get(w);
     if (!active) return null;
     return Object.freeze({
+      phase: active.defeated ? "defeat" : active.pendingRelease ? "release" : "hold",
+      releaseReason: active.pendingRelease,
+      release: releaseSnapshot(active),
       remaining: active.timer.remaining,
       acceptedPresses: active.timer.acceptedPresses,
       wrenchAge: active.wrenchAge,
       wrenches: active.wrenches,
       defeated: active.defeated,
+    });
+  }
+
+  activeMove(w: Wrestler): ActiveMoveIdentity | null {
+    const active = this.pins.get(w) ?? this.submissions.get(w);
+    const move = active?.continuation;
+    if (!active || !move || active.finished) return null;
+    const { owner } = active;
+    return Object.freeze({
+      slot: move.slot, master: move.master.id, record: move.record.id,
+      owner: owner.index, ownerId: owner.profile?.id ?? null,
+      nextSlot: owner.moveset?.continuations.get(move.slot) ?? null,
     });
   }
 
@@ -404,7 +450,7 @@ export class Mat {
               receiver: { file: end.continuation!.master.receiverFile, loop: true, rootMotion: false },
               placement,
             },
-            end.continuation!.record,
+            end.continuation!,
             move.move.record,
             false,
             match,
@@ -444,7 +490,7 @@ export class Mat {
             receiver: { file: end.continuation.master.receiverFile, loop: true, rootMotion: false },
             placement,
           },
-          end.continuation.record,
+          end.continuation,
           move.move.record,
           true,
           match,
@@ -486,7 +532,7 @@ export class Mat {
           receiver: { file: continuation.master.receiverFile, loop: true, rootMotion: false },
           placement,
         },
-        continuation.record,
+        continuation,
         continuation.record,
         false,
         match,
@@ -548,7 +594,7 @@ export class Mat {
         receiver: { file: continuation.master.receiverFile, loop: true, rootMotion: false },
         placement,
       },
-      continuation.record,
+      continuation,
       continuation.record,
       true,
       match,
@@ -675,7 +721,7 @@ export class Mat {
     actor: Wrestler,
     receiver: Wrestler,
     plan: PinCoverPlan,
-    record: MoveRecord | null,
+    continuation: AttackMove | null,
     parentRecord: MoveRecord | null,
     pinHold: boolean,
     match: Match,
@@ -705,7 +751,7 @@ export class Mat {
       entry: plan.entry,
       entryComplete: [false, false],
       entering: Boolean(plan.entry),
-      record,
+      continuation,
       parentRecord,
       pinHold,
       createdAt: tickGuard,
@@ -718,6 +764,7 @@ export class Mat {
         updatesAtTwo: 0,
       },
       lastRefereeCount: null,
+      holdOrdinal: 0,
       wrenchAge: 0,
       wrenches: 0,
       pendingRelease: null,
@@ -867,7 +914,8 @@ export class Mat {
     this.advanceLoop(w);
 
     if (index === 0) {
-      if (active.pinHold && active.record) {
+      const record = active.continuation?.record;
+      if (active.pinHold && record) {
         active.wrenchAge++;
         if (active.wrenchAge % HOLD_WRENCH_INTERVAL === 0) {
           active.wrenches++;
@@ -875,18 +923,18 @@ export class Mat {
             active.actor,
             active.owner,
             active.receiver,
-            active.record,
+            record,
             null,
             match,
           );
-          this.options.onHoldDamage?.(active.actor, active.receiver, active.record, match);
+          this.options.onHoldDamage?.(active.actor, active.receiver, record, match);
         }
       }
       this.options.afterUpdate?.(w, match);
       return;
     }
 
-    const ropeCheckRecord = active.record ?? active.parentRecord;
+    const ropeCheckRecord = active.continuation?.record ?? active.parentRecord;
     if (this.ropeBreakAllowed() && canRopeBreakPin(ropeCheckRecord) && this.touchesRingRopes(w)) {
       active.pendingRelease = "ropeBreak";
       if (this.tryBeginRelease(pair, "ropeBreak", false, match, r => { active.releasing = r; }, () => { active.finished = true; })) {
@@ -895,7 +943,7 @@ export class Mat {
       return;
     }
 
-    const count = this.options.refereeCount(pair, match);
+    const count = this.options.refereeCount(active.actor, active.receiver, match, ++active.holdOrdinal);
     if (count === null) {
       this.reportGap(w, "referee count", match);
       return;
