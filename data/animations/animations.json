@@ -304,8 +304,8 @@
     "shared/running/rope-rebounds": 6,
     "shared/running/running": 20,
     "shared/running/running-grapple": 1,
-    "unidentified/unnamed": 4,
-    "unidentified/named-by-similarity": 2,
+    "unidentified/unnamed": 27,
+    "unidentified/named-by-similarity": 3,
     "shared/standing/stances": 37,
     "shared/standing/turning": 2,
     "shared/standing/walking": 68,
@@ -170707,6 +170707,690 @@
       "samples": 17,
       "duration_seconds": 0.5333,
       "shared_by_all_wrestlers": true
+    },
+    {
+      "id": "unnamed-12326",
+      "path": "unidentified/unnamed/unnamed-12326.glb",
+      "filename": "unnamed-12326.glb",
+      "name": "Dragging a downed opponent, face up, at the head, step 1 (entry)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "samples": 23,
+      "duration_seconds": 0.7333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-12327",
+        "target_path": "unidentified/unnamed/unnamed-12327.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ]
+    },
+    {
+      "id": "unnamed-12327",
+      "path": "unidentified/unnamed/unnamed-12327.glb",
+      "filename": "unnamed-12327.glb",
+      "name": "Being dragged on the mat, face up, at the head, step 1 (entry)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "samples": 23,
+      "duration_seconds": 0.7333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unnamed-12326",
+        "actor_path": "unidentified/unnamed/unnamed-12326.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ],
+      "placement": {
+        "translation_m": [
+          0.032,
+          0.0,
+          1.36
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "status": "hypothesis"
+      }
+    },
+    {
+      "id": "unnamed-12328",
+      "path": "unidentified/unnamed/unnamed-12328.glb",
+      "filename": "unnamed-12328.glb",
+      "name": "Dragging a downed opponent, face up, at the head, step 2 (loop)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "samples": 27,
+      "duration_seconds": 0.8667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-12329",
+        "target_path": "unidentified/unnamed/unnamed-12329.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ]
+    },
+    {
+      "id": "unnamed-12329",
+      "path": "unidentified/unnamed/unnamed-12329.glb",
+      "filename": "unnamed-12329.glb",
+      "name": "Being dragged on the mat, face up, at the head, step 2 (loop)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "samples": 27,
+      "duration_seconds": 0.8667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unnamed-12328",
+        "actor_path": "unidentified/unnamed/unnamed-12328.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ],
+      "placement": {
+        "translation_m": [
+          0.032,
+          0.0,
+          1.36
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "status": "hypothesis"
+      }
+    },
+    {
+      "id": "unnamed-12330",
+      "path": "unidentified/unnamed/unnamed-12330.glb",
+      "filename": "unnamed-12330.glb",
+      "name": "Letting go of a dragged opponent, face up, at the head, step 3 (letgo)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 6,
+      "played_half_frames": 10,
+      "samples": 11,
+      "duration_seconds": 0.3333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-12331",
+        "target_path": "unidentified/unnamed/unnamed-12331.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ]
+    },
+    {
+      "id": "unnamed-12331",
+      "path": "unidentified/unnamed/unnamed-12331.glb",
+      "filename": "unnamed-12331.glb",
+      "name": "Let go after being dragged, face up, at the head, step 3 (letgo)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 6,
+      "played_half_frames": 10,
+      "samples": 11,
+      "duration_seconds": 0.3333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unnamed-12330",
+        "actor_path": "unidentified/unnamed/unnamed-12330.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ],
+      "placement": {
+        "translation_m": [
+          0.032,
+          0.0,
+          1.36
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "status": "hypothesis"
+      }
+    },
+    {
+      "id": "unnamed-12334",
+      "path": "unidentified/unnamed/unnamed-12334.glb",
+      "filename": "unnamed-12334.glb",
+      "name": "Dragging a downed opponent, face up, at the feet, step 1 (entry)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "samples": 23,
+      "duration_seconds": 0.7333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-12335",
+        "target_path": "unidentified/unnamed/unnamed-12335.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ]
+    },
+    {
+      "id": "unnamed-12335",
+      "path": "unidentified/unnamed/unnamed-12335.glb",
+      "filename": "unnamed-12335.glb",
+      "name": "Being dragged on the mat, face up, at the feet, step 1 (entry)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "samples": 23,
+      "duration_seconds": 0.7333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unnamed-12334",
+        "actor_path": "unidentified/unnamed/unnamed-12334.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ],
+      "placement": {
+        "translation_m": [
+          -0.098,
+          0.0,
+          1.42
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
+    },
+    {
+      "id": "unnamed-12336",
+      "path": "unidentified/unnamed/unnamed-12336.glb",
+      "filename": "unnamed-12336.glb",
+      "name": "Dragging a downed opponent, face up, at the feet, step 2 (loop)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "samples": 27,
+      "duration_seconds": 0.8667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-12337",
+        "target_path": "unidentified/unnamed/unnamed-12337.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ]
+    },
+    {
+      "id": "unnamed-12337",
+      "path": "unidentified/unnamed/unnamed-12337.glb",
+      "filename": "unnamed-12337.glb",
+      "name": "Being dragged on the mat, face up, at the feet, step 2 (loop)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "samples": 27,
+      "duration_seconds": 0.8667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unnamed-12336",
+        "actor_path": "unidentified/unnamed/unnamed-12336.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ],
+      "placement": {
+        "translation_m": [
+          -0.098,
+          0.0,
+          1.42
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
+    },
+    {
+      "id": "unnamed-12338",
+      "path": "unidentified/unnamed/unnamed-12338.glb",
+      "filename": "unnamed-12338.glb",
+      "name": "Letting go of a dragged opponent, face up, at the feet, step 3 (letgo)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 6,
+      "played_half_frames": 10,
+      "samples": 11,
+      "duration_seconds": 0.3333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-12339",
+        "target_path": "unidentified/unnamed/unnamed-12339.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ]
+    },
+    {
+      "id": "unnamed-12339",
+      "path": "unidentified/unnamed/unnamed-12339.glb",
+      "filename": "unnamed-12339.glb",
+      "name": "Let go after being dragged, face up, at the feet, step 3 (letgo)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 6,
+      "played_half_frames": 10,
+      "samples": 11,
+      "duration_seconds": 0.3333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unnamed-12338",
+        "actor_path": "unidentified/unnamed/unnamed-12338.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ],
+      "placement": {
+        "translation_m": [
+          -0.098,
+          0.0,
+          1.42
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
+    },
+    {
+      "id": "front-headlock-12342",
+      "path": "unidentified/named-by-similarity/front-headlock-12342.glb",
+      "filename": "front-headlock-12342.glb",
+      "name": "Dragging a downed opponent, face down, at the head, step 1 (entry)",
+      "group": "shared",
+      "directory": "unidentified/named-by-similarity",
+      "role": "actor",
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "samples": 23,
+      "duration_seconds": 0.7333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-12343",
+        "target_path": "unidentified/unnamed/unnamed-12343.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.63 m per loop cycle with the actor's grip); no source name or timing row."
+      ]
+    },
+    {
+      "id": "unnamed-12343",
+      "path": "unidentified/unnamed/unnamed-12343.glb",
+      "filename": "unnamed-12343.glb",
+      "name": "Being dragged on the mat, face down, at the head, step 1 (entry)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "samples": 23,
+      "duration_seconds": 0.7333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "front-headlock-12342",
+        "actor_path": "unidentified/named-by-similarity/front-headlock-12342.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.63 m per loop cycle with the actor's grip); no source name or timing row."
+      ],
+      "placement": {
+        "translation_m": [
+          0.094,
+          0.0,
+          1.361
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
+    },
+    {
+      "id": "unnamed-12344",
+      "path": "unidentified/unnamed/unnamed-12344.glb",
+      "filename": "unnamed-12344.glb",
+      "name": "Dragging a downed opponent, face down, at the head, step 2 (loop)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "samples": 27,
+      "duration_seconds": 0.8667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-12345",
+        "target_path": "unidentified/unnamed/unnamed-12345.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.63 m per loop cycle with the actor's grip); no source name or timing row."
+      ]
+    },
+    {
+      "id": "unnamed-12345",
+      "path": "unidentified/unnamed/unnamed-12345.glb",
+      "filename": "unnamed-12345.glb",
+      "name": "Being dragged on the mat, face down, at the head, step 2 (loop)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "samples": 27,
+      "duration_seconds": 0.8667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unnamed-12344",
+        "actor_path": "unidentified/unnamed/unnamed-12344.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.63 m per loop cycle with the actor's grip); no source name or timing row."
+      ],
+      "placement": {
+        "translation_m": [
+          0.094,
+          0.0,
+          1.361
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
+    },
+    {
+      "id": "unnamed-12346",
+      "path": "unidentified/unnamed/unnamed-12346.glb",
+      "filename": "unnamed-12346.glb",
+      "name": "Letting go of a dragged opponent, face down, at the head, step 3 (letgo)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 6,
+      "played_half_frames": 10,
+      "samples": 11,
+      "duration_seconds": 0.3333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-12347",
+        "target_path": "unidentified/unnamed/unnamed-12347.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.63 m per loop cycle with the actor's grip); no source name or timing row."
+      ]
+    },
+    {
+      "id": "unnamed-12347",
+      "path": "unidentified/unnamed/unnamed-12347.glb",
+      "filename": "unnamed-12347.glb",
+      "name": "Let go after being dragged, face down, at the head, step 3 (letgo)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 6,
+      "played_half_frames": 10,
+      "samples": 11,
+      "duration_seconds": 0.3333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unnamed-12346",
+        "actor_path": "unidentified/unnamed/unnamed-12346.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.63 m per loop cycle with the actor's grip); no source name or timing row."
+      ],
+      "placement": {
+        "translation_m": [
+          0.094,
+          0.0,
+          1.361
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
+    },
+    {
+      "id": "unnamed-12350",
+      "path": "unidentified/unnamed/unnamed-12350.glb",
+      "filename": "unnamed-12350.glb",
+      "name": "Dragging a downed opponent, face down, at the feet, step 1 (entry)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "samples": 23,
+      "duration_seconds": 0.7333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-12351",
+        "target_path": "unidentified/unnamed/unnamed-12351.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ]
+    },
+    {
+      "id": "unnamed-12351",
+      "path": "unidentified/unnamed/unnamed-12351.glb",
+      "filename": "unnamed-12351.glb",
+      "name": "Being dragged on the mat, face down, at the feet, step 1 (entry)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "samples": 23,
+      "duration_seconds": 0.7333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unnamed-12350",
+        "actor_path": "unidentified/unnamed/unnamed-12350.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ],
+      "placement": {
+        "translation_m": [
+          -0.067,
+          0.0,
+          1.416
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "status": "hypothesis"
+      }
+    },
+    {
+      "id": "unnamed-12352",
+      "path": "unidentified/unnamed/unnamed-12352.glb",
+      "filename": "unnamed-12352.glb",
+      "name": "Dragging a downed opponent, face down, at the feet, step 2 (loop)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "samples": 27,
+      "duration_seconds": 0.8667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-12353",
+        "target_path": "unidentified/unnamed/unnamed-12353.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ]
+    },
+    {
+      "id": "unnamed-12353",
+      "path": "unidentified/unnamed/unnamed-12353.glb",
+      "filename": "unnamed-12353.glb",
+      "name": "Being dragged on the mat, face down, at the feet, step 2 (loop)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "samples": 27,
+      "duration_seconds": 0.8667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unnamed-12352",
+        "actor_path": "unidentified/unnamed/unnamed-12352.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ],
+      "placement": {
+        "translation_m": [
+          -0.067,
+          0.0,
+          1.416
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "status": "hypothesis"
+      }
+    },
+    {
+      "id": "unnamed-12354",
+      "path": "unidentified/unnamed/unnamed-12354.glb",
+      "filename": "unnamed-12354.glb",
+      "name": "Letting go of a dragged opponent, face down, at the feet, step 3 (letgo)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 6,
+      "played_half_frames": 10,
+      "samples": 11,
+      "duration_seconds": 0.3333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-12355",
+        "target_path": "unidentified/unnamed/unnamed-12355.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ]
+    },
+    {
+      "id": "unnamed-12355",
+      "path": "unidentified/unnamed/unnamed-12355.glb",
+      "filename": "unnamed-12355.glb",
+      "name": "Let go after being dragged, face down, at the feet, step 3 (letgo)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 6,
+      "played_half_frames": 10,
+      "samples": 11,
+      "duration_seconds": 0.3333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unnamed-12354",
+        "actor_path": "unidentified/unnamed/unnamed-12354.glb"
+      },
+      "notes": [
+        "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+      ],
+      "placement": {
+        "translation_m": [
+          -0.067,
+          0.0,
+          1.416
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "status": "hypothesis"
+      }
     }
   ]
 }

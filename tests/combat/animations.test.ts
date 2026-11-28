@@ -129,6 +129,46 @@ describe("locomotion animation data boundary", () => {
     expect(()=>clipDefinition(12221)).toThrow("no verified GLB identity");
   });
 
+  it("verifies the 24 ground drag identities against both embedded GLB source fields with UNVERIFIED mat-fallback clocks",async()=>{
+    // continuity-and-mat-gaps-packet MATREC-D1/D2/D3: placements in game units (metres × 100), engine yaw degrees.
+    const groups=[
+      {entry:12326,faceDown:false,placement:{x:3.2,y:0,z:136},yaw:0},
+      {entry:12334,faceDown:false,placement:{x:-9.8,y:0,z:142},yaw:180},
+      {entry:12342,faceDown:true,placement:{x:9.4,y:0,z:136.1},yaw:180},
+      {entry:12350,faceDown:true,placement:{x:-6.7,y:0,z:141.6},yaw:0},
+    ];
+    for(const group of groups) for(const [step,length] of [[0,22],[2,26],[4,10]] as const) for(const receiver of [false,true]) {
+      const file=group.entry+step+(receiver?1:0);
+      const id=file===12342 ? "front-headlock-12342" : `unnamed-${file}`;
+      expect(fileMap.animations.find(entry=>entry.file===file)?.clipId).toBe(id);
+      expect(clipGap(file)).toBeNull();
+      const definition=clipDefinition(file);
+      const endCode=step!==4 ? 0 : receiver ? (group.faceDown ? 21 : 20) : 2;
+      expect(definition).toMatchObject({file,id,length,playedHalfFrames:length,endCode,endTurn:0,locationCode:null,timingSource:"mat-fallback",events:null});
+      expect(definition.path).toBe(file===12342
+        ? "assets/animations/unidentified/named-by-similarity/front-headlock-12342.glb"
+        : `assets/animations/unidentified/unnamed/${id}.glb`);
+      const bytes=Buffer.from(await readClip(definition.path));
+      const document=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString("utf8"));
+      expect(document.asset.extras.animation_file).toBe(file);
+      expect(document.animations[0].extras.file).toBe(file);
+      const entry=catalog.animations.find(clip=>clip.id===id)!;
+      if(receiver) {
+        expect(definition.placement?.status).toBe("hypothesis");
+        expect(definition.placement?.yaw).toBe(group.yaw);
+        for(const axis of ["x","y","z"] as const) expect(definition.placement!.translation[axis]).toBeCloseTo(group.placement[axis],9);
+        expect(entry.placement).not.toHaveProperty("raw");
+      } else {
+        expect(definition.placement).toBeNull();
+        expect(entry).not.toHaveProperty("placement");
+      }
+    }
+    for(const file of [12332,12333,12340,12341,12348,12349,12356,12357]) {
+      expect(clipGap(file)).toBe("identity");
+      expect(()=>clipDefinition(file)).toThrow("no verified GLB identity");
+    }
+  });
+
   it.each([[-1,11796],[1,11795]] as const)("turns in direction %i with GLB %i and preserves its final facing", (direction,file)=>{
     const motion=new Locomotion({data:movementData,geometry:ringGeometry,clips});
     const match=new Match({seed:42n,states:motion.states});

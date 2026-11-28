@@ -94,8 +94,9 @@ const engineLocationCodes: ReadonlyMap<number, number> = new Map([
   // UNVERIFIED: apron-lockup-m9-packet §8.10, both selected falls land on the floor.
   [12143, 2], [12144, 2],
 ]);
+type MatFallback={length:number;endCode:number;endTurn?:number};
 // UNVERIFIED: Package G baked half-frames (no nm-engine-animations.csv row)
-const matFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn?:number}>=new Map([
+const packageGMatFallbacks:ReadonlyMap<number,MatFallback>=new Map([
   [12358,{length:32,endCode:2}],[12359,{length:32,endCode:46,endTurn:Math.PI}],
   [12360,{length:24,endCode:2}],[12361,{length:24,endCode:46,endTurn:Math.PI}],
   [12362,{length:32,endCode:2}],[12363,{length:32,endCode:46,endTurn:Math.PI}],
@@ -121,7 +122,32 @@ const matFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn?:num
   [12290,{length:27,endCode:46}],[12291,{length:27,endCode:46}],
   [12292,{length:58,endCode:2}],[12293,{length:36,endCode:46}],
 ]);
-export const sharedMatFiles:readonly number[]=Object.freeze([...matFallbacks.keys()]);
+// UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1 (identified by motion). Ground drag
+// entry/loop/let-go pairs by (faceDown, atHead): face up head 12326, face up feet 12334,
+// face down head 12342, face down feet 12350; loop = entry + 2, let-go = entry + 4, receiver = actor + 1.
+// The short variants 12332/12333, 12340/12341, 12348/12349 and 12356/12357 stay unused.
+// UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D3. Baked half-frame clocks (no
+// nm-engine-animations.csv / nm-move-timing.csv row): entry 22, loop 26, let-go 10; end turn 0;
+// let-go actor end code 2, let-go receiver 20 (face up) / 21 (face down).
+const groundDragFallbacks:ReadonlyMap<number,MatFallback>=new Map([
+  [12326,{length:22,endCode:0}],[12327,{length:22,endCode:0}],
+  [12328,{length:26,endCode:0}],[12329,{length:26,endCode:0}],
+  [12330,{length:10,endCode:2}],[12331,{length:10,endCode:20}],
+  [12334,{length:22,endCode:0}],[12335,{length:22,endCode:0}],
+  [12336,{length:26,endCode:0}],[12337,{length:26,endCode:0}],
+  [12338,{length:10,endCode:2}],[12339,{length:10,endCode:20}],
+  [12342,{length:22,endCode:0}],[12343,{length:22,endCode:0}],
+  [12344,{length:26,endCode:0}],[12345,{length:26,endCode:0}],
+  [12346,{length:10,endCode:2}],[12347,{length:10,endCode:21}],
+  [12350,{length:22,endCode:0}],[12351,{length:22,endCode:0}],
+  [12352,{length:26,endCode:0}],[12353,{length:26,endCode:0}],
+  [12354,{length:10,endCode:2}],[12355,{length:10,endCode:21}],
+]);
+const matFallbacks:ReadonlyMap<number,MatFallback>=new Map([...packageGMatFallbacks,...groundDragFallbacks]);
+/** The 48 Package G rollover and pin files. Ground drag files are listed separately. */
+export const sharedMatFiles:readonly number[]=Object.freeze([...packageGMatFallbacks.keys()]);
+/** The 24 ground drag entry, loop and let-go files, ascending. */
+export const groundDragFiles:readonly number[]=Object.freeze([...groundDragFallbacks.keys()].sort((a,b)=>a-b));
 export const locomotionFiles:readonly number[]=Object.freeze([
   ...Array.from({length:7},(_,i)=>11737+i),...Array.from({length:42},(_,i)=>11752+i),
   11795,11796,11835,11836,11839,11840,11841,11842,11846,11847,11860,11953,11954,11955,11956,11958,12055,12519,

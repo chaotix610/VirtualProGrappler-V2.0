@@ -108,6 +108,58 @@ describe("combat and animation catalog integrity", () => {
       expect(validate({ ...target, id: "unapproved-apron-lockup-receiver" })).toBe(false);
     }
   });
+  it("limits the shared_ground_drag_pair exception to the 24 approved drag clips with hypothesis placements and no raw metadata", () => {
+    const ajv = new Ajv2020({ strict: false });
+    ajv.addSchema(animationSchema);
+    const validate = ajv.getSchema(`${animationSchema.$id}#/$defs/animation`)!;
+    const entries = [12326, 12334, 12342, 12350];
+    const dragFiles = entries.flatMap(entry => Array.from({ length: 6 }, (_, i) => entry + i));
+    const shortVariants = entries.flatMap(entry => [entry + 6, entry + 7]);
+    const idOf = (file: number) => animationMap.animations.find(entry => entry.file === file)?.clipId;
+    const dragClips = dragFiles.map(file => animationsFile.animations.find(clip => clip.id === idOf(file))!);
+    expect(dragClips.every(Boolean)).toBe(true);
+    // The schema lists exactly the 12 approved targets and their 12 actors.
+    const exception = animationSchema.$defs.shared_ground_drag_pair;
+    const targetIds = exception.if.properties.id.enum;
+    const actorIds = exception.then.properties.pair.properties.actor_id.enum;
+    expect(new Set([...actorIds, ...targetIds])).toEqual(new Set(dragClips.map(clip => clip.id)));
+    expect(exception.else.properties.pair.properties.target_id.enum).toEqual(targetIds);
+    for (const [index, clip] of dragClips.entries()) {
+      const file = dragFiles[index];
+      expect(validate(clip), `${clip.id} ${JSON.stringify(validate.errors)}`).toBe(true);
+      expect(clip).toMatchObject({ group: "shared", shared_by_all_wrestlers: true });
+      expect(clip.notes?.[0]).toMatch(/^UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1/);
+      expect(validate({ ...clip, pair: undefined })).toBe(false);
+      if (file % 2 === 1) {
+        expect(clip.role).toBe("target");
+        expect(clip.directory).toBe("unidentified/unnamed");
+        expect(clip.pair).toEqual({ actor_id: idOf(file - 1), actor_path: dragClips[index - 1].path });
+        expect(clip.placement?.status).toBe("hypothesis");
+        expect(clip.placement).not.toHaveProperty("raw");
+        expect(validate({ ...clip, placement: { ...clip.placement, raw: { turn_units: 0, distance_units: 0 } } })).toBe(false);
+        expect(validate({ ...clip, placement: { ...clip.placement, status: "likely" } })).toBe(false);
+        expect(validate({ ...clip, placement: undefined })).toBe(false);
+        expect(validate({ ...clip, pair: { actor_id: "unnamed-12055", actor_path: "unidentified/unnamed/unnamed-12055.glb" } })).toBe(false);
+      } else {
+        expect(clip.role).toBe("actor");
+        expect(clip.directory).toBe(file === 12342 ? "unidentified/named-by-similarity" : "unidentified/unnamed");
+        expect(clip.pair).toEqual({ target_id: idOf(file + 1), target_path: dragClips[index + 1].path });
+        expect(clip).not.toHaveProperty("placement");
+        expect(validate({ ...clip, placement: dragClips[index + 1].placement })).toBe(false);
+        expect(validate({ ...clip, role: null })).toBe(false);
+      }
+    }
+    expect(validate({ ...dragClips[12], path: "unidentified/named-by-similarity/grappled-across-the-ropes.glb" })).toBe(false);
+    // The short variants stay unmapped, uncatalogued and outside the exception.
+    for (const file of shortVariants) {
+      const id = `unnamed-${file}`;
+      expect(idOf(file)).toBeUndefined();
+      expect(animationsById.has(id)).toBe(false);
+      const model = dragClips[file % 2 === 1 ? 5 : 4];
+      expect(validate({ ...model, id, filename: `${id}.glb`, path: `unidentified/unnamed/${id}.glb` })).toBe(false);
+      expect(validate({ ...model, id, filename: `${id}.glb`, path: `unidentified/unnamed/${id}.glb`, role: null, pair: undefined, placement: undefined })).toBe(true);
+    }
+  });
   it("has unique slot IDs, move IDs, animation IDs, filenames, and paths", () => {
     for (const values of [
       slots.map((slot) => slot.slot_id),
@@ -222,7 +274,8 @@ describe("combat and animation catalog integrity", () => {
       if (!animation.directory.startsWith(`${animation.group}/`) &&
         !(animation.group === "shared" && (animation.directory === "unidentified/unnamed" ||
           animation.path === "unidentified/named-by-similarity/grappled-across-the-ropes.glb" ||
-          animation.path === "unidentified/named-by-similarity/front-special-grapple-11913.glb"))) {
+          animation.path === "unidentified/named-by-similarity/front-special-grapple-11913.glb" ||
+          animation.path === "unidentified/named-by-similarity/front-headlock-12342.glb"))) {
         errors.push(`${animation.id}: directory/group mismatch`);
       }
       // The schema prohibits traversal; check disk presence independently of

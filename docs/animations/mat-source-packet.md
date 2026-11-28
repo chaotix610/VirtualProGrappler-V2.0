@@ -146,6 +146,14 @@ Before Sol ships Package G integration, the four open Milestone 8 rule conflicts
 
 ## 7. Explicit Remaining Gaps & Director Hooks
 
+> **Errata (2026-11-28, MATREC-D9).** The `groundDrag` "no source GLB" finding below, and the same clause in §1 item 5, are
+> **superseded** by [continuity-and-mat-gaps-packet §4.1](continuity-and-mat-gaps-packet.md#41-grounddrag-1232612357-identified-by-motion-confirmed-identities-hypothesis-placements).
+> This packet searched the catalog only and missed the unidentified pool. The drag source is `12326–12357`, identified by
+> motion: 24 entry, loop and let-go files, selected by the receiver's `faceDown` and `atHead`. The 8 short-variant files
+> `12332/12333`, `12340/12341`, `12348/12349` and `12356/12357` stay unused. Those 24 files are now catalogued at today's
+> paths with hypothesis placements (no `raw`) and UNVERIFIED baked clocks 22 / 26 / 10 (MATREC-D1, D2, D3, D6). The
+> original text stays below as it was reviewed.
+
 - **`groundDrag` (`70` holding `C-Left`):** No source GLB or drag movement vector exists in `assets/animations/` or `data/reference/`. Keep returning `null` so `Mat` reports `"ground drag"` honestly.
 - **`submissionCrawl` (`72/73`):** No crawl animation or per-press crawl step vector exists. Keep returning `null` so `Mat` reports `"submission crawl"` honestly (or gate crawl tests explicitly).
 - **Submission release clips (`72/73`, `74/75`):** No dedicated submission escape or rope-break release GLBs exist. `Mat` already supports `{ kind: "immediate", actorState: STATE.BACK_TO_STANCE, receiverState: STATE.LYING }` (Decision 5) vs keeping an explicit `"submission escape"` / `"rope break"` gap.

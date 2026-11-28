@@ -78,7 +78,7 @@
     "path": {
       "description": "Path of the GLB inside the export: directory + '/' + filename.",
       "type": "string",
-      "pattern": "^(?:(moves|shared)(/[a-z0-9][a-z0-9-]*)+/[a-z0-9][a-z0-9-]*|unidentified/unnamed/unnamed-[0-9]+|unidentified/named-by-similarity/(?:grappled-across-the-ropes|front-special-grapple-11913))\\.glb$"
+      "pattern": "^(?:(moves|shared)(/[a-z0-9][a-z0-9-]*)+/[a-z0-9][a-z0-9-]*|unidentified/unnamed/unnamed-[0-9]+|unidentified/named-by-similarity/(?:grappled-across-the-ropes|front-special-grapple-11913|front-headlock-12342))\\.glb$"
     },
     "move_id": {
       "description": "Must mirror the move_id pattern in moves.schema.json.",
@@ -412,11 +412,20 @@
                         ] } } },
                         "then": { "$ref": "#/$defs/shared_package_j_pair" },
                         "else": {
-                          "properties": { "role": { "const": null } },
-                          "allOf": [
-                            { "not": { "required": ["pair"] } },
-                            { "not": { "required": ["placement"] } }
-                          ]
+                          "if": { "properties": { "id": { "enum": [
+                            "unnamed-12326", "unnamed-12327", "unnamed-12328", "unnamed-12329", "unnamed-12330", "unnamed-12331",
+                            "unnamed-12334", "unnamed-12335", "unnamed-12336", "unnamed-12337", "unnamed-12338", "unnamed-12339",
+                            "front-headlock-12342", "unnamed-12343", "unnamed-12344", "unnamed-12345", "unnamed-12346", "unnamed-12347",
+                            "unnamed-12350", "unnamed-12351", "unnamed-12352", "unnamed-12353", "unnamed-12354", "unnamed-12355"
+                          ] } } },
+                          "then": { "$ref": "#/$defs/shared_ground_drag_pair" },
+                          "else": {
+                            "properties": { "role": { "const": null } },
+                            "allOf": [
+                              { "not": { "required": ["pair"] } },
+                              { "not": { "required": ["placement"] } }
+                            ]
+                          }
                         }
                       }
                     }
@@ -438,6 +447,10 @@
               { "properties": {
                 "id": { "const": "front-turnbuckle-lock-up-actor-11913" },
                 "path": { "const": "unidentified/named-by-similarity/front-special-grapple-11913.glb" }
+              } },
+              { "properties": {
+                "id": { "const": "front-headlock-12342" },
+                "path": { "const": "unidentified/named-by-similarity/front-headlock-12342.glb" }
               } }
             ]
           }
@@ -637,6 +650,36 @@
           }
         }
       ]
+    },
+    "shared_ground_drag_pair": {
+      "description": "The 24 approved ground-drag entry, loop and let-go clips (continuity-and-mat-gaps-packet MATREC-D1/D2/D6), identified by motion at today's unidentified paths. Even files are actors with a pair and no placement; odd files are targets with a pair and a hypothesis placement without raw bytes. The short variants 12332/12333, 12340/12341, 12348/12349 and 12356/12357 are not approved.",
+      "required": ["pair"],
+      "properties": { "directory": { "enum": ["unidentified/unnamed", "unidentified/named-by-similarity"] } },
+      "if": { "properties": { "id": { "enum": [
+        "unnamed-12327", "unnamed-12329", "unnamed-12331", "unnamed-12335", "unnamed-12337", "unnamed-12339",
+        "unnamed-12343", "unnamed-12345", "unnamed-12347", "unnamed-12351", "unnamed-12353", "unnamed-12355"
+      ] } } },
+      "then": {
+        "required": ["pair", "placement"],
+        "properties": {
+          "role": { "const": "target" },
+          "pair": { "properties": { "actor_id": { "enum": [
+            "unnamed-12326", "unnamed-12328", "unnamed-12330", "unnamed-12334", "unnamed-12336", "unnamed-12338",
+            "front-headlock-12342", "unnamed-12344", "unnamed-12346", "unnamed-12350", "unnamed-12352", "unnamed-12354"
+          ] } } },
+          "placement": { "properties": { "status": { "const": "hypothesis" } }, "not": { "required": ["raw"] } }
+        }
+      },
+      "else": {
+        "properties": {
+          "role": { "const": "actor" },
+          "pair": { "properties": { "target_id": { "enum": [
+            "unnamed-12327", "unnamed-12329", "unnamed-12331", "unnamed-12335", "unnamed-12337", "unnamed-12339",
+            "unnamed-12343", "unnamed-12345", "unnamed-12347", "unnamed-12351", "unnamed-12353", "unnamed-12355"
+          ] } } }
+        },
+        "not": { "required": ["placement"] }
+      }
     },
     "shared_mat_pair": {
       "description": "The 32 reviewed manual cover clips and 16 reviewed rollover clips in shared/pinning.",

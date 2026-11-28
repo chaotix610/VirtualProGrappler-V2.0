@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905\u201311908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata. Package G adds reviewed shared mat clips and the visually reviewed ground move pairs. Package I adds the verified in-ring rear and mat-side corner lock-up identities. Package J adds the cross-rope lock-ups and apron grab attempts.",
+  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905\u201311908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata. Package G adds reviewed shared mat clips and the visually reviewed ground move pairs. Package I adds the verified in-ring rear and mat-side corner lock-up identities. Package J adds the cross-rope lock-ups and apron grab attempts. The continuity-and-mat-gaps packet (MATREC-D1/D6) adds the 24 ground-drag entry, loop and let-go clips 12326\u201312331, 12334\u201312339, 12342\u201312347 and 12350\u201312355, identified by motion and verified from both embedded GLB file fields; the short variants 12332/12333, 12340/12341, 12348/12349 and 12356/12357 stay unmapped.",
   "animations": [
     {
       "file": 11737,
@@ -1165,6 +1165,102 @@
     {
       "file": 12293,
       "clipId": "pinned-approach-4-step-4"
+    },
+    {
+      "file": 12326,
+      "clipId": "unnamed-12326"
+    },
+    {
+      "file": 12327,
+      "clipId": "unnamed-12327"
+    },
+    {
+      "file": 12328,
+      "clipId": "unnamed-12328"
+    },
+    {
+      "file": 12329,
+      "clipId": "unnamed-12329"
+    },
+    {
+      "file": 12330,
+      "clipId": "unnamed-12330"
+    },
+    {
+      "file": 12331,
+      "clipId": "unnamed-12331"
+    },
+    {
+      "file": 12334,
+      "clipId": "unnamed-12334"
+    },
+    {
+      "file": 12335,
+      "clipId": "unnamed-12335"
+    },
+    {
+      "file": 12336,
+      "clipId": "unnamed-12336"
+    },
+    {
+      "file": 12337,
+      "clipId": "unnamed-12337"
+    },
+    {
+      "file": 12338,
+      "clipId": "unnamed-12338"
+    },
+    {
+      "file": 12339,
+      "clipId": "unnamed-12339"
+    },
+    {
+      "file": 12342,
+      "clipId": "front-headlock-12342"
+    },
+    {
+      "file": 12343,
+      "clipId": "unnamed-12343"
+    },
+    {
+      "file": 12344,
+      "clipId": "unnamed-12344"
+    },
+    {
+      "file": 12345,
+      "clipId": "unnamed-12345"
+    },
+    {
+      "file": 12346,
+      "clipId": "unnamed-12346"
+    },
+    {
+      "file": 12347,
+      "clipId": "unnamed-12347"
+    },
+    {
+      "file": 12350,
+      "clipId": "unnamed-12350"
+    },
+    {
+      "file": 12351,
+      "clipId": "unnamed-12351"
+    },
+    {
+      "file": 12352,
+      "clipId": "unnamed-12352"
+    },
+    {
+      "file": 12353,
+      "clipId": "unnamed-12353"
+    },
+    {
+      "file": 12354,
+      "clipId": "unnamed-12354"
+    },
+    {
+      "file": 12355,
+      "clipId": "unnamed-12355"
     },
     {
       "file": 12358,
