@@ -5,8 +5,8 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import { applyMapping, exportMapping, setMappingPersistence } from "../controls";
-import { applyAudioSettings, exportAudioSettings, setAudioPersistence } from "../../audio/menuAudio";
+import { applyPlayerMappings, setPlayerMappingsPersistence } from "../controls";
+import { applyAudioSettings, setAudioPersistence } from "../../audio/menuAudio";
 import { publishUserArenas, isBundledArena } from "../arenas";
 import { SaveCoordinator } from "./coordinator";
 import { LIMITS, copy, type ArenaRecovery, type LibraryImage } from "./types";
@@ -19,16 +19,15 @@ export const saves = new SaveCoordinator({
   onPublish(workspace) {
     publishUserArenas(workspace.saves.find((save) => save.id === workspace.activeSaveId)!.arenas);
     const settings = saves.effectiveSettings;
-    applyMapping(settings.controls);
+    applyPlayerMappings(settings.controls);
     applyAudioSettings(settings.audio);
   },
 });
 
 export async function startSaves(): Promise<void> {
   await saves.start();
-  const changed = () => saves.settingsChanged({ ...saves.effectiveSettings, controls: exportMapping(), audio: exportAudioSettings() });
-  setMappingPersistence(changed);
-  setAudioPersistence(changed);
+  setPlayerMappingsPersistence(controls => saves.settingsChanged({ ...saves.effectiveSettings, controls }));
+  setAudioPersistence(audio => saves.settingsChanged({ ...saves.effectiveSettings, audio }));
   await migrateArenaDraft();
 }
 

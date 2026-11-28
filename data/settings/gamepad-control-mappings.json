@@ -1,0 +1,61 @@
+{
+  "$schema": "../schemas/control-mappings.schema.json",
+  "version": "1.0.0",
+  "profile": "Standard Gamepad",
+  "bindings": {
+    "dpadUp": [
+      "gamepad:button:12"
+    ],
+    "dpadDown": [
+      "gamepad:button:13"
+    ],
+    "dpadLeft": [
+      "gamepad:button:14"
+    ],
+    "dpadRight": [
+      "gamepad:button:15"
+    ],
+    "controlStickUp": [
+      "gamepad:axis:1:negative"
+    ],
+    "controlStickDown": [
+      "gamepad:axis:1:positive"
+    ],
+    "controlStickLeft": [
+      "gamepad:axis:0:negative"
+    ],
+    "controlStickRight": [
+      "gamepad:axis:0:positive"
+    ],
+    "cUp": [
+      "gamepad:axis:3:negative"
+    ],
+    "cDown": [
+      "gamepad:axis:3:positive"
+    ],
+    "cLeft": [
+      "gamepad:axis:2:negative"
+    ],
+    "cRight": [
+      "gamepad:axis:2:positive"
+    ],
+    "a": [
+      "gamepad:button:0"
+    ],
+    "b": [
+      "gamepad:button:1"
+    ],
+    "z": [
+      "gamepad:button:6"
+    ],
+    "l": [
+      "gamepad:button:4"
+    ],
+    "r": [
+      "gamepad:button:5"
+    ],
+    "start": [
+      "gamepad:button:9"
+    ]
+  }
+}

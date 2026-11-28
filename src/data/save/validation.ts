@@ -9,45 +9,50 @@ import Ajv2020, { type ValidateFunction } from "ajv/dist/2020.js";
 import arenaSchema from "#data/schemas/arenas.schema.json";
 import controlsSchema from "#data/schemas/control-mappings.schema.json";
 import workspaceV1Schema from "#data/schemas/save-v1.schema.json";
-import workspaceSchema from "#data/schemas/save-v2.schema.json";
+import workspaceV2Schema from "#data/schemas/save-v2.schema.json";
+import workspaceSchema from "#data/schemas/save-v3.schema.json";
+import playerControlsSchema from "#data/schemas/player-control-mappings.schema.json";
 import manifestV1Schema from "#data/schemas/backup-v1.schema.json";
-import manifestSchema from "#data/schemas/backup-v2.schema.json";
+import manifestV2Schema from "#data/schemas/backup-v2.schema.json";
+import manifestSchema from "#data/schemas/backup-v2-controls-v2.schema.json";
 import { bundledArenaIds, type ArenaData } from "../arenas";
 import { resolveAsset } from "../assets";
 import { stageById, pieceFitsStage } from "../stages";
 import { TEXTURE_SLOTS, pathBelongsToSlot, LEGACY_COLOR_TARGETS } from "../textureSlots";
-import { PAD_CONTROLS, type ControlMapping } from "../controls";
+import { PAD_CONTROLS, PLAYER_SLOTS, type ControlMapping } from "../controls";
 import { isUserImageRef, userImageId } from "./images";
-import { LIMITS, copy, type Workspace, type GlobalSettings, type ArenaRecovery, type BackupManifest, type SaveRecord, type ImageInfo } from "./types";
+import { LIMITS, copy, type Workspace, type GlobalSettings, type ArenaRecovery, type BackupManifest, type BackupManifestV1, type BackupManifestV2ControlsV1, type SaveRecord, type ImageInfo } from "./types";
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 ajv.addFormat("date-time", { type: "string", validate: (v: string) => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString() === v });
-ajv.addSchema(arenaSchema).addSchema(controlsSchema).addSchema(workspaceV1Schema).addSchema(workspaceSchema);
+ajv.addSchema(arenaSchema).addSchema(controlsSchema).addSchema(playerControlsSchema).addSchema(workspaceV1Schema).addSchema(workspaceV2Schema).addSchema(workspaceSchema).addSchema(manifestV2Schema);
 const workspaceV1Validator = ajv.getSchema(workspaceV1Schema.$id)!;
+const workspaceV2Validator = ajv.getSchema(workspaceV2Schema.$id)!;
 const workspaceValidator = ajv.getSchema(workspaceSchema.$id)!;
 const settingsValidator = ajv.compile({ $ref: `${workspaceSchema.$id}#/$defs/settings` });
-const saveValidator = ajv.compile({ $ref: `${workspaceSchema.$id}#/$defs/save` });
-const recoveryValidator = ajv.compile({ $ref: `${workspaceSchema.$id}#/$defs/recovery` });
+const saveValidator = ajv.compile({ $ref: `${workspaceV2Schema.$id}#/$defs/save` });
+const recoveryValidator = ajv.compile({ $ref: `${workspaceV2Schema.$id}#/$defs/recovery` });
 const arenaValidator = ajv.getSchema(arenaSchema.$id)!;
 const manifestV1Validator = ajv.compile(manifestV1Schema);
+const manifestV2Validator = ajv.getSchema(manifestV2Schema.$id)!;
 const manifestValidator = ajv.compile(manifestSchema);
 
 function schema(check: ValidateFunction, value: unknown, label: string): void {
   if (!check(value)) throw new Error(`${label}: ${ajv.errorsText(check.errors, { separator: "; " })}`);
 }
 
-export function validateControls(mapping: ControlMapping): void {
-  schema(ajv.getSchema(controlsSchema.$id)!, mapping, "Controls");
+export function validateControls(value: unknown, label = "Controls"): asserts value is ControlMapping {
+  schema(ajv.getSchema(controlsSchema.$id)!, value, label);
   const owners = new Set<string>();
-  for (const control of PAD_CONTROLS) for (const input of mapping.bindings[control]) {
-    if (owners.has(input)) throw new Error(`Control input ${input} is assigned more than once.`);
+  for (const control of PAD_CONTROLS) for (const input of (value as ControlMapping).bindings[control]) {
+    if (owners.has(input)) throw new Error(`${label}: control input ${input} is assigned more than once.`);
     owners.add(input);
   }
 }
 
 export function validateSettings(value: unknown): asserts value is GlobalSettings {
   schema(settingsValidator, value, "Settings");
-  validateControls((value as GlobalSettings).controls);
+  for (const slot of PLAYER_SLOTS) validateControls((value as GlobalSettings).controls[slot], `P${slot + 1} Controls`);
 }
 
 function asset(path: string, kind?: "model" | "image"): void {
@@ -170,6 +175,16 @@ export function validateWorkspace(value: unknown): asserts value is Workspace {
 /** Only for migration: the frozen shape local databases held before imported images. */
 export function validateWorkspaceV1(value: unknown): void {
   schema(workspaceV1Validator, value, "Local save data (v1)");
+  validateControls((value as { settings: { controls: unknown } }).settings.controls, "P1 Controls");
+}
+
+export function validateWorkspaceV2(value: unknown): void {
+  schema(workspaceV2Validator, value, "Local save data (v2)");
+  validateControls((value as { settings: { controls: unknown } }).settings.controls, "P1 Controls");
+}
+
+export function validateManifestV2ControlsV1(value: unknown): asserts value is BackupManifestV2ControlsV1 {
+  schema(manifestV2Validator, value, "Unsupported or invalid backup manifest");
 }
 
 export function validateManifest(value: unknown): asserts value is BackupManifest {
@@ -177,6 +192,6 @@ export function validateManifest(value: unknown): asserts value is BackupManifes
 }
 
 /** Version 1 backups predate imported images; the archive decoder migrates them. */
-export function validateManifestV1(value: unknown): void {
+export function validateManifestV1(value: unknown): asserts value is BackupManifestV1 {
   schema(manifestV1Validator, value, "Unsupported or invalid backup manifest");
 }

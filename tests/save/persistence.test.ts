@@ -95,9 +95,9 @@ describe("settings migration and save validation", () => {
       ["vpg-audio", JSON.stringify({ muted: true, volume: 2 })],
     ]);
     const { workspace } = firstWorkspace({ getItem: (key) => legacy.get(key) ?? null });
-    expect(workspace.settings.controls.bindings.a).toEqual(["ArrowUp"]);
-    expect(workspace.settings.controls.bindings.b).toEqual([]);
-    expect(workspace.settings.controls.bindings.dpadUp).toEqual([]);
+    expect(workspace.settings.controls[0].bindings.a).toEqual(["ArrowUp"]);
+    expect(workspace.settings.controls[0].bindings.b).toEqual([]);
+    expect(workspace.settings.controls[0].bindings.dpadUp).toEqual([]);
     expect(workspace.settings.audio).toEqual({ muted: true, volume: 1 });
     expect(legacy.size).toBe(2);
     validateWorkspace(workspace);
@@ -110,7 +110,7 @@ describe("settings migration and save validation", () => {
   });
 
   it("rejects conflicting settings and unsupported components", () => {
-    const settings = defaultSettings(); settings.controls.bindings.a = ["ArrowUp"];
+    const settings = defaultSettings(); settings.controls[0].bindings.a = ["ArrowUp"];
     expect(() => validateSettings(settings)).toThrow("more than once");
     const { workspace } = firstWorkspace();
     expect(() => validateWorkspace({ ...workspace, futureWrestlers: [] })).toThrow();
@@ -161,13 +161,24 @@ describe("ordered save coordinator", () => {
   it("serializes queued writes and retains a newer settings edit arriving during a commit", async () => {
     const { c, repository } = coordinator(); await c.start();
     let release!: () => void; repository.gate = new Promise<void>((resolve) => { release = resolve; });
-    c.settingsChanged({ ...c.effectiveSettings, audio: { muted: false, volume: .2 } });
+    const initial = c.effectiveSettings.controls;
+    const p2 = copy(initial);
+    p2[1].bindings.a = ["gamepad:button:3"];
+    c.settingsChanged({ ...c.effectiveSettings, controls: p2, audio: { muted: false, volume: .2 } });
     const flush = c.flush();
     await vi.waitFor(() => expect(c.status.pending).toBe(1));
+    const p1AndP2 = copy(c.effectiveSettings.controls);
+    p1AndP2[0].bindings.a = ["KeyU", "gamepad:button:0"];
+    c.settingsChanged({ ...c.effectiveSettings, controls: p1AndP2 });
     c.settingsChanged({ ...c.effectiveSettings, audio: { muted: false, volume: .9 } });
     const create = c.createSave("Queued");
     release(); await Promise.all([flush, create]); await c.flush();
     expect(repository.value!.settings.audio.volume).toBe(.9);
+    expect(repository.value!.settings.controls).toEqual(p1AndP2);
+    const reloaded = coordinator(repository).c;
+    await reloaded.start();
+    expect(reloaded.effectiveSettings.controls[1].bindings.a).toEqual(["gamepad:button:3"]);
+    expect(reloaded.effectiveSettings.controls[2]).toEqual(initial[2]);
     expect(c.status.unsaved).toBe(false);
     expect(c.activeSave.name).toBe("Queued");
   });
@@ -205,16 +216,20 @@ describe("ordered save coordinator", () => {
     const snapshot = await c.snapshot();
     const created = c.activeSave.createdAt;
     await c.createSave("Destination"); const destination = c.activeSave.id;
-    c.settingsChanged({ ...c.effectiveSettings, audio: { muted: true, volume: .6 } }); await c.flush();
+    const localControls = copy(c.effectiveSettings.controls);
+    localControls[1].bindings.a = ["gamepad:button:2"];
+    c.settingsChanged({ ...c.effectiveSettings, controls: localControls, audio: { muted: true, volume: .6 } }); await c.flush();
     repository.fail = true;
     await expect(c.restore(snapshot, { replace: true, settings: true, exportedAt: created })).rejects.toThrow();
     expect(c.activeSave.id).toBe(destination); expect(c.activeSave.arenas).toHaveLength(0); expect(c.effectiveSettings.audio.muted).toBe(true);
     repository.fail = false;
     await c.restore(snapshot, { replace: true, settings: false, exportedAt: created });
     expect(c.activeSave.id).toBe(destination); expect(c.activeSave.arenas).toHaveLength(1); expect(c.effectiveSettings.audio.muted).toBe(true);
+    expect(c.effectiveSettings.controls).toEqual(localControls);
     const replacementCreated = c.activeSave.createdAt;
     await c.restore(snapshot, { replace: true, settings: true, exportedAt: created });
     expect(c.activeSave.createdAt).toBe(replacementCreated); expect(c.effectiveSettings.audio.muted).toBe(false);
+    expect(c.effectiveSettings.controls).toEqual(snapshot.settings.controls);
     await c.restore(snapshot, { replace: false, settings: false, exportedAt: created });
     expect(c.activeSave.id).not.toBe(snapshot.save.id); expect(c.activeSave.source?.id).toBe(snapshot.save.id);
   });

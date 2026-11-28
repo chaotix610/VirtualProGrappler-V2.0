@@ -8,20 +8,39 @@
     <p class="intro">{{ strikePreview ? 'Combat preview · Strikes, counters, lock-ups, condition, Spirit and taunts.' : movement ? 'Milestone 2 · Ring locomotion, focus, rebounds and body collision.' : 'Milestone 1 · Fixed tick and virtual input. Wrestlers remain in pre-bell state 0.' }}</p>
 
     <section class="toolbar" aria-label="Simulation controls">
+      <label>Match input mode
+        <select aria-label="Match input mode" :value="mode" :disabled="loading" @change="changeMode">
+          <option value="single">Single pad</option>
+          <option value="two">Local multiplayer (2)</option>
+          <option value="four">Local multiplayer (4)</option>
+        </select>
+      </label>
       <label>64-bit seed <input v-model="seed" spellcheck="false" aria-label="Match seed" /></label>
       <button @click="reset">Reset</button>
       <button :disabled="handoff !== null || simulationFailed" @click="toggleRunning">{{ running ? 'Pause' : 'Run' }}</button>
-      <button :disabled="running || handoff !== null || simulationFailed || loadingMove" @click="step">Step one update</button>
+      <button :disabled="phase !== 'stepping' || handoff !== null || simulationFailed || loadingMove" @click="step">Step one update</button>
       <button v-if="!movement" :disabled="loading" @click="loadMovement">{{ loading ? 'Loading locomotion…' : 'Load ring locomotion' }}</button>
       <button v-else @click="showInputOnly">Input only</button>
       <button v-if="!strikePreview" :disabled="loading" @click="loadStrikes">{{ loading ? 'Loading…' : 'Load strike preview' }}</button>
       <button v-if="!catalog" :disabled="catalogLoading" @click="loadCatalog">{{ catalogLoading ? 'Loading data…' : 'Inspect combat data' }}</button>
       <span class="tick">Tick <strong>{{ tick }}</strong> · 30 Hz</span>
     </section>
+    <p v-if="phase === 'paused' && !simulationFailed && handoff === null" role="status">Match paused. Press P1 Start or Run to resume.</p>
+    <section v-if="mode !== 'single'" class="toolbar" aria-label="Player devices">
+      <div v-for="slot in activeSlots" :key="slot" class="player-device">
+        <label>P{{ slot + 1 }} Assigned Device
+          <select :value="assignedDeviceValue(devices, slot)" @change="assign(slot, $event)">
+            <option v-for="option in deviceOptions(devices, slot)" :key="option.value" :value="option.value" :disabled="option.disabled">{{ option.label }}</option>
+          </select>
+        </label>
+      </div>
+      <p v-if="!devices.gamepads.length">Press a button on your gamepad to show it here.</p>
+      <p v-if="deviceNotice" class="error" role="status">{{ deviceNotice }}</p>
+    </section>
     <section v-if="strikePreview" class="toolbar" aria-label="Sandbox pin probe">
       <label><input v-model="sandboxCount" type="checkbox" @change="setSandboxCount" /> Sandbox referee count 0</label>
-      <button :disabled="running || handoff !== null || loadingMove || simulationFailed || !rows[selected]?.canCover" @click="sandboxPin">Sandbox cover focused opponent</button>
-      <button :disabled="running || handoff !== null || loadingMove || simulationFailed || !rows[selected]?.canReleaseCover" @click="sandboxRelease">Sandbox release cover</button>
+      <button :disabled="phase !== 'stepping' || handoff !== null || loadingMove || simulationFailed || !rows[selected]?.canCover" @click="sandboxPin">Sandbox cover focused opponent</button>
+      <button :disabled="phase !== 'stepping' || handoff !== null || loadingMove || simulationFailed || !rows[selected]?.canReleaseCover" @click="sandboxRelease">Sandbox release cover</button>
     </section>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-if="handoff !== null" role="status">Player {{ handoff + 1 }} reached state {{ strikePreview?.handoffState }}<template v-if="strikePreview?.nextSlot">, next slot {{ strikePreview.nextSlot }}</template>. Preview paused: {{ strikePreview?.handoffReason ?? 'hold or positional gameplay is not implemented yet' }}. Reset to restart.</p>
@@ -30,7 +49,7 @@
     <section v-if="movement" class="ring-view" aria-label="Locomotion preview">
       <div class="ring-canvas">
         <canvas ref="sceneCanvas" aria-label="Ring and animated wrestler skeletons"></canvas>
-        <span v-for="(_, index) in models" :key="index" :ref="element => setBadge(index, element)" class="ring-badge" hidden>P{{ index + 1 }}</span>
+        <span v-for="(_, index) in activeModels" :key="index" :ref="element => setBadge(index, element)" class="ring-badge" hidden>P{{ index + 1 }}</span>
       </div>
       <p v-if="rendererError" class="error" role="status">{{ rendererError }}</p>
       <div class="overlay-controls" role="group" aria-label="Ring overlays">
@@ -39,7 +58,7 @@
         <label><input v-model="overlays.focus" type="checkbox" /> Focus lines</label>
       </div>
       <div class="model-controls" role="group" aria-label="Wrestler models">
-        <div v-for="(path, index) in models" :key="index" class="model-control">
+        <div v-for="(path, index) in activeModels" :key="index" class="model-control">
           <label>P{{ index + 1 }} model
             <select v-model="models[index]" :aria-describedby="`model-status-${index + 1}`" @change="changeModel(index)">
               <option v-for="model in rosterModels" :key="model.path" :value="model.path">{{ model.name }}</option>
@@ -60,7 +79,7 @@
 
     <section class="players" aria-label="Wrestlers">
       <article v-for="row in rows" :key="row.index" :class="{ selected: selected === row.index }">
-        <div class="player-heading"><h2>Player {{ row.index + 1 }}<span v-if="row.name"> · {{ row.name }}</span></h2><button :aria-pressed="selected === row.index" @click="selected = row.index">{{ selected === row.index ? 'Human pad' : 'Control' }}</button></div>
+        <div class="player-heading"><h2>Player {{ row.index + 1 }}<span v-if="row.name"> · {{ row.name }}</span></h2><button :aria-pressed="selected === row.index" @click="selected = row.index">{{ mode === 'single' ? (selected === row.index ? 'Human pad' : 'Control') : (selected === row.index ? 'Selected' : 'Inspect') }}</button></div>
         <p class="state">State <strong>{{ row.state }}</strong> · step {{ row.step }}</p>
         <p v-if="row.position" class="motion">{{ row.position }} · focus {{ row.focus }}<br />animation {{ row.animation }} · {{ row.location }}</p>
         <p v-if="row.condition" class="motion">{{ row.condition }}<br />{{ row.joints }}</p>
@@ -107,7 +126,7 @@
 
     <section class="pad-panel" aria-label="Virtual input controls">
       <h2>Player {{ selected + 1 }} virtual pad</h2>
-      <p>Use your saved keyboard/mouse bindings or gamepad 1. Hold the buttons below to send virtual input directly. The control mapper remains available from the menus.</p>
+      <p>Use the assigned device or hold the buttons below to send input to the selected wrestler.</p>
       <div class="virtual-buttons">
         <button v-for="control in controls" :key="control.input"
           @pointerdown.prevent="press($event, control.input)" @pointerup="release"
@@ -122,7 +141,9 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from "vue";
 import type { ComponentPublicInstance } from "vue";
 import { knownAssetPaths } from "@/data/assets";
-import { VirtualPad, connectVirtualController } from "@/game/VirtualController";
+import { PLAYER_SLOTS, type PlayerSlot } from "@/data/controls";
+import { inputRouter, type MatchInputPhase, type MatchInputSession, type RoutedMenuInput, type WrestlerIndex, type WriterLayout } from "@/game/InputRouter";
+import { assignedDeviceValue, deviceOptions, selectDevice } from "./menuForm";
 import type { VirtualInput } from "@/game/VirtualController";
 import { Match } from "@/game/combat/Match";
 import { FixedTick } from "@/game/combat/fixedTick";
@@ -138,8 +159,14 @@ import { MAT_HEIGHT } from "@/game/combat/location";
 
 defineEmits<{ back: [] }>();
 const seed = ref("42");
-const selected = ref(0);
-const running = ref(true);
+type Mode = "single" | "two" | "four";
+const mode = ref<Mode>("single");
+const selected = ref<WrestlerIndex>(0);
+const phase = ref<MatchInputPhase>("running");
+const running = computed(() => phase.value === "running");
+const devices = shallowRef(inputRouter.devices());
+const deviceNotice = ref("");
+const activeSlots = computed(() => PLAYER_SLOTS.slice(0, mode.value === "two" ? 2 : 4));
 const error = ref("");
 const tick = ref(0);
 const nextStart = ref(1);
@@ -157,8 +184,10 @@ const loadingMove = ref(false);
 const sandboxCount = ref(false);
 const effects = shallowRef({strikes:0,counters:0,blocks:0,cuts:0});
 let debugScene: CombatDebugScene | undefined;
+let rendererSetup: [typeof CombatDebugScene, RingGeometry, readonly number[]] | undefined;
 const rendererError = ref("");
 const models = ref(Array<string>(4).fill("assets/characters/models/steve_austin.glb"));
+const activeModels = computed(() => models.value.slice(0, activeSlots.value.length));
 const rosterModels = knownAssetPaths().filter(path => /^assets\/characters\/models\/[^/]+\.glb$/.test(path)).map(path => ({
   path,
   name: path.slice(path.lastIndexOf("/") + 1, -4).replaceAll("_", " ").replace(/\b\w/g, letter => letter.toUpperCase()),
@@ -201,12 +230,14 @@ const previewPelvis = computed(() => {
   const joint=clip.frames[Math.min(previewFrame.value,clip.playedHalfFrames)][0];
   return `(${joint.x.toFixed(2)}, ${joint.y.toFixed(2)}, ${joint.z.toFixed(2)})`;
 });
-const pads = Array.from({ length: 4 }, () => new VirtualPad());
+let inputSession: MatchInputSession;
+let participantCount = 0;
+let focused = true;
 let match: Match;
 let clock: FixedTick;
 let frame = 0;
 let lastTime: number | null = null;
-let disconnect: (() => void) | undefined;
+let stopDevices: (() => void) | undefined;
 
 const hex = (word: number) => word.toString(16).padStart(4, "0").toUpperCase();
 const limbNames = ["head", "body", "arms", "legs"] as const;
@@ -224,7 +255,7 @@ function snapshot() {
       cond.ko ? 'KO' : null,
     ].filter(Boolean).join(' · ') : '';
     return {
-      index: w.index, state: w.state, step: w.step,
+      index: w.index as WrestlerIndex, state: w.state, step: w.step,
       name: w.profile?.name ?? '',
       position: w.body ? `x ${w.body.position.x.toFixed(1)} · z ${w.body.position.z.toFixed(1)} · yaw ${w.body.yaw.toFixed(1)}° · y ${((w.body.position.y - MAT_HEIGHT) / 100).toFixed(2)} m` : null,
       focus: w.body?.focus ? `P${w.body.focus.index + 1}` : '—',
@@ -270,14 +301,15 @@ function loadHitRadii(): Promise<readonly number[]> {
 
 function mountRenderer(Scene: typeof CombatDebugScene, geometry: RingGeometry, parents: readonly number[]) {
   if (disposed || !sceneCanvas.value || debugScene) return;
+  rendererSetup = [Scene, geometry, parents];
   rendererError.value = "";
   try {
     const scene = new Scene(sceneCanvas.value, geometry, parents, () => match, (index, status) => {
-      modelStatus.value[index] = status;
+      if (debugScene === scene) modelStatus.value[index] = status;
     });
     debugScene = scene;
     scene.overlays = overlays;
-    models.value.forEach((_, index) => changeModel(index));
+    activeModels.value.forEach((_, index) => changeModel(index));
     void loadHitRadii().then(radii => {
       if (!disposed && debugScene === scene) scene.setHitRadii(radii);
     }).catch(() => {
@@ -312,6 +344,46 @@ function refresh() {
   rows.value = snapshot();
 }
 
+function layout(): WriterLayout {
+  const writer = (slot: PlayerSlot) => mode.value === "single" && slot !== selected.value
+    ? { kind: "idle" as const }
+    : { kind: "human" as const, slot: mode.value === "single" ? 0 as const : slot };
+  return mode.value === "two"
+    ? [writer(0), writer(1)]
+    : [writer(0), writer(1), writer(2), writer(3)];
+}
+
+function assign(slot: PlayerSlot, event: Event) {
+  deviceNotice.value = selectDevice(devices.value, slot, event.target as HTMLSelectElement);
+}
+
+async function changeMode(event: Event) {
+  const select = event.target as HTMLSelectElement;
+  const previous = mode.value;
+  const previousSelected = selected.value;
+  const next = select.value as Mode;
+  if (next === previous) return;
+  mode.value = next;
+  select.blur();
+  deviceNotice.value = "";
+  if (layout().length === participantCount) {
+    inputSession.setWriters(layout());
+    return;
+  }
+  if (next === "two" && selected.value > 1) selected.value = 1;
+  if (!reset()) {
+    mode.value = previous;
+    selected.value = previousSelected;
+    select.value = previous;
+    return;
+  }
+  debugScene?.dispose();
+  debugScene = undefined;
+  badges.length = participantCount;
+  await nextTick();
+  if (movement.value && rendererSetup) mountRenderer(...rendererSetup);
+}
+
 function reset(): boolean {
   try {
     const value = seed.value.trim();
@@ -320,10 +392,19 @@ function reset(): boolean {
     const activeMotion = movement.value ? motion : undefined;
     const next = new Match({ seed: BigInt(value), states: activeMotion?.states, animation: activeMotion });
     const positions = [{ x:-110,z:110 },{ x:110,z:110 },{ x:-110,z:-110 },{ x:110,z:-110 }];
-    for (const [index,pad] of pads.entries()) {
-      pad.clear();
+    const writers = layout();
+    if (participantCount !== writers.length) {
+      inputSession?.dispose();
+      inputSession = inputRouter.beginMatch(writers, pauseInput);
+      participantCount = writers.length;
+    } else {
+      inputSession.setWriters(writers);
+    }
+    inputSession.setPhase(phase.value);
+    inputSession.reset();
+    for (const [index] of writers.entries()) {
       const data=catalog.value?.wrestlers[index];
-      next.addWrestler({ source: pad, state: activeMotion ? 1 : 0,
+      next.addWrestler({ source: inputSession.sourceFor(index as WrestlerIndex), state: activeMotion ? 1 : 0,
         regions: strikePreview.value ? strikePreview.value.regions : undefined,
         profile:data?.profile,moveset:data?.moveset,
         body: activeMotion ? { position: { ...positions[index], y:MAT_HEIGHT }, yaw:0, speed:(data?.profile.parameters[0] ?? 2) as 1|2|3, movementStyle:0 } : undefined });
@@ -425,19 +506,41 @@ async function loadPreview(file:number) {
 }
 watch([inspectRoster,inspectSlot],()=>{ previewRequest++; previewLoading.value=false; previewClip.value=null; });
 
-function toggleRunning() { running.value = !running.value; clock.reset(); lastTime = null; }
+function setPhase(next: MatchInputPhase) {
+  phase.value = next;
+  inputSession.setPhase(next);
+  clock.reset();
+  lastTime = null;
+}
+
+function toggleRunning() { setPhase(running.value ? "stepping" : "running"); }
+
+function pauseInput({ input }: RoutedMenuInput): boolean {
+  if (input !== "start" || strikePreview.value?.loadingMove || handoff.value !== null || simulationFailed.value) return false;
+  if (phase.value === "running") setPhase("paused");
+  else if (phase.value === "paused") setPhase("running");
+  else return false;
+  return true;
+}
+
 function updateSimulation() {
-  if(strikePreview.value?.loadingMove || (strikePreview.value && strikePreview.value.handoff!==null) || simulationFailed.value)return;
+  if (phase.value === "paused" || !focused || document.hidden ||
+    strikePreview.value?.loadingMove || (strikePreview.value && strikePreview.value.handoff !== null) || simulationFailed.value) return;
   try {
+    const invalidated = inputSession.prepareUpdate();
+    for (const index of invalidated) match.wrestlers[index].resetInput();
+    for (const index of invalidated) strikePreview.value?.cancelPendingDecision(match.wrestlers[index], match);
     match.update();
-    if(strikePreview.value?.loadingMove)clock.reset();
-    if(strikePreview.value && strikePreview.value.handoff!==null)running.value=false;
-  } catch(reason) {
-    running.value=false;simulationFailed.value=true;
-    error.value=reason instanceof Error?reason.message:String(reason);
+    if (strikePreview.value?.loadingMove) clock.reset();
+    if (strikePreview.value && strikePreview.value.handoff !== null) setPhase("stepping");
+  } catch (reason) {
+    setPhase("stepping");
+    simulationFailed.value = true;
+    error.value = reason instanceof Error ? reason.message : String(reason);
   }
 }
-function step() { if (!running.value) { updateSimulation(); refresh(); } }
+
+function step() { if (phase.value === "stepping") { updateSimulation(); refresh(); } }
 function setSandboxCount() {
   if (strikePreview.value) strikePreview.value.sandboxRefereeCount = sandboxCount.value ? 0 : null;
 }
@@ -451,27 +554,29 @@ function sandboxRelease() {
 }
 function press(event: PointerEvent, input: VirtualInput) {
   (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-  pads[selected.value].setInput(input, true, `screen:${event.pointerId}`);
+  inputSession.setDebugInput(selected.value, input, true, event.pointerId);
 }
 function release(event: PointerEvent) {
-  for (const pad of pads) pad.releaseSource(`screen:${event.pointerId}`);
+  inputSession.releaseDebugPointer(event.pointerId);
 }
 function visibility() {
-  for (const pad of pads) pad.clear();
   clock.reset();
   lastTime = null;
 }
+function blur() { focused = false; visibility(); }
+function focus() { focused = true; visibility(); }
 
 reset();
 watch(selected, () => {
-  disconnect?.();
-  disconnect = connectVirtualController(pads[selected.value]);
-});
+  if (mode.value === "single") inputSession.setWriters(layout());
+}, { flush: "sync" });
 onMounted(() => {
-  disconnect = connectVirtualController(pads[selected.value]);
+  stopDevices = inputRouter.subscribeDevices(snapshot => { devices.value = snapshot; });
   document.addEventListener("visibilitychange", visibility);
+  window.addEventListener("blur", blur);
+  window.addEventListener("focus", focus);
   const render = (time: number) => {
-    if (lastTime !== null && running.value && !strikePreview.value?.loadingMove && !document.hidden) clock.advance(time - lastTime);
+    if (lastTime !== null && running.value && !strikePreview.value?.loadingMove && !document.hidden && focused) clock.advance(time - lastTime);
     else clock.reset();
     lastTime = time;
     refresh();
@@ -484,12 +589,16 @@ onBeforeUnmount(() => {
   disposed = true;
   debugScene?.dispose();
   cancelAnimationFrame(frame);
-  disconnect?.();
+  stopDevices?.();
+  inputSession.dispose();
   document.removeEventListener("visibilitychange", visibility);
+  window.removeEventListener("blur", blur);
+  window.removeEventListener("focus", focus);
 });
 </script>
 
 <style scoped>
+.player-device select { max-width: min(75vw, 26rem); }
 .sandbox { height: 100%; overflow: auto; box-sizing: border-box; padding: clamp(1rem, 3vw, 2.5rem); background: #11151c; color: #e9edf5; font-family: system-ui, sans-serif; }
 header, .toolbar, .trace, .player-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.3rem); } h2 { font-size: 1rem; margin: 0; }

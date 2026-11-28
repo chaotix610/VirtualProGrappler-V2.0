@@ -62,9 +62,9 @@ test("legacy settings hydrate once and survive real IndexedDB reload", async ({ 
   });
   await page.goto("/"); await expect(page.locator(".items")).toBeVisible();
   let state = await stored(page);
-  expect(state.settings.controls.bindings.a).toEqual(["ArrowUp"]);
-  expect(state.settings.controls.bindings.dpadUp).toEqual([]);
-  expect(state.settings.controls.bindings.b).toEqual([]);
+  expect(state.settings.controls[0].bindings.a).toEqual(["ArrowUp"]);
+  expect(state.settings.controls[0].bindings.dpadUp).toEqual([]);
+  expect(state.settings.controls[0].bindings.b).toEqual([]);
   expect(state.settings.audio).toEqual({ muted: true, volume: .25 });
   await page.reload(); await expect(page.locator(".items")).toBeVisible();
   state = await stored(page); expect(state.revision).toBe(0);

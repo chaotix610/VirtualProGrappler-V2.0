@@ -82,14 +82,8 @@ import { ArenaSummary, availableArenas } from "@/data/arenas";
 import { describeBinding, keysForControl } from "@/data/controls";
 import { resolveAsset } from "@/data/assets";
 import { ArenaScene, CameraState } from "@/renderer/ArenaScene";
-import {
-  isInteractivePointerTarget,
-  isMenuDown,
-  isMenuUp,
-  pollGamepadBindings,
-  virtualInputFor,
-  virtualInputForBinding,
-} from "@/game/VirtualController";
+import { isMenuDown, isMenuUp, type VirtualInput } from "@/game/VirtualController";
+import { inputRouter } from "@/game/InputRouter";
 import { playMenuCue } from "@/audio/menuAudio";
 
 /** Inputs the camera responds to while a scene is open. */
@@ -122,7 +116,7 @@ export default defineComponent({
       /** The camera as of the last readout poll. */
       view: null as CameraState | null,
       viewTimer: 0,
-      stopGamepadPolling: null as (() => void) | null,
+      stopMenuInput: null as (() => void) | null,
     };
   },
 
@@ -159,18 +153,14 @@ export default defineComponent({
   },
 
   mounted() {
-    window.addEventListener("keydown", this.onKeyDown);
-    window.addEventListener("pointerdown", this.onPointerDown);
-    this.stopGamepadPolling = pollGamepadBindings(this.onGamepadBinding);
+    this.stopMenuInput = inputRouter.openMenu(({ input }) => this.onMappedInput(input));
     // A few updates a second is plenty to read, and keeps Vue out of the
     // render loop.
     this.viewTimer = window.setInterval(this.pollView, 100);
   },
 
   beforeUnmount() {
-    window.removeEventListener("keydown", this.onKeyDown);
-    window.removeEventListener("pointerdown", this.onPointerDown);
-    this.stopGamepadPolling?.();
+    this.stopMenuInput?.();
     window.clearInterval(this.viewTimer);
     this.scene?.dispose();
     this.scene = null;
@@ -182,45 +172,21 @@ export default defineComponent({
       return keys.length ? keys.map(describeBinding).join(", ") : "unbound";
     },
 
-    onKeyDown(event: KeyboardEvent) {
-      const input = virtualInputFor(event);
-      if (!input) return;
-      event.preventDefault();
-
-      this.onMappedInput(input);
-    },
-
-    onPointerDown(event: PointerEvent) {
-      if (isInteractivePointerTarget(event)) return;
-      const input = virtualInputFor(event);
-      if (!input) return;
-      event.preventDefault();
-      this.onMappedInput(input);
-    },
-
-    onGamepadBinding(binding: string) {
-      const input = virtualInputForBinding(binding);
-      if (input) this.onMappedInput(input);
-    },
-
-    onMappedInput(input: NonNullable<ReturnType<typeof virtualInputFor>>) {
+    onMappedInput(input: VirtualInput): boolean {
       if (this.sceneOpen) {
         if (input === "b") {
           playMenuCue("back");
-          return this.closeScene();
-        }
-        if (CAMERA_INPUTS.includes(input)) this.scene?.moveCamera(input);
-        return;
-      }
-
-      if (isMenuUp(input)) return this.move(-1);
-      if (isMenuDown(input)) return this.move(1);
-      if (input === "a") return this.choose(this.cursor);
-      if (input === "b") {
+          this.closeScene();
+        } else if (CAMERA_INPUTS.includes(input)) this.scene?.moveCamera(input);
+        else return false;
+      } else if (isMenuUp(input)) this.move(-1);
+      else if (isMenuDown(input)) this.move(1);
+      else if (input === "a") this.choose(this.cursor);
+      else if (input === "b") {
         playMenuCue("back");
-        return this.$emit("back");
-      }
-      // Left and right stay inert, as they are in the menus.
+        this.$emit("back");
+      } else return false;
+      return true;
     },
 
     pollView() {

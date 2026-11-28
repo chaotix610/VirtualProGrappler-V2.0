@@ -311,15 +311,8 @@ import { copy, type LibraryImage } from "@/data/save/types";
 import { describeImage, userImageRef } from "@/data/save/images";
 import { resolveAsset } from "@/data/assets";
 import { ArenaScene } from "@/renderer/ArenaScene";
-import {
-  VirtualInput,
-  isMenuDown,
-  isMenuUp,
-  isInteractivePointerTarget,
-  pollGamepadBindings,
-  virtualInputFor,
-  virtualInputForBinding,
-} from "@/game/VirtualController";
+import { isMenuDown, isMenuUp, type VirtualInput } from "@/game/VirtualController";
+import { inputRouter } from "@/game/InputRouter";
 import { PadControl, describeBinding, keysForControl } from "@/data/controls";
 import { playMenuCue } from "@/audio/menuAudio";
 
@@ -438,7 +431,8 @@ export default defineComponent({
       focusIndex: 0,
       /** True while a text field has the keyboard to itself. */
       fieldEditing: false,
-      stopGamepadPolling: null as (() => void) | null,
+      focusingFromMenu: false,
+      stopMenuInput: null as (() => void) | null,
     };
   },
 
@@ -532,127 +526,55 @@ export default defineComponent({
   },
 
   async mounted() {
-    window.addEventListener("keydown", this.onKeyDown);
-    window.addEventListener("pointerdown", this.onPointerDown);
-    this.stopGamepadPolling = pollGamepadBindings(this.onGamepadBinding);
+    this.stopMenuInput = inputRouter.openMenu(({ input }) => this.onMappedInput(input));
     this.restoreDraft();
     this.canSave = await saveAvailable();
   },
 
   beforeUnmount() {
-    window.removeEventListener("keydown", this.onKeyDown);
-    window.removeEventListener("pointerdown", this.onPointerDown);
-    this.stopGamepadPolling?.();
+    this.stopMenuInput?.();
     window.clearTimeout(this.previewTimer);
     this.scene?.dispose();
     this.scene = null;
   },
 
   methods: {
-    onKeyDown(event: KeyboardEvent) {
-      const input = virtualInputFor(event);
-      if (!input) return;
-      this.onMappedInput(input, event);
-    },
-
-    onPointerDown(event: PointerEvent) {
-      if (isInteractivePointerTarget(event)) return;
-      const input = virtualInputFor(event);
-      if (!input) return;
-      this.onMappedInput(input, event);
-    },
-
-    onGamepadBinding(binding: string) {
-      const input = virtualInputForBinding(binding);
-      if (input) this.onMappedInput(input);
-    },
-
-    onMappedInput(input: NonNullable<ReturnType<typeof virtualInputFor>>, event?: Event) {
-      // While a field is being typed into, the keyboard belongs to it -
-      // otherwise navigation would eat the characters. Only Back leaves.
+    onMappedInput(input: VirtualInput): boolean {
+      // While editing a field, let it receive native characters and use B to leave it.
       if (this.fieldEditing) {
-        if (input === "b") {
-          event?.preventDefault();
-          this.stopFieldEditing();
-          playMenuCue("toggle");
-        }
-        return;
+        if (input !== "b") return false;
+        this.stopFieldEditing();
+        playMenuCue("toggle");
+        return true;
       }
-
-      if (!this.draft) return this.onStartKey(event, input);
-      return this.onEditKey(event, input);
+      if (!this.draft) return this.onStartKey(input);
+      return this.onEditKey(input);
     },
 
-    /** The arena list. Moves and selects like any other menu. */
-    onStartKey(event: Event | undefined, input: VirtualInput) {
-      if (isMenuUp(input)) {
-        event?.preventDefault();
-        return this.moveStartCursor(-1);
-      }
-      if (isMenuDown(input)) {
-        event?.preventDefault();
-        return this.moveStartCursor(1);
-      }
-
-      if (input === "a") {
-        event?.preventDefault();
-        return this.chooseStart(this.startCursor);
-      }
-
-      const arena = this.arenas[this.startCursor];
-      if (input === "z" && arena) {
-        event?.preventDefault();
-        return this.startClone(arena.id);
-      }
-      if (input === "b") {
-        event?.preventDefault();
+    onStartKey(input: VirtualInput): boolean {
+      if (isMenuUp(input)) this.moveStartCursor(-1);
+      else if (isMenuDown(input)) this.moveStartCursor(1);
+      else if (input === "a") this.chooseStart(this.startCursor);
+      else if (input === "z" && this.arenas[this.startCursor]) this.startClone(this.arenas[this.startCursor].id);
+      else if (input === "b") {
         playMenuCue("back");
-        return this.$emit("back");
-      }
+        this.$emit("back");
+      } else return false;
+      return true;
     },
 
-    /**
-     * The editing screen.
-     *
-     * The d-pad drives the panel and the control stick drives the camera, so
-     * both are live at once and there is no mode to toggle between them.
-     */
-    onEditKey(event: Event | undefined, input: VirtualInput) {
-      if (input === "b") {
-        event?.preventDefault();
-        return this.closeDraft();
-      }
-
-      if (CAMERA_INPUTS.includes(input)) {
-        event?.preventDefault();
-        this.scene?.moveCamera(input);
-        return;
-      }
-
-      if (input === "up") {
-        event?.preventDefault();
-        return this.moveFocus(-1);
-      }
-      if (input === "down") {
-        event?.preventDefault();
-        return this.moveFocus(1);
-      }
-      if (input === "left") {
-        event?.preventDefault();
-        return this.adjustFocused(-1);
-      }
-      if (input === "right") {
-        event?.preventDefault();
-        return this.adjustFocused(1);
-      }
-      if (input === "a") {
-        event?.preventDefault();
-        return this.activateFocused();
-      }
-      if (input === "z") {
-        event?.preventDefault();
-        return void this.save();
-      }
+    /** The D-pad drives the panel and the control stick drives the camera. */
+    onEditKey(input: VirtualInput): boolean {
+      if (input === "b") this.closeDraft();
+      else if (CAMERA_INPUTS.includes(input)) this.scene?.moveCamera(input);
+      else if (input === "up") this.moveFocus(-1);
+      else if (input === "down") this.moveFocus(1);
+      else if (input === "left") this.adjustFocused(-1);
+      else if (input === "right") this.adjustFocused(1);
+      else if (input === "a") this.activateFocused();
+      else if (input === "z") void this.save();
+      else return false;
+      return true;
     },
 
     /** The key currently bound to a pad control, for the on-screen hints. */
@@ -724,7 +646,7 @@ export default defineComponent({
       const el = list[index];
       if (!el) return;
       this.focusIndex = index;
-      el.focus({ preventScroll: true });
+      this.focusFromMenu(el);
       el.scrollIntoView({ block: "nearest" });
     },
 
@@ -800,22 +722,28 @@ export default defineComponent({
 
     stopFieldEditing() {
       this.fieldEditing = false;
-      const el = this.panelFocusables()[this.focusIndex];
+      this.focusFromMenu(this.panelFocusables()[this.focusIndex]);
+    },
+
+    focusFromMenu(el?: HTMLElement) {
+      this.focusingFromMenu = true;
       el?.focus({ preventScroll: true });
+      this.focusingFromMenu = false;
     },
 
     /**
      * Keeps the cursor wherever focus lands, so the pad and the mouse agree.
      *
-     * Only the cursor: moving onto a text field must not start typing into it,
-     * or navigating past one would trap the keyboard in the first field it
-     * touched. Typing begins deliberately - A, or a click.
+     * Mapped focus moves the cursor. Tab and pointer focus enter native editing.
      */
     onPanelFocusIn(event: FocusEvent) {
       const el = event.target as HTMLElement | null;
       if (!el) return;
       const index = this.panelFocusables().indexOf(el);
       if (index >= 0) this.focusIndex = index;
+      if (!this.focusingFromMenu) {
+        this.fieldEditing = el instanceof HTMLInputElement && (el.type === "text" || el.type === "number");
+      }
     },
 
     /** A click into a text field is an intent to type, unlike arriving there. */

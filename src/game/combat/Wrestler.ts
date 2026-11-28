@@ -90,6 +90,11 @@ export class Wrestler {
     this.currentStep = step;
   }
 
+  resetInput(): void {
+    this.input.reset();
+    this.currentPad = neutralInputWords();
+  }
+
   /** @internal Only the normal player turn samples input; reruns reuse it. */
   sampleInput(): void { this.currentPad = this.input.sample(this.source.sample()); }
 }

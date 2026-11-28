@@ -1,0 +1,167 @@
+import { expect, test, type Page } from "@playwright/test";
+import { addGamepads, displayFrames, gamepadInput } from "../gamepadMock";
+
+const players = (page: Page) => page.getByRole("region", { name: "Wrestlers" }).locator("article");
+const down = (page: Page, player: number) => players(page).nth(player - 1).locator("dd").nth(0);
+const pressed = (page: Page, player: number) => players(page).nth(player - 1).locator("dd").nth(1);
+const stick = (page: Page, player: number) => players(page).nth(player - 1).locator("dd").nth(3);
+const state = (page: Page, player: number) => players(page).nth(player - 1).locator(".state strong");
+const tick = (page: Page) => page.locator(".tick strong");
+const device = (page: Page, player: number) => page.getByLabel(`P${player} Assigned Device`);
+const stepButton = (page: Page) => page.getByRole("button", { name: "Step one update", exact: true });
+const changeMode = (page: Page, mode: "single" | "two" | "four") =>
+  page.getByLabel("Match input mode").selectOption(mode);
+
+async function openSandbox(page: Page, count: "two" | "four") {
+  await addGamepads(page, [{ index: 1, id: "Twin Pad" }, { index: 3, id: "Twin Pad" }, { index: 5, id: "Third Pad" }]);
+  await page.goto("/?combat=1");
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await changeMode(page, count);
+  await expect(players(page)).toHaveCount(count === "two" ? 2 : 4);
+}
+
+test("two wrestlers receive independent inputs and disconnected players rejoin only after release and center", async ({ page }) => {
+  await openSandbox(page, "two");
+  await device(page, 2).selectOption({ label: "Gamepad #4 · Twin Pad" });
+  await page.getByRole("button", { name: "Load ring locomotion" }).click();
+  await expect(page.getByLabel("Ring and animated wrestler skeletons")).toBeVisible();
+  const p1 = players(page).nth(0).locator("p.motion").first();
+  const p2 = players(page).nth(1).locator("p.motion").first();
+  await expect(p1).toContainText("x -110.0");
+  await expect(p2).toContainText("x 110.0");
+  await displayFrames(page);
+  await page.keyboard.down("ArrowRight");
+  await gamepadInput(page, 3, { buttons: { 0: 1, 15: 1, 9: 1 }, axes: { 0: 0.525 } });
+  await stepButton(page).click();
+  await expect(down(page, 1)).toHaveText("0100");
+  await expect(down(page, 2)).toHaveText("9100");
+  await expect(pressed(page, 2)).toHaveText("9100");
+  await expect(stick(page, 2)).toHaveText("42, 0 · tilted");
+  await expect(p1).not.toContainText("x -110.0");
+  await expect(p2).not.toContainText("x 110.0");
+
+  await page.evaluate(() => window.mockGamepads.disconnect(3));
+  await expect(device(page, 2).locator(":checked")).toHaveText("Disconnected · Gamepad #4 · Twin Pad");
+  await stepButton(page).click();
+  await expect(down(page, 1)).toHaveText("0100");
+  await expect(down(page, 2)).toHaveText("0000");
+  await expect(stick(page, 2)).toHaveText("0, 0");
+  await page.evaluate(() => window.mockGamepads.connect(3, "Twin Pad", { buttons: { 0: 1 }, axes: { 0: 0.8 } }));
+  await expect(device(page, 2).locator("option").filter({ hasText: "Rejoin · Gamepad #4" })).toHaveCount(1);
+  await stepButton(page).click();
+  await expect(down(page, 2)).toHaveText("0000");
+
+  await device(page, 2).selectOption({ label: "Rejoin · Gamepad #4 · Twin Pad" });
+  await displayFrames(page);
+  await gamepadInput(page, 3, { axes: { 0: -0.8 } });
+  await stepButton(page).click();
+  await expect(down(page, 2)).toHaveText("0000");
+  await expect(stick(page, 2)).toHaveText("0, 0");
+  await gamepadInput(page, 3, { buttons: { 0: 0 }, axes: { 0: 0 } });
+  await gamepadInput(page, 3, { buttons: { 0: 1 }, axes: { 0: -0.6 } });
+  await stepButton(page).click();
+  await expect(down(page, 2)).toHaveText("8000");
+  await expect(stick(page, 2)).toHaveText("-48, 0 · tilted");
+  await page.keyboard.up("ArrowRight");
+
+  await device(page, 2).selectOption({ label: "Unassigned" });
+  await device(page, 1).selectOption({ label: "Gamepad #4 · Twin Pad" });
+  await displayFrames(page);
+  await stepButton(page).click();
+  await expect(down(page, 1)).toHaveText("0000");
+  await gamepadInput(page, 3, { buttons: { 0: 0 } });
+  await gamepadInput(page, 3, { buttons: { 0: 1 } });
+  await stepButton(page).click();
+  await expect(down(page, 1)).toHaveText("8000");
+  await expect(down(page, 2)).toHaveText("0000");
+});
+
+test("four slots write independent pads and only P1 can pause or resume the clock", async ({ page }) => {
+  await openSandbox(page, "four");
+  await expect(down(page, 4)).toHaveText("0000");
+  await device(page, 2).selectOption({ label: "Gamepad #2 · Twin Pad" });
+  await device(page, 3).selectOption({ label: "Gamepad #4 · Twin Pad" });
+  await device(page, 4).selectOption({ label: "Gamepad #6 · Third Pad" });
+  await displayFrames(page);
+  await page.getByRole("heading", { name: "Combat state machine" }).click();
+  await page.keyboard.down("KeyZ");
+  await gamepadInput(page, 1, { buttons: { 9: 1 } });
+  await gamepadInput(page, 3, { buttons: { 5: 1 } });
+  await gamepadInput(page, 5, { buttons: { 0: 1 } });
+  await stepButton(page).click();
+  await expect(down(page, 1)).toHaveText("2000");
+  await expect(down(page, 2)).toHaveText("1000");
+  await expect(down(page, 3)).toHaveText("0010");
+  await expect(down(page, 4)).toHaveText("8000");
+
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await displayFrames(page);
+  await gamepadInput(page, 1, { buttons: { 9: 0 } });
+  await gamepadInput(page, 1, { buttons: { 9: 1 } });
+  await expect(down(page, 2)).toHaveText("1000");
+  await page.keyboard.down("Space");
+  await expect(page.getByText("Match paused. Press P1 Start or Run to resume.")).toBeVisible();
+  await expect(stepButton(page)).toBeDisabled();
+  const stoppedAt = await tick(page).textContent();
+  await gamepadInput(page, 1, { buttons: { 9: 0 } });
+  await gamepadInput(page, 1, { buttons: { 9: 1 } });
+  await expect(tick(page)).toHaveText(stoppedAt!);
+  await page.keyboard.up("Space");
+  await page.keyboard.press("Space");
+  await expect(page.getByText("Match paused. Press P1 Start or Run to resume.")).toHaveCount(0);
+  await expect.poll(() => tick(page).textContent()).not.toBe(stoppedAt);
+  await expect(down(page, 1)).toHaveText("0000");
+  await expect(down(page, 2)).toHaveText("0000");
+  await expect(down(page, 4)).toHaveText("0000");
+  await page.keyboard.up("KeyZ");
+
+  await page.keyboard.down("ArrowDown");
+  await expect(down(page, 1)).toHaveText("0400");
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await page.keyboard.up("ArrowDown");
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(down(page, 1)).toHaveText("0000");
+  await page.keyboard.down("ArrowDown");
+  await expect(down(page, 1)).toHaveText("0400");
+  await page.keyboard.up("ArrowDown");
+});
+
+test("a rendered mode rebuilds for participant changes and a disconnect cancels an unresolved strike", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+  await openSandbox(page, "two");
+  await device(page, 2).selectOption({ label: "Gamepad #2 · Twin Pad" });
+  await page.getByRole("button", { name: "Load strike preview", exact: true }).click();
+  await expect(page.getByText(/Combat preview · Strikes/)).toBeVisible();
+  const preview = page.getByRole("region", { name: "Locomotion preview" });
+  const canvas = page.getByLabel("Ring and animated wrestler skeletons");
+  await expect(canvas).toBeVisible();
+  await expect(preview.getByRole("combobox")).toHaveCount(2);
+  await expect(page.locator("#model-status-2")).toHaveText("Skinned model", { timeout: 60_000 });
+
+  await gamepadInput(page, 1, { buttons: { 1: 1 } });
+  await stepButton(page).click();
+  await expect(state(page, 2)).toHaveText("34");
+  await page.evaluate(() => window.mockGamepads.disconnect(1));
+  await stepButton(page).click();
+  await expect(state(page, 2)).toHaveText("1");
+  await expect(pressed(page, 2)).toHaveText("0000");
+  await expect(players(page).nth(1).locator(".decisions")).toContainText("B: pending");
+
+  await changeMode(page, "four");
+  await expect(players(page)).toHaveCount(4);
+  await expect(preview.getByRole("combobox")).toHaveCount(4);
+  await expect(page.locator("#model-status-4")).toHaveText("Skinned model", { timeout: 60_000 });
+  await players(page).nth(3).getByRole("button", { name: "Inspect" }).click();
+  await changeMode(page, "two");
+  await expect(players(page)).toHaveCount(2);
+  await expect(preview.getByRole("combobox")).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: "Player 2 virtual pad" })).toBeVisible();
+  await expect.poll(() => canvas.evaluate(node => {
+    const context = (node as HTMLCanvasElement).getContext("webgl2");
+    return Boolean(context && !context.isContextLost());
+  })).toBe(true);
+  await expect(page.locator("#model-status-2")).toHaveText("Skinned model", { timeout: 60_000 });
+  expect(errors).toEqual([]);
+});

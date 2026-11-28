@@ -20,6 +20,11 @@
           v-for="(item, index) in page.menuItems"
           :key="item.id"
           class="item"
+          role="button"
+          tabindex="0"
+          @focus="cursor = index"
+          @keydown.enter="selectNative(index, $event)"
+          @keydown.space="selectNative(index, $event)"
           :class="{ 'item--active': index === cursor }"
           @click="select(index)"
           @mouseenter="cursor = index"
@@ -77,14 +82,8 @@ import {
   resolveTarget,
 } from "@/data/mainMenu";
 import { resolveAsset } from "@/data/assets";
-import {
-  isInteractivePointerTarget,
-  isMenuDown,
-  isMenuUp,
-  pollGamepadBindings,
-  virtualInputFor,
-  virtualInputForBinding,
-} from "@/game/VirtualController";
+import { isMenuDown, isMenuUp, type VirtualInput } from "@/game/VirtualController";
+import { inputRouter } from "@/game/InputRouter";
 import { playMenuCue, setMenuMusicDepth, startMenuMusic, stopMenuMusic } from "@/audio/menuAudio";
 import ControlMapper from "./ControlMapper.vue";
 import SceneLoading from "./SceneLoading.vue";
@@ -141,7 +140,7 @@ export default defineComponent({
       arenaEditorOpen: false,
       saveDataOpen: false,
       status: "",
-      stopGamepadPolling: null as (() => void) | null,
+      stopMenuInput: null as (() => void) | null,
       menuIcons: {
         dPad: dPadIcon,
         a: aIcon,
@@ -189,18 +188,14 @@ export default defineComponent({
     setMenuMusicDepth(this.musicDepth);
     window.addEventListener("keydown", this.unlockMusic);
     window.addEventListener("pointerdown", this.unlockMusic);
-    window.addEventListener("keydown", this.onKeyDown);
-    window.addEventListener("pointerdown", this.onPointerDown);
-    this.stopGamepadPolling = pollGamepadBindings(this.onGamepadBinding);
+    this.stopMenuInput = inputRouter.openMenu(({ input }) => this.onMappedInput(input));
   },
 
   beforeUnmount() {
     stopMenuMusic();
     window.removeEventListener("keydown", this.unlockMusic);
     window.removeEventListener("pointerdown", this.unlockMusic);
-    window.removeEventListener("keydown", this.onKeyDown);
-    window.removeEventListener("pointerdown", this.onPointerDown);
-    this.stopGamepadPolling?.();
+    this.stopMenuInput?.();
   },
 
   methods: {
@@ -208,50 +203,26 @@ export default defineComponent({
       void startMenuMusic();
     },
 
-    onKeyDown(event: KeyboardEvent) {
-      // The mapper and the arena viewer run their own handlers while open.
-      if (this.mapperOpen || this.arenaViewerOpen || this.arenaEditorOpen || this.saveDataOpen) {
-        return;
-      }
-
-      const input = virtualInputFor(event);
-      if (!input) return;
+    selectNative(index: number, event: KeyboardEvent) {
+      if (event.defaultPrevented || event.repeat || this.showInstructions) return;
       event.preventDefault();
-
-      this.onMappedInput(input);
+      this.select(index);
     },
 
-    onPointerDown(event: PointerEvent) {
-      if (isInteractivePointerTarget(event)) return;
-      const input = virtualInputFor(event);
-      if (!input) return;
-      event.preventDefault();
-      this.onMappedInput(input);
-    },
-
-    onGamepadBinding(binding: string) {
-      const input = virtualInputForBinding(binding);
-      if (input) this.onMappedInput(input);
-    },
-
-    onMappedInput(input: NonNullable<ReturnType<typeof virtualInputFor>>) {
-      if (this.mapperOpen || this.arenaViewerOpen || this.arenaEditorOpen || this.saveDataOpen) return;
+    onMappedInput(input: VirtualInput): boolean {
+      if (this.mapperOpen || this.arenaViewerOpen || this.arenaEditorOpen || this.saveDataOpen) return false;
 
       if (this.showInstructions) {
-        if (input === "z" || input === "b") {
-          this.showInstructions = false;
-          playMenuCue("toggle");
-        }
-        return;
-      }
-
-      if (isMenuUp(input)) return this.move(-1);
-      if (isMenuDown(input)) return this.move(1);
-      if (input === "a") return this.select(this.cursor);
-      if (input === "b") return this.back();
-      if (input === "z") return this.toggleInstructions();
-      // Left and right are inert: this menu is a stack of pages, not a
-      // carousel, so they must not change page.
+        if (input !== "z" && input !== "b") return false;
+        this.showInstructions = false;
+        playMenuCue("toggle");
+      } else if (isMenuUp(input)) this.move(-1);
+      else if (isMenuDown(input)) this.move(1);
+      else if (input === "a") this.select(this.cursor);
+      else if (input === "b") this.back();
+      else if (input === "z") this.toggleInstructions();
+      else return false;
+      return true;
     },
 
     move(delta: number) {

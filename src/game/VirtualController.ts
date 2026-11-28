@@ -5,7 +5,7 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import { PadControl, controlForBinding } from "../data/controls";
+import { type PadControl, type PlayerSlot, controlForBinding } from "../data/controls";
 import { BUTTON, stickAxis } from "./combat/input/buttons";
 import type { PadSnapshot, PadSource } from "./combat/input/inputWords";
 
@@ -77,13 +77,15 @@ export function bindingForPointer(event: PointerEvent): string | null {
 }
 
 export function isInteractivePointerTarget(event: PointerEvent): boolean {
-  return event.target instanceof Element && Boolean(
+  return typeof Element !== "undefined" && event.target instanceof Element && Boolean(
     event.target.closest("button, input, select, textarea, a, .item, .row")
   );
 }
 
-export function virtualInputForBinding(binding: string): VirtualInput | null {
-  const control = controlForBinding(binding);
+export function virtualInputForBinding(binding: string): VirtualInput | null;
+export function virtualInputForBinding(slot: PlayerSlot, binding: string): VirtualInput | null;
+export function virtualInputForBinding(slot: PlayerSlot | string, binding?: string): VirtualInput | null {
+  const control = typeof slot === "string" ? controlForBinding(slot) : controlForBinding(slot, binding!);
   return control ? VIRTUAL_BY_CONTROL[control] : null;
 }
 
@@ -216,8 +218,7 @@ export class VirtualPad implements PadSource {
       seen.add(source);
       const input = virtualInputForBinding(binding);
       if (!input) { this.releaseSource(source); return; }
-      const analog = input.startsWith("stick");
-      this.setStrength(input, analog ? strength : Number(strength >= 0.55), source);
+      this.setResolvedStrength(input, strength, source);
     };
     gamepad?.buttons.forEach((button, index) => {
       apply(`gamepad:button:${index}`, Number(button.pressed || button.value >= 0.5));
@@ -230,6 +231,12 @@ export class VirtualPad implements PadSource {
     for (const source of this.held.keys()) {
       if (source.startsWith(prefix) && !seen.has(source)) this.held.delete(source);
     }
+  }
+
+  /** Shared normalization for resolved gamepad bindings. */
+  setResolvedStrength(input: VirtualInput, strength: number, source: string): void {
+    const finite = Number.isFinite(strength) ? Math.min(1, strength) : 0;
+    this.setStrength(input, input.startsWith("stick") ? finite : Number(finite >= 0.55), source);
   }
 
   private setStrength(input: VirtualInput, strength: number, source: string): void {

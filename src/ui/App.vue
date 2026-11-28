@@ -15,6 +15,7 @@
 
 <script lang="ts">
 import { defineAsyncComponent, defineComponent, markRaw } from "vue";
+import { inputRouter } from "@/game/InputRouter";
 import MainMenu from "./MainMenu.vue";
 import ExitSession from "./ExitSession.vue";
 import { saves, startSaves } from "@/data/save/runtime";
@@ -31,6 +32,8 @@ export default defineComponent({
       combatOpen: import.meta.env.DEV && new URLSearchParams(window.location.search).get("combat") === "1",
     };
   },
+  mounted() { inputRouter.start(); },
+  beforeUnmount() { inputRouter.dispose(); },
   created() {
     // Save startup is intentionally asynchronous. The template shows a
     // loading screen until the coordinator has either opened IndexedDB or

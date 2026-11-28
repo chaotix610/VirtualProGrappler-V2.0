@@ -39,6 +39,7 @@
         <p>{{ staged.snapshot.save.arenas.length }} custom arenas, {{ staged.snapshot.save.images.length }} imported images ({{ formatBytes(libraryBytes(staged.snapshot.save.images)) }}) and {{ staged.snapshot.save.drafts.length }} recovery drafts. Exported {{ new Date(staged.manifest.exportedAt).toLocaleString() }}.</p>
         <label>Destination <select v-model="replace"><option :value="false">New local save (recommended)</option><option :value="true">Replace “{{ active.name }}”</option></select></label>
         <label><input v-model="restoreSettings" type="checkbox" /> Also restore global controls, audio and backup reminders</label>
+        <p v-if="staged.manifest.components.controls === 1">This backup has P1 controls. Restoring global settings also resets P2–P4 to the Standard Gamepad defaults.</p>
         <p v-if="replace" class="warning">Replacing removes this save’s current custom arenas, imported images and recovery draft.</p>
         <button :disabled="busy" @click="run(restore)">Restore Backup</button>
         <button :disabled="busy" @click="staged = null">Cancel Restore</button>

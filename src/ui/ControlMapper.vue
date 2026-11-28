@@ -2,19 +2,32 @@
 <template>
   <div class="mapper">
     <h1 class="mapper__title">Controls</h1>
+    <div class="slot-controls">
+      <label>Player slot
+        <select ref="slotPicker" :value="slot" @change="changeSlot" @focus="cursor = -2" data-capture-cancel>
+          <option v-for="player in playerSlots" :key="player" :value="player">P{{ player + 1 }}</option>
+        </select>
+      </label>
+      <label>Assigned Device
+        <select ref="devicePicker" :value="assignedDeviceValue(snapshot, slot)" @change="changeDevice" @focus="cursor = -1" data-capture-cancel>
+          <option v-for="option in choices" :key="option.value" :value="option.value" :disabled="option.disabled">{{ option.label }}</option>
+        </select>
+      </label>
+    </div>
+    <p v-if="!snapshot.gamepads.length" class="mapper__hint">Press a button on your gamepad to show it here.</p>
+    <p v-else-if="nonStandard" class="mapper__hint">The preset targets Standard Gamepads. You can rebind this device using its raw buttons and axes.</p>
     <p class="mapper__hint">
       <template v-if="listeningFor">
         Press or click an input for <strong>{{ label(listeningFor) }}</strong>.
-        Keyboard, mouse, gamepad buttons, and stick directions are supported.
+        {{ gamepadAssigned ? 'Use the assigned gamepad. Escape cancels.' : 'Use Keyboard & Mouse or click Cancel rebinding.' }}
       </template>
       <template v-else>
-        Select a controller button, then press or click an input.
-        <kbd>&uarr;</kbd><kbd>&darr;</kbd> select &middot; <kbd>Enter</kbd> rebind
-        &middot; <kbd>{{ keyLabel("b") }}</kbd> back
+        D-pad moves · A selects · Left/right changes a choice · B goes back.
       </template>
     </p>
     <button
       v-if="listeningFor && !conflict"
+      data-capture-cancel
       class="mapper__cancel"
       type="button"
       @click="cancelListening"
@@ -77,7 +90,7 @@
         <span v-if="row.kind === 'binding'" class="row__key">
           {{
             listeningFor === row.control
-              ? "press a key"
+              ? "Waiting for input…"
               : keyLabel(row.control)
           }}
         </span>
@@ -88,22 +101,26 @@
 
     <p class="mapper__status" role="status">{{ status }}</p>
 
+    <p v-if="saves.status.unsaved" class="mapper__status">Changes waiting to save.</p>
+    <p v-if="saves.status.error" class="mapper__status" role="alert">
+      {{ saves.status.error }} <button type="button" @click="retrySaving">Retry saving</button>
+    </p>
+
     <!-- Conflict confirmation. -->
     <div v-if="conflict" class="modal">
       <div class="modal__box" role="dialog" aria-modal="true" aria-label="Replace existing binding?">
         <p class="modal__text">Replace existing binding?</p>
         <p class="modal__detail">
-          <strong>{{ friendlyKey(conflict.binding) }}</strong> is bound to
-          <strong>{{ label(conflict.owner) }}</strong
-          >. Assigning it to <strong>{{ label(conflict.control) }}</strong> will
-          leave {{ label(conflict.owner) }} unbound.
+          On P{{ conflict.slot + 1 }}, <strong>{{ friendlyKey(conflict.binding) }}</strong> is bound to
+          <strong>{{ label(conflict.owner) }}</strong>. Move it to <strong>{{ label(conflict.control) }}</strong>?
+          <template v-if="ownerWouldBeUnbound">{{ label(conflict.owner) }} will become unbound.</template>
         </p>
         <div class="modal__actions">
-          <button class="modal__button" @click="confirmConflict">
-            Replace (Enter)
+          <button ref="replaceBinding" class="modal__button" @click="confirmConflict">
+            Replace
           </button>
           <button class="modal__button" @click="cancelConflict">
-            Cancel (Esc)
+            Cancel
           </button>
         </div>
       </div>
@@ -112,27 +129,16 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
+import { defineComponent, markRaw } from "vue";
 import {
-  PAD_CONTROLS,
-  PAD_CONTROL_LABELS,
-  PadControl,
-  bindInput,
-  conflictForBinding,
-  describeBinding,
-  exportMapping,
-  keysForControl,
-  resetBindings,
+  PAD_CONTROLS, PAD_CONTROL_LABELS, PLAYER_SLOTS, type PadControl, type PlayerSlot,
+  bindInput, conflictForBinding, describeBinding, exportMapping, isGamepadBinding, keysForControl,
+  mappingRevision, resetBindings, resetGamepadBindings, subscribeMappings,
 } from "@/data/controls";
-import {
-  bindingForPointer,
-  eventCode,
-  isMenuDown,
-  isMenuUp,
-  pollGamepadBindings,
-  virtualInputFor,
-  virtualInputForBinding,
-} from "@/game/VirtualController";
+import { eventCode, isMenuDown, isMenuUp, type VirtualInput } from "@/game/VirtualController";
+import { inputRouter, type CaptureEnd, type DeviceChoice } from "@/game/InputRouter";
+import { saves } from "@/data/save/runtime";
+import { assignedDeviceValue, deviceOptions, selectDevice } from "./menuForm";
 import { playMenuCue } from "@/audio/menuAudio";
 
 import controllerImage from "../../assets/ui/textures/controller/n64-controller.svg";
@@ -174,77 +180,108 @@ const targets: Target[] = [
 
 type Row =
   | { kind: "binding"; key: string; label: string; control: PadControl }
-  | { kind: "action"; key: string; label: string; action: "reset" | "export" | "back" };
+  | { kind: "action"; key: string; label: string; action: "reset" | "reset-gamepad" | "export" | "back" };
 
-interface Conflict {
-  control: PadControl;
-  binding: string;
-  owner: PadControl;
+interface Candidate {
+  readonly slot: PlayerSlot;
+  readonly control: PadControl;
+  readonly binding: string;
+  readonly revision: number;
+  readonly device: DeviceChoice;
 }
+interface Conflict extends Candidate { readonly owner: PadControl }
 
 export default defineComponent({
   name: "ControlMapper",
-
   emits: ["back"],
 
   data() {
     return {
-      controllerImage,
-      targets,
+      controllerImage, targets, playerSlots: PLAYER_SLOTS, saves: markRaw(saves),
+      slot: 0 as PlayerSlot,
+      snapshot: inputRouter.devices(),
       cursor: 0,
       listeningFor: null as PadControl | null,
       conflict: null as Conflict | null,
       status: "",
-      /** Bumped to force the key column to re-read the mapping after a bind. */
       revision: 0,
-      stopGamepadPolling: null as (() => void) | null,
+      closeMenu: null as (() => void) | null,
+      closeConflict: null as (() => void) | null,
+      closeCapture: null as (() => void) | null,
+      stopDevices: null as (() => void) | null,
+      stopMappings: null as (() => void) | null,
     };
   },
 
   computed: {
+    choices() { return deviceOptions(this.snapshot, this.slot); },
+    gamepadAssigned(): boolean {
+      const status = this.snapshot.slots[this.slot];
+      return status.state !== "unassigned" && status.device.kind === "gamepad";
+    },
+    nonStandard(): boolean {
+      const status = this.snapshot.slots[this.slot];
+      return status.state === "connected" && this.snapshot.gamepads.some(pad => pad.device === status.device && !pad.standard);
+    },
     selectedControl(): PadControl {
       const row = this.rows[this.cursor];
       return this.listeningFor ?? (row?.kind === "binding" ? row.control : "a");
     },
+    ownerWouldBeUnbound(): boolean {
+      const conflict = this.conflict;
+      return !!conflict && keysForControl(conflict.slot, conflict.owner).length === 1;
+    },
     rows(): Row[] {
-      const bindings: Row[] = PAD_CONTROLS.map((control) => ({
-        kind: "binding" as const,
-        key: control,
-        label: PAD_CONTROL_LABELS[control],
-        control,
+      const bindings: Row[] = PAD_CONTROLS.map(control => ({
+        kind: "binding", key: control, label: PAD_CONTROL_LABELS[control], control,
       }));
-      return [
-        ...bindings,
-        { kind: "action", key: "reset", label: "Reset Defaults", action: "reset" },
+      bindings.push({ kind: "action", key: "reset", label: "Reset Defaults", action: "reset" });
+      if (this.slot === 0 && this.gamepadAssigned) {
+        bindings.push({ kind: "action", key: "reset-gamepad", label: "Reset Gamepad Bindings", action: "reset-gamepad" });
+      }
+      bindings.push(
         { kind: "action", key: "export", label: "Export JSON", action: "export" },
         { kind: "action", key: "back", label: "Back", action: "back" },
-      ];
+      );
+      return bindings;
     },
   },
 
   watch: {
-    // Keep keyboard selection visible on smaller screens.
     cursor() {
       this.$nextTick(() => {
-        const row = this.$el?.querySelector?.(".row--active");
-        row?.scrollIntoView({ block: "nearest" });
+        this.$el?.querySelector?.(".row--active")?.scrollIntoView({ block: "nearest" });
       });
     },
   },
 
   mounted() {
-    window.addEventListener("keydown", this.onKeyDown);
-    window.addEventListener("pointerdown", this.onPointerDown, true);
-    this.stopGamepadPolling = pollGamepadBindings(this.onGamepadBinding);
+    this.closeMenu = inputRouter.openMenu(({ input, event }) =>
+      event instanceof KeyboardEvent && event.repeat ? false : this.navigate(input));
+    this.stopDevices = inputRouter.subscribeDevices(snapshot => {
+      this.snapshot = snapshot;
+      this.cursor = Math.min(this.cursor, this.rows.length - 1);
+      if (this.conflict && !this.isCurrent(this.conflict)) this.cancelConflict();
+    });
+    this.stopMappings = subscribeMappings(changed => {
+      if (changed.includes(this.slot)) this.revision++;
+      if (this.conflict && !this.isCurrent(this.conflict)) this.cancelConflict();
+    });
+    window.addEventListener("keydown", this.onNativeEscape);
   },
 
   beforeUnmount() {
-    window.removeEventListener("keydown", this.onKeyDown);
-    window.removeEventListener("pointerdown", this.onPointerDown, true);
-    this.stopGamepadPolling?.();
+    this.closeCapture?.();
+    this.closeConflict?.();
+    this.closeMenu?.();
+    this.stopDevices?.();
+    this.stopMappings?.();
+    window.removeEventListener("keydown", this.onNativeEscape);
   },
 
   methods: {
+    assignedDeviceValue,
+
     icon(control: PadControl): string {
       const name = control.startsWith("dpad") ? "D-Pad"
         : control.startsWith("controlStick") ? "Control_Stick"
@@ -261,176 +298,198 @@ export default defineComponent({
     },
 
     activateControl(control: PadControl) {
-      this.activate(this.rows.findIndex((row) => row.key === control));
+      this.activate(this.rows.findIndex(row => row.key === control));
     },
 
-    label(control: PadControl): string {
-      return PAD_CONTROL_LABELS[control];
-    },
+    label(control: PadControl): string { return PAD_CONTROL_LABELS[control]; },
+    friendlyKey: describeBinding,
 
     keyLabel(control: PadControl): string {
-      // `revision` is read so Vue re-evaluates this after a rebind; the
-      // bindings live outside the reactive graph on purpose.
       void this.revision;
-      const keys = keysForControl(control);
-      return keys.length ? keys.map(describeBinding).join(", ") : "unbound";
+      const keys = keysForControl(this.slot, control);
+      return keys.length ? [...keys].sort((a, b) =>
+        Number(isGamepadBinding(b) === this.gamepadAssigned) - Number(isGamepadBinding(a) === this.gamepadAssigned),
+      ).map(describeBinding).join(", ") : "unbound";
     },
 
-    /** Turns a KeyboardEvent.code into something readable on screen. */
-    friendlyKey(code: string): string {
-      return describeBinding(code);
+    changeSlot(event: Event) {
+      const slot = Number((event.target as HTMLSelectElement).value) as PlayerSlot;
+      if (slot === this.slot || !PLAYER_SLOTS.includes(slot)) return;
+      if (this.listeningFor) this.cancelListening();
+      if (this.conflict) this.cancelConflict();
+      this.slot = slot;
+      this.status = "";
     },
 
-    onKeyDown(event: KeyboardEvent) {
-      // The mapper owns the keyboard while it is open: without this, rebinding
-      // to a key the browser acts on (Space scrolling, arrows) fights the UI.
-      if (event.key === "Tab" && !this.listeningFor && !this.conflict) return;
-      event.preventDefault();
-      if (event.repeat) return;
-
-      if (this.conflict) return this.onConflictKey(event);
-      if (this.listeningFor) return this.onListeningKey(event);
-      this.onNavigationKey(event);
+    changeDevice(event: Event) {
+      this.status = selectDevice(this.snapshot, this.slot, event.target as HTMLSelectElement);
+      if (this.status) playMenuCue("deny");
     },
 
-    onPointerDown(event: PointerEvent) {
-      if (!this.listeningFor || this.conflict) return;
-      const binding = bindingForPointer(event);
-      if (!binding) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      this.onListeningBinding(binding);
-    },
-
-    onGamepadBinding(binding: string) {
-      if (this.conflict) return;
-      if (this.listeningFor) return this.onListeningBinding(binding);
-      const input = virtualInputForBinding(binding);
-      if (input) this.onNavigationInput(input);
-    },
-
-    /**
-     * The raw key is what matters, not what it is bound to, so it can be moved
-     * off the control it already serves.
-     */
-    onListeningKey(event: KeyboardEvent) {
-      this.onListeningBinding(eventCode(event));
-    },
-
-    onListeningBinding(binding: string) {
-      const control = this.listeningFor!;
-      const owner = conflictForBinding(control, binding);
-      if (owner) {
-        this.conflict = { control, binding, owner };
-        this.listeningFor = null;
-        playMenuCue("deny");
-        return;
-      }
-
-      this.apply(control, binding);
-    },
-
-    onConflictKey(event: KeyboardEvent) {
-      const code = eventCode(event);
-      if (code === "Escape") return this.cancelConflict();
-      if (code === "Enter" || code === "NumpadEnter") return this.confirmConflict();
-    },
-
-    cancelListening() {
-      this.listeningFor = null;
-      this.status = "Rebinding cancelled.";
-      playMenuCue("back");
-    },
-
-    onNavigationKey(event: KeyboardEvent) {
-      const input = virtualInputFor(event);
-      if (!input) return;
-
-      this.onNavigationInput(input);
-    },
-
-    onNavigationInput(input: ReturnType<typeof virtualInputFor>) {
-      if (!input) return;
-      if (isMenuUp(input)) return this.move(-1);
-      if (isMenuDown(input)) return this.move(1);
-      if (input === "a") return this.activate(this.cursor);
-      if (input === "b") {
+    navigate(input: VirtualInput): boolean {
+      if (isMenuUp(input)) this.move(-1);
+      else if (isMenuDown(input)) this.move(1);
+      else if (input === "a" && this.cursor >= 0) this.activate(this.cursor);
+      else if (input === "b") {
         playMenuCue("back");
-        return this.$emit("back");
-      }
-      // Left and right deliberately do nothing here, matching the menus.
+        this.$emit("back");
+      } else if (this.cursor < 0 && ["a", "left", "right", "stickLeft", "stickRight"].includes(input)) {
+        const picker = (this.cursor === -2 ? this.$refs.slotPicker : this.$refs.devicePicker) as HTMLSelectElement;
+        const options = Array.from(picker.options).filter(option => !option.disabled);
+        const current = options.findIndex(option => option.selected);
+        const delta = input === "left" || input === "stickLeft" ? -1 : 1;
+        picker.value = options[(current + delta + options.length) % options.length].value;
+        picker.dispatchEvent(new Event("change", { bubbles: true }));
+      } else return false;
+      return true;
     },
 
     move(delta: number) {
-      const count = this.rows.length;
-      this.cursor = (this.cursor + delta + count) % count;
+      const count = this.rows.length + 2;
+      this.cursor = (this.cursor + 2 + delta + count) % count - 2;
+      const target = this.cursor === -2 ? this.$refs.slotPicker
+        : this.cursor === -1 ? this.$refs.devicePicker
+        : this.$el.querySelectorAll(".row")[this.cursor];
+      (target as HTMLElement | undefined)?.focus({ preventScroll: true });
       this.status = "";
       playMenuCue("move");
     },
 
     activate(index: number) {
-      if (this.conflict) return;
-      this.listeningFor = null;
-      this.cursor = index;
       const row = this.rows[index];
-
+      if (!row || this.listeningFor || this.conflict) return;
+      this.cursor = index;
       if (row.kind === "binding") {
-        this.listeningFor = row.control;
-        this.status = "";
-        playMenuCue("select");
+        this.arm(row.control);
         return;
       }
-
       if (row.action === "back") {
         playMenuCue("back");
-        return this.$emit("back");
+        this.$emit("back");
+        return;
       }
-      playMenuCue("select");
-      if (row.action === "reset") return this.reset();
-      if (row.action === "export") return this.exportJson();
+      if (row.action === "export") this.exportJson();
+      else this.reset(row.action === "reset-gamepad");
     },
 
-    apply(control: PadControl, binding: string) {
-      const { displaced } = bindInput(control, binding);
+    arm(control: PadControl) {
+      const slot = this.slot;
+      const revision = mappingRevision(slot);
+      this.closeCapture = inputRouter.openCapture(slot, {
+        onBinding: (binding, device) => this.capture({ slot, revision, control, binding, device }),
+        onCancel: reason => this.endCapture(reason),
+      });
+      if (!this.closeCapture) {
+        this.status = `Assign a connected device to P${slot + 1} to rebind.`;
+        playMenuCue("deny");
+        return;
+      }
+      this.listeningFor = control;
+      this.status = "";
+      playMenuCue("select");
+    },
+
+    endCapture(reason: CaptureEnd) {
+      this.closeCapture?.();
+      this.closeCapture = null;
       this.listeningFor = null;
-      this.revision += 1;
-      this.status = displaced
-        ? `${this.friendlyKey(binding)} bound to ${this.label(control)}, taken from ${this.label(displaced)}.`
-        : `${this.friendlyKey(binding)} bound to ${this.label(control)}.`;
-      playMenuCue("confirm");
+      this.status = reason === "device-changed" ? "The assigned device changed. Rebinding cancelled."
+        : reason === "mapping-changed" ? "The saved bindings changed. Rebinding cancelled."
+        : "Rebinding cancelled.";
+      playMenuCue("back");
+    },
+
+    cancelListening() { this.endCapture("cancel"); },
+
+    isCurrent(candidate: Candidate): boolean {
+      const status = this.snapshot.slots[candidate.slot];
+      return this.slot === candidate.slot && mappingRevision(candidate.slot) === candidate.revision &&
+        status.state === "connected" && status.device === candidate.device;
+    },
+
+    capture(candidate: Candidate) {
+      this.closeCapture = null;
+      this.listeningFor = null;
+      if (!this.isCurrent(candidate)) return this.endCapture("cancel");
+      const { slot, control, binding } = candidate;
+      const owner = conflictForBinding(slot, control, binding);
+      if (!owner) return this.apply(candidate);
+      this.conflict = Object.freeze({ ...candidate, owner });
+      this.closeConflict = inputRouter.openMenu(({ input, event }) => {
+        if (event instanceof KeyboardEvent && event.repeat) return false;
+        if (input === "b" || event instanceof KeyboardEvent && eventCode(event) === "Escape") this.cancelConflict();
+        else if (input === "a") this.confirmConflict();
+        else return false;
+        return true;
+      });
+      void this.$nextTick(() => (this.$refs.replaceBinding as HTMLButtonElement | undefined)?.focus());
+      playMenuCue("deny");
+    },
+
+    onNativeEscape(event: KeyboardEvent) {
+      if (!this.conflict || eventCode(event) !== "Escape") return;
+      event.preventDefault();
+      this.cancelConflict();
+    },
+
+    apply(candidate: Candidate) {
+      const { slot, control, binding } = candidate;
+      try {
+        const { displaced } = bindInput(slot, control, binding);
+        this.status = `${describeBinding(binding)} bound to ${this.label(control)}${displaced ? `, taken from ${this.label(displaced)}` : ""}.`;
+        playMenuCue("confirm");
+      } catch (error) {
+        this.status = error instanceof Error ? error.message : String(error);
+        playMenuCue("deny");
+      }
+    },
+
+    dismissConflict() {
+      this.closeConflict?.();
+      this.closeConflict = null;
+      this.conflict = null;
     },
 
     confirmConflict() {
       const pending = this.conflict;
-      if (!pending) return;
-      this.conflict = null;
-      this.apply(pending.control, pending.binding);
+      if (!pending || !this.isCurrent(pending) ||
+        conflictForBinding(pending.slot, pending.control, pending.binding) !== pending.owner) return this.cancelConflict();
+      this.dismissConflict();
+      this.apply(pending);
     },
 
     cancelConflict() {
-      this.conflict = null;
+      this.dismissConflict();
       this.status = "Rebinding cancelled.";
       playMenuCue("back");
     },
 
-    reset() {
-      resetBindings();
-      this.revision += 1;
-      this.status = "Bindings restored to defaults.";
-      playMenuCue("confirm");
+    reset(gamepadOnly: boolean) {
+      try {
+        if (gamepadOnly) resetGamepadBindings();
+        else resetBindings(this.slot);
+        this.status = gamepadOnly ? "Gamepad bindings restored to defaults." : "Bindings restored to defaults.";
+        playMenuCue("confirm");
+      } catch (error) {
+        this.status = error instanceof Error ? error.message : String(error);
+        playMenuCue("deny");
+      }
+    },
+
+    async retrySaving() {
+      try { await saves.flush(); } catch { /* Shown by save status. */ }
     },
 
     exportJson() {
-      const json = JSON.stringify(exportMapping(), null, 2);
-      const url = URL.createObjectURL(
-        new Blob([json], { type: "application/json" })
-      );
+      const filename = `control-mappings-p${this.slot + 1}.json`;
+      const json = JSON.stringify(exportMapping(this.slot), null, 2);
+      const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
       const link = document.createElement("a");
       link.href = url;
-      link.download = "control-mappings.json";
+      link.download = filename;
       link.click();
-      URL.revokeObjectURL(url);
-      this.status = "Exported control-mappings.json.";
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      this.status = `Exported ${filename}.`;
       playMenuCue("confirm");
     },
   },
@@ -438,6 +497,9 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.slot-controls { display: flex; flex-wrap: wrap; gap: .8rem; color: #f2f5f8; }
+.slot-controls label { display: flex; align-items: center; gap: .45rem; }
+.slot-controls select { max-width: min(60vw, 28rem); }
 .mapper {
   position: absolute;
   inset: 0;

@@ -36,6 +36,10 @@ describe("portable .vpg backups", () => {
     const restored = await decodeBackup(bytes);
     expect(restored.snapshot).toEqual(source);
     expect(restored.manifest.gameVersion).toBe("0.1.0");
+    expect(restored.manifest.components.controls).toBe(2);
+    expect(restored.manifest.entries.filter(entry => entry.component === "controls")).toMatchObject(
+      [1, 2, 3, 4].map(slot => ({ path: `data/settings/controls/p${slot}.json`, schemaVersion: 2 })),
+    );
     expect(restored.manifest.entries.some((entry) => entry.path.startsWith("assets/"))).toBe(false);
     expect(bytes.length).toBeLessThan(10_000);
   });
@@ -54,7 +58,7 @@ describe("portable .vpg backups", () => {
   });
 
   it("rejects inventory duplicates and mismatched record filenames", async () => {
-    await expect(decodeBackup(await alter((_zip, manifest) => { manifest.entries.push(manifest.entries[0]); }))).rejects.toThrow("Duplicate");
+    await expect(decodeBackup(await alter((_zip, manifest) => { manifest.entries.push(manifest.entries.find((entry: { component: string }) => entry.component === "audio")); }))).rejects.toThrow("Duplicate");
     const bytes = await alter(async (zip, manifest) => {
       const path = "data/environments/arenas/my_arena.json";
       const arena = JSON.parse(await zip.file(path)!.async("string")); arena.id = "different_id";
@@ -122,10 +126,34 @@ describe("portable .vpg backups", () => {
     expect(JSON.stringify(restored.snapshot).length).toBeGreaterThan(6_000_000);
   });
 
+  it.each(["missing", "duplicate", "extra", "mixed", "version"] as const)("rejects %s per-player paths", async problem => {
+    const bytes = await alter((_zip, manifest) => {
+      const p1 = manifest.entries.find((entry: { path: string }) => entry.path.endsWith("/p1.json"));
+      if (problem === "missing") manifest.entries = manifest.entries.filter((entry: object) => entry !== p1);
+      if (problem === "duplicate") manifest.entries.push(p1);
+      if (problem === "extra") manifest.entries.push({ ...p1, path: "data/settings/controls/p5.json" });
+      if (problem === "mixed") p1.path = "data/settings/controls.json";
+      if (problem === "version") p1.schemaVersion = 1;
+    });
+    await expect(decodeBackup(bytes)).rejects.toThrow("manifest");
+  });
+
+  it("rejects a conflict inside a later slot during staging", async () => {
+    const bytes = await alter(async (zip, manifest) => {
+      const path = "data/settings/controls/p3.json";
+      const mapping = JSON.parse(await zip.file(path)!.async("string"));
+      mapping.bindings.a = mapping.bindings.b;
+      const data = new TextEncoder().encode(JSON.stringify(mapping));
+      zip.file(path, data, { createFolders: false });
+      manifest.entries.find((entry: { path: string }) => entry.path === path).byteLength = data.length;
+    });
+    await expect(decodeBackup(bytes)).rejects.toThrow(/P3 Controls.*assigned more than once/);
+  });
+
   it("rejects stage incompatibility and invalid control conflicts on restore", async () => {
     const bad = snapshot(); bad.save.arenas[0].floor = "assets/missing.glb";
     await expect(encodeBackup(bad)).rejects.toThrow("does not fit");
-    const settings = snapshot(); settings.settings.controls.bindings.a = ["ArrowUp"];
+    const settings = snapshot(); settings.settings.controls[0].bindings.a = ["ArrowUp"];
     await expect(encodeBackup(settings)).rejects.toThrow("more than once");
   });
 });

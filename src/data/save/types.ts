@@ -7,18 +7,18 @@
  */
 import type { ArenaData } from "../arenas";
 import type { ArenaDraft } from "../arenaDraft";
-import type { ControlMapping } from "../controls";
+import type { PlayerControlMappings } from "../controls";
 import type { AudioSettings } from "../../audio/menuAudio";
 
 // Database upgrades, component schemas and portable formats evolve separately.
 export const DATABASE_VERSION = 2;
-export const WORKSPACE_VERSION = 2;
+export const WORKSPACE_VERSION = 3;
 export const FORMAT_VERSION = 2;
-export const COMPONENTS = { controls: 1, audio: 1, preferences: 1, arenas: 1, drafts: 1, images: 1 } as const;
+export const COMPONENTS = { controls: 2, audio: 1, preferences: 1, arenas: 1, drafts: 1, images: 1 } as const;
 export type Component = keyof typeof COMPONENTS;
 
 export interface GlobalSettings {
-  controls: ControlMapping;
+  controls: PlayerControlMappings;
   audio: AudioSettings;
   preferences: { remindOnExit: boolean };
 }
@@ -82,8 +82,8 @@ export interface BackupSnapshot {
   images: Map<string, Blob>;
 }
 
-export interface BackupEntry { path: string; component: Component; schemaVersion: 1; byteLength: number }
-export interface BackupImageEntry extends BackupEntry { component: "images"; id: string; mime: ImageMime; width: number; height: number }
+export interface BackupEntry { path: string; component: Component; schemaVersion: 1 | 2; byteLength: number }
+export interface BackupImageEntry extends BackupEntry { component: "images"; schemaVersion: 1; id: string; mime: ImageMime; width: number; height: number }
 
 export interface BackupManifest {
   format: "virtual-pro-grappler";
@@ -95,6 +95,13 @@ export interface BackupManifest {
   components: typeof COMPONENTS;
   entries: (BackupEntry | BackupImageEntry)[];
 }
+
+type LegacyComponents = Omit<typeof COMPONENTS, "controls"> & { controls: 1 };
+type LegacyManifest = Omit<BackupManifest, "formatVersion" | "components">;
+
+export type BackupManifestV1 = LegacyManifest & { formatVersion: 1; components: Omit<LegacyComponents, "images"> };
+export type BackupManifestV2ControlsV1 = LegacyManifest & { formatVersion: 2; components: LegacyComponents };
+export type ReadableBackupManifest = BackupManifest | BackupManifestV1 | BackupManifestV2ControlsV1;
 
 const MiB = 1024 * 1024;
 

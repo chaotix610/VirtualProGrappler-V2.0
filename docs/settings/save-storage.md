@@ -17,8 +17,8 @@ Database `vpg-player-data`, IndexedDB upgrade version **2**, has three stores:
 Records group content by save. There are no secondary indexes; at most 20
 saves, 100 custom arenas and 64 imported images per save are supported.
 Upgrading from version 1 creates only the `images` store and keeps existing
-records. The stored workspace stays schema version 1 until its next commit;
-loading migrates it explicitly (below) and that commit writes version 2.
+records. Current workspace data uses schema version **3**. Loading a legacy
+workspace produces a migrated view. The next successful commit writes version 3.
 
 Startup obtains the origin's `vpg-player-data-writer` Web Lock for the page's
 lifetime, opens/validates the database and creates the first save if needed.
@@ -99,9 +99,15 @@ texture-slot membership, asset existence, save/arena IDs, recovery references,
 library limits and imported-image references. Unsupported fields/components fail.
 
 Workspace version 1 migrates by adding an empty image library to each save.
+Versions 1 and 2 preserve the saved control profile as P1 and initialize P2–P4
+with Standard Gamepad bindings. Fresh workspaces give P1 both Keyboard & Mouse
+and Standard Gamepad bindings. Device assignments belong to the current session
+and are absent from IndexedDB and portable backups.
+
 Legacy `vpg-control-mappings` and `vpg-audio` are read only when no database
-workspace exists. Partial control mappings preserve explicit empty arrays;
-explicit assignments take precedence over missing controls' default inputs.
+workspace exists. Partial control mappings use the keyboard defaults as their
+P1 baseline. Explicit assignments and empty arrays take precedence over the
+defaults for omitted controls.
 Legacy keys remain available, but are never reapplied over committed settings.
 Invalid legacy JSON falls back to defaults and reports a migration message.
 
@@ -118,9 +124,10 @@ contains format `virtual-pro-grappler`, `formatVersion: 2`, package
 component versions and an inventory. Database upgrade version, workspace
 version, portable version and component versions are independent.
 
-Components **controls, audio, preferences, arenas, drafts and images** are all
-version **1**. Required global entries live in
-`data/settings/{controls,audio,preferences}.json`; custom arenas use
+The controls component uses version **2** and stores one profile per slot at
+`data/settings/controls/p1.json` through `data/settings/controls/p4.json`.
+Audio, preferences, arenas, drafts and images use version **1**. Audio and
+preferences live in `data/settings/{audio,preferences}.json`. Custom arenas use
 `data/environments/arenas/<id>.json`; the optional recovery record uses
 `drafts/arenas/editor.json`. The whole library, including unused images, is in
 `data/images/library.json` with each image's bytes at
@@ -144,9 +151,11 @@ Entries extract sequentially. Each image's SHA-256 must equal its name and
 inventory ID, and its header must match the recorded format and dimensions; the
 library and the image files must describe the same bytes one for one. Staging
 then decodes every image in the browser and compares its decoded size before
-offering the restore. Version 1 backups are validated against their frozen
-manifest schema and restore with an empty library; newer formats/components are
-rejected in full.
+offering the restore. Historical format 1 and format 2 backups with controls 1
+use their frozen manifest schemas and legacy `data/settings/controls.json`.
+Format 1 restores with an empty library. An opt-in global settings restore from
+either historical format keeps the archived P1 profile and sets P2–P4 to the
+Standard Gamepad defaults. Unknown version combinations are rejected.
 
 Restore stages all extraction, hashing, decoding, schemas and references before
 opening a write transaction. The default creates and activates a new UUID with

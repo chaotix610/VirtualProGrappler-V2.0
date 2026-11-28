@@ -387,6 +387,13 @@ export class StrikePreview {
     return false;
   }
 
+  cancelPendingDecision(w: Wrestler, match: Match): void {
+    if ((w.state === STATE.WEAK_STRIKE && this.combat.strikes.isPending(w)) ||
+      (w.state === STATE.GRAPPLE_ATTEMPT && this.grapples.grabAttempt(w)?.strong === null)) {
+      match.setState(w, STATE.STANDING);
+    }
+  }
+
   canStartSandboxPin(actor:Wrestler):boolean {
     const body=actor.body,target=body?.focus;
     return Boolean(actor.state===STATE.STANDING && !actor.engagement && body && target?.body?.available
