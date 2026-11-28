@@ -1,0 +1,1821 @@
+{
+ "status": "proposed_pending_approval",
+ "package": "I - back and corner lock-ups, turnbuckle move placements, 107 block and 108/109 grab counters",
+ "review_date": "2026-11-27",
+ "base_commit": "0804eb00",
+ "evidence": "docs/animations/back-corner-counter-packet.md; analysis.json (sections noted per entry); screenshots/*.jpg",
+ "rule_boundary": "Nothing here is applied. data/, src/, tests/, dist/ and the catalog are unchanged. Identities, CSV timing and GLB measurements are verified facts. Every placement, timing stand-in, end turn, anchor and selector below is a proposal that needs user approval (packet decisions) and an UNVERIFIED marker in code. No placement carries `raw`: none is a recovered source value.",
+ "conventions": {
+  "units": "metres in placements, game units (1 unit = 1 cm) in contact distances",
+  "placement": "receiver root relative to the actor root in actor-local metres (x, z) plus yaw about +Y",
+  "end_turn": "engine endTurn = -end_turn_units * 360 / 4096 (cc155344)",
+  "handoff": "root-motion semantics of AnimationPlayer/PairedMoves; headings 0, 90, 180, 275",
+  "ring": "rope corner (230, 230), post (280, 280), stuck-in-corner root 56.6 units inside the corner on the diagonal"
+ },
+ "animation_file_map_additions": [
+  {
+   "file": 11909,
+   "clipId": "lock-up-actor-kind-3",
+   "use": "back lock-up loop, actor (behind)",
+   "decision": 1
+  },
+  {
+   "file": 11910,
+   "clipId": "lock-up-target-kind-3",
+   "use": "back lock-up loop, target (in front)",
+   "decision": 1
+  },
+  {
+   "file": 11911,
+   "clipId": "lock-up-actor-kind-9",
+   "use": "back lock-up release, actor",
+   "decision": 1
+  },
+  {
+   "file": 11912,
+   "clipId": "lock-up-target-kind-9",
+   "use": "back lock-up release, target (turns 180 to face the actor)",
+   "decision": 1
+  },
+  {
+   "file": 11913,
+   "clipId": "PROPOSED: front-turnbuckle-lock-up-actor-11913",
+   "use": "corner (turnbuckle) front lock-up loop, actor",
+   "decision": 7,
+   "note": "no catalog entry today (unidentified/named-by-similarity/front-special-grapple-11913.glb); needs a catalog entry first"
+  },
+  {
+   "file": 11914,
+   "clipId": "stuck-in-the-corner-11914",
+   "use": "corner front lock-up loop, target (code-7 slumped pose)",
+   "decision": 7
+  },
+  {
+   "file": 11917,
+   "clipId": "lock-up-actor-kind-7",
+   "use": "corner (turnbuckle) back lock-up loop, actor",
+   "decision": 8
+  },
+  {
+   "file": 11918,
+   "clipId": "lock-up-target-kind-7",
+   "use": "corner back lock-up loop, target (code-8, bent over the turnbuckle)",
+   "decision": 8
+  },
+  {
+   "file": 11919,
+   "clipId": "lock-up-actor-kind-10",
+   "use": "corner back lock-up release, actor (backs off 1.49 m)",
+   "decision": 8
+  },
+  {
+   "file": 11920,
+   "clipId": "lock-up-target-kind-10",
+   "use": "corner back lock-up release, target (stays in the corner)",
+   "decision": 8
+  }
+ ],
+ "catalog_entries_needed": [
+  {
+   "file": 11913,
+   "path": "unidentified/named-by-similarity/front-special-grapple-11913.glb",
+   "proposed_id": "front-turnbuckle-lock-up-actor-11913",
+   "role": "actor",
+   "pair": {
+    "target_id": "stuck-in-the-corner-11914",
+    "target_path": "shared/turnbuckle/corner/stuck-in-the-corner-11914.glb"
+   },
+   "evidence": "embedded id 11913; every front-turnbuckle move actor frame 0 is 1-8 cm from its frame 0 (analysis.json pose_identity)",
+   "decision": 7
+  }
+ ],
+ "shared_pair_placements": {
+  "schema_note": "needs a narrow schema exception like shared_front_lockup (pair + placement, raw forbidden)",
+  "entries": [
+   {
+    "id": "lock-up-target-kind-3",
+    "file": 11910,
+    "pair_actor": "lock-up-actor-kind-3",
+    "placement": {
+     "translation_m": [
+      0.0,
+      0,
+      0.7
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "likely",
+     "note": "Blender BVH core-free 0/31 with waist-wrap contact 31/31; target pelvis 0.41 m ahead"
+    },
+    "decision": 1
+   },
+   {
+    "id": "lock-up-target-kind-9",
+    "file": 11912,
+    "pair_actor": "lock-up-actor-kind-9",
+    "placement": {
+     "translation_m": [
+      0.0,
+      0,
+      0.7
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "likely",
+     "note": "shares the back lock-up origin; core-free 0/39"
+    },
+    "end_turn_deg_engine": 180.0,
+    "end_turn_status": "UNVERIFIED (no CSV row); GLB end facing measured",
+    "decision": 2
+   },
+   {
+    "id": "stuck-in-the-corner-11914",
+    "file": 11914,
+    "pair_actor": "front-turnbuckle-lock-up-actor-11913",
+    "placement": {
+     "translation_m": [
+      0.0,
+      0,
+      0.7
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "likely",
+     "note": "smallest core-free separation on x=0/180, grip 31/31; every front flurry move aligns here (1.1-1.7 cm)"
+    },
+    "decision": 7
+   },
+   {
+    "id": "lock-up-target-kind-7",
+    "file": 11918,
+    "pair_actor": "lock-up-actor-kind-7",
+    "placement": {
+     "translation_m": [
+      0.0,
+      0,
+      0.38
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "likely",
+     "note": "core-free 0/25, grip 25/25; turnbuckle-back Forearm Smash frame 0 is identical (0.0 cm)"
+    },
+    "decision": 8
+   },
+   {
+    "id": "lock-up-target-kind-10",
+    "file": 11920,
+    "pair_actor": "lock-up-actor-kind-10",
+    "placement": {
+     "translation_m": [
+      0.0,
+      0,
+      0.38
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "likely",
+     "note": "shares the corner back lock-up origin; core-free 0/43"
+    },
+    "end_turn_deg_engine": 180.0,
+    "end_turn_status": "UNVERIFIED (no CSV row); target ends standing, facing the actor",
+    "decision": 9
+   },
+   {
+    "id": "grapple-attempt-countered-11859",
+    "file": 11859,
+    "pair_actor": "countering-a-grapple-attempt-11858",
+    "placement": {
+     "translation_m": [
+      0.0,
+      0,
+      0.62
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "hypothesis",
+     "note": "smallest core-free separation on x=0/180 (contact on frames 0-4 and 15-16); see decision 13 for the snap"
+    },
+    "decision": 13
+   },
+   {
+    "id": "grapple-attempt-countered-11882",
+    "file": 11882,
+    "pair_actor": "countering-a-grapple-attempt-11881",
+    "placement": {
+     "translation_m": [
+      0.0,
+      0,
+      0.62
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "hypothesis",
+     "note": "byte-identical animation data to 11858/11859"
+    },
+    "decision": 13
+   }
+  ]
+ },
+ "timing": {
+  "note": "UNVERIFIED stand-ins use GLB played half-frames, never presented as CSV timing",
+  "clips": [
+   {
+    "file": 11909,
+    "clipId": "lock-up-actor-kind-3",
+    "path": "shared/grappling/lock-up/lock-up-actor-kind-3.glb",
+    "use": "back lock-up loop",
+    "in_animation_file_map": false,
+    "played_half_frames": 30,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 30,
+     "stand_in_rule": "GLB played half-frames (UNVERIFIED)"
+    },
+    "proposed_playback": {
+     "loop": true,
+     "rootMotion": false,
+     "endCode": 0
+    }
+   },
+   {
+    "file": 11910,
+    "clipId": "lock-up-target-kind-3",
+    "path": "shared/grappling/lock-up/lock-up-target-kind-3.glb",
+    "use": "back lock-up loop",
+    "in_animation_file_map": false,
+    "played_half_frames": 30,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 30,
+     "stand_in_rule": "GLB played half-frames (UNVERIFIED)"
+    },
+    "proposed_playback": {
+     "loop": true,
+     "rootMotion": false,
+     "endCode": 0
+    }
+   },
+   {
+    "file": 11911,
+    "clipId": "lock-up-actor-kind-9",
+    "path": "shared/grappling/lock-up/lock-up-actor-kind-9.glb",
+    "use": "back release",
+    "in_animation_file_map": false,
+    "played_half_frames": 38,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 38,
+     "stand_in_rule": "GLB played half-frames (UNVERIFIED)"
+    },
+    "proposed_playback": {
+     "loop": false,
+     "rootMotion": true,
+     "endCode": "1 -> 48",
+     "endTurnDeg": 0.0
+    }
+   },
+   {
+    "file": 11912,
+    "clipId": "lock-up-target-kind-9",
+    "path": "shared/grappling/lock-up/lock-up-target-kind-9.glb",
+    "use": "back release",
+    "in_animation_file_map": false,
+    "played_half_frames": 38,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 38,
+     "stand_in_rule": "GLB played half-frames (UNVERIFIED)"
+    },
+    "proposed_playback": {
+     "loop": false,
+     "rootMotion": true,
+     "endCode": "1 -> 48",
+     "endTurnDeg": 180.0
+    }
+   },
+   {
+    "file": 11913,
+    "clipId": null,
+    "path": "unidentified/named-by-similarity/front-special-grapple-11913.glb",
+    "use": "corner front lock-up loop",
+    "in_animation_file_map": false,
+    "played_half_frames": 30,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 30,
+     "stand_in_rule": "GLB played half-frames (UNVERIFIED)"
+    },
+    "proposed_playback": {
+     "loop": true,
+     "rootMotion": false,
+     "endCode": 0
+    }
+   },
+   {
+    "file": 11914,
+    "clipId": "stuck-in-the-corner-11914",
+    "path": "shared/turnbuckle/corner/stuck-in-the-corner-11914.glb",
+    "use": "corner front lock-up loop",
+    "in_animation_file_map": false,
+    "played_half_frames": 30,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 30,
+     "stand_in_rule": "GLB played half-frames (UNVERIFIED)"
+    },
+    "proposed_playback": {
+     "loop": true,
+     "rootMotion": false,
+     "endCode": 0
+    }
+   },
+   {
+    "file": 11917,
+    "clipId": "lock-up-actor-kind-7",
+    "path": "shared/grappling/lock-up/lock-up-actor-kind-7.glb",
+    "use": "corner back lock-up loop",
+    "in_animation_file_map": false,
+    "played_half_frames": 24,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 24,
+     "stand_in_rule": "GLB played half-frames (UNVERIFIED)"
+    },
+    "proposed_playback": {
+     "loop": true,
+     "rootMotion": false,
+     "endCode": 0
+    }
+   },
+   {
+    "file": 11918,
+    "clipId": "lock-up-target-kind-7",
+    "path": "shared/grappling/lock-up/lock-up-target-kind-7.glb",
+    "use": "corner back lock-up loop",
+    "in_animation_file_map": false,
+    "played_half_frames": 24,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 24,
+     "stand_in_rule": "GLB played half-frames (UNVERIFIED)"
+    },
+    "proposed_playback": {
+     "loop": true,
+     "rootMotion": false,
+     "endCode": 0
+    }
+   },
+   {
+    "file": 11919,
+    "clipId": "lock-up-actor-kind-10",
+    "path": "shared/grappling/lock-up/lock-up-actor-kind-10.glb",
+    "use": "corner back release",
+    "in_animation_file_map": false,
+    "played_half_frames": 42,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 42,
+     "stand_in_rule": "GLB played half-frames (UNVERIFIED)"
+    },
+    "proposed_playback": {
+     "loop": false,
+     "rootMotion": true,
+     "endCode": "1 -> 48",
+     "endTurnDeg": 0.0
+    }
+   },
+   {
+    "file": 11920,
+    "clipId": "lock-up-target-kind-10",
+    "path": "shared/grappling/lock-up/lock-up-target-kind-10.glb",
+    "use": "corner back release",
+    "in_animation_file_map": false,
+    "played_half_frames": 42,
+    "timing": {
+     "source": "UNVERIFIED: no row in nm-engine-animations.csv or nm-move-timing.csv",
+     "stand_in_length_updates": 42,
+     "stand_in_rule": "GLB played half-frames (UNVERIFIED)"
+    },
+    "proposed_playback": {
+     "loop": false,
+     "rootMotion": true,
+     "endCode": "1 -> 48",
+     "endTurnDeg": 180.0
+    }
+   },
+   {
+    "file": 11858,
+    "clipId": "countering-a-grapple-attempt-11858",
+    "path": "shared/grappling/lock-up/countering-a-grapple-attempt-11858.glb",
+    "use": "108 grab counter, blocker",
+    "in_animation_file_map": true,
+    "played_half_frames": 16,
+    "timing": {
+     "source": "nm-engine-animations.csv (verified)",
+     "length_updates": 17,
+     "end_code": 1,
+     "end_code_next_state": "48 back to stance",
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_units": 0
+    }
+   },
+   {
+    "file": 11859,
+    "clipId": "grapple-attempt-countered-11859",
+    "path": "shared/grappling/lock-up/grapple-attempt-countered-11859.glb",
+    "use": "109 countered grabber",
+    "in_animation_file_map": true,
+    "played_half_frames": 16,
+    "timing": {
+     "source": "nm-engine-animations.csv (verified)",
+     "length_updates": 17,
+     "end_code": 3,
+     "end_code_next_state": "51 doubled over",
+     "end_turn_deg_engine": 0.35,
+     "csv_end_turn_units": -4
+    }
+   },
+   {
+    "file": 11881,
+    "clipId": "countering-a-grapple-attempt-11881",
+    "path": "shared/grappling/lock-up/countering-a-grapple-attempt-11881.glb",
+    "use": "108 copy",
+    "in_animation_file_map": true,
+    "played_half_frames": 16,
+    "timing": {
+     "source": "nm-engine-animations.csv (verified)",
+     "length_updates": 17,
+     "end_code": 1,
+     "end_code_next_state": "48 back to stance",
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_units": 0
+    }
+   },
+   {
+    "file": 11882,
+    "clipId": "grapple-attempt-countered-11882",
+    "path": "shared/grappling/lock-up/grapple-attempt-countered-11882.glb",
+    "use": "109 copy",
+    "in_animation_file_map": true,
+    "played_half_frames": 16,
+    "timing": {
+     "source": "nm-engine-animations.csv (verified)",
+     "length_updates": 17,
+     "end_code": 3,
+     "end_code_next_state": "51 doubled over",
+     "end_turn_deg_engine": 0.35,
+     "csv_end_turn_units": -4
+    }
+   },
+   {
+    "file": 11877,
+    "clipId": "blocking-a-grapple-attempt-kind-2",
+    "path": "shared/grappling/lock-up/blocking-a-grapple-attempt-kind-2.glb",
+    "use": "107 block kind 2",
+    "in_animation_file_map": true,
+    "played_half_frames": 19,
+    "timing": {
+     "source": "nm-engine-animations.csv (verified)",
+     "length_updates": 19,
+     "end_code": 1,
+     "end_code_next_state": "48 back to stance",
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_units": 0
+    }
+   },
+   {
+    "file": 11878,
+    "clipId": "blocking-a-grapple-attempt-kind-1",
+    "path": "shared/grappling/lock-up/blocking-a-grapple-attempt-kind-1.glb",
+    "use": "107 block kind 1 (provisional in strikePreview.ts)",
+    "in_animation_file_map": true,
+    "played_half_frames": 19,
+    "timing": {
+     "source": "nm-engine-animations.csv (verified)",
+     "length_updates": 19,
+     "end_code": 1,
+     "end_code_next_state": "48 back to stance",
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_units": 0
+    }
+   },
+   {
+    "file": 11879,
+    "clipId": "blocking-a-grapple-attempt-11879",
+    "path": "shared/grappling/lock-up/blocking-a-grapple-attempt-11879.glb",
+    "use": "block #1",
+    "in_animation_file_map": true,
+    "played_half_frames": 14,
+    "timing": {
+     "source": "nm-engine-animations.csv (verified)",
+     "length_updates": 15,
+     "end_code": 1,
+     "end_code_next_state": "48 back to stance",
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_units": 0
+    }
+   },
+   {
+    "file": 11880,
+    "clipId": "blocking-a-grapple-attempt-11880",
+    "path": "shared/grappling/lock-up/blocking-a-grapple-attempt-11880.glb",
+    "use": "block #2",
+    "in_animation_file_map": true,
+    "played_half_frames": 14,
+    "timing": {
+     "source": "nm-engine-animations.csv (verified)",
+     "length_updates": 15,
+     "end_code": 1,
+     "end_code_next_state": "48 back to stance",
+     "end_turn_deg_engine": 0.0,
+     "csv_end_turn_units": 0
+    }
+   }
+  ]
+ },
+ "back_grapple_move_placements": {
+  "scope": "the 14 verified back moves of The Rock, Steve Austin, Undertaker and Kane (slots 73-81) and fixed slot 161",
+  "category_proposal": {
+   "translation_m": [
+    0.0,
+    0,
+    0.39
+   ],
+   "yaw_degrees": 0.0,
+   "rotation_xyzw": [
+    0,
+    0.0,
+    0,
+    1.0
+   ],
+   "status": "hypothesis",
+   "note": "replace [0, 0, 0.16] (inferred/hypothesis) on verified entries only; the other back-grapple targets stay unreviewed"
+  },
+  "entries": [
+   {
+    "id": "falling-back-drop-target",
+    "file": 14381,
+    "move": "Falling Back Drop",
+    "current_catalog": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0.0,
+     "status": "hypothesis",
+     "source_bytes": {
+      "turn_units": 0,
+      "distance_units": 16
+     }
+    },
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.39
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "hypothesis",
+     "note": "frame-0 alignment to the back lock-up receiver (category); see decision 4"
+    },
+    "per_move_alignment": [
+     -0.01,
+     0.33,
+     2.0
+    ],
+    "proposal_note": "the inferred translation must not carry the source bytes; move {turn_units: 0, distance_units: 16} out of `placement` into a note (decision 4)"
+   },
+   {
+    "id": "shin-breaker-01-target",
+    "file": 14443,
+    "move": "Shin Breaker 01",
+    "current_catalog": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0.0,
+     "status": "hypothesis",
+     "source_bytes": {
+      "turn_units": 0,
+      "distance_units": 16
+     }
+    },
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.39
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "hypothesis",
+     "note": "frame-0 alignment to the back lock-up receiver (category); see decision 4"
+    },
+    "per_move_alignment": [
+     0.01,
+     0.39,
+     -4.0
+    ],
+    "proposal_note": "the inferred translation must not carry the source bytes; move {turn_units: 0, distance_units: 16} out of `placement` into a note (decision 4)"
+   },
+   {
+    "id": "surfboard-stretch-back-weak-target",
+    "file": 14405,
+    "move": "Surfboard Stretch",
+    "current_catalog": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0.0,
+     "status": "hypothesis",
+     "source_bytes": {
+      "turn_units": 0,
+      "distance_units": 16
+     }
+    },
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.39
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "hypothesis",
+     "note": "frame-0 alignment to the back lock-up receiver (category); see decision 4"
+    },
+    "per_move_alignment": [
+     -0.01,
+     0.37,
+     2.0
+    ],
+    "proposal_note": "the inferred translation must not carry the source bytes; move {turn_units: 0, distance_units: 16} out of `placement` into a note (decision 4)"
+   },
+   {
+    "id": "atomic-drop-target",
+    "file": 14383,
+    "move": "Atomic Drop",
+    "current_catalog": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0.0,
+     "status": "hypothesis",
+     "source_bytes": {
+      "turn_units": 0,
+      "distance_units": 16
+     }
+    },
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.39
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "hypothesis",
+     "note": "frame-0 alignment to the back lock-up receiver (category); see decision 4"
+    },
+    "per_move_alignment": [
+     -0.0,
+     0.39,
+     0.0
+    ],
+    "proposal_note": "the inferred translation must not carry the source bytes; move {turn_units: 0, distance_units: 16} out of `placement` into a note (decision 4)"
+   },
+   {
+    "id": "reverse-ddt-02-target",
+    "file": 14481,
+    "move": "Reverse DDT 02",
+    "current_catalog": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0.0,
+     "status": "hypothesis",
+     "source_bytes": {
+      "turn_units": 0,
+      "distance_units": 16
+     }
+    },
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.39
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "hypothesis",
+     "note": "frame-0 alignment to the back lock-up receiver (category); see decision 4"
+    },
+    "per_move_alignment": [
+     -0.01,
+     0.39,
+     4.0
+    ],
+    "proposal_note": "the inferred translation must not carry the source bytes; move {turn_units: 0, distance_units: 16} out of `placement` into a note (decision 4)"
+   },
+   {
+    "id": "forearm-smash-back-weak-target",
+    "file": 14441,
+    "move": "Forearm Smash",
+    "current_catalog": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0.0,
+     "status": "hypothesis",
+     "source_bytes": {
+      "turn_units": 0,
+      "distance_units": 16
+     }
+    },
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.39
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "hypothesis",
+     "note": "frame-0 alignment to the back lock-up receiver (category); see decision 4"
+    },
+    "per_move_alignment": [
+     -0.01,
+     0.39,
+     2.0
+    ],
+    "proposal_note": "the inferred translation must not carry the source bytes; move {turn_units: 0, distance_units: 16} out of `placement` into a note (decision 4)"
+   },
+   {
+    "id": "school-boy-target",
+    "file": 14415,
+    "move": "School Boy",
+    "current_catalog": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0.0,
+     "status": "hypothesis",
+     "source_bytes": {
+      "turn_units": 0,
+      "distance_units": 16
+     }
+    },
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.39
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "hypothesis",
+     "note": "frame-0 alignment to the back lock-up receiver (category); see decision 4"
+    },
+    "per_move_alignment": [
+     -0.0,
+     0.4,
+     0.0
+    ],
+    "proposal_note": "the inferred translation must not carry the source bytes; move {turn_units: 0, distance_units: 16} out of `placement` into a note (decision 4)"
+   },
+   {
+    "id": "big-clothesline-target",
+    "file": 14483,
+    "move": "Big Clothesline",
+    "current_catalog": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0.0,
+     "status": "hypothesis",
+     "source_bytes": {
+      "turn_units": 0,
+      "distance_units": 16
+     }
+    },
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.39
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "hypothesis",
+     "note": "frame-0 alignment to the back lock-up receiver (category); see decision 4"
+    },
+    "per_move_alignment": [
+     -0.0,
+     0.38,
+     2.0
+    ],
+    "proposal_note": "the inferred translation must not carry the source bytes; move {turn_units: 0, distance_units: 16} out of `placement` into a note (decision 4)"
+   },
+   {
+    "id": "rear-naked-choke-back-strong-target",
+    "file": 14619,
+    "move": "Rear Naked Choke",
+    "current_catalog": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0.0,
+     "status": "hypothesis",
+     "source_bytes": {
+      "turn_units": 0,
+      "distance_units": 16
+     }
+    },
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.39
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "hypothesis",
+     "note": "frame-0 alignment to the back lock-up receiver (category); see decision 4"
+    },
+    "per_move_alignment": [
+     -0.0,
+     0.39,
+     1.0
+    ],
+    "proposal_note": "the inferred translation must not carry the source bytes; move {turn_units: 0, distance_units: 16} out of `placement` into a note (decision 4)"
+   },
+   {
+    "id": "abdominal-stretch-back-weak-target",
+    "file": 14395,
+    "move": "Abdominal Stretch",
+    "current_catalog": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0.0,
+     "status": "hypothesis",
+     "source_bytes": {
+      "turn_units": 0,
+      "distance_units": 16
+     }
+    },
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.39
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "hypothesis",
+     "note": "frame-0 alignment to the back lock-up receiver (category); see decision 4"
+    },
+    "per_move_alignment": [
+     0.01,
+     0.36,
+     -3.0
+    ],
+    "proposal_note": "the inferred translation must not carry the source bytes; move {turn_units: 0, distance_units: 16} out of `placement` into a note (decision 4)"
+   },
+   {
+    "id": "sideslam-target",
+    "file": 14435,
+    "move": "Sideslam",
+    "current_catalog": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0.0,
+     "status": "hypothesis",
+     "source_bytes": {
+      "turn_units": 0,
+      "distance_units": 16
+     }
+    },
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.39
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "hypothesis",
+     "note": "frame-0 alignment to the back lock-up receiver (category); see decision 4"
+    },
+    "per_move_alignment": [
+     0.01,
+     0.39,
+     -4.0
+    ],
+    "proposal_note": "the inferred translation must not carry the source bytes; move {turn_units: 0, distance_units: 16} out of `placement` into a note (decision 4)"
+   },
+   {
+    "id": "sleeper-hold-back-weak-target",
+    "file": 14385,
+    "move": "Sleeper Hold",
+    "current_catalog": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0.0,
+     "status": "hypothesis",
+     "source_bytes": {
+      "turn_units": 0,
+      "distance_units": 16
+     }
+    },
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.39
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "hypothesis",
+     "note": "frame-0 alignment to the back lock-up receiver (category); see decision 4"
+    },
+    "per_move_alignment": [
+     0.0,
+     0.38,
+     0.0
+    ],
+    "proposal_note": "the inferred translation must not carry the source bytes; move {turn_units: 0, distance_units: 16} out of `placement` into a note (decision 4)"
+   },
+   {
+    "id": "reverse-suplex-back-strong-target",
+    "file": 14433,
+    "move": "Reverse Suplex",
+    "current_catalog": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0.0,
+     "status": "hypothesis",
+     "source_bytes": {
+      "turn_units": 0,
+      "distance_units": 16
+     }
+    },
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.39
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "hypothesis",
+     "note": "frame-0 alignment to the back lock-up receiver (category); see decision 4"
+    },
+    "per_move_alignment": [
+     -0.01,
+     0.35,
+     4.0
+    ],
+    "proposal_note": "the inferred translation must not carry the source bytes; move {turn_units: 0, distance_units: 16} out of `placement` into a note (decision 4)"
+   },
+   {
+    "id": "historic-back-drop-target",
+    "file": 17163,
+    "move": "Historic Back Drop (161 giant)",
+    "current_catalog": {
+     "translation_m": null,
+     "yaw_degrees": null,
+     "status": null,
+     "source_bytes": null
+    },
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.39
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "hypothesis",
+     "note": "frame-0 alignment to the back lock-up receiver (category); see decision 4"
+    },
+    "per_move_alignment": [
+     -0.01,
+     0.41,
+     2.0
+    ],
+    "proposal_note": "the inferred translation must not carry the source bytes; move {turn_units: 0, distance_units: 16} out of `placement` into a note (decision 4)"
+   }
+  ],
+  "decision": 4
+ },
+ "back_reversal_placements": {
+  "entries": [
+   {
+    "id": "counter-elbow-strike-target",
+    "file": 14764,
+    "move": "Counter Elbow Strike (84)",
+    "proposed": {
+     "translation_m": [
+      -0.01,
+      0,
+      -0.84
+     ],
+     "yaw_degrees": 2.0,
+     "rotation_xyzw": [
+      0,
+      0.0174524064,
+      0,
+      0.9998476952
+     ],
+     "status": "hypothesis",
+     "note": "attacker behind the defender; frame-0 alignment"
+    },
+    "handoff_cm": {
+     "defender": 4.6,
+     "attacker": 2.8
+    }
+   },
+   {
+    "id": "counter-grapple-target",
+    "file": 14768,
+    "move": "Counter Grapple (85)",
+    "proposed": {
+     "translation_m": [
+      -0.01,
+      0,
+      -0.78
+     ],
+     "yaw_degrees": 2.0,
+     "rotation_xyzw": [
+      0,
+      0.0174524064,
+      0,
+      0.9998476952
+     ],
+     "status": "hypothesis",
+     "note": "attacker behind the defender; frame-0 alignment"
+    },
+    "handoff_cm": {
+     "defender": 7.5,
+     "attacker": 5.3
+    }
+   },
+   {
+    "id": "counter-groin-kick-target",
+    "file": 14762,
+    "move": "Counter Groin Kick (85)",
+    "proposed": {
+     "translation_m": [
+      0.05,
+      0,
+      -0.85
+     ],
+     "yaw_degrees": -7.0,
+     "rotation_xyzw": [
+      0,
+      -0.0610485395,
+      0,
+      0.9981347984
+     ],
+     "status": "hypothesis",
+     "note": "attacker behind the defender; frame-0 alignment"
+    },
+    "handoff_cm": {
+     "defender": 4.8,
+     "attacker": 10.6
+    }
+   },
+   {
+    "id": "counter-russian-leg-sweep-target",
+    "file": 14770,
+    "move": "Counter Russian Leg Sweep (85)",
+    "proposed": {
+     "translation_m": [
+      0.01,
+      0,
+      -0.85
+     ],
+     "yaw_degrees": -2.0,
+     "rotation_xyzw": [
+      0,
+      -0.0174524064,
+      0,
+      0.9998476952
+     ],
+     "status": "hypothesis",
+     "note": "attacker behind the defender; frame-0 alignment"
+    },
+    "handoff_cm": {
+     "defender": 5.3,
+     "attacker": 4.9
+    }
+   },
+   {
+    "id": "hip-push-escape-from-a-throw-target",
+    "file": 17165,
+    "move": "Hip Push Escape (162 giant defender)",
+    "proposed": {
+     "translation_m": [
+      -0.01,
+      0,
+      -0.7
+     ],
+     "yaw_degrees": 4.0,
+     "rotation_xyzw": [
+      0,
+      0.0348994967,
+      0,
+      0.999390827
+     ],
+     "status": "hypothesis",
+     "note": "attacker behind the defender; frame-0 alignment"
+    },
+    "handoff_cm": {
+     "defender": 31.8,
+     "attacker": 8.0
+    }
+   }
+  ],
+  "decision": 5
+ },
+ "turnbuckle_move_placements": {
+  "scope": "Rock/Austin/Undertaker/Kane slots 108-139 and their derived reversals",
+  "entries": [
+   {
+    "id": "shoulder-thrusts-turnbuckle-front-weak-target",
+    "file": 15573,
+    "move": "Shoulder Thrusts",
+    "side": "front",
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.7
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "hypothesis",
+     "note": "corner front category (lock-up alignment)"
+    },
+    "status_note": "verified at this placement",
+    "decision": 10
+   },
+   {
+    "id": "eye-rake-on-ropes-target",
+    "file": 15533,
+    "move": "Eye Rake on Ropes",
+    "side": "front",
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.7
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "hypothesis",
+     "note": "corner front category (lock-up alignment)"
+    },
+    "status_note": "verified at this placement",
+    "decision": 10
+   },
+   {
+    "id": "knee-strikes-target",
+    "file": 15563,
+    "move": "Knee Strikes",
+    "side": "front",
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.7
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "hypothesis",
+     "note": "corner front category (lock-up alignment)"
+    },
+    "status_note": "verified at this placement",
+    "decision": 10
+   },
+   {
+    "id": "10-punch-target",
+    "file": 15521,
+    "move": "10 Punch",
+    "side": "front",
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.7
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "hypothesis",
+     "note": "corner front category (lock-up alignment)"
+    },
+    "status_note": "verified at this placement",
+    "decision": 10
+   },
+   {
+    "id": "foot-choke-target",
+    "file": 15511,
+    "move": "Foot Choke",
+    "side": "front",
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.7
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "hypothesis",
+     "note": "corner front category (lock-up alignment)"
+    },
+    "status_note": "verified at this placement",
+    "decision": 10
+   },
+   {
+    "id": "mudhole-stomping-target",
+    "file": 15559,
+    "move": "Mudhole Stomping",
+    "side": "front",
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.7
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "hypothesis",
+     "note": "corner front category (lock-up alignment)"
+    },
+    "status_note": "verified at this placement",
+    "decision": 10
+   },
+   {
+    "id": "walk-on-the-rope-target",
+    "file": 15561,
+    "move": "Walk on The Rope",
+    "side": "front",
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.7
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "hypothesis",
+     "note": "corner front category (lock-up alignment)"
+    },
+    "status_note": "verified at this placement",
+    "decision": 10
+   },
+   {
+    "id": "superplex-target",
+    "file": 15601,
+    "move": "Superplex",
+    "side": "front",
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.74
+     ],
+     "yaw_degrees": 170.0,
+     "rotation_xyzw": [
+      0,
+      0.9961946981,
+      0,
+      0.0871557427
+     ],
+     "status": "hypothesis",
+     "note": "elevated start: corner anchor and snap need decision 11"
+    },
+    "status_note": "defer unless decision 11 accepts the snap",
+    "decision": 11
+   },
+   {
+    "id": "super-rb-turnbuckle-front-strong-target",
+    "file": 15631,
+    "move": "Super RB",
+    "side": "front",
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.86
+     ],
+     "yaw_degrees": 170.0,
+     "rotation_xyzw": [
+      0,
+      0.9961946981,
+      0,
+      0.0871557427
+     ],
+     "status": "hypothesis",
+     "note": "elevated start: corner anchor and snap need decision 11"
+    },
+    "status_note": "defer unless decision 11 accepts the snap",
+    "decision": 11
+   },
+   {
+    "id": "super-ddt-target",
+    "file": 15599,
+    "move": "Super DDT",
+    "side": "front",
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.76
+     ],
+     "yaw_degrees": 175.0,
+     "rotation_xyzw": [
+      0,
+      0.9990482216,
+      0,
+      0.0436193874
+     ],
+     "status": "hypothesis",
+     "note": "elevated start: corner anchor and snap need decision 11"
+    },
+    "status_note": "defer unless decision 11 accepts the snap",
+    "decision": 11
+   },
+   {
+    "id": "forearm-smash-turnbuckle-back-target",
+    "file": 15707,
+    "move": "Forearm Smash (turnbuckle back)",
+    "side": "back",
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.38
+     ],
+     "yaw_degrees": 0.0,
+     "rotation_xyzw": [
+      0,
+      0.0,
+      0,
+      1.0
+     ],
+     "status": "hypothesis",
+     "note": "corner back lock-up alignment"
+    },
+    "status_note": "verified at this placement",
+    "decision": 10
+   },
+   {
+    "id": "super-back-drop-turnbuckle-back-target",
+    "file": 15699,
+    "move": "Super Back Drop",
+    "side": "back",
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.72
+     ],
+     "yaw_degrees": 15.0,
+     "rotation_xyzw": [
+      0,
+      0.1305261922,
+      0,
+      0.9914448614
+     ],
+     "status": "hypothesis",
+     "note": "elevated start: corner anchor and snap need decision 11"
+    },
+    "status_note": "defer unless decision 11 accepts the snap",
+    "decision": 11
+   },
+   {
+    "id": "flury-reversal-1-of-4-hh-target",
+    "file": 15469,
+    "move": "Flurry reversal 1/4 HH",
+    "side": "reversal",
+    "proposed": {
+     "translation_m": [
+      -0.0,
+      0,
+      0.74
+     ],
+     "yaw_degrees": -177.0,
+     "rotation_xyzw": [
+      0,
+      -0.999657325,
+      0,
+      0.0261769483
+     ],
+     "status": "hypothesis",
+     "note": "continues the attacker at the t9 swap from Shoulder Thrusts"
+    },
+    "swap_cm": {
+     "defender": 3.0,
+     "attacker": 10.1
+    },
+    "decision": 12
+   },
+   {
+    "id": "flury-reversal-2-of-4-target",
+    "file": 15461,
+    "move": "Flurry reversal 2/4",
+    "side": "reversal",
+    "proposed": {
+     "translation_m": [
+      -0.0,
+      0,
+      0.76
+     ],
+     "yaw_degrees": -178.0,
+     "rotation_xyzw": [
+      0,
+      -0.9998476952,
+      0,
+      0.0174524064
+     ],
+     "status": "hypothesis",
+     "note": "continues the attacker at the t9 swap from Shoulder Thrusts"
+    },
+    "swap_cm": {
+     "defender": 4.4,
+     "attacker": 15.8
+    },
+    "decision": 12
+   },
+   {
+    "id": "flury-reversal-3-of-4-target",
+    "file": 15463,
+    "move": "Flurry reversal 3/4",
+    "side": "reversal",
+    "proposed": {
+     "translation_m": [
+      0.01,
+      0,
+      0.76
+     ],
+     "yaw_degrees": -175.0,
+     "rotation_xyzw": [
+      0,
+      -0.9990482216,
+      0,
+      0.0436193874
+     ],
+     "status": "hypothesis",
+     "note": "continues the attacker at the t9 swap from Shoulder Thrusts"
+    },
+    "swap_cm": {
+     "defender": 5.0,
+     "attacker": 14.2
+    },
+    "decision": 12
+   },
+   {
+    "id": "flury-reversal-4-of-4-target",
+    "file": 15465,
+    "move": "Flurry reversal 4/4",
+    "side": "reversal",
+    "proposed": {
+     "translation_m": [
+      0.0,
+      0,
+      0.75
+     ],
+     "yaw_degrees": -176.0,
+     "rotation_xyzw": [
+      0,
+      -0.999390827,
+      0,
+      0.0348994967
+     ],
+     "status": "hypothesis",
+     "note": "continues the attacker at the t9 swap from Shoulder Thrusts"
+    },
+    "swap_cm": {
+     "defender": 4.0,
+     "attacker": 13.9
+    },
+    "decision": 12
+   },
+   {
+    "id": "superplex-reversal-1-of-3-target",
+    "file": 15603,
+    "move": "Superplex reversal 1/3",
+    "side": "reversal",
+    "proposed": {
+     "translation_m": [
+      0.14,
+      0,
+      0.72
+     ],
+     "yaw_degrees": -170.0,
+     "rotation_xyzw": [
+      0,
+      -0.9961946981,
+      0,
+      0.0871557427
+     ],
+     "status": "hypothesis",
+     "note": "continues the attacker at the t9 swap from Superplex"
+    },
+    "swap_cm": {
+     "defender": 50.4,
+     "attacker": 10.2
+    },
+    "decision": 12
+   },
+   {
+    "id": "superplex-reversal-2-of-3-target",
+    "file": 15605,
+    "move": "Superplex reversal 2/3",
+    "side": "reversal",
+    "proposed": {
+     "translation_m": [
+      0.14,
+      0,
+      0.72
+     ],
+     "yaw_degrees": -169.0,
+     "rotation_xyzw": [
+      0,
+      -0.9953961984,
+      0,
+      0.0958457525
+     ],
+     "status": "hypothesis",
+     "note": "continues the attacker at the t9 swap from Superplex"
+    },
+    "swap_cm": {
+     "defender": 12.8,
+     "attacker": 10.3
+    },
+    "decision": 12
+   },
+   {
+    "id": "superplex-reversal-3-of-3-target",
+    "file": 15607,
+    "move": "Superplex reversal 3/3",
+    "side": "reversal",
+    "proposed": {
+     "translation_m": [
+      0.14,
+      0,
+      0.71
+     ],
+     "yaw_degrees": -171.0,
+     "rotation_xyzw": [
+      0,
+      -0.9969173337,
+      0,
+      0.0784590957
+     ],
+     "status": "hypothesis",
+     "note": "continues the attacker at the t9 swap from Superplex"
+    },
+    "swap_cm": {
+     "defender": 5.8,
+     "attacker": 9.3
+    },
+    "decision": 12
+   },
+   {
+    "id": "super-back-drop-turnbuckle-back-reversal-target",
+    "file": 15701,
+    "move": "Turnbuckle back reversal 1/1 (131/133)",
+    "side": "reversal",
+    "proposed": {
+     "translation_m": [
+      0.01,
+      0,
+      -0.43
+     ],
+     "yaw_degrees": -1.0,
+     "rotation_xyzw": [
+      0,
+      -0.0087265355,
+      0,
+      0.9999619231
+     ],
+     "status": "hypothesis",
+     "note": "continues the attacker at the t9 swap from Forearm Smash (turnbuckle back)"
+    },
+    "swap_cm": {
+     "defender": 3.3,
+     "attacker": 8.7
+    },
+    "decision": 12
+   },
+   {
+    "id": "reverse-frankensteiner-reversal-target",
+    "file": 15705,
+    "move": "Turnbuckle back reversal 1/1 (135/137)",
+    "side": "reversal",
+    "proposed": {
+     "translation_m": [
+      0.12,
+      0,
+      -0.36
+     ],
+     "yaw_degrees": -19.0,
+     "rotation_xyzw": [
+      0,
+      -0.1650476059,
+      0,
+      0.9862856015
+     ],
+     "status": "hypothesis",
+     "note": "continues the attacker at the t9 swap from Super Back Drop"
+    },
+    "swap_cm": {
+     "defender": 33.4,
+     "attacker": 8.2
+    },
+    "decision": 12
+   }
+  ]
+ },
+ "explicit_gaps": {
+  "front_corner_release": "no shared release clip for a front corner lock-up; 11915/11916 are byte copies of flurry reversal 4/4 (15465/15464)",
+  "spins_11929_11930_11937_11938_11933_11934": "identities and end arrangements measured; no selector traced (decision 6)",
+  "kind_8_11921_11924_and_kind_4_11925_11928": "pose-match the apron lock-ups (ringside-to-apron 145-147 and from-apron 149-151), not the corner (decision 7)",
+  "12438": "no pose match (>= 36 cm) to any corner, apron, double-team or test-of-strength frame 0; identity unresolved",
+  "slot_124_rock_kane": "filled with chop 13090/13091 (unidentified identical-to-known + strike); unreachable for reversal style 0 (n = 1 -> 125)",
+  "corner_entry_rule": "hold.turnbuckle currently keys off LOCATION.TURNBUCKLE (perched); the corner grab needs target state 23/24 (decision 7)"
+ }
+}
