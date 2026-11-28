@@ -85,6 +85,63 @@ interface ApronCorner {
   readonly direction: number;
   progress: number;
 }
+/** Read-only copy of one wall for CPU navigation (no live geometry references). */
+export interface WallAffordance {
+  readonly id: number;
+  readonly side: number;
+  readonly a: Readonly<Vec2>;
+  readonly b: Readonly<Vec2>;
+  readonly normal: Readonly<Vec2>;
+  readonly location: number;
+  readonly type: number;
+  readonly flags: number;
+}
+
+/** A wall the body currently contacts and the standing C-Up route it would take. */
+export interface WallContactAffordance extends WallAffordance {
+  /** `110`/`111` ring transit, `"step"`/`"table"` named gaps, or null when C-Up does nothing. */
+  readonly transit: 110 | 111 | "step" | "table" | null;
+}
+
+/** CPU-SPEC M10-03/M10-04: copied, per-turn movement affordances for one wrestler. */
+export interface LocomotionAffordances {
+  readonly surface: number;
+  readonly baseSide: number;
+  readonly contacts: readonly WallContactAffordance[];
+  /** Ring corner index (0..3) whose climb radius contains the pelvis, else null. */
+  readonly corner: number | null;
+  /** Straight-apron position, or null away from a straight apron segment. */
+  readonly apron: {
+    readonly side: number;
+    readonly along: number;
+    readonly limit: number;
+    readonly stepTrigger: number;
+    /** True beyond the step trigger next to a step corner, where C-Up is a named gap. */
+    readonly nearStep: boolean;
+  } | null;
+  /** An apron corner walk, ring transit, positional stun or perch is in progress. */
+  readonly committed: boolean;
+}
+
+/** Frozen arena facts shared by every wrestler's navigation. */
+export interface NavigationGeometry {
+  readonly corners: readonly Readonly<Vec2>[];
+  readonly ringWalls: readonly WallAffordance[];
+  readonly ringsideWalls: readonly WallAffordance[];
+  readonly posts: readonly Readonly<Vec2>[];
+  readonly apron: { readonly radial: number; readonly limit: number; readonly stepTrigger: number } | null;
+  readonly cornerRadii: readonly number[];
+  readonly minimumWallRadius: number;
+  readonly runSpeeds: readonly number[];
+}
+
+function copyWall(wall: Wall): WallAffordance {
+  return Object.freeze({
+    id: wall.id, side: wall.side, a: Object.freeze({ x: wall.a.x, z: wall.a.z }), b: Object.freeze({ x: wall.b.x, z: wall.b.z }),
+    normal: Object.freeze({ x: wall.normal.x, z: wall.normal.z }), location: wall.location, type: wall.type, flags: wall.flags,
+  });
+}
+
 const RUN_DUCK_STEP = 4;
 const WALL_CRASH_DECISION = 1;
 const WALL_CRASH_RECOVERY = 2;
@@ -241,6 +298,83 @@ export class Locomotion {
 
   initializeFocus(match: Match): void {
     for (const w of match.wrestlers) if (w.body) { this.focus(w, match, false); w.body.commitPose(true); }
+  }
+
+  /**
+   * MATCH-DIRECTOR-SPEC §2: seed each state-0 wrestler with the frame-zero
+   * standing clip that state 1 will use, so headless snapshots and the renderer
+   * can read joints before the bell. State 0 never advances it, and state 1's
+   * entry keeps the same player. Wrestlers in any other state are untouched.
+   */
+  initializeStance(match: Match): void {
+    for (const w of match.wrestlers) {
+      const b = w.body;
+      if (!b || w.state !== STATE.PRE_BELL) continue;
+      this.play(w, this.standingIdleFile(w), true, false, true);
+      b.previousPosition = { ...b.position };
+      b.previousYaw = b.yaw;
+      b.commitPose(true);
+    }
+  }
+
+  /** CPU-SPEC M10-03: copied arena geometry for navigation. */
+  navigationGeometry(): NavigationGeometry {
+    const ringside = this.geometry.ringside;
+    return Object.freeze({
+      corners: Object.freeze(this.geometry.corners.map(c => Object.freeze({ x: c.x, z: c.z }))),
+      ringWalls: Object.freeze(this.geometry.walls.map(copyWall)),
+      ringsideWalls: Object.freeze((ringside?.walls ?? []).map(copyWall)),
+      posts: Object.freeze((ringside?.posts ?? []).map(p => Object.freeze({ x: p.x, z: p.z }))),
+      apron: ringside ? Object.freeze({ ...ringside.apron }) : null,
+      cornerRadii: Object.freeze([...this.data.cornerRadii]),
+      minimumWallRadius: this.minimumWallRadius,
+      runSpeeds: Object.freeze([...this.data.run]),
+    });
+  }
+
+  /**
+   * CPU-SPEC M10-03/M10-04: a read-only description of where this wrestler can
+   * move and which standing C-Up route applies. Never changes body, location
+   * or transit state; the same selectors as the live handlers are reused.
+   */
+  affordances(w: Wrestler): LocomotionAffordances {
+    const b = this.body(w);
+    const committed = this.apronCorners.has(w) || this.transits.has(w) || this.positionalStuns.has(w)
+      || b.loc.bits === LOCATION.TURNBUCKLE;
+    const contacts = b.animation ? this.contactWalls(b).map(wall => Object.freeze({
+      ...copyWall(wall),
+      transit: this.contactTransit(wall, b),
+    })) : [];
+    let corner: number | null = null;
+    if (b.loc.bits & LOCATION.RING && b.animation) {
+      const pelvis = b.pelvis;
+      this.geometry.corners.forEach((point, index) => {
+        if (corner === null && distance(pelvis, point) <= this.data.cornerRadii[2]) corner = index;
+      });
+    }
+    let apron: LocomotionAffordances["apron"] = null;
+    const track = this.geometry.ringside?.apron;
+    if (b.loc.bits === LOCATION.APRON && track && !this.apronCorners.has(w)) {
+      const local = rotate(b.position, -b.loc.baseSide * 90);
+      const stepCorner = (b.loc.baseSide + Number(local.x < 0) * 3) % 4;
+      apron = Object.freeze({
+        side: b.loc.baseSide, along: local.x, limit: track.limit, stepTrigger: track.stepTrigger,
+        nearStep: stepCorner % 2 === 0 && Math.abs(local.x) > track.stepTrigger,
+      });
+    }
+    return Object.freeze({
+      surface: b.loc.bits, baseSide: b.loc.baseSide, contacts: Object.freeze(contacts), corner, apron, committed,
+    });
+  }
+
+  private contactTransit(wall: Wall, b: Body): WallContactAffordance["transit"] {
+    if (b.loc.bits === LOCATION.RING) return 110;
+    if (b.loc.bits !== LOCATION.FLOOR) return null;
+    if (this.climbableSkirt(wall, b)) return 111;
+    if (wall.type === 0x10) return null;
+    if (wall.flags === 0x28) return "step";
+    if (wall.flags === 0x1D9) return "table";
+    return null;
   }
 
   setActions(actions:LocomotionActions):void {this.actions=actions;}

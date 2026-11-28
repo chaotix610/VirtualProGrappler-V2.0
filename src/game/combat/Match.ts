@@ -8,6 +8,7 @@
 import { Engagement } from "./Engagement";
 import type { EngagementKind } from "./Engagement";
 import type { AnimationHooks, DirectorHooks } from "./hooks";
+import { EMPTY_PAD } from "./input/inputWords";
 import { SeededRng } from "./rng";
 import { StateRegistry } from "./stateRegistry";
 import type { StateId } from "./types";
@@ -15,10 +16,32 @@ import { Wrestler } from "./Wrestler";
 import type { WrestlerOptions } from "./Wrestler";
 import type { StrikeReaction } from "./reactions";
 
+/**
+ * MATCH-DIRECTOR-SPEC §2: what one update admits. Undirected matches always
+ * run with both open; a directed pre-bell hold closes both.
+ */
+export interface MatchGate {
+  /** False: skip CPU writers and sample one neutral pad word per wrestler. */
+  readonly input: boolean;
+  /** False: skip the Spirit, condition and timer regions. */
+  readonly regions: boolean;
+}
+
+export const OPEN_MATCH_GATE: MatchGate = Object.freeze({ input: true, regions: true });
+
+/**
+ * Director hooks plus the optional directed gate. `gate` is read once per
+ * update, immediately after `beforeWrestlers`, so a bell rung there opens the
+ * same update. Omitting it keeps the undirected behavior exactly.
+ */
+export interface DirectedMatchHooks extends DirectorHooks {
+  gate?(match: Match): MatchGate;
+}
+
 export interface MatchOptions {
   seed: bigint;
   states?: StateRegistry;
-  director?: DirectorHooks;
+  director?: DirectedMatchHooks;
   animation?: AnimationHooks;
 }
 
@@ -28,8 +51,9 @@ export class Match {
   readonly states: StateRegistry;
   private players: Wrestler[] = [];
   private pairs: Engagement[] = [];
-  private readonly director: DirectorHooks;
+  private readonly director: DirectedMatchHooks;
   private readonly animation: AnimationHooks;
+  private currentGate: MatchGate = OPEN_MATCH_GATE;
   private updating = false;
   private inPlayerPass = false;
   private startingPlayer = 0;
@@ -48,6 +72,8 @@ export class Match {
   get tick(): number { return this.completedUpdates; }
   get start(): number { return this.startingPlayer; }
   get lastTurnOrder(): readonly number[] { return this.turns; }
+  /** The gate admitted by the current (or last) update. */
+  get gate(): MatchGate { return this.currentGate; }
 
   addWrestler(options: WrestlerOptions = {}): Wrestler {
     if (this.inPlayerPass) throw new Error("Roster changes belong to setup/director hooks, not a player turn");
@@ -175,6 +201,7 @@ export class Match {
       // future CPU or match-official system can use these hooks without
       // smuggling a second update loop into individual state handlers.
       this.director.beforeWrestlers?.(this);
+      this.currentGate = this.director.gate?.(this) ?? OPEN_MATCH_GATE;
       this.inPlayerPass = true;
       for (const wrestler of this.players) wrestler.ranThisUpdate = false;
       // Snapshot ordering is important: a wrestler may pair another wrestler
@@ -209,9 +236,17 @@ export class Match {
     if (wrestler.ranThisUpdate) return;
     wrestler.ranThisUpdate = true;
     this.turns.push(wrestler.index);
-    if (wrestler.control.kind === "cpu" && wrestler.state !== 163) wrestler.control.writePad?.(wrestler, this);
-    wrestler.sampleInput();
+    if (this.currentGate.input) {
+      if (wrestler.control.kind === "cpu" && wrestler.state !== 163) wrestler.control.writePad?.(wrestler, this);
+      wrestler.sampleInput();
+    } else {
+      // Directed pre-bell hold: no writer runs and the routed device is not
+      // read. One neutral sample keeps the one-sample-per-update history.
+      wrestler.resetInput();
+      wrestler.input.sample(EMPTY_PAD);
+    }
     this.updateState(wrestler);
+    if (!this.currentGate.regions) return;
     wrestler.regions.spirit?.(wrestler, this);
     wrestler.regions.condition?.(wrestler, this);
     wrestler.regions.timers?.(wrestler, this);

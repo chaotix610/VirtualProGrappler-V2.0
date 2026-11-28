@@ -21,8 +21,9 @@ import { BUTTON } from "../../src/game/combat/input/buttons";
 import { LOCATION } from "../../src/game/combat/location";
 import { Locomotion } from "../../src/game/combat/locomotion";
 import { Match } from "../../src/game/combat/Match";
-import { Mat } from "../../src/game/combat/mat";
+import { directedReleasePlayback, Mat } from "../../src/game/combat/mat";
 import type {
+  GroundDragPlan,
   GroundGrappleSetup,
   MatDefeat,
   MatReleasePlan,
@@ -53,6 +54,7 @@ import { CombatSpirit } from "../../src/game/combat/spirit";
 import { StrikeCombat } from "../../src/game/combat/strikeCombat";
 import { STATE } from "../../src/game/combat/types";
 import type { Vec2 } from "../../src/game/combat/geometry";
+import type { Wrestler } from "../../src/game/combat/Wrestler";
 
 function makeProfile(base: Profile, overrides: Partial<Record<number, number>> = {}): Profile {
   const parameters = [...base.parameters];
@@ -73,6 +75,10 @@ interface HarnessOptions {
   readonly movesets?: readonly [ResolvedMoveset, ResolvedMoveset];
   readonly catalog?: AttackCatalog;
   readonly ropeBreakEnabled?: () => boolean;
+  readonly pinAllowed?: (actor: Wrestler, receiver: Wrestler, match: Match) => boolean;
+  readonly submissionAllowed?: (actor: Wrestler, receiver: Wrestler, match: Match) => boolean;
+  readonly directedRelease?: boolean;
+  readonly customClips?: ReadonlyMap<number, AnimationClip>;
 }
 
 function createHarness(options: HarnessOptions = {}) {
@@ -80,6 +86,8 @@ function createHarness(options: HarnessOptions = {}) {
   const clipLengths = new Map<number, number>();
   const clips: ClipLibrary = {
     get(file: number): AnimationClip {
+      const custom = options.customClips?.get(file);
+      if (custom) return custom;
       let length = clipLengths.get(file);
       let endCode = 2;
       let endTurn = 0;
@@ -178,7 +186,7 @@ function createHarness(options: HarnessOptions = {}) {
     actor: { file: 11737, loop: false, rootMotion: false },
     receiver: { file: 11738, loop: false, rootMotion: false },
   };
-  let dragPlan: (() => void) | null = null;
+  let dragPlan: GroundDragPlan | (() => void) | null = null;
   let rolloverPlan: RolloverPlan | null = null;
   const defeats: MatDefeat[] = [];
   const missingGaps: string[] = [];
@@ -232,9 +240,13 @@ function createHarness(options: HarnessOptions = {}) {
     condition,
     walls: ringGeometry.walls,
     ropeBreakEnabled: options.ropeBreakEnabled,
+    pinAllowed: options.pinAllowed,
+    submissionAllowed: options.submissionAllowed,
     refereeCount: () => refCount,
     pinPlayback: () => pinCover,
-    releasePlayback: (_pair, reason) => releasePlan(reason),
+    releasePlayback: options.directedRelease
+      ? directedReleasePlayback((pair, reason) => (pair.actor.state === STATE.PIN_HOLD_ACTOR ? null : releasePlan(reason)))
+      : (_pair, reason) => releasePlan(reason),
     submissionCrawl: () => crawlPlan,
     groundSetup: () => groundSetupPlan,
     groundDrag: () => dragPlan,
@@ -327,7 +339,8 @@ function createHarness(options: HarnessOptions = {}) {
     setReleasePlan: (fn: (reason: MatReleaseReason) => MatReleasePlan | null) => { releasePlan = fn; },
     setCrawlPlan: (value: Vec2 | false | null) => { crawlPlan = value; },
     setGroundSetup: (value: GroundGrappleSetup | null) => { groundSetupPlan = value; },
-    setDragPlan: (value: (() => void) | null) => { dragPlan = value; },
+    setDragPlan: (value: GroundDragPlan | (() => void) | null) => { dragPlan = value; },
+    setGroundDrag: (value: GroundDragPlan | (() => void) | null) => { dragPlan = value; },
     setRolloverPlan: (value: RolloverPlan | null) => { rolloverPlan = value; },
     ticks: (n: number) => { for (let i = 0; i < n; i++) match.update(); },
   };
@@ -1118,5 +1131,250 @@ describe("Milestone 8 — Ground grapples (70/71), Special! steal, type-0 revers
     expect([actor.state, target.state]).toEqual([1, targetState]);
     expect(h.match.engagements).toHaveLength(0);
     expect(h.mat.pending(actor)).toBeNull();
+  });
+});
+
+function makeMovingClip(file: number, length: number, startZ: number, endZ: number, span = 25): AnimationClip {
+  return {
+    file,
+    id: `drag-${file}`,
+    length,
+    playedHalfFrames: length,
+    endCode: 2,
+    endTurn: 0,
+    locationCode: 0,
+    frames: Array.from({ length: length + 1 }, (_, i) => {
+      const z = startZ + (endZ - startZ) * (i / length);
+      return Array.from({ length: 19 }, (_, j) => ({
+        x: 0,
+        y: 20,
+        z: j === 4 ? z + span : (j === 7 || j === 14) ? z - span : z,
+      }));
+    }),
+  };
+}
+
+describe("Wave 2 Stage 2B — Directed Mat eligibility hooks & MATREC groundDrag state machine", () => {
+  it("releases 68/69 and directed 74/75 when pinAllowed is false, and releases submissions on tap-out when submissionAllowed is false", () => {
+    const flairLike = combatCatalog.wrestlers.find(w => [...w.moveset.slots.values()].some(s => s?.master === 11760))!;
+    const figure4 = [...flairLike.moveset.slots.values()].find(s => s?.master === 11760)!;
+    const cont = availableAttack(flairLike.moveset, figure4.continuationSlot!, combatCatalog)!;
+
+    // 1. pinAllowed = false releases directed 74/75 immediately to 48/49 with no defeat or gap.
+    let allowPin = false;
+    let allowSub = false;
+    const h = createHarness({
+      movesets: [flairLike.moveset, combatCatalog.wrestlers[1].moveset],
+      pinAllowed: () => allowPin,
+      submissionAllowed: () => allowSub,
+      directedRelease: true,
+    });
+    const [actor, receiver] = h.players;
+    h.setRefereeCount(3);
+    h.mat.startPinHold(actor, cont, actor, receiver, h.match);
+    expect([actor.state, receiver.state]).toEqual([STATE.PIN_HOLD_ACTOR, STATE.PIN_HOLD_RECEIVER]);
+    h.ticks(1);
+    expect([actor.state, receiver.state]).toEqual([STATE.BACK_TO_STANCE, STATE.LYING]);
+    expect(h.defeats).toHaveLength(0);
+    expect(h.missingGaps).toHaveLength(0);
+
+    // 2. When pinAllowed = true, directed 74/75 completes pinfall at refereeCount 3.
+    allowPin = true;
+    h.match.setState(actor, STATE.STANDING);
+    h.mat.startPinHold(actor, cont, actor, receiver, h.match);
+    h.ticks(1);
+    expect(h.defeats).toHaveLength(1);
+    expect(h.defeats[0].kind).toBe("pinfall");
+
+    // 3. submissionAllowed = false keeps wrench damage, releases 72/73 -> 48/49 with markAfterSubmission and no defeat!
+    const hSub = createHarness({
+      movesets: [flairLike.moveset, combatCatalog.wrestlers[1].moveset],
+      submissionAllowed: () => false,
+      directedRelease: true,
+    });
+    const [sa, sr] = hSub.players;
+    hSub.condition.set(sr, { health: 40, joints: [50, 50, 50, 0, 50] });
+    hSub.spirit.set(sr, { spirit: 0, mode: "empty", timer: 300 });
+    const hpBefore = hSub.condition.snapshot(sr).health;
+    hSub.mat.startSubmission(sa, cont, sa, sr, hSub.match);
+    hSub.ticks(HOLD_WRENCH_INTERVAL);
+    expect(hSub.condition.snapshot(sr).health).toBeLessThan(hpBefore);
+    expect(hSub.condition.snapshot(sr).afterSubmission).toBe(true);
+    expect([sa.state, sr.state]).toEqual([STATE.BACK_TO_STANCE, STATE.LYING]);
+    expect(hSub.defeats).toHaveLength(0);
+  });
+
+  it("keeps legacy () => void groundDrag callback backward compatible", () => {
+    const h = createHarness();
+    const [actor, target] = h.players;
+    const legacyDrag = vi.fn();
+    h.setGroundDrag(legacyDrag);
+    h.match.setState(target, STATE.LYING);
+    h.timers.extendGetUp(target, 30);
+    target.posture = { lying: true, faceDown: false, sitting: false };
+    actor.body!.position.z = 50;
+
+    h.pads[0].setInput("a", true);
+    h.pads[0].setInput("a", false);
+    h.ticks(1);
+    expect([actor.state, target.state]).toEqual([70, 71]);
+
+    h.pads[0].setInput("cLeft", true);
+    h.ticks(1);
+    expect(legacyDrag).toHaveBeenCalledTimes(1);
+    expect(h.missingGaps).toHaveLength(0);
+  });
+
+  it("executes GroundDragPlan entry -> continueWith loop cycles -> wrap-only let-go -> 70/71 decision and enforces MATREC-D5 look-ahead", () => {
+    // Entry moves -10z (0 -> -10), loop moves -62z (-10 -> -72), let-go starts at loop start (-10 -> -14).
+    const customClips = new Map<number, AnimationClip>([
+      [12326, makeMovingClip(12326, 4, 0, -10, 20)],
+      [12327, makeMovingClip(12327, 4, 0, -10, 35)],
+      [12328, makeMovingClip(12328, 6, -10, -72, 20)],
+      [12329, makeMovingClip(12329, 6, -10, -72, 35)],
+      [12330, makeMovingClip(12330, 3, -10, -14, 20)],
+      [12331, makeMovingClip(12331, 3, -10, -14, 35)],
+    ]);
+    const plan: GroundDragPlan = {
+      entry: { actor: { file: 12326, loop: false, rootMotion: true }, receiver: { file: 12327, loop: false, rootMotion: true } },
+      loop: { actor: { file: 12328, loop: false, rootMotion: true }, receiver: { file: 12329, loop: false, rootMotion: true } },
+      letGo: { actor: { file: 12330, loop: false, rootMotion: true }, receiver: { file: 12331, loop: false, rootMotion: true } },
+      placement: { translation: { x: 0, y: 0, z: 80 }, yaw: 0 },
+      anchorReceiver: true,
+      entryClearance: 16,
+      lookAheadClearance: 78,
+      lateralHalfWidth: 60,
+    };
+
+    const h = createHarness({ customClips });
+    const [actor, target] = h.players;
+    h.setGroundDrag(plan);
+    h.match.setState(target, STATE.LYING);
+    h.timers.extendGetUp(target, 60);
+    target.posture = { lying: true, faceDown: false, sitting: false };
+    // Start near center/north (receiver at z = +120, actor placed at z = +40, dragging south toward -230 -> plenty of room for 2+ cycles!).
+    target.body!.position.z = 120;
+    target.body!.yaw = 0;
+    actor.body!.position.z = 70;
+    actor.body!.yaw = 0;
+
+    h.pads[0].setInput("a", true);
+    h.pads[0].setInput("a", false);
+    h.ticks(1);
+    expect([actor.state, target.state]).toEqual([70, 71]);
+    expect(h.mat.groundSnapshot(actor)?.phase).toBe("setup");
+
+    // Hold C-Left through the remaining 3 ticks of the 4-tick setup -> starts drag entry at frame 0!
+    h.pads[0].setInput("cLeft", true);
+    h.ticks(3);
+    expect(h.mat.groundSnapshot(actor)).toMatchObject({ role: "actor", phase: "dragging", drag: { phase: "entry", cycles: 0 } });
+    const startActorZ = actor.body!.pelvis.z;
+    const startTargetZ = target.body!.pelvis.z;
+    expect(startTargetZ).toBeCloseTo(120, 3);
+    expect(startActorZ).toBeCloseTo(40, 3);
+
+    // Finish 4-tick entry -> enters loop cycle 1!
+    h.ticks(4);
+    expect(h.mat.groundSnapshot(actor)?.drag).toEqual({ phase: "loop", cycles: 1 });
+
+    // Finish 6-tick loop cycle 1 while holding C-Left -> chains cycle 2 via continueWith without stepping back!
+    h.ticks(6);
+    expect(h.mat.groundSnapshot(actor)?.drag).toEqual({ phase: "loop", cycles: 2 });
+    const afterCycle1Z = actor.body!.pelvis.z;
+    expect(afterCycle1Z).toBeCloseTo(startActorZ - 10 - 62, 1);
+
+    // Release C-Left MID-CYCLE (after 2 ticks of cycle 2): MUST NOT start let-go until cycle 2 wraps!
+    h.ticks(2);
+    h.pads[0].setInput("cLeft", false);
+    h.ticks(1);
+    expect(h.mat.groundSnapshot(actor)?.drag).toEqual({ phase: "loop", cycles: 2 });
+    h.ticks(3); // completes remaining 3 ticks of 6-tick cycle 2 -> transitions to letGo at wrap!
+    expect(h.mat.groundSnapshot(actor)?.drag).toEqual({ phase: "letGo", cycles: 2 });
+    const afterCycle2Z = actor.body!.pelvis.z;
+    expect(afterCycle2Z).toBeCloseTo(afterCycle1Z - 62, 1);
+
+    // Finish 3-tick let-go -> returns cleanly to 70/71 post-setup decision at the dragged spot!
+    h.ticks(3);
+    expect([actor.state, target.state]).toEqual([70, 71]);
+    expect(h.mat.groundSnapshot(actor)).toMatchObject({ phase: "decision", drag: null });
+    expect(actor.body!.pelvis.z).toBeLessThan(startActorZ - 130);
+    expect(target.body!.pelvis.z).toBeLessThan(startTargetZ - 130);
+    expect(h.missingGaps).toHaveLength(0);
+
+    // Next update with C-Left released executes the ground move from the new dragged spot!
+    h.ticks(1);
+    expect([actor.state, target.state]).toEqual([85, 86]);
+  });
+
+  it("refuses drag entry cleanly near a wall (no gap) and stops at loop wrap when look-ahead fails", () => {
+    const customClips = new Map<number, AnimationClip>([
+      [12326, makeMovingClip(12326, 4, 0, -10, 20)],
+      [12327, makeMovingClip(12327, 4, 0, -10, 35)],
+      [12328, makeMovingClip(12328, 6, -10, -72, 20)],
+      [12329, makeMovingClip(12329, 6, -10, -72, 35)],
+      [12330, makeMovingClip(12330, 3, -10, -14, 20)],
+      [12331, makeMovingClip(12331, 3, -10, -14, 35)],
+    ]);
+    const plan: GroundDragPlan = {
+      entry: { actor: { file: 12326, loop: false, rootMotion: true }, receiver: { file: 12327, loop: false, rootMotion: true } },
+      loop: { actor: { file: 12328, loop: false, rootMotion: true }, receiver: { file: 12329, loop: false, rootMotion: true } },
+      letGo: { actor: { file: 12330, loop: false, rootMotion: true }, receiver: { file: 12331, loop: false, rootMotion: true } },
+      placement: { translation: { x: 0, y: 0, z: 80 }, yaw: 0 },
+      anchorReceiver: true,
+      entryClearance: 16,
+      lookAheadClearance: 78,
+      lateralHalfWidth: 60,
+    };
+
+    // 1. Entry refusal: receiver at z = -140 -> actor placed at z = -220, only 10 units from south wall (-230) < 16!
+    const hRefuse = createHarness({ customClips });
+    const [a1, t1] = hRefuse.players;
+    hRefuse.setGroundDrag(plan);
+    hRefuse.match.setState(t1, STATE.LYING);
+    hRefuse.timers.extendGetUp(t1, 40);
+    t1.posture = { lying: true, faceDown: false, sitting: false };
+    t1.body!.position.z = -140;
+    t1.body!.yaw = 0;
+    a1.body!.position.z = -180;
+    a1.body!.yaw = 0;
+
+    hRefuse.pads[0].setInput("a", true);
+    hRefuse.pads[0].setInput("a", false);
+    hRefuse.ticks(1);
+    hRefuse.pads[0].setInput("cLeft", true);
+    hRefuse.ticks(4);
+    // Refused cleanly: stayed in 70/71 decision, drag is null, NO gap reported!
+    expect([a1.state, t1.state]).toEqual([70, 71]);
+    expect(hRefuse.mat.groundSnapshot(a1)).toMatchObject({ phase: "decision", drag: null });
+    expect(hRefuse.missingGaps).toHaveLength(0);
+
+    // 2. Look-ahead stop at wrap while C-Left stays held: receiver at z = -30 -> actor at z = -110 (120 from -230 -> 1 cycle fits, 2nd fails!).
+    const hStop = createHarness({ customClips });
+    const [a2, t2] = hStop.players;
+    hStop.setGroundDrag(plan);
+    hStop.match.setState(t2, STATE.LYING);
+    hStop.timers.extendGetUp(t2, 60);
+    t2.posture = { lying: true, faceDown: false, sitting: false };
+    t2.body!.position.z = -30;
+    t2.body!.yaw = 0;
+    a2.body!.position.z = -80;
+    a2.body!.yaw = 0;
+
+    hStop.pads[0].setInput("a", true);
+    hStop.pads[0].setInput("a", false);
+    hStop.ticks(1);
+    hStop.pads[0].setInput("cLeft", true);
+    hStop.ticks(3); // completes setup and starts entry at frame 0
+    expect(hStop.mat.groundSnapshot(a2)?.drag).toEqual({ phase: "entry", cycles: 0 });
+    hStop.ticks(4); // finishes entry -> enters cycle 1 (actor at -120, 110 from -230 >= 78)
+    expect(hStop.mat.groundSnapshot(a2)?.drag).toEqual({ phase: "loop", cycles: 1 });
+    hStop.ticks(6); // finishes cycle 1 (actor at -182, 48 from -230 < 78 -> look-ahead fails even with C-Left held!)
+    expect(hStop.mat.groundSnapshot(a2)?.drag).toEqual({ phase: "letGo", cycles: 1 });
+    hStop.ticks(3); // finishes let-go -> back to 70/71 decision; C-Left still held does not re-enter (dragRearm)
+    expect([a2.state, t2.state]).toEqual([70, 71]);
+    expect(hStop.mat.groundSnapshot(a2)).toMatchObject({ phase: "decision", drag: null });
+    hStop.ticks(1); // still holding C-Left does NOT re-enter drag!
+    expect(hStop.mat.groundSnapshot(a2)).toMatchObject({ phase: "decision", drag: null });
+    expect(hStop.missingGaps).toHaveLength(0);
   });
 });

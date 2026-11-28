@@ -14,7 +14,7 @@ import { wallPush, wallSphere } from "./collision";
 import type { CombatCondition } from "./condition";
 import type { Engagement, EngagementKind } from "./Engagement";
 import { distance, heading, rotate } from "./geometry";
-import type { Vec2, Wall } from "./geometry";
+import type { Vec2, Vec3, Wall } from "./geometry";
 import { BUTTON } from "./input/buttons";
 import { LOCATION } from "./location";
 import type { Match } from "./Match";
@@ -59,6 +59,40 @@ export interface GroundGrappleSetup {
   readonly actor: MatPlayback;
   readonly receiver: MatPlayback;
   readonly placement?: PairPlacement;
+}
+
+/**
+ * MATREC-D1–D5: one ground-drag group (entry, loop, let-go) for states 70/71.
+ * Clips play one-shot with root motion; each loop cycle is chained with
+ * `AnimationPlayer.continueWith` so its travel carries. Distances are game
+ * units, the same as `Body.position`, and measured from the actor's pelvis
+ * along the loop's authored travel direction.
+ */
+export interface GroundDragPlan {
+  readonly entry: { readonly actor: MatPlayback; readonly receiver: MatPlayback };
+  readonly loop: { readonly actor: MatPlayback; readonly receiver: MatPlayback };
+  readonly letGo: { readonly actor: MatPlayback; readonly receiver: MatPlayback };
+  /** Receiver root in the actor frame, as for rollover and pins. */
+  readonly placement: PairPlacement;
+  /** Keep the lying receiver in place and re-place the actor. */
+  readonly anchorReceiver: boolean;
+  /** Free distance behind the actor needed for entry plus let-go. */
+  readonly entryClearance: number;
+  /** Free distance behind the actor needed for one more cycle plus let-go. */
+  readonly lookAheadClearance: number;
+  /** Half-width of the corridor the pair sweeps. */
+  readonly lateralHalfWidth: number;
+}
+
+/** CPU-SPEC M10-03: public ground-grapple phase for perception and tests. */
+export interface GroundSnapshot {
+  readonly role: "actor" | "receiver";
+  /** `decision`: setup complete, waiting for A/B, steal or C-Left. */
+  readonly phase: "setup" | "decision" | "dragging" | "executing";
+  readonly atHead: boolean;
+  /** The receiver's posture when the ground grapple began. */
+  readonly posture: EndPosture;
+  readonly drag: { readonly phase: "entry" | "loop" | "letGo"; readonly cycles: number } | null;
 }
 
 export interface RolloverPlan {
@@ -161,7 +195,23 @@ export interface MatOptions {
   readonly submissionCrawl?: (pair: Engagement, match: Match) => Vec2 | false | null;
   readonly groundSetup: (actor: Wrestler, receiver: Wrestler, atHead: boolean, match: Match) => GroundGrappleSetup | null;
   readonly groundMoveResources?: (pair: Engagement, owner: Wrestler, attack: AttackMove) => "loading" | "missing" | null;
-  readonly groundDrag?: (pair: Engagement, match: Match) => (() => void) | null;
+  /**
+   * Called on the actor's 70 update while C-Left is held. A function keeps the
+   * legacy immediate hand-off; a plan runs the MATREC-D3–D5 drag in 70/71;
+   * null reports the "ground drag" gap.
+   */
+  readonly groundDrag?: (pair: Engagement, match: Match) => GroundDragPlan | (() => void) | null;
+  /**
+   * DIR-D1: directed eligibility. False releases a cover or pin-type hold
+   * (reason "release") on the first otherwise eligible receiver hold update.
+   * Omitted = every fall is eligible (undirected default).
+   */
+  readonly pinAllowed?: (actor: Wrestler, receiver: Wrestler, match: Match) => boolean;
+  /**
+   * DIR-D1: directed eligibility. False keeps wrench damage and escape, but a
+   * wrench that would tap out requests release (reason "release") instead.
+   */
+  readonly submissionAllowed?: (actor: Wrestler, receiver: Wrestler, match: Match) => boolean;
   readonly rollover?: (actor: Wrestler, receiver: Wrestler, match: Match) => RolloverPlan | null;
   readonly atHead?: (actor: Wrestler, receiver: Wrestler) => boolean;
   readonly onHoldDamage?: (attacker: Wrestler, receiver: Wrestler, record: MoveRecord, match: Match) => void;
@@ -218,6 +268,13 @@ interface ActiveSubmission {
   finished: boolean;
 }
 
+interface ActiveDrag {
+  readonly plan: GroundDragPlan;
+  phase: "entry" | "loop" | "letGo";
+  cycles: number;
+  readonly complete: [boolean, boolean];
+}
+
 interface ActiveGroundGrapple {
   readonly actor: Wrestler;
   readonly receiver: Wrestler;
@@ -230,6 +287,17 @@ interface ActiveGroundGrapple {
   stealRequested: boolean;
   executing: boolean;
   finished: boolean;
+  drag: ActiveDrag | null;
+  /** The plan the actor's hook returned on `dragPlanTick`. */
+  dragPlan: GroundDragPlan | null;
+  dragPlanTick: number;
+  /** VPG design: after a let-go, a new drag needs C-Left released first. */
+  dragRearm: boolean;
+}
+
+interface DragTransform {
+  readonly position: Vec3;
+  readonly yaw: number;
 }
 
 interface ActiveRollover {
@@ -271,6 +339,86 @@ function freshHold(specialAtGrab = false, specialRequested = false): Engagement[
     swapped: false,
     whipMode: false,
   };
+}
+
+const IMMEDIATE_STANCE_RELEASE: MatReleasePlan = Object.freeze({
+  kind: "immediate", actorState: STATE.BACK_TO_STANCE, receiverState: STATE.LYING,
+});
+
+/**
+ * DIR-D1 (directed matches only): extend a base release selector with the
+ * approved VPG immediate release. A `74/75` pin-type hold leaves to `48/49` on
+ * kick-out, rope break or rules-disabled release, and a rules-disabled
+ * submission (`72/73`, reason "release") leaves through the same immediate
+ * `48/49` exit. Every plan the base selector supplies is kept unchanged.
+ */
+export function directedReleasePlayback(base: MatOptions["releasePlayback"]): MatOptions["releasePlayback"] {
+  return (pair, reason, match) => {
+    const plan = base(pair, reason, match);
+    if (plan) return plan;
+    if (pair.actor.state === STATE.PIN_HOLD_ACTOR && reason !== "escape") return IMMEDIATE_STANCE_RELEASE;
+    if (pair.actor.state === STATE.SUBMISSION_ACTOR && reason === "release") return IMMEDIATE_STANCE_RELEASE;
+    return null;
+  };
+}
+
+/** Horizontal distance between two players' local roots (same body frame). */
+function rootGap(a: AnimationPlayer, b: AnimationPlayer): number {
+  const ra = a.localJoints()[0], rb = b.localJoints()[0];
+  return Math.hypot(ra.x - rb.x, ra.z - rb.z);
+}
+
+/** An unadvanced copy of a root-motion player that keeps its extracted-root offset. */
+function restartedCopy(player: AnimationPlayer): AnimationPlayer {
+  const first = player.clip.frames[0][0], root = player.localJoints()[0];
+  return new AnimationPlayer(player.clip, false, true, { x: first.x - root.x, z: first.z - root.z });
+}
+
+/**
+ * MATREC-D3: chain a drag clip with `continueWith`, choosing the authored
+ * origin with the smallest root discontinuity: the current clip's end (entry →
+ * loop, let-go authored at loop end), its start (each new loop cycle, let-go
+ * authored at loop start), or one virtual loop cycle on (a let-go authored at
+ * loop end following the entry). Ties keep the current clip's end.
+ */
+function dragContinuation(current: AnimationPlayer, clip: AnimationClip, loopClip: AnimationClip): AnimationPlayer {
+  const fromEnd = current.continueWith(clip);
+  const fromStart = restartedCopy(current).continueWith(clip);
+  let best = rootGap(current, fromStart) < rootGap(current, fromEnd) ? fromStart : fromEnd;
+  if (clip !== loopClip) {
+    const loop = dragContinuation(current, loopClip, loopClip);
+    loop.elapsed = loop.clip.length;
+    const viaLoop = loop.continueWith(clip);
+    if (rootGap(current, viaLoop) < rootGap(current, best)) best = viaLoop;
+  }
+  return best;
+}
+
+function worldJoints(player: AnimationPlayer, position: Vec3, yaw: number): Vec3[] {
+  return player.localJoints().map(joint => {
+    const v = rotate(joint, yaw);
+    return { x: position.x + v.x, y: position.y + v.y, z: position.z + v.z };
+  });
+}
+
+function finiteDistance(value: number): boolean {
+  return Number.isFinite(value) && value >= 0;
+}
+
+/** Liang–Barsky: does segment p→q enter the axis-aligned box [u0,u1]×[v0,v1]? */
+function segmentHitsBox(p: Vec2, q: Vec2, u0: number, u1: number, v0: number, v1: number): boolean {
+  let t0 = 0, t1 = 1;
+  const dx = q.x - p.x, dz = q.z - p.z;
+  for (const [denominator, numerator] of [[-dx, p.x - u0], [dx, u1 - p.x], [-dz, p.z - v0], [dz, v1 - p.z]] as const) {
+    if (denominator === 0) {
+      if (numerator < 0) return false;
+      continue;
+    }
+    const t = numerator / denominator;
+    if (denominator < 0) { if (t > t1) return false; if (t > t0) t0 = t; }
+    else { if (t < t0) return false; if (t < t1) t1 = t; }
+  }
+  return t0 <= t1;
 }
 
 function normalizeUnpairedPosture(w: Wrestler, nextState: number): void {
@@ -408,6 +556,20 @@ export class Mat {
       wrenchAge: active.wrenchAge,
       wrenches: active.wrenches,
       defeated: active.defeated,
+    });
+  }
+
+  /** CPU-SPEC M10-03: read-only ground-grapple phase; null outside 70/71. */
+  groundSnapshot(w: Wrestler): GroundSnapshot | null {
+    const active = this.grounds.get(w);
+    if (!active || active.finished || (w !== active.actor && w !== active.receiver)) return null;
+    const drag = active.drag;
+    return Object.freeze({
+      role: w === active.actor ? "actor" : "receiver",
+      phase: active.executing ? "executing" : drag ? "dragging" : active.complete[0] && active.complete[1] ? "decision" : "setup",
+      atHead: active.atHead,
+      posture: active.postureAtGrab,
+      drag: drag ? Object.freeze({ phase: drag.phase, cycles: drag.cycles }) : null,
     });
   }
 
@@ -667,6 +829,10 @@ export class Mat {
       stealRequested,
       executing: false,
       finished: false,
+      drag: null,
+      dragPlan: null,
+      dragPlanTick: -1,
+      dragRearm: false,
     };
     this.grounds.set(actor, active);
     this.grounds.set(target, active);
@@ -943,6 +1109,12 @@ export class Mat {
       return;
     }
 
+    if (this.options.pinAllowed && !this.options.pinAllowed(active.actor, active.receiver, match)) {
+      active.pendingRelease = "release";
+      this.tryBeginRelease(pair, "release", false, match, r => { active.releasing = r; }, () => { active.finished = true; });
+      return;
+    }
+
     const count = this.options.refereeCount(active.actor, active.receiver, match, ++active.holdOrdinal);
     if (count === null) {
       this.reportGap(w, "referee count", match);
@@ -1037,7 +1209,12 @@ export class Mat {
           joints: defCond.joints,
           partHit: record.partHit,
         })) {
-          this.recordDefeat("submission", active.actor, active.receiver, pair, match, () => { active.defeated = true; });
+          if (!this.options.submissionAllowed || this.options.submissionAllowed(active.actor, active.receiver, match)) {
+            this.recordDefeat("submission", active.actor, active.receiver, pair, match, () => { active.defeated = true; });
+          } else {
+            // DIR-D1: a disabled or outside finish releases on the receiver's turn.
+            active.pendingRelease = "release";
+          }
         }
       }
       this.options.afterUpdate?.(w, match);
@@ -1107,6 +1284,11 @@ export class Mat {
       return;
     }
 
+    if (active.drag) {
+      this.updateDrag(w, index, active, match);
+      return;
+    }
+
     // Ground setup is intentionally supplied by a hook because source data
     // can identify a legal relationship without identifying every authored
     // contact/placement clip. A missing hook is reported and the sandbox
@@ -1125,10 +1307,17 @@ export class Mat {
           this.reportGap(w, "ground drag", match);
           return;
         }
-        this.gaps.delete(w);
-        active.finished = true;
-        drag();
-        return;
+        if (typeof drag === "function") {
+          this.gaps.delete(w);
+          active.finished = true;
+          drag();
+          return;
+        }
+        // MATREC-D3: the plan starts at the post-setup decision (below).
+        active.dragPlan = drag;
+        active.dragPlanTick = match.tick;
+      } else {
+        active.dragRearm = false;
       }
       this.gaps.delete(w);
     }
@@ -1143,10 +1332,200 @@ export class Mat {
 
     // The receiver's pose may loop, but their final reversal input still
     // belongs to the kneeling window before the move is selected.
-    if (active.complete[0] && active.complete[1] && active.lastTick.every(tick => tick === match.tick)
-        && !(active.actor.pad.down & BUTTON.C_LEFT)) {
-      this.executeGroundGrapple(pair, active, match);
+    if (active.complete[0] && active.complete[1] && active.lastTick.every(tick => tick === match.tick)) {
+      if (!(active.actor.pad.down & BUTTON.C_LEFT)) this.executeGroundGrapple(pair, active, match);
+      else if (active.dragPlan && active.dragPlanTick === match.tick && !active.dragRearm) {
+        this.tryBeginDrag(active, active.dragPlan, match);
+      }
     }
+  }
+
+  /**
+   * MATREC-D5 entry: verify every clip, then refuse cleanly (no gap) when the
+   * entry plus let-go would not fit; otherwise re-place the pair and play the
+   * entry with root motion.
+   */
+  private tryBeginDrag(active: ActiveGroundGrapple, plan: GroundDragPlan, match: Match): boolean {
+    const { actor, receiver } = active;
+    if (!this.validDragPlan(plan)) {
+      this.reportGap(actor, "ground drag", match);
+      return false;
+    }
+    const start = this.dragStartTransforms(actor, receiver, plan);
+    const entry = [
+      new AnimationPlayer(this.options.clips.get(plan.entry.actor.file), false, true),
+      new AnimationPlayer(this.options.clips.get(plan.entry.receiver.file), false, true),
+    ] as const;
+    if (!this.dragFits(active, plan, start, entry, plan.entryClearance)) return false;
+    this.clearPairGaps(actor, receiver);
+    if (plan.anchorReceiver) this.alignPair(actor, receiver, plan.placement, true);
+    else this.alignReceiver(actor, receiver, plan.placement);
+    [actor, receiver].forEach((w, slot) => {
+      const b = w.body!;
+      b.animation = entry[slot];
+      w.frame = 0;
+      b.previousPosition = { ...b.position };
+      b.previousYaw = b.yaw;
+      b.commitPose(true);
+    });
+    active.drag = { plan, phase: "entry", cycles: 0, complete: [false, false] };
+    active.dragPlan = null;
+    return true;
+  }
+
+  private updateDrag(w: Wrestler, index: 0 | 1, active: ActiveGroundGrapple, match: Match): void {
+    const drag = active.drag!;
+    if (!drag.complete[index] && this.advanceOnce(w)) drag.complete[index] = true;
+    this.options.afterUpdate?.(w, match);
+    // Phase changes happen only when both clips have ended on the same update:
+    // the entry end or a loop wrap. A let-go never starts mid-cycle.
+    if (!drag.complete[0] || !drag.complete[1] || !active.lastTick.every(tick => tick === match.tick)) return;
+    if (drag.phase === "letGo") {
+      this.finishDrag(active);
+      return;
+    }
+    const { plan } = drag;
+    const loopClips = [this.options.clips.get(plan.loop.actor.file), this.options.clips.get(plan.loop.receiver.file)] as const;
+    if (active.actor.pad.down & BUTTON.C_LEFT) {
+      const next = [active.actor, active.receiver].map((member, slot) =>
+        dragContinuation(member.body!.animation!, loopClips[slot], loopClips[slot])) as [AnimationPlayer, AnimationPlayer];
+      const here = [active.actor, active.receiver].map(member =>
+        ({ position: { ...member.body!.position }, yaw: member.body!.yaw })) as [DragTransform, DragTransform];
+      if (this.dragFits(active, plan, here, next, plan.lookAheadClearance)) {
+        this.startDragPhase(active, "loop", next);
+        drag.cycles++;
+        return;
+      }
+    }
+    const letGo = [active.actor, active.receiver].map((member, slot) => dragContinuation(
+      member.body!.animation!,
+      this.options.clips.get(slot === 0 ? plan.letGo.actor.file : plan.letGo.receiver.file),
+      loopClips[slot],
+    )) as [AnimationPlayer, AnimationPlayer];
+    this.startDragPhase(active, "letGo", letGo);
+  }
+
+  private startDragPhase(active: ActiveGroundGrapple, phase: ActiveDrag["phase"], players: readonly [AnimationPlayer, AnimationPlayer]): void {
+    const drag = active.drag!;
+    [active.actor, active.receiver].forEach((w, slot) => {
+      w.body!.animation = players[slot];
+      w.frame = 0;
+    });
+    drag.phase = phase;
+    drag.complete[0] = drag.complete[1] = false;
+  }
+
+  /** MATREC-D4: back to the 70/71 post-setup decision at the dragged spot. */
+  private finishDrag(active: ActiveGroundGrapple): void {
+    const endpoints = [active.actor.body!.pelvis, active.receiver.body!.pelvis] as const;
+    for (const w of [active.actor, active.receiver]) {
+      const b = w.body!, clip = b.animation!.clip;
+      b.yaw += clip.endTurn;
+      b.loc.applyCode(clip.locationCode ?? 0, b.position);
+    }
+    // Actor kneeling at the setup's final pose; receiver back in its lying pose.
+    const kneel = new AnimationPlayer(this.options.clips.get(active.setup.actor.file), false, active.setup.actor.rootMotion);
+    kneel.elapsed = kneel.clip.length;
+    active.actor.body!.animation = kneel;
+    active.actor.frame = kneel.frame;
+    active.actor.body!.rebasePelvis(endpoints[0]);
+    const lying = new AnimationPlayer(this.options.clips.get(active.setup.receiver.file), active.setup.receiver.loop,
+      active.setup.receiver.rootMotion);
+    if (!lying.loop) lying.elapsed = lying.clip.length;
+    active.receiver.body!.animation = lying;
+    active.receiver.frame = lying.frame;
+    active.receiver.body!.rebasePelvis(endpoints[1]);
+    active.complete[0] = active.complete[1] = true;
+    active.drag = null;
+    active.dragPlan = null;
+    active.dragRearm = Boolean(active.actor.pad.down & BUTTON.C_LEFT);
+  }
+
+  private validDragPlan(plan: GroundDragPlan): boolean {
+    const { entry, loop, letGo, placement } = plan;
+    return finiteDistance(plan.entryClearance) && finiteDistance(plan.lookAheadClearance) && finiteDistance(plan.lateralHalfWidth)
+      && this.canPlayPair(entry.actor.file, entry.receiver.file, placement)
+      && this.canPlayPair(loop.actor.file, loop.receiver.file)
+      && this.canPlayPair(letGo.actor.file, letGo.receiver.file);
+  }
+
+  /** The pair's transforms after the entry placement, without moving either body. */
+  private dragStartTransforms(actor: Wrestler, receiver: Wrestler, plan: GroundDragPlan): [DragTransform, DragTransform] {
+    const a = actor.body!, b = receiver.body!, { placement } = plan;
+    if (plan.anchorReceiver) {
+      const yaw = b.yaw - placement.yaw;
+      const offset = rotate(placement.translation, yaw);
+      return [
+        { position: { x: b.position.x - offset.x, y: b.position.y - offset.y, z: b.position.z - offset.z }, yaw },
+        { position: { ...b.position }, yaw: b.yaw },
+      ];
+    }
+    const offset = rotate(placement.translation, a.yaw);
+    return [
+      { position: { ...a.position }, yaw: a.yaw },
+      { position: { x: a.position.x + offset.x, y: a.position.y + offset.y, z: a.position.z + offset.z }, yaw: a.yaw + placement.yaw },
+    ];
+  }
+
+  /**
+   * MATREC-D5 look-ahead: the next clips plus the let-go must keep both wall
+   * spheres out of the walls of each member's surface, and the plan's corridor
+   * (clearance behind the actor, lateral half-width) must be free of them. No
+   * walls means no limit.
+   */
+  private dragFits(active: ActiveGroundGrapple, plan: GroundDragPlan, start: readonly [DragTransform, DragTransform],
+    first: readonly [AnimationPlayer, AnimationPlayer], clearance: number): boolean {
+    const walls = this.options.walls;
+    if (!walls?.length) return true;
+    const members = [active.actor, active.receiver] as const;
+    const loopFiles = [plan.loop.actor.file, plan.loop.receiver.file], letGoFiles = [plan.letGo.actor.file, plan.letGo.receiver.file];
+    // Corridor: along the loop's authored actor travel, from the receiver to `clearance` behind the actor.
+    const loopActor = this.options.clips.get(loopFiles[0]);
+    const loopEnd = Math.min(loopActor.length, loopActor.playedHalfFrames);
+    const authored = { x: loopActor.frames[loopEnd][0].x - loopActor.frames[0][0].x, y: 0,
+      z: loopActor.frames[loopEnd][0].z - loopActor.frames[0][0].z };
+    const travel = Math.hypot(authored.x, authored.z) > 1e-6 ? rotate(authored, start[0].yaw) : rotate({ x: 0, y: 0, z: -1 }, start[0].yaw);
+    const length = Math.hypot(travel.x, travel.z), u = { x: travel.x / length, z: travel.z / length }, v = { x: -u.z, z: u.x };
+    const actorRoot = worldJoints(first[0], start[0].position, start[0].yaw)[0];
+    const receiverRoot = worldJoints(first[1], start[1].position, start[1].yaw)[0];
+    const toLocal = (p: Vec2): Vec2 => ({
+      x: (p.x - actorRoot.x) * u.x + (p.z - actorRoot.z) * u.z,
+      z: (p.x - actorRoot.x) * v.x + (p.z - actorRoot.z) * v.z,
+    });
+    const front = Math.min(0, toLocal(receiverRoot).x);
+    for (const wall of walls) {
+      if (!(wall.location & active.actor.body!.loc.bits)) continue;
+      if (segmentHitsBox(toLocal(wall.a), toLocal(wall.b), front, clearance, -plan.lateralHalfWidth, plan.lateralHalfWidth)) return false;
+    }
+    // Wall spheres over every sample of the next clip and the let-go chained after it.
+    for (let slot = 0; slot < 2; slot++) {
+      const w = members[slot], loc = w.body!.loc.bits;
+      const surfaceWalls = walls.filter(wall => wall.location & loc);
+      if (!surfaceWalls.length) continue;
+      const position = { ...start[slot].position }, yaw = start[slot].yaw;
+      const loopClip = this.options.clips.get(loopFiles[slot]);
+      const touches = (player: AnimationPlayer): boolean => {
+        const sphere = wallSphere(position, worldJoints(player, position, yaw), 0);
+        return surfaceWalls.some(wall => {
+          const push = wallPush(sphere, wall);
+          return push !== null && Math.hypot(push.x, push.z) > 1e-6;
+        });
+      };
+      const run = (player: AnimationPlayer): boolean => {
+        if (touches(player)) return false;
+        while (!player.done) {
+          const delta = rotate(player.advance(), yaw);
+          position.x += delta.x;
+          position.z += delta.z;
+          if (touches(player)) return false;
+        }
+        return true;
+      };
+      const next = restartedCopy(first[slot]);
+      if (!run(next)) return false;
+      if (!run(dragContinuation(next, this.options.clips.get(letGoFiles[slot]), loopClip))) return false;
+    }
+    return true;
   }
 
   private executeGroundGrapple(pair: Engagement, active: ActiveGroundGrapple, match: Match): void {

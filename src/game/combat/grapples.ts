@@ -40,6 +40,22 @@ export interface LockupRelease {
   readonly receiver: ReleasePlayback;
   readonly rebaseStance?: boolean;
 }
+/**
+ * CPU-SPEC M10-03: the public lock-up phase and visible pair variation. It
+ * deliberately omits the pick timer, pending move and reversal flags.
+ */
+export interface LockupPhaseSnapshot {
+  readonly phase: "positioning" | "picking" | "releasing";
+  /** Completed positioning updates (1..6), 6 once picking. */
+  readonly positionAge: number;
+  readonly variant: {
+    readonly strong: boolean;
+    readonly back: boolean;
+    readonly turnbuckle: boolean;
+    readonly defenderOnApron: boolean;
+    readonly attackerOnApron: boolean;
+  };
+}
 export type GrappleGap = "grab contact" | "grab response" | "lock-up setup" | "lock-up release" |
   "lock-up option" | "lock-up walking" | "outside substitution" | "lock-up move" | "lock-up reversal" |
   "lock-up continuation" | "pin playback" | "ground grapple";
@@ -132,6 +148,18 @@ export class Grapples {
   grabAttempt(w: Wrestler): { readonly strong: boolean | null; readonly specialAtGrab: boolean; readonly windowAt: number | null } | null {
     const grab = this.grabs.get(w);
     return grab ? { strong: grab.strong, specialAtGrab: grab.specialAtGrab, windowAt: grab.windowAt } : null;
+  }
+
+  /** Read-only lock-up phase for perception; null when the pair is not a live lock-up. */
+  lockupPhase(pair: Engagement): LockupPhaseSnapshot | null {
+    const lock = this.locks.get(pair);
+    if (!lock || pair.kind !== "lockup" || pair.actor.state !== 81 || pair.receiver.state !== 82) return null;
+    const {strong,back,turnbuckle,defenderOnApron,attackerOnApron} = pair.hold;
+    return Object.freeze({
+      phase: lock.phase,
+      positionAge: lock.positionAge,
+      variant: Object.freeze({strong,back,turnbuckle,defenderOnApron,attackerOnApron}),
+    });
   }
 
   request(w: Wrestler, match: Match): boolean {

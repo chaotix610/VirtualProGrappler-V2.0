@@ -20,9 +20,14 @@ export type LockupHold = Pick<Engagement["hold"], "strong" | "back" | "turnbuckl
 
 /** VPG decision: vertical directions win on diagonals; the virtual pad resolves opposing directions. */
 export function grappleDirection(pad: InputWords): GrappleDirection {
-  if (pad.down & BUTTON.UP) return GRAPPLE_DIRECTION.UP;
-  if (pad.down & BUTTON.DOWN) return GRAPPLE_DIRECTION.DOWN;
-  if (pad.down & (BUTTON.LEFT | BUTTON.RIGHT)) return GRAPPLE_DIRECTION.LEFT_RIGHT;
+  return grappleDirectionOf(pad.down);
+}
+
+/** The same mapping for a raw down word (pure projections and CPU certificates). */
+export function grappleDirectionOf(down: number): GrappleDirection {
+  if (down & BUTTON.UP) return GRAPPLE_DIRECTION.UP;
+  if (down & BUTTON.DOWN) return GRAPPLE_DIRECTION.DOWN;
+  if (down & (BUTTON.LEFT | BUTTON.RIGHT)) return GRAPPLE_DIRECTION.LEFT_RIGHT;
   return GRAPPLE_DIRECTION.NONE;
 }
 
@@ -33,35 +38,87 @@ export type LockupPick = { readonly kind: "none" } | { readonly kind: "release" 
 
 /** Blueprint §5.3: strength/Special! are captured at grab start; the move reads current input words. */
 export function lockupMoveChoice(pair: Engagement, pad: InputWords, defenderCompanion: boolean): LockupMoveChoice | null {
-  const buttons = pad.recent & (BUTTON.A | BUTTON.B), hold = pair.hold;
-  if (buttons === (BUTTON.A | BUTTON.B) && hold.strong && hold.specialAtGrab && !defenderCompanion &&
-      !hold.attackerOnApron && !hold.defenderOnApron) {
-    return {owner:pair.receiver,slot:hold.back ? 81 : 70,stolen:true};
-  }
-  const button = buttons & BUTTON.A ? BUTTON.A : buttons & BUTTON.B ? BUTTON.B : null;
-  const direction = grappleDirection(pad);
-  let slot = lockupMoveSlot(hold, button, direction);
-  if ((slot === 147 || slot === 151) && !pair.actor.moveset?.capabilities.has(slot)) slot--;
-  return slot === null ? null : {owner:pair.actor,slot,stolen:false};
+  const move = projectLockupMove(pair.hold, pad.recent, pad.down, defenderCompanion, pair.actor.moveset?.capabilities ?? null);
+  return move && {owner:move.owner === "receiver" ? pair.receiver : pair.actor,slot:move.slot,stolen:move.stolen};
 }
 
 /** VPG priority: finisher steal, then Run/L/C-Up/C-Right/A/B; R alone breaks off. */
 export function lockupPick(pair: Engagement, pad: InputWords, defenderCompanion: boolean): LockupPick {
-  if(pad.recent===BUTTON.R)return {kind:"release"};
-  if(pair.hold.strong && pair.hold.specialAtGrab && pad.stick.tilted)pair.hold.specialRequested=true;
-  const move=lockupMoveChoice(pair,pad,defenderCompanion);
+  const projection = projectLockupPick({
+    hold: pair.hold, recent: pad.recent, down: pad.down, tilted: pad.stick.tilted,
+    defenderCompanion, actorCapabilities: pair.actor.moveset?.capabilities ?? null,
+  });
+  // The live pick latches the Special! request; the projection itself never mutates.
+  if (projection.specialRequested && !pair.hold.specialRequested) pair.hold.specialRequested = true;
+  if (projection.kind === "move") {
+    return {kind:"move",choice:{owner:projection.owner === "receiver" ? pair.receiver : pair.actor,slot:projection.slot,stolen:projection.stolen}};
+  }
+  if (projection.kind === "option") {
+    return {kind:"option",button:projection.button,actorState:projection.actorState,receiverState:projection.receiverState};
+  }
+  return {kind:projection.kind};
+}
+
+/** A move resolved by the lock-up table, with its owner named by role. */
+export interface LockupMoveProjection {
+  readonly owner: "actor" | "receiver";
+  readonly slot: number;
+  readonly stolen: boolean;
+}
+
+/** Plain inputs of a lock-up pick: no engagement, wrestler or input-history reference. */
+export interface LockupPickInput {
+  readonly hold: LockupHold;
+  readonly recent: number;
+  readonly down: number;
+  readonly tilted: boolean;
+  readonly defenderCompanion: boolean;
+  /** The actor's assigned capability slots (147/151 apron Special! fallback). */
+  readonly actorCapabilities: ReadonlySet<number> | null;
+}
+
+/**
+ * CPU-SPEC M10-03: the result `lockupPick` would produce, without latching the
+ * Special! request. `specialRequested` reports the request the live pick
+ * would hold after this word, so certificates can follow the same branch.
+ */
+export type LockupPickProjection =
+  & ({ readonly kind: "none" } | { readonly kind: "release" }
+    | ({ readonly kind: "move" } & LockupMoveProjection)
+    | { readonly kind: "option"; readonly button: number; readonly actorState: number | null; readonly receiverState: number | null })
+  & { readonly specialRequested: boolean };
+
+/** Pure lock-up move table resolution shared by the live chooser and projections. */
+export function projectLockupMove(hold: LockupHold, recent: number, down: number, defenderCompanion: boolean,
+  actorCapabilities: ReadonlySet<number> | null): LockupMoveProjection | null {
+  const buttons = recent & (BUTTON.A | BUTTON.B);
+  if (buttons === (BUTTON.A | BUTTON.B) && hold.strong && hold.specialAtGrab && !defenderCompanion &&
+      !hold.attackerOnApron && !hold.defenderOnApron) {
+    return {owner:"receiver",slot:hold.back ? 81 : 70,stolen:true};
+  }
+  const button = buttons & BUTTON.A ? BUTTON.A : buttons & BUTTON.B ? BUTTON.B : null;
+  let slot = lockupMoveSlot(hold, button, grappleDirectionOf(down));
+  if ((slot === 147 || slot === 151) && !actorCapabilities?.has(slot)) slot--;
+  return slot === null ? null : {owner:"actor",slot,stolen:false};
+}
+
+/** Pure, non-mutating projection of `lockupPick` (same priority and tables). */
+export function projectLockupPick(input: LockupPickInput): LockupPickProjection {
+  const { recent } = input;
+  if (recent === BUTTON.R) return {kind:"release",specialRequested:input.hold.specialRequested};
+  const specialRequested = input.hold.specialRequested || (input.hold.strong && input.hold.specialAtGrab && input.tilted);
+  const hold: LockupHold = {...input.hold, specialRequested};
+  const move = projectLockupMove(hold, recent, input.down, input.defenderCompanion, input.actorCapabilities);
   // UNVERIFIED: apron-lockup-m9-packet §8.4. Apron holds use only the apron pick table and release.
-  if (pair.hold.attackerOnApron || pair.hold.defenderOnApron) return move ? {kind:"move",choice:move} : {kind:"none"};
-  if(move?.stolen)return {kind:"move",choice:move};
-  const choices:Extract<LockupPick,{kind:"option"}>[]=[];
-  if(pad.recent&BUTTON.C_DOWN)choices.push({kind:"option",button:BUTTON.C_DOWN,actorState:pair.hold.back?127:11,receiverState:pair.hold.back?128:12});
-  if(pad.recent&BUTTON.L && (!pair.hold.back || pair.hold.turnbuckle))choices.push({kind:"option",button:BUTTON.L,actorState:62,receiverState:63});
-  if(pad.recent&BUTTON.C_UP)choices.push({kind:"option",button:BUTTON.C_UP,actorState:pair.hold.back?129:null,receiverState:pair.hold.back?130:null});
+  if (hold.attackerOnApron || hold.defenderOnApron) return move ? {kind:"move",...move,specialRequested} : {kind:"none",specialRequested};
+  if (move?.stolen) return {kind:"move",...move,specialRequested};
+  if (recent & BUTTON.C_DOWN) return {kind:"option",button:BUTTON.C_DOWN,actorState:hold.back?127:11,receiverState:hold.back?128:12,specialRequested};
+  if (recent & BUTTON.L && (!hold.back || hold.turnbuckle)) return {kind:"option",button:BUTTON.L,actorState:62,receiverState:63,specialRequested};
+  if (recent & BUTTON.C_UP) return {kind:"option",button:BUTTON.C_UP,actorState:hold.back?129:null,receiverState:hold.back?130:null,specialRequested};
   // UNVERIFIED: HFSM-BLUEPRINT §5.3: C-Right's mapping to the 208/209 option is untraced.
-  if(pad.recent&BUTTON.C_RIGHT)choices.push({kind:"option",button:BUTTON.C_RIGHT,actorState:null,receiverState:null});
-  if(choices.length)return choices[0];
-  if(move)return {kind:"move",choice:move};
-  return {kind:"none"};
+  if (recent & BUTTON.C_RIGHT) return {kind:"option",button:BUTTON.C_RIGHT,actorState:null,receiverState:null,specialRequested};
+  if (move) return {kind:"move",...move,specialRequested};
+  return {kind:"none",specialRequested};
 }
 
 const WEAK_GRAB = Object.freeze({ length: 22, begin: 13, end: 14 });
