@@ -21,9 +21,11 @@ export class CombatDebugScene {
   private readonly resize: ResizeObserver;
   private readonly badgePosition = new Vector3();
   private readonly badgeWorld = Matrix.Identity();
+  private lastMatch?: Match;
   private disposed = false;
   get overlays(): CombatOverlays { return this.characters.overlays; }
   set overlays(value: CombatOverlays) { this.characters.overlays = value; }
+  get blendTicks(): number { return this.characters.blendTicks; }
 
   constructor(
     canvas: HTMLCanvasElement, geometry: RingGeometry, parents: readonly number[],
@@ -72,6 +74,8 @@ export class CombatDebugScene {
   }
 
   setHitRadii(index: number, radii: readonly number[] | undefined): void { this.characters.setHitRadii(index, radii); }
+  setBlendTicks(ticks: number): void { this.characters.setBlendTicks(ticks); }
+  resetBlend(index?: number): void { this.characters.resetBlend(index); }
 
   /** Imports a model for a later atomic swap; the slot keeps its current rig meanwhile. */
   stageModel(path: string): Promise<void> {
@@ -105,7 +109,10 @@ export class CombatDebugScene {
 
   render(alpha: number): void {
     if (this.disposed) return;
-    this.characters.applyPoses(this.match().wrestlers, alpha);
+    const match = this.match();
+    if (this.lastMatch && this.lastMatch !== match) this.characters.resetBlend();
+    this.lastMatch = match;
+    this.characters.applyPoses(match.wrestlers, alpha, match.tick);
     this.scene.render();
     this.positionBadges();
   }
@@ -136,6 +143,9 @@ export class CombatDebugScene {
       whenReadyAsync: () => this.scene.whenReadyAsync(),
       render: (alpha: number) => this.render(alpha),
       inspect: (includeBounds = false) => this.characters.inspect(includeBounds),
+      blendTicks: () => this.blendTicks,
+      setBlendTicks: (ticks: number) => this.setBlendTicks(ticks),
+      resetBlend: (index?: number) => this.resetBlend(index),
       characterPixels: async () => {
         const visible = this.characters.primitiveMeshes().filter(mesh => mesh.isVisible);
         const read = () => this.engine.readPixels(0, 0, this.engine.getRenderWidth(), this.engine.getRenderHeight());

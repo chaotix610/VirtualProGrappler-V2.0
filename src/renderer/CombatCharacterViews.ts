@@ -3,7 +3,10 @@ import type { AssetContainer, LinesMesh, Scene } from "@babylonjs/core";
 import { requireAsset } from "@/data/assets";
 import { angleDifference, heading } from "@/game/combat/geometry";
 import type { Wrestler } from "@/game/combat/Wrestler";
-import { CombatCharacterRig, interpolatePoint, loadCharacterContainer, METRES_PER_GAME_UNIT } from "./CombatCharacterRig";
+import {
+  CombatCharacterRig, DEFAULT_BLEND_TICKS, interpolatePoint, loadCharacterContainer,
+  METRES_PER_GAME_UNIT, validateBlendTicks,
+} from "./CombatCharacterRig";
 
 export type CharacterStatus = "loading" | "ready" | "missing-channels" | "error";
 export interface CombatOverlays { skeleton: boolean; hitBounds: boolean; focus: boolean }
@@ -43,6 +46,7 @@ export class CombatCharacterViews {
   private readonly readyContainers = new Map<string, AssetContainer>();
   private readonly loaded = new Set<AssetContainer>();
   private disposed = false;
+  private _blendTicks = DEFAULT_BLEND_TICKS;
   /** Per-slot game-unit hit radii, independent of any instantiated rig. */
   private readonly radii = new Map<number, readonly number[]>();
   overlays: CombatOverlays = { skeleton: false, hitBounds: false, focus: false };
@@ -67,6 +71,25 @@ export class CombatCharacterViews {
 
   hitRadii(index: number): readonly number[] | undefined { return this.radii.get(index); }
 
+  /** Configured render-only cross-clip blend duration in simulation ticks (DEV-06, BLEND-D1). */
+  get blendTicks(): number { return this._blendTicks; }
+
+  /** Configures render-only cross-clip blend length (`0` disables blending) for all current and future rigs. */
+  setBlendTicks(ticks: number): void {
+    validateBlendTicks(ticks);
+    this._blendTicks = ticks;
+    for (const slot of this.slots.values()) slot.rig?.setBlendTicks(ticks);
+  }
+
+  /** Clears blend state for one slot or all slots so the next draw is unblended (BLEND-D6). */
+  resetBlend(index?: number): void {
+    if (index !== undefined) {
+      this.slots.get(index)?.rig?.resetBlend();
+      return;
+    }
+    for (const slot of this.slots.values()) slot.rig?.resetBlend();
+  }
+
   /** Imports the model container without touching any slot, for a later atomic commit. */
   async stageModel(path: string): Promise<void> {
     if (this.disposed) throw new Error("Combat scene disposed");
@@ -89,6 +112,7 @@ export class CombatCharacterViews {
     const container = this.readyContainers.get(path);
     if (!container) throw new Error(`${path}: model container is not staged`);
     const rig = CombatCharacterRig.instantiate(container, index);
+    rig.setBlendTicks(this._blendTicks);
     let slot = this.slots.get(index);
     if (!slot) {
       slot = { generation: 0, path, shadersReady: false, status: "loading", overlays: {}, badgeAnchor: new Vector3() };
@@ -139,7 +163,9 @@ export class CombatCharacterViews {
     try {
       const container = await this.getContainer(path);
       if (this.disposed || generation !== slot.generation) return;
-      slot.rig = CombatCharacterRig.instantiate(container, index);
+      const rig = CombatCharacterRig.instantiate(container, index);
+      rig.setBlendTicks(this._blendTicks);
+      slot.rig = rig;
     } catch (error) {
       if (this.disposed || generation !== slot.generation) return;
       const detail = error instanceof Error ? error.message : String(error);
@@ -169,7 +195,7 @@ export class CombatCharacterViews {
     return pending;
   }
 
-  applyPoses(wrestlers: readonly Wrestler[], alpha: number): void {
+  applyPoses(wrestlers: readonly Wrestler[], alpha: number, tick?: number): void {
     if (this.disposed) return;
     alpha = Math.max(0, Math.min(1, alpha));
     for (const wrestler of wrestlers) {
@@ -180,31 +206,28 @@ export class CombatCharacterViews {
       const rig = slot.rig;
       let skinned = false;
       if (rig) {
-        const hasPose = rig.applyPose(body, alpha);
+        const hasPose = rig.applyPose(body, alpha, tick);
         slot.shadersReady ||= rig.meshes.every(mesh => mesh.isReady(true));
         skinned = hasPose && slot.shadersReady;
+        if (!skinned) rig.resetBlend();
         rig.setVisible(skinned);
         this.updateStatus(index, slot, !hasPose ? "missing-channels" : skinned ? "ready" : "loading");
       }
 
-      const point = (joint: number): Vector3 => {
-        if (skinned) {
-          const node = rig!.joints[joint];
-          node.computeWorldMatrix(true);
-          return node.getAbsolutePosition();
-        }
+      // BLEND-D7: overlays always draw gameplay truth from Body.pose, never the blended rig joints.
+      const gameplayPoint = (joint: number): Vector3 => {
         const current = body.pose[joint];
         const position = new Vector3();
         interpolatePoint(body.previousPose[joint] ?? current, current, alpha, position);
         return position.scaleInPlace(METRES_PER_GAME_UNIT);
       };
-      const pelvis = point(0);
-      const head = body.pose.length > 4 ? point(4) : pelvis;
+      const pelvis = gameplayPoint(0);
+      const head = body.pose.length > 4 ? gameplayPoint(4) : pelvis;
       slot.badgeAnchor.set(head.x, Math.max(head.y, pelvis.y) + .27, head.z);
       const showSkeleton = this.overlays.skeleton || !skinned;
       const radii = this.overlays.hitBounds ? this.radii.get(index) : undefined;
       if (showSkeleton || radii) {
-        const points = body.pose.map((_, joint) => point(joint));
+        const points = body.pose.map((_, joint) => gameplayPoint(joint));
         this.drawLines(slot, index, "skeleton", showSkeleton
           ? this.parents.flatMap((parent, joint) => points[parent] && points[joint] ? [[points[parent], points[joint]]] : [])
           : undefined);
@@ -220,13 +243,10 @@ export class CombatCharacterViews {
       const target = body.focus?.body;
       const focused = target?.pose[0];
       if (this.overlays.focus) {
-        const poseAlpha = skinned && !body.previousPoseChannels ? 1 : alpha;
-        const direction = heading(body.previousPoseYaw + angleDifference(body.poseYaw, body.previousPoseYaw) * poseAlpha);
+        const direction = heading(body.previousPoseYaw + angleDifference(body.poseYaw, body.previousPoseYaw) * alpha);
         const targetPoint = new Vector3();
         if (focused) {
-          const targetRig = this.slots.get(body.focus!.index)?.rig;
-          const targetAlpha = targetRig && target?.poseChannels && !target.previousPoseChannels ? 1 : alpha;
-          interpolatePoint(target?.previousPose[0] ?? focused, focused, targetAlpha, targetPoint);
+          interpolatePoint(target?.previousPose[0] ?? focused, focused, alpha, targetPoint);
           targetPoint.scaleInPlace(METRES_PER_GAME_UNIT);
         } else targetPoint.copyFrom(pelvis);
         this.drawLines(slot, index, "focus", [[pelvis, pelvis.add(new Vector3(direction.x * .65, 0, direction.z * .65))], [pelvis, targetPoint]]);
@@ -299,8 +319,13 @@ export class CombatCharacterViews {
       return {
         index, path: slot.path, status: slot.status, error: slot.error,
         skeletonId: rig?.skeletonId, animationGroupCount: rig?.animationGroupCount,
+        blending: rig?.isBlending ?? false,
+        blendTicks: rig?.blendTicks ?? this._blendTicks,
         jointIds: rig?.joints.map(node => node.uniqueId) ?? [],
-        joints: rig?.joints.map(node => node.getAbsolutePosition().asArray()) ?? [],
+        joints: rig?.joints.map(node => {
+          node.computeWorldMatrix(true);
+          return node.getAbsolutePosition().asArray();
+        }) ?? [],
         primitiveIds: rig?.meshes.map(mesh => mesh.uniqueId) ?? [],
         activePrimitives: rig?.meshes.filter(mesh => active.has(mesh) && mesh.isVisible).length ?? 0,
         overlays: {
