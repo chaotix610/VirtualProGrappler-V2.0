@@ -2,7 +2,7 @@
 
 Baseline `c4f69366` · M9 Increment 3 · The Rock, Steve Austin, Undertaker and Kane
 
-The sandbox has **32 apron assignments to inspect, 25 assigned pairs and seven empty slots**. All 25 assigned pairs have numeric identities, existing GLBs and move timing. **All 25 lack receiver placement**, across nine distinct receiver files. Each pair resolves to a release. The audit also finds two carry-flagged assignments, both on Undertaker's Rope Drop Clothesline. Production combat remains gated pending the Blender packet and user approval. [Handoff](../HANDOFF.md) · [Implementation plan](../IMPLEMENTATION-PLAN.md#follow-up-backlog-post-ai)
+The sandbox has **32 apron assignments to inspect, 25 assigned pairs and seven empty slots**. All 25 assigned pairs have numeric identities, existing GLBs and move timing. **All 25 lack receiver placement**, across nine distinct receiver files. Each pair resolves to a release. The audit also finds two carry-flagged assignments, both on Undertaker's Rope Drop Clothesline. Production combat remains gated pending the Blender packet and user approval. [Handoff](../HANDOFF.md) · [Implementation plan](../IMPLEMENTATION-PLAN.md#follow-up-backlog-post-aj)
 
 ## 1. Roster inventory
 
