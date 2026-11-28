@@ -36,7 +36,7 @@ type ModelRow = [
 ];
 // Positions and spans are measured in metres.
 const inventory: ModelRow[] = [
-  ["aki_man", "aki-man", 94792, 20, 20, 652, -1.936000762, 1.980000687, 3.916001449, 1.408000060, 0.792000148],
+  ["aki_man", "akiman", 4115648, 20, 21, 656, -0.965070986, 0.987004433, 1.952075419, 0.701869605, 0.394801773],
   ["al_snow", "alsnow", 6305380, 23, 23, 698, -0.965070390, 0.976037178, 1.941107568, 0.723802803, 0.394801625],
   ["albert", "albert", 5959188, 23, 23, 699, -0.965070390, 0.976037178, 1.941107568, 0.745736239, 0.405768228],
   ["andre_the_giant", "andrethegiant", 6167292, 23, 23, 701, -0.965070390, 0.976037178, 1.941107568, 0.723802803, 0.449635090],
@@ -302,18 +302,17 @@ describe("checked-in combat character rig audit", () => {
     const glb = await readGlb(new URL(`${id}.glb`, models));
     const { document, buffer } = glb;
     const rig = inspectRig(document, modelBones);
-    const aki = id === "aki_man";
     const root = document.nodes[rig.roots[0]];
-    expect(rig.roots.map(index => document.nodes[index].name)).toEqual(aki ? [rootName] : [rootName, "root_motion"]);
+    expect(rig.roots.map(index => document.nodes[index].name)).toEqual([rootName, "root_motion"]);
     expect(root.matrix).toBeUndefined();
     expect(root.translation ?? [0, 0, 0]).toEqual([0, 0, 0]);
-    expect(root.scale).toEqual(Array(3).fill(aki ? 0.02199999988079071 : 0.010966712608933449));
-    expect(root.rotation ?? identityRotation).toEqual(aki ? identityRotation : [0, 1, 0, 6.123234262925839e-17]);
-    expect(rig.rest).toEqual(aki ? akiRest : wrestlerRest);
+    expect(root.scale).toEqual(Array(3).fill(0.010966712608933449));
+    expect(root.rotation ?? identityRotation).toEqual([0, 1, 0, 6.123234262925839e-17]);
+    expect(rig.rest).toEqual(wrestlerRest);
     expect(buffer.byteLength).toBe(size);
     expect(document.textures).toHaveLength(textures);
     expect(document.materials).toHaveLength(materials);
-    expect(document.animations ?? []).toHaveLength(aki ? 0 : 119);
+    expect(document.animations ?? []).toHaveLength(119);
 
     const bind = measureBindPose(glb, rig);
     expect(bind.rigid).toBe(true);
@@ -323,5 +322,29 @@ describe("checked-in combat character rig audit", () => {
     expect(radii).toHaveLength(19);
     expect(radii.every(radius => Number.isFinite(radius) && radius >= 0)).toBe(true);
     expect(radii.some(radius => radius > 0)).toBe(true);
+  });
+
+  it("retains the legacy 2x AKI Man hit-size fixture intact for gameplay hit bounds (D2/D3)", async () => {
+    const glb = await readGlb(new URL("legacy/aki_man_2x.glb", models));
+    const { document, buffer } = glb;
+    const rig = inspectRig(document, modelBones);
+    const root = document.nodes[rig.roots[0]];
+    expect(rig.roots.map(index => document.nodes[index].name)).toEqual(["aki-man"]);
+    expect(root.matrix).toBeUndefined();
+    expect(root.translation ?? [0, 0, 0]).toEqual([0, 0, 0]);
+    expect(root.scale).toEqual(Array(3).fill(0.02199999988079071));
+    expect(root.rotation ?? identityRotation).toEqual(identityRotation);
+    expect(rig.rest).toEqual(akiRest);
+    expect(buffer.byteLength).toBe(94792);
+    expect(document.textures).toHaveLength(20);
+    expect(document.materials).toHaveLength(20);
+    expect(document.animations ?? []).toHaveLength(0);
+
+    const bind = measureBindPose(glb, rig);
+    expect(bind.rigid).toBe(true);
+    expect(bind.vertices).toBe(652);
+    [-1.936000762, 1.980000687, 3.916001449, 1.408000060, 0.792000148].forEach((value, i) => {
+      expect(bind.dimensions[i]).toBeCloseTo(value, 8);
+    });
   });
 });

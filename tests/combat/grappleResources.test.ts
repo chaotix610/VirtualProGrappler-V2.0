@@ -210,7 +210,7 @@ describe("ordinary grapple loading boundary",()=>{
     const load=clipLoader(bytes),library=[...new Set([...files,...locomotionFiles])];
     const loaded=new Map<number,AnimationClip>(await Promise.all(library.map(async file=>[file,await load(file)] as const)));
     clips={get:file=>{const clip=loaded.get(file);if(!clip)throw new Error(`Animation file ${file} is not loaded`);return clip;}};
-    radii=await loadModelHitRadii("assets/characters/models/aki_man.glb",bytes);
+    radii=await loadModelHitRadii("assets/characters/models/legacy/aki_man_2x.glb",bytes);
   });
 
   it("lists only explicit numeric files from audited slots",()=>{

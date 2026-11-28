@@ -308,7 +308,7 @@ async function loadStrikes() {
     ]);
     const [clips,radii]=await Promise.all([
       loadStrikeClips(combatCatalog.wrestlers.slice(0,4).map(w=>w.moveset),combatCatalog),
-      loadModelHitRadii("assets/characters/models/aki_man.glb"),
+      loadModelHitRadii("assets/characters/models/legacy/aki_man_2x.glb"),
     ]);
     if(disposed)return;
     const probe=new StrikePreview(clips,radii,file=>{

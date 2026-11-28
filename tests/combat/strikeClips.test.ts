@@ -31,7 +31,7 @@ const bytes=async(path:string)=>{
 };
 let clips:StrikeClipLibrary,radii:readonly number[];
 beforeAll(async()=>{
-  [clips,radii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),loadModelHitRadii("assets/characters/models/aki_man.glb",bytes)]);
+  [clips,radii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),loadModelHitRadii("assets/characters/models/legacy/aki_man_2x.glb",bytes)]);
 });
 
 // Same strict lookup as CombatSandbox: catalog placement only, no fallback.

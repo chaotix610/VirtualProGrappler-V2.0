@@ -44,12 +44,42 @@ describe("model bone hit-radii boundary",()=>{
     expect(()=>numericHitRadii(fixture(true))).toThrow("Blended skin weights");
     expect(()=>numericHitRadii(new ArrayBuffer(20))).toThrow("Invalid model GLB");
   });
-  it("loads both supplied rigid wrestler models and reports model-specific radii",async()=>{
-    const [aki,austin]=await Promise.all(["aki_man","steve_austin"].map(id=>loadModelHitRadii(`assets/characters/models/${id}.glb`,bytes)));
-    for(const radii of [aki,austin]) {
+  it("loads rebuilt AKI Man, Steve Austin, and the legacy hit-size fixture with model-specific radii",async()=>{
+    const [aki,austin,legacy]=await Promise.all([
+      loadModelHitRadii("assets/characters/models/aki_man.glb",bytes),
+      loadModelHitRadii("assets/characters/models/steve_austin.glb",bytes),
+      loadModelHitRadii("assets/characters/models/legacy/aki_man_2x.glb",bytes),
+    ]);
+    for(const radii of [aki,austin,legacy]) {
       expect(radii).toHaveLength(19);expect(radii.every(r=>Number.isFinite(r)&&r>=0)).toBe(true);
       expect(radii[4]).toBeGreaterThan(5);expect(radii[4]).toBeLessThan(100);
     }
-    expect(aki).not.toEqual(austin);expect(aki[3]).toBe(0);
+    expect(aki).not.toEqual(austin);
+    expect(aki[0]).toBeCloseTo(austin[0],3);
+    expect(aki[3]).toBeCloseTo(austin[3],3);
+    expect(aki[3]).toBeGreaterThan(5);
+    expect(legacy[3]).toBe(0);
+    expect(legacy[0]/aki[0]).toBeCloseTo(0.022/0.010966712608933449,4);
+  });
+});
+
+function glbChunks(buffer:ArrayBuffer) {
+  const view=new DataView(buffer),jsonLength=view.getUint32(12,true);
+  const json=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,jsonLength)));
+  return {json,bin:new Uint8Array(buffer,28+jsonLength,view.getUint32(20+jsonLength,true))};
+}
+describe("AKI Man model on Austin's rig (CHAR-01/D2)",()=>{
+  it("carries Austin's nodes, skin, inverse binds and 119 animations, with no reference-only generator text",async()=>{
+    const [aki,austin]=(await Promise.all(["aki_man","steve_austin"].map(id=>bytes(`assets/characters/models/${id}.glb`)))).map(glbChunks);
+    const nodes=(g:typeof aki)=>g.json.nodes.map((n:{name:string},i:number)=>i===19||i===20?{...n,name:undefined}:n);
+    expect(nodes(aki)).toEqual(nodes(austin));
+    expect([aki.json.nodes[20].name,aki.json.nodes[19].name,aki.json.meshes[0].name]).toEqual(["akiman","akiman_mesh","AkiMan"]);
+    expect(aki.json.skins[0].joints).toEqual(austin.json.skins[0].joints);
+    const ibm=(g:typeof aki)=>{const v=g.json.bufferViews[g.json.accessors[g.json.skins[0].inverseBindMatrices].bufferView];return g.bin.slice(v.byteOffset,v.byteOffset+v.byteLength);};
+    expect(ibm(aki)).toEqual(ibm(austin));
+    expect(aki.json.animations.map((a:{name:string})=>a.name)).toEqual(austin.json.animations.map((a:{name:string})=>a.name));
+    expect(aki.json.animations).toHaveLength(119);
+    expect(aki.json.samplers).toEqual(austin.json.samplers);
+    expect(aki.json.asset.generator).not.toMatch(/local reference only/i);
   });
 });

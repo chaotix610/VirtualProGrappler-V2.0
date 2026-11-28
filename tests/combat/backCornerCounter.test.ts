@@ -35,7 +35,7 @@ let radii: readonly number[];
 beforeAll(async () => {
   [clips, radii] = await Promise.all([
     loadStrikeClips(roster.map(w => w.moveset), combatCatalog, bytes),
-    loadModelHitRadii("assets/characters/models/aki_man.glb", bytes),
+    loadModelHitRadii("assets/characters/models/legacy/aki_man_2x.glb", bytes),
   ]);
 });
 
