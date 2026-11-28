@@ -18,7 +18,7 @@ validation (F) stays open. Next: B (Opus) and C (coding). The starting point
 below records the plan's original 2026-10-26 state.
 
 **Status 2026-11-27 (All Packages A–H Complete):** **Packages A, B, C, D, E, G and H (Increments 1 & 2) are all complete**, and the **Package F** combat browser gate passes **16 real-input Chromium/WebGL tests** (**573/573** Vitest tests passing in 37 files)
-([decision log §30](combat/IMPLEMENTATION-DECISIONS.md#30-package-h-increment-2-integration-and-full-a-h-plan-completion--2026-11-27)).
+([decision log §30](combat/IMPLEMENTATION-DECISIONS.md#30-package-h-increment-2-integration-and-full-ah-plan-completion--2026-11-27)).
 - **Package H Increment 2 (+ F climbs/whips/apron-grapple gate, Sol `b8cb07e7`):** integrated all 14 approved D1–D14 decisions: narrow `shared_increment_2_pair` schema exception strictly for the 13 approved paired IDs (forbidding `raw`), new plain-TS `positionPairs.ts` and `turnbuckle.ts`, Irish whips `11/12` (`11981/11982 → 11983/11984` re-based into `11839` run), rope rebounds (`11953–11956`, `11958`), whip corner counters `25/26` (`12055`, slot `207`), turnbuckle climbs `10` (`d0 = 56.6` ring, `(178, 265)` apron) / perch `12092` / climb-downs (`12089/12090/12097/12098`) / dives (`256/257/261/263/264/271` including `t12 = 255` airborne descent) / taunts (`233/234` with `locationCode = 4` stay perched), tree of woe `62/63` (`12074/12075 → 52` `12076 → 12081`), and apron grapples `134/135` & `156/157` (slot `154` `16870/16871`, kinds `1/3/5`), preserving `grappleResources.ts` strictly audit-only with zero production callers and keeping `2/4/6`, `58/59`, `60/61`, `89/90`, `112`, and unreviewed variants explicitly gated. Next follow-up slices beyond A–H are back/corner lock-ups (`11909–11912`), `108/109` grab counters, broader ground/dive move placements, or director/CPU/persistence S4–S5 once their feature specifications exist.
 
 **Status 2026-11-27 (Package H Increment 1 integrated + Increment 2 evidence packet ready):** **Packages A, B, C, D, E, G and H (Increment 1) are complete**, the expanded **Package F** combat browser gate passes **12 real-input Chromium/WebGL tests**, and **Package H (Increment 2)'s Blender evidence packet is ready for user decision**
@@ -112,56 +112,27 @@ The live status above and dated decision-log checkpoints supersede it.
 
 ## Work packages and dependencies
 
-|Order / package|Owner|Concrete deliverable|Dependency and completion gate|
+|Order / package|Status|Concrete deliverable|Completion record|
 |---|---|---|---|
-|**A — Finish the approved counter slice**|Complete|Reviewed 15021/15023 catalog/test changes, authored-jump explanation and dated status records|Closed 2026-10-27 by the headless/full-suite/typecheck/build gate; the A-related package-F browser slice passed 2026-11-04|
-|**B — Grapple source packet**|Opus / Blender|Review 11892/11893 and 11905/11906 plus evidenced lock-up/release candidates; numeric identity, paired placement, root-motion/pose continuity and confidence report|A is complete; B is now the source-evidence blocker. Missing gameplay timing, contacts, variants or release selection remain explicit. A source-backed or user-approved contract must exist before D enables ordinary grabs|
-|**C — Grapple loading and contract preparation**|Claude draft; Sol integration review|Audit selected ordinary grapple, reversal and continuation resources; prepare explicit numeric loading/preflight and a precise missing-rule table|Draft plus seven tests pass in the 438-test baseline. Before closure, confirm audit-only scope, ending-resolver parity and narrow error classification; do not enable guessed selectors or eagerly load every catalog clip|
-|**D — First ordinary grapple flow**|Sol|Wire one supported in-ring front-lock-up slice: weak/strong grab → six positioning updates → pick → ordinary move or break-off; preserve reversals and end dispatch|A + B + C + required source/decision contract. Real resources and actual input path work; unsupported variants still report gaps. Headless fixtures alone do not satisfy this gate|
-|**E — Recovery packet and integration**|Opus reviews clips; Sol integrates|Waiting/recovering/lying/get-up identities and playbacks; explicit 79/153, force-15, entry-success, context and blocker contracts; actual return to control|Opus evidence can overlap C/D. Sol integrates after D, except source-backed shared preparation. Gate: repeated strike/grapple → stun/lying → recovery → control with real clips, deterministic timers and no invented selection rules|
-|**F — Combat browser gate**|Sol; Opus reviews visual evidence|Dev-server browser automation of strike/parry, approved counter/hold, ordinary grabs, break-off and recovery; runtime errors, failed assets/requests, transforms and input checked|First slice passes for parry/link, counter/hold and strict missing-grab reporting. Broader F waits for B–E. Debug skeletons do not prove skinned-mesh alignment|
-|**G — Mat integration**|Opus source review; Sol implementation|Ground setup/drag/rollover/cover/release/crawl packets, followed by production selectors and input integration|After D/E for implementation. First settle timer termination, submission-health wording, rope-break semantics and 79/153 target eligibility. Referee count stays a hook until the director contract exists; M8 remains incomplete without its release gates|
-|**H — Ring positions**|Opus source review; Sol implementation|Explicit geometry and numeric resources for transit/apron/corners, then climbs/dives, then whips/carries and related taunts|After prior usable slices. Break M9 into those separately reviewable increments; settle outside geometry/apron-facing and running-L mapping before their dependent code|
+|**A — Finish the approved counter slice**|**Complete**|Reviewed 15021/15023 catalog/test changes, authored-jump explanation and dated status records|Closed 2026-10-27 ([§22](combat/IMPLEMENTATION-DECISIONS.md#22-counter-handoff-validation--2026-10-27), [§23](combat/IMPLEMENTATION-DECISIONS.md#23-blender-handoff-check--2026-10-27)); browser gate passed 2026-11-04 ([§24](combat/IMPLEMENTATION-DECISIONS.md#24-combat-browser-gate--2026-11-04))|
+|**B — Grapple source packet**|**Complete**|Blender 5.0.1 audit of `11892–11940` (`11905–11908` `[0, 0, 0.74]` m / `180°` `likely`), grab contact bands, multi-heading continuity and 5 contact sheets|Delivered 2026-11-27 (`f1155856`, [§25](combat/IMPLEMENTATION-DECISIONS.md#25-package-c-closure-and-package-b-evidence-packet--2026-11-27), [ordinary-grapple-source-packet.md](animations/ordinary-grapple-source-packet.md))|
+|**C — Grapple loading and contract preparation**|**Complete**|Audit-only 238-file inventory (`grappleResources.ts`), `ContinuationResolutionError` narrow classification, and full `moveEnding` / `attackEnding` parity tests|Closed 2026-11-27 (`f1155856`, [§25](combat/IMPLEMENTATION-DECISIONS.md#25-package-c-closure-and-package-b-evidence-packet--2026-11-27))|
+|**D — First ordinary grapple flow**|**Complete**|In-ring front lock-up (`11905–11908`), 6-update positioning, on-demand `frontGrappleClips.ts`, authored `t9` reversals, break-off through `48`, and strict back/apron/corner gaps|Integrated 2026-11-27 (`981ad5f2`, [§26](combat/IMPLEMENTATION-DECISIONS.md#26-package-d-front-lock-up-integration-and-package-e-recovery-packet--2026-11-27))|
+|**E — Recovery packet and integration**|**Complete**|Blender 5.0.1 packet (`43f57724`), 645-clip numeric `endCode → 49` lying table, `50/51/52` stun chains, two-phase `79` get-up, and CSV `end_turn` sign fix|Integrated 2026-11-27 (`cc155344`, [§27](combat/IMPLEMENTATION-DECISIONS.md#27-package-e-recovery-integration-and-package-g-mat-source-packet--2026-11-27), [recovery-source-packet.md](animations/recovery-source-packet.md))|
+|**F — Combat browser gate**|**Complete (A–H)**|Fresh-server Chromium/WebGL real-input suite (`tests/browser-combat/strike-counter.spec.ts`) expanded with each package to **16 passing real-input tests**|Passing 16/16 in Chromium 1254 as of `56fec645` ([§30](combat/IMPLEMENTATION-DECISIONS.md#30-package-h-increment-2-integration-and-full-ah-plan-completion--2026-11-27)); debug skeletons remain distinct from skinned-mesh alignment|
+|**G — Mat integration**|**Complete**|Blender 5.0.1 packet (`6761b1f5`), 4-approach rollover `54/55` & pin `68/69` (`entry → hold → kick-out/release`), `12168` setup + 4 verified ground moves, immediate submission release, and M8 resolutions C1–C4|Integrated 2026-11-27 (`51531602`, [§28](combat/IMPLEMENTATION-DECISIONS.md#28-package-g-mat-integration-and-package-h-increment-1-ring-positions-packet--2026-11-27), [mat-source-packet.md](animations/mat-source-packet.md))|
+|**H — Ring positions (Increments 1 & 2)**|**Complete**|Inc 1 (`2bd92289` → `5d7f08db`): 6 `C-Up` transits with `continueWith` re-basing, `11745` 1D apron track, floor walls, `11853`, running-`L` `11850→11851`, corners `23/24`. Inc 2 (`e3538be3` → `b8cb07e7`): whips `11/12`, rebounds `4`, `25/26`, climbs `10`/perch/dives/taunts `233–234`, tree of woe `62/63 → 52`, apron grapples `134/135` & `156/157`|Integrated 2026-11-27 ([§29](combat/IMPLEMENTATION-DECISIONS.md#29-package-h-increment-1-integration-and-increment-2-evidence-packet--2026-11-27), [§30](combat/IMPLEMENTATION-DECISIONS.md#30-package-h-increment-2-integration-and-full-ah-plan-completion--2026-11-27), [Inc 1](animations/ring-positions-packet.md), [Inc 2](animations/ring-positions-inc2-packet.md))|
 
-The near-term goal is a **repeatable in-ring combat sandbox**: strike or grab,
-resolve the move, recover and act again. A complete wrestling match additionally
-needs approved director/result/referee rules. CPU, director implementation,
-created wrestlers and progress persistence stay outside these work packages
-until their feature contracts exist.
+The repeatable in-ring/apron/floor/turnbuckle combat sandbox goal across **Packages A–H** is achieved. A complete wrestling match additionally needs approved director/referee/result rules, CPU AI (Milestone 10), skinned-mesh character rendering, and persistence S4–S5 (created wrestlers and match modes).
 
-## Current parallel assignment (2026-11-04)
+## Follow-up backlog (post A–H)
 
-Keep the two active tasks bounded and preserve the package-B/D dependency.
+All A–H assignments are complete; no parallel worker tasks are currently active. Candidate next slices (each requiring its own Blender source review or feature specification before coding):
 
-### Sol: review C and keep the F gate green
-
-Review Claude's `grappleResources.ts`, its seven real-resource tests and the
-grapple-contract audit as one package. Confirm that the 238-file inventory
-remains audit-only, that runtime ending resolution and the extracted data-only
-resolver agree across release/link/hold/pin/lock-up cases, and that unexpected
-errors are not mislabeled as continuation gaps. C must not gain a production
-caller or load the full audit set for one selected move.
-
-The first F slice is implemented in the separate combat Playwright target.
-Preserve its fresh-server isolation, per-run temporary caches, renderer-start
-check, exact parry/counter/hold transforms, one-time effect assertion, strict
-missing-grab stop, screenshots and page/console/HTTP/request failure checks.
-Extend it only when B–E make ordinary grapple, break-off and recovery paths
-genuinely reachable.
-
-### Opus / Blender: produce B
-
-Read the handoff, animation guide and existing placement evidence before
-investigating the ordinary-grapple packet. Begin with 11892/11893 and verified
-base identities 11905/11906. Deliver numeric identities, gameplay timing or
-explicit timing gaps, contact/placement evidence, root-motion and handoff
-measurements, lock-up variants, release candidates and confidence. Do not
-substitute GLB sample counts for absent gameplay clocks or promote plausible
-names into verified selector rules.
-
-Owned output remains task-specific evidence under `docs/animations/`, with
-machine-readable results, contact sheets and reproducible review instructions.
-Return proposed catalog changes as a narrow manifest for the coding owner.
+1. **Additional grapple & counter slices:** back lock-up (`11909–11912`), corner/turnbuckle lock-ups, paired `108/109` grab counters (`11859/11882`), and broader ground-grapple / dive-hit placements & automatic pins.
+2. **Remaining ring-position gaps:** apron grapple kinds `2/4/6` (and selectors for `3/5`), over-the-top fall (`112`), corner pull/spin (`58/59`, `60/61`), carries (`89/90`), whip floor crashes, skirt corner pieces/step heights, and apron corner continuation.
+3. **Skinned-mesh combat renderer:** replace or augment `CombatDebugScene` skeleton lines with skinned character rendering and mesh-alignment validation.
+4. **New feature specs (blocked until authored):** Match Director / referee & match lifecycle, CPU AI (Milestone 10), and Persistence S4–S5 (Create-a-Wrestler & playable match modes).
 
 ## Evidence contract between agents
 
@@ -232,19 +203,14 @@ Build the integration candidate outside tracked `dist/`. Re-run browser suites
 when their runtime paths change; persistence checks and combat checks have
 different scope.
 
-For the current C/F integration candidate, run:
+For any future integration candidate, run:
 
 ```sh
-npx vitest run \
-  tests/combat/grappleResources.test.ts tests/combat/animations.test.ts \
-  tests/combat/catalog.test.ts tests/combat/movesets.test.ts \
-  tests/combat/grappleRules.test.ts tests/combat/grapples.test.ts \
-  tests/combat/reversals.test.ts tests/combat/counterEndings.test.ts \
-  tests/combat/mat.test.ts tests/combat/strikeClips.test.ts
-npm test
+npm test -- --maxWorkers=2
 npm run typecheck
 npx vite build --outDir /tmp/vpg-integration-build --emptyOutDir
-npm run test:browser:combat
+PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$(ls -d ~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome | tail -n 1) npm run test:browser:combat
+git checkout -- node_modules/.vite node_modules/.vitest-cache && git clean -fd node_modules/.vitest-cache
 ```
 
 Report the exact tested revision/worktree, checks run, evidence files,

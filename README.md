@@ -91,12 +91,13 @@ the [handoff's Git note](docs/HANDOFF.md#validation-and-session-notes).
 
 ## Current State
 
-Reviewed **2026-10-26**. Start a future session with the
-[project handoff](docs/HANDOFF.md): current milestone status, source blockers,
-file map, validation baseline and ordered next steps. The
-[agent implementation plan](docs/IMPLEMENTATION-PLAN.md) divides upcoming work
-between Sol integration and Blender-enabled Opus evidence review. The six combat documents
-specify intended behavior; their state lists include handlers not yet built.
+Reviewed **2026-11-27**. Start a future session with the
+[project handoff](docs/HANDOFF.md): current milestone status, verified baseline,
+file map, remaining explicit gaps and next directions. All eight combat work
+packages (**A–H**) in the [agent implementation plan](docs/IMPLEMENTATION-PLAN.md)
+are complete. The six combat documents specify intended behavior; their state
+lists still include unimplemented or hook-gated handlers beyond the completed
+vertical slices.
 
 What runs today:
 
@@ -119,19 +120,33 @@ What runs today:
 - Layered menu music and menu sound cues.
 - Vite build/dev tooling and Vitest test setup.
 - A development combat sandbox with a fixed 30 Hz tick, seeded PCG32, four
-  virtual pads, input histories, HFSM transitions and controllable ring locomotion.
+  virtual pads, input histories, HFSM transitions (**78 registered leaves**),
+  and controllable ring/apron/floor locomotion.
 - A combat data inspector for resolved numeric slots, masters, records, timing
   and GLB joint samples, including explicit reports of source-data gaps.
-- A strike preview with weak/strong and running attacks, guard, paired counter
-  handlers, standing grapple defense (`107`), voluntary running Roll/Cartwheel
-  (`6`, slot `208`), live condition/Spirit/ring taunts and effect-dispatch counts;
-  missing selectors pause the preview.
-- Mat handlers for ground grapples (`70/71`), rollovers (`54/55`), pins
-  (`68/69`), submissions (`72/73`) and pin-type holds (`74/75`), including
-  escape timers, wrench damage and defeat callbacks. These are wired into the
-  preview, but setup/release/crawl selectors and the referee count remain hooks.
+- A strike/combat preview supporting weak/strong/running strikes, guard,
+  reviewed paired strike counters (`180` parry → Austin Punch; `15020/15021 → 15022/15023`
+  submission hold), front lock-ups (`11905–11908`) with on-demand moves, `t9`
+  reversals and break-off, standing grapple defense (`107`), voluntary running
+  Roll/Cartwheel (`6`, slot `208`) and running-`L` duck-around (`11850 → 11851`),
+  live condition/Spirit/ring, apron & top-rope taunts, and full repeatable
+  recovery (`49` lying table, `50/51/52` stun chains, two-phase `79` get-up).
+- Integrated mat gameplay: `12168` ground setup (`70/71`) into 4 Blender-verified
+  Austin/Rock ground moves on-demand (`236`, `238+319`, `240`, `246+322`),
+  4-approach rollovers (`54/55`), 4-approach manual pins (`68/69` with
+  `entry → hold → kick-out/release`), immediate submission release (`72/73`),
+  and approved M8 conflict rules C1–C4. `groundDrag`, `submissionCrawl`,
+  director-owned `refereeCount`, and unreviewed ground moves stay explicitly
+  gated.
+- Integrated ring-position gameplay (Milestone 9 Increments 1 & 2): six `C-Up`
+  ring/apron/floor transits (`110/111`, re-based via `AnimationPlayer.continueWith`),
+  inward-facing `11745` 1D apron track and outside floor walls, running slide-in
+  (`155` → `11853`), corners (`23/24`), Irish whips (`11/12 → 3 → 4` rebounds &
+  counters `25/26`), turnbuckle climbs (`10`) / perch (`12092`) / climb-downs /
+  dives (`256–271`) / taunts (`233/234`), tree of woe (`62/63 → 52`), and shared
+  apron grapples (`134/135`, `156/157` slot `154`).
 
-Multi Play and Single Play submenus are navigable, but their game modes are not implemented yet. Options currently contains Save Data. There are no playable wrestling matches yet.
+Multi Play and Single Play submenus are navigable, but their game modes are not implemented yet. Options currently contains Save Data. There are no complete playable wrestling matches yet (director/referee and CPU specifications remain future work).
 
 The save foundation, arena/backup and imported-texture milestones **S1–S3 are
 implemented**. Startup creates a local save and migrates legacy controls/audio
@@ -143,83 +158,32 @@ with backup export available. See the
 [save-system plan](docs/settings/save-file-plan.md). Created wrestlers and
 progress are integrated with their future features (S4–S5).
 
-Combat implementation starts with [HFSM-BLUEPRINT.md](docs/combat/HFSM-BLUEPRINT.md),
-especially its build order (§10). The
-[kickoff decisions and open questions](docs/combat/IMPLEMENTATION-DECISIONS.md)
-record the agreed input/movement rules, milestones 1–3 file plan and data-loading
-gaps. The tick/input foundation, ring locomotion, live condition/Spirit/ring
-taunts (milestone 6) and lock-up/grapple reversals and defenses (milestone 7) are
-implemented under `src/game/combat/`. Strike, reaction, guard and counter handlers
-are wired into the development sandbox. A Blender review supplied visually inferred
-placement for 19 of the preview roster's 20 strike-counter receiver files.
-The user-approved 15021 overlap compromise and derived 15023 hold placement
-are in the catalog, and their real-clip handoff passes headlessly and through
-real virtual-pad input in automated development Chromium/WebGL (see the
-[placement review](docs/animations/strike-counter-placement-review.md)).
-The grappling and reversal modules register the solo attempt (80), lock-up
-(81/82), paired move (85/86) with `t9` front-reversal swaps, grapple block (107),
-paired grab counter (108/109) and running Roll/Cartwheel (6), with numeric move
-selection, pick clocks, reversal rolls/variants and release hooks.
-Headless fixtures supply the missing contact, positioning, release and grab-counter
-placement rules; the preview reports those gaps before creating a lock-up or grab
-counter. Milestone 5 remains incomplete while those source rules and recovery
-selectors are missing.
-The timer/recovery module implements stun/get-up formulas, sampled-input
-mashing and handlers 49–52, 79 and 153. Required hooks report missing animation
-and recovery choices, so the sandbox still pauses at those handoffs.
-Milestone 8's mat core now implements ground move selection and Spirit-only
-reversals, pin kick-out and submission escape timers, 31-update wrench damage,
-tap-out checks and rope-contact checks. Its fixture tests exercise these paths;
-missing production selectors and unresolved cross-spec questions keep the
-milestone incomplete. The director and CPU remain hooks.
+Combat implementation follows [HFSM-BLUEPRINT.md](docs/combat/HFSM-BLUEPRINT.md)
+(§10 build order) and the
+[implementation decisions](docs/combat/IMPLEMENTATION-DECISIONS.md) (§1 settled
+rules, §4 open gaps, §§5–30 dated checkpoints). Blender 5.0.1 source-evidence
+packets under `docs/animations/` document the reviewed placements, timing
+stand-ins and continuity measurements for strike counters, ordinary front
+lock-ups, recovery, mat combat, and ring positions (Increments 1 & 2).
 
 Open **Combat sandbox** from its development shortcut or append `?combat=1` to
 the development URL. Its seed reset, pause and single-update controls expose
-the tick order and virtual pad words. Choose **Load ring locomotion** to walk,
-run, cycle focus and rebound off the ropes. **Inspect combat data** opens the
-roster/slot inspector and loads selected clip samples on demand. Outside-ring
-movement, climbing and dives are reserved for milestone 9.
+the tick order and virtual pad words. Choose **Load ring locomotion** to test
+ring/apron/floor movement, transits, focus and rebounds, **Inspect combat data**
+to inspect resolved slots and sample clips, or **Load strike preview** to drive
+the full 78-leaf combat sandbox (The Rock, Steve Austin, Undertaker, Kane).
+Unsupported variants and unreviewed placements stop with an explicit named gap
+instead of guessing; Reset restarts the probe.
 
-**Load strike preview** loads the first four roster profiles. Tap/hold B chooses
-weak/strong strikes; D-pad/A select variants; R guards while standing; B strikes
-while running; tilting the stick taunts (27, or 28 toward a corner; holding down
-10 updates kneels via 12168). Tap/hold A starts a weak/strong grab, pausing at its first
-contact query until the grab geometry is supplied. A+B during an ordinary grab
-follows the strike path; the ground chooser supports Special! steals when
-its required setup is supplied.
-Switch the Human pad to control another wrestler. Debug skeletons
-use AKI Man hit bounds. The preview runs milestone 6's live health, max health,
-joint stamina, held-limb hurt locomotion/guard, bleeding/KO, Spirit/Special! and
-taunt states, displaying per-wrestler condition values in the pad cards. Automatic linked strikes retain their
-selected moveset and use the normal hit test. The preview pauses at state 49/51
-after a linked strike resolves, or at a later hold/positional handoff. Mat
-recovery selectors still need source data. Available hold continuations now
-play through the mat module; pins require a referee count, and ground setup,
-rollover, submission crawl and hold-release choices still report missing inputs.
-Standing A routes to a ground grapple less than 100 units from the focused
-lying opponent in the same area; C-Left requests a rollover there. The preview
-pauses at their missing selectors.
-Lock-up timing/positioning/release selectors are also required inputs. The pause
-message names the missing choice. Reset restarts it.
-Counter playback uses the catalog's reviewed
-placement; missing receiver placement is reported explicitly. The approved
-15021/15023 counter plays into its hold with real clips; its handoff test
-checks the clips' authored pose jump exactly. The separate combat browser gate
-also checks the reviewed parry and hold transforms, one-time counter effects,
-strict missing-grab boundary and absence of runtime/network failures.
-
-Current integrated baseline, **2026-11-04**: **438** passing unit tests in
-**35 files**, including the package-C grapple-resource audit. Typecheck and a
-temporary-output production build pass. The separate package-F development
-Chromium gate also passes; validation details are recorded in the
-[handoff](docs/HANDOFF.md#validation-and-session-notes).
-Arena save/reload/clean-profile restore,
-imported textures and WebGL loading pass in Chromium. The combat renderer gate
-proves debug-skeleton playback, not skinned-mesh alignment. Milestones 1–3, 6
-and the milestone-7 reversal slice
-are implemented; 4, 5 and 8 remain incomplete. Ring-position handlers and
-apron/top-rope taunts follow with milestone 9; winner taunts, CPU and director
-behavior await their specifications/integration.
+Current integrated baseline, **2026-11-27** (`chaotix610/continue-project-implementation`):
+**573** passing unit tests in **37 files**, `npm run typecheck`, a temporary
+production Vite build outside tracked `dist/`, and **16/16** passing real-input
+development Chromium/WebGL combat tests (`npm run test:browser:combat`).
+Production persistence/arena Chromium checks (**13/13**) remain recorded in the
+[handoff](docs/HANDOFF.md#validation-and-session-notes). The combat renderer
+validates debug-skeleton playback and transforms, not skinned-mesh alignment.
+Director/referee, CPU (Milestone 10), skinned character rendering, and
+persistence S4–S5 remain future work.
 
 ## Menus and Tools
 
