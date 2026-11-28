@@ -78,7 +78,7 @@
     "path": {
       "description": "Path of the GLB inside the export: directory + '/' + filename.",
       "type": "string",
-      "pattern": "^(?:(moves|shared)(/[a-z0-9][a-z0-9-]*)+/[a-z0-9][a-z0-9-]*|unidentified/unnamed/unnamed-[0-9]+|unidentified/named-by-similarity/grappled-across-the-ropes)\\.glb$"
+      "pattern": "^(?:(moves|shared)(/[a-z0-9][a-z0-9-]*)+/[a-z0-9][a-z0-9-]*|unidentified/unnamed/unnamed-[0-9]+|unidentified/named-by-similarity/(?:grappled-across-the-ropes|front-special-grapple-11913))\\.glb$"
     },
     "move_id": {
       "description": "Must mirror the move_id pattern in moves.schema.json.",
@@ -393,11 +393,23 @@
                     ] } } },
                     "then": { "$ref": "#/$defs/shared_increment_2_pair" },
                     "else": {
-                      "properties": { "role": { "const": null } },
-                      "allOf": [
-                        { "not": { "required": ["pair"] } },
-                        { "not": { "required": ["placement"] } }
-                      ]
+                      "if": { "properties": { "id": { "enum": [
+                        "lock-up-actor-kind-3", "lock-up-target-kind-3",
+                        "lock-up-actor-kind-9", "lock-up-target-kind-9",
+                        "front-turnbuckle-lock-up-actor-11913", "stuck-in-the-corner-11914",
+                        "lock-up-actor-kind-7", "lock-up-target-kind-7",
+                        "lock-up-actor-kind-10", "lock-up-target-kind-10",
+                        "countering-a-grapple-attempt-11858", "grapple-attempt-countered-11859",
+                        "countering-a-grapple-attempt-11881", "grapple-attempt-countered-11882"
+                      ] } } },
+                      "then": { "$ref": "#/$defs/shared_package_i_pair" },
+                      "else": {
+                        "properties": { "role": { "const": null } },
+                        "allOf": [
+                          { "not": { "required": ["pair"] } },
+                          { "not": { "required": ["placement"] } }
+                        ]
+                      }
                     }
                   }
                 }
@@ -408,10 +420,17 @@
         {
           "if": { "properties": { "directory": { "const": "unidentified/named-by-similarity" } } },
           "then": {
-            "properties": {
-              "id": { "const": "grappled-across-the-ropes" },
-              "group": { "const": "shared" }
-            }
+            "properties": { "group": { "const": "shared" } },
+            "oneOf": [
+              { "properties": {
+                "id": { "const": "grappled-across-the-ropes" },
+                "path": { "const": "unidentified/named-by-similarity/grappled-across-the-ropes.glb" }
+              } },
+              { "properties": {
+                "id": { "const": "front-turnbuckle-lock-up-actor-11913" },
+                "path": { "const": "unidentified/named-by-similarity/front-special-grapple-11913.glb" }
+              } }
+            ]
           }
         },
         {
@@ -433,6 +452,23 @@
           }
         }
       ]
+    },
+    "shared_package_i_pair": {
+      "description": "Reviewed in-ring rear and mat-side corner lock-ups and standing grab counters. Only approved receivers can carry inferred placement.",
+      "required": ["pair"],
+      "if": { "properties": { "id": { "enum": [
+        "lock-up-target-kind-3", "lock-up-target-kind-9", "stuck-in-the-corner-11914",
+        "lock-up-target-kind-7", "lock-up-target-kind-10",
+        "grapple-attempt-countered-11859", "grapple-attempt-countered-11882"
+      ] } } },
+      "then": {
+        "required": ["placement"],
+        "properties": {
+          "role": { "const": "target" },
+          "placement": { "not": { "required": ["raw"] } }
+        }
+      },
+      "else": { "properties": { "role": { "const": "actor" } } }
     },
     "shared_increment_2_pair": {
       "description": "Approved Package H Increment 2 shared pairs. Inferred placements have no source raw bytes.",

@@ -5,7 +5,7 @@
       <div><p class="eyebrow">Virtual Pro Grappler · Development</p><h1>Combat state machine</h1></div>
       <button @click="$emit('back')">Back to menus</button>
     </header>
-    <p class="intro">{{ strikePreview ? 'Combat preview · Strikes, counters, front lock-ups, condition, Spirit and taunts.' : movement ? 'Milestone 2 · Ring locomotion, focus, rebounds and body collision.' : 'Milestone 1 · Fixed tick and virtual input. Wrestlers remain in pre-bell state 0.' }}</p>
+    <p class="intro">{{ strikePreview ? 'Combat preview · Strikes, counters, lock-ups, condition, Spirit and taunts.' : movement ? 'Milestone 2 · Ring locomotion, focus, rebounds and body collision.' : 'Milestone 1 · Fixed tick and virtual input. Wrestlers remain in pre-bell state 0.' }}</p>
 
     <section class="toolbar" aria-label="Simulation controls">
       <label>64-bit seed <input v-model="seed" spellcheck="false" aria-label="Match seed" /></label>
@@ -30,7 +30,7 @@
     <section v-if="movement" class="ring-view" aria-label="Locomotion preview">
       <canvas ref="sceneCanvas" aria-label="Ring and animated wrestler skeletons"></canvas>
       <p>D-pad walks · C-Down starts a run · fresh D-pad/C-Down stops it · C-Right cycles focus. C-Up with a direction at the ropes or skirt switches surfaces. Hold C-Up for 8 updates to cross both edges. L ducks around while running in the strike preview.</p>
-      <p v-if="strikePreview">Tap B for a weak strike or hold for 8 updates for a strong strike. Tap or hold A for a weak or strong grab. In a front lock-up, A or B with the D-pad selects a move and R breaks off. R guards while standing; a fresh guard counters. B strikes while running. Stick ↑/←/→ taunts (or mocks on an opposite swing within 7 updates), Stick ↓ kneels, D-pad into a corner + Stick taunts in 28, and Stick when Full starts Special!. Switch Human pad to control a defender.</p>
+      <p v-if="strikePreview">Tap B for a weak strike or hold for 8 updates for a strong strike. Tap or hold A for a weak or strong grab. In a lock-up, A or B with the D-pad selects a move. R breaks off ordinary and back corner lock-ups. While standing, time L against a front grab or use R to guard against strikes. A fresh guard counters. B strikes while running. Stick ↑/←/→ taunts (or mocks on an opposite swing within 7 updates), Stick ↓ kneels, D-pad into a corner + Stick taunts in 28, and Stick when Full starts Special!. Switch Human pad to control a defender.</p>
     </section>
     <section class="trace" aria-label="Tick ordering">
       <span>Last player pass <strong>{{ turnOrder }}</strong></span>

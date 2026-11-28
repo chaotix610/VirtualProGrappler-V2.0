@@ -56,6 +56,16 @@ describe("locomotion animation data boundary", () => {
       [11906,"lock-up-target"],
       [11907,"lock-up-actor-kind-2"],
       [11908,"lock-up-target-kind-2"],
+      [11909,"lock-up-actor-kind-3"],
+      [11910,"lock-up-target-kind-3"],
+      [11911,"lock-up-actor-kind-9"],
+      [11912,"lock-up-target-kind-9"],
+      [11913,"front-turnbuckle-lock-up-actor-11913"],
+      [11914,"stuck-in-the-corner-11914"],
+      [11917,"lock-up-actor-kind-7"],
+      [11918,"lock-up-target-kind-7"],
+      [11919,"lock-up-actor-kind-10"],
+      [11920,"lock-up-target-kind-10"],
       [12168,"going-down-on-one-knee-12168"],
     ] as const) {
       expect(fileMap.animations.find(entry=>entry.file===file)?.clipId).toBe(id);
@@ -67,7 +77,7 @@ describe("locomotion animation data boundary", () => {
     }
   });
 
-  it("loads only the approved grab and front lock-up fallback clocks",async()=>{
+  it("loads the approved grab and lock-up fallback clocks",async()=>{
     const load=clipLoader(async path=>{
       const bytes=await readFile(new URL(`../../${path}`,import.meta.url));
       return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer;
@@ -76,17 +86,23 @@ describe("locomotion animation data boundary", () => {
       expect(clipDefinition(file)).toMatchObject({length,timingSource:"grab-fallback",endCode:1,endTurn:0});
       const clip=await load(file);expect(clip.length).toBe(length);expect(clip.frames).toHaveLength(length+1);
     }
-    for(const [file,length,endCode] of [[11905,30,0],[11906,30,0],[11907,26,1],[11908,26,1]]) {
-      expect(clipDefinition(file)).toMatchObject({length,timingSource:"lockup-fallback",endCode,endTurn:0});
+    for(const [file,length,endCode,endTurn=0] of [
+      [11905,30,0],[11906,30,0],[11907,26,1],[11908,26,1],
+      [11909,30,0],[11910,30,0],[11911,38,1],[11912,38,1,180],
+      [11913,30,0],[11914,30,0],[11917,24,0],[11918,24,0],[11919,42,1],[11920,42,1,180],
+    ]) {
+      expect(clipDefinition(file)).toMatchObject({length,timingSource:"lockup-fallback",endCode,endTurn});
       const clip=await load(file);
-      expect(clip).toMatchObject({length,endCode,endTurn:0});
+      expect(clip).toMatchObject({length,endCode,endTurn});
       expect(clip.frames).toHaveLength(length+1);
     }
     for(const file of [11906,11908]) {
       expect(clipDefinition(file).placement).toEqual({translation:{x:0,y:0,z:74},yaw:180,status:"likely"});
       expect(catalog.animations.find(entry=>entry.id===clipDefinition(file).id)?.placement).not.toHaveProperty("raw");
     }
-    expect(()=>clipDefinition(11909)).toThrow("no verified GLB identity");
+    for(const file of [11915,11916,11921,11924,11925,11928,11929,11940,12438]) {
+      expect(clipGap(file)).toBe("identity");
+    }
   });
 
   it("uses the embedded recovery identities and the manifest's narrow fallback clocks",async()=>{
@@ -155,7 +171,7 @@ describe("locomotion animation data boundary", () => {
   it("validates the explicit map and loads locomotion entries as 19 numeric joints", () => {
     expect(new Ajv().validate(schema, fileMap)).toBe(true);
     expect(new Set(fileMap.animations.map(entry => entry.file)).size).toBe(fileMap.animations.length);
-    expect(new Set(locomotionFiles).size).toBe(103);
+    expect(new Set(locomotionFiles).size).toBe(113);
     for (const file of locomotionFiles) {
       const clip = clips.get(file);
       expect(clip.id).toBe(fileMap.animations.find(entry=>entry.file===file)!.clipId); expect(clip.frames.length).toBe(clip.playedHalfFrames + 1);

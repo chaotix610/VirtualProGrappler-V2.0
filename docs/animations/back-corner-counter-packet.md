@@ -717,3 +717,17 @@ python3 -I docs/animations/back-corner-counter-packet/scripts/build_sheets.py --
 
 For a live review through Blender MCP, `exec` `pkgi_review.py` with `VPG_REPO` set, then call
 `show_members(...)` / `render_panel(...)`. It only ever uses the `VPG Package I Review` scene.
+
+## 9. Approved integration limits
+
+The runtime uses the surveyed `[0, 0, 0.39]` m back-grapple placement for
+all 76 lock-up-entry catalog targets and the manifest's fixed giant fallback
+target `17163`. Falling Back Drop has an authored 37–43 cm jump at frame zero.
+School Boy and Rear Naked Choke retain their authored clinch overlaps. Counter
+Grapple and Counter Russian Leg Sweep retain their authored throw overlaps.
+
+Front corner break-off and unsupported corner options stop at explicit gaps.
+Elevated corner bases and reversals, along with corner hold continuations
+without reviewed placement, remain gated. Spin and apron lock-ups, the
+alternate block clips `11879/11880`, dazed counters, `12438` and the
+slot-124 sentinel `13090/13091` remain deferred.

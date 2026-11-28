@@ -12,7 +12,7 @@ import type { AnimationClip, ClipLibrary } from "../../src/game/combat/animation
 import type { AttackCatalog } from "../../src/game/combat/attackSelection";
 import { Grapples } from "../../src/game/combat/grapples";
 import type { GrabContact, HoldBits, LockupPick } from "../../src/game/combat/grapples";
-import { frontLockupPosition, grabContacts, inRingFrontHold } from "../../src/game/combat/frontLockup";
+import { frontLockupPosition, grabContacts, inRingHold } from "../../src/game/combat/frontLockup";
 import { lockupPick } from "../../src/game/combat/grappleRules";
 import { BUTTON } from "../../src/game/combat/input/buttons";
 import { Match } from "../../src/game/combat/Match";
@@ -90,7 +90,7 @@ describe("state 80 virtual-pad grab lifecycle",()=>{
     first.body!.position.z=82;first.body!.yaw=180;
     second.body!.position.z=66;second.body!.yaw=0;
     expect(grabContacts(actor,[second,first,actor])?.map(({target,hold})=>[target.index,hold.back])).toEqual([[1,false],[2,true]]);
-    expect(inRingFrontHold(actor,second,{...hold,back:true})).toBe(false);
+    expect(inRingHold(actor,second,{...hold,back:true})).toBe(true);
     first.posture={lying:true,faceDown:true,sitting:false};
     second.body!.loc.bits=LOCATION.APRON;
     expect(grabContacts(actor,[first,second])).toEqual([]);

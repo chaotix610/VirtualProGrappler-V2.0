@@ -1,6 +1,6 @@
 import { availableAttack } from "@/game/combat/attackSelection";
 import type { AttackCatalog, AttackMove } from "@/game/combat/attackSelection";
-import { DIRECT_FRONT_CHAIN_SLOTS } from "@/game/combat/grappleRules";
+import { DIRECT_CHAIN_SLOTS } from "@/game/combat/grappleRules";
 import { attackEnding, ContinuationResolutionError } from "@/game/combat/moveEndings";
 import { clipDefinition, clipGap } from "./animations";
 import type { ResolvedMoveset } from "./types";
@@ -55,8 +55,7 @@ export function frontGrappleClips(
         return null;
       }
       case "link": {
-        // The in-ring front slice has no back, corner or positional link plans.
-        if (!DIRECT_FRONT_CHAIN_SLOTS.includes(end.slot) || !ending?.actorMoveset.capabilities.has(end.slot)) return "lock-up continuation";
+        if (!DIRECT_CHAIN_SLOTS.has(end.slot) || !ending?.actorMoveset.capabilities.has(end.slot)) return "lock-up continuation";
         const actor = ending.actorMoveset;
         let linked = availableAttack(actor, end.slot, catalog);
         if (ending.receiverIsGiant && linked && !linked.record.worksOnGiant) {

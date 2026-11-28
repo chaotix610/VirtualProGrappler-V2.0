@@ -11,8 +11,10 @@ import type { AnimationClip, ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
 import type { Engagement, EngagementKind } from "./Engagement";
-import { rotate } from "./geometry";
-import { DIRECT_FRONT_CHAIN_SLOTS } from "./grappleRules";
+import { clampLockupTravel } from "./frontLockup";
+import { bearing, distance, rotate } from "./geometry";
+import type { RingGeometry, Vec2 } from "./geometry";
+import { DIRECT_CHAIN_SLOTS } from "./grappleRules";
 import type { LockupMoveChoice } from "./grappleRules";
 import type { GrabContact, Grapples, HoldBits } from "./grapples";
 import { BUTTON } from "./input/buttons";
@@ -54,6 +56,7 @@ export interface GrabCounterPlan {
   readonly actorFile: number;
   readonly receiverFile: number;
   readonly placement: PairPlacement;
+  readonly geometry: RingGeometry;
 }
 
 export interface ReversalsOptions {
@@ -68,7 +71,7 @@ export interface ReversalsOptions {
   readonly companion: (w: Wrestler) => boolean;
   readonly isDerivedReversalSlot?: (baseSlot: number, reversalSlot: number) => boolean;
   readonly blockPlayback: (w: Wrestler, match: Match) => { readonly file: number } | null;
-  readonly grabCounter: (blocker: Wrestler, grabber: Wrestler, match: Match) => GrabCounterPlan | null;
+  readonly grabCounter: (grabber: Wrestler, contact: GrabContact, match: Match) => GrabCounterPlan | null;
   readonly grabCounterEnd?: (actor: Wrestler, receiver: Wrestler, receiverNext: number, match: Match) => void;
   readonly dazedCounter?: (grabber: Wrestler, contact: GrabContact, match: Match) => (() => void) | false | null;
   readonly runningEvadeL?: (w: Wrestler, match: Match) => (() => void) | null;
@@ -96,7 +99,6 @@ interface ActiveGrabCounter {
 const CHAINED_WEAK_BACK: readonly number[] = Object.freeze([73, 74, 75, 76]);
 const CHAINED_STRONG_BACK: readonly number[] = Object.freeze([77, 78, 79, 80]);
 const CHAINED_TURNBUCKLE_FRONT: ReadonlySet<number> = new Set([108, 113, 118, 123]);
-const CHAINED_DIRECT_SLOTS: ReadonlySet<number> = new Set([...DIRECT_FRONT_CHAIN_SLOTS, 81, 85]);
 
 /** REVERSALS §§2–4, 7.5: lock-up rolls/resolution, grapple defense 107 -> 108/109, role swaps, chained giant rolls and state 6 evade. */
 export class Reversals {
@@ -366,8 +368,9 @@ export class Reversals {
     const target = contact.target;
 
     if (target.state === STATE.GRAPPLE_BLOCK) {
-      if (!this.isInCounterWindow(target, match)) return false;
-      const plan = this.options.grabCounter(target, grabber, match);
+      // UNVERIFIED: back-corner-counter-packet §7.13. Rear contact bypasses a standing block.
+      if (contact.hold.back || !this.isInCounterWindow(target, match)) return false;
+      const plan = this.options.grabCounter(grabber, contact, match);
       if (!plan || !this.canStartGrabCounter(plan)) {
         this.reportGap(grabber, "grab counter", match);
         return null;
@@ -427,7 +430,7 @@ export class Reversals {
     const isStrongBack = linkSlot >= 77 && linkSlot <= 80;
     const isBackChain = isWeakBack || isStrongBack;
     const isTurnbuckleChain = CHAINED_TURNBUCKLE_FRONT.has(linkSlot);
-    const isDirect = CHAINED_DIRECT_SLOTS.has(linkSlot);
+    const isDirect = DIRECT_CHAIN_SLOTS.has(linkSlot);
     if (!isBackChain && !isTurnbuckleChain && !isDirect) return null;
 
     const candidates = isWeakBack ? CHAINED_WEAK_BACK : isStrongBack ? CHAINED_STRONG_BACK : [linkSlot];
@@ -588,14 +591,40 @@ export class Reversals {
       complete: [false, false],
       finished: false,
     };
-    const offset = rotate(plan.placement.translation, actor.body!.yaw);
-    receiver.body!.position.x = actor.body!.position.x + offset.x;
-    receiver.body!.position.y = actor.body!.position.y + offset.y;
-    receiver.body!.position.z = actor.body!.position.z + offset.z;
-    receiver.body!.yaw = actor.body!.yaw + plan.placement.yaw;
+    const blocker = actor.body!, grabber = receiver.body!;
+    const from = blocker.pelvis, toward = grabber.pelvis;
+    // UNVERIFIED: back-corner-counter-packet §7.13. Face the contact and
+    // use its pelvis separation above the catalog's core-free floor.
+    blocker.yaw = bearing({ x: toward.x - from.x, z: toward.z - from.z });
+    const offset = rotate({
+      ...plan.placement.translation,
+      z: Math.max(plan.placement.translation.z, distance(from, toward) - 3),
+    }, blocker.yaw);
+    const endpoint = { x: blocker.position.x + offset.x, z: blocker.position.z + offset.z };
+    const receiverYaw = blocker.yaw + plan.placement.yaw;
+    const startingJoints = (clip: AnimationClip, origin: Vec2, yaw: number) =>
+      clip.frames[0].map(joint => {
+        const local = rotate(joint, yaw);
+        return { x: origin.x + local.x, z: origin.z + local.z };
+      });
+    const posed = [...startingJoints(actorClip, blocker.position, blocker.yaw), ...startingJoints(receiverClip, endpoint, receiverYaw)];
+    const shift = clampLockupTravel(plan.geometry, blocker.position, endpoint, { x: 0, z: 0 }, posed);
+    blocker.position.x += shift.x;
+    blocker.position.z += shift.z;
+    grabber.position.x = endpoint.x + shift.x;
+    grabber.position.y = blocker.position.y + offset.y;
+    grabber.position.z = endpoint.z + shift.z;
+    grabber.yaw = receiverYaw;
     this.counters.set(actor, active);
     this.counters.set(receiver, active);
     match.pair("counter", actor, STATE.GRAB_COUNTER_ACTOR, receiver, STATE.GRAB_COUNTER_RECEIVER);
+    for (const body of [blocker, grabber]) {
+      body.previousPosition = { ...body.position };
+      body.previousYaw = body.yaw;
+      // The preview interpolates world joints. Start that interpolation at
+      // the counter's first pose using the same re-based transforms.
+      body.pose = body.previousPose = body.joints;
+    }
   }
 
   private updateGrabCounter(w: Wrestler, match: Match): void {

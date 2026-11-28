@@ -305,7 +305,7 @@
     "shared/running/running": 20,
     "shared/running/running-grapple": 1,
     "unidentified/unnamed": 4,
-    "unidentified/named-by-similarity": 1,
+    "unidentified/named-by-similarity": 2,
     "shared/standing/stances": 37,
     "shared/standing/turning": 2,
     "shared/standing/walking": 68,
@@ -3275,7 +3275,7 @@
       "name": "Countering a grapple attempt",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 9,
       "played_half_frames": 16,
       "samples": 17,
@@ -3286,7 +3286,11 @@
           "id": "countering-a-grapple-attempt-11881",
           "path": "shared/grappling/lock-up/countering-a-grapple-attempt-11881.glb"
         }
-      ]
+      ],
+      "pair": {
+        "target_id": "grapple-attempt-countered-11859",
+        "target_path": "shared/grappling/lock-up/grapple-attempt-countered-11859.glb"
+      }
     },
     {
       "id": "grapple-attempt-countered-11859",
@@ -3295,7 +3299,7 @@
       "name": "Grapple attempt countered",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "target",
       "keyframes": 9,
       "played_half_frames": 16,
       "samples": 17,
@@ -3306,7 +3310,26 @@
           "id": "grapple-attempt-countered-11882",
           "path": "shared/grappling/lock-up/grapple-attempt-countered-11882.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "countering-a-grapple-attempt-11858",
+        "actor_path": "shared/grappling/lock-up/countering-a-grapple-attempt-11858.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.62
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "running-into-each-other-kind-1",
@@ -3661,7 +3684,7 @@
       "name": "Countering a grapple attempt",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 9,
       "played_half_frames": 16,
       "samples": 17,
@@ -3672,7 +3695,11 @@
           "id": "countering-a-grapple-attempt-11858",
           "path": "shared/grappling/lock-up/countering-a-grapple-attempt-11858.glb"
         }
-      ]
+      ],
+      "pair": {
+        "target_id": "grapple-attempt-countered-11882",
+        "target_path": "shared/grappling/lock-up/grapple-attempt-countered-11882.glb"
+      }
     },
     {
       "id": "grapple-attempt-countered-11882",
@@ -3681,7 +3708,7 @@
       "name": "Grapple attempt countered",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "target",
       "keyframes": 9,
       "played_half_frames": 16,
       "samples": 17,
@@ -3692,7 +3719,26 @@
           "id": "grapple-attempt-countered-11859",
           "path": "shared/grappling/lock-up/grapple-attempt-countered-11859.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "countering-a-grapple-attempt-11881",
+        "actor_path": "shared/grappling/lock-up/countering-a-grapple-attempt-11881.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.62
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "catching-a-kick",
@@ -4100,12 +4146,16 @@
       "name": "Lock-up, actor, kind 3",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 16,
       "played_half_frames": 30,
       "samples": 31,
       "duration_seconds": 1.0,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "lock-up-target-kind-3",
+        "target_path": "shared/grappling/lock-up/lock-up-target-kind-3.glb"
+      }
     },
     {
       "id": "lock-up-target-kind-3",
@@ -4114,12 +4164,31 @@
       "name": "Lock-up, target, kind 3",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "target",
       "keyframes": 16,
       "played_half_frames": 30,
       "samples": 31,
       "duration_seconds": 1.0,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "lock-up-actor-kind-3",
+        "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-3.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "lock-up-actor-kind-9",
@@ -4128,12 +4197,16 @@
       "name": "Lock-up, actor, kind 9",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 20,
       "played_half_frames": 38,
       "samples": 39,
       "duration_seconds": 1.2667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "lock-up-target-kind-9",
+        "target_path": "shared/grappling/lock-up/lock-up-target-kind-9.glb"
+      }
     },
     {
       "id": "lock-up-target-kind-9",
@@ -4142,12 +4215,49 @@
       "name": "Lock-up, target, kind 9",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "target",
       "keyframes": 20,
       "played_half_frames": 38,
       "samples": 39,
       "duration_seconds": 1.2667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "lock-up-actor-kind-9",
+        "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-9.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "likely"
+      }
+    },
+    {
+      "id": "front-turnbuckle-lock-up-actor-11913",
+      "path": "unidentified/named-by-similarity/front-special-grapple-11913.glb",
+      "filename": "front-special-grapple-11913.glb",
+      "name": "Front Special Grapple",
+      "group": "shared",
+      "directory": "unidentified/named-by-similarity",
+      "role": "actor",
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "samples": 31,
+      "duration_seconds": 1.0,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "stuck-in-the-corner-11914",
+        "target_path": "shared/turnbuckle/corner/stuck-in-the-corner-11914.glb"
+      }
     },
     {
       "id": "stuck-in-the-corner-11914",
@@ -4156,12 +4266,31 @@
       "name": "Stuck in the corner",
       "group": "shared",
       "directory": "shared/turnbuckle/corner",
-      "role": null,
+      "role": "target",
       "keyframes": 16,
       "played_half_frames": 30,
       "samples": 31,
       "duration_seconds": 1.0,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "front-turnbuckle-lock-up-actor-11913",
+        "actor_path": "unidentified/named-by-similarity/front-special-grapple-11913.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "lock-up-actor-kind-7",
@@ -4170,12 +4299,16 @@
       "name": "Lock-up, actor, kind 7",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 13,
       "played_half_frames": 24,
       "samples": 25,
       "duration_seconds": 0.8,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "lock-up-target-kind-7",
+        "target_path": "shared/grappling/lock-up/lock-up-target-kind-7.glb"
+      }
     },
     {
       "id": "lock-up-target-kind-7",
@@ -4184,12 +4317,31 @@
       "name": "Lock-up, target, kind 7",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "target",
       "keyframes": 13,
       "played_half_frames": 24,
       "samples": 25,
       "duration_seconds": 0.8,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "lock-up-actor-kind-7",
+        "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-7.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.38
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "lock-up-actor-kind-10",
@@ -4198,12 +4350,16 @@
       "name": "Lock-up, actor, kind 10",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 22,
       "played_half_frames": 42,
       "samples": 43,
       "duration_seconds": 1.4,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "lock-up-target-kind-10",
+        "target_path": "shared/grappling/lock-up/lock-up-target-kind-10.glb"
+      }
     },
     {
       "id": "lock-up-target-kind-10",
@@ -4212,12 +4368,31 @@
       "name": "Lock-up, target, kind 10",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "target",
       "keyframes": 22,
       "played_half_frames": 42,
       "samples": 43,
       "duration_seconds": 1.4,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "lock-up-actor-kind-10",
+        "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-10.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.38
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "lock-up-actor-kind-8",
@@ -61126,9 +61301,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -61137,12 +61312,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "side-suplex",
@@ -61217,9 +61391,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -61228,12 +61402,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "spinning-back-drop",
@@ -61310,9 +61483,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -61321,12 +61494,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "falling-back-drop",
@@ -61427,9 +61599,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -61438,12 +61610,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "atomic-drop",
@@ -61548,9 +61719,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -61559,12 +61730,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "sleeper-hold-back-weak",
@@ -61663,9 +61833,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -61674,12 +61844,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "sleeper-hold-back-weak-part-2",
@@ -61889,9 +62058,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -61900,12 +62069,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "abdominal-stretch-back-weak-part-2",
@@ -62101,9 +62269,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -62112,12 +62280,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "surfboard-stretch-back-weak-part-2",
@@ -62363,9 +62530,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -62374,12 +62541,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "school-boy-part-2",
@@ -62615,9 +62781,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -62626,12 +62792,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "back-breaker",
@@ -62712,9 +62877,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -62723,12 +62888,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "pendulum-back-breaker",
@@ -62825,9 +62989,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -62836,12 +63000,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "bulldog-back-weak",
@@ -62924,9 +63087,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -62935,12 +63098,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "reverse-suplex-back-strong",
@@ -63027,9 +63189,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -63038,12 +63200,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "sideslam",
@@ -63152,9 +63313,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -63163,12 +63324,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "multiple-headbutts",
@@ -63245,9 +63405,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -63256,12 +63416,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "jumping-heel-kick",
@@ -63350,9 +63509,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -63361,12 +63520,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "forearm-smash-back-weak",
@@ -63499,9 +63657,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -63510,12 +63668,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "shin-breaker-01",
@@ -63620,9 +63777,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -63631,12 +63788,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "shin-breaker-02",
@@ -63707,9 +63863,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -63718,12 +63874,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "back-rake",
@@ -63824,9 +63979,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -63835,12 +63990,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "neck-drop",
@@ -63911,9 +64065,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -63922,12 +64076,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "german-suplex-01",
@@ -64010,9 +64163,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -64021,12 +64174,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "full-nelson-suplex",
@@ -64097,9 +64249,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -64108,12 +64260,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "tiger-suplex",
@@ -64188,9 +64339,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -64199,12 +64350,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "dudley-atomic-drop",
@@ -64279,9 +64429,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -64290,12 +64440,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "german-suplex-03",
@@ -64366,9 +64515,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -64377,12 +64526,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "german-suplex-04",
@@ -64453,9 +64601,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -64464,12 +64612,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "reverse-tazzplex",
@@ -64550,9 +64697,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -64561,12 +64708,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "full-nelson-slam",
@@ -64651,9 +64797,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -64662,12 +64808,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "german-suplex-02",
@@ -64738,9 +64883,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -64749,12 +64894,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "impaler",
@@ -64829,9 +64973,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -64840,12 +64984,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "full-nelson-driver",
@@ -64922,9 +65065,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -64933,12 +65076,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "half-nelson-suplex-back-strong",
@@ -65009,9 +65151,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -65020,12 +65162,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "pump-handle-suplex",
@@ -65112,9 +65253,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -65123,12 +65264,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "back-side-slam",
@@ -65207,9 +65347,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -65218,12 +65358,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "dd-ddt",
@@ -65300,9 +65439,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -65311,12 +65450,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "reverse-ddt-02",
@@ -65413,9 +65551,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -65424,12 +65562,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "big-clothesline",
@@ -65518,9 +65655,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -65529,12 +65666,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "neck-crank",
@@ -65605,9 +65741,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -65616,12 +65752,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "rack-pancake",
@@ -65696,9 +65831,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -65707,12 +65842,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "electric-chair-drop",
@@ -65787,9 +65921,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -65798,12 +65932,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "walking-side-slam",
@@ -65878,9 +66011,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -65889,12 +66022,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "pump-handle-slam",
@@ -65969,9 +66101,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -65980,12 +66112,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "reverse-ddt-drop",
@@ -66060,9 +66191,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -66071,12 +66202,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "burning-hammer",
@@ -66147,9 +66277,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -66158,12 +66288,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "cannon-ball-buster",
@@ -66238,9 +66367,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -66249,12 +66378,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "pump-handle-buster",
@@ -66329,9 +66457,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -66340,12 +66468,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "sleeper-drop",
@@ -66422,9 +66549,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -66433,12 +66560,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "full-nelson-face-drop",
@@ -66513,9 +66639,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -66524,12 +66650,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "german-suplex-pin",
@@ -66628,9 +66753,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -66639,12 +66764,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "german-suplex-pin-part-2",
@@ -66830,9 +66954,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -66841,12 +66965,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "full-nelson-suplex-pin-part-2",
@@ -67012,9 +67135,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -67023,12 +67146,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "tiger-suplex-pin-part-2",
@@ -67208,9 +67330,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -67219,12 +67341,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "jumping-hh-pin",
@@ -67303,9 +67424,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -67314,12 +67435,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "jumping-hh-pin-part-2",
@@ -67489,9 +67609,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -67500,12 +67620,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "back-drop-pin-part-2",
@@ -67679,9 +67798,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -67690,12 +67809,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "spinning-hurracanrana-pin-part-2",
@@ -67877,9 +67995,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -67888,12 +68006,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "german-suplex-roll-pin-part-2",
@@ -68063,9 +68180,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -68074,12 +68191,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "pump-handle-suplex-pin",
@@ -68150,9 +68266,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -68161,12 +68277,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "pump-handle-suplex-pin-part-2",
@@ -68350,9 +68465,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -68361,10 +68476,6 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
       },
       "identical_to": [
@@ -68372,6 +68483,9 @@
           "id": "abdominal-stretch-back-strong-target",
           "path": "moves/grappling/back-grapple/abdominal-stretch-back-strong-target.glb"
         }
+      ],
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
       ]
     },
     {
@@ -68562,9 +68676,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -68573,10 +68687,6 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
       },
       "identical_to": [
@@ -68584,6 +68694,9 @@
           "id": "abdominal-stretch-pin-target",
           "path": "moves/grappling/back-grapple/abdominal-stretch-pin-target.glb"
         }
+      ],
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
       ]
     },
     {
@@ -68776,9 +68889,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -68787,12 +68900,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "rear-naked-choke-back-strong-part-2",
@@ -68972,9 +69084,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -68983,12 +69095,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "chicken-wing-headlock-part-2",
@@ -69150,9 +69261,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -69161,12 +69272,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "reverse-armbar-back-strong-part-2",
@@ -69334,9 +69444,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -69345,12 +69455,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "jumping-armbar-part-2",
@@ -69526,9 +69635,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -69537,12 +69646,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "abdominal-neck-wrench-part-2",
@@ -69718,9 +69826,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -69729,12 +69837,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "octopus-stretch-part-2",
@@ -69898,9 +70005,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -69909,12 +70016,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "eastern-stretch-back-strong-part-2",
@@ -70076,9 +70182,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -70087,12 +70193,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "tazzmission-part-2",
@@ -70254,9 +70359,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -70265,12 +70370,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "torture-rack-part-2",
@@ -70432,9 +70536,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -70443,12 +70547,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "blue-thunder-pin-part-2",
@@ -70614,9 +70717,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -70625,12 +70728,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "tiger-suplex-85-pin-part-2",
@@ -70792,9 +70894,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -70803,12 +70905,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "spinning-torture-rack-back-special-part-2",
@@ -70970,9 +71071,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -70981,12 +71082,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "multiple-german-suplex-part-2",
@@ -71162,9 +71262,9 @@
       },
       "placement": {
         "translation_m": [
+          0.0,
           0,
-          0,
-          0.16
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -71173,12 +71273,11 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
         "status": "hypothesis"
-      }
+      },
+      "notes": [
+        "Original source placement bytes: {\"turn_units\":0,\"distance_units\":16}."
+      ]
     },
     {
       "id": "counter-armbar",
@@ -71438,6 +71537,21 @@
       "pair": {
         "actor_id": "counter-groin-kick",
         "actor_path": "moves/grappling/counters/counter-groin-kick.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.05,
+          0,
+          -0.85
+        ],
+        "yaw_degrees": -7.0,
+        "rotation_xyzw": [
+          0,
+          -0.0610485395,
+          0,
+          0.9981347984
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -71632,6 +71746,21 @@
       "pair": {
         "actor_id": "counter-elbow-strike",
         "actor_path": "moves/grappling/counters/counter-elbow-strike.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.01,
+          0,
+          -0.84
+        ],
+        "yaw_degrees": 2.0,
+        "rotation_xyzw": [
+          0,
+          0.0174524064,
+          0,
+          0.9998476952
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -71858,6 +71987,21 @@
       "pair": {
         "actor_id": "counter-grapple",
         "actor_path": "moves/grappling/counters/counter-grapple.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.01,
+          0,
+          -0.78
+        ],
+        "yaw_degrees": 2.0,
+        "rotation_xyzw": [
+          0,
+          0.0174524064,
+          0,
+          0.9998476952
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -71948,6 +72092,21 @@
       "pair": {
         "actor_id": "counter-russian-leg-sweep",
         "actor_path": "moves/grappling/counters/counter-russian-leg-sweep.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.01,
+          0,
+          -0.85
+        ],
+        "yaw_degrees": -2.0,
+        "rotation_xyzw": [
+          0,
+          -0.0174524064,
+          0,
+          0.9998476952
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -102200,6 +102359,21 @@
       "pair": {
         "actor_id": "flury-reversal-2-of-4",
         "actor_path": "moves/turnbuckle/front-grapple/flury-reversal-2-of-4.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.0,
+          0,
+          0.76
+        ],
+        "yaw_degrees": -178.0,
+        "rotation_xyzw": [
+          0,
+          -0.9998476952,
+          0,
+          0.0174524064
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -102276,6 +102450,21 @@
       "pair": {
         "actor_id": "flury-reversal-3-of-4",
         "actor_path": "moves/turnbuckle/front-grapple/flury-reversal-3-of-4.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.01,
+          0,
+          0.76
+        ],
+        "yaw_degrees": -175.0,
+        "rotation_xyzw": [
+          0,
+          -0.9990482216,
+          0,
+          0.0436193874
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -102352,6 +102541,21 @@
       "pair": {
         "actor_id": "flury-reversal-4-of-4",
         "actor_path": "moves/turnbuckle/front-grapple/flury-reversal-4-of-4.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.75
+        ],
+        "yaw_degrees": -176.0,
+        "rotation_xyzw": [
+          0,
+          -0.999390827,
+          0,
+          0.0348994967
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -102428,6 +102632,21 @@
       "pair": {
         "actor_id": "flury",
         "actor_path": "moves/turnbuckle/front-grapple/flury.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -102504,6 +102723,21 @@
       "pair": {
         "actor_id": "flury-reversal-1-of-4-hh",
         "actor_path": "moves/turnbuckle/front-grapple/flury-reversal-1-of-4-hh.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.0,
+          0,
+          0.74
+        ],
+        "yaw_degrees": -177.0,
+        "rotation_xyzw": [
+          0,
+          -0.999657325,
+          0,
+          0.0261769483
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -102654,6 +102888,21 @@
       "pair": {
         "actor_id": "stomp-and-choke",
         "actor_path": "moves/turnbuckle/front-grapple/stomp-and-choke.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -102808,6 +103057,21 @@
       "pair": {
         "actor_id": "multiple-clothesline-turnbuckle-front-weak",
         "actor_path": "moves/turnbuckle/front-grapple/multiple-clothesline-turnbuckle-front-weak.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -102956,6 +103220,21 @@
       "pair": {
         "actor_id": "multiple-chops",
         "actor_path": "moves/turnbuckle/front-grapple/multiple-chops.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -103096,6 +103375,21 @@
       "pair": {
         "actor_id": "big-chop-turnbuckle-front-weak",
         "actor_path": "moves/turnbuckle/front-grapple/big-chop-turnbuckle-front-weak.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -103212,6 +103506,21 @@
       "pair": {
         "actor_id": "foot-choke",
         "actor_path": "moves/turnbuckle/front-grapple/foot-choke.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -103504,7 +103813,22 @@
           "id": "10-punch-with-dx-pose-target",
           "path": "moves/turnbuckle/front-grapple/10-punch-with-dx-pose-target.glb"
         }
-      ]
+      ],
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "10-punch-part-2",
@@ -103768,6 +104092,21 @@
       "pair": {
         "actor_id": "high-kick",
         "actor_path": "moves/turnbuckle/front-grapple/high-kick.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -103884,6 +104223,21 @@
       "pair": {
         "actor_id": "eye-rake-on-ropes",
         "actor_path": "moves/turnbuckle/front-grapple/eye-rake-on-ropes.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -103962,6 +104316,21 @@
       "pair": {
         "actor_id": "thump-turnbuckle-front-weak",
         "actor_path": "moves/turnbuckle/front-grapple/thump-turnbuckle-front-weak.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -104132,7 +104501,22 @@
           "id": "10-punch-target",
           "path": "moves/turnbuckle/front-grapple/10-punch-target.glb"
         }
-      ]
+      ],
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "10-punch-with-dx-pose-part-2",
@@ -104298,6 +104682,21 @@
       "pair": {
         "actor_id": "mudhole-stomping",
         "actor_path": "moves/turnbuckle/front-grapple/mudhole-stomping.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -104370,6 +104769,21 @@
       "pair": {
         "actor_id": "walk-on-the-rope",
         "actor_path": "moves/turnbuckle/front-grapple/walk-on-the-rope.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -104488,6 +104902,21 @@
       "pair": {
         "actor_id": "knee-strikes",
         "actor_path": "moves/turnbuckle/front-grapple/knee-strikes.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -104794,6 +105223,21 @@
       "pair": {
         "actor_id": "shoulder-thrusts-turnbuckle-front-weak",
         "actor_path": "moves/turnbuckle/front-grapple/shoulder-thrusts-turnbuckle-front-weak.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -105062,6 +105506,21 @@
       "pair": {
         "actor_id": "turnbuckle-powerbomb",
         "actor_path": "moves/turnbuckle/front-grapple/turnbuckle-powerbomb.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -105334,6 +105793,21 @@
       "pair": {
         "actor_id": "super-dragon-screw",
         "actor_path": "moves/turnbuckle/front-grapple/super-dragon-screw.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -106700,6 +107174,21 @@
       "pair": {
         "actor_id": "dragonsteiner",
         "actor_path": "moves/turnbuckle/front-grapple/dragonsteiner.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -107130,6 +107619,21 @@
       "pair": {
         "actor_id": "stink-face",
         "actor_path": "moves/turnbuckle/front-grapple/stink-face.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -107294,6 +107798,21 @@
       "pair": {
         "actor_id": "jumping-armbar-takedown",
         "actor_path": "moves/turnbuckle/front-grapple/jumping-armbar-takedown.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -107442,6 +107961,21 @@
       "pair": {
         "actor_id": "hard-knee-strikes",
         "actor_path": "moves/turnbuckle/front-grapple/hard-knee-strikes.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -107536,6 +108070,21 @@
       "pair": {
         "actor_id": "tornado-ddt",
         "actor_path": "moves/turnbuckle/front-grapple/tornado-ddt.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -107612,6 +108161,21 @@
       "pair": {
         "actor_id": "3-4-turn-neck-breaker-turnbuckle-front-special",
         "actor_path": "moves/turnbuckle/front-grapple/3-4-turn-neck-breaker-turnbuckle-front-special.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -107698,6 +108262,21 @@
       "pair": {
         "actor_id": "bronco-buster",
         "actor_path": "moves/turnbuckle/front-grapple/bronco-buster.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -108004,6 +108583,21 @@
       "pair": {
         "actor_id": "super-hurricane-rana",
         "actor_path": "moves/turnbuckle/front-grapple/super-hurricane-rana.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -108144,6 +108738,21 @@
       "pair": {
         "actor_id": "flipping-neck-breaker",
         "actor_path": "moves/turnbuckle/front-grapple/flipping-neck-breaker.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -108218,6 +108827,21 @@
       "pair": {
         "actor_id": "diamond-dust",
         "actor_path": "moves/turnbuckle/front-grapple/diamond-dust.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -108290,6 +108914,21 @@
       "pair": {
         "actor_id": "dragon-rana",
         "actor_path": "moves/turnbuckle/front-grapple/dragon-rana.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -108434,6 +109073,21 @@
       "pair": {
         "actor_id": "flipping-slam",
         "actor_path": "moves/turnbuckle/front-grapple/flipping-slam.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -108874,6 +109528,21 @@
       "pair": {
         "actor_id": "super-back-drop-turnbuckle-back-reversal",
         "actor_path": "moves/turnbuckle/back-grapple/super-back-drop-turnbuckle-back-reversal.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.01,
+          0,
+          -0.43
+        ],
+        "yaw_degrees": -1.0,
+        "rotation_xyzw": [
+          0,
+          -0.0087265355,
+          0,
+          0.9999619231
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -109242,6 +109911,21 @@
       "pair": {
         "actor_id": "forearm-smash-turnbuckle-back",
         "actor_path": "moves/turnbuckle/back-grapple/forearm-smash-turnbuckle-back.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.38
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -157364,6 +158048,21 @@
       "pair": {
         "actor_id": "historic-back-drop",
         "actor_path": "moves/special/historic-back-drop.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0,
+          0.39
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -157428,6 +158127,21 @@
       "pair": {
         "actor_id": "hip-push-escape-from-a-throw",
         "actor_path": "moves/special/hip-push-escape-from-a-throw.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.01,
+          0,
+          -0.7
+        ],
+        "yaw_degrees": 4.0,
+        "rotation_xyzw": [
+          0,
+          0.0348994967,
+          0,
+          0.999390827
+        ],
+        "status": "hypothesis"
       }
     },
     {

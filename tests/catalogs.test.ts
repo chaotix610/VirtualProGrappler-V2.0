@@ -76,6 +76,22 @@ describe("combat and animation catalog integrity", () => {
     expect(validate({ ...duplicate, role: "target", pair: target.pair, placement: target.placement })).toBe(false);
     expect(validate({ ...duplicate, role: "actor" })).toBe(false);
   });
+  it("limits Package I shared placement to the seven approved receivers and forbids raw metadata", () => {
+    const ajv = new Ajv2020({ strict: false });
+    ajv.addSchema(animationSchema);
+    const validate = ajv.getSchema(`${animationSchema.$id}#/$defs/animation`)!;
+    for (const file of [11910,11912,11914,11918,11920,11859,11882]) {
+      const id = animationMap.animations.find(entry => entry.file === file)!.clipId;
+      const target = animationsFile.animations.find(entry => entry.id === id)!;
+      expect(validate(target)).toBe(true);
+      expect(validate({ ...target, placement: { ...target.placement, raw: { turn_units: 0, distance_units: 0 } } })).toBe(false);
+      expect(validate({ ...target, placement: undefined })).toBe(false);
+      expect(validate({ ...target, id: "unreviewed-shared-receiver" })).toBe(false);
+    }
+    const actor = animationsFile.animations.find(entry => entry.id === "front-turnbuckle-lock-up-actor-11913")!;
+    expect(validate(actor)).toBe(true);
+    expect(validate({ ...actor, path: "unidentified/named-by-similarity/grappled-across-the-ropes.glb" })).toBe(false);
+  });
   it("has unique slot IDs, move IDs, animation IDs, filenames, and paths", () => {
     for (const values of [
       slots.map((slot) => slot.slot_id),
@@ -183,11 +199,14 @@ describe("combat and animation catalog integrity", () => {
   it("has consistent animation paths and existing GLB files", () => {
     const errors: string[] = [];
     for (const animation of animations) {
-      if (animation.filename !== `${animation.id}.glb`) errors.push(`${animation.id}: filename mismatch`);
+      const filename = animation.id === "front-turnbuckle-lock-up-actor-11913"
+        ? "front-special-grapple-11913.glb" : `${animation.id}.glb`;
+      if (animation.filename !== filename) errors.push(`${animation.id}: filename mismatch`);
       if (animation.path !== `${animation.directory}/${animation.filename}`) errors.push(`${animation.id}: path mismatch`);
       if (!animation.directory.startsWith(`${animation.group}/`) &&
         !(animation.group === "shared" && (animation.directory === "unidentified/unnamed" ||
-          animation.path === "unidentified/named-by-similarity/grappled-across-the-ropes.glb"))) {
+          animation.path === "unidentified/named-by-similarity/grappled-across-the-ropes.glb" ||
+          animation.path === "unidentified/named-by-similarity/front-special-grapple-11913.glb"))) {
         errors.push(`${animation.id}: directory/group mismatch`);
       }
       // The schema prohibits traversal; check disk presence independently of

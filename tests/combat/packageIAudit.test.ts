@@ -11,6 +11,8 @@ import { Match } from "../../src/game/combat/Match";
 import { attackEnding, moveEnding } from "../../src/game/combat/moveEndings";
 import { PairedMoves } from "../../src/game/combat/pairedMoves";
 import { GIANT_WEIGHT_CLASS, resolveLockupReversal } from "../../src/game/combat/reversalRules";
+import animationCatalog from "../../data/animations/animations.json";
+import manifest from "../../docs/animations/back-corner-counter-packet/proposed-catalog-manifest.json";
 
 const roster = combatCatalog.wrestlers.slice(0, 4);
 const audit = packageIGrappleResourceAudit(roster.map(w => w.moveset), combatCatalog);
@@ -61,20 +63,19 @@ describe("Package I grapple resource audit", () => {
       counts[status] = (counts[status] ?? 0) + 1;
       return counts;
     }, {});
-    expect(counts(back)).toEqual({ hypothesis: 36, none: 16 });
-    expect(counts(frontCorner)).toEqual({ none: 82, "no animation": 2 });
-    expect(counts(backCorner)).toEqual({ none: 36 });
+    expect(counts(back)).toEqual({ hypothesis: 52 });
+    expect(counts(frontCorner)).toEqual({ hypothesis: 72, none: 10, "no animation": 2 });
+    expect(counts(backCorner)).toEqual({ hypothesis: 16, none: 20 });
     expect(counts(continuations)).toEqual({
       "inferred from category (back grapple)": 9, "inferred from category (front grapple)": 14, none: 11,
     });
     const missingFiles = (rows: typeof audit) => [...new Set(rows.filter(row => row.gaps.includes("receiver placement"))
       .map(row => row.receiverFile!))].sort((a,b) => a-b);
-    expect(missingFiles(back)).toEqual([14762,14764,14768,14770,17163,17165]);
+    expect(missingFiles(back)).toEqual([]);
     expect(missingFiles(frontCorner)).toEqual([
-      15461,15463,15465,15469,15511,15521,15533,15559,15561,15563,15573,
       15599,15601,15603,15605,15607,15631,
     ]);
-    expect(missingFiles(backCorner)).toEqual([15699,15701,15705,15707]);
+    expect(missingFiles(backCorner)).toEqual([15699,15705]);
     expect(missingFiles(continuations)).toEqual([15513,15523,15565,15575]);
   });
 
@@ -108,7 +109,8 @@ describe("Package I grapple resource audit", () => {
             variants: combatCatalog.reversalVariants, isDerivedReversalSlot,
           })).toEqual({ kind: "frontSwap", owner: "choice", slot: expected, swapFrame: 1 });
           expect(availableAttack(owner.moveset, expected, combatCatalog)).not.toBeNull();
-          expect(auditRow(index, expected).gaps).toEqual(["receiver placement"]);
+          const variant = auditRow(index, expected);
+          expect(variant.gaps).toEqual([15603,15605,15607,15705].includes(variant.receiverFile!) ? ["receiver placement"] : []);
         }
       }
       for (const slot of [128,138]) {
@@ -138,9 +140,12 @@ describe("Package I grapple resource audit", () => {
     expect(audit.filter(row => row.ending === "lockup").map(rowKey)).toEqual(["the-rock:85"]);
   });
 
-  it("distinguishes unmapped back lock-up clips from mapped grab-counter candidates missing placement", () => {
-    for (const file of [11909,11910,11911,11912]) expect(clipGap(file)).toBe("identity");
+  it("preloads the approved in-ring and corner lock-ups and mapped grab-counter clips", () => {
     const preloaded = new Set(strikeClipFiles(roster.map(w => w.moveset), combatCatalog));
+    for (const file of [11909,11910,11911,11912,11913,11914,11917,11918,11919,11920]) {
+      expect(clipGap(file)).toBeNull();
+      expect(preloaded.has(file)).toBe(true);
+    }
     for (const [file, length, endCode] of [
       [11877,19,1], [11878,19,1], [11879,15,1], [11880,15,1],
       [11858,17,1], [11859,17,3], [11881,17,1], [11882,17,3],
@@ -149,8 +154,42 @@ describe("Package I grapple resource audit", () => {
       expect(combatCatalog.clip(file)).toMatchObject({ length, endCode, timingSource: "engine-csv" });
     }
     for (const file of [11859,11882]) expect(combatCatalog.clip(file)).toMatchObject({
-      placement: null, endTurn: 0.3515625,
+      placement: { translation: { x: 0, y: 0, z: 62 }, yaw: 180, status: "hypothesis" },
+      endTurn: 0.3515625,
     });
+  });
+
+  it("preserves exact surveyed placements, former source bytes and elevated gaps", () => {
+    const catalog = new Map(animationCatalog.animations.map(entry => [entry.id, entry]));
+    const survey = JSON.parse(readFileSync(join(root,"docs/animations/back-corner-counter-packet/analysis.json"),"utf8")).category_alignment;
+    const matches = (targetId: string, { note: _note, ...placement }: typeof manifest.back_grapple_move_placements.category_proposal) =>
+      expect(catalog.get(targetId)?.placement, targetId).toEqual(placement);
+    const backStarts = survey["back grapple"].pairs.filter((pair: { target_id: string }) => !pair.target_id.includes("part-2"));
+    expect(backStarts).toHaveLength(76);
+    for (const { target_id } of backStarts) {
+      matches(target_id, manifest.back_grapple_move_placements.category_proposal);
+      expect(catalog.get(target_id)?.notes).toContain('Original source placement bytes: {"turn_units":0,"distance_units":16}.');
+    }
+    const continuations = survey["back grapple"].pairs.filter((pair: { target_id: string }) => pair.target_id.includes("part-2"));
+    expect(continuations).toHaveLength(27);
+    for (const { target_id } of continuations) expect(catalog.get(target_id)?.placement).toMatchObject({
+      status: "inferred from category (back grapple)", translation_m: [0,0,0.16], yaw_degrees: 0,
+    });
+    const front = survey["turnbuckle front"];
+    const frontStarts = front.pairs.filter((pair: { target_id: string; elevated: boolean }) =>
+      !pair.elevated && !pair.target_id.includes("part-2") && !front.starting_pairs.ground_not_entered_from_the_lockup.includes(pair.target_id));
+    expect(frontStarts).toHaveLength(29);
+    for (const { target_id } of frontStarts) matches(target_id, manifest.turnbuckle_move_placements.entries[0].proposed);
+    for (const entry of [
+      ...manifest.back_grapple_move_placements.entries,
+      ...manifest.back_reversal_placements.entries,
+      ...manifest.turnbuckle_move_placements.entries.filter(entry => entry.decision === 10 ||
+        [15469,15461,15463,15465,15701].includes(entry.file)),
+    ]) matches(entry.id, entry.proposed);
+    for (const entry of manifest.shared_pair_placements.entries) matches(entry.id, entry.placement);
+    for (const file of [15599,15601,15603,15605,15607,15631,15699,15705]) {
+      expect(combatCatalog.clip(file).placement, String(file)).toBeNull();
+    }
   });
 
   it("matches the full data and runtime ending for all 170 playable table moves", () => {
@@ -161,7 +200,7 @@ describe("Package I grapple resource audit", () => {
         const clip = combatCatalog.clip(file);
         return { ...clip, frames: Array.from({ length: clip.playedHalfFrames + 1 }, () => []) };
       } },
-      // Fixture pose isolates ending dispatch while production placement is missing.
+      // Fixture pose isolates ending dispatch across both placed and gated pairs.
       placement: () => ({ translation: { x: 0, y: 0, z: 0 }, yaw: 0 }),
       damage: () => {}, receiverEnd: () => {}, prepareEnd: () => null, afterUpdate: () => {},
     });

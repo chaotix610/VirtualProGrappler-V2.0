@@ -12,9 +12,10 @@ import { BODY_RADIUS } from "@/game/combat/collision";
 import { CombatCondition } from "@/game/combat/condition";
 import { CombatTimers } from "@/game/combat/combatTimers";
 import type { Engagement } from "@/game/combat/Engagement";
-import { clampLockupTravel, frontLockupPosition, grabContacts, inRingFrontHold } from "@/game/combat/frontLockup";
-import { distance } from "@/game/combat/geometry";
+import { clampLockupTravel, cornerLockupPosition, frontLockupPosition, grabContacts, inRingHold } from "@/game/combat/frontLockup";
+import { angleDifference, bearing, distance } from "@/game/combat/geometry";
 import { Grapples } from "@/game/combat/grapples";
+import type { HoldBits } from "@/game/combat/grapples";
 import { lockupPick } from "@/game/combat/grappleRules";
 import type { LockupMoveChoice } from "@/game/combat/grappleRules";
 import type { RegionHooks } from "@/game/combat/hooks";
@@ -42,6 +43,17 @@ import type { FrontClipGap } from "@/data/combat/frontGrappleClips";
 import { groundGrappleClips } from "@/data/combat/groundGrappleClips";
 import { groundSetupPlayback, matReleasePlayback, pinCoverPlayback, rolloverPlayback } from "@/data/combat/matPlayback";
 import { movementData, ringGeometry } from "@/data/combat/movement";
+
+// UNVERIFIED: HFSM-BLUEPRINT §5.3 and back-corner-counter-packet §7.1–2, 7–9.
+// Each hold selects its reviewed shared loop and optional paired release.
+const FRONT_LOCKUP = { loop: [11905,11906], release: [11907,11908] } as const;
+const BACK_LOCKUP = { loop: [11909,11910], release: [11911,11912] } as const;
+const CORNER_FRONT_LOCKUP = { loop: [11913,11914], release: null } as const;
+const CORNER_BACK_LOCKUP = { loop: [11917,11918], release: [11919,11920] } as const;
+function lockupFiles(hold: Readonly<HoldBits>) {
+  if (hold.turnbuckle) return hold.back ? CORNER_BACK_LOCKUP : CORNER_FRONT_LOCKUP;
+  return hold.back ? BACK_LOCKUP : FRONT_LOCKUP;
+}
 
 /** Development probe for live combat; pauses at missing move and state selectors. */
 export class StrikePreview {
@@ -171,7 +183,10 @@ export class StrikePreview {
       apronCounter:(defender,attacker,match)=>this.positionPairs.sharedApron(1,defender,attacker,match),
       prepareHold:(move,end,match)=>this.mat.prepareHold(move,end,match),
       prepareOtherLink:(move,end,match)=>{
-        if(end.kind==="lockup")return this.grapples.prepareLockup(move.actor,move.receiver,{...move.actor.engagement!.hold},match,move.actor.engagement!);
+        if(end.kind==="lockup") {
+          const pair=move.actor.engagement!;
+          return this.grapples.prepareLockup(move.actor,move.receiver,this.returnHold(pair),match,pair);
+        }
         const chained=this.reversals.prepareChainedLink(move,end.slot,match);
         if(chained)return chained;
         return ()=>{this.nextSlot=end.slot;move.actor.engagement!.move=null;this.stop(move.actor);};
@@ -223,7 +238,12 @@ export class StrikePreview {
       },
       // UNVERIFIED: REVERSALS §4.1: provisional grapple-block clip 11878 until kind-1/2/#1/#2 selector is traced.
       blockPlayback:()=>({file:11878}),
-      grabCounter:()=>null,
+      // Both source variants share the same samples. Use the first CSV pair.
+      grabCounter:(grabber,contact)=>{
+        if(!inRingHold(grabber,contact.target,contact.hold))return null;
+        const placement=combatCatalog.clip(11859).placement;
+        return placement && {actorFile:11858,receiverFile:11859,placement,geometry:ringGeometry};
+      },
       grabCounterEnd:(_actor,receiver,receiverNext)=>{
         if(receiverNext===50 || receiverNext===51)this.timers.startStun(receiver,{type:2});
       },
@@ -232,36 +252,49 @@ export class StrikePreview {
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
       afterUpdate:(w,m)=>{if(!this.reversals.pending(w))this.motion.physics(w,m);},
     });
-    const lockupPlacement=combatCatalog.clip(11906).placement;
-    const releasePlacement=combatCatalog.clip(11908).placement;
-    const frontReleaseReady=Boolean(lockupPlacement && releasePlacement &&
-      lockupPlacement.yaw===releasePlacement.yaw &&
-      (["x","y","z"] as const).every(axis=>lockupPlacement.translation[axis]===releasePlacement.translation[axis]));
     this.grapples=new Grapples({states:this.motion.states,clips,catalog:combatCatalog,moves:this.combat.counters.moves,
       special:w=>this.spirit.snapshot(w).special,
       contacts:(w,m)=>grabContacts(w,m.wrestlers),
-      // UNVERIFIED: HFSM-BLUEPRINT §5.3: front loop and break-off playback selections.
       lockup:(actor,receiver,hold)=>{
-        if(!inRingFrontHold(actor,receiver,hold) || !lockupPlacement || !frontReleaseReady)return null;
-        try { for(const file of [11905,11906,11907,11908])clips.get(file); }
+        if(!inRingHold(actor,receiver,hold))return null;
+        const files=lockupFiles(hold),[actorFile,receiverFile]=files.loop;
+        const placement=combatCatalog.clip(receiverFile).placement;
+        if(!placement)return null;
+        if(files.release) {
+          const release=combatCatalog.clip(files.release[1]).placement;
+          if(!release || release.yaw!==placement.yaw ||
+            (["x","y","z"] as const).some(axis=>release.translation[axis]!==placement.translation[axis]))return null;
+        }
+        try { for(const file of [...files.loop,...(files.release??[])])clips.get(file); }
         catch { return null; }
+        const position=hold.turnbuckle?cornerLockupPosition:frontLockupPosition;
+        const wasStunned=receiver.state===STATE.CORNER_STUCK || receiver.state===STATE.ROPE_LEAN;
         return {
-          actor:{file:11905,loop:true,rootMotion:false},receiver:{file:11906,loop:true,rootMotion:false},
-          position:frontLockupPosition(actor,receiver,lockupPlacement,ringGeometry),
+          actor:{file:actorFile,loop:true,rootMotion:false},receiver:{file:receiverFile,loop:true,rootMotion:false},
+          position:position(actor,receiver,placement,ringGeometry),
+          onEnter:wasStunned?()=>this.timers.clearStun(receiver):undefined,
         };
       },
-      release:pair=>frontReleaseReady && inRingFrontHold(pair.actor,pair.receiver,pair.hold) ? {
-        actor:{file:11907,loop:false,rootMotion:true},receiver:{file:11908,loop:false,rootMotion:true},
-      } : null,
+      release:pair=>{
+        const files=lockupFiles(pair.hold).release;
+        if(!files || !inRingHold(pair.actor,pair.receiver,pair.hold))return null;
+        return {
+          actor:{file:files[0],loop:false,rootMotion:true},receiver:{file:files[1],loop:false,rootMotion:true},
+          rebaseStance:pair.hold.back,
+        };
+      },
       pick:pair=>lockupPick(pair,pair.actor.pad,this.spirit.isCompanion(pair.receiver)),
       grabResponse:(w,contact,m)=>this.reversals.grabResponse(w,contact,m),
       checkReversal:(defender,pair,m)=>this.reversals.checkLockupReversal(defender,pair,m),
       reversedMove:(pair,choice,m)=>this.reversals.reversedMove(pair,choice,m),
       moveResources:(pair,choice,attack)=>this.preflightMove(pair,choice,attack),
-      option:(pair,pick,match)=>this.positionPairs.lockupOption(pair,pick.button,match),outsideSlot:()=>null,
+      // UNVERIFIED: back-corner-counter-packet §7.7. Corner options stay gated
+      // until they have their own selectors and playback.
+      option:(pair,pick,match)=>pair.hold.turnbuckle?null:this.positionPairs.lockupOption(pair,pick.button,match),outsideSlot:()=>null,
       carry:(pair,move,match)=>move.record.flags&0x1800 ? ()=>{match.pair("carry",pair.actor,89,pair.receiver,90,pair);} : null,
       ringsideGrab:(actor,contact,match)=>this.positionPairs.ringsideGrab(actor,contact,match),
-      walkDelta:pair=>clampLockupTravel(ringGeometry,pair.actor.body!.position,pair.receiver.body!.position,
+      // UNVERIFIED: back-corner-counter-packet §7.7. Preserve the corner anchor while picking.
+      walkDelta:pair=>pair.hold.turnbuckle?{x:0,z:0}:clampLockupTravel(ringGeometry,pair.actor.body!.position,pair.receiver.body!.position,
         this.motion.lockupWalkDelta(pair.actor,pair.receiver)),
       divertToStrike:(w,m)=>{m.setState(w,1);this.combat.strikes.requestStanding(w,m);},
       groundGrapple:(actor,target,m)=>this.mat.requestGroundGrapple(actor,target,m),
@@ -269,7 +302,7 @@ export class StrikePreview {
       afterUpdate:(w,m)=>{
         if(this.grapples.pending(w))return;
         const body=w.body!;
-        if(body.animation?.clip.file===11905 || body.animation?.clip.file===11906)body.loc.updateSides(body.position,body.pelvis);
+        if((w.state===STATE.LOCKUP_ACTOR || w.state===STATE.LOCKUP_RECEIVER) && body.animation?.loop)body.loc.updateSides(body.position,body.pelvis);
         else this.motion.physics(w,m);
       }});
     this.positionPairs = new PositionPairs({ motion:this.motion, geometry:ringGeometry, clips, catalog:combatCatalog, placement,
@@ -368,19 +401,22 @@ export class StrikePreview {
       if(current.result!=="loading")this.moveLoads.delete(pair);
       return current.result;
     }
-    const moveset=choice.owner.moveset!;
     const reversal=this.reversals.lockupReversal(pair,choice,attack);
-    if(reversal?.kind==="immediate")return "lock-up reversal";
     const ending=(actor:Wrestler,receiver:Wrestler)=>({
       actorMoveset:actor.moveset!, receiverIsGiant:receiver.profile?.weightClass===GIANT_WEIGHT_CLASS,
     });
-    const original=frontGrappleClips(moveset,attack,combatCatalog,"lock-up move",reversal ? null : ending(pair.actor,pair.receiver));
-    if("gap" in original)return original.gap;
-    const files=new Map(original.files);
+    const files=new Map<number,FrontClipGap>();
+    const moveset=choice.owner.moveset!;
+    if(reversal?.kind!=="immediate") {
+      const original=frontGrappleClips(moveset,attack,combatCatalog,"lock-up move",reversal?null:ending(pair.actor,pair.receiver));
+      if("gap" in original)return original.gap;
+      for(const [file,gap] of original.files)files.set(file,gap);
+    }
     if(reversal) {
-      const variant=moveset.capabilities.has(reversal.slot) && availableAttack(moveset,reversal.slot,combatCatalog);
-      if(!variant || reversal.swapFrame>=combatCatalog.clip(attack.master.actorFile).length)return "lock-up reversal";
-      const reversed=frontGrappleClips(moveset,variant,combatCatalog,"lock-up reversal",ending(pair.receiver,pair.actor));
+      const owner=reversal.kind==="immediate"?pair.receiver.moveset!:moveset;
+      const variant=owner.capabilities.has(reversal.slot) && availableAttack(owner,reversal.slot,combatCatalog);
+      if(!variant || reversal.kind==="frontSwap" && reversal.swapFrame>=combatCatalog.clip(attack.master.actorFile).length)return "lock-up reversal";
+      const reversed=frontGrappleClips(owner,variant,combatCatalog,"lock-up reversal",ending(pair.receiver,pair.actor));
       if("gap" in reversed)return reversed.gap;
       for(const [file,gap] of reversed.files)if(!files.has(file))files.set(file,gap);
     }
@@ -390,6 +426,18 @@ export class StrikePreview {
     this.moveLoads.set(pair,request);
     this.stageClips(pair,files,gap=>{request.result=gap;});
     return "loading";
+  }
+
+  private returnHold(pair:Engagement):HoldBits {
+    const actor=pair.actor.body!,receiver=pair.receiver.body!;
+    const towardActor=bearing({x:actor.position.x-receiver.position.x,z:actor.position.z-receiver.position.z});
+    // UNVERIFIED: back-corner-counter-packet §7.12. Preserve corner context
+    // only while the new receiver is still in range and aligned with the pad.
+    const back=Math.abs(angleDifference(towardActor,receiver.yaw))>90;
+    const turnbuckle=pair.hold.turnbuckle && ringGeometry.corners.some(corner=>
+      distance(corner,receiver.position)<=movementData.cornerRadii[2] &&
+      Math.abs(angleDifference(receiver.yaw+(back?0:180),bearing(corner)))<=45);
+    return {...pair.hold,back,turnbuckle};
   }
 
   private stageClips<Gap extends string>(pair:object,files:ReadonlyMap<number,Gap>,complete:(gap:Gap|null)=>void):void {

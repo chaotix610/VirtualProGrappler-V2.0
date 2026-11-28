@@ -48,9 +48,15 @@ const grabFallbacks:ReadonlyMap<number,{length:number;endCode:number}>=new Map([
   [11892,{length:22,endCode:1}],[11893,{length:34,endCode:1}],
 ]);
 // UNVERIFIED: HFSM-BLUEPRINT §5.3: approved front lock-up and release clocks.
-const lockupFallbacks:ReadonlyMap<number,{length:number;endCode:number}>=new Map([
+const lockupFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn?:number}>=new Map([
   [11905,{length:30,endCode:0}],[11906,{length:30,endCode:0}],
   [11907,{length:26,endCode:1}],[11908,{length:26,endCode:1}],
+  // UNVERIFIED: back-corner-counter-packet §7.1–2, 7–9. Authored half-frame clocks and engine release turns.
+  [11909,{length:30,endCode:0}],[11910,{length:30,endCode:0}],
+  [11911,{length:38,endCode:1}],[11912,{length:38,endCode:1,endTurn:180}],
+  [11913,{length:30,endCode:0}],[11914,{length:30,endCode:0}],
+  [11917,{length:24,endCode:0}],[11918,{length:24,endCode:0}],
+  [11919,{length:42,endCode:1}],[11920,{length:42,endCode:1,endTurn:180}],
 ]);
 // UNVERIFIED: HFSM-BLUEPRINT §7.2: recovery-source-packet clocks and endings.
 // The authored turn stand-ins are already expressed in engine yaw.
@@ -113,6 +119,7 @@ export const locomotionFiles:readonly number[]=Object.freeze([
   11745,11850,11851,11853,12109,12110,12111,12119,12120,12121,12122,12128,
   12147,12148,12149,12150,12050,12052,12056,12057,12058,12059,12060,
   12084,12085,12086,12087,12089,12090,12092,12093,12094,12095,12096,12097,12098,
+  11909,11910,11911,11912,11913,11914,11917,11918,11919,11920,
 ]);
 
 export interface ClipDefinition {
@@ -145,7 +152,8 @@ export function clipDefinition(file:number):ClipDefinition {
   const recovery=recoveryFallbacks.get(file);
   const mat=matFallbacks.get(file);
   const ringPosition=ringPositionFallbacks.get(file);
-  const fallback=grabFallbacks.get(file) ?? lockupFallbacks.get(file) ?? recovery ?? mat ?? ringPosition;
+  const lockup=lockupFallbacks.get(file);
+  const fallback=grabFallbacks.get(file) ?? lockup ?? recovery ?? mat ?? ringPosition;
   const p=clip.placement;
   return Object.freeze({
     file,id,path:`assets/animations/${clip.path}`,playedHalfFrames:clip.played_half_frames,
@@ -153,7 +161,7 @@ export function clipDefinition(file:number):ClipDefinition {
     endCode:moveTiming?.endCode ?? (engine ? csvNumber(engine,"end_code") : fallback!.endCode),
     // Engine CSV turns use the opposite sign to glTF +Y yaw (§6, recovery source packet).
     // Convert Package G's authored radian constants to the simulation's degree yaw.
-    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : recovery?.endTurn ?? ringPosition?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
+    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : lockup?.endTurn ?? recovery?.endTurn ?? ringPosition?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
     locationCode:moveTiming?.locationCode ?? engineLocationCodes.get(file) ?? null,
     timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : ringPosition ? "ring-position-fallback" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockupFallbacks.has(file) ? "lockup-fallback" : "grab-fallback",
     events:moveTiming ?? null,

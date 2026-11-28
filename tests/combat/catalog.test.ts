@@ -27,7 +27,7 @@ describe("normalized combat data", () => {
   });
 
   it("joins 3113 move files by record and role alongside the 411 explicit identities", () => {
-    expect(moveFileMappingCount).toBe(3113); expect(animationFileIds.size).toBe(3113+411);
+    expect(moveFileMappingCount).toBe(3113); expect(animationFileIds.size).toBe(3113+421);
     expect(clipDefinition(13201)).toMatchObject({id:"headlock-and-punch",path:"assets/animations/moves/grappling/front-grapple/headlock-and-punch.glb"});
     expect(clipDefinition(13202).id).toBe("headlock-and-punch-target");
     const target=clipDefinition(13202);

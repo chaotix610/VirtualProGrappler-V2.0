@@ -615,6 +615,7 @@ describe("grapple defense 107 -> 108/109, simultaneous-grab role swap and runnin
         actorFile: 11858,
         receiverFile: 11859,
         placement: { translation: { x: 0, y: 0, z: 60 }, yaw: 180 },
+        geometry: ringGeometry,
       },
     });
     const [rock, austin] = h.players;
@@ -642,6 +643,7 @@ describe("grapple defense 107 -> 108/109, simultaneous-grab role swap and runnin
         actorFile: 11858,
         receiverFile: 11859,
         placement: { translation: { x: 0, y: 0, z: 60 }, yaw: 180 },
+        geometry: ringGeometry,
       },
     });
     h2.setContacts([{ target: h2.players[1], hold: { back: false, turnbuckle: false, defenderOnApron: false, attackerOnApron: false } }]);

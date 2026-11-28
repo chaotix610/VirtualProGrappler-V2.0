@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905\u201311908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata. Package G adds reviewed shared mat clips and the visually reviewed ground move pairs.",
+  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905\u201311908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata. Package G adds reviewed shared mat clips and the visually reviewed ground move pairs. Package I adds the verified in-ring rear and mat-side corner lock-up identities.",
   "animations": [
     {
       "file": 11737,
@@ -533,6 +533,46 @@
     {
       "file": 11908,
       "clipId": "lock-up-target-kind-2"
+    },
+    {
+      "file": 11909,
+      "clipId": "lock-up-actor-kind-3"
+    },
+    {
+      "file": 11910,
+      "clipId": "lock-up-target-kind-3"
+    },
+    {
+      "file": 11911,
+      "clipId": "lock-up-actor-kind-9"
+    },
+    {
+      "file": 11912,
+      "clipId": "lock-up-target-kind-9"
+    },
+    {
+      "file": 11913,
+      "clipId": "front-turnbuckle-lock-up-actor-11913"
+    },
+    {
+      "file": 11914,
+      "clipId": "stuck-in-the-corner-11914"
+    },
+    {
+      "file": 11917,
+      "clipId": "lock-up-actor-kind-7"
+    },
+    {
+      "file": 11918,
+      "clipId": "lock-up-target-kind-7"
+    },
+    {
+      "file": 11919,
+      "clipId": "lock-up-actor-kind-10"
+    },
+    {
+      "file": 11920,
+      "clipId": "lock-up-target-kind-10"
     },
     {
       "file": 11953,

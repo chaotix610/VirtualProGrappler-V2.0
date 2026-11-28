@@ -14,7 +14,7 @@ import type { Wrestler } from "./Wrestler";
 export const GRAPPLE_DIRECTION = { NONE: 0, LEFT_RIGHT: 1, UP: 2, DOWN: 3 } as const;
 export type GrappleDirection = typeof GRAPPLE_DIRECTION[keyof typeof GRAPPLE_DIRECTION];
 export type GrappleButton = typeof BUTTON.A | typeof BUTTON.B | null;
-export const DIRECT_FRONT_CHAIN_SLOTS: readonly number[] = Object.freeze([45, 50, 55, 60, 70]);
+export const DIRECT_CHAIN_SLOTS: ReadonlySet<number> = new Set([45, 50, 55, 60, 70, 81, 85]);
 export type LockupHold = Pick<Engagement["hold"], "strong" | "back" | "turnbuckle" |
   "defenderOnApron" | "attackerOnApron" | "specialAtGrab" | "specialRequested">;
 
@@ -50,7 +50,7 @@ export function lockupPick(pair: Engagement, pad: InputWords, defenderCompanion:
   if(move?.stolen)return {kind:"move",choice:move};
   const choices:Extract<LockupPick,{kind:"option"}>[]=[];
   if(pad.recent&BUTTON.C_DOWN)choices.push({kind:"option",button:BUTTON.C_DOWN,actorState:pair.hold.back?127:11,receiverState:pair.hold.back?128:12});
-  if(pad.recent&BUTTON.L && !pair.hold.back)choices.push({kind:"option",button:BUTTON.L,actorState:62,receiverState:63});
+  if(pad.recent&BUTTON.L && (!pair.hold.back || pair.hold.turnbuckle))choices.push({kind:"option",button:BUTTON.L,actorState:62,receiverState:63});
   if(pad.recent&BUTTON.C_UP)choices.push({kind:"option",button:BUTTON.C_UP,actorState:pair.hold.back?129:null,receiverState:pair.hold.back?130:null});
   // UNVERIFIED: HFSM-BLUEPRINT §5.3: C-Right's mapping to the 208/209 option is untraced.
   if(pad.recent&BUTTON.C_RIGHT)choices.push({kind:"option",button:BUTTON.C_RIGHT,actorState:null,receiverState:null});
