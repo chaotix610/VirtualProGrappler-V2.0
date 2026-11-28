@@ -7,18 +7,21 @@ Animations are stored as individual skinned GLB files, described by an animation
 catalog, and referenced by the combat move catalog. A two-wrestler move normally
 has separate clips for the **actor** performing it and the **target** receiving it.
 
-The catalog and assets exist today (**3,959** catalog entries, **411** explicit
-shared/mapped file identities, **3,524** resolved numeric animation files). The
+The catalog and assets exist today (**3,960** catalog entries, **421** explicit
+shared/mapped file identities, **3,534** resolved numeric animation files). The
 combat sandbox loads numeric GLB joint samples, displays ring/apron/floor/turnbuckle
 locomotion skeletons and interpolates between simulation poses. Its data inspector
-loads individual move clips on demand; front grapples, reviewed ground grapples,
-and turnbuckle dives/taunts also load on demand. Skinned character rendering and
-blending remain future work. Paired playback is implemented and Chromium-verified
-for reviewed strike counters, front lock-ups (`11905–11908`), reviewed ground
-moves, rollovers (`54/55`), manual pins (`68/69`), Irish whips (`11/12`), tree of
-woe (`62/63`), and reviewed apron grapples (`134/135`, `156/157`). Unreviewed
-placements (including unreviewed `"assumed"` ground targets) and missing selectors
-are reported explicitly.
+loads individual move clips on demand; front, back, and corner grapples,
+reviewed ground grapples, and turnbuckle dives/taunts also load on demand.
+Skinned character rendering and blending remain future work. Paired playback is
+implemented and Chromium-verified for reviewed strike counters, front
+(`11905–11908`), back (`11909–11912`), and mat-side corner (`11913/11914` front,
+`11917–11920` back) lock-ups, standing front grab counters (`108/109`,
+`11858/11859`), reviewed ground moves, rollovers (`54/55`), manual pins
+(`68/69`), Irish whips (`11/12`), tree of woe (`62/63`), and reviewed apron
+grapples (`134/135`, `156/157`). Unreviewed placements (including unreviewed
+`"assumed"` ground targets and deferred elevated corner moves) and missing
+selectors are reported explicitly.
 
 ## Files and directories
 
@@ -136,29 +139,30 @@ Assets under `assets/animations/unidentified/` are not automatically entries in
 the current catalog; investigate their identities before using them.
 
 The implemented files are `data/animations/animation-file-map.json` and
-`data/schemas/animation-file-map.schema.json`. As of **2026-11-27** (Packages A–H
-complete), the explicit map contains **411** embedded-GLB-verified shared and
-special identities across locomotion (**103** files in `locomotionFiles`),
-front lock-ups (`11905–11908`), recovery (`12877–12900`, `12202`, `12227`,
-`12520–12521`, `12556–12559`, `12562–12563`, `12076`, `12081`, `12153`,
-`12157–12158`, `12220`, `12245`), mat rollover/pinning (`12358–12373`,
-`12256–12263`, `12266–12273`, `12276–12283`, `12286–12293`), ring transits,
-apron stance (`11745`), running-`L` duck-around (`11850/11851`), corners
-(`12052`, `12055`), climbs (`12093`, `12095`), rebounds (`11955`), Irish whips
-(`11981–11984`), tree of woe (`12074/12075`), and reviewed apron grapples
-(`11890/11891`, `13072/13073`, `12912/12913`, `16870/16871`).
+`data/schemas/animation-file-map.schema.json`. As of **2026-11-27** (Packages A–I
+complete), the explicit map contains **421** embedded-GLB-verified shared and
+special identities across locomotion (**113** files in `locomotionFiles`),
+front/back/corner lock-ups (`11905–11914`, `11917–11920`), recovery
+(`12877–12900`, `12202`, `12227`, `12520–12521`, `12556–12559`, `12562–12563`,
+`12076`, `12081`, `12153`, `12157–12158`, `12220`, `12245`), mat rollover/pinning
+(`12358–12373`, `12256–12263`, `12266–12273`, `12276–12283`, `12286–12293`),
+ring transits, apron stance (`11745`), running-`L` duck-around (`11850/11851`),
+corners (`12052`, `12055`), climbs (`12093`, `12095`), rebounds (`11955`), Irish
+whips (`11981–11984`), tree of woe (`12074/12075`), reviewed apron grapples
+(`11890/11891`, `13072/13073`, `12912/12913`, `16870/16871`), and standing
+grab blocks/counters (`11858/11859`, `11877–11882`).
 **70** of the 393 engine CSV rows still need reconciliation, and **19**
 master-used receiver files still lack GLB identities (file `17524` also lacks
 gameplay timing). The loader reports these gaps instead of guessing aliases.
 Engine CSV `end_turn_units` uses the opposite sign to glTF `+Y` yaw and is
 negated in `src/data/combat/animations.ts` (`cc155344`, re-confirmed across
-Packages E, H1 and H2).
+Packages E, H1, H2 and I).
 
 Narrow schema exceptions in `data/schemas/animations.schema.json`
-(`shared_front_lockup`, `shared_mat_pair`, `shared_increment_2_pair`) allow
-explicitly reviewed `pair` and `placement` (`likely` or `hypothesis`, always
-forbidding `raw`) strictly on approved shared IDs while preserving strict rules
-for all other shared clips.
+(`shared_front_lockup`, `shared_mat_pair`, `shared_increment_2_pair`,
+`shared_package_i_pair`) allow explicitly reviewed `pair` and `placement`
+(`likely` or `hypothesis`, always forbidding `raw`) strictly on approved shared
+IDs while preserving strict rules for all other shared clips.
 
 ## Blender 5.0.1 source-evidence packets
 
@@ -171,6 +175,7 @@ measurement is recorded with reproducible scripts and Workbench contact sheets:
 - [Mat source packet](mat-source-packet.md) (Package G: `12168` setup, 4-approach rollover `54/55` & pin `68/69`, ground-grapple `[0,0,0]` disproof & 4 verified Austin/Rock moves)
 - [Ring positions packet — Increment 1](ring-positions-packet.md) (Package H1: `C-Up` transits `110/111`, step-chain re-basing, `11745` apron track, corners `23/24`, running-`L` `11850→11851`)
 - [Ring positions packet — Increment 2](ring-positions-inc2-packet.md) (Package H2: shared apron-grapple placement study, Irish whips `11/12`, rebounds `4`, `25/26`, turnbuckle climbs `10`/perch/dives/taunts, tree of woe `62/63`)
+- [Back & corner lock-ups + 108/109 grab counters packet](back-corner-counter-packet.md) (Package I: `11909–11912` back lock-up/release, `[0,0,0.16]` back-move disproof → `[0,0,0.39]`, `84/85/162` reversals, `11913/11914` & `11917–11920` corner lock-ups, ground-level corner moves & `t9` reversals, elevated corner-move deferral, and byte-identical `107/108/109` placement)
 
 Actual GLB samples govern joint/root motion even where the CSV travel summary
 differs. The user approved this precedence alongside CSV gameplay timing; see

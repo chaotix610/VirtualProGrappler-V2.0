@@ -93,8 +93,8 @@ the [handoff's Git note](docs/HANDOFF.md#validation-and-session-notes).
 
 Reviewed **2026-11-27**. Start a future session with the
 [project handoff](docs/HANDOFF.md): current milestone status, verified baseline,
-file map, remaining explicit gaps and next directions. All eight combat work
-packages (**A–H**) in the [agent implementation plan](docs/IMPLEMENTATION-PLAN.md)
+file map, remaining explicit gaps and next directions. All nine combat work
+packages (**A–I**) in the [agent implementation plan](docs/IMPLEMENTATION-PLAN.md)
 are complete. The six combat documents specify intended behavior; their state
 lists still include unimplemented or hook-gated handlers beyond the completed
 vertical slices.
@@ -126,8 +126,12 @@ What runs today:
   and GLB joint samples, including explicit reports of source-data gaps.
 - A strike/combat preview supporting weak/strong/running strikes, guard,
   reviewed paired strike counters (`180` parry → Austin Punch; `15020/15021 → 15022/15023`
-  submission hold), front lock-ups (`11905–11908`) with on-demand moves, `t9`
-  reversals and break-off, standing grapple defense (`107`), voluntary running
+  submission hold), front, back (`11909–11912`), and mat-side corner
+  (`11913/11914` front, `11917–11920` back) lock-ups with on-demand moves,
+  immediate defender-owned back reversals (`84/85/162`), `t9` front/corner
+  reversals (including `131/133` → new actor's slot `85`), and re-based
+  break-offs, standing grapple defense (`107`) and front-only paired grab
+  counters (`108/109`, `11858/11859` → `48/51`), voluntary running
   Roll/Cartwheel (`6`, slot `208`) and running-`L` duck-around (`11850 → 11851`),
   live condition/Spirit/ring, apron & top-rope taunts, and full repeatable
   recovery (`49` lying table, `50/51/52` stun chains, two-phase `79` get-up).
@@ -161,10 +165,11 @@ progress are integrated with their future features (S4–S5).
 Combat implementation follows [HFSM-BLUEPRINT.md](docs/combat/HFSM-BLUEPRINT.md)
 (§10 build order) and the
 [implementation decisions](docs/combat/IMPLEMENTATION-DECISIONS.md) (§1 settled
-rules, §4 open gaps, §§5–30 dated checkpoints). Blender 5.0.1 source-evidence
+rules, §4 open gaps, §§5–31 dated checkpoints). Blender 5.0.1 source-evidence
 packets under `docs/animations/` document the reviewed placements, timing
 stand-ins and continuity measurements for strike counters, ordinary front
-lock-ups, recovery, mat combat, and ring positions (Increments 1 & 2).
+lock-ups, recovery, mat combat, ring positions (Increments 1 & 2), and
+back/corner lock-ups + `108/109` grab counters.
 
 Open **Combat sandbox** from its development shortcut or append `?combat=1` to
 the development URL. Its seed reset, pause and single-update controls expose
@@ -176,8 +181,8 @@ Unsupported variants and unreviewed placements stop with an explicit named gap
 instead of guessing; Reset restarts the probe.
 
 Current integrated baseline, **2026-11-27** (`chaotix610/continue-project-implementation`):
-**573** passing unit tests in **37 files**, `npm run typecheck`, a temporary
-production Vite build outside tracked `dist/`, and **16/16** passing real-input
+**631** passing unit tests in **39 files**, `npm run typecheck`, a temporary
+production Vite build outside tracked `dist/`, and **20/20** passing real-input
 development Chromium/WebGL combat tests (`npm run test:browser:combat`).
 Production persistence/arena Chromium checks (**13/13**) remain recorded in the
 [handoff](docs/HANDOFF.md#validation-and-session-notes). The combat renderer

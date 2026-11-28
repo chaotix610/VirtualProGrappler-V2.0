@@ -1,31 +1,34 @@
 # Combat implementation decisions
 
-Updated **2026-11-27**. All eight work packages (**A–H**) of the
+Updated **2026-11-27**. All nine work packages (**A–I**) of the
 [implementation plan](../IMPLEMENTATION-PLAN.md) are complete and integrated:
 the tick/input foundation (M1), ring locomotion (M2), reference data pipeline
 (M3), strikes/reactions/guards/counters with approved `15021`/`15023` placement
-(M4), front lock-up/break-off (`11905–11908`) and repeatable recovery (`49`,
-`50/51/52`, two-phase `79` get-up, CSV `end_turn` sign fix) (M5), condition/
-Spirit/ring+apron+top-rope taunts (M6), lock-up/grapple/whip reversals and
-running `R`/`L` evades (M7), ground setup `12168` + 4 verified Austin/Rock
-ground moves + 4-approach rollover `54/55` + 4-approach pins `68/69` +
-immediate submission release + M8 conflict resolutions C1–C4 (M8), and ring
-positions Increments 1 & 2 (`C-Up` ring/apron/floor transits, inward-facing
-`11745` 1D apron track, floor walls & slide-in `11853`, corners `23/24`, Irish
-whips `11/12` + rebounds + corner counters `25/26`, turnbuckle climbs `10` /
-perch `12092` / climb-downs / dives / taunts `233/234`, tree of woe
-`62/63 → 52`, and apron grapples `134/135` & `156/157`) (M9). Explicit gaps
-remain for back/corner lock-ups, `108/109` grab counters, `153` roll entry,
+(M4), front/back/mat-side-corner lock-ups (`11905–11914`, `11917–11920`),
+re-based break-offs, and repeatable recovery (`49`, `50/51/52`, two-phase `79`
+get-up, CSV `end_turn` sign fix) (M5), condition/Spirit/ring+apron+top-rope
+taunts (M6), lock-up/back/corner/whip reversals, front-only standing grab
+counters (`107 → 108/109`, `11858/11859`), and running `R`/`L` evades (M7),
+ground setup `12168` + 4 verified Austin/Rock ground moves + 4-approach
+rollover `54/55` + 4-approach pins `68/69` + immediate submission release + M8
+conflict resolutions C1–C4 (M8), and ring positions Increments 1 & 2 (`C-Up`
+ring/apron/floor transits, inward-facing `11745` 1D apron track, floor walls &
+slide-in `11853`, corners `23/24`, Irish whips `11/12` + rebounds + corner
+counters `25/26`, turnbuckle climbs `10` / perch `12092` / climb-downs / dives
+/ taunts `233/234`, tree of woe `62/63 → 52`, and apron grapples `134/135` &
+`156/157`) (M9). Explicit gaps remain for apron lock-ups (`kinds 8/4`),
+front-corner break-off, elevated corner moves/reversals (`123/128/134/136/138`),
+lock-up spins (`kinds 5/6/13`), `dazedCounter` (`50/51/53`), `153` roll entry,
 `groundDrag`/`submissionCrawl`/director `refereeCount`, unreviewed ground/dive
 targets, apron kinds `2/4/6`, states `58/59`, `60/61`, `89/90` and `112`,
 skinned-mesh alignment, and the unauthored CPU/director specs.
 
 For a new session, use [the project handoff](../HANDOFF.md) for the exact
 78-leaf preview registry, current validation, source-input checklist and
-ordered next steps. **Sections 1–4 describe current decisions/gaps; §§5–30 are
+ordered next steps. **Sections 1–4 describe current decisions/gaps; §§5–31 are
 dated checkpoints**, with test counts and module availability at that point in
-time. The current integrated baseline is **573 unit tests passed in 37 files**
-on 2026-11-27. Typecheck, a temporary-output production build, and **16/16**
+time. The current integrated baseline is **631 unit tests passed in 39 files**
+on 2026-11-27. Typecheck, a temporary-output production build, and **20/20**
 headless Playwright Chromium/WebGL combat tests pass.
 
 This records the kickoff decisions and the remaining questions. The owning specs
@@ -133,6 +136,7 @@ assignments without changing those boundaries.
 |Mat playback & M8 conflict resolutions C1–C4 (Package G)|Settle M8 conflicts: **C1** `<= 0` pin/submission timer expiry, **C2** written submission health formula evaluated at hold entry, **C3** ring-rope contact check for rope break, **C4** state `49`-only eligibility for ground grapples and rollovers (not `79`/`153`). Wire `12168` ground setup, 4-approach rollover `54/55` (`12358–12373`), 4-approach pin `68/69` (`12256–12293`, `entry → hold → kick-out/release`), 4 Blender-verified Austin/Rock ground moves on-demand (`groundGrappleClips.ts`), and immediate submission release `72/73`. Keep `groundDrag`, `submissionCrawl`, director `refereeCount` and unreviewed ground moves strict.|Blueprint §§5.5, 6.4; DAMAGE-SYSTEM §7; MOVE-SYSTEM §9; §§27–28|
 |Ring transits, apron track & running `L` (Package H1)|Wire the 6 `C-Up` ring/apron/floor transits (`110/111`) using `AnimationPlayer.continueWith(...)` step-chain re-basing and `UNVERIFIED` `engineLocationCodes`; run inward-facing `11745` on the 1D apron track (`265`, `±178`); add outside floor walls, running floor slide-in (`155` → `11853`), running-`L` duck-around (`11850 → 11851` → `48`), and corners `23/24`.|MOVEMENT §§4.7, 6.1–6.4; REVERSALS §7.5; §29|
 |Whips, climbs/dives, tree of woe & apron grapples (Package H2)|Wire Irish whips `11/12` (`11981/11982 → 11983/11984` re-based into `11839` run), rope rebounds (`11953–11956/11958`), whip corner counters `25/26` (`12055`, slot `207`), turnbuckle climbs `10` (`d0=56.6` ring, `(178, 265)` apron) / perch `12092` / climb-downs / dives (`256–271`, `t12=255` airborne descent) / taunts (`233/234`), tree of woe `62/63 → 52`, and apron grapples `134/135` (kinds `1/3/5`) & `156/157` (slot `154`, `16870/16871`). Keep apron kinds `2/4/6`, states `58/59`, `60/61`, `89/90`, `112` and unreviewed whip/dive variants explicit.|MOVEMENT §§4.3–4.5, 7.1–7.3; REVERSALS §7.3; §30|
+|Back & corner lock-ups + `108/109` grab counters (Package I)|Place back lock-up/release `11909–11912` at `[0, 0, 0.70]` / `0°` (`likely`, `shared_package_i_pair`, re-based `+180°` release into `12519`); replace disproved `[0, 0, 0.16]` back-move placement with `[0, 0, 0.39]` / `0°` (`hypothesis`, no `raw`) across all 76 lock-up-entry targets; place back reversals `84/85/162` (`hypothesis`); anchor mat-side corner front (`11913/11914` at `[0, 0, 0.70]` / `180°`) and back (`11917–11920` at `[0, 0, 0.38]` / `0°`, `+180°` release) lock-ups to states `23/24` (moving actor, `{0, 0}` `walkDelta`); place 29 ground-level front-turnbuckle targets + `15706/15707` + flurry/`15700` `t9` reversals (`131/133 →` new actor's slot `85`); defer elevated corner moves (`123/128/134/136/138`) & front-corner release as strict gaps; gate `107 → 108/109` (`11858/11859`) to front grabs with `max(0.62, sep - 0.03)` / `180°`, blocker turn, `previousPosition` rebase, wall clamping, and verified `48/51` exit.|Blueprint §§5.2–5.3; REVERSALS §§3–4; §31|
 
 The 47-update state 2 has an explicit transition with supplied turn direction;
 C-Right does not invoke it. C-Right's untraced lock-up option remains separate from the agreed focus
@@ -195,19 +199,21 @@ runtime guess. Resolve URLs with `requireAsset('assets/animations/' + path)`
 through the existing asset registry, and convert metre-based samples/placement
 to game units at the data boundary.
 
-The explicit map (`data/animations/animation-file-map.json`) now has **411**
+The explicit map (`data/animations/animation-file-map.json`) now has **421**
 identities: the initial 306 unique normalized name joins, reviewed shared
 mappings (`12519`, `12544`, `11892/11893`, `11905–11908`, `12168`,
-`11858/11859`, `11879–11882`), and the Blender-verified Package E/G/H1/H2
-recovery, mat, transit, apron, running-`L`, whip, climb/perch/dive, tree-of-woe
-and apron-grapple entries (including `16871` for `156/157`). `animations.json`
-holds **3,959** catalog entries (**833** `group: "shared"`), resolving **3,524**
-numeric animation files in `combatCatalog.animationFiles`. The shared preload
-subset (`locomotionFiles`) contains **103** files; front and ground move clips
-load on demand via `frontGrappleClips.ts` and `groundGrappleClips.ts`. **70** of
-the 393 engine CSV rows still need reconciliation. The runtime reports **19**
-master-used receiver files with no verified identity (`16871` is now resolved);
-file **17524** still lacks both identity and a timing row.
+`11858/11859`, `11879–11882`), and the Blender-verified Package E/G/H1/H2/I
+recovery, mat, transit, apron, running-`L`, whip, climb/perch/dive, tree-of-woe,
+apron-grapple, and back/corner lock-up entries (including `16871` for `156/157`
+and new catalog entry `front-turnbuckle-lock-up-actor-11913` for `11913`).
+`animations.json` holds **3,960** catalog entries (**834** `group: "shared"`),
+resolving **3,534** numeric animation files in `combatCatalog.animationFiles`.
+The shared preload subset (`locomotionFiles`) contains **113** files; front,
+back, corner, and ground move clips load on demand via `frontGrappleClips.ts`
+and `groundGrappleClips.ts`. **70** of the 393 engine CSV rows still need
+reconciliation. The runtime reports **19** master-used receiver files with no
+verified identity (`16871` is resolved); file **17524** still lacks both
+identity and a timing row.
 
 The fixed/continuation lookups and 53 approved roster repairs live in
 `data/combat/reference-setup.json`. Empty continuation allocations are real:
@@ -232,7 +238,7 @@ behavior it affects.
 |Apron & transits (remaining M9 gaps)|The 6 `C-Up` transits, inward-facing `11745` 1D apron track, floor slide-in `11853`, running-`L` `11850 → 11851` and apron grapples `134/135` (kinds `1/3/5`) / `156/157` (slot `154`) are integrated. Still open: apron grapple kinds `2/4/6` (and selectors for kinds `3/5`), continuous apron-corner traversal across the four reference apron boxes, held-Run table/step climbs, and excluded/untraced transit selectors.|MOVEMENT §§2.6, 6.1–6.4|
 |Mat remaining hooks|M8 conflicts C1–C4 are settled (§1, §§27–28) and `12168` setup, 4-approach rollover `54/55`, 4-approach pins `68/69`, 4 verified Austin/Rock ground moves and immediate submission release are integrated. Still open: `groundDrag`, `submissionCrawl`, director-owned `refereeCount`, and Blender review of the remaining 142 ground-grapple targets.|Blueprint §§5.5, 6.4; MOVE-SYSTEM §9; DAMAGE-SYSTEM §7|
 |Recovery remaining hooks|Package E wired repeatable `49` lying, `50/51/52` stun chains and two-phase `79` get-up (§27). Still open: `153` roll-away selection/entry, lying-entry type-7 success action, force-15 flag semantics, and world blocker queries.|Blueprint §7.2|
-|Lock-up & grab-counter remaining hooks|Front lock-up (`11905–11908`) and on-demand front clips (`frontGrappleClips.ts`) are integrated (Package D). Still open: back/corner lock-up contact/setup/placement, paired `108/109` `#1/#2` variant selector + `11859`/`11882` receiver placement, and dazed-counter animations.|Blueprint §§5.2–5.3; REVERSALS §4.1|
+|Lock-up & grab-counter remaining hooks|Front (`11905–11908`), back (`11909–11912`), and mat-side corner (`11913/11914`, `11917–11920`) lock-ups, 76 back moves (`[0,0,0.39]`), back reversals `84/85/162`, 29 ground-level front-turnbuckle moves + `15706/15707` + flurry/`15700` `t9` reversals, and front-only `107 → 108/109` (`11858/11859`) are integrated (Packages D & I). Still open: apron lock-ups (`kind-8` `11921–11924`, `kind-4` `11925–11928`), front-corner release (no shared clip), elevated corner moves/reversals (`123/128/134/136/138`), lock-up spins (`kinds 5/6/13`), `dazedCounter` (`50/51/53`), alternate block clips (`11879/11880`), `12438`, and slot `124` sentinel `13090/13091`.|Blueprint §§5.2–5.3; REVERSALS §§3–4, 7.2|
 |Move-end flags|The runtime `0x400` end flag is not exported separately. Record 828 has flags 0x2000 and link 188; supplied footage confirms that link executes. Do not gate every link on the move-record 0x400 bit. The current ending resolver follows Blueprint §8's nonzero-link dispatch, marked UNVERIFIED for the untraced runtime gate. Submission/pin record bits classify hold handoffs separately.|MOVE-SYSTEM §6.4; Blueprint §§5.4–5.5, 8|
 |Damage / reactions|The source dazed weak-strike row totals 900; the approved provisional row is 500/200/300. Type 6's formula is absent; use type 7's existing probability temporarily as approved. Engine damage-record numbering is separate from move-record numbering, and a complete engine-record table is still missing.|MOVE-SYSTEM §10.2; REVERSALS §8; DAMAGE-SYSTEM §5.2|
 |Knocked-flat reactions|The original selector remains untraced. The approved shared file-12603 fallback covers 46/47; retain its `UNVERIFIED` marker. Other mapped clips in 12611–12618 begin near the mat and cannot be assumed to be initial falls.|Blueprint §4; MOVE-SYSTEM §6.3; DAMAGE-SYSTEM §8|
@@ -1179,3 +1185,59 @@ interactively.
   Future milestones (back/corner lock-ups, `108/109` grab counters, broader
   ground/dive placements, skinned-mesh renderer, director/CPU, and persistence
   S4–S5) await their respective source studies or feature specifications.
+
+## 31. Package I: back and corner lock-ups and 108/109 grab counters — 2026-11-27
+
+- **Delegated execution:** under Orca run `run_9d0642fec226`, parallel passes
+  completed the Sol contract/roster audit (`efc311c3`,
+  [PACKAGE-I-CONTRACT-AUDIT.md](PACKAGE-I-CONTRACT-AUDIT.md)) and the Opus
+  Blender 5.0.1 evidence packet (`ef7e92a8`,
+  [back-corner-counter-packet.md](../animations/back-corner-counter-packet.md)).
+  After user approval of all 15 recommendations (D1–D15), Codex (`gpt-6.2-sol`,
+  `xhigh`) integrated Package I + expanded the Package F Chromium/WebGL gate in
+  `da31f158` (cherry-picked cleanly as `74bfc00c`).
+- **Key Blender discoveries & integrated changes (`74bfc00c`):**
+  - Added narrow `shared_package_i_pair` exception in
+    `data/schemas/animations.schema.json` (forbidding `raw`) plus catalog entry
+    `front-turnbuckle-lock-up-actor-11913`
+    (`unidentified/named-by-similarity/front-special-grapple-11913.glb`) and
+    10 explicit entries in `animation-file-map.json` (`11909–11914`,
+    `11917–11920`).
+  - **Back lock-up & moves:** mapped `11909–11912` at `[0, 0, 0.70]` m / `0°`
+    (`likely`, `UNVERIFIED` timing `30`/`38`), with re-based release into
+    `12519` (`+180°` engine `endTurn` on `11912`, `2.8 cm` vs `29.3 cm` as-is).
+    Disproved catalog `[0, 0, 0.16]` on all 14 sandbox back moves (`87–178` core
+    pairs, `22.6–36.8 cm` pop) and updated all 76 lock-up-entry back targets to
+    `[0, 0, 0.39]` m / `0°` (`hypothesis`, `raw` removed from `placement`).
+    Applied 5 per-counter alignment placements for immediate defender-owned back
+    reversals `84/85/162` (`14764`, `14768`, `14762`, `14770`, `17165`).
+  - **Mat-side corner lock-ups & ground-level moves:** keyed `hold.turnbuckle`
+    off states `23`/`24` (`24` code 7 `12056` / `23` → front `11913/11914` at
+    `[0, 0, 0.70]` / `180°`; `24` code 8 `12057` → back `11917–11920` at
+    `[0, 0, 0.38]` / `0°`, `+180°` release on `11920`) instead of perched
+    `LOCATION.TURNBUCKLE`, keeping the cornered receiver anchored, positioning
+    the actor over 6 updates, and returning `{x: 0, z: 0}` from `walkDelta`.
+    Placed 29 ground-level front-turnbuckle targets (`[0, 0, 0.70]` / `180°`),
+    turnbuckle-back Forearm Smash `15706/15707` (`[0, 0, 0.38]` / `0°`), flurry
+    `t9` reversals `1/4–4/4` (`15469/15461/15463/15465`), and turnbuckle-back
+    `t9` reversal `15700/15701` (`[0.01, 0, -0.43]` / `-1°`). Generalized
+    on-demand preflight (`frontGrappleClips.ts`) for defender-owned back
+    reversals, post-swap `131/133 →` new actor's slot `85` links, and Rock's
+    slot-`85` end-code-6 lock-up return.
+  - **Standing grab counters (`107 → 108/109`):** confirmed `11877=11878`,
+    `11879=11880`, `11858=11881`, `11859=11882` are byte-identical duplicates;
+    placed `11859`/`11882` at catalog floor `[0, 0, 0.62]` / `180°`
+    (`hypothesis`) and wired front-only `107 → 108/109` (`11858/11859`) with
+    contact-distance `max(0.62, sep - 0.03)` m / `180°`, blocker facing turn,
+    `previousPosition` rebase, ring-wall clamping, and verified `48/51` exit
+    with type-2 stun.
+  - Preserved `grappleResources.ts` strictly audit-only (zero production
+    callers) and kept elevated corner moves (`123/128/134/136/138`),
+    front-corner release, spins (`kinds 5/6/13`), apron lock-ups (`kinds 8/4`),
+    `11879/11880`, `dazedCounter`, `12438`, and slot-`124` sentinel explicitly
+    gated.
+- **Integrated Validation:**
+  - `npm test -- --maxWorkers=2`: **631 passed (39 files)**
+  - `npm run typecheck`: **passed**
+  - Temporary Vite production build: **passed**
+  - `npm run test:browser:combat` (Chromium 1254): **20/20 passed**
