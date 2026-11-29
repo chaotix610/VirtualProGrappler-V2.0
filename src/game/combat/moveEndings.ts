@@ -11,6 +11,13 @@ import type { AttackCatalog, AttackMove } from "./attackSelection";
 import type { PairedMove } from "./pairedMoves";
 import { endState } from "./reactionRules";
 
+export class ContinuationResolutionError extends Error {
+  constructor(message:string) {
+    super(message);
+    this.name="ContinuationResolutionError";
+  }
+}
+
 export type MoveEnding =
   | {readonly kind:"release";readonly actorState:number;readonly receiverState:number}
   | {readonly kind:"strike";readonly state:35|7;readonly slot:number;readonly receiverState:number}
@@ -19,14 +26,6 @@ export type MoveEnding =
   | {readonly kind:"hold";readonly actorState:72|74;readonly receiverState:73|75;readonly continuation:AttackMove}
   | {readonly kind:"lockup";readonly actorState:81;readonly receiverState:82}
   | {readonly kind:"link";readonly slot:number};
-
-/** A hold or pin whose continuation slot is unallocated or has no available attack (Blueprint §5.5). */
-export class MissingContinuationError extends Error {
-  constructor(readonly slot:number,readonly continuationSlot:number|null,message:string) {
-    super(message);
-    this.name="MissingContinuationError";
-  }
-}
 
 /** MOVE-SYSTEM §6.4 / Blueprint §5.5. Record flags describe holds, not a gate on every link. */
 export function moveEnding(move:PairedMove,catalog:AttackCatalog):MoveEnding {
@@ -47,9 +46,9 @@ export function attackEnding(moveset:ResolvedMoveset,attack:AttackMove,actorEndC
   }
   if(record.flags&0x400) {
     const continuationSlot=moveset.slots.get(slot)?.continuationSlot;
-    if(!continuationSlot)throw new MissingContinuationError(slot,null,`Hold at slot ${slot} has no allocated continuation`);
+    if(!continuationSlot)throw new ContinuationResolutionError(`Hold at slot ${slot} has no allocated continuation`);
     const continuation=availableAttack(moveset,continuationSlot,catalog);
-    if(!continuation)throw new MissingContinuationError(slot,continuationSlot,`Hold continuation ${continuationSlot} is unavailable`);
+    if(!continuation)throw new ContinuationResolutionError(`Hold continuation ${continuationSlot} is unavailable`);
     return record.flags&0x200
       ? {kind:"hold",actorState:74,receiverState:75,continuation}
       : {kind:"hold",actorState:72,receiverState:73,continuation};
@@ -60,9 +59,13 @@ export function attackEnding(moveset:ResolvedMoveset,attack:AttackMove,actorEndC
       return {kind:"pin",actorState:68,receiverState:69,continuation:null};
     }
     const continuation=availableAttack(moveset,continuationSlot,catalog);
-    if(!continuation)throw new MissingContinuationError(slot,continuationSlot,`Pin continuation ${continuationSlot} is unavailable`);
+    if(!continuation)throw new ContinuationResolutionError(`Pin continuation ${continuationSlot} is unavailable`);
     return {kind:"pin",actorState:68,receiverState:69,continuation};
   }
   if(receiverEndCode===6)return {kind:"lockup",actorState:81,receiverState:82};
-  return {kind:"release",actorState:record.noReturnToStance?endState(actorEndCode):48,receiverState:endState(receiverEndCode)};
+  // The two apron suplexes finish with the actor lying on the mat too.
+  // Honor the authored lying end code to preserve their landing pose.
+  const actorState=endState(actorEndCode);
+  const landsLying=(slot===146 || slot===152) && actorState===49;
+  return {kind:"release",actorState:record.noReturnToStance || landsLying?actorState:48,receiverState:endState(receiverEndCode)};
 }

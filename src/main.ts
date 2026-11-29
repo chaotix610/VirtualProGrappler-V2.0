@@ -7,6 +7,7 @@
  */
 import { createApp } from 'vue'
 import App from './ui/App.vue'
+import './ui/global.css'
 import { saves } from './data/save/runtime'
 
 window.addEventListener('beforeunload', (event) => {

@@ -26,8 +26,6 @@ export interface DefenseActions {
 
 export interface MatInputActions {
   readonly rollover?: (w: Wrestler, match: Match) => boolean;
-  /** R near a downed opponent (56/57); false lets R guard. */
-  readonly pickUp?: (w: Wrestler, match: Match) => boolean;
 }
 
 /** Blueprint §6: a milestone-4 extension of the existing locomotion handlers. */
@@ -45,7 +43,6 @@ export class StrikeInput {
   }
   private standing(w:Wrestler,match:Match):boolean {
     if(this.taunt?.corner?.(w,match))return true;
-    if(w.pad.pressed&BUTTON.R && this.mat?.pickUp?.(w,match))return true;
     if(w.pad.down&BUTTON.R){this.guard.start(w,match);return true;}
     if(w.pad.pressed&BUTTON.A && this.grab?.(w,match))return true;
     if((w.pad.down|w.pad.pressed)&BUTTON.B)return this.strikes.requestStanding(w,match);

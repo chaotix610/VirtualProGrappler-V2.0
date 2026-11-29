@@ -15,7 +15,24 @@
     "weight": "252 lb",
     "heightRaw": 14,
     "weightRaw": 152,
+    "themeSong": 36,
+    "entranceVideo": 4,
     "profileIndex": 6,
+    "rating": {
+      "rank": 18,
+      "of": 64,
+      "overall": 1.051,
+      "situations": {
+        "ground": 0.889,
+        "aerial": 0.994,
+        "running": 1.1,
+        "counter": 1.403,
+        "strike": 1.051,
+        "grapple": 1.013
+      },
+      "deals": 13.977,
+      "takes": 13.297
+    },
     "attributes": {
       "speed": 2,
       "specificWeapon": 0,
@@ -3689,5 +3706,23 @@
         }
       }
     ]
+  },
+  "source": {
+    "game": "WWF No Mercy (NTSC-U v1.1)",
+    "extractedWith": "AKI Anvil",
+    "raw": {
+      "wrestler_id4": 2,
+      "wrestler_id2": 2,
+      "theme_song": 36,
+      "entrance_video": 4,
+      "height": 14,
+      "unknown_07": 0,
+      "weight": 152,
+      "moveset_file_index": 508,
+      "params_file_index": 507,
+      "appearance_index": 4,
+      "profile_index": 6,
+      "padding": 0
+    }
   }
 }

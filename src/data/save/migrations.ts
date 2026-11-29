@@ -6,12 +6,13 @@
  * module participates in the larger data → rules → presentation pipeline.
  */
 import { AUDIO_STORAGE_KEY } from "../../audio/menuAudio";
-import { PAD_CONTROLS, STORAGE_KEY, defaultMapping } from "../controls";
+import { PAD_CONTROLS, STORAGE_KEY, defaultMapping, defaultPlayerMappings, type ControlMapping } from "../controls";
+import { emptyProgress } from "./progress";
 import { WORKSPACE_VERSION, copy, newSave, type GlobalSettings, type Workspace } from "./types";
-import { validateSettings, validateWorkspaceV1 } from "./validation";
+import { validateSettings, validateWorkspace, validateWorkspaceV1, validateWorkspaceV2, validateWorkspaceV3, validateWorkspaceV4 } from "./validation";
 
 export function defaultSettings(): GlobalSettings {
-  return { controls: defaultMapping(), audio: { muted: false, volume: 0.5 }, preferences: { remindOnExit: true } };
+  return { controls: defaultPlayerMappings(), audio: { muted: false, volume: 0.5 }, preferences: { remindOnExit: true } };
 }
 
 /** Legacy localStorage is consulted only when the database has no committed workspace. */
@@ -24,6 +25,8 @@ export function firstWorkspace(storage?: Pick<Storage, "getItem"> | null): { wor
   };
   const controls = read(STORAGE_KEY) as { bindings?: Record<string, unknown> } | null;
   if (controls?.bindings && typeof controls.bindings === "object") {
+    const p1 = defaultMapping();
+    settings.controls[0] = p1;
     const explicit = new Set<string>();
     const present = new Set<string>();
     const pattern = /^([A-Za-z][A-Za-z0-9]*|mouse:[0-9]+|gamepad:button:[0-9]+|gamepad:axis:[0-9]+:(positive|negative))$/;
@@ -31,7 +34,7 @@ export function firstWorkspace(storage?: Pick<Storage, "getItem"> | null): { wor
       const values = controls.bindings[control];
       if (!Array.isArray(values)) continue;
       present.add(control);
-      settings.controls.bindings[control] = values.filter((input): input is string => {
+      p1.bindings[control] = values.filter((input): input is string => {
         if (typeof input !== "string" || !pattern.test(input) || explicit.has(input)) return false;
         explicit.add(input);
         return true;
@@ -39,7 +42,7 @@ export function firstWorkspace(storage?: Pick<Storage, "getItem"> | null): { wor
     }
     // Explicit overrides take ownership from missing controls' defaults.
     for (const control of PAD_CONTROLS) if (!present.has(control)) {
-      settings.controls.bindings[control] = settings.controls.bindings[control].filter((input) => !explicit.has(input));
+      p1.bindings[control] = p1.bindings[control].filter((input) => !explicit.has(input));
     }
   }
   const audio = read(AUDIO_STORAGE_KEY) as Record<string, unknown> | null;
@@ -50,18 +53,47 @@ export function firstWorkspace(storage?: Pick<Storage, "getItem"> | null): { wor
   return { workspace: { schemaVersion: WORKSPACE_VERSION, revision: 0, activeSaveId: save.id, settingsRevision: 0, settings, legacyMigrated: true, saves: [save] }, warnings };
 }
 
-/**
- * Explicit, lossless steps from each earlier local shape. v1 predates imported
- * images, so each of its saves starts with an empty library. The result is
- * written back as v2 by the next commit.
- */
+/** Migrate frozen historical workspaces step by step to the current version. */
 export function migrateWorkspace(value: unknown): Workspace {
   const version = value && typeof value === "object" ? (value as { schemaVersion?: unknown }).schemaVersion : undefined;
   if (version === WORKSPACE_VERSION) return copy(value as Workspace);
-  if (version !== 1) throw new Error("Unsupported local save version.");
-  validateWorkspaceV1(value);
-  const workspace = copy(value) as unknown as Workspace;
-  workspace.schemaVersion = WORKSPACE_VERSION;
-  for (const save of workspace.saves) save.images = [];
+  if (version !== 1 && version !== 2 && version !== 3 && version !== 4) {
+    throw new Error(`Unsupported local save version (${String(version)}). Update the application before opening this local save.`);
+  }
+
+  let current = copy(value) as Record<string, unknown>;
+  if (current.schemaVersion === 1) {
+    validateWorkspaceV1(current);
+    const saves = current.saves as Array<Record<string, unknown>>;
+    for (const save of saves) save.images = [];
+    current.schemaVersion = 2;
+  }
+  if (current.schemaVersion === 2) {
+    validateWorkspaceV2(current);
+    const settings = current.settings as Omit<GlobalSettings, "controls"> & { controls: ControlMapping };
+    current = {
+      ...current,
+      schemaVersion: 3,
+      settings: { ...settings, controls: defaultPlayerMappings(settings.controls) },
+    };
+  }
+  if (current.schemaVersion === 3) {
+    validateWorkspaceV3(current);
+    const saves = current.saves as Array<Record<string, unknown>>;
+    for (const save of saves) save.progress = emptyProgress();
+    current.schemaVersion = 4;
+  }
+  if (current.schemaVersion === 4) {
+    validateWorkspaceV4(current);
+    const saves = current.saves as Array<Record<string, unknown>>;
+    for (const save of saves) {
+      save.wrestlers = [];
+      save.bundledWrestlerEdits = [];
+    }
+    current.schemaVersion = WORKSPACE_VERSION;
+  }
+
+  const workspace = current as unknown as Workspace;
+  validateWorkspace(workspace);
   return workspace;
 }

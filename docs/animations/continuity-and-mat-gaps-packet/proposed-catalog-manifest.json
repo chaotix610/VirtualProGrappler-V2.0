@@ -1,0 +1,1249 @@
+{
+ "packet": "Continuity (DEV-06) & mat/recovery gaps packet",
+ "status": "PROPOSED - do not apply until the user approves BLEND-D* and MATREC-D* in continuity-and-mat-gaps-packet.md",
+ "base_commit": "9c299baa",
+ "rules": [
+  "zero raw fields on inferred placements",
+  "no GLB is moved, renamed or edited (catalog entries use today's paths)",
+  "every timing value below is an UNVERIFIED stand-in; no nm-engine-animations.csv or nm-move-timing.csv row exists"
+ ],
+ "animation_file_map_additions": [
+  {
+   "file": 12326,
+   "clipId": "unnamed-12326"
+  },
+  {
+   "file": 12327,
+   "clipId": "unnamed-12327"
+  },
+  {
+   "file": 12328,
+   "clipId": "unnamed-12328"
+  },
+  {
+   "file": 12329,
+   "clipId": "unnamed-12329"
+  },
+  {
+   "file": 12330,
+   "clipId": "unnamed-12330"
+  },
+  {
+   "file": 12331,
+   "clipId": "unnamed-12331"
+  },
+  {
+   "file": 12334,
+   "clipId": "unnamed-12334"
+  },
+  {
+   "file": 12335,
+   "clipId": "unnamed-12335"
+  },
+  {
+   "file": 12336,
+   "clipId": "unnamed-12336"
+  },
+  {
+   "file": 12337,
+   "clipId": "unnamed-12337"
+  },
+  {
+   "file": 12338,
+   "clipId": "unnamed-12338"
+  },
+  {
+   "file": 12339,
+   "clipId": "unnamed-12339"
+  },
+  {
+   "file": 12342,
+   "clipId": "front-headlock-12342"
+  },
+  {
+   "file": 12343,
+   "clipId": "unnamed-12343"
+  },
+  {
+   "file": 12344,
+   "clipId": "unnamed-12344"
+  },
+  {
+   "file": 12345,
+   "clipId": "unnamed-12345"
+  },
+  {
+   "file": 12346,
+   "clipId": "unnamed-12346"
+  },
+  {
+   "file": 12347,
+   "clipId": "unnamed-12347"
+  },
+  {
+   "file": 12350,
+   "clipId": "unnamed-12350"
+  },
+  {
+   "file": 12351,
+   "clipId": "unnamed-12351"
+  },
+  {
+   "file": 12352,
+   "clipId": "unnamed-12352"
+  },
+  {
+   "file": 12353,
+   "clipId": "unnamed-12353"
+  },
+  {
+   "file": 12354,
+   "clipId": "unnamed-12354"
+  },
+  {
+   "file": 12355,
+   "clipId": "unnamed-12355"
+  }
+ ],
+ "animations_json_additions": [
+  {
+   "id": "unnamed-12326",
+   "path": "unidentified/unnamed/unnamed-12326.glb",
+   "filename": "unnamed-12326.glb",
+   "name": "Dragging a downed opponent, face up, at the head, step 1 (entry)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "actor",
+   "keyframes": 12,
+   "played_half_frames": 22,
+   "samples": 23,
+   "duration_seconds": 0.7333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "target_id": "unnamed-12327",
+    "target_path": "unidentified/unnamed/unnamed-12327.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ]
+  },
+  {
+   "id": "unnamed-12327",
+   "path": "unidentified/unnamed/unnamed-12327.glb",
+   "filename": "unnamed-12327.glb",
+   "name": "Being dragged on the mat, face up, at the head, step 1 (entry)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "target",
+   "keyframes": 12,
+   "played_half_frames": 22,
+   "samples": 23,
+   "duration_seconds": 0.7333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "actor_id": "unnamed-12326",
+    "actor_path": "unidentified/unnamed/unnamed-12326.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ],
+   "placement": {
+    "translation_m": [
+     0.032,
+     0.0,
+     1.36
+    ],
+    "yaw_degrees": 0.0,
+    "rotation_xyzw": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "status": "hypothesis"
+   }
+  },
+  {
+   "id": "unnamed-12328",
+   "path": "unidentified/unnamed/unnamed-12328.glb",
+   "filename": "unnamed-12328.glb",
+   "name": "Dragging a downed opponent, face up, at the head, step 2 (loop)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "actor",
+   "keyframes": 14,
+   "played_half_frames": 26,
+   "samples": 27,
+   "duration_seconds": 0.8667,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "target_id": "unnamed-12329",
+    "target_path": "unidentified/unnamed/unnamed-12329.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ]
+  },
+  {
+   "id": "unnamed-12329",
+   "path": "unidentified/unnamed/unnamed-12329.glb",
+   "filename": "unnamed-12329.glb",
+   "name": "Being dragged on the mat, face up, at the head, step 2 (loop)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "target",
+   "keyframes": 14,
+   "played_half_frames": 26,
+   "samples": 27,
+   "duration_seconds": 0.8667,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "actor_id": "unnamed-12328",
+    "actor_path": "unidentified/unnamed/unnamed-12328.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ],
+   "placement": {
+    "translation_m": [
+     0.032,
+     0.0,
+     1.36
+    ],
+    "yaw_degrees": 0.0,
+    "rotation_xyzw": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "status": "hypothesis"
+   }
+  },
+  {
+   "id": "unnamed-12330",
+   "path": "unidentified/unnamed/unnamed-12330.glb",
+   "filename": "unnamed-12330.glb",
+   "name": "Letting go of a dragged opponent, face up, at the head, step 3 (letgo)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "actor",
+   "keyframes": 6,
+   "played_half_frames": 10,
+   "samples": 11,
+   "duration_seconds": 0.3333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "target_id": "unnamed-12331",
+    "target_path": "unidentified/unnamed/unnamed-12331.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ]
+  },
+  {
+   "id": "unnamed-12331",
+   "path": "unidentified/unnamed/unnamed-12331.glb",
+   "filename": "unnamed-12331.glb",
+   "name": "Let go after being dragged, face up, at the head, step 3 (letgo)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "target",
+   "keyframes": 6,
+   "played_half_frames": 10,
+   "samples": 11,
+   "duration_seconds": 0.3333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "actor_id": "unnamed-12330",
+    "actor_path": "unidentified/unnamed/unnamed-12330.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ],
+   "placement": {
+    "translation_m": [
+     0.032,
+     0.0,
+     1.36
+    ],
+    "yaw_degrees": 0.0,
+    "rotation_xyzw": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "status": "hypothesis"
+   }
+  },
+  {
+   "id": "unnamed-12334",
+   "path": "unidentified/unnamed/unnamed-12334.glb",
+   "filename": "unnamed-12334.glb",
+   "name": "Dragging a downed opponent, face up, at the feet, step 1 (entry)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "actor",
+   "keyframes": 12,
+   "played_half_frames": 22,
+   "samples": 23,
+   "duration_seconds": 0.7333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "target_id": "unnamed-12335",
+    "target_path": "unidentified/unnamed/unnamed-12335.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ]
+  },
+  {
+   "id": "unnamed-12335",
+   "path": "unidentified/unnamed/unnamed-12335.glb",
+   "filename": "unnamed-12335.glb",
+   "name": "Being dragged on the mat, face up, at the feet, step 1 (entry)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "target",
+   "keyframes": 12,
+   "played_half_frames": 22,
+   "samples": 23,
+   "duration_seconds": 0.7333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "actor_id": "unnamed-12334",
+    "actor_path": "unidentified/unnamed/unnamed-12334.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ],
+   "placement": {
+    "translation_m": [
+     -0.098,
+     0.0,
+     1.42
+    ],
+    "yaw_degrees": 180.0,
+    "rotation_xyzw": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "status": "hypothesis"
+   }
+  },
+  {
+   "id": "unnamed-12336",
+   "path": "unidentified/unnamed/unnamed-12336.glb",
+   "filename": "unnamed-12336.glb",
+   "name": "Dragging a downed opponent, face up, at the feet, step 2 (loop)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "actor",
+   "keyframes": 14,
+   "played_half_frames": 26,
+   "samples": 27,
+   "duration_seconds": 0.8667,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "target_id": "unnamed-12337",
+    "target_path": "unidentified/unnamed/unnamed-12337.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ]
+  },
+  {
+   "id": "unnamed-12337",
+   "path": "unidentified/unnamed/unnamed-12337.glb",
+   "filename": "unnamed-12337.glb",
+   "name": "Being dragged on the mat, face up, at the feet, step 2 (loop)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "target",
+   "keyframes": 14,
+   "played_half_frames": 26,
+   "samples": 27,
+   "duration_seconds": 0.8667,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "actor_id": "unnamed-12336",
+    "actor_path": "unidentified/unnamed/unnamed-12336.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ],
+   "placement": {
+    "translation_m": [
+     -0.098,
+     0.0,
+     1.42
+    ],
+    "yaw_degrees": 180.0,
+    "rotation_xyzw": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "status": "hypothesis"
+   }
+  },
+  {
+   "id": "unnamed-12338",
+   "path": "unidentified/unnamed/unnamed-12338.glb",
+   "filename": "unnamed-12338.glb",
+   "name": "Letting go of a dragged opponent, face up, at the feet, step 3 (letgo)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "actor",
+   "keyframes": 6,
+   "played_half_frames": 10,
+   "samples": 11,
+   "duration_seconds": 0.3333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "target_id": "unnamed-12339",
+    "target_path": "unidentified/unnamed/unnamed-12339.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ]
+  },
+  {
+   "id": "unnamed-12339",
+   "path": "unidentified/unnamed/unnamed-12339.glb",
+   "filename": "unnamed-12339.glb",
+   "name": "Let go after being dragged, face up, at the feet, step 3 (letgo)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "target",
+   "keyframes": 6,
+   "played_half_frames": 10,
+   "samples": 11,
+   "duration_seconds": 0.3333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "actor_id": "unnamed-12338",
+    "actor_path": "unidentified/unnamed/unnamed-12338.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ],
+   "placement": {
+    "translation_m": [
+     -0.098,
+     0.0,
+     1.42
+    ],
+    "yaw_degrees": 180.0,
+    "rotation_xyzw": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "status": "hypothesis"
+   }
+  },
+  {
+   "id": "front-headlock-12342",
+   "path": "unidentified/named-by-similarity/front-headlock-12342.glb",
+   "filename": "front-headlock-12342.glb",
+   "name": "Dragging a downed opponent, face down, at the head, step 1 (entry)",
+   "group": "shared",
+   "directory": "unidentified/named-by-similarity",
+   "role": "actor",
+   "keyframes": 12,
+   "played_half_frames": 22,
+   "samples": 23,
+   "duration_seconds": 0.7333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "target_id": "unnamed-12343",
+    "target_path": "unidentified/unnamed/unnamed-12343.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.63 m per loop cycle with the actor's grip); no source name or timing row."
+   ]
+  },
+  {
+   "id": "unnamed-12343",
+   "path": "unidentified/unnamed/unnamed-12343.glb",
+   "filename": "unnamed-12343.glb",
+   "name": "Being dragged on the mat, face down, at the head, step 1 (entry)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "target",
+   "keyframes": 12,
+   "played_half_frames": 22,
+   "samples": 23,
+   "duration_seconds": 0.7333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "actor_id": "front-headlock-12342",
+    "actor_path": "unidentified/named-by-similarity/front-headlock-12342.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.63 m per loop cycle with the actor's grip); no source name or timing row."
+   ],
+   "placement": {
+    "translation_m": [
+     0.094,
+     0.0,
+     1.361
+    ],
+    "yaw_degrees": 180.0,
+    "rotation_xyzw": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "status": "hypothesis"
+   }
+  },
+  {
+   "id": "unnamed-12344",
+   "path": "unidentified/unnamed/unnamed-12344.glb",
+   "filename": "unnamed-12344.glb",
+   "name": "Dragging a downed opponent, face down, at the head, step 2 (loop)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "actor",
+   "keyframes": 14,
+   "played_half_frames": 26,
+   "samples": 27,
+   "duration_seconds": 0.8667,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "target_id": "unnamed-12345",
+    "target_path": "unidentified/unnamed/unnamed-12345.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.63 m per loop cycle with the actor's grip); no source name or timing row."
+   ]
+  },
+  {
+   "id": "unnamed-12345",
+   "path": "unidentified/unnamed/unnamed-12345.glb",
+   "filename": "unnamed-12345.glb",
+   "name": "Being dragged on the mat, face down, at the head, step 2 (loop)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "target",
+   "keyframes": 14,
+   "played_half_frames": 26,
+   "samples": 27,
+   "duration_seconds": 0.8667,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "actor_id": "unnamed-12344",
+    "actor_path": "unidentified/unnamed/unnamed-12344.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.63 m per loop cycle with the actor's grip); no source name or timing row."
+   ],
+   "placement": {
+    "translation_m": [
+     0.094,
+     0.0,
+     1.361
+    ],
+    "yaw_degrees": 180.0,
+    "rotation_xyzw": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "status": "hypothesis"
+   }
+  },
+  {
+   "id": "unnamed-12346",
+   "path": "unidentified/unnamed/unnamed-12346.glb",
+   "filename": "unnamed-12346.glb",
+   "name": "Letting go of a dragged opponent, face down, at the head, step 3 (letgo)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "actor",
+   "keyframes": 6,
+   "played_half_frames": 10,
+   "samples": 11,
+   "duration_seconds": 0.3333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "target_id": "unnamed-12347",
+    "target_path": "unidentified/unnamed/unnamed-12347.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.63 m per loop cycle with the actor's grip); no source name or timing row."
+   ]
+  },
+  {
+   "id": "unnamed-12347",
+   "path": "unidentified/unnamed/unnamed-12347.glb",
+   "filename": "unnamed-12347.glb",
+   "name": "Let go after being dragged, face down, at the head, step 3 (letgo)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "target",
+   "keyframes": 6,
+   "played_half_frames": 10,
+   "samples": 11,
+   "duration_seconds": 0.3333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "actor_id": "unnamed-12346",
+    "actor_path": "unidentified/unnamed/unnamed-12346.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.63 m per loop cycle with the actor's grip); no source name or timing row."
+   ],
+   "placement": {
+    "translation_m": [
+     0.094,
+     0.0,
+     1.361
+    ],
+    "yaw_degrees": 180.0,
+    "rotation_xyzw": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "status": "hypothesis"
+   }
+  },
+  {
+   "id": "unnamed-12350",
+   "path": "unidentified/unnamed/unnamed-12350.glb",
+   "filename": "unnamed-12350.glb",
+   "name": "Dragging a downed opponent, face down, at the feet, step 1 (entry)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "actor",
+   "keyframes": 12,
+   "played_half_frames": 22,
+   "samples": 23,
+   "duration_seconds": 0.7333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "target_id": "unnamed-12351",
+    "target_path": "unidentified/unnamed/unnamed-12351.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ]
+  },
+  {
+   "id": "unnamed-12351",
+   "path": "unidentified/unnamed/unnamed-12351.glb",
+   "filename": "unnamed-12351.glb",
+   "name": "Being dragged on the mat, face down, at the feet, step 1 (entry)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "target",
+   "keyframes": 12,
+   "played_half_frames": 22,
+   "samples": 23,
+   "duration_seconds": 0.7333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "actor_id": "unnamed-12350",
+    "actor_path": "unidentified/unnamed/unnamed-12350.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ],
+   "placement": {
+    "translation_m": [
+     -0.067,
+     0.0,
+     1.416
+    ],
+    "yaw_degrees": 0.0,
+    "rotation_xyzw": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "status": "hypothesis"
+   }
+  },
+  {
+   "id": "unnamed-12352",
+   "path": "unidentified/unnamed/unnamed-12352.glb",
+   "filename": "unnamed-12352.glb",
+   "name": "Dragging a downed opponent, face down, at the feet, step 2 (loop)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "actor",
+   "keyframes": 14,
+   "played_half_frames": 26,
+   "samples": 27,
+   "duration_seconds": 0.8667,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "target_id": "unnamed-12353",
+    "target_path": "unidentified/unnamed/unnamed-12353.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ]
+  },
+  {
+   "id": "unnamed-12353",
+   "path": "unidentified/unnamed/unnamed-12353.glb",
+   "filename": "unnamed-12353.glb",
+   "name": "Being dragged on the mat, face down, at the feet, step 2 (loop)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "target",
+   "keyframes": 14,
+   "played_half_frames": 26,
+   "samples": 27,
+   "duration_seconds": 0.8667,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "actor_id": "unnamed-12352",
+    "actor_path": "unidentified/unnamed/unnamed-12352.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ],
+   "placement": {
+    "translation_m": [
+     -0.067,
+     0.0,
+     1.416
+    ],
+    "yaw_degrees": 0.0,
+    "rotation_xyzw": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "status": "hypothesis"
+   }
+  },
+  {
+   "id": "unnamed-12354",
+   "path": "unidentified/unnamed/unnamed-12354.glb",
+   "filename": "unnamed-12354.glb",
+   "name": "Letting go of a dragged opponent, face down, at the feet, step 3 (letgo)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "actor",
+   "keyframes": 6,
+   "played_half_frames": 10,
+   "samples": 11,
+   "duration_seconds": 0.3333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "target_id": "unnamed-12355",
+    "target_path": "unidentified/unnamed/unnamed-12355.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ]
+  },
+  {
+   "id": "unnamed-12355",
+   "path": "unidentified/unnamed/unnamed-12355.glb",
+   "filename": "unnamed-12355.glb",
+   "name": "Let go after being dragged, face down, at the feet, step 3 (letgo)",
+   "group": "shared",
+   "directory": "unidentified/unnamed",
+   "role": "target",
+   "keyframes": 6,
+   "played_half_frames": 10,
+   "samples": 11,
+   "duration_seconds": 0.3333,
+   "shared_by_all_wrestlers": true,
+   "pair": {
+    "actor_id": "unnamed-12354",
+    "actor_path": "unidentified/unnamed/unnamed-12354.glb"
+   },
+   "notes": [
+    "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1. Identified by motion (lying receiver travels 0.62 m per loop cycle with the actor's grip); no source name or timing row."
+   ],
+   "placement": {
+    "translation_m": [
+     -0.067,
+     0.0,
+     1.416
+    ],
+    "yaw_degrees": 0.0,
+    "rotation_xyzw": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "status": "hypothesis"
+   }
+  }
+ ],
+ "schema_exception": {
+  "name": "shared_ground_drag_pair",
+  "where": "data/schemas/animations.schema.json, shared-group chain, before the final else",
+  "ids": [
+   "unnamed-12326",
+   "unnamed-12327",
+   "unnamed-12328",
+   "unnamed-12329",
+   "unnamed-12330",
+   "unnamed-12331",
+   "unnamed-12334",
+   "unnamed-12335",
+   "unnamed-12336",
+   "unnamed-12337",
+   "unnamed-12338",
+   "unnamed-12339",
+   "front-headlock-12342",
+   "unnamed-12343",
+   "unnamed-12344",
+   "unnamed-12345",
+   "unnamed-12346",
+   "unnamed-12347",
+   "unnamed-12350",
+   "unnamed-12351",
+   "unnamed-12352",
+   "unnamed-12353",
+   "unnamed-12354",
+   "unnamed-12355"
+  ],
+  "rule": {
+   "directories": [
+    "unidentified/named-by-similarity",
+    "unidentified/unnamed"
+   ],
+   "targets": "role 'target'; require pair and placement; placement.status const 'hypothesis'; placement must not contain raw",
+   "actors": "role 'actor'; require pair; no placement"
+  },
+  "interaction": "the unidentified/named-by-similarity rule (placement status hypothesis, no raw) already fits front-headlock-12342 (an actor without placement)"
+ },
+ "mat_fallback_timing_stand_ins": {
+  "12326": {
+   "length": 22,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12327": {
+   "length": 22,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12328": {
+   "length": 26,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": true,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12329": {
+   "length": 26,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": true,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12330": {
+   "length": 10,
+   "endCode": 2,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12331": {
+   "length": 10,
+   "endCode": 20,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12334": {
+   "length": 22,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12335": {
+   "length": 22,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12336": {
+   "length": 26,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": true,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12337": {
+   "length": 26,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": true,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12338": {
+   "length": 10,
+   "endCode": 2,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12339": {
+   "length": 10,
+   "endCode": 20,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12342": {
+   "length": 22,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12343": {
+   "length": 22,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12344": {
+   "length": 26,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": true,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12345": {
+   "length": 26,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": true,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12346": {
+   "length": 10,
+   "endCode": 2,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12347": {
+   "length": 10,
+   "endCode": 21,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12350": {
+   "length": 22,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12351": {
+   "length": 22,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12352": {
+   "length": 26,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": true,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12353": {
+   "length": 26,
+   "endCode": 0,
+   "endTurn": 0,
+   "loop": true,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12354": {
+   "length": 10,
+   "endCode": 2,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  },
+  "12355": {
+   "length": 10,
+   "endCode": 21,
+   "endTurn": 0,
+   "loop": false,
+   "rootMotion": true,
+   "source": "UNVERIFIED baked half-frames (no nm-engine-animations.csv / nm-move-timing.csv row)"
+  }
+ },
+ "ground_drag_plan": [
+  {
+   "faceDown": false,
+   "atHead": true,
+   "group": "face up, head",
+   "files": {
+    "entry": [
+     12326,
+     12327
+    ],
+    "loop": [
+     12328,
+     12329
+    ],
+    "letgo": [
+     12330,
+     12331
+    ],
+    "short_variant_unused": [
+     12332,
+     12333
+    ]
+   },
+   "placement": {
+    "translation_m": [
+     0.032,
+     0.0,
+     1.36
+    ],
+    "yaw_degrees": 0.0,
+    "rotation_xyzw": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "status": "hypothesis",
+    "evidence": "rigid grip left-hand -> receiver left-hand (residual 4.55 cm) + Blender 5.0.1 BVH: grip on every loop sample, zero core overlap; valid region x [-0.043, 0.157], z [1.235, 1.51] (39/273 grid points)"
+   },
+   "anchorReceiver": true,
+   "cycle_updates": 26,
+   "cycle_travel_m": 0.62,
+   "letgo_authored_at": "loop start",
+   "lookahead_clearance_behind_actor_m": 0.784,
+   "entry_clearance_behind_actor_m": 0.164,
+   "lateral_half_width_m": 0.928
+  },
+  {
+   "faceDown": false,
+   "atHead": false,
+   "group": "face up, feet",
+   "files": {
+    "entry": [
+     12334,
+     12335
+    ],
+    "loop": [
+     12336,
+     12337
+    ],
+    "letgo": [
+     12338,
+     12339
+    ],
+    "short_variant_unused": [
+     12340,
+     12341
+    ]
+   },
+   "placement": {
+    "translation_m": [
+     -0.098,
+     0.0,
+     1.42
+    ],
+    "yaw_degrees": 180.0,
+    "rotation_xyzw": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "status": "hypothesis",
+    "evidence": "rigid grip right-fingers -> receiver right-foot (residual 3.04 cm) + Blender 5.0.1 BVH: grip on every loop sample, zero core overlap; valid region x [-0.248, -0.023], z [1.32, 1.595] (96/273 grid points)"
+   },
+   "anchorReceiver": true,
+   "cycle_updates": 26,
+   "cycle_travel_m": 0.62,
+   "letgo_authored_at": "loop end (one cycle on)",
+   "lookahead_clearance_behind_actor_m": 0.654,
+   "entry_clearance_behind_actor_m": 0.149,
+   "lateral_half_width_m": 0.899
+  },
+  {
+   "faceDown": true,
+   "atHead": true,
+   "group": "face down, head",
+   "files": {
+    "entry": [
+     12342,
+     12343
+    ],
+    "loop": [
+     12344,
+     12345
+    ],
+    "letgo": [
+     12346,
+     12347
+    ],
+    "short_variant_unused": [
+     12348,
+     12349
+    ]
+   },
+   "placement": {
+    "translation_m": [
+     0.094,
+     0.0,
+     1.361
+    ],
+    "yaw_degrees": 180.0,
+    "rotation_xyzw": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "status": "hypothesis",
+    "evidence": "rigid grip left-hand -> receiver right-forearm (residual 3.47 cm) + Blender 5.0.1 BVH: grip on every loop sample, zero core overlap; valid region x [-0.056, 0.144], z [1.261, 1.436] (36/273 grid points)"
+   },
+   "anchorReceiver": true,
+   "cycle_updates": 26,
+   "cycle_travel_m": 0.63,
+   "letgo_authored_at": "loop start",
+   "lookahead_clearance_behind_actor_m": 0.794,
+   "entry_clearance_behind_actor_m": 0.164,
+   "lateral_half_width_m": 0.878
+  },
+  {
+   "faceDown": true,
+   "atHead": false,
+   "group": "face down, feet",
+   "files": {
+    "entry": [
+     12350,
+     12351
+    ],
+    "loop": [
+     12352,
+     12353
+    ],
+    "letgo": [
+     12354,
+     12355
+    ],
+    "short_variant_unused": [
+     12356,
+     12357
+    ]
+   },
+   "placement": {
+    "translation_m": [
+     -0.067,
+     0.0,
+     1.416
+    ],
+    "yaw_degrees": 0.0,
+    "rotation_xyzw": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "status": "hypothesis",
+    "evidence": "rigid grip right-fingers -> receiver left-foot (residual 4.04 cm) + Blender 5.0.1 BVH: grip on every loop sample, zero core overlap; valid region x [-0.217, -0.017], z [1.191, 1.666] (137/273 grid points)"
+   },
+   "anchorReceiver": true,
+   "cycle_updates": 26,
+   "cycle_travel_m": 0.62,
+   "letgo_authored_at": "loop end (one cycle on)",
+   "lookahead_clearance_behind_actor_m": 0.764,
+   "entry_clearance_behind_actor_m": 0.149,
+   "lateral_half_width_m": 0.865
+  }
+ ],
+ "unused_files": {
+  "short_variants": [
+   12332,
+   12333,
+   12340,
+   12341,
+   12348,
+   12349,
+   12356,
+   12357
+  ],
+  "reason": "actor identical to the let-go actor (0.0 cm); receiver's role unknown"
+ },
+ "submission_crawl": {
+  "status": "source gap confirmed",
+  "proposed_stand_in": false,
+  "hook": "MatOptions.submissionCrawl returns false (presses still feed the escape timer; no translation)",
+  "marker": "UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D7"
+ },
+ "recovery_153": {
+  "status": "keep explicit gap; selectGetUp stays 79",
+  "catalog_changes": [],
+  "already_mapped_and_csv_timed": [
+   12135,
+   12136,
+   12137,
+   12138,
+   12139,
+   12140
+  ]
+ },
+ "render_blend": {
+  "changes_catalog": false,
+  "policy": "offset_linear_N3",
+  "owner": "src/renderer/CombatCharacterRig.ts / CombatCharacterViews.ts (render-only)"
+ }
+}

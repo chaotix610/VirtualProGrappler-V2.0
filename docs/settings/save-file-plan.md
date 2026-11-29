@@ -138,23 +138,33 @@ scaled down); see the [storage contract](save-storage.md#imported-images).
 
 ### S4 — Create-a-Wrestler integration
 
-- [ ] Define the editable wrestler schema with the creation feature. Distinguish
-  runtime wrestler definitions from the unchanged No Mercy research roster.
+Full architecture and Track B implementation roadmap specified in
+[PERSISTENCE-S4-S5-SPEC.md](PERSISTENCE-S4-S5-SPEC.md#2-persistence-s4--created-wrestlers-create-a-wrestler-data--storage-contract)
+(`SAVE-D1`–`SAVE-D5`); code deferred until Create-a-Wrestler UI is prioritized.
+
+- [x] Define the editable wrestler schema with the creation feature contract (`caw_<uuid>`, 30-pt budget & engine-safe bounds, `donorId` + sparse `slotOverrides`, shared 64-image library). Distinguish runtime wrestler definitions from the unchanged No Mercy research roster.
 - [ ] Use the existing save coordinator for appearance, attributes, movesets,
   imported-image references and recoverable drafts; do not add another storage
   mechanism in the creation UI.
-- [ ] Extend backup component validation/migrations and wire saved creations
+- [ ] Extend backup component validation/migrations (`Workspace v5` / `Format v4`) and wire saved creations
   into the roster/moveset setup adapters used by the game.
 - [ ] Verify edit/reload, gameplay setup, image references and backup/restore
   together before calling created wrestlers persistent.
 
 ### S5 — Progress and unlockables
 
-- [ ] Define records with each implemented mode, including which result/director
-  events may commit progress and how interrupted sessions are represented.
-- [ ] Add component schemas/migrations and autosave through the same repository.
-- [ ] Test result retries without duplicate awards, recovery and backup/restore.
-  The combat director and CPU still require their own specifications.
+**S5-alpha (Exhibition Singles progress, W-L-D stats & unlockables scaffold) is
+implemented and verified in Chromium** (Workspace v4, `.vpg` Format v3,
+`components.progress = 1` split into `state/progress.json` +
+`state/unlockables.json`; see [PERSISTENCE-S4-S5-SPEC.md](PERSISTENCE-S4-S5-SPEC.md#3-persistence-s5--progress-match-records--unlockables)
+and [storage contract](save-storage.md)). Full S5 (Championship, Survival, and
+live unlock grants/currency) remains deferred until those modes receive Stage 1
+contracts.
+
+- [x] Define Exhibition Singles records and commit eligibility rules (`SAVE-D6`–`SAVE-D8`: authoritative `MatchDirector` result latch, human-participating matches only, excluding `CPU vs. CPU`, dev tools, and abandoned runs).
+- [x] Add `progress: 1` component schemas (`progress-v1`, `unlockables-v1`, `save-v4`, `backup-v3`), v1–v3 → v4 migrations, and `SaveCoordinator.recordMatchResult` autosave through the same repository (`DATABASE_VERSION = 2`).
+- [x] Test `runId`-idempotent result retries (non-blocking **Retry Saving** without duplicate awards), temporary mode, reload persistence, and clean-profile `.vpg` backup/restore in real Chromium (`tests/browser/progress.spec.ts`).
+- [ ] Extend `components.progress` (`1 → 2`) for Championship, Survival, currency, and live unlockables once their mode specs are approved.
 
 ## 3. Storage ownership and runtime boundaries
 

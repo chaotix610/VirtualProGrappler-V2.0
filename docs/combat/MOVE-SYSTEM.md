@@ -4,12 +4,15 @@ How a button press becomes a move, an animation, damage and the next state, and 
 
 This page owns the pieces no other document does: time, input, the slot and moveset model, the move lifecycle, strikes, the Spirit economy and pins. For everything else it points to the owning document. The [implementation decisions](IMPLEMENTATION-DECISIONS.md) record agreed VPG changes and unresolved conflicts.
 
+> **Source.** Every rule here is **WWF No Mercy (USA) NTSC‑U v1.1** behaviour, as traced from the game's code and data. VPG follows No Mercy unless a rule is marked **VPG design rule**.
 >
-> **Status tags**: **[Confirmed]** · **[Data]** read from the tables · **[Inferred]** reasoned, not proven · **[Unverified]** not checked yet.
+> **Status tags**: **[Confirmed]** seen in the No Mercy code · **[Data]** read from No Mercy's tables · **[Inferred]** reasoned, not proven · **[Unverified]** not checked yet.
 >
 > **Naming.** States and slots by number, with a name beside them: "state 45 (hit by a strike)", "slot 205 (strike at a runner)".
 >
 > **Implementation status, 2026-10-26:** milestones 1–3, 6 and the milestone-7 reversal slice are implemented. Strike/reaction/guard/counter handlers, the grapple/timer/recovery core and lock-up/grapple reversals and running Roll/Cartwheel are built. Milestones 4–5 remain incomplete: the approved 15021/15023 placements need integration validation and browser review; contact/lock-up/recovery source inputs remain missing. Milestone 8 now has ground grapple/rollover/pin/submission handlers, hold playback, escape timers, wrench damage and defeat callbacks; missing production selectors/referee integration and cross-spec questions keep it incomplete. Paired 108/109 selector/placement, whip/carry reversals, running L evade and apron/top-rope/winner taunt triggers remain source/milestone-9/director work. See the [project handoff](../HANDOFF.md) for installed leaves, validation and next steps.
+>
+> **Package H Increment 2, 2026-11-27.** Slot 154 uses the fixed record 746. The selected slot supplies the actor clip for corner counter 207, apron taunt 234, top-rope taunt 233 and positional dives. The taunt and dive resources load when selected. Top-rope taunt location code 4 returns to the perch.
 
 **Kickoff revision, 2026-10-21.** User-approved controls and implementation
 choices are marked **VPG design**. They override exported No Mercy input prose;
@@ -280,7 +283,7 @@ Each animation has a block of timing bytes; `nm-move-timing.csv` lists them with
     - the record's damage is applied (DAMAGE-SYSTEM.md);
     - the actor goes back to stance (state 48), unless the record is flagged `no_return_to_stance`, in which case his own end code applies;
     - the receiver goes to the state his end code names.
-- The end of **every** animation also adds its **end turn** to the yaw, sets the lying flags from the end code and applies the location code. **VPG data rule (approved 2026-11-23):** the research CSVs measure end turns in the opposite rotational sense to the GLBs and engine yaw, so the data adapter negates them once (decision log §27). **VPG rule for continued moves (approved 2026-11-24, `UNVERIFIED`):** an end turn re-aligns the base with the facing the clip's last frame shows, for a next clip authored facing +Z. A hold or pin loop that continues the move is authored in the move's own clip frame instead, so a part 1 that hands off to its continuation loop applies no end turn, and a loop applies none when it wraps. The loop's end turn is applied once, when the wrestler leaves it for a free state (the immediate mat release). Links, strikes, counters and other new moves keep the turn (decision log §36). Nothing snaps the two wrestlers to a position; the body push-out separates them (MOVEMENT.md §5).
+- The end of **every** animation also adds its **end turn** to the yaw, sets the lying flags from the end code and applies the location code. Nothing snaps the two wrestlers to a position; the body push-out separates them (MOVEMENT.md §5).
 
 ### 6.3 End Codes → Next State
 
@@ -311,7 +314,7 @@ Getting up, stun timers and what each of these states accepts are in the bluepri
 |other links in 180–203, including 180 and 183|the counter pair 100 / 101|
 |end code 6 with no link|back into the lock-up (81 / 82)|
 |holds|the pin-type hold 74 / 75 when the end flag also has `0x200`; otherwise the submission 72 / 73|
-|73–80 (back grapples)|a random slot in that group of four, then 95 / 96. **VPG (approved 2026-11-24, `UNVERIFIED`):** read from the moveset owner, performed by the actor; 95/96 share 85/86's playback|
+|73–80 (back grapples)|a random slot in that group of four, then 95 / 96|
 
 **Source discrepancy and recorded clarification (2026-10-24).** The previous
 wording said a link requires an **end flag `0x400`**. That runtime end flag is
@@ -335,14 +338,12 @@ and no link slot. Supplied footage (`counters-1b.mp4`) shows an arm-catching
 takedown into a ground submission, consistent with continuation record **887**,
 files **15022/15023**. The ending resolver hands this to **72/73** with its
 allocated continuation (slot **312** for The Rock's counter slot **191**).
-Milestone 8's `Mat` module now plays available hold continuations, applies
-31-update wrench damage and runs escape/tap-out checks. The preview no longer
-stops solely on entering 72/73; it stops when a required crawl/release or other
-selector is absent. The user-approved numerical placement for receiver file
-**15021** and derived continuation **15023** is in the catalog. The real-clip
-handoff into the hold passes headlessly; the clips' authored split is not
-pose-continuous, and the test checks that jump exactly (decision log §22).
-Browser review is still pending. The parry 180
+Milestone 8's `Mat` module plays available hold continuations, applies
+31-update wrench damage and runs escape and tap-out checks. Escape and rope
+break return 72/73 to 48/49. Submission crawl remains an explicit source gap.
+The approved receiver placement for **15021** and derived placement for
+**15023** are in the catalog. The real-clip test measures the authored pose
+jump into the hold (decision log §22). The parry 180
 (15346/15347) now has a reviewed `hypothesis` placement and plays with real
 clips into the automatic Austin Punch.
 
@@ -430,13 +431,12 @@ K; it does not reduce the stored consecutive-knockdown count (Blueprint §7.2).
 
 ## 9. Pins [Confirmed]
 
-**Current implementation:** `matRules.ts` implements the timer below, sampled
-mashing and strictly below-zero expiry; `mat.ts` installs 68/69 and pin-type
-holds 74/75, tracks prior pins and exposes pinfall callbacks. The preview's
-referee count, cover and release selectors are missing. **Approved
-2026-11-24** (decision log §28): the kick-out happens strictly below zero,
-and the rope break needs contact with an in-ring rope. Blueprint §7's floor at
-0 covers the stun and get-up clocks only.
+**Current implementation:** `matRules.ts` implements the timer and sampled
+mashing. The preview uses four shared cover approaches in 68/69. Manual covers
+play entry before the hold loop. Kick-out sends both wrestlers to 49, and
+release sends the pinner to 48 and the target to 49. Pin-type holds use 74/75.
+The count and match result remain director-owned. The sandbox offers an opt-in
+count of zero to exercise kick-out.
 
 ### 9.1 The Kick-Out Timer
 
@@ -471,8 +471,17 @@ $$
 |2, after that|3|
 
 - Below 0 → **kick-out**, unless his stick is tilted that update (then it holds at 0).
-- **Rope break**: with the rule on and the pinned wrestler in the ring, touching the ropes breaks the pin, unless the record is flagged `ignores_the_ropes`. Contact means his body touches an in-ring rope (ropes at ±230 from centre).
+- **Rope break**: with the rule on and the pinned wrestler in the ring, touching the ropes breaks the pin.
 - **The count**: the referee counts once every 30 updates; at 3 the pin wins. **[Inferred]** that this ends the match.
+
+**Approved Package G resolutions**
+
+- **C1.** Both pin and submission countdowns end strictly below zero.
+- **C2.** Compute submission escape time once at hold entry using the written
+  health formula in DAMAGE-SYSTEM.md §7.
+- **C3.** Both pins and submissions use ring-rope wall contact for rope breaks.
+- **C4.** Manual covers, ground grapples and rollovers require the target to be
+  in state 49. States 79 and 153 are ineligible.
 
 ### 9.3 What It Means
 
@@ -763,4 +772,4 @@ moves.json v3                                    ▼
     - the open movement items (MOVEMENT.md §9).
 6. **Scope.** Weapons, ladders, the cage, tag partners, the referee's own states and the entrance overlay are in No Mercy's state list but not yet planned for VPG.
 7. **New running evade.** L's duck-around action is distinct from R's state 6/slot 208 Roll/Cartwheel. Its numeric mapping and timing are missing (REVERSALS.md §7.5).
-8. **Reaction probabilities and timers.** The source dazed weak-strike row in §10.2 for health 32–63 totals 900/1000; the approved, implemented provisional row is **500/200/300**. Original source values remain untraced; do not reopen the approved stand-in as an unanswered choice. Pin timer termination below zero (§9) still conflicts with Blueprint §7's blanket zero floor; see the implementation decisions.
+8. **Reaction probabilities and timers.** The source dazed weak-strike row in §10.2 for health 32–63 totals 900/1000. The approved provisional row is **500/200/300**. Original source values remain untraced. Package G resolves the hold timer and mat eligibility rules in §9.2.

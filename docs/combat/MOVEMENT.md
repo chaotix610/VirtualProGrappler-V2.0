@@ -10,7 +10,7 @@ This page owns space: ring geometry, location, walking, running and rebounds, co
 >
 > **Naming.** States and slots by number, with a name beside them.
 >
-> **Implementation status, 2026-10-26:** the tick, virtual input and six ring-locomotion leaves are built. The grapple core also uses §3.7's explicit pair-walking stand-in with supplied setup fixtures. Running R now plays Roll/Cartwheel (state 6, slot 208). Running L still lacks its numeric mapping; ring transit, apron traversal, climbing and dives remain milestone 9. The mat core now has rollover and ground-grapple handlers, with production setup/drag/crawl selectors still missing. See the [project handoff](../HANDOFF.md) for current boundaries, validation and next steps.
+> **Package H status, 2026-11-27.** Increment 1 added ring, apron and floor transits (110, 111, 155), ringside obstacles, stuns 23/24 and the running L evade. Increment 2 adds the front Irish whip and its first-rope and corner counters, turnbuckle climbs and climb-downs, perch and apron dives, and the reviewed apron grapple and tree-of-woe playbacks. The over-the-top fall (112), apron corner traversal and whip crashes (21/22) remain open.
 
 **Kickoff revision, 2026-10-21.** Rules marked **VPG design** incorporate the
 user's movement clarifications and override the exported No Mercy behavior.
@@ -100,6 +100,7 @@ Each wrestler has a set of **location bits**:
 Location changes **only** through an animation's **location code** (§5.4) and the transit states (§6). Walking can't change it, because the walls keep a wrestler inside his area.
 
 **Location codes** (the low half of an animation's `t0` byte): **1** ring (y 90), **2** ringside floor (y 0), **3** apron (y 90), **6** the cage or ladder area, **7** location `0x20` (y 90).
+**4** keeps the existing perch base and sets the `0x800` turnbuckle location for top-rope taunts. **[Unverified, Package H Increment 2 D11]**
 
 ### 2.6 Walls [Confirmed]
 
@@ -254,6 +255,11 @@ The direction is fixed at the start. VPG uses the focused opponent and the direc
 - **No limit** on a player's own run: standing and lying reset the rebound counter, so it never runs out. Only state 165 (turn and start a run, used by the CPU or the director) sets a limit: 3 rebounds, then the run stops (state 3 step 3).
 - **After any rebound**: first leg without D‑pad (4) is cleared, **whipped** (`0x20`) is cleared, `0x80` is cleared, and bits 1 and 2 are set.
 
+11953 and 11954 play the ordinary 5- and 13-update phases. A successful B/L/R
+counter uses 11955 for the in phase and 11956 for a stationary, 34-update rope
+hold. The turn at the start of a run against the ropes samples 11958 in
+state 4 step 5 using the existing six-update turn clock. 11957 remains unassigned.
+
 ### 4.4 The Run Bits
 
 |Bit|Meaning|True when|
@@ -277,6 +283,10 @@ at the first rope, the A-mark and the stop rule are in REVERSALS.md §7.3.
 The exported behavior clears whipped bit `0x20` at every rebound (§4.3). When a
 previously whipped wrestler gains voluntary stopping control is still an open
 VPG decision; a separate restriction beyond that cleared bit is not yet specified.
+
+The implemented runner enters 3 with 11839 at loop frame 0, the release
+heading and ordinary code run speed. The existing voluntary controls apply
+when the out phase clears the whipped bit.
 
 ### 4.6 Collisions and Crashes [Confirmed]
 
@@ -359,7 +369,6 @@ Every update, states that move run a **wall push-out**.
 - Any wall in his location's list that the sphere enters, within the wall's height band, pushes him straight out by the penetration.
 - The push-out records which wall directions were touched, and remembers the last two walls. Transits and rebounds read them.
 - **Approved milestone-2 stand-in:** states 1, 2, 48, 3, 4 and 5 all use a minimum sphere radius of 30. The original list of minimum-radius states is untraced; mark `// UNVERIFIED: MOVEMENT §5.1`.
-- **Approved paired push-out (2026-11-25), `UNVERIFIED`:** two wrestlers engaged with each other leave walls as a unit. Each wall moves both by the larger of their two corrections, so the pair keeps its placement and both stay inside; each records the walls his own sphere touched, which rope breaks read. Whether the source runs the push-out during paired moves is untraced (decision log §37).
 
 ### 5.2 Bodies [Confirmed]
 
@@ -419,11 +428,10 @@ the D-pad pointing into it. **C-Up tap versus hold uses 8 updates** (MOVE-SYSTEM
 |floor|a step face, toward it|C-Up|**110**, up the steps (source route)|
 |floor|climbable announce-table box, toward it|C-Up while walking|**111**, onto the table|
 
-The floor-to-ring held-C-Up path is intended as one animation; identify its
-clip before implementing it. Where a transit ends is set by the chosen clip's
-location code (§5.4). The tap and hold routes must use clips that finish on the
-requested surface. Specific step-end routes from the apron remain research
-data to reconcile with the corner rule (§6.4).
+The floor-to-ring held-C-Up path chains 12119 into 12121 in their shared
+authored origin. The chosen clip's location code sets the final surface
+(§5.4). Step-end routes from the apron remain open pending the corner rule
+(§6.4).
 
 ### 6.2 Transit Animations [Data]
 
@@ -433,20 +441,24 @@ Distances are along his facing at the start. The full list is in `nm-engine-anim
 |---|---|---|---|---|
 |11852 / 13019|roll out under the ropes, ring → floor|245 / 184 (2.45 / 1.84 m)|−87 / −90|30 / 29|
 |11853 / 13018|roll in under the ropes, floor → ring|206 / 152|+93 / +90|35 / 25|
-|11857|roll from the floor onto the apron|67|+92|24|
-|11855|roll at apron level|109|+2|31|
+|11857|climb from the floor onto the apron|67|+92|24|
+|11855|duck through the ropes onto the apron|109|+2|31|
 |12109 / 12112 / 12115|leave the ring, step 1 (through the ropes)|58 / 36 / 57|+9 / +63 / +9|24 / 18 / 29|
 |12110 / 12113 / 12116|step 2, staying on the apron|33 / 51 / 33|about −4 / −58 / −5|33 / 18 / 34|
 |12111 / 12114 / 12117|step 2, down to the floor|105 / 159 / 85|−98 / −153 / −100|33 / 25 / 43|
 |12128 / 13017|apron → floor|72 / 98|−93 / −90|26 / 31|
-|12119 + 12120 / 12121|floor → apron (two steps / one)|52 + 18 / 91|+53 + 41 / +34|25 + 10 / 46|
-|13016|floor → apron|113|+90|31|
-|12122–12126|along the apron (kinds 2–6)|72, 128, 63, 135, 176|about −4|38–58|
+|12119 → 12120|floor → apron, tap continuation|52 + 18|+53 + 41|25 + 10|
+|12119 → 12121|floor → ring, hold continuation|52 + 91|+53 + 34|25 + 46|
+|13016|floor entry ending inside the rope line|113|+90|31|
+|12122–12126|apron → ring (kinds 2–6)|72, 128, 63, 135, 176|about −4|38–58|
 |12143 / 12144|over the top rope (kinds 1–2)|206 / 197|−24 / −18, to lying|40 / 42|
 |11979|stepping over a wrestler on the mat (158)|208|0|24|
 |11980|running up to a wrestler on the mat (159)|174|0|17|
 
-Which kind plays in each case wasn't traced. **[Unverified]** Until it is, use the first of each set.
+**[Unverified]** Increment 1 selects 12109 → 12110/12111 for ring exits,
+12119 → 12120/12121 for floor entries, 12122 for apron → ring and 12128 for
+apron → floor. The source kind selector is open. The apron uses the inward-facing
+11745 stance and a 265-unit radial track clamped to ±178 along each side.
 
 ### 6.3 Over the Top Rope (112) [Confirmed]
 
@@ -486,6 +498,15 @@ Its animations end lying (dazed for two of them) after 0.7–2.1 m of travel. [D
 - If Run is released during climbing and neither A nor B is held, finish the climb and immediately jump, unless canceled with R. **VPG design**
 - Focus persists during climbing, and C-Right may change it (§2.7). The selected opponent need not remain in the same posture or location throughout the climb.
 
+**Package H Increment 2 D9/D10 [Unverified].** The ring climb starts 56.6
+units inward from the rope corner. The apron climb starts 178 units along
+the apron centre line at radial 265. The selected dive's backward flag
+chooses the facing, and movement-style parity selects between the two ring
+clips for that facing until the source profile bit is traced. Climb playback
+allows the reviewed post overlap. The climb-down returns to the original
+surface with 12089 or 12090 in the ring, or 12098/12097 on the two adjacent
+apron sides. An out-facing apron perch turns inward before the descent.
+
 ### 7.2 Perched
 
 - He crouches on top in a 30-update loop, facing out or in.
@@ -521,6 +542,13 @@ The yaw is clamped around a reference direction by slot:
 
 A record with flag 8 turns him backward (+180°).
 
+**Package H Increment 2 D11 [Unverified].** The perch uses 12092 with root
+motion disabled. Dives start at the perch base and use the selected
+record's t11/t12. Knee Drop 16643 and Body Splash 16602 use code-driven
+descent when t12 is 255. The last airborne sample holds until the diver
+reaches the landing surface and enters lying. Apron dive 271 starts from
+the apron stance and uses the floor as its landing surface.
+
 ### 7.4 Hit, Miss and Landing [Confirmed]
 
 - The dive is tested **every update of the flight** as a hit (MOVE-SYSTEM.md, *Strikes*, hit types 13–15).
@@ -552,7 +580,7 @@ A record with flag 8 turns him backward (+180°).
 
 |State|What|
 |---|---|
-|2 (turning to face another wrestler)|47 updates, ±90° end turn; the pelvis moves 1.2 m within the animation; back to 1. Approved provisional rule: explicit transitions must supply a left/right turn; no automatic C-Right entry. Files 11795 / 11796: their CSV end turns −90° / +90° are +90° / −90° in engine yaw (the CSV sign is negated at the data boundary, decision log §27), so a negative turn plays 11796.|
+|2 (turning to face another wrestler)|47 updates, ±90° end turn; the pelvis moves 1.2 m within the animation; back to 1. Approved provisional rule: explicit transitions must supply a left/right turn; no automatic C-Right entry. Files 11795 (−90°) / 11796 (+90°).|
 |48 (back to stance)|Approved provisional rule: play documented file 12519 for one update, then return to 1. Fuller recovery selection remains untraced; mark the stand-in `// UNVERIFIED: MOVEMENT §8`.|
 |5 (running into each other)|§4.6|
 |22 (whipped into a ring post)|§4.6|

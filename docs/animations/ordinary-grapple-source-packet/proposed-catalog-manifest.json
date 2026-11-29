@@ -1,0 +1,113 @@
+{
+  "status": "proposed_pending_approval",
+  "package": "B \u2014 Ordinary grapple source packet",
+  "scope": "First in-ring front lock-up slice only (11905/11906 lock-up loop + 11907/11908 front release). Back lock-up 11909-11912 is documented as follow-up evidence and excluded from the minimal front-only manifest unless requested.",
+  "animation_file_map_additions": [
+    {
+      "file": 11907,
+      "clipId": "lock-up-actor-kind-2",
+      "evidence": "Embedded GLB asset.extras.animation_file == 11907 and animations[0].extras.file == 11907; visually verified front lock-up release actor (starts 6.55 cm from 11905[0], steps back -0.49 m, ends 6.75 cm from 12519)."
+    },
+    {
+      "file": 11908,
+      "clipId": "lock-up-target-kind-2",
+      "evidence": "Embedded GLB asset.extras.animation_file == 11908 and animations[0].extras.file == 11908; visually verified front lock-up release target (starts 4.01 cm from 11906[0], steps back -0.58 m, ends 4.72 cm from 12519)."
+    }
+  ],
+  "animations_json_placement_additions": [
+    {
+      "file": 11906,
+      "id": "lock-up-target",
+      "pair": {
+        "actor_id": "lock-up-actor",
+        "actor_path": "shared/grappling/lock-up/lock-up-actor.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0,
+          0,
+          0.74
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0
+        ],
+        "status": "likely"
+      },
+      "alternative_zero_move_shift_option": {
+        "translation_m": [
+          0,
+          0,
+          0.63
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0
+        ],
+        "status": "hypothesis",
+        "tradeoff": "Matches 409 front-grapple move placements (0 cm receiver shift at move start) but causes up to 66 core overlap face pairs on all 31 lock-up updates."
+      }
+    },
+    {
+      "file": 11908,
+      "id": "lock-up-target-kind-2",
+      "pair": {
+        "actor_id": "lock-up-actor-kind-2",
+        "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0,
+          0,
+          0.74
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0
+        ],
+        "status": "likely"
+      }
+    }
+  ],
+  "gameplay_timing_gaps_requiring_explicit_approval": [
+    {
+      "files": [
+        11905,
+        11906
+      ],
+      "csv_row": null,
+      "baked_played_half_frames": 30,
+      "proposed_unverified_standin": {
+        "length": 30,
+        "loop": true,
+        "rootMotion": false,
+        "endCode": 0,
+        "endTurn": 0
+      }
+    },
+    {
+      "files": [
+        11907,
+        11908
+      ],
+      "csv_row": null,
+      "baked_played_half_frames": 26,
+      "proposed_unverified_standin": {
+        "length": 26,
+        "loop": false,
+        "rootMotion": true,
+        "endCode": 1,
+        "endTurn": 0
+      }
+    }
+  ]
+}

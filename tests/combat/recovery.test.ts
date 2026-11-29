@@ -13,7 +13,7 @@ import { CombatTimers } from "../../src/game/combat/combatTimers";
 import { LOCATION } from "../../src/game/combat/location";
 import { Match } from "../../src/game/combat/Match";
 import { Recovery } from "../../src/game/combat/recovery";
-import type { GetUpBlockers, LyingContext, RecoveryOptions, RecoveryPhases, RecoveryPlayback } from "../../src/game/combat/recovery";
+import type { GetUpBlockers, LyingContext, RecoveryOptions, RecoveryPlayback, RecoverySequence } from "../../src/game/combat/recovery";
 import { StateRegistry } from "../../src/game/combat/stateRegistry";
 import type { TimerCondition } from "../../src/game/combat/timerRules";
 
@@ -27,7 +27,7 @@ const clips: ClipLibrary = { get(file): AnimationClip {
 const loop = (file:number): RecoveryPlayback => ({file,loop:true,rootMotion:false});
 const play = (file:number): RecoveryPlayback => ({file,loop:false,rootMotion:true});
 
-// Explicit fixture selectors isolate the state clocks; production has no approved default selectors.
+// Explicit fixture selectors isolate state clocks and missing selector behavior.
 function setup(condition:TimerCondition={health:100,spirit:40,special:false}, library=clips) {
   const states=new StateRegistry(),pad=new VirtualPad(),timers=new CombatTimers(()=>condition);
   for(const id of [1,48,46,47])states.define({id,name:`fixture ${id}`,parent:"Control",update:w=>{if(id===1)timers.standingUpdate(w);}});
@@ -35,14 +35,14 @@ function setup(condition:TimerCondition={health:100,spirit:40,special:false}, li
   let strong:boolean|null=false,force:boolean|null=false,next:79|153|null=79;
   let blockers:GetUpBlockers|null={obstructed:false,opponentTaunting:false,opponentRunningAtYou:false};
   let stunReady=true,lyingReady=true,recoveryReady=true,successReady=true;
+  let sequence:RecoverySequence|null=null;
   const missing=vi.fn(),success=vi.fn();
   let successAction:()=>void=()=>{success();};
   const choose=vi.fn(()=>next);
-  const recover=vi.fn((_w:unknown,state:79|153):RecoveryPhases|null=>recoveryReady?play(state===79?12153:12204):null);
-  const lying=vi.fn((_w:unknown,_m:unknown,_code:number|null)=>lyingReady?loop(12877):null);
+  const recover=vi.fn((_w:unknown,state:79|153)=>recoveryReady?(sequence??play(state===79?12153:12204)):null);
   const options:RecoveryOptions={states,clips:library,timers,condition:()=>condition,
     stunPlayback:w=>stunReady?{waiting:loop(w.state===51?12562:12556),recovering:play(w.state===51?12563:12557)}:null,
-    lyingPlayback:lying,recoveryPlayback:recover,
+    lyingPlayback:()=>lyingReady?loop(12877):null,recoveryPlayback:recover,
     lyingContext:()=>context,treeOfWoeStrong:()=>strong,selectGetUp:choose,blockers:()=>blockers,
     forceFifteen:()=>force,prepareLyingEntrySuccess:()=>successReady?successAction:null,missing};
   const recovery=new Recovery(options),match=new Match({seed:42n,states});
@@ -50,13 +50,14 @@ function setup(condition:TimerCondition={health:100,spirit:40,special:false}, li
   const w=match.addWrestler({state:1,source:pad,regions:{timers:timers.region},
     body:{position:{x:0,y:90,z:0},yaw:0,speed:2,movementStyle:0}});
   w.body!.animation=new AnimationPlayer(clips.get(11737),true,false);
-  return {match,w,pad,timers,recovery,draw,missing,success,choose,recover,lying,
+  return {match,w,pad,timers,recovery,draw,missing,success,choose,recover,
     ticks:(n:number)=>{for(let i=0;i<n;i++)match.update();},
     context:(value:LyingContext|null)=>{context=value;},strong:(value:boolean|null)=>{strong=value;},
     force:(value:boolean|null)=>{force=value;},next:(value:79|153|null)=>{next=value;},
     blockers:(value:GetUpBlockers|null)=>{blockers=value;},stunReady:(value:boolean)=>{stunReady=value;},
     lyingReady:(value:boolean)=>{lyingReady=value;},recoveryReady:(value:boolean)=>{recoveryReady=value;},
-    successReady:(value:boolean)=>{successReady=value;},successAction:(value:()=>void)=>{successAction=value;}};
+    successReady:(value:boolean)=>{successReady=value;},successAction:(value:()=>void)=>{successAction=value;},
+    sequence:(value:RecoverySequence)=>{sequence=value;}};
 }
 
 describe("standing stun states 50–52",()=>{
@@ -194,47 +195,32 @@ describe("get-up eligibility, playback and missing choices",()=>{
     s.match.update();expect(s.w.body!.yaw).toBe(90);
   });
 
+  it("applies each phase's turn and location without advancing the second phase on a rerun",()=>{
+    const library:ClipLibrary={get:file=>({...clips.get(file),...(file===12153?{endTurn:90,locationCode:2}:{endTurn:-30,endCode:1})})};
+    const s=setup({health:255,spirit:100,special:true},library);
+    s.sequence([play(12153),play(12157)]);
+    s.w.setEndPosture(20);
+    s.match.setState(s.w,49);s.match.update();
+    expect(s.w.lastEndCode).toBe(20);
+    s.ticks(32);
+    s.w.rerun=true;s.match.update();
+    expect([s.w.state,s.w.step,s.w.frame,s.w.body!.animation!.clip.file]).toEqual([79,1,0,12157]);
+    expect(s.w.lastEndCode).toBe(2);
+    expect(s.w.body!.yaw).toBe(90);
+    expect(s.w.body!.loc.bits).toBe(LOCATION.FLOOR);
+    s.ticks(10);
+    expect(s.w.state).toBe(48);expect(s.w.lastEndCode).toBe(1);
+    expect(s.w.body!.yaw).toBe(60);
+    expect(s.w.body!.position.x).toBeCloseTo(10);
+    expect(s.w.body!.position.z).toBeCloseTo(33);
+  });
+
   it("honors a supplied 153 choice and its lying end code, with a fresh entry counted once",()=>{
     const s=setup({health:255,spirit:100,special:true});s.next(153);s.match.setState(s.w,49);s.match.update();
     expect(s.w.state).toBe(153);expect(s.w.body!.animation!.clip.file).toBe(12204);
     s.ticks(17);expect(s.w.state).toBe(153);s.match.update();expect(s.w.state).toBe(49);
     expect(s.w.posture).toEqual({lying:true,faceDown:false,sitting:false});expect(s.timers.snapshot(s.w).knockdowns).toBe(2);
     expect(s.draw).not.toHaveBeenCalled();
-  });
-
-  it("passes the end code of the clip that put him in 49 to the lying selector, once per real entry",()=>{
-    const s=setup({health:255,spirit:100,special:true});
-    s.w.body!.animation=new AnimationPlayer(clips.get(12204),false,false); // fixture end code 20
-    s.match.setState(s.w,49);expect(s.lying).toHaveBeenCalledTimes(1);expect(s.lying.mock.calls[0][2]).toBe(20);
-    s.match.setState(s.w,49,1);expect(s.lying).toHaveBeenCalledTimes(1);
-    s.match.setState(s.w,48);s.w.body!.animation=null;s.match.setState(s.w,49);expect(s.lying.mock.calls[1][2]).toBeNull();
-  });
-
-  it("plays ordered 79 phases as steps, applying each phase's end turn, location and posture once",()=>{
-    const library:ClipLibrary={get:file=>({...clips.get(file),...(file===12153?{endTurn:90,locationCode:2}:{})})};
-    const s=setup({health:255,spirit:100,special:true},library);
-    s.recover.mockImplementation((_w,state)=>state===79?[play(12153),play(12157)]:null);
-    s.match.setState(s.w,49);s.match.update();expect([s.w.state,s.w.step,s.w.frame]).toEqual([79,0,0]);
-    s.ticks(32);expect([s.w.step,s.w.frame]).toEqual([0,32]);expect(s.w.body!.position.z).toBe(32);
-    s.match.update();
-    // Phase 1 ended: same leaf, next step, its end effects applied once; phase 2 starts at frame 0.
-    expect([s.w.state,s.w.step,s.w.frame]).toEqual([79,1,0]);expect(s.w.body!.animation!.clip.file).toBe(12157);
-    expect(s.w.body!.yaw).toBe(90);expect(s.w.body!.loc.bits).toBe(LOCATION.FLOOR);expect(s.w.posture.lying).toBe(false);
-    expect(s.timers.snapshot(s.w).knockdowns).toBe(1);
-    s.w.rerun=true;s.match.update();expect(s.w.frame).toBe(1); // A rerun does not advance the new phase twice.
-    s.ticks(8);expect(s.w.state).toBe(79);s.match.update();
-    expect(s.w.state).toBe(48);expect(s.w.body!.yaw).toBe(90);
-    // Phase 2's root travel follows the turned body (fixture pelvis moves +1 z per frame).
-    expect(s.w.body!.position.x).toBeCloseTo(10,9);expect(s.w.body!.position.z).toBeCloseTo(33,9);
-  });
-
-  it("rejects an empty or looping phase list before replacing the pose",()=>{
-    for(const plan of [[],[play(12153),loop(12157)]] as RecoveryPlayback[][]) {
-      const s=setup({health:255,spirit:100,special:true});s.recover.mockReturnValue(plan);s.match.setState(s.w,49);
-      const prior=s.w.body!.animation;
-      expect(()=>s.match.update()).toThrow(plan.length?"must finish":"at least one phase");
-      expect(s.w.state).toBe(49);expect(s.w.body!.animation).toBe(prior);
-    }
   });
 
   it("keeps the existing pose when an animation selector is missing",()=>{

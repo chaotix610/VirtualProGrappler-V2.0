@@ -5,7 +5,7 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import type { MoveRecord } from "../../data/combat/types";
+import type { ActiveMoveIdentity, MoveRecord } from "../../data/combat/types";
 import { AnimationPlayer } from "./animation";
 import type { ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
@@ -14,7 +14,7 @@ import type { CombatCondition } from "./condition";
 import { rotate } from "./geometry";
 import { LOCATION } from "./location";
 import type { Match } from "./Match";
-import { endPosture, endState } from "./reactionRules";
+import { endState } from "./reactionRules";
 import type { CombatSpirit } from "./spirit";
 import type { StateRegistry } from "./stateRegistry";
 import { STATE } from "./types";
@@ -32,6 +32,7 @@ export interface StickVector {
 export interface TauntInstance {
   owner: Wrestler;
   slot: number | null;
+  master: number | null;
   file: number;
   record: MoveRecord | null;
   readonly initialStick: StickVector;
@@ -96,6 +97,16 @@ export class Taunts {
     return this.active.get(w) ?? null;
   }
 
+  activeMove(w: Wrestler): ActiveMoveIdentity | null {
+    const instance = this.active.get(w);
+    if (!instance) return null;
+    const { owner, slot, master, record } = instance;
+    return Object.freeze({
+      slot, master, record: record?.id ?? null, owner: owner.index, ownerId: owner.profile?.id ?? null,
+      nextSlot: slot === null ? null : owner.moveset?.continuations.get(slot) ?? null,
+    });
+  }
+
   /** State-1 corner contact handler (nm-slot-map row 232): D-pad into corner + stick tilted -> 28. */
   requestCorner(w: Wrestler, match: Match): boolean {
     if (w.state !== STATE.STANDING || w.engagement || !w.body || !w.pad.stick.tilted) return false;
@@ -146,6 +157,13 @@ export class Taunts {
     });
   }
 
+  requestApron(w: Wrestler, match: Match): boolean {
+    if (w.state !== STATE.STANDING || w.body?.loc.bits !== LOCATION.APRON) return false;
+    return this.startSlot(w, match, STATE.TAUNT, 234, {
+      startsSpecialWhenFull: true, advanceFirstFrame: true,
+    });
+  }
+
   startKneel(w: Wrestler, match: Match, advanceFirstFrame = false): boolean {
     if (match.wrestlers[w.index] !== w || !w.body || w.engagement) {
       throw new Error("A kneel requires an unpaired match member with a body");
@@ -154,6 +172,7 @@ export class Taunts {
     const instance: TauntInstance = {
       owner: w,
       slot: null,
+      master: null,
       file: KNEEL_FILE,
       record: null,
       initialStick: { x: w.pad.stick.x, y: w.pad.stick.y },
@@ -193,6 +212,7 @@ export class Taunts {
     const instance: TauntInstance = {
       owner: w,
       slot,
+      master: move.master.id,
       file: move.master.actorFile,
       record: move.record,
       initialStick: { x: w.pad.stick.x, y: w.pad.stick.y },
@@ -244,12 +264,13 @@ export class Taunts {
 
     if (player.done) {
       const record = instance.record;
-      const next = record ? (record.noReturnToStance ? endState(player.clip.endCode) : STATE.BACK_TO_STANCE) : endState(player.clip.endCode);
+      const next = instance.slot === 234 ? STATE.STANDING
+        : record ? (record.noReturnToStance ? endState(player.clip.endCode) : STATE.BACK_TO_STANCE) : endState(player.clip.endCode);
       match.states.get(next);
       if (record) this.options.condition.completeTaunt(w, b.focus, record);
       b.yaw += player.clip.endTurn;
       b.loc.applyCode(player.clip.locationCode ?? 0, b.position);
-      w.posture = Object.freeze(endPosture(player.clip.endCode));
+      w.setEndPosture(player.clip.endCode);
       match.setState(w, next);
     }
   }
@@ -264,6 +285,7 @@ export class Taunts {
     this.options.clips.get(move.master.actorFile);
     instance.owner = focus;
     instance.slot = slot;
+    instance.master = move.master.id;
     instance.file = move.master.actorFile;
     instance.record = move.record;
     instance.mocked = true;

@@ -26,7 +26,7 @@ function setup(movesets:readonly ResolvedMoveset[]=combatCatalog.wrestlers.slice
   const preview=new StrikePreview(clips,()=>radii,()=>({translation:{x:0,y:0,z:20},yaw:180}));
   const match=new Match({seed:42n,states:preview.motion.states,animation:preview.motion}),pads=[new VirtualPad(),new VirtualPad()];
   const players=pads.map((source,index)=>match.addWrestler({source,state:1,moveset:movesets[index],profile:combatCatalog.wrestlers[index].profile,
-    body:{position:{x:0,y:90,z:index*100},yaw:0,speed:2,movementStyle:0}}));
+    regions:preview.regions,body:{position:{x:0,y:90,z:index*100},yaw:0,speed:2,movementStyle:0}}));
   preview.motion.initializeFocus(match);
   return {preview,match,players,pads};
 }
@@ -49,11 +49,10 @@ describe("recorded counter follow-ups",()=>{
     expect(players.map(w=>w.input.sampleCount)).toEqual([5,5]);
     vi.spyOn(match.rng,"draw").mockReturnValue(999); // Heavy result is selected by the normal table, not forced by the link.
     match.update();expect(austin.frame).toBe(1);
-    for(let i=0;i<150 && preview.handoff===null && rock.state!==49;i++)match.update();
+    for(let i=0;i<150 && rock.state!==49;i++)match.update();
     expect(preview.strikeEffects).toBe(1);expect(preview.handoff).toBeNull();expect(rock.state).toBe(49);
-    // Package E: the heavy reaction's lying receiver now gets up through 79 instead of pausing.
-    for(let i=0;i<400 && preview.handoff===null && rock.state!==1;i++)match.update();
-    expect(preview.handoff).toBeNull();expect(rock.state).toBe(1);
+    for(let i=0;i<700 && players.some(w=>w.state!==1);i++)match.update();
+    expect(players.map(w=>w.state)).toEqual([1,1]);expect(preview.handoff).toBeNull();
     expect(preview.pairedEffects).toBe(1);expect(players.every(w=>w.input.history.every(p=>p.down===0))).toBe(true);
   });
 

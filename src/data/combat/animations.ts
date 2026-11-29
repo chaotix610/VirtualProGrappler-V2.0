@@ -10,12 +10,15 @@ import fileMap from "#data/animations/animation-file-map.json";
 import engineText from "#data/reference/no-mercy/nm-engine-animations.csv?raw";
 import { requireAsset } from "../assets";
 import type { AnimationClip, ClipLibrary } from "@/game/combat/animation";
+import { DEGREES } from "@/game/combat/geometry";
 import type { Vec3 } from "@/game/combat/geometry";
 import { numericClip } from "./clips";
 import { csvNumber, researchCsv } from "./researchCsv";
 import { moveRecords } from "./records";
 import { animationTimings } from "./timing";
 import type { AnimationTiming } from "./types";
+import { jointNames } from "./skeleton";
+export { jointParents } from "./skeleton";
 
 const byId=new Map(catalog.animations.map(clip=>[clip.id,clip]));
 const identities=new Map<number,string>();
@@ -41,77 +44,119 @@ for (const clip of catalog.animations) for (const use of clip.moves ?? []) {
 export const moveFileMappingCount=linkedMoveFiles;
 export const animationFileIds:ReadonlyMap<number,string>=identities;
 const engineTiming=new Map(researchCsv(engineText).map(row=>[csvNumber(row,"anim_id"),row]));
-type FallbackSource="grab-fallback"|"lockup-fallback"|"recovery-fallback"|"mat-fallback";
-interface FallbackTiming { readonly length:number; readonly endCode:number; readonly endTurn:number; readonly source:FallbackSource }
-const fallback=(source:FallbackSource,length:number,endCode=1,endTurn=0):FallbackTiming=>Object.freeze({length,endCode,endTurn,source});
-const fallbackTimings:ReadonlyMap<number,FallbackTiming>=new Map([
-  // UNVERIFIED: HFSM-BLUEPRINT §5.2: source timing rows are absent. Spec clocks and the
-  // approved missed-grab -> 48 stand-in; end code 1 encodes that fallback, with no added end turn.
-  [11892,fallback("grab-fallback",22)],[11893,fallback("grab-fallback",34)],
-  // UNVERIFIED: HFSM-BLUEPRINT §5.3: user-approved 2026-11-23 stand-ins (docs/animations/grapple-source-packet.md).
-  // No source timing rows: lock-up 11905/11906 loops on its 30 baked half-frames; release 11907/11908 plays its 26,
-  // ending standing (end code 1) with no added turn.
-  [11905,fallback("lockup-fallback",30)],[11906,fallback("lockup-fallback",30)],
-  [11907,fallback("lockup-fallback",26)],[11908,fallback("lockup-fallback",26)],
-  // UNVERIFIED: HFSM-BLUEPRINT §5.3: user-approved 2026-11-24 back-hold stand-ins (docs/animations/back-grapple-source-packet.md).
-  // No source timing rows: back hold 11909/11910 loops on its 30 baked half-frames; release 11911/11912 plays its 38,
-  // ending standing (end code 1). End turns are fitted to the standing stance and stated in the CSV convention
-  // (engineYaw gives actor -9°, receiver +167°: the receiver ends facing the grabber).
-  [11909,fallback("lockup-fallback",30)],[11910,fallback("lockup-fallback",30)],
-  [11911,fallback("lockup-fallback",38,1,9)],[11912,fallback("lockup-fallback",38,1,-167)],
-  // UNVERIFIED: HFSM-BLUEPRINT §7.2: user-approved 2026-11-23 stand-ins (docs/animations/recovery-source-packet.md).
-  // No source timing rows. Lying poses 25–28 loop on their baked half-frames and carry their own lying code as
-  // end code, as poses 1–24 do in the engine CSV. Sitting get-ups 12220/12245 play their baked half-frames to the
-  // kneel and end like every CSV get-up (end code 2). 12220's +110° end turn is the GLB fit to the kneel pose,
-  // stated in the research CSVs' sign convention like every other value here (converted by engineYaw below).
-  [12202,fallback("recovery-fallback",42,44)],[12227,fallback("recovery-fallback",42,45)],
-  [12520,fallback("recovery-fallback",30,46)],[12521,fallback("recovery-fallback",30,47)],
-  [12220,fallback("recovery-fallback",30,2,110)],[12245,fallback("recovery-fallback",24,2)],
-  // UNVERIFIED: HFSM-BLUEPRINT §6.1: user-approved 2026-11-24 rollover stand-ins (docs/animations/ground-placement-review.md).
-  // No source timing rows: each pair plays its baked half-frames (approaches 1 and 3: 32, 2 and 4: 24). The actor ends
-  // standing (code 1); the opponent ends lying face up (code 20) after "rolling the target over", face down (21) after
-  // "the other way", in the opposite lying pose turned 180° (fitted to within 0.5–2.9 cm).
-  ...[12358,12360,12362,12364,12366,12368,12370,12372].flatMap((actor,i)=>{
-    const length=i%2 ? 24 : 32,code=i<4 ? 20 : 21;
-    return [[actor,fallback("mat-fallback",length)],[actor+1,fallback("mat-fallback",length,code,180)]] as const;
-  }),
-  // UNVERIFIED: HFSM-BLUEPRINT §6.4: user-approved 2026-11-25 drag stand-ins (docs/animations/drag-source-packet.md).
-  // No source timing rows: approaches 1–4 (face up head, face up feet, face down head, face down feet) play their baked
-  // half-frames: step 1 entry 22, step 2 loop 26 (one cycle), step 3 let-go 10. The actor's let-go ends standing (code
-  // 1); every receiver clip keeps his lying code (20 face up, 21 face down) with no end turn.
-  // UNVERIFIED: HFSM-BLUEPRINT §6.1: user-approved 2026-11-25 pick-up stand-ins (docs/animations/pick-up-source-packet.md).
-  // No source timing rows: every step plays its baked half-frames. Endings carry the next state's end code (1 → 48, 3 →
-  // 51 doubled over, 44/45 sitting/kneeling) and the end turn fitted to that state's first pose, in the CSV convention.
-  // [file, length, end code, end turn]
-  ...([
-    [12174,26,1,0],[12175,26,1,0],[12176,26,1,0],[12177,26,1,0],[12178,22,1,-86],[12179,22,1,156],[12180,22,1,89],[12181,22,1,155],
-    [12182,26,3,-75],[12183,20,1,-163],[12184,26,3,80],[12185,20,1,173],[12186,26,1,0],[12187,26,1,0],[12188,26,1,0],[12189,26,1,0],
-    [12190,20,1,84],[12191,20,1,-20],[12192,18,1,-81],[12193,18,1,-21],[12194,18,1,90],[12195,18,1,1],[12196,18,1,-89],[12197,18,1,1],
-    [12198,22,1,-3],[12199,22,44,0],[12200,22,1,0],[12201,22,44,0],[12206,28,1,0],[12207,28,1,0],[12208,28,1,0],[12209,28,1,0],
-    [12210,22,1,-86],[12211,22,1,156],[12212,22,1,89],[12213,22,1,155],[12214,26,3,-75],[12215,20,1,-163],[12216,26,3,80],[12217,20,1,173],
-    [12223,28,1,0],[12224,26,45,2],[12225,26,1,-3],[12226,26,45,2],[12231,24,1,0],[12232,24,1,0],[12233,24,1,0],[12234,24,1,0],
-    [12235,22,1,85],[12236,22,1,-23],[12237,22,1,-83],[12238,22,1,-23],[12239,14,1,90],[12240,14,1,3],[12241,14,1,-89],[12242,14,1,3],
-    [12248,18,1,0],[12249,18,1,0],[12250,16,1,0],[12251,16,1,0],[12252,16,1,0],[12253,16,1,0],[12254,16,1,0],[12255,16,1,0],
-  ] as const).map(([file,length,code,turn])=>[file,fallback("mat-fallback",length,code,turn)] as const),
-  ...[12326,12334,12342,12350].flatMap((base,i)=>{
-    const code=i<2 ? 20 : 21;
-    return [[0,22],[2,26],[4,10]].flatMap(([offset,length])=>[
-      [base+offset,fallback("mat-fallback",length)],[base+offset+1,fallback("mat-fallback",length,code)],
-    ] as const);
-  }),
+// UNVERIFIED: HFSM-BLUEPRINT §5.2: source timing rows are absent. Spec clocks and the
+// approved missed-grab -> 48 stand-in; end code 1 encodes that fallback, with no added end turn.
+const grabFallbacks:ReadonlyMap<number,{length:number;endCode:number}>=new Map([
+  [11892,{length:22,endCode:1}],[11893,{length:34,endCode:1}],
+  // UNVERIFIED: apron-lockup-m9-packet §8.4, authored half-frame clocks.
+  [11902,{length:26,endCode:1}],[11903,{length:34,endCode:1}],
 ]);
-/**
- * The research CSVs measure end turns in the opposite rotational sense to the exported GLBs and the engine's
- * yaw (a positive yaw turns +Z toward +X about +Y). Every clip end applies `yaw += endTurn`, so convert once
- * here. User-approved 2026-11-23 from the recovery source packet's continuity evidence (decision log §27).
- * Written so that 0 stays +0.
- */
-export function engineYaw(csvEndTurn:number):number { return csvEndTurn===0 ? 0 : -csvEndTurn; }
-const jointNames=catalog.skeleton.map(joint=>joint.node);
-export const jointParents:readonly number[]=Object.freeze(catalog.skeleton.map(joint=>joint.parent===null ? -1 : jointNames.indexOf(joint.parent)));
+// UNVERIFIED: HFSM-BLUEPRINT §5.3: approved front lock-up and release clocks.
+const lockupFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn?:number}>=new Map([
+  [11905,{length:30,endCode:0}],[11906,{length:30,endCode:0}],
+  [11907,{length:26,endCode:1}],[11908,{length:26,endCode:1}],
+  // UNVERIFIED: back-corner-counter-packet §7.1–2, 7–9. Authored half-frame clocks and engine release turns.
+  [11909,{length:30,endCode:0}],[11910,{length:30,endCode:0}],
+  [11911,{length:38,endCode:1}],[11912,{length:38,endCode:1,endTurn:180}],
+  [11913,{length:30,endCode:0}],[11914,{length:30,endCode:0}],
+  [11917,{length:24,endCode:0}],[11918,{length:24,endCode:0}],
+  [11919,{length:42,endCode:1}],[11920,{length:42,endCode:1,endTurn:180}],
+  // UNVERIFIED: apron-lockup-m9-packet §8.1–2, authored half-frame clocks and release turns.
+  [11921,{length:30,endCode:0}],[11922,{length:30,endCode:0}],
+  [11923,{length:16,endCode:1,endTurn:0}],[11924,{length:33,endCode:1,endTurn:0}],
+  [11925,{length:30,endCode:0}],[11926,{length:30,endCode:0}],
+  [11927,{length:40,endCode:1,endTurn:0}],[11928,{length:34,endCode:1,endTurn:0}],
+]);
+// UNVERIFIED: HFSM-BLUEPRINT §7.2: recovery-source-packet clocks and endings.
+// The authored turn stand-ins are already expressed in engine yaw.
+const recoveryFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn:number}>=new Map([
+  [12202,{length:42,endCode:44,endTurn:0}],[12227,{length:42,endCode:45,endTurn:0}],
+  [12520,{length:30,endCode:46,endTurn:0}],[12521,{length:30,endCode:47,endTurn:0}],
+  [12220,{length:30,endCode:2,endTurn:-110}],[12245,{length:24,endCode:2,endTurn:0}],
+]);
+// UNVERIFIED: Package H inc 2. GLB played half-frames, with kind 5's endings
+// from its sample-identical records 717/718. Turns below use engine yaw.
+const ringPositionFallbacks = new Map<number, {length:number;endCode:number;endTurn?:number}>([
+  [11890,{length:38,endCode:1}],[11891,{length:44,endCode:3}],
+  [13072,{length:54,endCode:1}],[13073,{length:54,endCode:22}],
+  [12912,{length:47,endCode:1,endTurn:60.1}],[12913,{length:47,endCode:22,endTurn:0.7}],
+  [11981,{length:28,endCode:0}],[11982,{length:28,endCode:0}],
+  [11983,{length:25,endCode:1,endTurn:180}],[11984,{length:17,endCode:12}],
+  [12074,{length:64,endCode:1}],[12075,{length:64,endCode:10}],
+  [12076,{length:44,endCode:10}],[12081,{length:28,endCode:21,endTurn:-155}],
+]);
+// UNVERIFIED: Package H inc 1 inferred surface transition.
+const engineLocationCodes: ReadonlyMap<number, number> = new Map([
+  [12110, 3], [12120, 3], [12111, 2], [12128, 2], [12121, 1], [12122, 1], [11853, 1],
+  [12109, 0], [12119, 0],
+  // UNVERIFIED: Package H inc 2 D3 receiver surfaces.
+  [11891, 2], [13073, 2], [12913, 2],
+  // UNVERIFIED: apron-lockup-m9-packet §8.10, both selected falls land on the floor.
+  [12143, 2], [12144, 2],
+]);
+type MatFallback={length:number;endCode:number;endTurn?:number};
+// UNVERIFIED: Package G baked half-frames (no nm-engine-animations.csv row)
+const packageGMatFallbacks:ReadonlyMap<number,MatFallback>=new Map([
+  [12358,{length:32,endCode:2}],[12359,{length:32,endCode:46,endTurn:Math.PI}],
+  [12360,{length:24,endCode:2}],[12361,{length:24,endCode:46,endTurn:Math.PI}],
+  [12362,{length:32,endCode:2}],[12363,{length:32,endCode:46,endTurn:Math.PI}],
+  [12364,{length:24,endCode:2}],[12365,{length:24,endCode:46,endTurn:Math.PI}],
+  [12366,{length:32,endCode:2}],[12367,{length:32,endCode:47,endTurn:Math.PI}],
+  [12368,{length:24,endCode:2}],[12369,{length:24,endCode:47,endTurn:Math.PI}],
+  [12370,{length:32,endCode:2}],[12371,{length:32,endCode:47,endTurn:Math.PI}],
+  [12372,{length:24,endCode:2}],[12373,{length:24,endCode:47,endTurn:Math.PI}],
+  [12256,{length:16,endCode:0}],[12257,{length:16,endCode:0}],
+  [12258,{length:30,endCode:0}],[12259,{length:30,endCode:0}],
+  [12260,{length:30,endCode:46,endTurn:Math.PI}],[12261,{length:38,endCode:46}],
+  [12262,{length:36,endCode:2}],[12263,{length:13,endCode:46}],
+  [12266,{length:14,endCode:0}],[12267,{length:14,endCode:0}],
+  [12268,{length:30,endCode:0}],[12269,{length:30,endCode:0}],
+  [12270,{length:30,endCode:46}],[12271,{length:30,endCode:46}],
+  [12272,{length:58,endCode:2}],[12273,{length:58,endCode:46}],
+  [12276,{length:18,endCode:0}],[12277,{length:18,endCode:0}],
+  [12278,{length:30,endCode:0}],[12279,{length:30,endCode:0}],
+  [12280,{length:30,endCode:47}],[12281,{length:30,endCode:46}],
+  [12282,{length:45,endCode:2,endTurn:-Math.PI/2}],[12283,{length:26,endCode:46}],
+  [12286,{length:20,endCode:0}],[12287,{length:20,endCode:0}],
+  [12288,{length:30,endCode:0}],[12289,{length:30,endCode:0}],
+  [12290,{length:27,endCode:46}],[12291,{length:27,endCode:46}],
+  [12292,{length:58,endCode:2}],[12293,{length:36,endCode:46}],
+]);
+// UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1 (identified by motion). Ground drag
+// entry/loop/let-go pairs by (faceDown, atHead): face up head 12326, face up feet 12334,
+// face down head 12342, face down feet 12350; loop = entry + 2, let-go = entry + 4, receiver = actor + 1.
+// The short variants 12332/12333, 12340/12341, 12348/12349 and 12356/12357 stay unused.
+// UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D3. Baked half-frame clocks (no
+// nm-engine-animations.csv / nm-move-timing.csv row): entry 22, loop 26, let-go 10; end turn 0;
+// let-go actor end code 2, let-go receiver 20 (face up) / 21 (face down).
+const groundDragFallbacks:ReadonlyMap<number,MatFallback>=new Map([
+  [12326,{length:22,endCode:0}],[12327,{length:22,endCode:0}],
+  [12328,{length:26,endCode:0}],[12329,{length:26,endCode:0}],
+  [12330,{length:10,endCode:2}],[12331,{length:10,endCode:20}],
+  [12334,{length:22,endCode:0}],[12335,{length:22,endCode:0}],
+  [12336,{length:26,endCode:0}],[12337,{length:26,endCode:0}],
+  [12338,{length:10,endCode:2}],[12339,{length:10,endCode:20}],
+  [12342,{length:22,endCode:0}],[12343,{length:22,endCode:0}],
+  [12344,{length:26,endCode:0}],[12345,{length:26,endCode:0}],
+  [12346,{length:10,endCode:2}],[12347,{length:10,endCode:21}],
+  [12350,{length:22,endCode:0}],[12351,{length:22,endCode:0}],
+  [12352,{length:26,endCode:0}],[12353,{length:26,endCode:0}],
+  [12354,{length:10,endCode:2}],[12355,{length:10,endCode:21}],
+]);
+const matFallbacks:ReadonlyMap<number,MatFallback>=new Map([...packageGMatFallbacks,...groundDragFallbacks]);
+/** The 48 Package G rollover and pin files. Ground drag files are listed separately. */
+export const sharedMatFiles:readonly number[]=Object.freeze([...packageGMatFallbacks.keys()]);
+/** The 24 ground drag entry, loop and let-go files, ascending. */
+export const groundDragFiles:readonly number[]=Object.freeze([...groundDragFallbacks.keys()].sort((a,b)=>a-b));
 export const locomotionFiles:readonly number[]=Object.freeze([
   ...Array.from({length:7},(_,i)=>11737+i),...Array.from({length:42},(_,i)=>11752+i),
-  11795,11796,11835,11836,11839,11840,11841,11842,11846,11847,11860,11953,11954,12519,
+  11795,11796,11835,11836,11839,11840,11841,11842,11846,11847,11860,11953,11954,11955,11956,11958,12055,12519,
+  11745,11850,11851,11853,12109,12110,12111,12119,12120,12121,12122,12128,
+  12147,12148,12149,12150,12050,12052,12056,12057,12058,12059,12060,
+  12084,12085,12086,12087,12089,12090,12092,12093,12094,12095,12096,12097,12098,
+  11909,11910,11911,11912,11913,11914,11917,11918,11919,11920,
+  11902,11903,11921,11922,11923,11924,11925,11926,11927,11928,12559,
+  12003,12004,12005,12143,12144,
 ]);
 
 export interface ClipDefinition {
@@ -123,7 +168,7 @@ export interface ClipDefinition {
   readonly endCode:number;
   readonly endTurn:number;
   readonly locationCode:number|null;
-  readonly timingSource:"move-csv"|"engine-csv"|FallbackSource;
+  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback"|"mat-fallback"|"ring-position-fallback";
   readonly events:AnimationTiming|null;
   readonly placement:{ readonly translation:Vec3; readonly yaw:number; readonly status:string }|null;
 }
@@ -131,7 +176,8 @@ export interface ClipDefinition {
 /** The reason clipDefinition would reject a file, without throwing. */
 export function clipGap(file:number):"identity"|"timing"|null {
   if (!identities.has(file)) return "identity";
-  return animationTimings.has(file) || engineTiming.has(file) || fallbackTimings.has(file) ? null : "timing";
+  return animationTimings.has(file) || engineTiming.has(file) || grabFallbacks.has(file) || lockupFallbacks.has(file)
+    || recoveryFallbacks.has(file) || matFallbacks.has(file) || ringPositionFallbacks.has(file) ? null : "timing";
 }
 
 export function clipDefinition(file:number):ClipDefinition {
@@ -140,15 +186,21 @@ export function clipDefinition(file:number):ClipDefinition {
   if (gap==="timing") throw new Error(`Animation file ${file} has no gameplay timing`);
   const id=identities.get(file)!,clip=byId.get(id)!;
   const moveTiming=animationTimings.get(file),engine=engineTiming.get(file);
-  const stand=fallbackTimings.get(file);
+  const recovery=recoveryFallbacks.get(file);
+  const mat=matFallbacks.get(file);
+  const ringPosition=ringPositionFallbacks.get(file);
+  const lockup=lockupFallbacks.get(file);
+  const fallback=grabFallbacks.get(file) ?? lockup ?? recovery ?? mat ?? ringPosition;
   const p=clip.placement;
   return Object.freeze({
     file,id,path:`assets/animations/${clip.path}`,playedHalfFrames:clip.played_half_frames,
-    length:moveTiming?.length ?? (engine ? csvNumber(engine,"length_updates") : stand!.length),
-    endCode:moveTiming?.endCode ?? (engine ? csvNumber(engine,"end_code") : stand!.endCode),
-    endTurn:engineYaw(moveTiming?.endTurn ?? (engine ? csvNumber(engine,"end_turn_units")*360/4096 : stand!.endTurn)),
-    locationCode:moveTiming?.locationCode ?? null,
-    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : stand!.source,
+    length:moveTiming?.length ?? (engine ? csvNumber(engine,"length_updates") : fallback!.length),
+    endCode:moveTiming?.endCode ?? (engine ? csvNumber(engine,"end_code") : fallback!.endCode),
+    // Engine CSV turns use the opposite sign to glTF +Y yaw (§6, recovery source packet).
+    // Convert Package G's authored radian constants to the simulation's degree yaw.
+    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : lockup?.endTurn ?? recovery?.endTurn ?? ringPosition?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
+    locationCode:moveTiming?.locationCode ?? engineLocationCodes.get(file) ?? null,
+    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : ringPosition ? "ring-position-fallback" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockupFallbacks.has(file) ? "lockup-fallback" : "grab-fallback",
     events:moveTiming ?? null,
     placement:p ? Object.freeze({translation:Object.freeze({x:p.translation_m[0]*100,y:p.translation_m[1]*100,z:p.translation_m[2]*100}),yaw:p.yaw_degrees,status:p.status}) : null,
   });

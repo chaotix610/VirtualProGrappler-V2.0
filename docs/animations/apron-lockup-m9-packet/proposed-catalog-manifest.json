@@ -1,0 +1,1031 @@
+{
+ "status": "approved_by_user_2026-11-27_not_applied",
+ "package": "J - apron lock-ups 145-152, whip wall crash 21, over the top rope 112, apron corner, handling-state inventory",
+ "review_date": "2026-11-27",
+ "base_commit": "c4f69366",
+ "evidence": "docs/animations/apron-lockup-m9-packet.md; analysis.json (sections noted per entry); screenshots/*.jpg",
+ "rule_boundary": "Nothing here is applied. data/, src/, tests/, dist/ and the catalog are unchanged. Identities, CSV timing and GLB measurements are verified facts. Every placement, timing stand-in, end turn, anchor, contact rule and selector below is a VPG proposal; the user approved all packet recommendations on 2026-11-27, and each still needs an UNVERIFIED marker in code where no CSV row exists. No placement carries `raw`.",
+ "conventions": {
+  "units": "placements in metres (actor-local), contact distances in game units (1 unit = 1 cm)",
+  "axes": "+Y up; a clip starts facing +Z; rotate(v, yaw) right-handed about +Y; bearing = atan2(x, z)",
+  "placement": "receiver root relative to the actor root in actor-local metres plus a yaw (PairedMoves.prepare); y comes from the members' surfaces",
+  "engine_end_turn": "engine CSV: -end_turn_units * 360 / 4096; move CSV: 360 - a (a >= 180) else -a (cc155344, src/data/combat/timing.ts)",
+  "world": "ring side 0 (+Z): ropes z = 2.30 (band 0-1.30 m above the mat), apron 2.35-2.95 (1D track 2.65, tangential limit 1.78, box +-2.08), skirt 2.80, post (2.80, 2.80), floor y = 0, ring/apron y = 0.90; ring wall-sphere limit 2.00",
+  "anchor": "apron member on the track (0, 2.65) facing the ring (yaw 180); the ring member is derived from the placement",
+  "handoffs": "as-is = next clip frame 0 at the body root (AnimationPlayer); re-based = next frame-0 pelvis on the previous final pelvis (continueWith); headings 0/90/180/275",
+  "bvh_sets": "core = pelvis, lower-abdomen, upper-body, neck, head, upper legs on both bodies; grip = arm faces x other torso; hand = actor hand/forearm faces x any receiver face"
+ },
+ "animation_file_map_additions": [
+  {
+   "file": 11921,
+   "clipId": "lock-up-actor-kind-8",
+   "use": "apron lock-up loop, actor in the ring (slots 145-147)",
+   "decision": 1
+  },
+  {
+   "file": 11922,
+   "clipId": "lock-up-target-kind-8",
+   "use": "apron lock-up loop, receiver on the apron",
+   "decision": 1
+  },
+  {
+   "file": 11923,
+   "clipId": "lock-up-actor-kind-11",
+   "use": "kind-8 release, actor (ends in 12519)",
+   "decision": 1
+  },
+  {
+   "file": 11924,
+   "clipId": "lock-up-target-kind-11",
+   "use": "kind-8 release, apron receiver (ends in 11745)",
+   "decision": 1
+  },
+  {
+   "file": 11925,
+   "clipId": "lock-up-actor-kind-4",
+   "use": "apron lock-up loop, actor on the apron (slots 149-151)",
+   "decision": 2
+  },
+  {
+   "file": 11926,
+   "clipId": "lock-up-target-kind-4",
+   "use": "apron lock-up loop, receiver in the ring",
+   "decision": 2
+  },
+  {
+   "file": 11927,
+   "clipId": "lock-up-actor-kind-12",
+   "use": "kind-4 release, apron actor (ends on 12559 frame 0)",
+   "decision": 2
+  },
+  {
+   "file": 11928,
+   "clipId": "lock-up-target-kind-12",
+   "use": "kind-4 release, ring receiver (ends in 12519)",
+   "decision": 2
+  },
+  {
+   "file": 11902,
+   "clipId": "grapple-attempt-kind-5",
+   "use": "apron grapple attempt, weak (26 played half-frames)",
+   "decision": 4
+  },
+  {
+   "file": 11903,
+   "clipId": "grapple-attempt",
+   "use": "apron grapple attempt, strong (34 played half-frames; starts 4.1 cm from 11745)",
+   "decision": 4
+  }
+ ],
+ "not_mapped": [
+  {
+   "files": [
+    16829,
+    16830
+   ],
+   "reason": "record 721, sample-identical (BIN chunk) to Suplex to Inside 16825/16826; not in the four movesets",
+   "decision": 16
+  },
+  {
+   "files": [
+    16845,
+    16846
+   ],
+   "reason": "unreferenced Arm Breaker variants (16846 = 16842; 16845 differs from 16841 by up to 11.0 cm); no record, no timing",
+   "decision": 16
+  },
+  {
+   "files": [
+    16851,
+    16852
+   ],
+   "reason": "unnamed, unreferenced, no timing",
+   "decision": 16
+  },
+  {
+   "files": [
+    12006,
+    12007
+   ],
+   "reason": "sample-identical to 12003/12004 (same CSV rows); never needed",
+   "decision": 9
+  },
+  {
+   "files": [
+    12910
+   ],
+   "reason": "= 12126 (apron -> ring leap); not a fall despite its CSV used_by '112'",
+   "decision": 11
+  }
+ ],
+ "catalog_shared_pairs": [
+  {
+   "id": "lock-up-actor-kind-8",
+   "set": {
+    "role": "actor",
+    "pair": {
+     "target_id": "lock-up-target-kind-8",
+     "target_path": "shared/grappling/lock-up/lock-up-target-kind-8.glb"
+    }
+   },
+   "decision": 1
+  },
+  {
+   "id": "lock-up-target-kind-8",
+   "set": {
+    "role": "target",
+    "pair": {
+     "actor_id": "lock-up-actor-kind-8",
+     "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-8.glb"
+    },
+    "placement": {
+     "translation_m": [
+      0.0,
+      0,
+      0.73
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "likely"
+    }
+   },
+   "decision": 1
+  },
+  {
+   "id": "lock-up-actor-kind-11",
+   "set": {
+    "role": "actor",
+    "pair": {
+     "target_id": "lock-up-target-kind-11",
+     "target_path": "shared/grappling/lock-up/lock-up-target-kind-11.glb"
+    }
+   },
+   "decision": 1
+  },
+  {
+   "id": "lock-up-target-kind-11",
+   "set": {
+    "role": "target",
+    "pair": {
+     "actor_id": "lock-up-actor-kind-11",
+     "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-11.glb"
+    },
+    "placement": {
+     "translation_m": [
+      0.0,
+      0,
+      0.73
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "likely"
+    }
+   },
+   "decision": 1
+  },
+  {
+   "id": "lock-up-actor-kind-4",
+   "set": {
+    "role": "actor",
+    "pair": {
+     "target_id": "lock-up-target-kind-4",
+     "target_path": "shared/grappling/lock-up/lock-up-target-kind-4.glb"
+    }
+   },
+   "decision": 2
+  },
+  {
+   "id": "lock-up-target-kind-4",
+   "set": {
+    "role": "target",
+    "pair": {
+     "actor_id": "lock-up-actor-kind-4",
+     "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-4.glb"
+    },
+    "placement": {
+     "translation_m": [
+      0.0,
+      0,
+      0.85
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "likely"
+    }
+   },
+   "decision": 2
+  },
+  {
+   "id": "lock-up-actor-kind-12",
+   "set": {
+    "role": "actor",
+    "pair": {
+     "target_id": "lock-up-target-kind-12",
+     "target_path": "shared/grappling/lock-up/lock-up-target-kind-12.glb"
+    }
+   },
+   "decision": 2
+  },
+  {
+   "id": "lock-up-target-kind-12",
+   "set": {
+    "role": "target",
+    "pair": {
+     "actor_id": "lock-up-actor-kind-12",
+     "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-12.glb"
+    },
+    "placement": {
+     "translation_m": [
+      0.0,
+      0,
+      0.85
+     ],
+     "yaw_degrees": 180.0,
+     "rotation_xyzw": [
+      0,
+      1.0,
+      0,
+      0.0
+     ],
+     "status": "likely"
+    }
+   },
+   "decision": 2
+  }
+ ],
+ "schema_exception": {
+  "decision": 1,
+  "proposed_def": "shared_package_j_pair",
+  "ids": [
+   "lock-up-actor-kind-8",
+   "lock-up-target-kind-8",
+   "lock-up-actor-kind-11",
+   "lock-up-target-kind-11",
+   "lock-up-actor-kind-4",
+   "lock-up-target-kind-4",
+   "lock-up-actor-kind-12",
+   "lock-up-target-kind-12"
+  ],
+  "rule": "as shared_package_i_pair: pair required; targets require placement without `raw`; actors carry none"
+ },
+ "move_placements": [
+  {
+   "move": "Club to Chest",
+   "target_file": 16828,
+   "target_clip": "club-to-chest-target",
+   "actor_file": 16827,
+   "slots": "145: Rock, Austin, Undertaker, Kane",
+   "role": "move",
+   "continues": "kind-8 lock-up [0, 0, 0.73] / 180",
+   "placement": {
+    "translation_m": [
+     -0.01,
+     0,
+     0.72
+    ],
+    "yaw_degrees": 177.0,
+    "rotation_xyzw": [
+     0,
+     0.999657325,
+     0,
+     0.0261769483
+    ],
+    "status": "hypothesis"
+   },
+   "apply": "now (sandbox movesets)",
+   "decision": 5
+  },
+  {
+   "move": "Suplex to Inside",
+   "target_file": 16826,
+   "target_clip": "suplex-to-inside-grapple-to-apron-target",
+   "actor_file": 16825,
+   "slots": "146: Rock, Austin, Undertaker, Kane",
+   "role": "move",
+   "continues": "kind-8 lock-up [0, 0, 0.73] / 180",
+   "placement": {
+    "translation_m": [
+     0.0,
+     0,
+     0.73
+    ],
+    "yaw_degrees": -178.0,
+    "rotation_xyzw": [
+     0,
+     -0.9998476952,
+     0,
+     0.0174524064
+    ],
+    "status": "hypothesis"
+   },
+   "apply": "now (sandbox movesets)",
+   "decision": 5
+  },
+  {
+   "move": "Suplex to Inside, reversal into ring (record 721)",
+   "target_file": 16830,
+   "target_clip": "suplex-to-inside-suplex-reversal-into-ring-target",
+   "actor_file": 16829,
+   "slots": "unassigned in the four movesets",
+   "role": "move",
+   "continues": "kind-8 lock-up [0, 0, 0.73] / 180",
+   "placement": {
+    "translation_m": [
+     0.0,
+     0,
+     0.73
+    ],
+    "yaw_degrees": -178.0,
+    "rotation_xyzw": [
+     0,
+     -0.9998476952,
+     0,
+     0.0174524064
+    ],
+    "status": "hypothesis"
+   },
+   "apply": "not applied: sample-identical copy of Suplex to Inside (decision 16)",
+   "decision": 5
+  },
+  {
+   "move": "Arm Breaker",
+   "target_file": 16842,
+   "target_clip": "arm-breaker-apron-strong-grapple-target",
+   "actor_file": 16841,
+   "slots": "149: Rock",
+   "role": "move",
+   "continues": "kind-4 lock-up [0, 0, 0.85] / 180",
+   "placement": {
+    "translation_m": [
+     -0.01,
+     0,
+     0.76
+    ],
+    "yaw_degrees": 178.0,
+    "rotation_xyzw": [
+     0,
+     0.9998476952,
+     0,
+     0.0174524064
+    ],
+    "status": "hypothesis"
+   },
+   "apply": "now (sandbox movesets)",
+   "decision": 5
+  },
+  {
+   "move": "Guillotine",
+   "target_file": 16840,
+   "target_clip": "guillotine-apron-strong-grapple-target",
+   "actor_file": 16839,
+   "slots": "149: Austin, Undertaker, Kane; 150: Rock",
+   "role": "move",
+   "continues": "kind-4 lock-up [0, 0, 0.85] / 180",
+   "placement": {
+    "translation_m": [
+     -0.01,
+     0,
+     0.84
+    ],
+    "yaw_degrees": 180.0,
+    "rotation_xyzw": [
+     0,
+     1.0,
+     0,
+     0.0
+    ],
+    "status": "hypothesis"
+   },
+   "apply": "now (sandbox movesets)",
+   "decision": 5
+  },
+  {
+   "move": "Guillotine Drop",
+   "target_file": 16838,
+   "target_clip": "guillotine-drop-target",
+   "actor_file": 16837,
+   "slots": "150: Austin, Undertaker, Kane",
+   "role": "move",
+   "continues": "kind-4 lock-up [0, 0, 0.85] / 180",
+   "placement": {
+    "translation_m": [
+     -0.01,
+     0,
+     0.76
+    ],
+    "yaw_degrees": 180.0,
+    "rotation_xyzw": [
+     0,
+     1.0,
+     0,
+     0.0
+    ],
+    "status": "hypothesis"
+   },
+   "apply": "now (sandbox movesets)",
+   "decision": 5
+  },
+  {
+   "move": "Chokeslam to Outside",
+   "target_file": 16854,
+   "target_clip": "chokeslam-to-outside-target",
+   "actor_file": 16853,
+   "slots": "151: Undertaker",
+   "role": "move",
+   "continues": "kind-4 lock-up [0, 0, 0.85] / 180",
+   "placement": {
+    "translation_m": [
+     0.01,
+     0,
+     0.85
+    ],
+    "yaw_degrees": -177.0,
+    "rotation_xyzw": [
+     0,
+     -0.999657325,
+     0,
+     0.0261769483
+    ],
+    "status": "hypothesis"
+   },
+   "apply": "now (sandbox movesets)",
+   "decision": 5
+  },
+  {
+   "move": "Suplex to Outside",
+   "target_file": 16844,
+   "target_clip": "suplex-to-outside-target",
+   "actor_file": 16843,
+   "slots": "category survey (not in the four movesets)",
+   "role": "move",
+   "continues": "kind-4 lock-up [0, 0, 0.85] / 180",
+   "placement": {
+    "translation_m": [
+     -0.02,
+     0,
+     0.78
+    ],
+    "yaw_degrees": 177.0,
+    "rotation_xyzw": [
+     0,
+     0.999657325,
+     0,
+     0.0261769483
+    ],
+    "status": "hypothesis"
+   },
+   "apply": "with the first roster that uses it",
+   "decision": 5
+  },
+  {
+   "move": "Powerbomb to Outside",
+   "target_file": 16856,
+   "target_clip": "powerbomb-to-outside-target",
+   "actor_file": 16855,
+   "slots": "category survey",
+   "role": "move",
+   "continues": "kind-4 lock-up [0, 0, 0.85] / 180",
+   "placement": {
+    "translation_m": [
+     0.0,
+     0,
+     0.75
+    ],
+    "yaw_degrees": -177.0,
+    "rotation_xyzw": [
+     0,
+     -0.999657325,
+     0,
+     0.0261769483
+    ],
+    "status": "hypothesis"
+   },
+   "apply": "with the first roster that uses it",
+   "decision": 5
+  },
+  {
+   "move": "Tiger Driver to Outside",
+   "target_file": 16858,
+   "target_clip": "tiger-driver-to-outside-target",
+   "actor_file": 16857,
+   "slots": "category survey",
+   "role": "move",
+   "continues": "kind-4 lock-up [0, 0, 0.85] / 180",
+   "placement": {
+    "translation_m": [
+     -0.01,
+     0,
+     0.76
+    ],
+    "yaw_degrees": -180.0,
+    "rotation_xyzw": [
+     0,
+     -1.0,
+     0,
+     0.0
+    ],
+    "status": "hypothesis"
+   },
+   "apply": "with the first roster that uses it",
+   "decision": 5
+  },
+  {
+   "move": "Sunset Flip Over Ropes",
+   "target_file": 16836,
+   "target_clip": "sunset-flip-over-ropes-target",
+   "actor_file": 16835,
+   "slots": "category survey",
+   "role": "move",
+   "continues": "kind-4 lock-up [0, 0, 0.85] / 180",
+   "placement": {
+    "translation_m": [
+     -0.01,
+     0,
+     0.84
+    ],
+    "yaw_degrees": -179.0,
+    "rotation_xyzw": [
+     0,
+     -0.9999619231,
+     0,
+     0.0087265355
+    ],
+    "status": "hypothesis"
+   },
+   "apply": "with the first roster that uses it",
+   "decision": 5
+  },
+  {
+   "move": "Praying Rope Walk",
+   "target_file": 16848,
+   "target_clip": "praying-rope-walk-target",
+   "actor_file": 16847,
+   "slots": "category survey (part 1)",
+   "role": "move",
+   "continues": "kind-4 lock-up [0, 0, 0.85] / 180",
+   "placement": {
+    "translation_m": [
+     -0.01,
+     0,
+     0.85
+    ],
+    "yaw_degrees": 180.0,
+    "rotation_xyzw": [
+     0,
+     1.0,
+     0,
+     0.0
+    ],
+    "status": "hypothesis"
+   },
+   "apply": "with the first roster that uses it",
+   "decision": 5
+  },
+  {
+   "move": "Suplex Reverse",
+   "target_file": 16832,
+   "target_clip": "suplex-reverse-target",
+   "actor_file": 16831,
+   "slots": "148: Rock, Austin (defender on the apron)",
+   "role": "counter",
+   "continues": "kind-8 lock-up [0, 0, 0.73] / 180",
+   "placement": {
+    "translation_m": [
+     -0.01,
+     0,
+     0.72
+    ],
+    "yaw_degrees": -179.0,
+    "rotation_xyzw": [
+     0,
+     -0.9999619231,
+     0,
+     0.0087265355
+    ],
+    "status": "hypothesis"
+   },
+   "apply": "now (sandbox movesets)",
+   "decision": 6
+  },
+  {
+   "move": "Suplex Reverse to Outside",
+   "target_file": 16834,
+   "target_clip": "suplex-reverse-to-outside-target",
+   "actor_file": 16833,
+   "slots": "148: Undertaker, Kane (defender on the apron)",
+   "role": "counter",
+   "continues": "kind-8 lock-up [0, 0, 0.73] / 180",
+   "placement": {
+    "translation_m": [
+     0.01,
+     0,
+     0.73
+    ],
+    "yaw_degrees": 180.0,
+    "rotation_xyzw": [
+     0,
+     1.0,
+     0,
+     0.0
+    ],
+    "status": "hypothesis"
+   },
+   "apply": "now (sandbox movesets)",
+   "decision": 6
+  },
+  {
+   "move": "Suplex Reversal to Inside",
+   "target_file": 16860,
+   "target_clip": "suplex-reversal-to-inside-target",
+   "actor_file": 16859,
+   "slots": "152: Rock, Austin, Undertaker, Kane (defender in the ring)",
+   "role": "counter",
+   "continues": "kind-4 lock-up [0, 0, 0.85] / 180",
+   "placement": {
+    "translation_m": [
+     0.0,
+     0,
+     0.82
+    ],
+    "yaw_degrees": -178.0,
+    "rotation_xyzw": [
+     0,
+     -0.9998476952,
+     0,
+     0.0174524064
+    ],
+    "status": "hypothesis"
+   },
+   "apply": "now (sandbox movesets)",
+   "decision": 6
+  }
+ ],
+ "timing_stand_ins": [
+  {
+   "file": 11921,
+   "length_updates": 30,
+   "end_code": 0,
+   "loop": true,
+   "rootMotion": false,
+   "decision": 1,
+   "source": "UNVERIFIED: no CSV row; GLB played half-frames (30)"
+  },
+  {
+   "file": 11922,
+   "length_updates": 30,
+   "end_code": 0,
+   "loop": true,
+   "rootMotion": false,
+   "decision": 1,
+   "source": "UNVERIFIED: no CSV row; GLB played half-frames (30)"
+  },
+  {
+   "file": 11923,
+   "length_updates": 16,
+   "end_code": 1,
+   "endTurn": 0,
+   "rootMotion": true,
+   "decision": 1,
+   "source": "UNVERIFIED: no CSV row; GLB played half-frames (16)"
+  },
+  {
+   "file": 11924,
+   "length_updates": 33,
+   "end_code": 1,
+   "endTurn": 0,
+   "rootMotion": true,
+   "next_idle": 11745,
+   "decision": 1,
+   "source": "UNVERIFIED: no CSV row; GLB played half-frames (33)"
+  },
+  {
+   "file": 11925,
+   "length_updates": 30,
+   "end_code": 0,
+   "loop": true,
+   "rootMotion": false,
+   "decision": 2,
+   "source": "UNVERIFIED: no CSV row; GLB played half-frames (30)"
+  },
+  {
+   "file": 11926,
+   "length_updates": 30,
+   "end_code": 0,
+   "loop": true,
+   "rootMotion": false,
+   "decision": 2,
+   "source": "UNVERIFIED: no CSV row; GLB played half-frames (30)"
+  },
+  {
+   "file": 11927,
+   "length_updates": 40,
+   "end_code": 1,
+   "endTurn": 0,
+   "rootMotion": true,
+   "continuation": "12559 (CSV: 13 updates, end 1 -> 48), re-based, then 11745",
+   "decision": 2,
+   "source": "UNVERIFIED: no CSV row; GLB played half-frames (40)"
+  },
+  {
+   "file": 11928,
+   "length_updates": 34,
+   "end_code": 1,
+   "endTurn": 0,
+   "rootMotion": true,
+   "decision": 2,
+   "source": "UNVERIFIED: no CSV row; GLB played half-frames (34)"
+  },
+  {
+   "file": 11902,
+   "length_updates": 26,
+   "grab_window": [
+    8,
+    10
+   ],
+   "end_code": 1,
+   "rootMotion": true,
+   "decision": 4,
+   "source": "UNVERIFIED: no CSV row; GLB played half-frames (26)"
+  },
+  {
+   "file": 11903,
+   "length_updates": 34,
+   "grab_window": [
+    17,
+    19
+   ],
+   "end_code": 1,
+   "rootMotion": true,
+   "decision": 4,
+   "source": "UNVERIFIED: no CSV row; GLB played half-frames (34)"
+  }
+ ],
+ "engine_location_codes": [
+  {
+   "file": 12143,
+   "code": 2,
+   "why": "falls 1.70 m to the floor beyond the apron (pelvis ends z 4.06 at a 2.00 start)",
+   "decision": 10
+  },
+  {
+   "file": 12144,
+   "code": 2,
+   "why": "falls 1.66 m to the floor (pelvis ends z 4.01)",
+   "decision": 10
+  },
+  {
+   "file": 12145,
+   "code": 3,
+   "why": "lands standing on the apron level (no drop)",
+   "decision": 11,
+   "selected": false
+  },
+  {
+   "file": 12146,
+   "code": 3,
+   "why": "lands standing on the apron level (no drop)",
+   "decision": 11,
+   "selected": false
+  },
+  {
+   "file": 12152,
+   "code": 3,
+   "why": "lies across the apron (pelvis z 2.74), legs under the bottom rope",
+   "decision": 11,
+   "selected": false
+  }
+ ],
+ "verified_timing_in_scope": {
+  "12003": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 49,
+   "end_code": 4,
+   "engine_end_turn_deg": 0.0,
+   "csv_end_turn_units": 0
+  },
+  "12004": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 25,
+   "end_code": 1,
+   "engine_end_turn_deg": 0.0,
+   "csv_end_turn_units": 0
+  },
+  "12005": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 11,
+   "end_code": 0,
+   "engine_end_turn_deg": 0.0,
+   "csv_end_turn_units": 0
+  },
+  "12143": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 40,
+   "end_code": 21,
+   "engine_end_turn_deg": 101.25,
+   "csv_end_turn_units": -1152
+  },
+  "12144": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 42,
+   "end_code": 20,
+   "engine_end_turn_deg": -89.65,
+   "csv_end_turn_units": 1020
+  },
+  "12145": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 75,
+   "end_code": 4,
+   "engine_end_turn_deg": 180.0,
+   "csv_end_turn_units": -2048
+  },
+  "12146": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 78,
+   "end_code": 4,
+   "engine_end_turn_deg": 0.0,
+   "csv_end_turn_units": 0
+  },
+  "12151": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 27,
+   "end_code": 21,
+   "engine_end_turn_deg": -74.88,
+   "csv_end_turn_units": 852
+  },
+  "12152": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 29,
+   "end_code": 21,
+   "engine_end_turn_deg": 60.12,
+   "csv_end_turn_units": -684
+  },
+  "12908": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 32,
+   "end_code": 21,
+   "engine_end_turn_deg": 90.0,
+   "csv_end_turn_units": -1024
+  },
+  "12909": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 40,
+   "end_code": 29,
+   "engine_end_turn_deg": 79.8,
+   "csv_end_turn_units": -908
+  },
+  "12911": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 48,
+   "end_code": 20,
+   "engine_end_turn_deg": 110.04,
+   "csv_end_turn_units": -1252
+  },
+  "12162": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 100,
+   "end_code": 4,
+   "engine_end_turn_deg": -110.04,
+   "csv_end_turn_units": 1252
+  },
+  "12163": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 100,
+   "end_code": 4,
+   "engine_end_turn_deg": -20.04,
+   "csv_end_turn_units": 228
+  },
+  "13054": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 25,
+   "end_code": 20,
+   "engine_end_turn_deg": -19.69,
+   "csv_end_turn_units": 224
+  },
+  "13055": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 33,
+   "end_code": 21,
+   "engine_end_turn_deg": 0.0,
+   "csv_end_turn_units": 0
+  },
+  "13058": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 31,
+   "end_code": 20,
+   "engine_end_turn_deg": -44.65,
+   "csv_end_turn_units": 508
+  },
+  "13059": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 31,
+   "end_code": 20,
+   "engine_end_turn_deg": 135.35,
+   "csv_end_turn_units": -1540
+  },
+  "12559": {
+   "source": "nm-engine-animations.csv (verified)",
+   "length_updates": 13,
+   "end_code": 1,
+   "engine_end_turn_deg": 0.0,
+   "csv_end_turn_units": 0
+  }
+ },
+ "rules": {
+  "apron_lockup_contact": {
+   "decision": 4,
+   "ring_grabber": "11892/11893 may target a wrestler on the apron (LOCATION.APRON) -> hold.defenderOnApron",
+   "apron_grabber": "11902 weak / 11903 strong from the apron against a ring target -> hold.attackerOnApron",
+   "pelvis_cap_units": 96,
+   "positioning": "apron member keeps its 1D-track anchor (z 2.65, facing the ring); the ring member is moved to anchor - rotate(P) (ring member root 1.92 kind 8 / 1.80 kind 4, inside the 2.00 wall-sphere limit)"
+  },
+  "release_handoff": {
+   "decision": 3,
+   "mode": "re-based (continueWith)",
+   "stances": {
+    "ring": 12519,
+    "apron": 11745
+   }
+  },
+  "move_surfaces": {
+   "decision": 7,
+   "rule": "placement x/z/yaw only; base y from each member's location; CSV location codes and engine end turns (cc155344) at the clip end"
+  },
+  "empty_slots": {
+   "decision": 8,
+   "rule": "147 (all four) and 151 (Rock, Austin, Kane) have no move: the special pick falls back to nothing (explicit no-op)"
+  },
+  "state_21": {
+   "decision": 9,
+   "trigger": "whipped runner's pelvis within 1.00 m of a solid outside wall plane (UNVERIFIED stand-in; authored clearance 0.98 m)",
+   "chain": "11839 -> 12005 (11) -> 12004 (25, code 1 -> 48) or 12003 (49, code 4 -> 50, stun type 4), re-based"
+  },
+  "state_112": {
+   "decision": 10,
+   "clips": {
+    "forward (facing the ropes)": 12143,
+    "backward (facing the ring)": 12144
+   },
+   "location_code": 2,
+   "end_turns": "CSV (verified)",
+   "start": "ring member at the wall-sphere limit"
+  },
+  "apron_corner": {
+   "decision": 12,
+   "path": "L path along both 1D tracks through (2.65, 2.65) at 3.0 u/update, yaw 180 -> 90 interpolated over the corner leg, side-step walk clips, no post collision for the apron member",
+   "run_at_limit": "existing apron climb (12093/12094) -> perch 12092 -> outside climb-down 12097/12098"
+  }
+ },
+ "deferred": [
+  {
+   "item": "states 58/59, 60/61",
+   "decision": 13,
+   "candidates": [
+    12061,
+    12062,
+    12063,
+    12064,
+    12065,
+    12066,
+    12067,
+    12068,
+    12069,
+    12070,
+    12071,
+    12072,
+    12073
+   ],
+   "why": "uncatalogued, no timing rows, pairing not unique, no selector"
+  },
+  {
+   "item": "states 89/90 (carries)",
+   "decision": 14,
+   "evidence": "main record lifts from the front lock-up; continuation (master + 1, repeat) loops at zero travel",
+   "why": "arrival / finish and travel speed untraced"
+  },
+  {
+   "item": "112 kinds 5, 7, 8, 9 and 13054-13061",
+   "decision": 11,
+   "why": "need starts beyond the rope plane (2.50-2.94 m) or have no 0.90 m drop"
+  },
+  {
+   "item": "corner climbs 12099/12100, 12101/12102 and corner whips 11991-11994",
+   "decision": 15,
+   "why": "out of Package J scope; carried forward"
+  }
+ ]
+}

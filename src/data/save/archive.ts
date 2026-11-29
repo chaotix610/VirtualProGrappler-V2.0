@@ -6,24 +6,33 @@
  * module participates in the larger data → rules → presentation pipeline.
  */
 import JSZip from "jszip";
+import { PLAYER_SLOTS, defaultPlayerMappings, type PlayerControlMappings, type PlayerSlot } from "../controls";
 import packageInfo from "../../../package.json";
-import { COMPONENTS, FORMAT_VERSION, LIMITS, copy, type BackupImageEntry, type BackupManifest, type BackupSnapshot, type Component, type ImageInfo, type LibraryImage } from "./types";
-import { validateManifest, validateManifestV1, validateSave, validateSettings } from "./validation";
+import { emptyProgress } from "./progress";
+import { COMPONENTS, FORMAT_VERSION, LIMITS, backupFileCount, copy, type BackupImageEntry, type BackupManifest, type ReadableBackupManifest, type BackupSnapshot, type Component, type ImageInfo, type LibraryImage } from "./types";
+import { validateControls, validateManifest, validateManifestV1, validateManifestV2ControlsV1, validateManifestV2ControlsV2, validateManifestV3, validateProgressPayload, validateRestoredWrestlers, validateSave, validateSettings, validateUnlockablesPayload } from "./validation";
 import { sha256Hex, sniffImage } from "./images";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
+const LEGACY_CONTROLS_PATH = "data/settings/controls.json";
+const controlsPath = (slot: PlayerSlot) => `data/settings/controls/p${slot + 1}.json`;
 const LIBRARY_PATH = "data/images/library.json";
+const PROGRESS_PATH = "state/progress.json";
+const UNLOCKABLES_PATH = "state/unlockables.json";
 const EXTENSIONS = { "image/png": "png", "image/jpeg": "jpg" } as const;
 const JSON_NAME = /^[a-zA-Z0-9_./-]+\.json$/;
 const IMAGE_NAME = /^assets\/images\/[a-f0-9]{64}\.(png|jpg)$/;
 
 function imagePath(image: ImageInfo): string { return `assets/images/${image.id}.${EXTENSIONS[image.mime]}`; }
+const wrestlerPath = (id: string) => `data/characters/wrestlers/${id}.json`;
+const wrestlerEditPath = (id: string) => `data/characters/edits/${id}.json`;
 
 export async function encodeBackup(snapshot: BackupSnapshot): Promise<Uint8Array> {
   validateSave(snapshot.save);
   validateSettings(snapshot.settings);
+  if (backupFileCount(snapshot.save) > LIMITS.entries) throw new Error("Save exceeds backup entry limits.");
   const zip = new JSZip();
   const entries: BackupManifest["entries"] = [];
   let total = 0;
@@ -31,16 +40,21 @@ export async function encodeBackup(snapshot: BackupSnapshot): Promise<Uint8Array
     const bytes = encoder.encode(JSON.stringify(value));
     total += bytes.byteLength;
     if (bytes.byteLength > LIMITS.entryBytes || total > LIMITS.jsonBytes) throw new Error("Save exceeds backup size limits.");
-    entries.push({ path, component, schemaVersion: 1, byteLength: bytes.byteLength });
+    entries.push({ path, component, schemaVersion: COMPONENTS[component], byteLength: bytes.byteLength });
     zip.file(path, bytes, { createFolders: false });
   };
-  add("data/settings/controls.json", "controls", snapshot.settings.controls);
+  for (const slot of PLAYER_SLOTS) add(controlsPath(slot), "controls", snapshot.settings.controls[slot]);
   add("data/settings/audio.json", "audio", snapshot.settings.audio);
   add("data/settings/preferences.json", "preferences", snapshot.settings.preferences);
   for (const arena of snapshot.save.arenas) add(`data/environments/arenas/${arena.id}.json`, "arenas", arena);
   for (const draft of snapshot.save.drafts) add(`drafts/arenas/${draft.id}.json`, "drafts", draft);
   // The whole library goes, including images nothing uses yet.
   add(LIBRARY_PATH, "images", snapshot.save.images);
+  const { unlockables, ...progressPayload } = snapshot.save.progress;
+  add(PROGRESS_PATH, "progress", progressPayload);
+  add(UNLOCKABLES_PATH, "progress", unlockables);
+  for (const record of snapshot.save.wrestlers) add(wrestlerPath(record.id), "wrestlers", record);
+  for (const record of snapshot.save.bundledWrestlerEdits) add(wrestlerEditPath(record.id), "wrestlers", record);
   for (const image of snapshot.save.images) {
     const blob = snapshot.images.get(image.id);
     if (!blob) throw new Error(`Imported image “${image.name}” has no bytes to back up.`);
@@ -60,7 +74,7 @@ export async function encodeBackup(snapshot: BackupSnapshot): Promise<Uint8Array
   };
   validateManifest(manifest);
   const manifestBytes = encoder.encode(JSON.stringify(manifest));
-  if (manifestBytes.length > LIMITS.entryBytes || entries.length + 1 > LIMITS.entries) throw new Error("Save exceeds backup entry limits.");
+  if (manifestBytes.length > LIMITS.entryBytes || total + manifestBytes.length > LIMITS.jsonBytes) throw new Error("Save exceeds backup entry limits.");
   zip.file("save.json", manifestBytes, { createFolders: false });
   const bytes = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
   if (bytes.length > LIMITS.archiveBytes) throw new Error("Save exceeds backup archive limit.");
@@ -167,20 +181,34 @@ function extract(file: JSZip.JSZipObject, entry: ZipEntry): Promise<Uint8Array<A
   });
 }
 
-/**
- * Version 1 predates imported images. Its manifest is validated against its
- * own frozen schema and then read as a current one with an empty library.
- */
-function migrateManifest(value: unknown): BackupManifest {
-  if ((value as { formatVersion?: unknown } | null)?.formatVersion === 1) {
+function readManifest(value: unknown): ReadableBackupManifest {
+  const header = value as { formatVersion?: unknown; components?: Record<string, unknown> } | null;
+  if (header?.formatVersion === 1) {
     validateManifestV1(value);
-    return { ...(value as BackupManifest), formatVersion: FORMAT_VERSION, components: COMPONENTS };
+  } else if (header?.formatVersion === 2 && header.components?.controls === 1) {
+    validateManifestV2ControlsV1(value);
+  } else if (header?.formatVersion === 2 && header.components?.controls === 2) {
+    validateManifestV2ControlsV2(value);
+  } else if (header?.formatVersion === 3) {
+    validateManifestV3(value);
+  } else if (header?.formatVersion === FORMAT_VERSION) {
+    if (header.components && typeof header.components === "object" && !Array.isArray(header.components)) {
+      for (const [component, version] of Object.entries(header.components)) {
+        if (!Object.hasOwn(COMPONENTS, component) || version !== COMPONENTS[component as Component]) {
+          throw new Error(`Unsupported backup manifest component ${component}@${String(version)}. Update the application before restoring this backup.`);
+        }
+      }
+    }
+    validateManifest(value);
+  } else if (typeof header?.formatVersion === "number" && header.formatVersion > FORMAT_VERSION) {
+    throw new Error(`Unsupported backup manifest formatVersion ${header.formatVersion}. Update the application before restoring this backup.`);
+  } else {
+    validateManifest(value);
   }
-  validateManifest(value);
-  return value;
+  return value as ReadableBackupManifest;
 }
 
-export async function decodeBackup(bytes: Uint8Array): Promise<{ snapshot: BackupSnapshot; manifest: BackupManifest }> {
+export async function decodeBackup(bytes: Uint8Array): Promise<{ snapshot: BackupSnapshot; manifest: ReadableBackupManifest }> {
   const directory = inspectZip(bytes);
   const zip = await JSZip.loadAsync(bytes, { createFolders: false, checkCRC32: false });
   const raw = async (name: string): Promise<Uint8Array<ArrayBuffer>> => {
@@ -190,15 +218,26 @@ export async function decodeBackup(bytes: Uint8Array): Promise<{ snapshot: Backu
     return extract(file, entry);
   };
   const read = async (name: string): Promise<unknown> => JSON.parse(decoder.decode(await raw(name)));
-  const original = await read("save.json");
-  const legacy = (original as { formatVersion?: unknown } | null)?.formatVersion === 1;
-  const manifest = migrateManifest(original);
+  const manifest = readManifest(await read("save.json"));
+  if (manifest.formatVersion < 4 && (directory.length > 192 || directory.some(entry => !entry.image && entry.size > 64 * 1024))) {
+    throw new Error("Backup exceeds its format's entry limits.");
+  }
+  const controlsV1 = manifest.components.controls === 1;
+  const hasProgress = manifest.formatVersion >= 3;
+  const controlPaths = new Set(controlsV1 ? [LEGACY_CONTROLS_PATH] : PLAYER_SLOTS.map(controlsPath));
+  const progressPaths = new Set(hasProgress ? [PROGRESS_PATH, UNLOCKABLES_PATH] : []);
   const expected = new Set(["save.json"]);
   for (const entry of manifest.entries) {
+    const version = (manifest.components as Partial<Record<Component, number>>)[entry.component];
+    if (entry.schemaVersion !== version) throw new Error("Backup entry version differs from its component.");
+    if (entry.component === "controls" && !controlPaths.delete(entry.path)) throw new Error("Unexpected backup controls path.");
+    if (entry.component === "progress" && !progressPaths.delete(entry.path)) throw new Error("Unexpected backup progress path.");
     if (expected.has(entry.path)) throw new Error("Duplicate backup inventory entry.");
     expected.add(entry.path);
     if (directory.find((file) => file.name === entry.path)?.size !== entry.byteLength) throw new Error("Backup inventory size differs from ZIP directory.");
   }
+  if (controlPaths.size) throw new Error("Backup controls are missing.");
+  if (progressPaths.size) throw new Error("Backup progress data is missing.");
   if (directory.length !== expected.size || directory.some((entry) => !expected.has(entry.name))) throw new Error("Unexpected or missing backup files.");
   const records = new Map<string, unknown>();
   const inventory = new Map<string, BackupImageEntry>();
@@ -213,16 +252,48 @@ export async function decodeBackup(bytes: Uint8Array): Promise<{ snapshot: Backu
     inventory.set(entry.id, entry);
     images.set(entry.id, new Blob([data], { type: entry.mime }));
   }
+  let controls: PlayerControlMappings;
+  if (controlsV1) {
+    const p1 = records.get(LEGACY_CONTROLS_PATH);
+    validateControls(p1, "P1 Controls");
+    controls = defaultPlayerMappings(p1);
+  } else {
+    controls = {} as PlayerControlMappings;
+    for (const slot of PLAYER_SLOTS) {
+      const profile = records.get(controlsPath(slot));
+      validateControls(profile, `P${slot + 1} Controls`);
+      controls[slot] = profile;
+    }
+  }
   const settings = {
-    controls: records.get("data/settings/controls.json"), audio: records.get("data/settings/audio.json"),
+    controls, audio: records.get("data/settings/audio.json"),
     preferences: records.get("data/settings/preferences.json"),
   };
   validateSettings(settings);
-  const save: BackupSnapshot["save"] = { ...copy(manifest.save), arenas: [], drafts: [], images: [] };
-  if (!legacy && !records.has(LIBRARY_PATH)) throw new Error("Backup image library is missing.");
+  const save: BackupSnapshot["save"] = {
+    ...copy(manifest.save), arenas: [], drafts: [], images: [], progress: emptyProgress(), wrestlers: [], bundledWrestlerEdits: [],
+  };
+  if (manifest.formatVersion >= 2 && !records.has(LIBRARY_PATH)) throw new Error("Backup image library is missing.");
+  if (hasProgress) {
+    const progressPayload = records.get(PROGRESS_PATH);
+    const unlockablesPayload = records.get(UNLOCKABLES_PATH);
+    validateProgressPayload(progressPayload);
+    validateUnlockablesPayload(unlockablesPayload);
+    save.progress = {
+      exhibition: progressPayload.exhibition,
+      unlockables: unlockablesPayload,
+      championship: progressPayload.championship,
+      survival: progressPayload.survival,
+      currency: progressPayload.currency,
+    };
+  }
   for (const entry of manifest.entries) {
-    if ("id" in entry) continue;
-    const value = records.get(entry.path) as { id?: string };
+    if ("id" in entry || entry.component === "controls") continue;
+    if (entry.component === "progress") {
+      if (entry.path !== PROGRESS_PATH && entry.path !== UNLOCKABLES_PATH) throw new Error("Backup component path/record id mismatch.");
+      continue;
+    }
+    const value = records.get(entry.path) as { id?: string; source?: string } | null | undefined;
     let correctPath: string;
     if (entry.component === "arenas") {
       correctPath = `data/environments/arenas/${value?.id}.json`;
@@ -233,10 +304,19 @@ export async function decodeBackup(bytes: Uint8Array): Promise<{ snapshot: Backu
     } else if (entry.component === "images") {
       correctPath = LIBRARY_PATH;
       save.images = value as unknown as LibraryImage[];
+    } else if (entry.component === "wrestlers") {
+      if (value?.source === "user" && typeof value.id === "string") {
+        correctPath = wrestlerPath(value.id);
+        save.wrestlers.push(value as BackupSnapshot["save"]["wrestlers"][number]);
+      } else if (value?.source === "bundled_edit" && typeof value.id === "string") {
+        correctPath = wrestlerEditPath(value.id);
+        save.bundledWrestlerEdits.push(value as BackupSnapshot["save"]["bundledWrestlerEdits"][number]);
+      } else throw new Error("Backup wrestler path/record id mismatch.");
     } else correctPath = `data/settings/${entry.component}.json`;
     if (correctPath !== entry.path) throw new Error("Backup component path/record id mismatch.");
   }
   validateSave(save);
+  await validateRestoredWrestlers(save);
   // The library and the image inventory must describe the same bytes, one for one.
   if (save.images.length !== inventory.size) throw new Error("Backup image library and files differ.");
   for (const image of save.images) {

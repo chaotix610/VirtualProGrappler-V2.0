@@ -5,10 +5,20 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import catalog from "#data/animations/animations.json";
 import { requireAsset } from "../assets";
 import { jointHitRadius } from "@/game/combat/strikeGeometry";
 import type { ClipBytes } from "./animations";
+import { COMBAT_MODEL_ROOT_SCALE, jointNames, modelBoneNames } from "./skeleton";
+
+/**
+ * `rootScale` requests normalized radii: the model's authored root scale is
+ * replaced by this metres-per-unit scale and its root yaw is undone, exactly
+ * like `CombatCharacterRig`'s normalization wrapper. Omit it for raw
+ * authored-space diagnostics.
+ */
+export interface HitRadiiOptions {
+  readonly rootScale?: number;
+}
 
 interface Node {name?:string;children?:number[];translation?:number[];rotation?:number[];scale?:number[];matrix?:number[];mesh?:number;skin?:number}
 interface Document {
@@ -19,9 +29,6 @@ interface Document {
   bufferViews:{buffer:number;byteOffset?:number;byteLength:number;byteStride?:number}[];
 }
 type Matrix=readonly number[];
-/** Metres per raw unit on the combat rig, shared with the numeric clips. */
-export const COMBAT_MODEL_ROOT_SCALE = 0.01;
-
 const identity=():Matrix=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 function multiply(a:Matrix,b:Matrix):Matrix {
   return Array.from({length:16},(_,i)=>{
@@ -42,9 +49,42 @@ function transform(node:Node):Matrix {
   return m;
 }
 
+// The renderer's root criteria (CombatCharacterRig): yaw-only rotation and a
+// positive uniform scale within these component tolerances.
+const ROOT_ROTATION_TOLERANCE=1e-6,ROOT_SCALE_TOLERANCE=1e-9;
+const ROOT_CRITERIA="Model root must use yaw and uniform positive scale";
+
+/** Decomposes a supported character root into its uniform scale and yaw (radians). */
+function rootScaleAndYaw(node:Node):{scale:number;yaw:number} {
+  if(node.matrix) {
+    const m=transform(node);
+    if(Math.abs(m[3])>ROOT_SCALE_TOLERANCE || Math.abs(m[7])>ROOT_SCALE_TOLERANCE || Math.abs(m[11])>ROOT_SCALE_TOLERANCE || Math.abs(m[15]-1)>ROOT_SCALE_TOLERANCE) {
+      throw new Error("Model root matrix is not affine");
+    }
+    const sx=Math.hypot(m[0],m[1],m[2]),sy=Math.hypot(m[4],m[5],m[6]),sz=Math.hypot(m[8],m[9],m[10]);
+    if(!(sx>0) || Math.abs(sx-sy)>ROOT_SCALE_TOLERANCE || Math.abs(sx-sz)>ROOT_SCALE_TOLERANCE)throw new Error(ROOT_CRITERIA);
+    // A yaw rotation keeps Y vertical and turns the X/Z columns as a proper
+    // rotation pair; tilt, reflection and shear all break this pattern.
+    const yaw=Math.atan2(m[8]/sz,m[0]/sx),c=Math.cos(yaw),n=Math.sin(yaw);
+    const expected=[c,0,-n,0,1,0,n,0,c],actual=[m[0]/sx,m[1]/sx,m[2]/sx,m[4]/sy,m[5]/sy,m[6]/sy,m[8]/sz,m[9]/sz,m[10]/sz];
+    if(actual.some((value,i)=>Math.abs(value-expected[i])>2*ROOT_ROTATION_TOLERANCE))throw new Error(ROOT_CRITERIA);
+    return {scale:sx,yaw};
+  }
+  const rotation=node.rotation??[0,0,0,1],s=node.scale??[1,1,1],[x,y,z,w]=rotation;
+  if(rotation.length!==4 || s.length!==3 || [...rotation,...s].some(v=>!Number.isFinite(v))) {
+    throw new Error("Invalid model root transform");
+  }
+  if(Math.abs(Math.hypot(x,y,z,w)-1)>ROOT_ROTATION_TOLERANCE)throw new Error("Model root rotation must be a unit quaternion");
+  if(Math.abs(x)>ROOT_ROTATION_TOLERANCE || Math.abs(z)>ROOT_ROTATION_TOLERANCE ||
+    !(s[0]>0) || Math.abs(s[0]-s[1])>ROOT_SCALE_TOLERANCE || Math.abs(s[0]-s[2])>ROOT_SCALE_TOLERANCE)throw new Error(ROOT_CRITERIA);
+  return {scale:s[0],yaw:2*Math.atan2(y,w)};
+}
+
 // UNVERIFIED: MOVE-SYSTEM §10.1: approved rigid-vertex bind-pose bounds, with model scale.
-export function numericHitRadii(buffer:ArrayBuffer, rootScale?:number):readonly number[] {
-  if(rootScale!==undefined && (!Number.isFinite(rootScale) || rootScale<=0)) throw new RangeError("Invalid combat model root scale");
+// CHAR-D1: with `rootScale`, normalize to the renderer's skeleton-exact scale.
+export function numericHitRadii(buffer:ArrayBuffer,options:HitRadiiOptions={}):readonly number[] {
+  const target=options.rootScale;
+  if(target!==undefined && (!Number.isFinite(target) || target<=0))throw new Error("Invalid target model root scale");
   const view=new DataView(buffer);
   if(buffer.byteLength<20 || view.getUint32(0,true)!==0x46546c67 || view.getUint32(4,true)!==2 || view.getUint32(8,true)!==buffer.byteLength)throw new Error("Invalid model GLB");
   let document:Document|undefined,bin:DataView|undefined;
@@ -80,27 +120,27 @@ export function numericHitRadii(buffer:ArrayBuffer, rootScale?:number):readonly 
     const cached=worlds.get(index);if(cached)return cached;
     if(visiting.has(index) || !g.nodes[index])throw new Error("Invalid model hierarchy");
     visiting.add(index);
-    const parent=parents.get(index);
-    let matrix=transform(g.nodes[index]);
-    if(parent!==undefined) {
-      matrix=multiply(world(parent),matrix);
-    } else if(rootScale!==undefined) {
-      const authoredScale=Math.hypot(matrix[0],matrix[1],matrix[2]);
-      const scaleY=Math.hypot(matrix[4],matrix[5],matrix[6]);
-      const scaleZ=Math.hypot(matrix[8],matrix[9],matrix[10]);
-      if(!(authoredScale>0) || Math.abs(scaleY-authoredScale)>1e-6 || Math.abs(scaleZ-authoredScale)>1e-6) {
-        throw new Error("Combat models require a uniform rig root scale");
-      }
-      const adjustment=rootScale/authoredScale;
-      matrix=matrix.map((value,i)=>i<12?value*adjustment:value);
-    }
-    visiting.delete(index);worlds.set(index,matrix);return matrix;
+    const parent=parents.get(index),m=multiply(parent===undefined?identity():world(parent),transform(g.nodes[index]));
+    visiting.delete(index);worlds.set(index,m);return m;
   }
-  const names=catalog.skeleton.map(j=>j.node);
-  const modelBones=["Pelvis","LowerAbdomen","UpperBody","Neck","Head","LeftLowerLeg","LeftUpperLeg","LeftFoot","LeftHand","LeftFingers","LeftForearm","LeftUpperArm","RightLowerLeg","RightUpperLeg","RightFoot","RightForearm","RightHand","RightFingers","RightUpperArm"];
   const boneIndices=new Map<string,number>();
-  names.forEach((name,i)=>{boneIndices.set(name,i);boneIndices.set(modelBones[i],i);});
-  const bounds=names.map(()=>({minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity,count:0}));
+  jointNames.forEach((name,i)=>{boneIndices.set(name,i);boneIndices.set(modelBoneNames[i],i);});
+  // Normalized mode: the one pelvis used by the skinned meshes identifies the
+  // same authored root that CombatCharacterRig wraps.
+  let factor=1,cos=1,sin=0;
+  if(target!==undefined) {
+    const pelvises=new Set<number>();
+    for(const node of g.nodes)if(node.mesh!==undefined && node.skin!==undefined) {
+      for(const joint of g.skins[node.skin]?.joints??[])if(boneIndices.get(g.nodes[joint]?.name??"")===0)pelvises.add(joint);
+    }
+    if(!pelvises.size)throw new Error("Model has no skinned pelvis");
+    if(pelvises.size>1)throw new Error("Ambiguous model pelvis");
+    const [pelvis]=pelvises,root=parents.get(pelvis);
+    if(root===undefined || parents.has(root))throw new Error("Model pelvis needs a top-level root node");
+    const {scale,yaw}=rootScaleAndYaw(g.nodes[root]);
+    factor=target/scale;cos=Math.cos(yaw);sin=Math.sin(yaw);
+  }
+  const bounds=jointNames.map(()=>({minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity,count:0}));
   let vertices=0;
   for(const [index,node] of g.nodes.entries())if(node.mesh!==undefined && node.skin!==undefined) {
     const skin=g.skins[node.skin],mesh=g.meshes[node.mesh];
@@ -123,34 +163,125 @@ export function numericHitRadii(buffer:ArrayBuffer, rootScale?:number):readonly 
         if(!Number.isInteger(skinJoint) || joints[skinJoint]===undefined)throw new Error("Invalid skin joint index");
         const b=bounds[joints[skinJoint]],matrix=matrices[skinJoint],[x,y,z]=p[i];
         // Metres -> game units, including every parent transform and the model's scale.
-        const X=(matrix[0]*x+matrix[4]*y+matrix[8]*z+matrix[12])*100,Z=(matrix[2]*x+matrix[6]*y+matrix[10]*z+matrix[14])*100;
+        const worldX=(matrix[0]*x+matrix[4]*y+matrix[8]*z+matrix[12])*100,worldZ=(matrix[2]*x+matrix[6]*y+matrix[10]*z+matrix[14])*100;
+        // Undo the root yaw (identity in raw mode) so X/Z extents use the model's own axes.
+        const X=worldX*cos-worldZ*sin,Z=worldX*sin+worldZ*cos;
         b.minX=Math.min(b.minX,X);b.maxX=Math.max(b.maxX,X);b.minZ=Math.min(b.minZ,Z);b.maxZ=Math.max(b.maxZ,Z);b.count++;vertices++;
       }
     }
   }
   if(!vertices)throw new Error("No rigid skinned vertices in model");
-  return Object.freeze(bounds.map((b,i)=>jointHitRadius(i+1,b.count?Math.max(b.maxX-b.minX,b.maxZ-b.minZ):0)));
+  return Object.freeze(bounds.map((b,i)=>jointHitRadius(i+1,b.count?Math.max(b.maxX-b.minX,b.maxZ-b.minZ)*factor:0)));
 }
 
-const fetchModelBytes:ClipBytes=async path=>{
-  const response=await fetch(requireAsset(path));
+/** Fetches a bundled model GLB by repository path. */
+export async function fetchModelBytes(path:string,signal?:AbortSignal):Promise<ArrayBuffer> {
+  const response=await fetch(requireAsset(path),{signal});
   if(!response.ok)throw new Error(`Cannot load ${path}: ${response.status}`);
   return response.arrayBuffer();
-};
-const modelCaches=new WeakMap<ClipBytes,Map<string,Promise<readonly number[]>>>();
+}
 
-export function loadModelHitRadii(path:string,bytes:ClipBytes=fetchModelBytes):Promise<readonly number[]> {
-  let cache=modelCaches.get(bytes);
-  if(!cache) {
-    cache=new Map();
-    modelCaches.set(bytes,cache);
+/** Raw authored-space reads unless options request normalization (CHAR-D1). */
+export function loadModelHitRadii(path:string,options?:HitRadiiOptions,bytes?:ClipBytes):Promise<readonly number[]>;
+export function loadModelHitRadii(path:string,bytes:ClipBytes):Promise<readonly number[]>;
+export async function loadModelHitRadii(path:string,second?:HitRadiiOptions|ClipBytes,third?:ClipBytes):Promise<readonly number[]> {
+  const [options,bytes]=typeof second==="function"?[{},second]:[second??{},third??((input:string)=>fetchModelBytes(input))];
+  return numericHitRadii(await bytes(path),options);
+}
+
+export type ModelBytes=(path:string,signal:AbortSignal)=>Promise<ArrayBuffer>;
+
+function namedError(path:string,cause:unknown):Error {
+  const message=cause instanceof Error?cause.message:String(cause);
+  return new Error(message.includes(path)?message:`${path}: ${message}`,{cause});
+}
+
+/**
+ * Tool-session model resources (CHAR-D2): one lazy, shared GLB byte read per
+ * repository path for the numeric decoder and every scene's Babylon import,
+ * plus normalized hit radii cached by path. Pending work is coalesced and
+ * bound to this object's lifetime, failed reads are dropped for retry, and
+ * `dispose()` aborts outstanding reads and releases every cache.
+ */
+export class CombatModelResources {
+  private readonly controller=new AbortController();
+  private readonly reads=new Map<string,Promise<ArrayBuffer>>();
+  private readonly loads=new Map<string,Promise<readonly number[]>>();
+  private readonly cache=new Map<string,readonly number[]>();
+  private readonly unlink?:()=>void;
+  /** Underlying byte reads and numeric decodes started, for lifecycle checks. */
+  readonly counts={reads:0,decodes:0};
+
+  constructor(private readonly read:ModelBytes=fetchModelBytes,signal?:AbortSignal) {
+    if(signal?.aborted)this.controller.abort(signal.reason);
+    else if(signal) {
+      const abort=()=>this.dispose(signal.reason);
+      signal.addEventListener("abort",abort,{once:true});
+      this.unlink=()=>signal.removeEventListener("abort",abort);
+    }
   }
-  const cached=cache.get(path);
-  if(cached)return cached;
-  const load=Promise.resolve().then(()=>bytes(path)).then(buffer=>numericHitRadii(buffer,COMBAT_MODEL_ROOT_SCALE)).catch(error=>{
-    cache.delete(path);
-    throw error;
-  });
-  cache.set(path,load);
-  return load;
+
+  get signal():AbortSignal {return this.controller.signal;}
+  /** Successful normalized vectors by model path; entries are frozen and never replaced. */
+  get vectors():ReadonlyMap<string,readonly number[]> {return this.cache;}
+
+  /** The shared GLB bytes. Consumers must treat the buffer as read-only. */
+  bytes(path:string):Promise<ArrayBuffer> {
+    const {signal}=this.controller;
+    if(signal.aborted)return Promise.reject(signal.reason);
+    let pending=this.reads.get(path);
+    if(!pending) {
+      this.counts.reads++;
+      // Settle on abort even if the reader ignores its signal; late bytes are dropped.
+      const read=new Promise<ArrayBuffer>((resolve,reject)=>{
+        const abort=()=>reject(signal.reason);
+        signal.addEventListener("abort",abort,{once:true});
+        Promise.resolve().then(()=>this.read(path,signal)).then(buffer=>{
+          signal.removeEventListener("abort",abort);
+          if(signal.aborted)reject(signal.reason);else resolve(buffer);
+        },error=>{signal.removeEventListener("abort",abort);reject(error);});
+      });
+      read.catch(()=>{if(this.reads.get(path)===read)this.reads.delete(path);});
+      this.reads.set(path,pending=read);
+    }
+    return pending;
+  }
+
+  /** Normalized radii at the combat model scale, named by path on failure. */
+  radii(path:string):Promise<readonly number[]> {
+    const cached=this.cache.get(path);
+    if(cached)return Promise.resolve(cached);
+    const {signal}=this.controller;
+    if(signal.aborted)return Promise.reject(signal.reason);
+    let pending=this.loads.get(path);
+    if(!pending) {
+      const raw=this.bytes(path);
+      const load:Promise<readonly number[]>=raw.then(buffer=>{
+        this.counts.decodes++;
+        let vector:readonly number[];
+        try { vector=numericHitRadii(buffer,{rootScale:COMBAT_MODEL_ROOT_SCALE}); }
+        catch(cause) {
+          // Drop corrupt bytes so a subsequent retry can re-fetch the model.
+          if(this.reads.get(path)===raw)this.reads.delete(path);
+          throw cause;
+        }
+        signal.throwIfAborted();
+        this.cache.set(path,vector);
+        return vector;
+      }).catch(cause=>{throw namedError(path,cause);}).finally(()=>{if(this.loads.get(path)===load)this.loads.delete(path);});
+      this.loads.set(path,pending=load);
+    }
+    return pending;
+  }
+
+  peek(path:string):readonly number[]|undefined {return this.cache.get(path);}
+
+  dispose(reason:unknown=new DOMException("Model resources were released","AbortError")):void {
+    if(this.controller.signal.aborted && !this.cache.size && !this.reads.size)return;
+    if(!this.controller.signal.aborted)this.controller.abort(reason);
+    this.unlink?.();
+    this.reads.clear();
+    this.loads.clear();
+    this.cache.clear();
+  }
 }

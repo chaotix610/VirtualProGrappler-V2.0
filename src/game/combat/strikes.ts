@@ -5,7 +5,7 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import type { AnimationTiming } from "../../data/combat/types";
+import type { ActiveMoveIdentity, AnimationTiming } from "../../data/combat/types";
 import { availableAttack, standingStrikeChoice } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
 import { AnimationPlayer } from "./animation";
@@ -16,11 +16,14 @@ import type { Guard } from "./guard";
 import { guardAnswer } from "./guardRules";
 import type { GuardAnswer, GuardDefender } from "./guardRules";
 import type { Match } from "./Match";
-import { HIT, endPosture, endState } from "./reactionRules";
+import { HIT, endState } from "./reactionRules";
 import type { Reactions } from "./reactions";
 import type { StateRegistry } from "./stateRegistry";
 import { hitFromBehind, inHitWindow, jointStrikeConnects, runningAt, strikeCandidates, strikeDirection } from "./strikeGeometry";
 import type { Wrestler } from "./Wrestler";
+
+const strikeStates = [[34,"weak strike"],[35,"strong strike"],[36,"strike at a runner"],[37,"recovering attack"],[7,"running strike"],
+  [26,"whip corner counter attack"],[32,"apron strike to floor"]] as const;
 
 export interface StrikeInstance {
   readonly owner:Wrestler;
@@ -41,6 +44,7 @@ export interface StrikeOptions {
   readonly radii:(w:Wrestler)=>readonly number[];
   readonly guardStatus:(w:Wrestler)=>Omit<GuardDefender,"age">;
   readonly counter:(attacker:Wrestler,defender:Wrestler,answer:Exclude<GuardAnswer,{kind:"hit"}|{kind:"block"}>,match:Match)=>void;
+  readonly apronCounter?:(defender:Wrestler,attacker:Wrestler,match:Match)=>boolean;
   readonly tauntSpirit?:(target:Wrestler,amount:-10,match:Match)=>void;
   readonly afterUpdate:(w:Wrestler,match:Match)=>void;
 }
@@ -50,7 +54,7 @@ export class Strikes {
   private readonly active=new WeakMap<Wrestler,StrikeInstance>();
   private readonly pending=new WeakMap<Wrestler,{range:number;running:boolean}>();
   constructor(private readonly options:StrikeOptions) {
-    for(const [id,name] of [[34,"weak strike"],[35,"strong strike"],[36,"strike at a runner"],[37,"recovering attack"],[7,"running strike"]] as const) {
+    for(const [id,name] of strikeStates) {
       options.states.define({id,name,parent:"Attacking.Strikes",enter:w=>{if(!this.pending.has(w))this.play(w);},exit:w=>{if(id===34)this.pending.delete(w);},update:(w,m)=>{
         this.update(w,m);options.afterUpdate(w,m);
       }});
@@ -58,7 +62,7 @@ export class Strikes {
   }
 
   /** Caller supplies the state's numeric slot after its input chooser has resolved tap/hold. */
-  start(w:Wrestler,match:Match,state:7|34|35|36|37,slot:number,runningFlag?:0x8|0x10):boolean {
+  start(w:Wrestler,match:Match,state:7|26|32|34|35|36|37,slot:number,runningFlag?:0x8|0x10):boolean {
     if(match.wrestlers[w.index]!==w || !w.body || w.engagement)throw new Error("A solo strike requires an unpaired match member with a body");
     const instance=this.select(w,state,slot,runningFlag);
     if(!instance)return false;
@@ -91,7 +95,7 @@ export class Strikes {
     });
   }
 
-  private select(owner:Wrestler,state:7|34|35|36|37,slot:number,runningFlag?:0x8|0x10):StrikeInstance|null {
+  private select(owner:Wrestler,state:7|26|32|34|35|36|37,slot:number,runningFlag?:0x8|0x10):StrikeInstance|null {
     if(!owner.moveset)throw new Error("A strike requires a resolved moveset");
     const move=availableAttack(owner.moveset,slot,this.options.catalog);
     if(!move)return null;
@@ -99,7 +103,7 @@ export class Strikes {
     if(!timing)throw new Error(`No strike timing for file ${move.master.actorFile}`);
     this.options.clips.get(move.master.actorFile);
     // UNVERIFIED: MOVE-SYSTEM §10.1: approved ordinary-running default until the per-slot selector is traced.
-    const flags=state===34?HIT.WEAK:state===35?HIT.STRONG:state===36?HIT.AT_RUNNER:state===37?HIT.RECOVERING:runningFlag??HIT.RUNNING;
+    const flags=state===34?HIT.WEAK:state===35||state===32?HIT.STRONG:state===26?0x8000:state===36?HIT.AT_RUNNER:state===37?HIT.RECOVERING:runningFlag??HIT.RUNNING;
     return {owner,target:null,readyTick:-1,move,timing,flags,connected:false};
   }
 
@@ -118,6 +122,16 @@ export class Strikes {
   advanceStarted(w:Wrestler,match:Match):void {this.update(w,match,false);}
 
   isPending(w:Wrestler):boolean {return this.pending.has(w);}
+  activeMove(w: Wrestler): ActiveMoveIdentity | null {
+    const instance = this.active.get(w);
+    if (!instance || this.pending.has(w) || !strikeStates.some(([id]) => id === w.state)) return null;
+    const { move, owner } = instance;
+    return Object.freeze({
+      slot: move.slot, master: move.master.id, record: move.record.id,
+      owner: owner.index, ownerId: owner.profile?.id ?? null,
+      nextSlot: owner.moveset?.continuations.get(move.slot) ?? null,
+    });
+  }
   instance(w:Wrestler):StrikeInstance {
     const instance=this.active.get(w);if(!instance)throw new Error(`State ${w.state} requires a selected strike`);return instance;
   }
@@ -150,17 +164,25 @@ export class Strikes {
     if(player.done) {
       const next=instance.move.record.noReturnToStance?endState(player.clip.endCode):48;
       match.states.get(next);
-      b.yaw+=player.clip.endTurn;b.loc.applyCode(player.clip.locationCode??0,b.position);w.posture=endPosture(player.clip.endCode);
+      b.yaw+=player.clip.endTurn;b.loc.applyCode(player.clip.locationCode??0,b.position);w.setEndPosture(player.clip.endCode);
       match.setState(w,next);
     }
   }
   private contact(w:Wrestler,target:Wrestler,instance:StrikeInstance,match:Match):void {
     const {slot,record}=instance.move;
-    const reversed=[61,219,269,270,271,278].includes(slot) || slot===207 && Boolean(record.flags&0x100000) || Boolean(w.body!.loc.bits&0x400);
-    const direction=strikeDirection(w.body!.yaw,w.body!.pelvis,target.body!.pelvis,reversed),behind=hitFromBehind(target.body!.yaw,direction);
+    const reversed=[61,269,270,271,278].includes(slot) || slot===207 && Boolean(record.flags&0x100000) || Boolean(w.body!.loc.bits&0x400);
+    const yaw = slot===219 ? w.body!.yaw + 180 : w.body!.yaw;
+    const direction=strikeDirection(yaw,w.body!.pelvis,target.body!.pelvis,reversed),behind=hitFromBehind(target.body!.yaw,direction);
     if(target.state===27)this.options.tauntSpirit?.(target,-10,match);
     if(target.state===76 || target.state===77) {
       const age=target.state===77?Math.max(3,this.options.guard.age(target)):this.options.guard.age(target);
+      if(slot===219 && !behind && age<3 && !this.options.guardStatus(target).companion
+        && this.options.apronCounter?.(target,w,match))return;
+      if(w.state===26 || w.state===32) {
+        if(!behind)this.options.guard.block(target,match);
+        else this.options.reactions.receive(w,target,instance.flags,record,behind,match,0,slot);
+        return;
+      }
       const answer=guardAnswer({state:w.state,slot,flags:instance.flags,behind},{...this.options.guardStatus(target),age});
       if(answer.kind==="block"){this.options.guard.block(target,match);return;}
       if(answer.kind!=="hit"){this.options.counter(w,target,answer,match);return;}

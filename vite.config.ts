@@ -7,9 +7,10 @@ import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { arenaEditorPlugin } from "./tools/vite-arena-editor.mjs";
+import { creatorAssetsPlugin } from "./tools/vite-creator-assets.mjs";
 
 export default defineConfig({
-  plugins: [vue(), arenaEditorPlugin()],
+  plugins: [vue(), arenaEditorPlugin(), creatorAssetsPlugin()],
   publicDir: false,
   resolve: {
     alias: {

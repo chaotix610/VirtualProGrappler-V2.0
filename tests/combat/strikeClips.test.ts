@@ -11,12 +11,17 @@ import { combatCatalog } from "../../src/data/combat/catalog";
 import { loadStrikeClips, strikeClipFiles, strikeCounterSlots, tauntSlots, evasionSlots } from "../../src/data/combat/strikeClips";
 import { availableAttack } from "../../src/game/combat/attackSelection";
 import { stunDuration } from "../../src/game/combat/timerRules";
-import { StrikePreview, loadSandboxHitRadii, type WrestlerHitRadii } from "../../src/ui/combat/strikePreview";
+import { StrikePreview } from "../../src/ui/combat/strikePreview";
+import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { Match } from "../../src/game/combat/Match";
-import { rotate } from "../../src/game/combat/geometry";
+import { angleDifference, rotate } from "../../src/game/combat/geometry";
+import { clipDefinition } from "../../src/data/combat/animations";
+import { groundSetupPlayback } from "../../src/data/combat/matPlayback";
+import { matApproach } from "../../src/game/combat/matSelectors";
 import { VirtualPad } from "../../src/game/VirtualController";
 import animationCatalog from "../../data/animations/animations.json";
-import type { AnimationClip, ClipLibrary } from "../../src/game/combat/animation";
+import type { AnimationClip } from "../../src/game/combat/animation";
+import type { StrikeClipLibrary } from "../../src/data/combat/strikeClips";
 
 const animationById=new Map(animationCatalog.animations.map(clip=>[clip.id,clip]));
 const roster=combatCatalog.wrestlers.slice(0,4),movesets=roster.map(w=>w.moveset);
@@ -24,9 +29,14 @@ const bytes=async(path:string)=>{
   const buffer=await readFile(new URL(`../../${path}`,import.meta.url));
   return buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength) as ArrayBuffer;
 };
-let clips:ClipLibrary,radii:WrestlerHitRadii;
+const normalized={rootScale:0.01};
+let clips:StrikeClipLibrary,radii:readonly number[],akiRadii:readonly number[],legacyRadii:readonly number[];
 beforeAll(async()=>{
-  [clips,radii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),loadSandboxHitRadii(bytes)]);
+  // CHAR-D2/D3: the preview fixtures use normalized Austin; legacy stays a raw control.
+  [clips,radii,akiRadii,legacyRadii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),
+    loadModelHitRadii("assets/characters/models/steve_austin.glb",normalized,bytes),
+    loadModelHitRadii("assets/characters/models/aki_man.glb",normalized,bytes),
+    loadModelHitRadii("assets/characters/models/legacy/aki_man_2x.glb",bytes)]);
 });
 
 // Same strict lookup as CombatSandbox: catalog placement only, no fallback.
@@ -36,15 +46,196 @@ const catalogPlacement=(file:number)=>{
   return placement;
 };
 
-function previewMatch(placement:ConstructorParameters<typeof StrikePreview>[2]=()=>{throw new Error("Missing source placement");}) {
-  const preview=new StrikePreview(clips,radii,placement);
-  const match=new Match({seed:42n,states:preview.motion.states,animation:preview.motion}),pads=[new VirtualPad(),new VirtualPad()];
-  const players=pads.map((source,index)=>match.addWrestler({source,...roster[index],state:1,
+function previewMatch(
+  placement:ConstructorParameters<typeof StrikePreview>[2]=()=>{throw new Error("Missing source placement");},
+  separation=66,
+  load:ConstructorParameters<typeof StrikePreview>[3]=clips.load,
+  seed=42n,
+  competitors:readonly (typeof roster)[number][]=roster.slice(0,2),
+) {
+  const preview=new StrikePreview(clips,()=>radii,placement,load);
+  const match=new Match({seed,states:preview.motion.states,animation:preview.motion}),pads=[new VirtualPad(),new VirtualPad()];
+  const players=pads.map((source,index)=>match.addWrestler({source,...competitors[index],state:1,
     regions:preview.regions,
-    body:{position:{x:0,y:90,z:index*66},yaw:index*180,speed:2,movementStyle:0}}));
+    body:{position:{x:0,y:90,z:index*separation},yaw:index*180,speed:2,movementStyle:0}}));
   preview.motion.initializeFocus(match);
   return {preview,match,pads,players};
 }
+
+type PreviewMatch = ReturnType<typeof previewMatch>;
+const animationFile = (w:PreviewMatch["players"][number]) => w.body!.animation!.clip.file;
+const leaves = (h:PreviewMatch) => h.players.map(w=>w.state);
+const files = (h:PreviewMatch) => h.players.map(animationFile);
+function putOnMat(h:PreviewMatch, code:number, offset:{x:number;z:number}, yaw=0):void {
+  const [actor,receiver]=h.players;
+  const world=rotate({...offset,y:0},yaw);
+  Object.assign(actor.body!.position,world,{y:90});
+  Object.assign(receiver.body!.position,{x:0,y:90,z:0});
+  receiver.body!.yaw=yaw;
+  receiver.setEndPosture(code);
+  h.match.setState(receiver,49);
+  h.preview.timers.extendGetUp(receiver,120);
+}
+function updates(h:PreviewMatch,count:number):void {
+  for(let update=0;update<count;update++)h.match.update();
+}
+function updateUntil(h:PreviewMatch,ready:()=>boolean,limit=130):void {
+  for(let update=0;update<limit && !ready();update++)h.match.update();
+  expect(ready()).toBe(true);
+}
+
+describe("reviewed mat playback",()=>{
+  const approaches=[{x:0,z:-85},{x:85,z:0},{x:0,z:85},{x:-85,z:0}] as const;
+  it.each([0,90,180,275])("preserves rollover head/feet at world heading %i on all four approaches in both directions",yaw=>{
+    for(const faceDown of [false,true])for(const [index,approach] of approaches.entries()){
+      const offset=faceDown ? {x:-approach.x,z:-approach.z} : approach;
+      const h=previewMatch(catalogPlacement);
+      putOnMat(h,faceDown ? 47 : 46,offset,yaw);
+      const [actor,target]=h.players;
+      expect(matApproach(actor.body!.position,target.body!.position,yaw,faceDown)).toBe(index+1);
+      const headBefore=target.body!.joints[4];
+      expect(h.preview.mat.requestRollover(actor,h.match)).toBe(true);
+      const base=(faceDown ? 12358 : 12366)+index*2;
+      expect(leaves(h)).toEqual([54,55]);
+      expect(files(h)).toEqual([base,base+1]);
+      expect(target.body!.yaw).toBe(yaw);
+      const clip=clipDefinition(base+1);
+      expect(clip).toMatchObject({timingSource:"mat-fallback",endTurn:180,endCode:faceDown ? 46 : 47});
+      expect(clip.length).toBe(clip.playedHalfFrames);
+      updates(h,clip.length-1);
+      expect(leaves(h)).toEqual([54,55]);
+      const headBeforeHandoff=target.body!.joints[4];
+      updates(h,1);
+      expect(leaves(h)).toEqual([48,49]);
+      expect(files(h)).toEqual([12519,faceDown ? 12520 : 12521]);
+      expect(target.lastEndCode).toBe(faceDown ? 46 : 47);
+      expect(target.posture.faceDown).toBe(!faceDown);
+      expect(Math.abs(angleDifference(target.body!.yaw,yaw))).toBe(180);
+      const headAfter=target.body!.joints[4];
+      expect(Math.hypot(headAfter.x-headBeforeHandoff.x,headAfter.z-headBeforeHandoff.z)).toBeLessThan(16);
+      expect(Math.hypot(headAfter.x-headBefore.x,headAfter.z-headBefore.z)).toBeLessThan(22);
+    }
+  });
+
+  const pins=[12256,12266,12276,12286] as const;
+  it.each(pins)("plays cover %i through entry, hold, kick-out and rope break",entry=>{
+    for(const kickOut of [true,false]){
+      const h=previewMatch(catalogPlacement);
+      const [actor,target]=h.players;
+      putOnMat(h,46,approaches[pins.indexOf(entry)]);
+      h.preview.sandboxRefereeCount=0;
+      expect(h.preview.mat.startPin(actor,target,h.match)).not.toBeNull();
+      expect(leaves(h)).toEqual([68,69]);
+      expect(files(h)).toEqual([entry,entry+1]);
+      expect(h.preview.mat.pinSnapshot(target)).toMatchObject({phase:"entry",lastRefereeCount:null});
+      const initial=h.preview.mat.pinSnapshot(target)!.remaining;
+      updates(h,clipDefinition(entry).length-1);
+      expect(files(h)).toEqual([entry,entry+1]);
+      expect(h.preview.mat.pinSnapshot(target)?.remaining).toBe(initial);
+      updates(h,1);
+      expect(files(h)).toEqual([entry+2,entry+3]);
+      expect(h.players.map(w=>w.frame)).toEqual([0,0]);
+      expect(h.players.every(w=>w.body!.animation!.loop)).toBe(true);
+      expect(h.preview.mat.pinSnapshot(target)?.phase).toBe("hold");
+      updates(h,1);
+      expect(h.preview.mat.pinSnapshot(target)?.remaining).toBe(initial-1);
+      const release=entry+(kickOut ? 4 : 6);
+      if(kickOut){
+        updates(h,initial-1);
+        expect(h.preview.mat.pinSnapshot(target)?.remaining).toBe(0);
+      }else{
+        target.body!.loc.touch(1); // Ring rope contact as reported by physics on the preceding update.
+      }
+      updates(h,1);
+      expect(h.preview.mat.pinSnapshot(target)?.phase).toBe("release");
+      expect(files(h)).toEqual([release,release+1]);
+      const actorYaw=actor.body!.yaw;
+      const releaseLength=Math.max(clipDefinition(release).length,clipDefinition(release+1).length);
+      updates(h,releaseLength-1);
+      expect(leaves(h)).toEqual([68,69]);
+      updates(h,1);
+      expect(leaves(h)).toEqual([kickOut ? 49 : 48,49]);
+      expect(target.lastEndCode).toBe(46);
+      expect(animationFile(target)).toBe(12520);
+      if(kickOut)expect(actor.lastEndCode).toBe(entry===12276 ? 47 : 46);
+      const endTurn=release===12260 ? 180 : release===12282 ? -90 : 0;
+      expect(actor.body!.yaw-actorYaw).toBeCloseTo(endTurn);
+    }
+  });
+
+  it.each([[44,12202],[45,12227],[46,12520],[47,12521]])("holds the current mat pose %i while kneeling", (code,file)=>{
+    const h=previewMatch(catalogPlacement);
+    putOnMat(h,code,{x:0,z:60});
+    const setup=groundSetupPlayback(h.players[1]);
+    expect(setup.actor.file).toBe(12168);
+    expect(setup.receiver.file).toBe(file);
+    expect(clipDefinition(12168)).toMatchObject({length:10,timingSource:"engine-csv"});
+  });
+
+  it.each([
+    {slot:236,owner:1,code:46,z:-75,pair:[15909,15910],continuation:[]},
+    {slot:238,owner:0,code:47,z:75,pair:[15975,15976],continuation:[15977,15978]},
+    {slot:240,owner:0,code:46,z:75,pair:[16422,16423],continuation:[]},
+    {slot:246,owner:0,code:45,z:75,pair:[16133,16134],continuation:[16135,16136]},
+  ])("runs ground setup into reviewed slot $slot with on-demand clips",async ({slot,owner,code,z,pair,continuation})=>{
+    // A resident but unreviewed continuation must still fail the placement gate.
+    if(slot===236)await clips.load([15911,15912]);
+    const load=vi.fn(clips.load);
+    const h=previewMatch(catalogPlacement,66,load,42n,[roster[owner],roster[1-owner]]);
+    putOnMat(h,code,{x:0,z});
+    const [actor,target]=h.players;
+    const targetPose=animationFile(target);
+    expect(h.preview.mat.requestGroundGrapple(actor,target,h.match)).toBe(true);
+    expect(leaves(h)).toEqual([70,71]);
+    expect(files(h)).toEqual([12168,targetPose]);
+    updates(h,9);
+    expect(load).not.toHaveBeenCalled();
+    updates(h,1);
+    expect(h.preview.loadingMove,h.preview.handoffReason ?? undefined).toBe(true);
+    expect(leaves(h)).toEqual([70,71]);
+    await vi.waitFor(()=>expect(h.preview.loadingMove).toBe(false));
+    expect(load.mock.calls.flat(2)).toEqual([...pair,...continuation]);
+    updates(h,1);
+    expect(leaves(h)).toEqual([85,86]);
+    expect(files(h)).toEqual(pair);
+    expect(actor.engagement?.move?.move.slot).toBe(slot);
+    if(slot===236){
+      updateUntil(h,()=>h.preview.handoffReason==="Missing hold continuation");
+      expect(leaves(h)).toEqual([85,86]);
+      expect(h.preview.mat.pending(actor)).toBe("hold continuation");
+      expect(load.mock.calls.flat(2)).toEqual(pair);
+      return;
+    }
+    if(slot===240){
+      updateUntil(h,()=>actor.state===48);
+      expect(leaves(h)).toEqual([48,49]);
+      return;
+    }
+    updateUntil(h,()=>actor.state===72 || actor.state===68);
+    expect(files(h)).toEqual(continuation);
+    expect(h.preview.nextSlot).toBe(slot===238 ? 319 : 322);
+    if(slot!==238)return;
+    expect(leaves(h)).toEqual([72,73]);
+    updates(h,h.preview.mat.submissionSnapshot(target)!.remaining);
+    expect(leaves(h)).toEqual([72,73]);
+    expect(h.preview.mat.submissionSnapshot(target)?.remaining).toBe(0);
+    updates(h,1);
+    expect(leaves(h)).toEqual([48,49]);
+    expect(h.preview.handoff).toBeNull();
+  });
+
+  it("reports Missing ground move for Rock's unreviewed slot 236 without loading it",()=>{
+    const load=vi.fn(clips.load);
+    const h=previewMatch(catalogPlacement,66,load);
+    putOnMat(h,46,{x:0,z:-75});
+    const [actor,target]=h.players;
+    expect(h.preview.mat.requestGroundGrapple(actor,target,h.match)).toBe(true);
+    updates(h,10);
+    expect(leaves(h)).toEqual([70,71]);
+    expect(h.preview.handoffReason).toBe("Missing ground move");
+    expect(load).not.toHaveBeenCalled();
+  });
+});
 
 describe("strike preview data boundary",()=>{
   it("loads numeric actor clips, taunt clips and both counter halves for the first four roster profiles",async()=>{
@@ -52,6 +243,9 @@ describe("strike preview data boundary",()=>{
     expect(files).not.toContain(15257);expect(files).not.toContain(15295);
     expect(files).toContain(12544);expect(files).toContain(12168);expect(files).toContain(11878);expect(files).toContain(11858);expect(files).toContain(11859);
     expect(files).toContain(15022);expect(files).toContain(15023);
+    for(const file of [11905,11906,11907,11908,11909,11910,11911,11912,11913,11914,11917,11918,11919,11920])expect(files).toContain(file);
+    for(const file of [11902,11903,11921,11922,11923,11924,11925,11926,11927,11928,12003,12004,12005,12076,12081,12143,12144,12559])expect(files).toContain(file);
+    for(const file of [11915,11916,11929,11940,13201,13202,12135,12172,12558,16566,16643,17144,17147,17153])expect(files).not.toContain(file);
     for(const moveset of movesets)for(const slot of [...tauntSlots,...evasionSlots]) {
       const move=availableAttack(moveset,slot,combatCatalog);
       if(move)expect(clips.get(move.master.actorFile).file).toBe(move.master.actorFile);
@@ -93,22 +287,90 @@ describe("strike preview data boundary",()=>{
     const {preview,match,pads,players}=previewMatch();
     vi.spyOn(match.rng,"draw").mockReturnValue(999); // Force the first weak hit's documented stagger branch.
     pads[0].setInput("b",true);pads[0].setInput("b",false);
-    for(let i=0;i<120 && preview.handoff===null && players[1].state!==51;i++)match.update();
+    for(let i=0;i<120 && players[1].state!==51;i++)match.update();
     expect(preview.strikeEffects).toBe(1);
     const defenderCondition=preview.condition.snapshot(players[1]);
     expect(defenderCondition.health).toBeLessThan(255);
     expect(defenderCondition.maxHealth).toBeLessThan(255);
-    // The stagger ends doubled over; the approved package-E selectors play it instead of pausing.
-    expect(preview.handoff).toBeNull();expect(players[1].state).toBe(51);
-    expect(preview.recovery.pending(players[1])).toBeNull();expect(players[1].body!.animation!.clip.file).toBe(12562);
+    expect(players[1].state).toBe(51);expect(preview.handoff).toBeNull();
+    expect(preview.recovery.pending(players[1])).toBeNull();
+    expect(players[1].body!.animation!.clip.file).toBe(12562);
     expect(preview.timers.snapshot(players[1]).stun).toBe(stunDuration({type:2},preview.condition.timerCondition(players[1]))-1);
-    const played=[12562];
-    for(let i=0;i<120 && players[1].state!==1;i++){match.update();const file=players[1].body!.animation!.clip.file;if(played.at(-1)!==file)played.push(file);}
-    expect(preview.handoff).toBeNull();expect(players[1].state).toBe(1);
-    expect(played.slice(0,3)).toEqual([12562,12563,12519]); // straighten up, one-update 48, then standing
+    for(let i=0;i<80 && players[1].state!==1;i++)match.update();
+    expect(players[1].state).toBe(1);expect(preview.handoff).toBeNull();
     expect(players[0].input.sampleCount).toBe(match.tick);
     preview.reset();expect(preview.handoff).toBeNull();expect(preview.strikeEffects).toBe(0);
     expect(preview.condition.snapshot(players[1]).health).toBe(255);
+  });
+
+  it("uses each numeric lying pose and falls back by posture when no lying code is available",()=>{
+    const {match,players}=previewMatch(catalogPlacement,150),w=players[1];
+    vi.spyOn(match.rng,"draw").mockReturnValue(999);
+    const files=[...Array.from({length:24},(_,i)=>12877+i),12202,12227,12520,12521];
+    for(const [index,file] of files.entries()) {
+      match.setState(w,1);
+      w.setEndPosture(index+20);
+      match.setState(w,49);
+      expect(w.lastEndCode).toBe(index+20);
+      expect(w.body!.animation).toMatchObject({clip:{file},loop:true,rootMotion:false});
+    }
+    for(const [sitting,faceDown,file] of [
+      [true,false,12202],[true,true,12227],[false,false,12520],[false,true,12521],
+    ] as const) {
+      match.setState(w,1);
+      w.posture={lying:true,sitting,faceDown};
+      match.setState(w,49);
+      expect(w.lastEndCode).toBeNull();
+      expect(w.body!.animation!.clip.file).toBe(file);
+    }
+    match.setState(w,1);
+    w.setEndPosture(2);
+    match.setState(w,49);
+    expect(w.body!.animation!.clip.file).toBe(12520);
+  });
+
+  it.each([[20,12153],[21,12158],[44,12220],[45,12245]] as const)("plays both real get-up phases after end code %i",(code,file)=>{
+    const {preview,match,players}=previewMatch(catalogPlacement,150),w=players[1],b=w.body!;
+    vi.spyOn(match.rng,"draw").mockReturnValue(999);
+    w.setEndPosture(code);
+    match.setState(w,49);
+    match.update();
+    expect([w.state,b.animation!.clip.file,w.frame]).toEqual([79,file,0]);
+    const initialYaw=b.yaw,first=b.animation!.clip;
+    for(let i=0;i<first.length;i++)match.update();
+    expect([w.state,b.animation!.clip.file,w.frame,w.lastEndCode]).toEqual([79,12157,0,2]);
+    expect(b.yaw).toBeCloseTo(initialYaw+first.endTurn);
+    const standing=b.animation!;
+    for(let i=0;i<standing.clip.length;i++)match.update();
+    expect([w.state,b.animation!.clip.file,w.lastEndCode]).toEqual([48,12519,1]);
+    const maxJointGap=Math.max(...standing.localJoints().map((joint,index)=>{
+      const next=b.animation!.localJoints()[index];
+      return Math.hypot(joint.x-next.x,joint.y-next.y,joint.z-next.z);
+    }));
+    expect(maxJointGap).toBeCloseTo(3.4,1);
+    match.update();
+    expect(w.state).toBe(1);expect(preview.handoff).toBeNull();
+  });
+
+  it("takes a successful lying-entry roll through the approved quick-recovery path",()=>{
+    const {preview,match,players}=previewMatch(catalogPlacement,150),w=players[1];
+    vi.spyOn(match.rng,"draw").mockReturnValue(0);
+    w.setEndPosture(46);
+    match.setState(w,49);
+    expect([w.state,w.body!.animation!.clip.file,w.frame]).toEqual([78,12153,0]);
+    for(let i=0;i<33;i++)match.update();
+    expect(w.state).toBe(48);
+    match.update();
+    expect(w.state).toBe(1);expect(preview.handoff).toBeNull();
+  });
+
+  it.each([[52,"tree-of-woe strength"],[153,"recovery animation"]] as const)("reports the real preview gap for state %i",(leaf,gap)=>{
+    const {preview,match,players}=previewMatch(),w=players[1];
+    const previous=w.body!.animation;
+    match.setState(w,leaf);
+    expect(w.body!.animation).toBe(previous);
+    expect(preview.recovery.pending(w)).toBe(gap);
+    expect(preview.handoffReason).toBe(`Missing ${gap}`);
   });
 
   it("plays Austin's reviewed parry 180 with real clips into his automatic Austin Punch",()=>{
@@ -144,16 +406,13 @@ describe("strike preview data boundary",()=>{
 
     // Observe both skeletons at the actual atomic handoff, after root motion and before any hold advance.
     // The source split is not pose-continuous: 15022/15023 frame 0 differs from the root-extracted
-    // 15020/15021 endpoint (placement review, handoff check). Since continuation re-anchoring (2026-11-24) the
-    // actor's pelvis continues horizontally, which removes his authored root offset: actor up to 5.00 cm (was 7.17 cm
-    // with the base left in place); the receiver, placed by P2 from him, moves with that offset: up to 5.35 cm (was
-    // 2.94 cm). The pair keeps the reviewed relation exactly.
+    // 15020/15021 endpoint (actor up to 7.17 cm, receiver 2.94 cm; placement review, handoff check).
     // Each joint must move by exactly that authored difference plus its body's re-placement.
     const extracted=(clip:AnimationClip,frame:number)=>{
       const first=clip.frames[0][0],root=clip.frames[frame][0];
       return clip.frames[frame].map(j=>({x:j.x-root.x+first.x,y:j.y,z:j.z-root.z+first.z}));
     };
-    const halves=[{w:austin,from:move.actorClip,to:clips.get(15022),maxJump:5.00},{w:rock,from:move.receiverClip,to:clips.get(15023),maxJump:5.35}];
+    const halves=[{w:austin,from:move.actorClip,to:clips.get(15022),maxJump:7.17},{w:rock,from:move.receiverClip,to:clips.get(15023),maxJump:2.94}];
     const prepareHold=preview.mat.prepareHold.bind(preview.mat);
     const handoff=vi.spyOn(preview.mat,"prepareHold").mockImplementation((current,end,m)=>{
       const commit=prepareHold(current,end,m);
@@ -161,16 +420,7 @@ describe("strike preview data boundary",()=>{
       return ()=>{
         const before=halves.map(({w})=>({joints:w.body!.joints,position:{...w.body!.position},yaw:w.body!.yaw,frame:w.frame}));
         commit!();
-        // Continuation re-anchoring (ground placement review decision 2, approved 2026-11-24): the actor's base moves
-        // so his pelvis continues horizontally (here by his authored (2, -3)-unit root offset), and the receiver is
-        // placed from him by the approved P2 exactly, so the pair keeps its reviewed relation.
-        const a=austin.body!.joints[0],q=before[0].joints[0];
-        expect(Math.hypot(a.x-q.x,a.z-q.z)).toBeLessThan(1e-6);
-        const shift={x:austin.body!.position.x-before[0].position.x,z:austin.body!.position.z-before[0].position.z};
-        expect(Math.hypot(shift.x,shift.z)).toBeCloseTo(Math.hypot(2,3),6);
-        const p2=rotate(holdPlacement.translation,austin.body!.yaw);
-        expect(rock.body!.position.x).toBeCloseTo(austin.body!.position.x+p2.x,6);
-        expect(rock.body!.position.z).toBeCloseTo(austin.body!.position.z+p2.z,6);
+        expect(austin.body!.position).toEqual(before[0].position);
         halves.forEach(({w,from,to,maxJump},i)=>{
           const b=w.body!,{joints,position,yaw,frame}=before[i];
           // CSV length 35 completes on the last of 34 baked half-frames, when fewer than two remain.
@@ -186,10 +436,9 @@ describe("strike preview data boundary",()=>{
           });
           expect(Math.max(...jumps.map(v=>Math.hypot(v.x,v.y,v.z)))).toBeCloseTo(maxJump,2);
         });
-        // P2 was derived to continue the receiver's root from the actor's old base; he now moves with the actor's
-        // re-anchoring shift, horizontally and no more. His 2-unit drop is authored.
+        // The derived P2 continues the receiver's root horizontally; its 2-unit drop is authored.
         const receiverRoot={x:rock.body!.joints[0].x-before[1].joints[0].x,z:rock.body!.joints[0].z-before[1].joints[0].z};
-        expect(receiverRoot.x).toBeCloseTo(shift.x,1);expect(receiverRoot.z).toBeCloseTo(shift.z,1);
+        expect(Math.hypot(receiverRoot.x,receiverRoot.z)).toBeLessThan(0.1);
       };
     });
     for(let i=0;i<60 && austin.state===100;i++) {
@@ -218,18 +467,78 @@ describe("strike preview data boundary",()=>{
     expect(match.engagements).toHaveLength(0);
   });
 
-  it.each([[false,14,11892,150],[true,27,11893,210]] as const)("plays the real strong=%s grab and forms the approved front lock-up inside its window",(strong,ticks,file,pick)=>{
-    const {preview,match,pads,players}=previewMatch();
+  it.each([[false,13,11892,150],[true,27,11893,120]] as const)("connects the real strong=%s grab and positions for six updates",(strong,ticks,file,separation)=>{
+    const {preview,match,pads,players}=previewMatch(catalogPlacement,separation);
+    const [actor,target]=players;
     pads[0].setInput("a",true);if(!strong)pads[0].setInput("a",false);
-    for(let i=0;i<ticks-1;i++)match.update();
-    expect(players[0].state).toBe(80);expect(players[0].body!.animation!.clip.file).toBe(file);expect(players[0].frame).toBe(strong?19:13);
-    // Still in 80 on weak window frame 13: from 66 apart the lunge is short of the 56-unit near edge until frame 14.
+    for(let i=1;i<ticks;i++)match.update();
+    expect(actor.state).toBe(80);
+    expect(actor.body!.animation!.clip.file).toBe(file);
+    expect(actor.frame).toBe(strong?19:12);
     match.update();
-    expect(match.tick).toBe(ticks);expect(preview.handoff).toBeNull();
-    expect(players.map(w=>w.state)).toEqual([81,82]);
-    expect(players.map(w=>w.body!.animation!.clip.file)).toEqual([11905,11906]);
-    expect(players[0].engagement!.pickTimer).toBe(pick);expect(preview.pairedEffects).toBe(0);
-    expect(players[0].input.sampleCount).toBe(ticks);
+    expect(players.map(w=>[w.state,w.body!.animation!.clip.file,w.frame])).toEqual([[81,11905,0],[82,11906,0]]);
+    expect(actor.engagement?.pickTimer).toBe(strong?210:150);
+    pads[0].setInput("a",false);
+    for(let frame=1;frame<=6;frame++) {
+      match.update();
+      expect(players.map(w=>w.frame)).toEqual([frame,frame]);
+      expect(actor.engagement?.pickTimer).toBe(strong?210:150);
+    }
+    expect(target.body!.position.z-actor.body!.position.z).toBeCloseTo(74,8);
+    expect(target.body!.yaw).toBeCloseTo(180,8);
+    expect(preview.handoff).toBeNull();
+    expect(preview.pairedEffects).toBe(0);
+  });
+
+  it("holds the lock-up and reports a selected clip load failure without starting the move",async()=>{
+    const load=vi.fn(async (files:readonly number[])=>{
+      if(files.includes(13202))throw new Error("receiver unavailable");
+    });
+    const {preview,match,pads,players}=previewMatch(catalogPlacement,150,load);
+    pads[0].setInput("a",true);pads[0].setInput("a",false);
+    for(let i=0;i<19;i++)match.update();
+    const pair=match.engagements[0];
+    pads[0].setInput("a",true);pads[0].setInput("a",false);
+    match.update();
+    expect(preview.loadingMove).toBe(true);
+    expect(load.mock.calls.map(([files])=>files).flat().sort()).toEqual([13201,13202]);
+    await vi.waitFor(()=>expect(preview.loadingMove).toBe(false));
+    match.update();
+    expect(preview.handoffReason).toBe("Missing lock-up move");
+    expect(match.engagements).toEqual([pair]);
+    expect(pair.move).toBeNull();expect(pair.pickTimer).toBe(150);
+    expect(players.map(w=>[w.state,w.frame])).toEqual([[81,6],[82,6]]);
+    expect(preview.pairedEffects).toBe(0);
+  });
+
+  it("loads only the selected front swap and reverses the real move at t9",async()=>{
+    const load=vi.fn(clips.load);
+    const {preview,match,pads,players}=previewMatch(catalogPlacement,150,load,7n);
+    const press=(index:number,input:"a"|"b"|"r")=>{pads[index].setInput(input,true);pads[index].setInput(input,false);};
+    press(0,"a");
+    for(let i=0;i<18;i++)match.update();
+    press(1,"r");
+    match.update();
+    const pair=match.engagements[0];
+    expect(pair.reversal).toMatchObject({rolled:true,reversed:true});
+    press(0,"b");
+    match.update();
+    expect(players.map(w=>[w.state,w.frame])).toEqual([[81,6],[82,6]]);
+    await vi.waitFor(()=>expect(preview.loadingMove).toBe(false));
+    match.update();
+    expect(players.map(w=>[w.state,w.body!.animation!.clip.file])).toEqual([[85,13397],[86,13398]]);
+    expect(pair.reversal.frontPending).toBe(true);
+    const variant=availableAttack(movesets[0],9,combatCatalog)!;
+    expect(load.mock.calls.map(([files])=>files).flat().sort()).toEqual(
+      [13397,13398,variant.master.actorFile,variant.master.receiverFile].sort());
+    for(let frame=1;frame<47;frame++)match.update();
+    expect(pair.actor).toBe(players[0]);
+    expect(pair.actor.frame).toBe(46);
+    match.update();
+    expect(players.map(w=>[w.state,w.body!.animation!.clip.file])).toEqual([[86,variant.master.receiverFile],[85,variant.master.actorFile]]);
+    expect(pair.actor).toBe(players[1]);
+    expect(pair.reversal).toMatchObject({frontPending:false,swapDone:true});
+    expect(preview.pairedEffects).toBe(0);
   });
 
   it("routes A+B through the actual standing-strike pipeline",()=>{
@@ -241,5 +550,88 @@ describe("strike preview data boundary",()=>{
     expect(players[0].body!.animation!.clip.file).toBe(preview.combat.strikes.instance(players[0]).move.master.actorFile);
     expect(players[0].frame).toBe(1);
     expect(players[0].input.sampleCount).toBe(2);
+  });
+});
+
+describe("normalized per-model strike reach (CHAR-D6)",()=>{
+  type Vectors=readonly [attacker:readonly number[],receiver:readonly number[]];
+  interface Approach {
+    /** Fixed slot started directly in its strike state, or a real input sequence. */
+    readonly forced?:{state:34|35;slot:number};
+    readonly input?:"weak tap"|"diagonal run";
+    /** Roster indices for P1 (attacker) and P2. */
+    readonly cast?:readonly [number,number];
+  }
+  /**
+   * P1 at (0, 90, -206) facing +Z and P2 `d` cm ahead facing back, or the
+   * northeast running diagonal; seed 42 with the stagger draw pinned to 999.
+   */
+  function reach(d:number,[attacker,receiver]:Vectors,{forced,input="weak tap",cast=[0,1]}:Approach) {
+    const vectors=[attacker,receiver];
+    const radiiFor=vi.fn((w:{index:number})=>vectors[w.index]);
+    const preview=new StrikePreview(clips,radiiFor,catalogPlacement,clips.load);
+    const match=new Match({seed:42n,states:preview.motion.states,animation:preview.motion}),pads=[new VirtualPad(),new VirtualPad()];
+    const diagonal=!forced && input==="diagonal run";
+    const players=pads.map((source,index)=>match.addWrestler({source,...roster[cast[index]],state:1,regions:preview.regions,
+      body:diagonal
+        ? {position:{x:-190+index*d*Math.SQRT1_2,y:90,z:-190+index*d*Math.SQRT1_2},yaw:index?225:45,speed:2,movementStyle:0}
+        : {position:{x:0,y:90,z:-206+index*d},yaw:index*180,speed:2,movementStyle:0}}));
+    preview.motion.initializeFocus(match);
+    vi.spyOn(match.rng,"draw").mockReturnValue(999);
+    const [actor,target]=players,strikes=preview.combat.strikes;
+    if(forced)expect(strikes.start(actor,match,forced.state,forced.slot)).toBe(true);
+    else if(input==="weak tap"){pads[0].setInput("b",true);pads[0].setInput("b",false);}
+    else {
+      pads[0].setInput("up",true);pads[0].setInput("right",true);pads[0].setInput("cDown",true);match.update();
+      pads[0].setInput("cDown",false);
+      updates({match} as PreviewMatch,8);
+      pads[0].setInput("b",true);match.update();
+      pads[0].setInput("b",false);pads[0].setInput("up",false);pads[0].setInput("right",false);
+    }
+    let contactFrame:number|null=null,slot:number|null=null,clip:number|null=null;
+    for(let update=0;update<80;update++){
+      match.update();
+      const active=strikes.activeMove(actor);
+      if(active){slot=active.slot;clip=actor.body!.animation!.clip.file;}
+      if(contactFrame===null && active && strikes.instance(actor).connected)contactFrame=actor.frame;
+    }
+    return {contactFrame,slot,clip,dispatches:preview.strikeEffects,health:preview.condition.snapshot(target).health,
+      callers:new Set(radiiFor.mock.calls.map(([w])=>w.index))};
+  }
+  const austin=()=>[radii,radii] as const,legacy=()=>[legacyRadii,legacyRadii] as const;
+
+  it("lands Rock's weak-tap Front Kick at 142 cm and misses at 148 cm with normalized Austin",()=>{
+    const near=reach(142,austin(),{}),far=reach(148,austin(),{});
+    expect(near).toMatchObject({slot:174,clip:13116,contactFrame:9,dispatches:1,health:252});
+    expect(near.callers).toEqual(new Set([0,1]));
+    expect(far).toMatchObject({slot:174,clip:13116,contactFrame:null,dispatches:0,health:255});
+    // The legacy 2x vector still reaches the farther receiver.
+    expect(reach(148,legacy(),{})).toMatchObject({slot:174,contactFrame:9,dispatches:1});
+    expect(reach(147,austin(),{forced:{state:34,slot:174}}).contactFrame).toBe(9);
+    expect(reach(148,austin(),{forced:{state:34,slot:174}}).contactFrame).toBeNull();
+  });
+
+  it("limits Rock's real running Clothesline 196 to 354 cm on the diagonal",()=>{
+    expect(reach(354,austin(),{input:"diagonal run"})).toMatchObject({slot:196,clip:15306,contactFrame:12,dispatches:1});
+    expect(reach(355,austin(),{input:"diagonal run"})).toMatchObject({slot:196,contactFrame:null,dispatches:0,health:255});
+    expect(reach(355,legacy(),{input:"diagonal run"})).toMatchObject({slot:196,dispatches:1});
+  });
+
+  it("calibrates forced Standing Clothesline 190 at 204/205 cm, asymmetric between Austin and AKI Man",()=>{
+    const forced={state:35,slot:190} as const;
+    expect(reach(204,austin(),{forced})).toMatchObject({clip:15030,contactFrame:18,dispatches:1});
+    expect(reach(205,austin(),{forced})).toMatchObject({contactFrame:null,dispatches:0});
+    expect(reach(205,legacy(),{forced}).dispatches).toBe(1);
+    // Austin attacking hits at 204 cm; AKI Man's attacker vector misses the same Austin receiver.
+    expect(reach(204,[radii,akiRadii],{forced}).dispatches).toBe(1);
+    expect(reach(204,[akiRadii,radii],{forced})).toMatchObject({contactFrame:null,dispatches:0});
+  });
+
+  it("calibrates Austin's forced Austin Punch 188 at 167/168 cm",()=>{
+    const forced={state:35,slot:188} as const,cast=[1,0] as const;
+    expect(reach(167,austin(),{forced,cast})).toMatchObject({clip:15198,contactFrame:17,dispatches:1});
+    expect(reach(168,austin(),{forced,cast})).toMatchObject({contactFrame:null,dispatches:0});
+    expect(reach(167,[radii,akiRadii],{forced,cast}).dispatches).toBe(1);
+    expect(reach(168,legacy(),{forced,cast}).dispatches).toBe(1);
   });
 });

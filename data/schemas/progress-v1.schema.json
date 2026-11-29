@@ -1,0 +1,532 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vpg-engine.local/schemas/progress-v1.schema.json",
+  "title": "VPG progress payload v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "exhibition",
+    "championship",
+    "survival",
+    "currency"
+  ],
+  "properties": {
+    "exhibition": {
+      "$ref": "#/$defs/exhibitionProgress"
+    },
+    "championship": {
+      "type": "null"
+    },
+    "survival": {
+      "type": "null"
+    },
+    "currency": {
+      "type": "integer",
+      "const": 0
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+    },
+    "counter": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "wrestlerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "cpuDifficulty": {
+      "enum": [
+        "easy",
+        "normal",
+        "hard"
+      ]
+    },
+    "matchFinish": {
+      "enum": [
+        "pinfall",
+        "submission",
+        "ko",
+        "count_out",
+        "time_limit"
+      ]
+    },
+    "drawReason": {
+      "enum": [
+        "double_count_out",
+        "double_ko",
+        "time_limit"
+      ]
+    },
+    "difficultyRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wins",
+        "losses",
+        "draws"
+      ],
+      "properties": {
+        "wins": {
+          "$ref": "#/$defs/counter"
+        },
+        "losses": {
+          "$ref": "#/$defs/counter"
+        },
+        "draws": {
+          "$ref": "#/$defs/counter"
+        }
+      }
+    },
+    "wrestlerRecordStats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "displayName",
+        "wins",
+        "losses",
+        "draws",
+        "lastPlayedAt"
+      ],
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "wins": {
+          "$ref": "#/$defs/counter"
+        },
+        "losses": {
+          "$ref": "#/$defs/counter"
+        },
+        "draws": {
+          "$ref": "#/$defs/counter"
+        },
+        "lastPlayedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "matchParticipant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "wrestlerId",
+        "wrestlerSource",
+        "displayName",
+        "control",
+        "cpuDifficulty"
+      ],
+      "properties": {
+        "slot": {
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "wrestlerId": {
+          "$ref": "#/$defs/wrestlerId"
+        },
+        "wrestlerSource": {
+          "enum": [
+            "bundled",
+            "user"
+          ]
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "control": {
+          "enum": [
+            "human",
+            "cpu"
+          ]
+        },
+        "cpuDifficulty": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/cpuDifficulty"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "matchRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pinfall",
+        "submission",
+        "countOut",
+        "ko",
+        "timeLimitMinutes",
+        "ropeBreak"
+      ],
+      "properties": {
+        "pinfall": {
+          "type": "boolean"
+        },
+        "submission": {
+          "type": "boolean"
+        },
+        "countOut": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "limit"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "limit": {
+              "enum": [
+                10,
+                20
+              ]
+            }
+          }
+        },
+        "ko": {
+          "type": "boolean"
+        },
+        "timeLimitMinutes": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ropeBreak": {
+          "type": "boolean"
+        }
+      }
+    },
+    "matchResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "winner",
+        "loser",
+        "drawReason",
+        "tick",
+        "elapsedActiveTicks"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/matchFinish"
+        },
+        "winner": {
+          "enum": [
+            0,
+            1,
+            null
+          ]
+        },
+        "loser": {
+          "enum": [
+            0,
+            1,
+            null
+          ]
+        },
+        "drawReason": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/drawReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tick": {
+          "$ref": "#/$defs/counter"
+        },
+        "elapsedActiveTicks": {
+          "$ref": "#/$defs/counter"
+        }
+      }
+    },
+    "matchRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "mode",
+        "completedAt",
+        "arenaId",
+        "arenaDisplayName",
+        "participants",
+        "rules",
+        "result"
+      ],
+      "properties": {
+        "runId": {
+          "$ref": "#/$defs/uuid"
+        },
+        "mode": {
+          "const": "exhibition_singles"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "arenaId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "arenaDisplayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "participants": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/matchParticipant"
+                },
+                {
+                  "properties": {
+                    "slot": {
+                      "const": 0
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/matchParticipant"
+                },
+                {
+                  "properties": {
+                    "slot": {
+                      "const": 1
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "items": false
+        },
+        "rules": {
+          "$ref": "#/$defs/matchRules"
+        },
+        "result": {
+          "$ref": "#/$defs/matchResult"
+        }
+      }
+    },
+    "exhibitionSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "totalMatches",
+        "decisiveMatches",
+        "draws",
+        "totalActiveTicks",
+        "byFinish",
+        "byDrawReason",
+        "vsCpu",
+        "vsHuman"
+      ],
+      "properties": {
+        "totalMatches": {
+          "$ref": "#/$defs/counter"
+        },
+        "decisiveMatches": {
+          "$ref": "#/$defs/counter"
+        },
+        "draws": {
+          "$ref": "#/$defs/counter"
+        },
+        "totalActiveTicks": {
+          "$ref": "#/$defs/counter"
+        },
+        "byFinish": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pinfall",
+            "submission",
+            "ko",
+            "count_out",
+            "time_limit"
+          ],
+          "properties": {
+            "pinfall": {
+              "$ref": "#/$defs/counter"
+            },
+            "submission": {
+              "$ref": "#/$defs/counter"
+            },
+            "ko": {
+              "$ref": "#/$defs/counter"
+            },
+            "count_out": {
+              "$ref": "#/$defs/counter"
+            },
+            "time_limit": {
+              "$ref": "#/$defs/counter"
+            }
+          }
+        },
+        "byDrawReason": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "double_count_out",
+            "double_ko",
+            "time_limit"
+          ],
+          "properties": {
+            "double_count_out": {
+              "$ref": "#/$defs/counter"
+            },
+            "double_ko": {
+              "$ref": "#/$defs/counter"
+            },
+            "time_limit": {
+              "$ref": "#/$defs/counter"
+            }
+          }
+        },
+        "vsCpu": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wins",
+            "losses",
+            "draws",
+            "currentWinStreak",
+            "bestWinStreak",
+            "byDifficulty"
+          ],
+          "properties": {
+            "wins": {
+              "$ref": "#/$defs/counter"
+            },
+            "losses": {
+              "$ref": "#/$defs/counter"
+            },
+            "draws": {
+              "$ref": "#/$defs/counter"
+            },
+            "currentWinStreak": {
+              "$ref": "#/$defs/counter"
+            },
+            "bestWinStreak": {
+              "$ref": "#/$defs/counter"
+            },
+            "byDifficulty": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "easy",
+                "normal",
+                "hard"
+              ],
+              "properties": {
+                "easy": {
+                  "$ref": "#/$defs/difficultyRecord"
+                },
+                "normal": {
+                  "$ref": "#/$defs/difficultyRecord"
+                },
+                "hard": {
+                  "$ref": "#/$defs/difficultyRecord"
+                }
+              }
+            }
+          }
+        },
+        "vsHuman": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "matches",
+            "p1Wins",
+            "p2Wins",
+            "draws"
+          ],
+          "properties": {
+            "matches": {
+              "$ref": "#/$defs/counter"
+            },
+            "p1Wins": {
+              "$ref": "#/$defs/counter"
+            },
+            "p2Wins": {
+              "$ref": "#/$defs/counter"
+            },
+            "draws": {
+              "$ref": "#/$defs/counter"
+            }
+          }
+        }
+      }
+    },
+    "exhibitionProgress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary",
+        "wrestlerRecords",
+        "recentMatches"
+      ],
+      "properties": {
+        "summary": {
+          "$ref": "#/$defs/exhibitionSummary"
+        },
+        "wrestlerRecords": {
+          "type": "object",
+          "maxProperties": 200,
+          "propertyNames": {
+            "$ref": "#/$defs/wrestlerId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/wrestlerRecordStats"
+          }
+        },
+        "recentMatches": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/matchRecord"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,624 @@
+<!-- Production Singles match screen (MODE-D6–MODE-D9, STAGE-D6, SAVE-D6, SAVE-D8). File: src/ui/ProductionMatch.vue -->
+<template>
+  <main class="production-match" @keydown.capture="onKeyboard" @click.capture="onClickCue">
+    <canvas ref="canvas" class="match-canvas" :aria-label="canvasLabel" />
+
+    <div v-if="hudVisible" class="match-interface" :inert="view.screen !== 'running'">
+      <MatchParticipantHud :participants="view.participants" :director="view.director" />
+      <div class="match-tools">
+        <button v-if="view.screen === 'running'" ref="pauseButton" type="button" @click="pause">Pause</button>
+        <p v-if="view.loadingMove" class="match-status" role="status">Loading selected animation…</p>
+      </div>
+    </div>
+
+    <div v-if="dialog" v-show="!confirming" class="match-shade" :class="`match-shade--${dialog}`">
+      <section ref="dialogPanel" class="match-dialog" :class="`match-dialog--${dialog}`"
+        :role="dialog === 'recovery' ? 'alertdialog' : 'dialog'" aria-modal="true" aria-labelledby="production-dialog-title"
+        :aria-describedby="dialog === 'recovery' ? 'production-recovery-message' : undefined"
+        :aria-busy="dialog === 'loading' ? 'true' : undefined">
+        <template v-if="dialog === 'loading'">
+          <h1 id="production-dialog-title">Loading match…</h1>
+          <p class="loading-detail" role="status">{{ loadingText }}</p>
+          <div class="dialog-actions">
+            <button type="button" data-initial @click="leave('setup')">Cancel</button>
+          </div>
+        </template>
+        <ProductionMatchPause v-else-if="dialog === 'paused'" :presentation="view.presentation" :slots="pauseSlots"
+          :notice="deviceNotice" @resume="resume" @restart="requestConfirm('restart')" @setup="requestConfirm('setup')"
+          @main-menu="requestConfirm('main-menu')" @audio="setAudio" @camera="setCamera" @assign="assignDevice" />
+        <ProductionMatchResult v-else-if="dialog === 'result' && view.result" :result="view.result" :save-state="saveState"
+          :save-error="saveError" @rematch="rematch" @setup="leave('setup')" @main-menu="leave('main-menu')"
+          @retry-save="retrySave" />
+        <template v-else-if="dialog === 'recovery' && recovery">
+          <h1 id="production-dialog-title">{{ recovery.title }}</h1>
+          <p id="production-recovery-message">{{ recovery.message }}</p>
+          <div class="dialog-actions">
+            <button type="button" data-initial @click="leave('setup')">Return to Setup</button>
+            <button type="button" :disabled="!recovery.canRematch" @click="rematch">Rematch</button>
+            <button type="button" @click="leave('main-menu')">Main Menu</button>
+          </div>
+        </template>
+      </section>
+    </div>
+
+    <div v-if="confirming" class="match-shade">
+      <section ref="confirmPanel" class="match-dialog" role="alertdialog" aria-modal="true"
+        aria-labelledby="production-confirm-title" aria-describedby="production-confirm-message">
+        <h1 id="production-confirm-title">{{ confirmTitles[confirming] }}</h1>
+        <p id="production-confirm-message">The current match will be discarded and not recorded.</p>
+        <div class="dialog-actions">
+          <button type="button" @click="confirmAction">Confirm</button>
+          <button type="button" data-initial @click="cancelConfirm">Cancel</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</template>
+
+<script lang="ts">
+import type { MatchCameraMode } from "@/renderer/matchArenaPresets";
+
+/** Camera and audio choices carry over to the next match opened from the same Setup (cleared at Main Menu). */
+let retainedPresentation: { camera: MatchCameraMode; sfx: boolean; bgm: boolean } = { camera: "default", sfx: true, bgm: true };
+</script>
+
+<script setup lang="ts">
+/**
+ * Hosts one `MatchSession` over the production `MatchArenaScene`: each Start,
+ * Restart and Rematch re-resolves the committed arena, leases its imported
+ * images, prepares both models and the startup clip union and verifies the
+ * initial skinned pose before the first tick. Results commit once per run to
+ * the S5-alpha save layer without ever blocking Rematch or exits. No
+ * development outputs, overlays, globals or raw diagnostics reach this view.
+ */
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
+import { acquireAudioLease } from "@/audio/menuAudio";
+import { resolveAsset as resolveBundledAsset } from "@/data/assets";
+import type { CombatModelResources } from "@/data/combat/hitRadii";
+import { isUserImageRef } from "@/data/save/images";
+import { saves } from "@/data/save/runtime";
+import type { MatchCompletionCommitRequest } from "@/data/save/progress";
+import { acquireImageUrls, type ImageUrls } from "@/data/userImages";
+import { inputRouter, type RoutedMenuInput } from "@/game/InputRouter";
+import { isMenuDown, isMenuUp } from "@/game/VirtualController";
+import type { Wrestler } from "@/game/combat/Wrestler";
+import type { MatchArenaScene, MatchPoseOverride } from "@/renderer/MatchArenaScene";
+import { prepareMatch } from "./combat/matchBootstrap";
+import {
+  MatchSelectionChangedError, MatchSession, type MatchAudioSwitch, type MatchResultCommitEvent,
+  type MatchSessionAssets, type MatchSessionDiagnostic, type MatchSessionPresentation, type MatchSessionSnapshot,
+} from "./combat/matchSession";
+import MatchParticipantHud from "./combat/MatchParticipantHud.vue";
+import ProductionMatchPause, { type PauseSlotDevice } from "./combat/ProductionMatchPause.vue";
+import ProductionMatchResult from "./combat/ProductionMatchResult.vue";
+import {
+  buildMatchCommitRequest, matchCommitEligible, recoveryView, saveFailureMessage, type MatchSaveState, type RecoveryView,
+} from "./combat/productionMatchView";
+import {
+  describeSlotDevice, isArenaLaunchError, resolveSinglesLaunch, type ResolvedSinglesLaunch, type SinglesSetupDraft,
+} from "./combat/singlesSetup";
+import { assignedDeviceValue, deviceOptions, selectDevice } from "./menuForm";
+
+type Dialog = "loading" | "paused" | "result" | "recovery";
+type Confirmable = "restart" | "setup" | "main-menu";
+
+const props = defineProps<{ draft: SinglesSetupDraft }>();
+const emit = defineEmits<{ setup: []; "main-menu": [] }>();
+
+const canvas = ref<HTMLCanvasElement | null>(null);
+const dialogPanel = ref<HTMLElement | null>(null);
+const confirmPanel = ref<HTMLElement | null>(null);
+const pauseButton = ref<HTMLButtonElement | null>(null);
+const devices = shallowRef(inputRouter.devices());
+const deviceNotice = ref("");
+const confirming = ref<Confirmable | null>(null);
+const verifying = ref(false);
+const saveState = ref<MatchSaveState>("idle");
+const saveError = ref("");
+const confirmTitles: Record<Confirmable, string> = {
+  restart: "Restart match?", setup: "Exit to Match Setup?", "main-menu": "Exit to Main Menu?",
+};
+
+/** Internal only: kept off the page, the URL and browser globals. */
+const diagnostics: MatchSessionDiagnostic[] = [];
+let disposed = false;
+let frameId = 0;
+let focused = true;
+let stopDevices: (() => void) | undefined;
+let stopMenu: (() => void) | undefined;
+let focusBeforeConfirm: HTMLElement | null = null;
+/** The launch whose assets the current run uses. */
+let activeLaunch: ResolvedSinglesLaunch | null = null;
+/** The exact request Retry Saving resubmits (same `runId`). */
+let pendingCommit: MatchCompletionCommitRequest | null = null;
+let commitRunId: string | null = null;
+/** A retired attempt's image lease, kept until the next attempt holds its own (no Blob URL churn on Rematch). */
+let bridgeLease: ImageUrls | null = null;
+let verifyingToken: object | null = null;
+
+const initial = resolveSinglesLaunch(props.draft);
+const preflight = shallowRef<RecoveryView | null>(initial.ok ? null : Object.freeze({
+  title: "Match unavailable" as const,
+  message: initial.errors.some(isArenaLaunchError)
+    ? "Choose an available arena in Match Setup."
+    : "These match settings are no longer valid. Return to Match Setup to correct them.",
+  canRematch: false,
+}));
+const launchLabel = initial.ok ? initial.launch : null;
+const canvasLabel = launchLabel ? `${launchLabel.arenaDisplayName} match` : "Match";
+const loadingText = launchLabel
+  ? `Preparing ${launchLabel.participants[0].displayName} vs. ${launchLabel.participants[1].displayName} in ${launchLabel.arenaDisplayName}…`
+  : "Preparing the match…";
+
+const audio = acquireAudioLease("match", { sfx: true, bgm: true });
+const idleView: MatchSessionSnapshot = Object.freeze({
+  screen: "error", participants: [], director: null, result: null, recovery: null, disconnectedSlots: [],
+  loadingMove: false, clock: "00:00", runId: null, seed: null, winnerPresentationActive: false,
+  presentation: Object.freeze({ camera: "default", sfx: true, bgm: true }),
+});
+const view = shallowRef<MatchSessionSnapshot>(idleView);
+
+const session = initial.ok ? new MatchSession({
+  router: inputRouter,
+  audio,
+  load: loadAssets,
+  changed: snapshot => { if (!disposed) view.value = snapshot; },
+  menuInput: onMenuInput,
+  onDiagnostic: diagnose,
+}, {
+  writers: initial.launch.writers,
+  rules: initial.launch.rules,
+  start: initial.launch.start,
+  onCommitResult: commitResult,
+}) : null;
+if (session) {
+  const { camera, sfx, bgm } = retainedPresentation;
+  session.setCamera(camera);
+  session.setAudioSwitch("sfx", sfx);
+  session.setAudioSwitch("bgm", bgm);
+  view.value = session.snapshot();
+}
+
+const recovery = computed<RecoveryView | null>(() =>
+  preflight.value ?? (view.value.recovery ? recoveryView(view.value.recovery) : null));
+
+const dialog = computed<Dialog | null>(() => {
+  if (preflight.value) return "recovery";
+  const { screen } = view.value;
+  if (screen === "error" || screen === "gap") return "recovery";
+  if (screen === "loading" || verifying.value) return "loading";
+  if (screen === "paused") return "paused";
+  if (screen === "result") return "result";
+  return null;
+});
+
+const hudVisible = computed(() => !verifying.value && view.value.participants.length > 0
+  && ["running", "paused", "result"].includes(view.value.screen));
+
+const pauseSlots = computed<readonly PauseSlotDevice[]>(() => view.value.disconnectedSlots.map(slot => ({
+  slot,
+  status: describeSlotDevice(devices.value.slots[slot]),
+  value: assignedDeviceValue(devices.value, slot),
+  options: deviceOptions(devices.value, slot).map(({ value, label, disabled }) => ({ value, label, disabled })),
+})));
+
+function diagnose(diagnostic: MatchSessionDiagnostic): void {
+  diagnostics.push(diagnostic);
+  if (diagnostics.length > 20) diagnostics.shift();
+  if (import.meta.env.DEV) console.warn("[ProductionMatch]", diagnostic.kind, diagnostic.cause);
+}
+
+function releaseBridge(): void {
+  bridgeLease?.release();
+  bridgeLease = null;
+}
+
+function retireLease(lease: ImageUrls): void {
+  if (disposed) {
+    lease.release();
+    return;
+  }
+  releaseBridge();
+  bridgeLease = lease;
+}
+
+/** Re-read the committed arena for this attempt; a changed selection must be repaired in Setup. */
+function resolveForLoad(): ResolvedSinglesLaunch {
+  const resolved = resolveSinglesLaunch(props.draft);
+  if (resolved.ok) return resolved.launch;
+  throw new MatchSelectionChangedError(resolved.errors.some(isArenaLaunchError) ? "Arena selection changed" : "Match settings changed");
+}
+
+function sameSnapshot(a: ResolvedSinglesLaunch, b: ResolvedSinglesLaunch): boolean {
+  return a.arenaKey === b.arenaKey && a.originSaveId === b.originSaveId && JSON.stringify(a.arena) === JSON.stringify(b.arena);
+}
+
+/** Resolve, lease and re-check: an edit during acquisition retries with the fresh record. */
+async function acquireLaunch(signal: AbortSignal): Promise<{ launch: ResolvedSinglesLaunch; images: ImageUrls }> {
+  for (let tries = 0; tries < 3; tries++) {
+    const launch = resolveForLoad();
+    const images = await acquireImageUrls(launch.textureValues);
+    try {
+      signal.throwIfAborted();
+      if (images.warnings.length) throw new Error("Imported arena images could not be read");
+      if (launch.textureValues.some(value => isUserImageRef(value) && !images.resolve(value))) {
+        throw new Error("Imported arena images are unavailable");
+      }
+      const current = resolveForLoad();
+      if (sameSnapshot(current, launch)) {
+        releaseBridge();
+        return { launch, images };
+      }
+    } catch (error) {
+      images.release();
+      throw error;
+    }
+    images.release();
+  }
+  throw new MatchSelectionChangedError("Arena selection changed");
+}
+
+async function loadAssets(signal: AbortSignal): Promise<MatchSessionAssets> {
+  let lease: ImageUrls | undefined;
+  let models: CombatModelResources | undefined;
+  let scene: MatchArenaScene | undefined;
+  let stopContextLoss: (() => void) | undefined;
+  try {
+    const [{ MatchArenaScene: Scene }, { fetchMatchBytes, loadMatchResources }, { CombatModelResources: Models }] =
+      await Promise.all([import("@/renderer/MatchArenaScene"), import("@/data/combat/matchResources"), import("@/data/combat/hitRadii")]);
+    signal.throwIfAborted();
+    const acquired = await acquireLaunch(signal);
+    const launch = acquired.launch;
+    lease = acquired.images;
+    const target = canvas.value;
+    if (!target) throw new Error("Match canvas is unavailable");
+
+    const sharedModels = models = new Models(fetchMatchBytes(resolveBundledAsset));
+    const resources = await loadMatchResources({
+      movesets: launch.participants.map(row => row.moveset),
+      modelPaths: launch.participants.map(row => row.modelPath),
+      signal,
+      models: sharedModels,
+    });
+    const prepared = await prepareMatch(launch.participants, async () => resources);
+    signal.throwIfAborted();
+
+    type Frame = { wrestlers: readonly Wrestler[]; alpha: number; overrides?: ReadonlyMap<number, MatchPoseOverride>; tick: number };
+    let lastFrame: Frame | null = null;
+    const draw = (frame: Frame) => {
+      lastFrame = frame;
+      liveScene.render(frame.wrestlers, frame.alpha, frame.overrides, frame.tick);
+    };
+    const liveScene: MatchArenaScene = scene = new Scene(target, {
+      arena: launch.arena,
+      arenaPath: launch.arenaPath,
+      participants: launch.participants.map(({ index, modelPath }) => ({ index, modelPath })),
+      resolveAsset: resolveBundledAsset,
+    }, {
+      signal,
+      resolveTexture: lease.resolve,
+      strictSkins: true,
+      modelBytes: path => sharedModels.bytes(path),
+      onResize: () => { if (lastFrame) draw(lastFrame); },
+    });
+    await liveScene.load();
+    signal.throwIfAborted();
+
+    const onContextLost = () => { if (!disposed) session?.interrupt(new Error("WebGL context lost")); };
+    target.addEventListener("webglcontextlost", onContextLost);
+    stopContextLoss = () => target.removeEventListener("webglcontextlost", onContextLost);
+
+    const token = {};
+    const heldLease = lease;
+    const removeListener = stopContextLoss;
+    let renderedMatch: object | undefined;
+    let released = false;
+    const presentation: MatchSessionPresentation = {
+      render(run, alpha, overrides) {
+        const { match } = run;
+        if (match !== renderedMatch) {
+          // A fresh run: clear blend history, then prove both skins show the committed pose while the loading screen covers the canvas.
+          renderedMatch = match;
+          lastFrame = null;
+          liveScene.resetBlend();
+          verifyingToken = token;
+          verifying.value = true;
+          liveScene.verifyInitialPose(match.wrestlers).then(() => {
+            if (released || renderedMatch !== match || verifyingToken !== token) return;
+            verifyingToken = null;
+            verifying.value = false;
+            draw({ wrestlers: match.wrestlers, alpha: 1, tick: match.tick });
+          }, cause => {
+            if (released || renderedMatch !== match || verifyingToken !== token) return;
+            verifyingToken = null;
+            verifying.value = false;
+            session?.interrupt(cause);
+          });
+          return;
+        }
+        if (verifyingToken === token) return;
+        draw({ wrestlers: match.wrestlers, alpha, overrides, tick: match.tick });
+      },
+      setCamera(mode) {
+        liveScene.setCameraPreset(mode);
+        if (lastFrame) draw(lastFrame);
+      },
+      dispose() {
+        if (released) return;
+        released = true;
+        removeListener();
+        if (verifyingToken === token) {
+          verifyingToken = null;
+          verifying.value = false;
+        }
+        try {
+          liveScene.dispose();
+        } finally {
+          sharedModels.dispose();
+          retireLease(heldLease);
+        }
+      },
+    };
+    activeLaunch = launch;
+    return {
+      prepared,
+      participants: launch.participants,
+      arenaKey: launch.arenaKey,
+      originSaveId: launch.originSaveId,
+      presentation,
+    };
+  } catch (error) {
+    stopContextLoss?.();
+    try {
+      scene?.dispose();
+    } finally {
+      models?.dispose();
+      lease?.release();
+    }
+    throw error;
+  }
+}
+
+function commitResult(event: MatchResultCommitEvent): void {
+  const launch = activeLaunch;
+  commitRunId = event.runId;
+  pendingCommit = null;
+  saveError.value = "";
+  const request = launch ? buildMatchCommitRequest(launch, event, new Date().toISOString()) : null;
+  if (!matchCommitEligible(request)) {
+    saveState.value = launch?.writers.every(writer => writer.kind === "cpu") ? "skipped" : "idle";
+    return;
+  }
+  pendingCommit = request;
+  void persist(request);
+}
+
+async function persist(request: MatchCompletionCommitRequest): Promise<void> {
+  saveState.value = "saving";
+  saveError.value = "";
+  try {
+    await saves.recordMatchResult(request);
+    if (disposed || pendingCommit !== request) return;
+    saveState.value = saves.status.mode === "temporary" ? "temporary" : "saved";
+  } catch (error) {
+    if (disposed || pendingCommit !== request) return;
+    saveState.value = "failed";
+    saveError.value = saveFailureMessage(error);
+    diagnostics.push(Object.freeze({ kind: "observer", cause: error, tick: request.result.tick, generation: -1, runId: request.runId, seed: null }));
+  }
+}
+
+function retrySave(): void {
+  if (pendingCommit && saveState.value === "failed") void persist(pendingCommit);
+}
+
+watch(() => view.value.runId, runId => {
+  if (runId === commitRunId) return;
+  commitRunId = null;
+  pendingCommit = null;
+  saveState.value = "idle";
+  saveError.value = "";
+});
+
+watch(() => view.value.presentation, presentation => {
+  retainedPresentation = { camera: presentation.camera, sfx: presentation.sfx, bgm: presentation.bgm };
+});
+
+function pause(): void { session?.pause(); }
+function resume(): void { session?.resume(); }
+function rematch(): void { if (recovery.value?.canRematch !== false) void session?.rematch(); }
+function setAudio(key: MatchAudioSwitch, enabled: boolean): void { session?.setAudioSwitch(key, enabled); }
+function setCamera(mode: MatchCameraMode): void { session?.setCamera(mode); }
+
+function assignDevice(slot: 0 | 1, select: HTMLSelectElement): void {
+  deviceNotice.value = selectDevice(devices.value, slot, select);
+}
+
+function requestConfirm(action: Confirmable): void {
+  focusBeforeConfirm = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  confirming.value = action;
+}
+
+function cancelConfirm(): void {
+  confirming.value = null;
+}
+
+function confirmAction(): void {
+  const action = confirming.value;
+  confirming.value = null;
+  focusBeforeConfirm = null;
+  if (action === "restart") void session?.restart();
+  else if (action) leave(action);
+}
+
+function leave(target: "setup" | "main-menu"): void {
+  if (disposed) return;
+  if (target === "main-menu") retainedPresentation = { camera: "default", sfx: true, bgm: true };
+  dispose();
+  if (target === "setup") emit("setup");
+  else emit("main-menu");
+}
+
+const modal = () => confirming.value ? confirmPanel.value : dialogPanel.value;
+const fields = () => [...(modal()?.querySelectorAll<HTMLElement>("button:not(:disabled), select:not(:disabled)") ?? [])];
+const focusInitial = () => (modal()?.querySelector<HTMLElement>("[data-initial]:not(:disabled)") ?? fields()[0])?.focus();
+
+watch(() => [dialog.value, confirming.value] as const, async (next, previous) => {
+  await nextTick();
+  if (disposed) return;
+  if (!next[1] && previous?.[1]) {
+    if (focusBeforeConfirm?.isConnected && modal()?.contains(focusBeforeConfirm)) focusBeforeConfirm.focus();
+    else focusInitial();
+    focusBeforeConfirm = null;
+    return;
+  }
+  if (next[0] === null && !next[1]) {
+    if (previous?.[0] === "paused") pauseButton.value?.focus();
+    else if (document.activeElement instanceof HTMLElement && !document.activeElement.isConnected) document.activeElement.blur();
+    return;
+  }
+  if (next[0] !== previous?.[0] || next[1] !== previous?.[1]) focusInitial();
+}, { immediate: true });
+
+function keepModalFocus(event: FocusEvent): void {
+  const panel = modal();
+  if (panel && event.target instanceof Node && !panel.contains(event.target)) focusInitial();
+}
+
+function focusField(direction: number): void {
+  const choices = fields();
+  if (!choices.length) return;
+  const current = choices.indexOf(document.activeElement as HTMLElement);
+  const next = current < 0 ? (direction > 0 ? 0 : choices.length - 1) : (current + direction + choices.length) % choices.length;
+  choices[next]?.focus();
+}
+
+/** B / Escape: cancel a confirmation, resume a pause or cancel loading. Results and recovery need an explicit choice. */
+function back(): boolean {
+  if (confirming.value) cancelConfirm();
+  else if (dialog.value === "paused") resume();
+  else if (dialog.value === "loading") leave("setup");
+  else return false;
+  return true;
+}
+
+function onMenuInput({ input, event }: RoutedMenuInput): boolean {
+  if (disposed || (!dialog.value && !confirming.value)) return false;
+  if (!event) void audio.retry();
+  if (input === "b") {
+    if (back()) audio.playMenuCue("back");
+    return true;
+  }
+  if (isMenuUp(input) || isMenuDown(input)) {
+    audio.playMenuCue("move");
+    focusField(isMenuDown(input) ? 1 : -1);
+    return true;
+  }
+  const active = document.activeElement;
+  if (input === "a" && active instanceof HTMLButtonElement && fields().includes(active)) {
+    active.click();
+    return true;
+  }
+  if (active instanceof HTMLSelectElement && fields().includes(active)
+    && ["left", "right", "stickLeft", "stickRight"].includes(input)) {
+    const delta = input === "left" || input === "stickLeft" ? -1 : 1;
+    let index = active.selectedIndex + delta;
+    while (active.options[index]?.disabled) index += delta;
+    if (!active.options[index]) return true;
+    active.selectedIndex = index;
+    active.dispatchEvent(new Event("change", { bubbles: true }));
+    audio.playMenuCue("toggle");
+    return true;
+  }
+  return false;
+}
+
+function onKeyboard(event: KeyboardEvent): void {
+  if (event.defaultPrevented || (!dialog.value && !confirming.value)) return;
+  if (event.key === "Escape" && !event.repeat) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (back()) audio.playMenuCue("back");
+  } else if (event.key === "Tab" && modal()) {
+    event.preventDefault();
+    focusField(event.shiftKey ? -1 : 1);
+  }
+}
+
+function onClickCue(event: MouseEvent): void {
+  const button = event.target instanceof Element && event.target.closest("button:not(:disabled)");
+  if (!button) return;
+  const label = button.textContent?.trim() ?? "";
+  audio.playMenuCue(label === "Cancel" || label === "Resume" ? "back" : "select");
+}
+
+function retryAudio(event: Event): void { if (event.isTrusted) void audio.retry(); }
+function visibility(): void { session?.setForeground(focused && !document.hidden); }
+function onBlur(): void { focused = false; visibility(); }
+function onFocus(): void { focused = true; visibility(); }
+
+function frame(time: number): void {
+  if (disposed) return;
+  if (!verifying.value) session?.frame(time);
+  frameId = requestAnimationFrame(frame);
+}
+
+onMounted(() => {
+  stopDevices = inputRouter.subscribeDevices(snapshot => {
+    devices.value = snapshot;
+    if (!view.value.disconnectedSlots.length) deviceNotice.value = "";
+  });
+  if (!session) stopMenu = inputRouter.openMenu(onMenuInput);
+  window.addEventListener("keydown", retryAudio, true);
+  window.addEventListener("pointerdown", retryAudio, true);
+  window.addEventListener("focus", onFocus);
+  window.addEventListener("blur", onBlur);
+  document.addEventListener("visibilitychange", visibility);
+  document.addEventListener("focusin", keepModalFocus);
+  focused = document.hasFocus();
+  visibility();
+  frameId = requestAnimationFrame(frame);
+  void session?.launch();
+});
+
+function dispose(): void {
+  if (disposed) return;
+  disposed = true;
+  cancelAnimationFrame(frameId);
+  window.removeEventListener("keydown", retryAudio, true);
+  window.removeEventListener("pointerdown", retryAudio, true);
+  window.removeEventListener("focus", onFocus);
+  window.removeEventListener("blur", onBlur);
+  document.removeEventListener("visibilitychange", visibility);
+  document.removeEventListener("focusin", keepModalFocus);
+  stopDevices?.();
+  stopMenu?.();
+  if (session) session.dispose();
+  else audio.release();
+  releaseBridge();
+  pendingCommit = null;
+}
+
+onBeforeUnmount(dispose);
+</script>
+
+<style scoped>
+.production-match { position: absolute; inset: 0; background: #0d0e13; color: #f8f3ed; color-scheme: dark; font-family: var(--vpg-font-body); }
+.match-canvas { display: block; width: 100%; height: 100%; }
+.match-interface { position: absolute; inset: max(.85rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) auto max(1rem, env(safe-area-inset-left)); pointer-events: none; }
+.match-tools { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .65rem; }
+.match-tools button { pointer-events: auto; }
+.match-status { background: #14151c; padding: .4rem .65rem; margin: 0; }
+.match-shade { position: absolute; inset: 0; display: grid; place-items: center; background: #0a0a10ad; padding: 1rem; }
+.match-shade--loading { background: #0d0e13; }
+.match-shade--result { place-items: end center; background: linear-gradient(to bottom, transparent 35%, #0a0a10d0); }
+.match-dialog { box-sizing: border-box; width: min(100%, 29rem); max-height: 100%; overflow: auto; padding: 1.2rem; border: 1px solid #70513a; border-top: 3px solid #e2a46b; background: #15161e; box-shadow: 0 12px 48px #0009; }
+.match-dialog :deep(h1), .match-dialog h1 { margin: 0 0 .9rem; font-size: clamp(1.3rem, 4vw, 1.9rem); }
+.loading-detail { margin: 0; color: #d9cfd3; }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.production-match :deep(button), .production-match :deep(select) { font: inherit; border: 1px solid #66564e; color: inherit; background: #242530; padding: .5rem .75rem; }
+.production-match :deep(button:not(:disabled)), .production-match :deep(select) { cursor: pointer; }
+.production-match :deep(button:disabled) { color: #aaa5ad; cursor: not-allowed; }
+.production-match :deep(button:focus-visible), .production-match :deep(select:focus-visible) { outline: 2px solid #ffc184; outline-offset: -1px; }
+.production-match :deep(button:hover:not(:disabled)) { background: #37313b; }
+</style>

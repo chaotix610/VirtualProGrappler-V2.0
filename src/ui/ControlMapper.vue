@@ -1,146 +1,177 @@
 <!-- Vue presentation module. Teaching focus: how reactive screen state calls domain stores and presents results without owning gameplay rules. File: src/ui/ControlMapper.vue -->
 <template>
-  <div class="mapper">
-    <h1 class="mapper__title">Controls</h1>
-    <p class="mapper__hint">
-      <template v-if="listeningFor">
-        Press or click an input for <strong>{{ label(listeningFor) }}</strong>.
-        Keyboard, mouse, gamepad buttons, and stick directions are supported.
-      </template>
-      <template v-else>
-        Select a controller button, then press or click an input.
-        <kbd>&uarr;</kbd><kbd>&darr;</kbd> select &middot; <kbd>Enter</kbd> rebind
-        &middot; <kbd>{{ keyLabel("b") }}</kbd> back
-      </template>
-    </p>
-    <button
-      v-if="listeningFor && !conflict"
-      class="mapper__cancel"
-      type="button"
-      @click="cancelListening"
-    >
-      Cancel rebinding
-    </button>
+  <ConfigScreenShell aria-label="Controls" screen-class="mapper">
+    <ConfigBreadcrumbHeader
+      top="COMMISSIONER"
+      second="Controls"
+      back-label="Back to Commissioner"
+      :back-disabled="!!conflict"
+      @back="exitMapper"
+    />
 
-    <div class="mapper__layout">
-      <section class="controller-panel" aria-label="Interactive Nintendo 64 controller">
-        <div class="controller">
-          <img class="controller__body" :src="controllerImage" alt="Nintendo 64 controller" />
-          <button
-            v-for="target in targets"
-            :key="target.control"
-            type="button"
-            class="controller__target"
-            :class="{
-              'controller__target--active': rows[cursor]?.key === target.control,
-              'controller__target--listening': listeningFor === target.control,
-              'controller__target--rear': target.rear,
-            }"
-            :style="{ left: target.x + '%', top: target.y + '%', width: target.width + '%', height: target.height + '%' }"
-            :aria-label="`${label(target.control)}: ${keyLabel(target.control)}. Click to rebind.`"
-            :title="`${label(target.control)} · ${keyLabel(target.control)}`"
-            :disabled="!!conflict"
-            @click="activateControl(target.control)"
-          >
-            <img v-if="target.rear" :src="icon(target.control)" alt="" />
-            <span v-if="target.rear" class="controller__rear-key">{{ keyLabel(target.control) }}</span>
-            <span v-else-if="target.control.startsWith('controlStick')" class="controller__direction" aria-hidden="true">{{ direction(target.control) }}</span>
-            <span v-else class="sr-only">{{ label(target.control) }}</span>
-          </button>
-        </div>
-        <p class="controller-panel__caption">L / R shoulder buttons · Z rear trigger</p>
-        <div class="selection" aria-live="polite">
-          <img :src="icon(selectedControl)" alt="" />
-          <div>
-            <strong>{{ label(selectedControl) }}</strong>
-            <p>{{ listeningFor ? 'Waiting for input…' : keyLabel(selectedControl) }}</p>
+    <div class="mapper__body">
+      <div class="mapper__layout">
+        <!-- Left: Fixed lavender-bordered purple perspective showcase booth for the interactive N64 pad -->
+        <section class="controller-panel" aria-label="Interactive Nintendo 64 controller">
+          <div class="controller-booth">
+            <PurpleGridBooth :center-x="500" />
+            <div class="controller">
+              <img class="controller__body" :src="controllerImage" alt="Nintendo 64 controller" />
+              <button
+                v-for="target in targets"
+                :key="target.control"
+                type="button"
+                class="controller__target"
+                :class="{
+                  'controller__target--active': cursor >= 0 && selectedControl === target.control,
+                  'controller__target--listening': listeningFor === target.control,
+                  'controller__target--rear': target.rear,
+                }"
+                :style="{ left: target.x + '%', top: target.y + '%', width: target.width + '%', height: target.height + '%' }"
+                :aria-label="`${label(target.control)}: ${keyLabel(target.control)}. Click to rebind.`"
+                :title="`${label(target.control)} · ${keyLabel(target.control)}`"
+                :disabled="!!conflict"
+                :data-mapper-nav="`controller:${target.control}`"
+                @focus="selectControl(target.control)"
+                @click="activateControl(target.control)"
+              >
+                <img v-if="target.rear" :src="icon(target.control)" alt="" />
+                <span v-if="target.rear" class="controller__rear-key">{{ keyLabel(target.control) }}</span>
+                <span v-else-if="target.control.startsWith('controlStick')" class="controller__direction" aria-hidden="true">{{ direction(target.control) }}</span>
+                <span v-else class="sr-only">{{ label(target.control) }}</span>
+              </button>
+            </div>
+            <p class="controller-panel__caption">L / R SHOULDER BUTTONS &middot; Z REAR TRIGGER</p>
           </div>
+
+          <div class="selection" aria-live="polite">
+            <img :src="icon(selectedControl)" alt="" />
+            <div>
+              <strong>{{ label(selectedControl) }}</strong>
+              <p>{{ listeningFor ? "Waiting for input…" : keyLabel(selectedControl) }}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Scrollable instructions, 2-column Configuration Menu bars, and status -->
+        <div class="mapper__content">
+          <div class="slot-controls">
+            <label>Player slot
+              <select ref="slotPicker" :value="slot" :disabled="!!conflict" @change="changeSlot" @focus="selectRow(-2)" data-capture-cancel>
+                <option v-for="player in playerSlots" :key="player" :value="player">P{{ player + 1 }}</option>
+              </select>
+            </label>
+            <label>Assigned Device
+              <select ref="devicePicker" :value="assignedDeviceValue(snapshot, slot)" :disabled="!!conflict" @change="changeDevice" @focus="selectRow(-1)" data-capture-cancel>
+                <option v-for="option in choices" :key="option.value" :value="option.value" :disabled="option.disabled">{{ option.label }}</option>
+              </select>
+            </label>
+          </div>
+          <p v-if="!snapshot.gamepads.length" class="mapper__hint">Press a button on your gamepad to show it here.</p>
+          <p v-else-if="nonStandard" class="mapper__hint">The preset targets Standard Gamepads. You can rebind this device using its raw buttons and axes.</p>
+          <div class="mapper__banner" :class="{ 'mapper__banner--listening': listeningFor && !conflict }">
+            <p class="mapper__hint">
+              <template v-if="listeningFor">
+                Press or click an input for <strong>{{ label(listeningFor) }}</strong>.
+                {{ gamepadAssigned ? 'Use the assigned gamepad. Escape cancels.' : 'Use Keyboard & Mouse or click Cancel rebinding.' }}
+              </template>
+              <template v-else>Bindings save automatically.</template>
+            </p>
+            <ConfigMenuBar
+              v-if="listeningFor && !conflict"
+              data-capture-cancel
+              variant="category"
+              class="mapper__cancel"
+              @click="cancelListening"
+            >
+              Cancel rebinding
+            </ConfigMenuBar>
+          </div>
+
+          <p v-if="status" class="mapper__status" role="status">{{ status }}</p>
+          <p v-if="saves.status.unsaved" class="mapper__status">Changes waiting to save.</p>
+          <p v-if="saves.status.error" class="mapper__status" role="alert">
+            {{ saves.status.error }} <ConfigMenuBar variant="category" @click="retrySaving">Retry saving</ConfigMenuBar>
+          </p>
+
+          <ul class="rows" aria-label="Controller bindings and actions">
+            <li v-for="(row, index) in rows" :key="row.key" :class="{ 'row-item--action': row.kind === 'action' }">
+              <ConfigMenuBar
+                :variant="row.kind === 'binding' ? 'value' : 'category'"
+                class="row"
+                :class="{ 'row--active': focusArea === 'bindings' && index === cursor }"
+                :active="focusArea === 'bindings' && index === cursor"
+                :typing="row.kind === 'binding' && listeningFor === row.control"
+                :danger="row.kind === 'action' && (row.action === 'reset' || row.action === 'reset-gamepad')"
+                :accent-left="row.kind === 'action' && row.action === 'export'"
+                :disabled="!!conflict"
+                :data-mapper-nav="`bindings:${row.key}`"
+                @focus="selectRow(index)"
+                @click="activateRow(index)"
+              >
+                <img v-if="row.kind === 'binding'" class="row__icon" :src="icon(row.control)" alt="" />
+                <span class="row__label">{{ row.label }}</span>
+                <span v-if="row.kind === 'binding'" class="row__key">
+                  {{ listeningFor === row.control ? "Waiting for input…" : keyLabel(row.control) }}
+                </span>
+              </ConfigMenuBar>
+            </li>
+          </ul>
         </div>
-        <p class="controller-panel__save">Bindings save automatically.</p>
-      </section>
-    <ul class="rows" aria-label="Controller bindings and actions">
-      <li v-for="(row, index) in rows" :key="row.key">
-      <button
-        type="button"
-        class="row"
-        :class="{
-          'row--active': index === cursor,
-          'row--action': row.kind === 'action',
-          'row--listening': row.kind === 'binding' && listeningFor === row.control,
-        }"
-        :disabled="!!conflict"
-        @focus="cursor = index"
-        @click="activate(index)"
-      >
-        <img v-if="row.kind === 'binding'" class="row__icon" :src="icon(row.control)" alt="" />
-        <span class="row__label">{{ row.label }}</span>
-        <span v-if="row.kind === 'binding'" class="row__key">
-          {{
-            listeningFor === row.control
-              ? "press a key"
-              : keyLabel(row.control)
-          }}
-        </span>
-      </button>
-      </li>
-    </ul>
+      </div>
     </div>
 
-    <p class="mapper__status" role="status">{{ status }}</p>
+    <ConfigControllerBar :hints="controllerHints" />
 
-    <!-- Conflict confirmation. -->
+    <!-- Conflict confirmation modal (Configuration Menus lavender-bordered dialog). -->
     <div v-if="conflict" class="modal">
       <div class="modal__box" role="dialog" aria-modal="true" aria-label="Replace existing binding?">
         <p class="modal__text">Replace existing binding?</p>
         <p class="modal__detail">
-          <strong>{{ friendlyKey(conflict.binding) }}</strong> is bound to
-          <strong>{{ label(conflict.owner) }}</strong
-          >. Assigning it to <strong>{{ label(conflict.control) }}</strong> will
-          leave {{ label(conflict.owner) }} unbound.
+          On P{{ conflict.slot + 1 }}, <strong>{{ friendlyKey(conflict.binding) }}</strong> is bound to
+          <strong>{{ label(conflict.owner) }}</strong>. Move it to <strong>{{ label(conflict.control) }}</strong>?
+          <template v-if="ownerWouldBeUnbound">{{ label(conflict.owner) }} will become unbound.</template>
         </p>
         <div class="modal__actions">
-          <button class="modal__button" @click="confirmConflict">
-            Replace (Enter)
-          </button>
-          <button class="modal__button" @click="cancelConflict">
-            Cancel (Esc)
-          </button>
+          <ConfigMenuBar data-replace-binding variant="category" active @click="confirmConflict">
+            Replace
+          </ConfigMenuBar>
+          <ConfigMenuBar variant="category" @click="cancelConflict">
+            Cancel
+          </ConfigMenuBar>
         </div>
       </div>
     </div>
-  </div>
+  </ConfigScreenShell>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
+import { defineComponent, markRaw } from "vue";
 import {
-  PAD_CONTROLS,
-  PAD_CONTROL_LABELS,
-  PadControl,
-  bindInput,
-  conflictForBinding,
-  describeBinding,
-  exportMapping,
-  keysForControl,
-  resetBindings,
+  PAD_CONTROLS, PAD_CONTROL_LABELS, PLAYER_SLOTS, type PadControl, type PlayerSlot,
+  bindInput, conflictForBinding, describeBinding, exportMapping, isGamepadBinding, keysForControl,
+  mappingRevision, resetBindings, resetGamepadBindings, subscribeMappings,
 } from "@/data/controls";
-import {
-  bindingForPointer,
-  eventCode,
-  isMenuDown,
-  isMenuUp,
-  pollGamepadBindings,
-  virtualInputFor,
-  virtualInputForBinding,
-} from "@/game/VirtualController";
+import { eventCode, isMenuDown, isMenuUp, type VirtualInput } from "@/game/VirtualController";
+import { inputRouter, type CaptureEnd, type DeviceChoice } from "@/game/InputRouter";
+import { saves } from "@/data/save/runtime";
+import { assignedDeviceValue, deviceOptions, selectDevice } from "./menuForm";
 import { playMenuCue } from "@/audio/menuAudio";
 
-import controllerImage from "../../assets/ui/textures/controller/n64-controller.svg";
+import { requireAsset } from "@/data/assets";
+import { loadControllerIcons, type ControllerHintItem } from "./controllerIcons";
+import {
+  ConfigBreadcrumbHeader, ConfigControllerBar, ConfigMenuBar, ConfigScreenShell, PurpleGridBooth,
+} from "./configuration-menus";
+import { nextNavigationTarget, type NavigationDirection } from "./spatialNavigation";
 
-const controllerIcons = import.meta.glob<string>(
-  "../../assets/ui/textures/controller/ButtonIcon-N64-*.svg",
-  { eager: true, query: "?url", import: "default" }
-);
+const controllerImage = requireAsset("assets/ui/textures/controller/n64-controller.svg");
+const controllerIcons = loadControllerIcons();
+const CONTROLLER_HINTS: readonly ControllerHintItem[] = [
+  { icons: ["dPad"], label: "Move / change device" },
+  { icons: ["a"], label: "Rebind / select" },
+  { icons: ["b"], label: "Back" },
+];
 
 interface Target {
   control: PadControl;
@@ -174,83 +205,118 @@ const targets: Target[] = [
 
 type Row =
   | { kind: "binding"; key: string; label: string; control: PadControl }
-  | { kind: "action"; key: string; label: string; action: "reset" | "export" | "back" };
+  | { kind: "action"; key: string; label: string; action: "reset" | "reset-gamepad" | "export" | "back" };
 
-interface Conflict {
-  control: PadControl;
-  binding: string;
-  owner: PadControl;
+interface Candidate {
+  readonly slot: PlayerSlot;
+  readonly control: PadControl;
+  readonly binding: string;
+  readonly revision: number;
+  readonly device: DeviceChoice;
 }
+interface Conflict extends Candidate { readonly owner: PadControl }
 
 export default defineComponent({
   name: "ControlMapper",
-
+  components: { ConfigBreadcrumbHeader, ConfigControllerBar, ConfigMenuBar, ConfigScreenShell, PurpleGridBooth },
   emits: ["back"],
 
   data() {
     return {
-      controllerImage,
-      targets,
+      controllerImage, targets, playerSlots: PLAYER_SLOTS, saves: markRaw(saves),
+      slot: 0 as PlayerSlot,
+      snapshot: inputRouter.devices(),
       cursor: 0,
+      focusArea: "bindings" as "bindings" | "controller",
+      controllerHints: CONTROLLER_HINTS,
       listeningFor: null as PadControl | null,
       conflict: null as Conflict | null,
       status: "",
-      /** Bumped to force the key column to re-read the mapping after a bind. */
       revision: 0,
-      stopGamepadPolling: null as (() => void) | null,
+      closeMenu: null as (() => void) | null,
+      closeConflict: null as (() => void) | null,
+      closeCapture: null as (() => void) | null,
+      stopDevices: null as (() => void) | null,
+      stopMappings: null as (() => void) | null,
     };
   },
 
   computed: {
+    navigationId(): string {
+      return `${this.focusArea}:${this.rows[this.cursor]?.key ?? ""}`;
+    },
+    choices() { return deviceOptions(this.snapshot, this.slot); },
+    gamepadAssigned(): boolean {
+      const status = this.snapshot.slots[this.slot];
+      return status.state !== "unassigned" && status.device.kind === "gamepad";
+    },
+    nonStandard(): boolean {
+      const status = this.snapshot.slots[this.slot];
+      return status.state === "connected" && this.snapshot.gamepads.some(pad => pad.device === status.device && !pad.standard);
+    },
     selectedControl(): PadControl {
       const row = this.rows[this.cursor];
       return this.listeningFor ?? (row?.kind === "binding" ? row.control : "a");
     },
+    ownerWouldBeUnbound(): boolean {
+      const conflict = this.conflict;
+      return !!conflict && keysForControl(conflict.slot, conflict.owner).length === 1;
+    },
     rows(): Row[] {
-      const bindings: Row[] = PAD_CONTROLS.map((control) => ({
-        kind: "binding" as const,
-        key: control,
-        label: PAD_CONTROL_LABELS[control],
-        control,
+      const bindings: Row[] = PAD_CONTROLS.map(control => ({
+        kind: "binding", key: control, label: PAD_CONTROL_LABELS[control], control,
       }));
-      return [
-        ...bindings,
-        { kind: "action", key: "reset", label: "Reset Defaults", action: "reset" },
+      bindings.push({ kind: "action", key: "reset", label: "Reset Defaults", action: "reset" });
+      if (this.slot === 0 && this.gamepadAssigned) {
+        bindings.push({ kind: "action", key: "reset-gamepad", label: "Reset Gamepad Bindings", action: "reset-gamepad" });
+      }
+      bindings.push(
         { kind: "action", key: "export", label: "Export JSON", action: "export" },
         { kind: "action", key: "back", label: "Back", action: "back" },
-      ];
-    },
-  },
-
-  watch: {
-    // Keep keyboard selection visible on smaller screens.
-    cursor() {
-      this.$nextTick(() => {
-        const row = this.$el?.querySelector?.(".row--active");
-        row?.scrollIntoView({ block: "nearest" });
-      });
+      );
+      return bindings;
     },
   },
 
   mounted() {
-    window.addEventListener("keydown", this.onKeyDown);
-    window.addEventListener("pointerdown", this.onPointerDown, true);
-    this.stopGamepadPolling = pollGamepadBindings(this.onGamepadBinding);
+    this.closeMenu = inputRouter.openMenu(({ input, event }) =>
+      event instanceof KeyboardEvent && event.repeat ? false : this.navigate(input));
+    this.stopDevices = inputRouter.subscribeDevices(snapshot => {
+      this.snapshot = snapshot;
+      this.cursor = Math.min(this.cursor, this.rows.length - 1);
+      if (this.conflict && !this.isCurrent(this.conflict)) this.cancelConflict();
+    });
+    this.stopMappings = subscribeMappings(changed => {
+      if (changed.includes(this.slot)) this.revision++;
+      if (this.conflict && !this.isCurrent(this.conflict)) this.cancelConflict();
+    });
+    window.addEventListener("keydown", this.onNativeEscape);
   },
 
   beforeUnmount() {
-    window.removeEventListener("keydown", this.onKeyDown);
-    window.removeEventListener("pointerdown", this.onPointerDown, true);
-    this.stopGamepadPolling?.();
+    this.closeCapture?.();
+    this.closeConflict?.();
+    this.closeMenu?.();
+    this.stopDevices?.();
+    this.stopMappings?.();
+    window.removeEventListener("keydown", this.onNativeEscape);
   },
 
   methods: {
+    assignedDeviceValue,
+
     icon(control: PadControl): string {
-      const name = control.startsWith("dpad") ? "D-Pad"
-        : control.startsWith("controlStick") ? "Control_Stick"
-        : control.startsWith("c") ? "C"
-        : control === "start" ? "Start" : control.toUpperCase();
-      return controllerIcons[`../../assets/ui/textures/controller/ButtonIcon-N64-${name}.svg`];
+      if (control.startsWith("dpad")) return controllerIcons.dPad.src;
+      if (control.startsWith("controlStick")) return controllerIcons.stick.src;
+      if (control.startsWith("c")) return controllerIcons.c.src;
+      return controllerIcons[control as "a" | "b" | "l" | "r" | "z" | "start"].src;
+    },
+
+    exitMapper() {
+      if (this.conflict) return;
+      if (this.listeningFor) return this.cancelListening();
+      playMenuCue("back");
+      this.$emit("back");
     },
 
     direction(control: PadControl): string {
@@ -260,177 +326,257 @@ export default defineComponent({
       return "→";
     },
 
-    activateControl(control: PadControl) {
-      this.activate(this.rows.findIndex((row) => row.key === control));
+    selectRow(index: number) {
+      this.cursor = index;
+      this.focusArea = "bindings";
     },
 
-    label(control: PadControl): string {
-      return PAD_CONTROL_LABELS[control];
+    selectControl(control: PadControl) {
+      this.cursor = this.rows.findIndex(row => row.key === control);
+      this.focusArea = "controller";
     },
+
+    activateRow(index: number) {
+      this.selectRow(index);
+      this.activate(index);
+    },
+
+    activateControl(control: PadControl) {
+      this.selectControl(control);
+      this.activate(this.cursor);
+    },
+
+    focusSelection() {
+      const root = this.$el as HTMLElement;
+      const target = root.querySelector<HTMLElement>(`[data-mapper-nav="${this.navigationId}"]`);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    },
+
+    label(control: PadControl): string { return PAD_CONTROL_LABELS[control]; },
+    friendlyKey: describeBinding,
 
     keyLabel(control: PadControl): string {
-      // `revision` is read so Vue re-evaluates this after a rebind; the
-      // bindings live outside the reactive graph on purpose.
       void this.revision;
-      const keys = keysForControl(control);
-      return keys.length ? keys.map(describeBinding).join(", ") : "unbound";
+      const keys = keysForControl(this.slot, control);
+      return keys.length ? [...keys].sort((a, b) =>
+        Number(isGamepadBinding(b) === this.gamepadAssigned) - Number(isGamepadBinding(a) === this.gamepadAssigned),
+      ).map(describeBinding).join(", ") : "unbound";
     },
 
-    /** Turns a KeyboardEvent.code into something readable on screen. */
-    friendlyKey(code: string): string {
-      return describeBinding(code);
+    changeSlot(event: Event) {
+      const slot = Number((event.target as HTMLSelectElement).value) as PlayerSlot;
+      if (slot === this.slot || !PLAYER_SLOTS.includes(slot)) return;
+      if (this.listeningFor) this.cancelListening();
+      if (this.conflict) this.cancelConflict();
+      this.slot = slot;
+      this.status = "";
     },
 
-    onKeyDown(event: KeyboardEvent) {
-      // The mapper owns the keyboard while it is open: without this, rebinding
-      // to a key the browser acts on (Space scrolling, arrows) fights the UI.
-      if (event.key === "Tab" && !this.listeningFor && !this.conflict) return;
-      event.preventDefault();
-      if (event.repeat) return;
-
-      if (this.conflict) return this.onConflictKey(event);
-      if (this.listeningFor) return this.onListeningKey(event);
-      this.onNavigationKey(event);
+    changeDevice(event: Event) {
+      this.status = selectDevice(this.snapshot, this.slot, event.target as HTMLSelectElement);
+      if (this.status) playMenuCue("deny");
     },
 
-    onPointerDown(event: PointerEvent) {
-      if (!this.listeningFor || this.conflict) return;
-      const binding = bindingForPointer(event);
-      if (!binding) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      this.onListeningBinding(binding);
+    navigate(input: VirtualInput): boolean {
+      if (isMenuUp(input)) this.move("up");
+      else if (isMenuDown(input)) this.move("down");
+      else if (input === "b") this.exitMapper();
+      else if (input === "a" && this.cursor >= 0) this.activate(this.cursor);
+      else if (this.cursor < 0 && ["a", "left", "right", "stickLeft", "stickRight"].includes(input)) {
+        const picker = (this.cursor === -2 ? this.$refs.slotPicker : this.$refs.devicePicker) as HTMLSelectElement;
+        const options = Array.from(picker.options).filter(option => !option.disabled);
+        const current = options.findIndex(option => option.selected);
+        const delta = input === "left" || input === "stickLeft" ? -1 : 1;
+        picker.value = options[(current + delta + options.length) % options.length].value;
+        picker.dispatchEvent(new Event("change", { bubbles: true }));
+      } else if (input === "left" || input === "stickLeft") this.move("left");
+      else if (input === "right" || input === "stickRight") this.move("right");
+      else return false;
+      return true;
     },
 
-    onGamepadBinding(binding: string) {
-      if (this.conflict) return;
-      if (this.listeningFor) return this.onListeningBinding(binding);
-      const input = virtualInputForBinding(binding);
-      if (input) this.onNavigationInput(input);
-    },
-
-    /**
-     * The raw key is what matters, not what it is bound to, so it can be moved
-     * off the control it already serves.
-     */
-    onListeningKey(event: KeyboardEvent) {
-      this.onListeningBinding(eventCode(event));
-    },
-
-    onListeningBinding(binding: string) {
-      const control = this.listeningFor!;
-      const owner = conflictForBinding(control, binding);
-      if (owner) {
-        this.conflict = { control, binding, owner };
-        this.listeningFor = null;
-        playMenuCue("deny");
+    move(direction: NavigationDirection) {
+      const vertical = direction === "up" || direction === "down";
+      if (vertical && this.cursor < 0) {
+        const next = this.cursor + (direction === "up" ? -1 : 1);
+        this.moveTo(next < -2 ? this.rows.length - 1 : next);
         return;
       }
-
-      this.apply(control, binding);
-    },
-
-    onConflictKey(event: KeyboardEvent) {
-      const code = eventCode(event);
-      if (code === "Escape") return this.cancelConflict();
-      if (code === "Enter" || code === "NumpadEnter") return this.confirmConflict();
-    },
-
-    cancelListening() {
-      this.listeningFor = null;
-      this.status = "Rebinding cancelled.";
-      playMenuCue("back");
-    },
-
-    onNavigationKey(event: KeyboardEvent) {
-      const input = virtualInputFor(event);
-      if (!input) return;
-
-      this.onNavigationInput(input);
-    },
-
-    onNavigationInput(input: ReturnType<typeof virtualInputFor>) {
-      if (!input) return;
-      if (isMenuUp(input)) return this.move(-1);
-      if (isMenuDown(input)) return this.move(1);
-      if (input === "a") return this.activate(this.cursor);
-      if (input === "b") {
-        playMenuCue("back");
-        return this.$emit("back");
+      if (this.focusArea === "bindings" && direction === "up" && this.cursor < 2) {
+        this.moveTo(-1);
+        return;
       }
-      // Left and right deliberately do nothing here, matching the menus.
+      const root = this.$el as HTMLElement;
+      const selector = vertical ? `[data-mapper-nav^="${this.focusArea}:"]` : "[data-mapper-nav]";
+      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>(selector));
+      const targets = buttons.map(button => {
+        const bounds = button.getBoundingClientRect();
+        return { id: button.dataset.mapperNav!, x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
+      });
+      const next = nextNavigationTarget(targets, this.navigationId, direction);
+      if (!next) {
+        if (this.focusArea === "bindings" && direction === "down") this.moveTo(-2);
+        return;
+      }
+      const target = buttons.find(button => button.dataset.mapperNav === next);
+      this.focusTarget(target);
     },
 
-    move(delta: number) {
-      const count = this.rows.length;
-      this.cursor = (this.cursor + delta + count) % count;
+    moveTo(index: number) {
+      const target = index === -2 ? this.$refs.slotPicker
+        : index === -1 ? this.$refs.devicePicker
+        : this.$el.querySelectorAll(".rows .row")[index];
+      this.focusTarget(target as HTMLElement | undefined);
+    },
+
+    focusTarget(target?: HTMLElement) {
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "nearest", inline: "nearest" });
       this.status = "";
       playMenuCue("move");
     },
 
     activate(index: number) {
-      if (this.conflict) return;
-      this.listeningFor = null;
-      this.cursor = index;
       const row = this.rows[index];
-
+      if (!row || this.listeningFor || this.conflict) return;
+      this.cursor = index;
       if (row.kind === "binding") {
-        this.listeningFor = row.control;
-        this.status = "";
-        playMenuCue("select");
+        this.arm(row.control);
         return;
       }
-
       if (row.action === "back") {
-        playMenuCue("back");
-        return this.$emit("back");
+        return this.exitMapper();
       }
-      playMenuCue("select");
-      if (row.action === "reset") return this.reset();
-      if (row.action === "export") return this.exportJson();
+      if (row.action === "export") this.exportJson();
+      else this.reset(row.action === "reset-gamepad");
     },
 
-    apply(control: PadControl, binding: string) {
-      const { displaced } = bindInput(control, binding);
+    arm(control: PadControl) {
+      const slot = this.slot;
+      const revision = mappingRevision(slot);
+      this.closeCapture = inputRouter.openCapture(slot, {
+        onBinding: (binding, device) => this.capture({ slot, revision, control, binding, device }),
+        onCancel: reason => this.endCapture(reason),
+      });
+      if (!this.closeCapture) {
+        this.status = `Assign a connected device to P${slot + 1} to rebind.`;
+        playMenuCue("deny");
+        return;
+      }
+      this.listeningFor = control;
+      this.status = "";
+      playMenuCue("select");
+    },
+
+    endCapture(reason: CaptureEnd) {
+      this.closeCapture?.();
+      this.closeCapture = null;
       this.listeningFor = null;
-      this.revision += 1;
-      this.status = displaced
-        ? `${this.friendlyKey(binding)} bound to ${this.label(control)}, taken from ${this.label(displaced)}.`
-        : `${this.friendlyKey(binding)} bound to ${this.label(control)}.`;
-      playMenuCue("confirm");
+      this.status = reason === "device-changed" ? "The assigned device changed. Rebinding cancelled."
+        : reason === "mapping-changed" ? "The saved bindings changed. Rebinding cancelled."
+        : "Rebinding cancelled.";
+      playMenuCue("back");
+    },
+
+    cancelListening() {
+      this.endCapture("cancel");
+      void this.$nextTick(this.focusSelection);
+    },
+
+    isCurrent(candidate: Candidate): boolean {
+      const status = this.snapshot.slots[candidate.slot];
+      return this.slot === candidate.slot && mappingRevision(candidate.slot) === candidate.revision &&
+        status.state === "connected" && status.device === candidate.device;
+    },
+
+    capture(candidate: Candidate) {
+      this.closeCapture = null;
+      this.listeningFor = null;
+      if (!this.isCurrent(candidate)) return this.endCapture("cancel");
+      const { slot, control, binding } = candidate;
+      const owner = conflictForBinding(slot, control, binding);
+      if (!owner) return this.apply(candidate);
+      this.conflict = Object.freeze({ ...candidate, owner });
+      this.closeConflict = inputRouter.openMenu(({ input, event }) => {
+        if (event instanceof KeyboardEvent && event.repeat) return false;
+        if (input === "b" || event instanceof KeyboardEvent && eventCode(event) === "Escape") this.cancelConflict();
+        else if (input === "a") this.confirmConflict();
+        else return false;
+        return true;
+      });
+      void this.$nextTick(() => {
+        (this.$el as HTMLElement).querySelector<HTMLButtonElement>("[data-replace-binding]")?.focus();
+      });
+      playMenuCue("deny");
+    },
+
+    onNativeEscape(event: KeyboardEvent) {
+      if (!this.conflict || eventCode(event) !== "Escape") return;
+      event.preventDefault();
+      this.cancelConflict();
+    },
+
+    apply(candidate: Candidate) {
+      const { slot, control, binding } = candidate;
+      try {
+        const { displaced } = bindInput(slot, control, binding);
+        this.status = `${describeBinding(binding)} bound to ${this.label(control)}${displaced ? `, taken from ${this.label(displaced)}` : ""}.`;
+        playMenuCue("confirm");
+      } catch (error) {
+        this.status = error instanceof Error ? error.message : String(error);
+        playMenuCue("deny");
+      }
+    },
+
+    dismissConflict() {
+      this.closeConflict?.();
+      this.closeConflict = null;
+      this.conflict = null;
+      void this.$nextTick(this.focusSelection);
     },
 
     confirmConflict() {
       const pending = this.conflict;
-      if (!pending) return;
-      this.conflict = null;
-      this.apply(pending.control, pending.binding);
+      if (!pending || !this.isCurrent(pending) ||
+        conflictForBinding(pending.slot, pending.control, pending.binding) !== pending.owner) return this.cancelConflict();
+      this.dismissConflict();
+      this.apply(pending);
     },
 
     cancelConflict() {
-      this.conflict = null;
+      this.dismissConflict();
       this.status = "Rebinding cancelled.";
       playMenuCue("back");
     },
 
-    reset() {
-      resetBindings();
-      this.revision += 1;
-      this.status = "Bindings restored to defaults.";
-      playMenuCue("confirm");
+    reset(gamepadOnly: boolean) {
+      try {
+        if (gamepadOnly) resetGamepadBindings();
+        else resetBindings(this.slot);
+        this.status = gamepadOnly ? "Gamepad bindings restored to defaults." : "Bindings restored to defaults.";
+        playMenuCue("confirm");
+      } catch (error) {
+        this.status = error instanceof Error ? error.message : String(error);
+        playMenuCue("deny");
+      }
+    },
+
+    async retrySaving() {
+      try { await saves.flush(); } catch { /* Shown by save status. */ }
     },
 
     exportJson() {
-      const json = JSON.stringify(exportMapping(), null, 2);
-      const url = URL.createObjectURL(
-        new Blob([json], { type: "application/json" })
-      );
+      const filename = `control-mappings-p${this.slot + 1}.json`;
+      const json = JSON.stringify(exportMapping(this.slot), null, 2);
+      const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
       const link = document.createElement("a");
       link.href = url;
-      link.download = "control-mappings.json";
+      link.download = filename;
       link.click();
-      URL.revokeObjectURL(url);
-      this.status = "Exported control-mappings.json.";
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      this.status = `Exported ${filename}.`;
       playMenuCue("confirm");
     },
   },
@@ -438,200 +584,415 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.mapper {
+.mapper__body {
   position: absolute;
-  inset: 0;
+  top: var(--vpg-cfg-header-height);
+  left: 0;
+  right: 0;
+  bottom: var(--vpg-cfg-footer-height);
+  z-index: 6;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 1.25rem 1rem;
-  box-sizing: border-box;
-  overflow-y: auto;
-  background-color: #0b0e14;
-  background-image: linear-gradient(rgba(11, 14, 20, 0.65), rgba(11, 14, 20, 0.8)),
-    url("../../assets/ui/textures/artwork/crowd-1.png");
-  background-size: cover;
-  background-position: center;
-  color: #f2f5f8;
-  font-family: var(--vpg-font-body);
+  padding: 0.2rem 2.2rem 1rem;
+  overflow: hidden;
+  scrollbar-color: var(--vpg-cfg-frame-border) rgba(15, 22, 46, 0.55);
 }
 
-.mapper__title {
-  margin: 0 0 0.35rem;
-  font-family: var(--vpg-font-display);
-  font-size: clamp(1.6rem, 4vw, 2.4rem);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.mapper__layout {
+  width: min(100%, 76rem);
+  display: grid;
+  grid-template-columns: minmax(18.5rem, 0.96fr) minmax(24rem, 1.32fr);
+  height: 100%;
+  gap: 1.55rem;
+  align-items: start;
+}
+
+.mapper__content {
+  min-width: 0;
+  max-height: 100%;
+  overflow: auto;
+  scrollbar-color: var(--vpg-cfg-frame-border) transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0 0.35rem 0.75rem 0.25rem;
+}
+
+.mapper__banner {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mapper__banner--listening {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 0.2rem 0;
+  background: rgba(7, 9, 20, 0.92);
 }
 
 .mapper__hint {
-  margin: 0 0 1.25rem;
-  font-size: 0.82rem;
-  opacity: 0.7;
+  margin: 0;
+  padding: 0.32rem 0.68rem;
+  background: var(--vpg-cfg-panel-bg);
+  border-left: 3px solid var(--vpg-cfg-accent-lime);
+  color: #dbe8ff;
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.84rem;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
 }
 
+.mapper__banner .mapper__hint {
+  flex: 1 1 16rem;
+}
+
+.mapper__hint strong {
+  color: var(--vpg-cfg-accent-lime);
+  font-weight: 400;
+}
+
+.mapper__cancel {
+  width: auto;
+  min-width: 11.5rem;
+}
+
+/* ----------------------------------------------------------- Left: Fixed purple wireframe N64 showcase */
+
+.controller-panel {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.controller-booth {
+  position: relative;
+  overflow: hidden;
+  padding: 0.7rem 0.85rem 0.48rem;
+  border: 7px solid var(--vpg-cfg-frame-border);
+  box-shadow: 0 0 28px var(--vpg-cfg-frame-glow), inset 0 0 24px rgba(18, 4, 42, 0.55);
+}
+
+.controller {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 23.5rem, calc(100vh - 16.5rem));
+  margin: 0 auto;
+  aspect-ratio: 1;
+}
+
+.controller__body {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px rgba(6, 2, 18, 0.75));
+}
+
+.controller__target {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px solid transparent;
+  border-radius: 30%;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  color: var(--vpg-cfg-text);
+  font-family: var(--vpg-font-pixel);
+  transition: border-color 90ms ease, background 90ms ease, box-shadow 90ms ease;
+}
+
+.controller__target--rear {
+  border-radius: 0;
+  background: var(--vpg-cfg-bar-idle);
+  border: 1px solid rgba(204, 168, 255, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0 0.25rem;
+}
+
+.controller__target:hover,
+.controller__target:focus-visible,
+.controller__target--active {
+  border-color: var(--vpg-cfg-accent-lime);
+  background: rgba(204, 168, 255, 0.42);
+  box-shadow: 0 0 18px rgba(204, 168, 255, 0.75);
+  outline: none;
+}
+
+.controller__target--rear.controller__target--active,
+.controller__target--rear:hover,
+.controller__target--rear:focus-visible {
+  background: var(--vpg-cfg-bar-active);
+  color: var(--vpg-cfg-text-active);
+  border-color: #ffffff;
+}
+
+.controller__target--listening,
+.controller__target--listening:hover,
+.controller__target--listening:focus-visible {
+  border-color: #ffffff;
+  background: var(--vpg-cfg-bar-typing);
+  color: #071324;
+  box-shadow: 0 0 20px rgba(124, 200, 255, 0.85);
+}
+
+.controller__target--rear img {
+  width: 50%;
+  height: 80%;
+  object-fit: contain;
+}
+
+.controller__direction {
+  color: var(--vpg-cfg-accent-lime);
+  font-size: clamp(0.85rem, 1.8vw, 1.4rem);
+  text-shadow: 0 1px 4px #000000;
+}
+
+.controller__rear-key {
+  font-size: clamp(0.65rem, 0.95vw, 0.88rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.controller-panel__caption {
+  position: relative;
+  z-index: 2;
+  margin: 0.4rem 0 0;
+  text-align: center;
+  color: #dcc8ff;
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+}
+
+.selection {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.85rem;
+  background: var(--vpg-cfg-panel-bg);
+  border: 2px solid var(--vpg-cfg-frame-border);
+  box-shadow: 0 0 16px rgba(176, 118, 255, 0.28);
+}
+
+.selection img {
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: contain;
+}
+
+.selection strong {
+  display: block;
+  color: var(--vpg-cfg-accent-lime);
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.92rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.selection p {
+  margin: 0.14rem 0 0;
+  color: var(--vpg-cfg-text);
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.84rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ----------------------------------------------------------- Right: Configuration Menu Bar grid */
+
 .rows {
-  width: min(100%, 34rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.36rem 0.45rem;
+  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/*
- * The rows share the menu's type and highlight, but not its 34px scale: this
- * is a 21-row table with a second column, so it is sized to stay readable
- * rather than to match the menu item size token.
- */
+.rows li {
+  min-width: 0;
+}
+
+.rows .row-item--action {
+  grid-column: 1 / -1;
+}
+
 .row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem 0.9rem;
-  border-left: 3px solid transparent;
-  color: var(--vpg-item-color-idle);
-  font-family: var(--vpg-font-menu-item);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  -webkit-text-stroke-width: 0.5px;
-  -webkit-text-stroke-color: var(--vpg-item-stroke);
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: -webkit-text-fill-color var(--vpg-state-transition),
-    -webkit-text-stroke-width var(--vpg-state-transition);
+  text-align: left;
+  font-size: 0.9rem;
 }
 
-.row--action {
-  margin-top: 0.2rem;
-  opacity: 0.85;
+.row-item--action .row__label {
+  text-align: center;
 }
 
-.row--active,
-.row:hover {
-  border-left-color: var(--vpg-item-color-active);
-  background: rgba(242, 143, 61, 0.12);
-  -webkit-text-fill-color: var(--vpg-item-color-active);
-  -webkit-text-stroke-width: 1px;
-  animation: glowPulse 1s ease-in-out infinite;
+.row.game-bar--typing .row__key {
+  color: inherit;
 }
 
-/* Listening beats active: the row is waiting on a keypress, not merely
-   selected, and must not read the same as the rest. */
-.row--listening,
-.row--listening:hover {
-  border-left-color: #6ea8ff;
-  background: rgba(110, 168, 255, 0.16);
-  -webkit-text-fill-color: #cfe0ff;
-  animation: none;
+.row__icon {
+  width: 1.6rem;
+  height: 1.6rem;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.row__label {
+  flex: 1;
+  min-width: 0;
 }
 
 .row__key {
-  opacity: 0.75;
+  max-width: 46%;
+  color: #c8dcff;
+  text-align: right;
+  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 
-.mapper__status {
-  margin-top: 1rem;
-  font-size: 0.82rem;
-  color: var(--vpg-item-color-active);
+.row--active .row__key,
+.row:focus-visible .row__key,
+.row--listening .row__key {
+  color: inherit;
 }
+
+.mapper__status {
+  width: 100%;
+  margin: 0;
+  padding: 0.36rem 0.7rem;
+  background: rgba(12, 18, 40, 0.92);
+  border-left: 3px solid var(--vpg-cfg-accent-lime);
+  color: #d7f8b8;
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.86rem;
+  letter-spacing: 0.06em;
+}
+
+/* ----------------------------------------------------------- Conflict Dialog */
 
 .modal {
   position: fixed;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(6, 8, 12, 0.8);
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 4, 18, 0.78);
 }
 
 .modal__box {
-  width: min(90%, 26rem);
-  padding: 1.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 0.5rem;
-  background: #141a24;
+  width: min(92vw, 30rem);
+  padding: 1.25rem 1.35rem;
+  background: var(--vpg-cfg-modal-bg);
+  border: 4px solid var(--vpg-cfg-frame-border);
+  box-shadow: 0 0 32px rgba(176, 118, 255, 0.45);
 }
 
 .modal__text {
-  margin: 0 0 0.6rem;
-  font-family: var(--vpg-font-body);
-  font-size: 1.15rem;
-  letter-spacing: 0.06em;
+  margin: 0 0 0.65rem;
+  color: var(--vpg-cfg-accent-lime);
+  font-family: var(--vpg-font-cfg-display);
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .modal__detail {
-  margin: 0 0 1.2rem;
-  font-size: 0.85rem;
+  margin: 0 0 1.15rem;
+  color: var(--vpg-cfg-text);
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.9rem;
   line-height: 1.5;
-  opacity: 0.8;
+}
+
+.modal__detail strong {
+  color: var(--vpg-cfg-frame-border);
+  font-weight: 400;
 }
 
 .modal__actions {
-  display: flex;
-  gap: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
 }
 
 .modal__button {
-  flex: 1;
-  padding: 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 0.3rem;
-  background: rgba(255, 255, 255, 0.08);
-  color: inherit;
+  min-height: 2.5rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.slot-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: 0.5rem;
+}
+
+.slot-controls label {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.4rem 0.6rem;
+  background: var(--vpg-cfg-bar-idle);
+  letter-spacing: 0.05em;
+}
+
+.slot-controls label:focus-within {
+  color: var(--vpg-cfg-text-active);
+  background: var(--vpg-cfg-bar-active);
+}
+
+.slot-controls select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.35rem 0.4rem;
+  color: var(--vpg-cfg-text);
   font: inherit;
-  cursor: pointer;
+  border: 1px solid var(--vpg-cfg-frame-border);
+  background: var(--vpg-cfg-modal-bg);
 }
 
-.modal__button:hover {
-  background: rgba(255, 255, 255, 0.18);
+@media (max-width: 800px), (max-height: 560px) {
+  .mapper__body { display: block; overflow: auto; padding: 0.2rem 0.85rem 0.75rem; }
+  .mapper__layout { display: flex; flex-direction: column-reverse; height: auto; gap: 0.75rem; }
+  .mapper__content, .controller-panel { width: 100%; }
+  .mapper__content { overflow: visible; }
+  .controller-panel { position: static; }
+  .controller { width: min(100%, 21rem); }
 }
 
-.mapper__layout { width: min(100%, 76rem); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(20rem, 1fr); gap: 2rem; align-items: start; }
-.controller-panel { min-width: 0; }
-.controller { position: relative; width: min(100%, 32rem); margin: auto; aspect-ratio: 1; }
-.controller__body { width: 100%; height: 100%; display: block; pointer-events: none; }
-.controller__target { position: absolute; transform: translate(-50%, -50%); border: 2px solid transparent; border-radius: 30%; background: transparent; padding: 0; cursor: pointer; }
-.controller__target:hover, .controller__target:focus-visible, .controller__target--active { border-color: #ffc83d; background: #ffc83d33; box-shadow: 0 0 16px #ffc83d66; outline: none; }
-.controller__target--listening { border-color: #6ea8ff; background: #6ea8ff55; box-shadow: 0 0 18px #6ea8ff88; }
-.controller__target--rear { background: #141a24; border-color: #ffffff30; display: flex; align-items: center; justify-content: center; gap: .25rem; color: inherit; }
-.controller__target--rear img { width: 55%; height: 90%; object-fit: contain; }
-.controller__direction { color: #ffc83d; font-size: clamp(.8rem, 2vw, 1.5rem); text-shadow: 0 1px 3px #000; }
-.controller__rear-key { font-size: clamp(.6rem, 1vw, .9rem); }
-.controller-panel__caption, .controller-panel__save { text-align: center; color: #aab4c4; font-size: .75rem; }
-.selection { display: flex; align-items: center; gap: 1rem; padding: .75rem 1rem; border: 1px solid #6ea8ff44; border-radius: .5rem; background: #141a24; }
-.selection img { width: 3rem; height: 3rem; }
-.selection strong { color: #ffc83d; }
-.selection p { margin: .3rem 0 0; }
-.rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; width: 100%; }
-.rows li { min-width: 0; }
-.rows li:nth-last-child(-n+3) { grid-column: 1 / -1; }
-.row { width: 100%; min-height: 2.6rem; align-items: center; gap: .4rem; padding: .35rem .45rem; border: 1px solid #ffffff18; border-left: 3px solid transparent; border-radius: .3rem; background: #141a24; text-align: left; font-size: .72rem; }
-.row__icon { width: 2rem; height: 2rem; object-fit: contain; flex-shrink: 0; }
-.row__label { flex: 1; }
-.row__key { max-width: 45%; color: #cfdaea; text-align: right; overflow-wrap: anywhere; }
-.row:focus-visible { outline: 2px solid #ffc83d; outline-offset: 2px; }
-.row--action { justify-content: center; min-height: 2.3rem; }
-.mapper__hint { text-align: center; line-height: 1.8; }
-.mapper__status { min-height: 1.2rem; text-align: center; }
-.modal { z-index: 2; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (max-width: 760px) {
-  .mapper__layout { grid-template-columns: 1fr; gap: 1rem; max-width: 36rem; }
-  .mapper { padding: 1rem; }
-  .row { font-size: .8rem; }
-  .controller__rear-key { font-size: .7rem; }
-}
-
-kbd {
-  display: inline-block;
-  min-width: 1.3rem;
-  padding: 0.05rem 0.3rem;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-bottom-width: 2px;
-  border-radius: 0.25rem;
-  background: rgba(255, 255, 255, 0.1);
-  font-size: 0.75rem;
-  text-align: center;
+@media (max-width: 440px) {
+  .row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.12rem 0.32rem;
+    padding-inline: 0.48rem;
+    overflow-wrap: anywhere;
+  }
+  .row__icon { width: 1rem; height: 1rem; }
+  .row__key { grid-column: 2; max-width: none; text-align: left; font-size: 0.78rem; }
+  .row-item--action .row__label { grid-column: 1 / -1; }
+  .slot-controls { grid-template-columns: 1fr; }
 }
 </style>

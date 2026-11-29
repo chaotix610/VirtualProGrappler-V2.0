@@ -5,6 +5,7 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
+import gamepadJson from "#data/settings/gamepad-control-mappings.json";
 import mappingJson from "#data/settings/control-mappings.json";
 
 /**
@@ -48,7 +49,12 @@ export type PadControl = PadButton | PadDirection;
 
 export type InputBinding = string;
 
+export type PlayerSlot = 0 | 1 | 2 | 3;
+export const PLAYER_SLOTS = [0, 1, 2, 3] as const;
+export type PlayerControlMappings = Record<PlayerSlot, ControlMapping>;
+
 export interface ControlMapping {
+  $schema?: string;
   version: string;
   profile: string;
   bindings: Record<PadControl, InputBinding[]>;
@@ -100,72 +106,108 @@ export const PAD_CONTROL_LABELS: Record<PadControl, string> = {
 
 export const STORAGE_KEY = "vpg-control-mappings";
 
-const defaults = mappingJson as ControlMapping;
+const keyboard = mappingJson as ControlMapping;
+const gamepad = gamepadJson as ControlMapping;
+let persistLegacy: ((mapping: ControlMapping) => void) | null = null;
+let persistPlayers: ((mappings: PlayerControlMappings) => void) | null = null;
 
-let persist: ((mapping: ControlMapping) => void) | null = null;
-
-/** Startup hydration must not enqueue another save. */
-export function applyMapping(mapping: ControlMapping): void {
-  CONTROL_MAPPING.version = mapping.version;
-  CONTROL_MAPPING.profile = mapping.profile;
-  CONTROL_MAPPING.bindings = cloneBindings(mapping.bindings);
-  reindex();
+export function isGamepadBinding(binding: InputBinding): boolean {
+  return binding.startsWith("gamepad:");
 }
 
-export function defaultMapping(): ControlMapping {
-  return { version: defaults.version, profile: defaults.profile, bindings: cloneBindings(defaults.bindings) };
+function cloneMapping(mapping: ControlMapping): ControlMapping {
+  const bindings = {} as ControlMapping["bindings"];
+  for (const control of PAD_CONTROLS) bindings[control] = [...(mapping.bindings[control] ?? [])];
+  return { ...mapping, bindings };
+}
+
+export function defaultMapping(slot?: PlayerSlot): ControlMapping {
+  if (slot === undefined) {
+    return cloneMapping({ version: keyboard.version, profile: keyboard.profile, bindings: keyboard.bindings });
+  }
+  if (slot !== 0) return cloneMapping(gamepad);
+  const mapping = defaultMapping();
+  for (const control of PAD_CONTROLS) mapping.bindings[control].push(...gamepad.bindings[control]);
+  return mapping;
+}
+
+/** An optional historical P1 is preserved exactly when a workspace is migrated. */
+export function defaultPlayerMappings(p1?: ControlMapping): PlayerControlMappings {
+  return { 0: p1 ? cloneMapping(p1) : defaultMapping(0), 1: defaultMapping(1), 2: defaultMapping(2), 3: defaultMapping(3) };
+}
+
+const profiles = defaultPlayerMappings(defaultMapping());
+export const CONTROL_MAPPING = profiles[0];
+
+function index(mapping: ControlMapping): Map<InputBinding, PadControl> {
+  const bindings = new Map<InputBinding, PadControl>();
+  for (const control of PAD_CONTROLS) for (const binding of mapping.bindings[control]) bindings.set(binding, control);
+  return bindings;
+}
+
+const indexes = PLAYER_SLOTS.map(slot => index(profiles[slot]));
+const revisions = PLAYER_SLOTS.map(() => 0);
+const listeners = new Set<(changed: readonly PlayerSlot[]) => void>();
+
+export function mappingRevision(slot: PlayerSlot): number {
+  return revisions[slot];
+}
+
+export function subscribeMappings(listener: (changed: readonly PlayerSlot[]) => void): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+function publish(updates: Partial<PlayerControlMappings>): void {
+  const changed = PLAYER_SLOTS.filter(slot => {
+    const next = updates[slot];
+    const current = profiles[slot];
+    if (!next || (next.version === current.version && next.profile === current.profile && next.$schema === current.$schema &&
+      PAD_CONTROLS.every(control => {
+        const before = current.bindings[control];
+        const after = next.bindings[control];
+        return before.length === after.length && before.every((binding, i) => binding === after[i]);
+      }))) return false;
+    delete current.$schema;
+    Object.assign(current, cloneMapping(next));
+    indexes[slot] = index(current);
+    revisions[slot]++;
+    return true;
+  });
+  if (changed.length) for (const listener of listeners) listener(changed);
+}
+
+/** Startup hydration never enqueues another save. */
+export function applyMapping(mapping: ControlMapping): void {
+  publish({ 0: mapping });
+}
+
+export function applyPlayerMappings(mappings: PlayerControlMappings): void {
+  publish(mappings);
 }
 
 export function setMappingPersistence(callback: ((mapping: ControlMapping) => void) | null): void {
-  persist = callback;
+  persistLegacy = callback;
 }
 
-const cloneBindings = (
-  bindings: Record<PadControl, string[]>
-): Record<PadControl, string[]> => {
-  const copy = {} as Record<PadControl, string[]>;
-  for (const control of PAD_CONTROLS) {
-    copy[control] = [...(bindings[control] ?? [])];
-  }
-  return copy;
-};
-
-/**
- * Live mapping. `bindings` is mutated in place by rebinding, so anything
- * holding a reference to CONTROL_MAPPING keeps seeing current values.
- */
-export const CONTROL_MAPPING: ControlMapping = {
-  version: defaults.version,
-  profile: defaults.profile,
-  bindings: cloneBindings(defaults.bindings),
-};
-
-/** Reverse index: KeyboardEvent.code -> the pad control it stands for. */
-let byBinding = new Map<InputBinding, PadControl>();
-
-function reindex(): void {
-  byBinding = new Map();
-  for (const control of PAD_CONTROLS) {
-    for (const binding of CONTROL_MAPPING.bindings[control]) {
-      byBinding.set(binding, control);
-    }
-  }
-}
-reindex();
-
-/** Which pad control an input binding stands for, if any. */
-export function controlForBinding(binding: InputBinding): PadControl | null {
-  return byBinding.get(binding) ?? null;
+export function setPlayerMappingsPersistence(callback: ((mappings: PlayerControlMappings) => void) | null): void {
+  persistPlayers = callback;
 }
 
-/** Backwards-compatible lookup for saved keyboard-code bindings. */
+export function controlForBinding(binding: InputBinding): PadControl | null;
+export function controlForBinding(slot: PlayerSlot, binding: InputBinding): PadControl | null;
+export function controlForBinding(slot: PlayerSlot | InputBinding, binding?: InputBinding): PadControl | null {
+  return (typeof slot === "string" ? indexes[0].get(slot) : indexes[slot].get(binding!)) ?? null;
+}
+
 export function controlForKey(code: string): PadControl | null {
   return controlForBinding(code);
 }
 
-/** Inputs currently bound to a pad control. */
-export function keysForControl(control: PadControl): readonly InputBinding[] {
-  return CONTROL_MAPPING.bindings[control] ?? [];
+export function keysForControl(control: PadControl): readonly InputBinding[];
+export function keysForControl(slot: PlayerSlot, control: PadControl): readonly InputBinding[];
+export function keysForControl(slot: PlayerSlot | PadControl, control?: PadControl): readonly InputBinding[] {
+  return (typeof slot === "string" ? profiles[0].bindings[slot] : profiles[slot].bindings[control!]) ?? [];
 }
 
 /** Turns a KeyboardEvent.code into something readable on screen. */
@@ -196,88 +238,76 @@ export function describeBinding(binding: InputBinding): string {
   return describeKey(binding);
 }
 
-/** The keys bound to a control, as on-screen text, or "unbound". */
-export function describeControl(control: PadControl): string {
-  const keys = keysForControl(control);
-  return keys.length ? keys.map(describeKey).join(", ") : "unbound";
+/** The bindings for a control as on-screen text. */
+export function describeControl(control: PadControl): string;
+export function describeControl(slot: PlayerSlot, control: PadControl): string;
+export function describeControl(slot: PlayerSlot | PadControl, control?: PadControl): string {
+  const bindings = typeof slot === "string" ? keysForControl(slot) : keysForControl(slot, control!);
+  return bindings.length ? bindings.map(typeof slot === "string" ? describeKey : describeBinding).join(", ") : "unbound";
 }
 
-/** Every control that has no key bound to it. */
-export function unboundControls(): PadControl[] {
-  return PAD_CONTROLS.filter((c) => keysForControl(c).length === 0);
+export function unboundControls(slot: PlayerSlot = 0): PadControl[] {
+  return PAD_CONTROLS.filter(control => keysForControl(slot, control).length === 0);
 }
 
-/** The mapping as it would be written to disk. */
-export function exportMapping(): ControlMapping {
-  return {
-    version: CONTROL_MAPPING.version,
-    profile: CONTROL_MAPPING.profile,
-    bindings: cloneBindings(CONTROL_MAPPING.bindings),
-  };
+export function exportMapping(slot: PlayerSlot = 0): ControlMapping {
+  return cloneMapping(profiles[slot]);
+}
+
+export function exportPlayerMappings(): PlayerControlMappings {
+  return { 0: exportMapping(0), 1: exportMapping(1), 2: exportMapping(2), 3: exportMapping(3) };
 }
 
 export interface RebindResult {
-  /** The control the key was taken from, when it was already in use. */
   displaced: PadControl | null;
 }
 
-/**
- * Binds a key to a control, as the single key for that control.
- *
- * A key stands for exactly one control, so binding a key already in use
- * removes it from wherever it was. The caller is expected to have confirmed
- * that with the player first - `conflictFor` reports it ahead of time.
- */
-export function bindInput(control: PadControl, binding: InputBinding): RebindResult {
-  const displaced = controlForBinding(binding);
-  if (displaced === control) {
-    // Already this control's input. Still collapses to a single binding, which
-    // is a real change when the control had several, so it is saved too.
-    CONTROL_MAPPING.bindings[control] = [binding];
-    reindex();
-    save();
-    return { displaced: null };
-  }
-
-  if (displaced) {
-    CONTROL_MAPPING.bindings[displaced] = CONTROL_MAPPING.bindings[
-      displaced
-    ].filter((value) => value !== binding);
-  }
-  CONTROL_MAPPING.bindings[control] = [binding];
-  reindex();
-  save();
+export function bindInput(control: PadControl, binding: InputBinding): RebindResult;
+export function bindInput(slot: PlayerSlot, control: PadControl, binding: InputBinding): RebindResult;
+export function bindInput(slot: PlayerSlot | PadControl, control: PadControl | InputBinding, binding?: InputBinding): RebindResult {
+  const legacy = typeof slot === "string";
+  const player = legacy ? 0 : slot;
+  const target = legacy ? slot : control as PadControl;
+  const input = legacy ? control : binding!;
+  const displaced = conflictForBinding(player, target, input);
+  const next = exportMapping(player);
+  if (displaced) next.bindings[displaced] = next.bindings[displaced].filter(value => value !== input);
+  next.bindings[target] = legacy
+    ? [input]
+    : [...next.bindings[target].filter(value => isGamepadBinding(value) !== isGamepadBinding(input)), input];
+  save(player, next, legacy);
   return { displaced };
 }
 
-/** Backwards-compatible name for callers that bind keyboard keys. */
 export function bindKey(control: PadControl, code: string): RebindResult {
   return bindInput(control, code);
 }
 
-/** Which control already owns a key, when binding it would take it away. */
-export function conflictForBinding(
-  control: PadControl,
-  binding: InputBinding
-): PadControl | null {
-  const owner = controlForBinding(binding);
-  return owner && owner !== control ? owner : null;
+export function conflictForBinding(control: PadControl, binding: InputBinding): PadControl | null;
+export function conflictForBinding(slot: PlayerSlot, control: PadControl, binding: InputBinding): PadControl | null;
+export function conflictForBinding(slot: PlayerSlot | PadControl, control: PadControl | InputBinding, binding?: InputBinding): PadControl | null {
+  const owner = typeof slot === "string" ? controlForBinding(control) : controlForBinding(slot, binding!);
+  return owner === (typeof slot === "string" ? slot : control) ? null : owner;
 }
 
-/** Backwards-compatible name for keyboard-code conflicts. */
 export function conflictFor(control: PadControl, code: string): PadControl | null {
   return conflictForBinding(control, code);
 }
 
-/** Restores the bindings shipped in the JSON and clears the save. */
-export function resetBindings(): void {
-  applyMapping(defaultMapping());
-  if (persist) return persist(exportMapping());
-  try { storage()?.removeItem(STORAGE_KEY); } catch { /* Legacy storage may be blocked. */ }
+export function resetBindings(slot?: PlayerSlot): void {
+  save(slot ?? 0, defaultMapping(slot), slot === undefined, true);
+}
+
+export function resetGamepadBindings(): void {
+  const next = exportMapping(0);
+  for (const control of PAD_CONTROLS) {
+    next.bindings[control] = next.bindings[control].filter(binding => !isGamepadBinding(binding));
+    next.bindings[control].push(...gamepad.bindings[control]);
+  }
+  save(0, next);
 }
 
 function storage(): Storage | null {
-  // Absent under the unit suite, and can throw when cookies are blocked.
   try {
     return typeof localStorage === "undefined" ? null : localStorage;
   } catch {
@@ -285,50 +315,38 @@ function storage(): Storage | null {
   }
 }
 
-function save(): void {
-  if (persist) return persist(exportMapping());
-  const store = storage();
-  if (!store) return;
+function save(slot: PlayerSlot, mapping: ControlMapping, legacy = false, reset = false): void {
+  if (persistPlayers) {
+    const snapshot = exportPlayerMappings();
+    snapshot[slot] = cloneMapping(mapping);
+    persistPlayers(snapshot);
+  }
+  publish({ [slot]: mapping });
+  if (persistPlayers || !legacy) return;
+  if (persistLegacy) return persistLegacy(exportMapping());
   try {
-    store.setItem(STORAGE_KEY, JSON.stringify(exportMapping()));
+    if (reset) storage()?.removeItem(STORAGE_KEY);
+    else storage()?.setItem(STORAGE_KEY, JSON.stringify(exportMapping()));
   } catch {
-    // A full or blocked quota should not break the mapper.
+    // Standalone legacy storage can be unavailable or full.
   }
 }
 
-/**
- * Applies any saved bindings over the defaults.
- *
- * Called once at startup. Unknown controls and non-string keys in the save are
- * dropped rather than trusted, since it is user-editable storage.
- */
+/** Standalone readers can still load partial bindings from the legacy key. */
 export function loadSavedBindings(): void {
-  const store = storage();
-  if (!store) return;
-
-  let saved: unknown;
+  let saved: Partial<ControlMapping> | null;
   try {
-    const raw = store.getItem(STORAGE_KEY);
+    const raw = storage()?.getItem(STORAGE_KEY);
     if (!raw) return;
     saved = JSON.parse(raw);
   } catch {
     return;
   }
-
-  const bindings = (saved as Partial<ControlMapping> | null)?.bindings;
-  if (!bindings || typeof bindings !== "object") return;
-
+  if (!saved?.bindings || typeof saved.bindings !== "object") return;
+  const mapping = exportMapping();
   for (const control of PAD_CONTROLS) {
-    const inputs = (bindings as Record<string, unknown>)[control];
-    // Presence in the save is what decides, not whether it has keys. A control
-    // saved as empty was deliberately unbound - restoring its default would
-    // both undo that and, if the player moved its key elsewhere, hand the same
-    // key to two controls. A control missing entirely is one added to the JSON
-    // since the save was written, and keeps its default.
-    if (!Array.isArray(inputs)) continue;
-    CONTROL_MAPPING.bindings[control] = inputs.filter(
-      (input): input is InputBinding => typeof input === "string"
-    );
+    const inputs = saved.bindings[control];
+    if (Array.isArray(inputs)) mapping.bindings[control] = inputs.filter(input => typeof input === "string");
   }
-  reindex();
+  applyMapping(mapping);
 }

@@ -15,7 +15,7 @@ test("production arena save, reload, download and clean-browser restore with Web
   page.on("response", (response) => { if (response.status() >= 400) missing.push(response.url()); });
   await page.goto("/"); await commissioner(page);
   await page.locator(".items .item", { hasText: /^Arena Editor$/ }).click();
-  await page.locator(".row__name", { hasText: /^RAW is WAR$/ }).click();
+  await page.locator(".row__name").first().click();
   await page.getByLabel("Live preview").uncheck();
   await page.getByLabel("Arena ID", { exact: true }).fill("browser_arena");
   await page.getByLabel("Display name", { exact: true }).fill("Browser Arena");
@@ -62,9 +62,9 @@ test("legacy settings hydrate once and survive real IndexedDB reload", async ({ 
   });
   await page.goto("/"); await expect(page.locator(".items")).toBeVisible();
   let state = await stored(page);
-  expect(state.settings.controls.bindings.a).toEqual(["ArrowUp"]);
-  expect(state.settings.controls.bindings.dpadUp).toEqual([]);
-  expect(state.settings.controls.bindings.b).toEqual([]);
+  expect(state.settings.controls[0].bindings.a).toEqual(["ArrowUp"]);
+  expect(state.settings.controls[0].bindings.dpadUp).toEqual([]);
+  expect(state.settings.controls[0].bindings.b).toEqual([]);
   expect(state.settings.audio).toEqual({ muted: true, volume: .25 });
   await page.reload(); await expect(page.locator(".items")).toBeVisible();
   state = await stored(page); expect(state.revision).toBe(0);

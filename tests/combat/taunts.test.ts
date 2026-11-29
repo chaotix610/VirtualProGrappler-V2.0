@@ -8,13 +8,15 @@
 import { readFile } from "node:fs/promises";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { combatCatalog } from "../../src/data/combat/catalog";
+import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
+import { COMBAT_MODEL_ROOT_SCALE } from "../../src/data/combat/skeleton";
 import { loadStrikeClips } from "../../src/data/combat/strikeClips";
 import { VirtualPad } from "../../src/game/VirtualController";
 import type { ClipLibrary } from "../../src/game/combat/animation";
 import { availableAttack } from "../../src/game/combat/attackSelection";
 import { Match } from "../../src/game/combat/Match";
 import { KNEEL_FILE, isOppositeStickSwing, isTaunting, stickTauntQuadrant } from "../../src/game/combat/taunts";
-import { StrikePreview, loadSandboxHitRadii, type WrestlerHitRadii } from "../../src/ui/combat/strikePreview";
+import { StrikePreview } from "../../src/ui/combat/strikePreview";
 
 const roster = combatCatalog.wrestlers.slice(0, 2);
 const bytes = async (path: string) => {
@@ -23,16 +25,16 @@ const bytes = async (path: string) => {
 };
 
 let clips: ClipLibrary;
-let radii: WrestlerHitRadii;
+let radii: readonly number[];
 beforeAll(async () => {
   [clips, radii] = await Promise.all([
     loadStrikeClips(roster.map(w => w.moveset), combatCatalog, bytes),
-    loadSandboxHitRadii(bytes),
+    loadModelHitRadii("assets/characters/models/steve_austin.glb", { rootScale: COMBAT_MODEL_ROOT_SCALE }, bytes),
   ]);
 });
 
 function createArena(positions: readonly [{ x: number; z: number }, { x: number; z: number }] = [{ x: -60, z: 0 }, { x: 60, z: 0 }]) {
-  const preview = new StrikePreview(clips, radii, () => ({ translation: { x: 0, y: 0, z: 60 }, yaw: 180 }));
+  const preview = new StrikePreview(clips, () => radii, () => ({ translation: { x: 0, y: 0, z: 60 }, yaw: 180 }));
   const pads = [new VirtualPad(), new VirtualPad()];
   const match = new Match({ seed: 42n, states: preview.motion.states, animation: preview.motion });
   const players = pads.map((source, index) => match.addWrestler({

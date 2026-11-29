@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vpg-engine.local/schemas/player-control-mappings.schema.json",
+  "title": "VPG player control mappings",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "0",
+    "1",
+    "2",
+    "3"
+  ],
+  "properties": {
+    "0": {
+      "$ref": "https://vpg-engine.local/schemas/control-mappings.schema.json"
+    },
+    "1": {
+      "$ref": "https://vpg-engine.local/schemas/control-mappings.schema.json"
+    },
+    "2": {
+      "$ref": "https://vpg-engine.local/schemas/control-mappings.schema.json"
+    },
+    "3": {
+      "$ref": "https://vpg-engine.local/schemas/control-mappings.schema.json"
+    }
+  }
+}

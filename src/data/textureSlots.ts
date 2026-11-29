@@ -19,7 +19,7 @@
  * Each slot pairs a texture picker with the colour overlays that tint the same
  * materials, so "Canvas" is one row in the UI rather than a texture field and a
  * `canvasColor` field at opposite ends of a list. Some slots are colour-only
- * (the ring steps): their texture is renderer-owned
+ * (the ring steps, the turnbuckle bolt covers): their texture is renderer-owned
  * and there is nothing to choose, but the tint still varies per arena.
  *
  * `folders` is what makes the pickers short. Rather than offering all ~190
@@ -66,7 +66,6 @@ export interface TextureSlot {
  * stops at the first path segment.
  */
 const WIP_SEGMENT = "_wip";
-const PAD_MATERIAL = "mat_pad";
 
 const RING_SLOTS: TextureSlot[] = [
   {
@@ -117,9 +116,26 @@ const RING_SLOTS: TextureSlot[] = [
     label: "Turnbuckle pad",
     map: "ringTextures",
     section: "Ring",
-    materials: [PAD_MATERIAL],
+    materials: ["mat_turnbuckle"],
     folders: ["assets/environments/arenas/shared/ring/textures/turnbuckle"],
-    colors: [{ key: "turnbucklePadColor", materials: [PAD_MATERIAL] }],
+    colors: [{ key: "turnbucklePadColor", materials: ["mat_turnbuckle"] }],
+  },
+  {
+    // Colour only. The bolts and their covers keep the art pinned by
+    // DEFAULT_RING_TEXTURES in ArenaScene - it is hardware, the same on every
+    // ring - and only the cover's tint is worth varying.
+    id: "turnbuckle_bolt_cover",
+    label: "Turnbuckle bolt cover",
+    map: "ringTextures",
+    section: "Ring",
+    materials: [],
+    folders: [],
+    colors: [
+      {
+        key: "turnbuckleBoltCoverColor",
+        materials: ["mat_turnbuckle_bolt_cover"],
+      },
+    ],
   },
   {
     // Colour only: every arena loads the same steps with the same art, so
@@ -177,32 +193,15 @@ const ARENA_SLOTS: TextureSlot[] = [
 export const TEXTURE_SLOTS: TextureSlot[] = [...ARENA_SLOTS, ...RING_SLOTS];
 
 /**
- * Legacy colour keys kept in arenas and saves.
+ * Colour keys the renderer still honours but the editor no longer offers.
  *
  * `ropeColor` set all three ropes at once. The per-rope keys say the same
  * thing and more, so drafts expand it on the way in; this keeps a hand-written
  * or older file rendering correctly in the meantime.
- * The current ring has no separate bolt cover, so its tint has no target.
  */
 export const LEGACY_COLOR_TARGETS: Record<string, string[]> = {
   ropeColor: ["mat_rope_top", "mat_rope_middle", "mat_rope_bottom"],
-  turnbuckleBoltCoverColor: [],
 };
-
-/** The same pad uses a different material name on the current ring. */
-const LEGACY_PAD_MATERIAL = "mat_turnbuckle";
-
-export function ringTextureMaterial(key: string): string {
-  return key === LEGACY_PAD_MATERIAL ? PAD_MATERIAL : key;
-}
-
-/** Use the current pad key when loading an arena or opening an older draft. */
-export function normalizeRingTextures(textures: Record<string, string> = {}): Record<string, string> {
-  if (!Object.hasOwn(textures, LEGACY_PAD_MATERIAL)) return textures;
-  const { [LEGACY_PAD_MATERIAL]: oldPad, ...current } = textures;
-  if (!Object.hasOwn(current, PAD_MATERIAL)) current[PAD_MATERIAL] = oldPad;
-  return current;
-}
 
 const slotsById = new Map(TEXTURE_SLOTS.map((slot) => [slot.id, slot]));
 
@@ -242,7 +241,7 @@ export function colorTargets(key: string): string[] {
   return LEGACY_COLOR_TARGETS[key] ?? [];
 }
 
-/** Every `*Color` key accepted in arena data. */
+/** Every `*Color` key the editor or renderer recognises. */
 export function knownColorKeys(): string[] {
   const keys = TEXTURE_SLOTS.flatMap((slot) => slot.colors.map((c) => c.key));
   return [...keys, ...Object.keys(LEGACY_COLOR_TARGETS)];

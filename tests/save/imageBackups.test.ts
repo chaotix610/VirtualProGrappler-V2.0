@@ -5,10 +5,12 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
+import { defaultMapping, defaultPlayerMappings } from "../../src/data/controls";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { encodeBackup, decodeBackup } from "../../src/data/save/archive";
 import { firstWorkspace } from "../../src/data/save/migrations";
+import { emptyProgress } from "../../src/data/save/progress";
 import { LIMITS, type BackupSnapshot, type LibraryImage } from "../../src/data/save/types";
 import { sha256Hex, userImageRef } from "../../src/data/save/images";
 import { arenaById } from "../../src/data/arenas";
@@ -60,7 +62,7 @@ describe("backups with imported images", () => {
     const source = await snapshot();
     const restored = await decodeBackup(await encodeBackup(source));
     expect(restored.snapshot.save).toEqual(source.save);
-    expect(restored.manifest.formatVersion).toBe(2);
+    expect(restored.manifest.formatVersion).toBe(4);
     for (const entry of source.save.images) {
       expect(new Uint8Array(await restored.snapshot.images.get(entry.id)!.arrayBuffer())).toEqual(new Uint8Array(await source.images.get(entry.id)!.arrayBuffer()));
     }
@@ -83,12 +85,16 @@ describe("backups with imported images", () => {
   it("still restores version 1 backups, with an empty library", async () => {
     const { workspace } = firstWorkspace();
     const arena = draftToJson(cloneArena(arenaById("raw")!, "old_arena", "Old Arena"));
+    const p1 = defaultMapping();
+    p1.$schema = "legacy-controls.json";
+    p1.bindings.b = [];
     const zip = new JSZip();
     const files: [string, string, unknown][] = [
-      ["data/settings/controls.json", "controls", workspace.settings.controls],
+      ["data/settings/controls.json", "controls", p1],
       ["data/settings/audio.json", "audio", workspace.settings.audio],
       ["data/settings/preferences.json", "preferences", workspace.settings.preferences],
       ["data/environments/arenas/old_arena.json", "arenas", arena],
+      ["drafts/arenas/editor.json", "drafts", { id: "editor", editingId: "old_arena", draft: cloneArena(arena, "old_arena", "Old Arena") }],
     ];
     const entries = files.map(([path, component, value]) => {
       const bytes = new TextEncoder().encode(JSON.stringify(value));
@@ -102,8 +108,86 @@ describe("backups with imported images", () => {
     }), { createFolders: false });
     const restored = await decodeBackup(await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" }));
     expect(restored.snapshot.save.images).toEqual([]);
+    expect(restored.snapshot.save.progress).toEqual(emptyProgress());
+    expect(restored.snapshot.save.wrestlers).toEqual([]);
+    expect(restored.snapshot.save.bundledWrestlerEdits).toEqual([]);
     expect(restored.snapshot.save.arenas.map((entry) => entry.id)).toEqual(["old_arena"]);
     expect(restored.snapshot.images.size).toBe(0);
+    expect(restored.snapshot.save.drafts).toHaveLength(1);
+    expect(restored.manifest.formatVersion).toBe(1);
+    expect(restored.snapshot.settings.controls).toEqual(defaultPlayerMappings(p1));
+  });
+
+  it("stages format 2 controls 1 with a textured draft and re-exports a near-limit P1 profile", async () => {
+    const source = await snapshot();
+    const arena = source.save.arenas[0];
+    source.save.drafts = [{ id: "editor", editingId: arena.id, draft: cloneArena(arena, arena.id, arena.displayName) }];
+    const p1 = defaultMapping();
+    p1.$schema = "x".repeat(64_500);
+    p1.bindings.b = [];
+    p1.bindings.a = ["gamepad:button:0", "KeyX", "Enter"];
+    const zip = await JSZip.loadAsync(await encodeBackup(source));
+    const manifest = JSON.parse(await zip.file("save.json")!.async("string"));
+    manifest.formatVersion = 2;
+    manifest.components.controls = 1;
+    delete manifest.components.progress;
+    delete manifest.components.wrestlers;
+    manifest.entries = manifest.entries.filter((entry: { component: string; path: string }) => {
+      if (entry.component !== "controls" && entry.component !== "progress") return true;
+      zip.remove(entry.path);
+      return false;
+    });
+    const path = "data/settings/controls.json";
+    const bytes = new TextEncoder().encode(JSON.stringify(p1));
+    expect(bytes.length).toBeGreaterThan(64 * 1024 - 1000);
+    zip.file(path, bytes, { createFolders: false });
+    manifest.entries.push({ path, component: "controls", schemaVersion: 1, byteLength: bytes.length });
+    zip.file("save.json", JSON.stringify(manifest), { createFolders: false });
+
+    const restored = await decodeBackup(await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" }));
+    expect(restored.manifest.formatVersion).toBe(2);
+    expect(restored.manifest.components.controls).toBe(1);
+    expect(restored.snapshot.settings.controls).toEqual(defaultPlayerMappings(p1));
+    expect(restored.snapshot.save).toEqual(source.save);
+    expect(restored.snapshot.save.progress).toEqual(emptyProgress());
+    expect(restored.snapshot.save.wrestlers).toEqual([]);
+    expect(restored.snapshot.save.bundledWrestlerEdits).toEqual([]);
+    for (const [id, blob] of source.images) {
+      expect(await restored.snapshot.images.get(id)?.arrayBuffer()).toEqual(await blob.arrayBuffer());
+    }
+    const upgraded = await decodeBackup(await encodeBackup(restored.snapshot));
+    expect(upgraded.manifest.formatVersion).toBe(4);
+    expect(upgraded.manifest.components.controls).toBe(2);
+    expect("progress" in upgraded.manifest.components && upgraded.manifest.components.progress).toBe(1);
+    expect(upgraded.snapshot.settings.controls[0]).toEqual(p1);
+  });
+
+  it("still restores frozen format 2 controls 2 backups with empty progress", async () => {
+    const source = await snapshot();
+    source.settings.controls[1].bindings.a = ["gamepad:button:3"];
+    const zip = await JSZip.loadAsync(await encodeBackup(source));
+    const manifest = JSON.parse(await zip.file("save.json")!.async("string"));
+    manifest.formatVersion = 2;
+    delete manifest.components.progress;
+    delete manifest.components.wrestlers;
+    manifest.entries = manifest.entries.filter((entry: { component: string; path: string }) => {
+      if (entry.component !== "progress") return true;
+      zip.remove(entry.path);
+      return false;
+    });
+    zip.file("save.json", JSON.stringify(manifest), { createFolders: false });
+
+    const restored = await decodeBackup(await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" }));
+    expect(restored.manifest.formatVersion).toBe(2);
+    expect(restored.manifest.components.controls).toBe(2);
+    expect(restored.snapshot.settings.controls).toEqual(source.settings.controls);
+    expect(restored.snapshot.save).toEqual(source.save);
+    expect(restored.snapshot.save.progress).toEqual(emptyProgress());
+    expect(restored.snapshot.save.wrestlers).toEqual([]);
+    expect(restored.snapshot.save.bundledWrestlerEdits).toEqual([]);
+    for (const [id, blob] of source.images) {
+      expect(await restored.snapshot.images.get(id)?.arrayBuffer()).toEqual(await blob.arrayBuffer());
+    }
   });
 
   it("rejects bytes that do not match their content name", async () => {

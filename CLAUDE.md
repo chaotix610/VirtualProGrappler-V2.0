@@ -32,10 +32,10 @@ workers can run out of memory on this machine), then restore its tracked cache:
 See the Git note in [docs/HANDOFF.md](docs/HANDOFF.md#validation-and-session-notes).
 
 Start each session from [docs/HANDOFF.md](docs/HANDOFF.md). Before any other
-work, follow the plan's
-[session-start steps](docs/IMPLEMENTATION-PLAN.md#start-of-every-session):
-find the next step, and if it recommends a different model or a tool you
-lack, tell the user why and ask whether to continue or stop. If the step needs
+work, find the next step in its
+[next-work list](docs/HANDOFF.md#next-work-in-order), and if it recommends a
+different model or a tool you lack, tell the user why and ask whether to
+continue or stop. If the step needs
 Blender, first try to connect to it ([below](#blender)); Blender counts as a
 missing tool only if that attempt fails.
 

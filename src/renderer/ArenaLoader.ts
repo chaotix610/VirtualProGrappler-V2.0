@@ -10,6 +10,7 @@ import {
   Constants,
   GlowLayer,
   ImportMeshAsync,
+  LoadAssetContainerAsync,
   Material,
   PBRMaterial,
   Quaternion,
@@ -18,13 +19,14 @@ import {
   Texture,
   Vector3,
 } from "@babylonjs/core";
+import type { AssetContainer } from "@babylonjs/core";
 // Side-effect import: registers the glTF/GLB loader with the SceneLoader.
 import "@babylonjs/loaders/glTF";
 
 import { RING } from "../game/ringConfig";
 import { resolveAsset } from "../data/assets";
 import { ArenaData, arenaParts } from "../data/arenas";
-import { colorTargets, normalizeRingTextures } from "../data/textureSlots";
+import { colorTargets } from "../data/textureSlots";
 import { cssColorToRgb } from "./cssColor";
 
 /**
@@ -75,6 +77,12 @@ const CEILING_TRUSSES_PATH = "assets/environments/arenas/shared/models/ceiling_t
  * `mat_ring_steps` still wins.
  */
 const DEFAULT_STEPS_TEXTURE = "assets/environments/arenas/shared/textures/ring_steps.png";
+
+const DEFAULT_RING_TEXTURES: Record<string, string> = {
+  mat_turnbuckle_bolt_1: "assets/environments/arenas/shared/ring/textures/shared/turnbuckle-bolt-1.png",
+  mat_turnbuckle_bolt_2: "assets/environments/arenas/shared/ring/textures/shared/turnbuckle-bolt-2.png",
+  mat_turnbuckle_bolt_cover: "assets/environments/arenas/shared/ring/textures/shared/turnbuckle-bolt-cover.png",
+};
 
 /**
  * Where the two sets of steps sit, measured from the authored ring.
@@ -162,6 +170,15 @@ export interface LoadedArena {
   warnings: string[];
 }
 
+export interface ArenaLoadOptions {
+  /** Validate all required assets and wait for their textures before returning. */
+  readonly strict?: boolean;
+  readonly signal?: AbortSignal;
+  readonly staticLightCards?: boolean;
+}
+
+const ownedArenaDisposals = new WeakMap<LoadedArena, () => void>();
+
 /**
  * Loads an arena into `scene`.
  *
@@ -172,7 +189,8 @@ export interface LoadedArena {
 export async function loadArena(
   scene: Scene,
   arena: ArenaData,
-  resolveTexture: TextureResolver = resolveAsset
+  resolveTexture: TextureResolver = resolveAsset,
+  options: ArenaLoadOptions = {},
 ): Promise<LoadedArena> {
   const warnings: string[] = [];
   const loaded: LoadedArena = {
@@ -183,44 +201,82 @@ export async function loadArena(
     warnings,
   };
 
-  const ringUrl = resolveAsset(RING_PATH);
-  if (!ringUrl) throw new Error(`Ring model is missing: ${RING_PATH}`);
-  loaded.ring = (await ImportMeshAsync(ringUrl, scene)).meshes;
+  const strict = options.strict ? new StrictArenaAssets(scene, resolveTexture, options.signal) : undefined;
+  let ownedBloom: GlowLayer | undefined;
+  const dispose = () => {
+    strict?.dispose();
+    ownedBloom?.dispose();
+    ownedBloom = undefined;
+  };
+  const addLightCards = (meshes: AbstractMesh[]) => {
+    const bloom = applyLightCards(scene, meshes, options.staticLightCards);
+    if (strict && bloom) ownedBloom = bloom;
+  };
+  const parts = arenaParts(arena);
+  const modelUrl = strict ? (path: string) => strict.resolve(path) : resolveAsset;
+  const importModel = async (url: string, path: string) =>
+    strict ? strict.importModel(url, path) : (await ImportMeshAsync(url, scene)).meshes;
+  const textureSwap: TextureSwap = strict
+    ? (material, path) => strict.swap(material, path)
+    : (material, path, resolve) => {
+      const url = resolve(path);
+      if (url) assignTexture(material, new Texture(url, scene, undefined, false));
+    };
 
-  const stepsUrl = resolveAsset(RING_STEPS_PATH);
-  if (stepsUrl) {
-    for (const placement of RING_STEPS_PLACEMENTS) {
-      const meshes = (await ImportMeshAsync(stepsUrl, scene)).meshes;
-      placeSteps(meshes, placement);
-      loaded.steps.push(...meshes);
+  try {
+    if (strict && arena.stage && parts.length !== 4) {
+      throw new Error(`data/environments/arenas/${arena.id}.json: expected floor, barricade, outer and stage from data/environments/stages.json (${arena.stage})`);
     }
-    applyDefaultStepsTexture(scene, loaded.steps);
-  } else {
-    warnings.push(`Ring steps not bundled: ${RING_STEPS_PATH}`);
-  }
+    const ringUrl = modelUrl(RING_PATH);
+    if (!ringUrl) throw new Error(`Ring model is missing: ${RING_PATH}`);
+    loaded.ring = await importModel(ringUrl, RING_PATH);
 
-  for (const part of arenaParts(arena)) {
-    const url = resolveAsset(part.glb);
-    if (!url) {
-      warnings.push(`Arena part not bundled: ${part.glb}`);
-      continue;
+    const stepsUrl = modelUrl(RING_STEPS_PATH);
+    if (stepsUrl) {
+      for (const placement of RING_STEPS_PLACEMENTS) {
+        const meshes = await importModel(stepsUrl, RING_STEPS_PATH);
+        if (strict && !meshes.some(mesh => mesh.name === "ring-steps")) {
+          throw new Error(`${RING_STEPS_PATH}: missing ring-steps node`);
+        }
+        placeSteps(meshes, placement);
+        loaded.steps.push(...meshes);
+      }
+      if (!strict) textureDefaultSteps(loaded.steps, textureSwap, false);
+    } else {
+      warnings.push(`Ring steps not bundled: ${RING_STEPS_PATH}`);
     }
-    const meshes = (await ImportMeshAsync(url, scene)).meshes;
-    placePart(meshes, part.position, part.rotation);
-    applyLightCards(scene, meshes);
-    loaded.arena.push(...meshes);
-  }
 
-  const ceilingUrl = resolveAsset(CEILING_TRUSSES_PATH);
-  if (ceilingUrl) {
-    loaded.ceiling = (await ImportMeshAsync(ceilingUrl, scene)).meshes;
-    applyLightCards(scene, loaded.ceiling);
-  } else {
-    warnings.push(`Ceiling trusses not bundled: ${CEILING_TRUSSES_PATH}`);
-  }
+    for (const part of parts) {
+      const url = modelUrl(part.glb);
+      if (!url) {
+        warnings.push(`Arena part not bundled: ${part.glb}`);
+        continue;
+      }
+      const meshes = await importModel(url, part.glb);
+      placePart(meshes, part.position, part.rotation);
+      addLightCards(meshes);
+      loaded.arena.push(...meshes);
+    }
 
-  warnings.push(...applyTextures(scene, arena, loaded, resolveTexture));
-  return loaded;
+    const ceilingUrl = modelUrl(CEILING_TRUSSES_PATH);
+    if (ceilingUrl) {
+      loaded.ceiling = await importModel(ceilingUrl, CEILING_TRUSSES_PATH);
+      addLightCards(loaded.ceiling);
+    } else {
+      warnings.push(`Ceiling trusses not bundled: ${CEILING_TRUSSES_PATH}`);
+    }
+
+    if (strict) textureDefaultSteps(loaded.steps, textureSwap, true);
+    warnings.push(...applyTextures(arena, loaded, resolveTexture, textureSwap, Boolean(strict)));
+    if (strict) {
+      await strict.ready();
+      ownedArenaDisposals.set(loaded, dispose);
+    }
+    return loaded;
+  } catch (error) {
+    if (strict) dispose();
+    throw error;
+  }
 }
 
 /** Every mesh in a load, in one list. */
@@ -230,6 +286,11 @@ export function allArenaMeshes(loaded: LoadedArena): AbstractMesh[] {
 
 /** Disposes a load's meshes, and each shared material once. */
 export function disposeArena(loaded: LoadedArena): void {
+  const dispose = ownedArenaDisposals.get(loaded);
+  if (dispose) {
+    dispose();
+    return;
+  }
   const materials = new Set<Material>();
   for (const mesh of allArenaMeshes(loaded)) {
     // Meshes share materials - the ring has ~69 meshes over 10 materials -
@@ -275,7 +336,7 @@ function placePart(
   }
 }
 
-function applyLightCards(scene: Scene, meshes: AbstractMesh[]): void {
+function applyLightCards(scene: Scene, meshes: AbstractMesh[], staticCards = false): GlowLayer | undefined {
   const twinkling: AbstractMesh[] = [];
   for (const mesh of meshes) {
     const kind = lightCardKind(mesh);
@@ -301,8 +362,8 @@ function applyLightCards(scene: Scene, meshes: AbstractMesh[]): void {
     }
     if (kind.twinkle) twinkling.push(mesh);
   }
-  if (twinkling.length) twinkle(scene, twinkling);
-  ensureBloom(scene);
+  if (!staticCards && twinkling.length) twinkle(scene, twinkling);
+  return ensureBloom(scene);
 }
 
 /**
@@ -313,7 +374,7 @@ function applyLightCards(scene: Scene, meshes: AbstractMesh[]): void {
  * light. Unlit cards keep their colour in the albedo texture rather than an
  * emissive one, so the layer is pointed there.
  */
-function ensureBloom(scene: Scene): void {
+function ensureBloom(scene: Scene): GlowLayer | undefined {
   if (scene.getGlowLayerByName(BLOOM_LAYER)) return;
 
   const bloom = new GlowLayer(BLOOM_LAYER, scene, { blurKernelSize: 32 });
@@ -328,6 +389,7 @@ function ensureBloom(scene: Scene): void {
     if (blooms(mesh)) result.set(1, 1, 1, 1);
     else result.set(0, 0, 0, 0);
   };
+  return bloom;
 }
 
 /**
@@ -359,7 +421,9 @@ function twinkle(scene: Scene, flares: AbstractMesh[]): void {
 }
 
 /** Replaces the steps' 1x1 placeholder with the real art. */
-function applyDefaultStepsTexture(scene: Scene, steps: AbstractMesh[]): void {
+type TextureSwap = (material: Material, path: string, resolve: TextureResolver) => void;
+
+function textureDefaultSteps(steps: AbstractMesh[], swap: TextureSwap, strict: boolean): void {
   const materials = new Set<Material>();
   for (const mesh of steps) {
     if (mesh.material?.name === "mat_ring_steps") {
@@ -367,48 +431,50 @@ function applyDefaultStepsTexture(scene: Scene, steps: AbstractMesh[]): void {
     }
   }
 
-  for (const material of materials) {
-    const url = resolveAsset(DEFAULT_STEPS_TEXTURE);
-    if (url) swapTexture(scene, material, url);
+  if (strict && !materials.size) {
+    throw new Error(`${RING_STEPS_PATH}: missing mat_ring_steps for ${DEFAULT_STEPS_TEXTURE}`);
   }
+  for (const material of materials) swap(material, DEFAULT_STEPS_TEXTURE, resolveAsset);
 }
 
 function applyTextures(
-  scene: Scene,
   arena: ArenaData,
   loaded: LoadedArena,
-  resolveTexture: TextureResolver
+  resolveTexture: TextureResolver,
+  swap: TextureSwap,
+  strict: boolean,
 ): string[] {
   const warnings: string[] = [];
-  // ring-standard-2.glb embeds every texture it needs (bolts included), so
-  // there are no renderer-owned ring defaults to layer under the arena's own.
+  const ringTextures = { ...arena.ringTextures };
+  for (const [name, path] of Object.entries(DEFAULT_RING_TEXTURES)) {
+    ringTextures[name] ??= path;
+  }
   warnings.push(
     ...applyTo(
-      scene,
       [...loaded.ring, ...loaded.steps],
-      arena.ringTextures && normalizeRingTextures(arena.ringTextures),
+      ringTextures,
       "ringTextures",
-      resolveTexture
+      resolveTexture, swap, strict,
     )
   );
   warnings.push(
     ...applyTo(
-      scene,
       [...loaded.arena, ...loaded.ceiling],
       arena.arenaTextures,
       "arenaTextures",
-      resolveTexture
+      resolveTexture, swap, strict,
     )
   );
   return warnings;
 }
 
 function applyTo(
-  scene: Scene,
   meshes: AbstractMesh[],
   textures: Record<string, string> | undefined,
   label: string,
-  resolveTexture: TextureResolver
+  resolveTexture: TextureResolver,
+  swap: TextureSwap,
+  strict: boolean,
 ): string[] {
   if (!textures) return [];
 
@@ -423,17 +489,19 @@ function applyTo(
   const warnings: string[] = [];
   for (const [key, value] of Object.entries(textures)) {
     if (key.endsWith("Color")) {
+      if (strict && !cssColorToRgb(value)) throw new Error(`${label}: invalid color for "${key}"`);
       applyColor(byName, key, value);
       continue;
     }
     const materials = byName.get(key);
     if (!materials?.size) {
+      if (strict) throw new Error(`${value}: ${label} has no material named "${key}"`);
       warnings.push(`${label}: no material named "${key}"`);
       continue;
     }
-    const url = resolveTexture(value);
-    if (!url) continue;
-    for (const material of materials) swapTexture(scene, material, url);
+    const url = strict ? null : resolveTexture(value);
+    if (!strict && !url) continue;
+    for (const material of materials) swap(material, value, () => url);
   }
   return warnings;
 }
@@ -461,16 +529,112 @@ function applyColor(
   }
 }
 
-function swapTexture(scene: Scene, material: Material, url: string): void {
-  // invertY false matches the glTF UV convention; without it every swapped
-  // texture appears upside down against the baked ones.
-  const texture = new Texture(url, scene, undefined, false);
-
+function assignTexture(material: Material, texture: Texture): void {
   // GLB materials import as PBRMaterial, so that is the branch that fires
   // for the ring and floor. StandardMaterial covers anything built in code.
   if (material instanceof PBRMaterial) {
     material.albedoTexture = texture;
   } else if (material instanceof StandardMaterial) {
     material.diffuseTexture = texture;
+  }
+}
+
+/** Asset containers keep imported material and texture ownership local to one load. */
+class StrictArenaAssets {
+  private readonly containers: AssetContainer[] = [];
+  private readonly textures = new Map<string, { texture: Texture; ready: Promise<void> }>();
+
+  constructor(
+    private readonly scene: Scene,
+    private readonly resolver: TextureResolver,
+    private readonly signal?: AbortSignal,
+  ) {}
+
+  resolve(path: string): string {
+    this.checkActive(path);
+    try {
+      const url = this.resolver(path);
+      if (typeof url !== "string" || !url.trim()) throw new Error("required asset is missing");
+      return url;
+    } catch (cause) {
+      throw this.error(path, cause);
+    }
+  }
+
+  async importModel(url: string, path: string): Promise<AbstractMesh[]> {
+    try {
+      const response = await this.wait(fetch(url, { signal: this.signal }), path);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const bytes = new Uint8Array(await this.wait(response.arrayBuffer(), path));
+      this.checkActive(path);
+      if (!bytes.length) throw new Error("model is empty");
+      const loading = LoadAssetContainerAsync(bytes, this.scene, { pluginExtension: ".glb" })
+        .then(container => {
+          if (this.signal?.aborted || this.scene.isDisposed) {
+            container.dispose();
+            this.checkActive(path);
+          }
+          return container;
+        });
+      const container = await this.wait(loading, path);
+      this.containers.push(container);
+      this.checkActive(path);
+      if (!container.meshes.some(mesh => mesh.getTotalVertices() > 0)) throw new Error("model contains no geometry");
+      container.addAllToScene();
+      return container.meshes;
+    } catch (cause) {
+      throw this.error(path, cause);
+    }
+  }
+
+  swap(material: Material, path: string): void {
+    let entry = this.textures.get(path);
+    if (!entry) {
+      const url = this.resolve(path);
+      let texture!: Texture;
+      const ready = new Promise<void>((resolve, reject) => {
+        // invertY false matches the authored glTF UVs.
+        texture = new Texture(url, this.scene, undefined, false, undefined, resolve,
+          (message, cause) => reject(this.error(path, cause ?? message ?? "texture failed to load")));
+      });
+      // A later texture's resolver may throw before ready() can await this one.
+      void ready.catch(() => {});
+      entry = { texture, ready };
+      this.textures.set(path, entry);
+    }
+    assignTexture(material, entry.texture);
+  }
+
+  async ready(): Promise<void> {
+    await Promise.all([...this.textures].map(([path, entry]) => this.wait(entry.ready, path)));
+  }
+
+  dispose(): void {
+    for (const container of this.containers.splice(0)) container.dispose();
+    for (const { texture } of this.textures.values()) texture?.dispose();
+    this.textures.clear();
+  }
+
+  private checkActive(path: string): void {
+    if (this.signal?.aborted) throw this.error(path, this.signal.reason);
+    if (this.scene.isDisposed) throw this.error(path, "scene disposed");
+  }
+
+  private wait<T>(pending: Promise<T>, path: string): Promise<T> {
+    const signal = this.signal;
+    if (!signal) return pending;
+    return new Promise((resolve, reject) => {
+      const abort = () => {
+        signal.removeEventListener("abort", abort);
+        reject(this.error(path, signal.reason));
+      };
+      if (signal.aborted) abort();
+      else signal.addEventListener("abort", abort, { once: true });
+      void pending.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+    });
+  }
+
+  private error(path: string, cause: unknown): Error {
+    return new Error(`${path}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
   }
 }

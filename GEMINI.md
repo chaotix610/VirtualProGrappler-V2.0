@@ -7,12 +7,10 @@ the same rules. Keep them in sync.
 
 ## Start of every session
 
-Before any other work, follow the
-[session-start steps](docs/IMPLEMENTATION-PLAN.md#start-of-every-session) in
-the implementation plan:
+Before any other work:
 
-1. Find the next step: the first row in
-   [the queue](docs/IMPLEMENTATION-PLAN.md#the-queue) not marked **Done**.
+1. Find the next step in the handoff's
+   [next-work list](docs/HANDOFF.md#next-work-in-order).
 2. Tell the user the step and the model it recommends. If the step needs
    Blender, Claude and Gemini first try to connect to it ([below](#blender)).
    If you are a different model, or a tool the step needs is still not
@@ -21,7 +19,7 @@ the implementation plan:
    Wait for the answer. Recommendations are not assignments: if the user says
    continue, do the step.
 3. Read [docs/HANDOFF.md](docs/HANDOFF.md) and the step's entry files and specs
-   before working. At the end, update the step's status as the plan describes.
+   before working. At the end, record the step's status in the handoff.
 
 ## Blender
 

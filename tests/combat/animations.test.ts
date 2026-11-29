@@ -11,11 +11,9 @@ import Ajv from "ajv";
 import fileMap from "../../data/animations/animation-file-map.json";
 import schema from "../../data/schemas/animation-file-map.schema.json";
 import catalog from "../../data/animations/animations.json";
-import { clipDefinition, clipLoader, engineYaw, loadLocomotionClips, locomotionFiles } from "../../src/data/combat/animations";
+import { clipDefinition, clipGap, clipLoader, loadLocomotionClips, locomotionFiles } from "../../src/data/combat/animations";
 import { researchCsv } from "../../src/data/combat/researchCsv";
 import { AnimationPlayer } from "../../src/game/combat/animation";
-import { Body } from "../../src/game/combat/body";
-import { rotate } from "../../src/game/combat/geometry";
 import type { ClipLibrary } from "../../src/game/combat/animation";
 import { numericClip } from "../../src/data/combat/clips";
 import { Locomotion } from "../../src/game/combat/locomotion";
@@ -23,17 +21,28 @@ import { Match } from "../../src/game/combat/Match";
 import { movementData, ringGeometry } from "../../src/data/combat/movement";
 import { VirtualPad } from "../../src/game/VirtualController";
 import { wallSphere } from "../../src/game/combat/collision";
+import { angleDifference, bearing, rotate, type Vec3 } from "../../src/game/combat/geometry";
 
 let clips: ClipLibrary;
+const readClip = async (path: string): Promise<ArrayBuffer> => {
+  const bytes = await readFile(new URL(`../../${path}`, import.meta.url));
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+};
+const loadClip = clipLoader(readClip);
 beforeAll(async () => {
-  clips = await loadLocomotionClips(async path => {
-    const bytes = await readFile(new URL(`../../${path}`, import.meta.url));
-    return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
-  });
+  clips = await loadLocomotionClips(readClip);
 });
 
+function facing(joints: readonly Vec3[], yaw = 0): number {
+  const [pelvis, , , neck, , , leftHip, , , , , , , rightHip] = joints;
+  const hips = { x: leftHip.x - rightHip.x, y: leftHip.y - rightHip.y, z: leftHip.z - rightHip.z };
+  const spine = { x: neck.x - pelvis.x, y: neck.y - pelvis.y, z: neck.z - pelvis.z };
+  // Hips × spine points forward, calibrated against the standing GLB.
+  return bearing(rotate({ x: hips.y * spine.z - hips.z * spine.y, y: 0, z: hips.x * spine.y - hips.y * spine.x }, yaw));
+}
+
 describe("locomotion animation data boundary", () => {
-  it("verifies the grab/lock-up, grapple-defense, kneel and drag file identities against both embedded GLB source fields",async()=>{
+  it("verifies the grab/lock-up, grapple-defense and kneel file identities against both embedded GLB source fields",async()=>{
     for(const [file,id] of [
       [11858,"countering-a-grapple-attempt-11858"],
       [11859,"grapple-attempt-countered-11859"],
@@ -47,12 +56,17 @@ describe("locomotion animation data boundary", () => {
       [11906,"lock-up-target"],
       [11907,"lock-up-actor-kind-2"],
       [11908,"lock-up-target-kind-2"],
+      [11909,"lock-up-actor-kind-3"],
+      [11910,"lock-up-target-kind-3"],
+      [11911,"lock-up-actor-kind-9"],
+      [11912,"lock-up-target-kind-9"],
+      [11913,"front-turnbuckle-lock-up-actor-11913"],
+      [11914,"stuck-in-the-corner-11914"],
+      [11917,"lock-up-actor-kind-7"],
+      [11918,"lock-up-target-kind-7"],
+      [11919,"lock-up-actor-kind-10"],
+      [11920,"lock-up-target-kind-10"],
       [12168,"going-down-on-one-knee-12168"],
-      // The drag (drag source packet, 2026-11-25): approaches 1–4, steps 1–3, actor then receiver.
-      ...[12326,12334,12342,12350].flatMap((first,i)=>[1,2,3].flatMap(step=>[
-        [first+2*(step-1),`dragging-a-downed-target-approach-${i+1}-step-${step}`],
-        [first+2*(step-1)+1,`being-dragged-on-the-mat-approach-${i+1}-step-${step}`],
-      ] as const)),
     ] as const) {
       expect(fileMap.animations.find(entry=>entry.file===file)?.clipId).toBe(id);
       const clip=catalog.animations.find(entry=>entry.id===id)!;
@@ -63,43 +77,126 @@ describe("locomotion animation data boundary", () => {
     }
   });
 
-  it("loads weak/strong grabs with the spec clocks and the approved lock-up stand-ins",async()=>{
+  it("loads the approved grab and lock-up fallback clocks",async()=>{
     const load=clipLoader(async path=>{
       const bytes=await readFile(new URL(`../../${path}`,import.meta.url));
       return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer;
     });
-    for(const [file,length] of [[11892,22],[11893,34]]) {
+    for(const [file,length] of [[11892,22],[11893,34],[11902,26],[11903,34]]) {
       expect(clipDefinition(file)).toMatchObject({length,timingSource:"grab-fallback",endCode:1,endTurn:0});
       const clip=await load(file);expect(clip.length).toBe(length);expect(clip.frames).toHaveLength(length+1);
     }
-    // UNVERIFIED: HFSM-BLUEPRINT §5.3: user-approved 2026-11-23 loop/release clocks; no source timing rows exist.
-    for(const [file,length] of [[11905,30],[11906,30],[11907,26],[11908,26]]) {
-      expect(clipDefinition(file)).toMatchObject({length,timingSource:"lockup-fallback",endCode:1,endTurn:0});
-      const clip=await load(file);expect(clip.length).toBe(length);expect(clip.frames).toHaveLength(length+1);
+    for(const [file,length,endCode,endTurn=0] of [
+      [11905,30,0],[11906,30,0],[11907,26,1],[11908,26,1],
+      [11909,30,0],[11910,30,0],[11911,38,1],[11912,38,1,180],
+      [11913,30,0],[11914,30,0],[11917,24,0],[11918,24,0],[11919,42,1],[11920,42,1,180],
+      [11921,30,0],[11922,30,0],[11923,16,1],[11924,33,1],
+      [11925,30,0],[11926,30,0],[11927,40,1],[11928,34,1],
+    ]) {
+      expect(clipDefinition(file)).toMatchObject({length,timingSource:"lockup-fallback",endCode,endTurn});
+      const clip=await load(file);
+      expect(clip).toMatchObject({length,endCode,endTurn});
+      expect(clip.frames).toHaveLength(length+1);
+    }
+    for(const file of [11906,11908]) {
+      expect(clipDefinition(file).placement).toEqual({translation:{x:0,y:0,z:74},yaw:180,status:"likely"});
+      expect(catalog.animations.find(entry=>entry.id===clipDefinition(file).id)?.placement).not.toHaveProperty("raw");
+    }
+    for(const file of [11915,11916,11929,11940,12006,12007,12438,12910]) {
+      expect(clipGap(file)).toBe("identity");
     }
   });
 
-  it("converts CSV end turns to engine yaw so turned clips hand off continuously",async()=>{
-    expect(Object.is(engineYaw(0),0)).toBe(true);expect(engineYaw(90)).toBe(-90);expect(engineYaw(-20)).toBe(20);
-    expect([12154,12156,12161,11795,11796].map(file=>Math.round(clipDefinition(file).endTurn))).toEqual([-90,-160,20,90,-90]);
-    const load=clipLoader(async path=>{
-      const bytes=await readFile(new URL(`../../${path}`,import.meta.url));
-      return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer;
-    });
-    const stand=await load(12157);
-    // Getting up kind 1 steps 2 and 4 end on the kneel that 12157 starts from, turned by their CSV +90° / +160°.
-    for(const file of [12154,12156]) {
-      const clip=await load(file);
-      const handoff=(turn:number)=>{
-        const body=new Body({position:{x:0,y:0,z:0},yaw:30,speed:2,movementStyle:0}),player=new AnimationPlayer(clip,false,true);
-        body.animation=player;
-        while(!player.done){const delta=rotate(player.advance(),body.yaw);body.position.x+=delta.x;body.position.z+=delta.z;}
-        const before=body.joints;body.yaw+=turn;body.animation=new AnimationPlayer(stand,false,true);
-        return Math.max(...body.joints.map((joint,i)=>Math.hypot(joint.x-before[i].x,joint.y-before[i].y,joint.z-before[i].z)));
-      };
-      expect(handoff(clip.endTurn)).toBeLessThan(13);   // measured 12.6 / 11.9 cm
-      expect(handoff(-clip.endTurn)).toBeGreaterThan(50); // the CSV sign: 148.8 / 50.6 cm
+  it("uses the embedded recovery identities and the manifest's narrow fallback clocks",async()=>{
+    for(const [file,id,length,endCode,endTurn] of [
+      [12202,"lying-on-the-mat-pose-25",42,44,0],[12227,"lying-on-the-mat-pose-26",42,45,0],
+      [12520,"lying-on-the-mat-pose-27",30,46,0],[12521,"lying-on-the-mat-pose-28",30,47,0],
+      [12220,"getting-up-kind-6",30,2,-110],[12245,"getting-up-kind-7",24,2,0],
+      [12076,"hanging-upside-down-in-the-corner",44,10,0],
+      [12081,"hanging-upside-down-in-the-corner-dropping-down",28,21,-155],
+    ] as const) {
+      expect(clipGap(file)).toBeNull();
+      const definition=clipDefinition(file);
+      expect(definition).toMatchObject({id,length,endCode,endTurn,timingSource:file===12076 || file===12081 ? "ring-position-fallback" : "recovery-fallback"});
+      const bytes=Buffer.from(await readClip(definition.path));
+      const document=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString("utf8"));
+      expect(document.asset.extras.animation_file).toBe(file);
+      expect(document.animations[0].extras.file).toBe(file);
+      const clip=await loadClip(file);
+      expect(clip).toMatchObject({file,length,playedHalfFrames:length,endCode,endTurn});
     }
+    expect(clipGap(12221)).toBe("identity");
+    expect(()=>clipDefinition(12221)).toThrow("no verified GLB identity");
+  });
+
+  it("verifies the 24 ground drag identities against both embedded GLB source fields with UNVERIFIED mat-fallback clocks",async()=>{
+    // continuity-and-mat-gaps-packet MATREC-D1/D2/D3: placements in game units (metres × 100), engine yaw degrees.
+    const groups=[
+      {entry:12326,faceDown:false,placement:{x:3.2,y:0,z:136},yaw:0},
+      {entry:12334,faceDown:false,placement:{x:-9.8,y:0,z:142},yaw:180},
+      {entry:12342,faceDown:true,placement:{x:9.4,y:0,z:136.1},yaw:180},
+      {entry:12350,faceDown:true,placement:{x:-6.7,y:0,z:141.6},yaw:0},
+    ];
+    for(const group of groups) for(const [step,length] of [[0,22],[2,26],[4,10]] as const) for(const receiver of [false,true]) {
+      const file=group.entry+step+(receiver?1:0);
+      const id=file===12342 ? "front-headlock-12342" : `unnamed-${file}`;
+      expect(fileMap.animations.find(entry=>entry.file===file)?.clipId).toBe(id);
+      expect(clipGap(file)).toBeNull();
+      const definition=clipDefinition(file);
+      const endCode=step!==4 ? 0 : receiver ? (group.faceDown ? 21 : 20) : 2;
+      expect(definition).toMatchObject({file,id,length,playedHalfFrames:length,endCode,endTurn:0,locationCode:null,timingSource:"mat-fallback",events:null});
+      expect(definition.path).toBe(file===12342
+        ? "assets/animations/unidentified/named-by-similarity/front-headlock-12342.glb"
+        : `assets/animations/unidentified/unnamed/${id}.glb`);
+      const bytes=Buffer.from(await readClip(definition.path));
+      const document=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString("utf8"));
+      expect(document.asset.extras.animation_file).toBe(file);
+      expect(document.animations[0].extras.file).toBe(file);
+      const entry=catalog.animations.find(clip=>clip.id===id)!;
+      if(receiver) {
+        expect(definition.placement?.status).toBe("hypothesis");
+        expect(definition.placement?.yaw).toBe(group.yaw);
+        for(const axis of ["x","y","z"] as const) expect(definition.placement!.translation[axis]).toBeCloseTo(group.placement[axis],9);
+        expect(entry.placement).not.toHaveProperty("raw");
+      } else {
+        expect(definition.placement).toBeNull();
+        expect(entry).not.toHaveProperty("placement");
+      }
+    }
+    for(const file of [12332,12333,12340,12341,12348,12349,12356,12357]) {
+      expect(clipGap(file)).toBe("identity");
+      expect(()=>clipDefinition(file)).toThrow("no verified GLB identity");
+    }
+  });
+
+  it.each([[-1,11796],[1,11795]] as const)("turns in direction %i with GLB %i and preserves its final facing", (direction,file)=>{
+    const motion=new Locomotion({data:movementData,geometry:ringGeometry,clips});
+    const match=new Match({seed:42n,states:motion.states});
+    const initialYaw=35;
+    const w=match.addWrestler({state:1,body:{position:{x:0,y:90,z:0},yaw:initialYaw,speed:2,movementStyle:0}});
+    const b=w.body!;
+    motion.turn(w,match,direction);
+    const clip=b.animation!.clip;
+    expect(clip.file).toBe(file);
+    expect(clip.endTurn).toBe(direction*90);
+    for(let i=0;i<clip.length;i++)match.update();
+    expect(w.state).toBe(1);
+    expect(b.yaw).toBe(initialYaw+direction*90);
+    const glbFacing=facing(clip.frames[clip.playedHalfFrames],initialYaw);
+    expect(Math.abs(angleDifference(facing(clip.frames[0],b.yaw),glbFacing))).toBeLessThan(2);
+    // Style-0 idle has its own authored hip angle, separate from the state-2 turn.
+    expect(Math.abs(angleDifference(facing(b.joints),glbFacing))).toBeLessThan(12);
+  });
+
+  it.each([
+    [12154,12157,90],[12156,12157,1820*360/4096],[12161,12157,-228*360/4096],
+    [12617,12157,-936*360/4096],[13201,12519,51],
+  ])("matches GLB %i's final facing to its follow-up %i using the corrected CSV turn",async(file,followUp,csvTurn)=>{
+    const [clip,next]=await Promise.all([loadClip(file),loadClip(followUp)]);
+    const endFacing=facing(clip.frames[clip.playedHalfFrames]);
+    expect(clip.endTurn).toBeCloseTo(-csvTurn,6);
+    expect(Math.abs(angleDifference(facing(next.frames[0],clip.endTurn),endFacing))).toBeLessThan(2);
+    expect(Math.abs(angleDifference(facing(next.frames[0],csvTurn),endFacing))).toBeGreaterThan(38);
   });
 
   it("verifies all numeric samples of file 12544 against its reviewed canonical clip",async()=>{
@@ -113,10 +210,10 @@ describe("locomotion animation data boundary", () => {
     expect(metadata).toMatchObject({file:12544,id:"staggering-backward-kind-2",length:25,playedHalfFrames:24,endCode:3});
     expect(source.frames).toEqual(canonical.frames);
   });
-  it("validates the explicit map and loads all 63 entries as 19 numeric joints", () => {
+  it("validates the explicit map and loads locomotion entries as 19 numeric joints", () => {
     expect(new Ajv().validate(schema, fileMap)).toBe(true);
-    expect(new Set(fileMap.animations.map(entry => entry.file)).size).toBe(435);
-    expect(locomotionFiles).toHaveLength(63);
+    expect(new Set(fileMap.animations.map(entry => entry.file)).size).toBe(fileMap.animations.length);
+    expect(new Set(locomotionFiles).size).toBe(129);
     for (const file of locomotionFiles) {
       const clip = clips.get(file);
       expect(clip.id).toBe(fileMap.animations.find(entry=>entry.file===file)!.clipId); expect(clip.frames.length).toBe(clip.playedHalfFrames + 1);

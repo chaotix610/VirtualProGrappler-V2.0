@@ -7,6 +7,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bindInput, resetBindings } from "../../src/data/controls";
+import { Wrestler } from "../../src/game/combat/Wrestler";
 import { VirtualPad, connectVirtualController } from "../../src/game/VirtualController";
 import { BUTTON, stickAxis } from "../../src/game/combat/input/buttons";
 import { EMPTY_PAD, InputHistory } from "../../src/game/combat/input/inputWords";
@@ -44,6 +45,29 @@ describe("combat input words (MOVE-SYSTEM §3)", () => {
     expect(held.heldUpdates(bit)).toBe(8);
     pad.setInput(input, false);
     expect(history.sample(pad.sample()).tapHold(bit)).toBe("hold");
+  });
+
+  it("resets a wrestler's current words and tap/hold history without sampling", () => {
+    const pad = new VirtualPad();
+    const wrestler = new Wrestler(0, { source: pad });
+    pad.setInput("b", true);
+    pad.setStick(0.8, -0.6);
+    wrestler.sampleInput();
+    wrestler.sampleInput();
+    const prior = wrestler.pad;
+    expect(prior.down).toBe(BUTTON.B);
+    expect(prior.stick.tilted).toBe(true);
+    pad.clear();
+    wrestler.resetInput();
+    expect(wrestler.input.sampleCount).toBe(2);
+    expect(wrestler.input.history).toEqual(Array(10).fill(EMPTY_PAD));
+    expect(wrestler.pad).toMatchObject({ down: 0, downLast: 0, pressed: 0, recent: 0, stick: { x: 0, y: 0, tilted: false } });
+    expect(wrestler.pad.tapHold(BUTTON.B)).toBe("pending");
+    expect(wrestler.pad.heldUpdates(BUTTON.B)).toBe(0);
+    expect(wrestler.pad.pressAge(BUTTON.B)).toBe(Infinity);
+    wrestler.sampleInput();
+    expect(wrestler.pad.tapHold(BUTTON.B)).toBe("pending");
+    expect(prior.heldUpdates(BUTTON.B)).toBe(2);
   });
 
   it("keeps 10 samples, expires press ages, and preserves old input-word values", () => {

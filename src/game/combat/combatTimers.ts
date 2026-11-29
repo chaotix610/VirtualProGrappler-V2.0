@@ -42,6 +42,8 @@ export class CombatTimers {
     this.for(w).stun.start(stunDuration(request, this.condition(w)));
   }
 
+  clearStun(w: Wrestler): void { this.for(w).stun.start(0); }
+
   startGetUp(w: Wrestler, setup: GetUpSetup): void {
     this.for(w).getUp.start(getUpDuration({ ...this.condition(w), ...setup }));
   }

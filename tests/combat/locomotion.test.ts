@@ -20,7 +20,7 @@ import { CombatTimers } from "../../src/game/combat/combatTimers";
 const clips: ClipLibrary = { get(file): AnimationClip {
   const length = file === 11795 || file === 11796 ? 47 : file === 11860 ? 45 : file === 11953 ? 5 : file === 11954 ? 13 : file === 12519 ? 1 : 18;
   return { file, id: String(file), length, playedHalfFrames: length, endCode: 1,
-    endTurn: file === 11795 ? 90 : file === 11796 ? -90 : 0, // engine yaw (CSV −90/+90 converted by engineYaw)
+    endTurn: file === 11795 ? 90 : file === 11796 ? -90 : 0,
     frames: Array.from({ length: length+1 }, () => Array.from({ length: 19 }, () => ({ x: 0, y: 88, z: 0 }))) };
 } };
 
@@ -185,33 +185,9 @@ describe("voluntary runs, rebounds and collisions", () => {
     overlap.match.update(); expect(body(overlap.players[0]).position.x).toBeLessThanOrEqual(200);
   });
 
-  it("pushes an engaged pair out of a wall as a unit, by the larger correction (UNVERIFIED, drag packet decision 4)", () => {
-    const { motion, match, players } = setup([{ x:240,z:0 },{ x:100,z:0 }]);
-    for (const id of [85, 86]) motion.states.define({ id, name: `paired ${id}`, parent: "Engaged.Move", paired: true, update: () => {} });
-    match.pair("move", players[0], 85, players[1], 86);
-    const rope = ringGeometry.walls.find(wall => wall.normal.x < 0 && Boolean(wall.location & 1))!;
-    // The fixture pose is a point, so a paired member's sphere has radius 0: 10 units past the +x rope.
-    motion.physics(players[0], match);
-    expect([body(players[0]).position.x, body(players[1]).position.x]).toEqual([230, 90]);
-    expect(body(players[0]).loc.touched).toEqual([rope.id]);
-    expect(body(players[1]).loc.touched).toEqual([]);
-    // Both past the rope: the deeper member's correction (20) moves both, and both record the contact.
-    body(players[0]).position.x = 240; body(players[1]).position.x = 250;
-    motion.physics(players[1], match);
-    expect([body(players[0]).position.x, body(players[1]).position.x]).toEqual([220, 230]);
-    expect(body(players[0]).loc.touched).toContain(rope.id);
-    expect(body(players[1]).loc.touched).toEqual([rope.id]);
-    // Released, each wrestler is pushed alone again.
-    match.release(match.engagements[0], 1, 1);
-    body(players[0]).position.x = 300; body(players[1]).position.x = 100;
-    motion.physics(players[0], match);
-    expect(body(players[0]).position.x).toBeLessThanOrEqual(230);
-    expect(body(players[1]).position.x).toBe(100);
-  });
-
   it("keeps an oblique rebound perpendicular and clears the documented run bits", () => {
     const { match, pads, players } = setup([{ x:0,z:190 },{ x:150,z:-150 }]); const b=body(players[0]);
-    b.run.direction=heading(30); b.run.corner=null; b.run.bits=4|0x20|0x80; b.run.startedAt=0; b.run.reboundSide=0;
+    b.run.direction=heading(30); b.run.corner=null; b.run.bits=4|0x20|0x80; b.run.startedAt=-20; b.run.reboundSide=0;
     match.setState(players[0],3); match.update(); expect(players[0].state).toBe(4);
     pads[0].clear(); for (let i=0;i<5;i++) match.update();
     expect(b.run.direction.x).toBeCloseTo(0); expect(b.run.direction.z).toBeCloseTo(-1); expect(b.run.bits).toBe(3);

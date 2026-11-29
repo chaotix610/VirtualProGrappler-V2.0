@@ -11,9 +11,10 @@ import type { ClipLibrary } from "./animation";
 import { rotate } from "./geometry";
 import { BUTTON } from "./input/buttons";
 import type { Match } from "./Match";
-import { HIT, REACTION_RESULT, chooseReaction, endPosture, endState, ordinaryReactionFile, quickRecoveryChance } from "./reactionRules";
+import { HIT, REACTION_RESULT, chooseReaction, endState, ordinaryReactionFile, quickRecoveryChance } from "./reactionRules";
 import type { ReactionSize } from "./reactionRules";
 import type { StateRegistry } from "./stateRegistry";
+import { CORNER_STAGGER_STEP, STATE } from "./types";
 import type { Wrestler } from "./Wrestler";
 
 export interface StrikeReaction {
@@ -44,6 +45,7 @@ export interface ReactionOptions {
   readonly receiverEnd?: (target: Wrestler, next: number, match: Match) => void;
   readonly gettingUpTaunt?: (target: Wrestler, match: Match) => boolean;
   readonly afterUpdate?: (target:Wrestler,match:Match)=>void;
+  readonly positionalHit?: (target: Wrestler, stagger: boolean, applyDamage: () => boolean) => boolean;
 }
 
 /** Reactions only: damage/condition and the later 49/51 timers retain their own owners. */
@@ -51,7 +53,13 @@ export class Reactions {
   constructor(private readonly options: ReactionOptions) {
     for (const [id, name] of [[45,"hit by a strike"],[53,"staggering"]] as const) {
       options.states.define({id,name,parent:"Reacting",
-        enter:w=>this.play(w,this.hit(w).file), update:(w,m)=>{this.react(w,m);options.afterUpdate?.(w,m);}});
+        enter:w=>this.play(w,id===STATE.STAGGERING && w.step===CORNER_STAGGER_STEP ? 12060 : this.hit(w).file),
+        update:(w,m)=>{
+          if(id===STATE.STAGGERING && w.step===CORNER_STAGGER_STEP) {
+            if(this.advance(w))this.finish(w,m);
+          } else this.react(w,m);
+          options.afterUpdate?.(w,m);
+        }});
     }
     for (const [id, name] of [[46,"knocked flat"],[47,"knocked flat with a fresh cut"]] as const) {
       options.states.define({id,name,parent:"Reacting", enter:(w,m)=>{
@@ -75,10 +83,17 @@ export class Reactions {
     const count=flags & HIT.NO_COUNT ? target.strikeHitCount : Math.min(4,target.strikeHitCount+1);
     const size=chooseReaction({health:condition.health,hitCount:Math.max(1,count),state:target.state,flags},match.rng);
     const file=ordinaryReactionFile(size,record.reactionClass,condition.health,behind);
-    this.options.clips.get(file); // Validate resources before committing a reaction.
     const hit: StrikeReaction={attacker,slot,flags,resultFlags,
       record:Object.freeze({...record,jointDamage:Object.freeze([...record.jointDamage]),strikePoints:Object.freeze([...record.strikePoints])}),
       size,file,damagePending:true,quickRecoveryRolled:false,freshCut:false};
+    if(this.options.positionalHit?.(target,size==="stagger",()=>{
+      target.strikeReaction=hit;
+      return this.applyDamage(target,hit,match);
+    })) {
+      target.strikeHitCount=count;
+      return;
+    }
+    this.options.clips.get(file); // Validate resources before committing a reaction.
     const sameState=target.state===(size==="stagger" ? 53 : 45);
     match.reactToStrike(target,hit);
     target.strikeHitCount=count;
@@ -100,19 +115,24 @@ export class Reactions {
   private react(w: Wrestler,match: Match): void {
     const hit=this.hit(w);
     if(hit.damagePending) {
-      hit.damagePending=false;
-      const revision=w.stateRevision;
-      const result=hit.resultFlags & REACTION_RESULT.NO_DAMAGE ? undefined : this.options.damage(w,hit,match);
-      if(w.stateRevision!==revision)throw new Error("The damage hook returns an outcome; it must not transition the receiver");
-      if(result!==undefined) {
-        if(result!==46 && result!==47)throw new Error("Invalid KO/cut reaction outcome");
-        match.setState(w,result);
+      if(this.applyDamage(w,hit,match)) {
         this.knockedFlat(w,match);
         return;
       }
       match.setState(w,w.state,1);
     }
     if(this.advance(w))this.finish(w,match);
+  }
+
+  private applyDamage(w: Wrestler, hit: StrikeReaction, match: Match): boolean {
+    hit.damagePending=false;
+    const revision=w.stateRevision;
+    const result=hit.resultFlags & REACTION_RESULT.NO_DAMAGE ? undefined : this.options.damage(w,hit,match);
+    if(w.stateRevision!==revision)throw new Error("The damage hook returns an outcome; it must not transition the receiver");
+    if(result===undefined)return false;
+    if(result!==46 && result!==47)throw new Error("Invalid KO/cut reaction outcome");
+    match.setState(w,result);
+    return true;
   }
 
   private knockedFlat(w: Wrestler,match: Match): void {
@@ -141,7 +161,7 @@ export class Reactions {
     const b=w.body!,clip=b.animation!.clip,next=endState(clip.endCode);
     match.states.get(next); // Future timer leaves must be registered; never fabricate a stand-up.
     b.yaw+=clip.endTurn;
-    w.posture=Object.freeze(endPosture(clip.endCode));
+    w.setEndPosture(clip.endCode);
     b.loc.applyCode(clip.locationCode ?? 0,b.position);
     if(w.state!==78)this.options.receiverEnd?.(w,next,match);
     match.setState(w,next);

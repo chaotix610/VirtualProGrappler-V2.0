@@ -1,0 +1,1843 @@
+{
+  "review_date": "2026-11-27",
+  "blender_version": "5.0.1",
+  "package": "B \u2014 Ordinary grapple source packet",
+  "inventory": [
+    {
+      "file": 11858,
+      "anim_extras_file": 11858,
+      "extras_agree": true,
+      "catalog_id": "countering-a-grapple-attempt-11858",
+      "repo_path": "assets/animations/shared/grappling/lock-up/countering-a-grapple-attempt-11858.glb",
+      "in_file_map": true,
+      "baked_samples": 17,
+      "played_half_frames": 16,
+      "engine_csv_length": 17,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.9,
+        -0.01
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.9,
+        -0.24
+      ],
+      "root_travel_m": [
+        0.0,
+        0.0,
+        -0.23
+      ],
+      "loop_wrap_max_joint_cm": 29.56,
+      "identical_to": [
+        "countering-a-grapple-attempt-11881"
+      ]
+    },
+    {
+      "file": 11859,
+      "anim_extras_file": 11859,
+      "extras_agree": true,
+      "catalog_id": "grapple-attempt-countered-11859",
+      "repo_path": "assets/animations/shared/grappling/lock-up/grapple-attempt-countered-11859.glb",
+      "in_file_map": true,
+      "baked_samples": 17,
+      "played_half_frames": 16,
+      "engine_csv_length": 17,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.88,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.82,
+        -0.07
+      ],
+      "root_travel_m": [
+        0.0,
+        -0.06,
+        -0.07
+      ],
+      "loop_wrap_max_joint_cm": 80.39,
+      "identical_to": [
+        "grapple-attempt-countered-11882"
+      ]
+    },
+    {
+      "file": 11877,
+      "anim_extras_file": 11877,
+      "extras_agree": true,
+      "catalog_id": "blocking-a-grapple-attempt-kind-2",
+      "repo_path": "assets/animations/shared/grappling/lock-up/blocking-a-grapple-attempt-kind-2.glb",
+      "in_file_map": true,
+      "baked_samples": 20,
+      "played_half_frames": 19,
+      "engine_csv_length": 19,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.9,
+        -0.03
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.895,
+        -0.77
+      ],
+      "root_travel_m": [
+        0.0,
+        -0.005,
+        -0.74
+      ],
+      "loop_wrap_max_joint_cm": 78.31,
+      "identical_to": [
+        "blocking-a-grapple-attempt-kind-1"
+      ]
+    },
+    {
+      "file": 11878,
+      "anim_extras_file": 11878,
+      "extras_agree": true,
+      "catalog_id": "blocking-a-grapple-attempt-kind-1",
+      "repo_path": "assets/animations/shared/grappling/lock-up/blocking-a-grapple-attempt-kind-1.glb",
+      "in_file_map": true,
+      "baked_samples": 20,
+      "played_half_frames": 19,
+      "engine_csv_length": 19,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.9,
+        -0.03
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.895,
+        -0.77
+      ],
+      "root_travel_m": [
+        0.0,
+        -0.005,
+        -0.74
+      ],
+      "loop_wrap_max_joint_cm": 78.31,
+      "identical_to": [
+        "blocking-a-grapple-attempt-kind-2"
+      ]
+    },
+    {
+      "file": 11879,
+      "anim_extras_file": 11879,
+      "extras_agree": true,
+      "catalog_id": "blocking-a-grapple-attempt-11879",
+      "repo_path": "assets/animations/shared/grappling/lock-up/blocking-a-grapple-attempt-11879.glb",
+      "in_file_map": true,
+      "baked_samples": 15,
+      "played_half_frames": 14,
+      "engine_csv_length": 15,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.9,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.9,
+        -0.69
+      ],
+      "root_travel_m": [
+        0.0,
+        0.0,
+        -0.69
+      ],
+      "loop_wrap_max_joint_cm": 69.5,
+      "identical_to": [
+        "blocking-a-grapple-attempt-11880"
+      ]
+    },
+    {
+      "file": 11880,
+      "anim_extras_file": 11880,
+      "extras_agree": true,
+      "catalog_id": "blocking-a-grapple-attempt-11880",
+      "repo_path": "assets/animations/shared/grappling/lock-up/blocking-a-grapple-attempt-11880.glb",
+      "in_file_map": true,
+      "baked_samples": 15,
+      "played_half_frames": 14,
+      "engine_csv_length": 15,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.9,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.9,
+        -0.69
+      ],
+      "root_travel_m": [
+        0.0,
+        0.0,
+        -0.69
+      ],
+      "loop_wrap_max_joint_cm": 69.5,
+      "identical_to": [
+        "blocking-a-grapple-attempt-11879"
+      ]
+    },
+    {
+      "file": 11881,
+      "anim_extras_file": 11881,
+      "extras_agree": true,
+      "catalog_id": "countering-a-grapple-attempt-11881",
+      "repo_path": "assets/animations/shared/grappling/lock-up/countering-a-grapple-attempt-11881.glb",
+      "in_file_map": true,
+      "baked_samples": 17,
+      "played_half_frames": 16,
+      "engine_csv_length": 17,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.9,
+        -0.01
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.9,
+        -0.24
+      ],
+      "root_travel_m": [
+        0.0,
+        0.0,
+        -0.23
+      ],
+      "loop_wrap_max_joint_cm": 29.56,
+      "identical_to": [
+        "countering-a-grapple-attempt-11858"
+      ]
+    },
+    {
+      "file": 11882,
+      "anim_extras_file": 11882,
+      "extras_agree": true,
+      "catalog_id": "grapple-attempt-countered-11882",
+      "repo_path": "assets/animations/shared/grappling/lock-up/grapple-attempt-countered-11882.glb",
+      "in_file_map": true,
+      "baked_samples": 17,
+      "played_half_frames": 16,
+      "engine_csv_length": 17,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.88,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.82,
+        -0.07
+      ],
+      "root_travel_m": [
+        0.0,
+        -0.06,
+        -0.07
+      ],
+      "loop_wrap_max_joint_cm": 80.39,
+      "identical_to": [
+        "grapple-attempt-countered-11859"
+      ]
+    },
+    {
+      "file": 11892,
+      "anim_extras_file": 11892,
+      "extras_agree": true,
+      "catalog_id": "grapple-attempt-weak",
+      "repo_path": "assets/animations/shared/grappling/lock-up/grapple-attempt-weak.glb",
+      "in_file_map": true,
+      "baked_samples": 23,
+      "played_half_frames": 22,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.9,
+        0.01
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.89,
+        0.78
+      ],
+      "root_travel_m": [
+        0.0,
+        -0.01,
+        0.77
+      ],
+      "loop_wrap_max_joint_cm": 81.04,
+      "identical_to": []
+    },
+    {
+      "file": 11893,
+      "anim_extras_file": 11893,
+      "extras_agree": true,
+      "catalog_id": "grapple-attempt-strong",
+      "repo_path": "assets/animations/shared/grappling/lock-up/grapple-attempt-strong.glb",
+      "in_file_map": true,
+      "baked_samples": 35,
+      "played_half_frames": 34,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.9,
+        -0.01
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.9,
+        0.47
+      ],
+      "root_travel_m": [
+        0.0,
+        0.0,
+        0.48
+      ],
+      "loop_wrap_max_joint_cm": 53.39,
+      "identical_to": []
+    },
+    {
+      "file": 11894,
+      "anim_extras_file": 11894,
+      "extras_agree": true,
+      "catalog_id": "grapple-attempt-kind-3",
+      "repo_path": "assets/animations/shared/grappling/lock-up/grapple-attempt-kind-3.glb",
+      "in_file_map": false,
+      "baked_samples": 29,
+      "played_half_frames": 28,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.69,
+        0.03
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.9,
+        0.9
+      ],
+      "root_travel_m": [
+        0.0,
+        0.21,
+        0.87
+      ],
+      "loop_wrap_max_joint_cm": 93.5,
+      "identical_to": []
+    },
+    {
+      "file": 11895,
+      "anim_extras_file": 11895,
+      "extras_agree": true,
+      "catalog_id": "grapple-attempt-11895",
+      "repo_path": "assets/animations/shared/grappling/lock-up/grapple-attempt-11895.glb",
+      "in_file_map": false,
+      "baked_samples": 27,
+      "played_half_frames": 26,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.01,
+        0.91,
+        0.07
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.89,
+        1.5
+      ],
+      "root_travel_m": [
+        -0.01,
+        -0.02,
+        1.43
+      ],
+      "loop_wrap_max_joint_cm": 197.13,
+      "identical_to": []
+    },
+    {
+      "file": 11896,
+      "anim_extras_file": 11896,
+      "extras_agree": true,
+      "catalog_id": "grapple-attempt-weak-kind-2",
+      "repo_path": "assets/animations/shared/grappling/lock-up/grapple-attempt-weak-kind-2.glb",
+      "in_file_map": false,
+      "baked_samples": 17,
+      "played_half_frames": 16,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.9,
+        0.01
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.89,
+        0.78
+      ],
+      "root_travel_m": [
+        0.0,
+        -0.01,
+        0.77
+      ],
+      "loop_wrap_max_joint_cm": 81.95,
+      "identical_to": []
+    },
+    {
+      "file": 11897,
+      "anim_extras_file": 11897,
+      "extras_agree": true,
+      "catalog_id": "grapple-attempt-strong-kind-2",
+      "repo_path": "assets/animations/shared/grappling/lock-up/grapple-attempt-strong-kind-2.glb",
+      "in_file_map": false,
+      "baked_samples": 29,
+      "played_half_frames": 28,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.9,
+        -0.01
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.89,
+        0.47
+      ],
+      "root_travel_m": [
+        0.0,
+        -0.01,
+        0.48
+      ],
+      "loop_wrap_max_joint_cm": 55.56,
+      "identical_to": [
+        "front-special-grapple-irish-whip-special-start"
+      ]
+    },
+    {
+      "file": 11900,
+      "anim_extras_file": 11900,
+      "extras_agree": true,
+      "catalog_id": "grapple-attempt-11900",
+      "repo_path": "assets/animations/shared/grappling/lock-up/grapple-attempt-11900.glb",
+      "in_file_map": false,
+      "baked_samples": 23,
+      "played_half_frames": 22,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.69,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.9,
+        0.89
+      ],
+      "root_travel_m": [
+        0.0,
+        0.21,
+        0.89
+      ],
+      "loop_wrap_max_joint_cm": 95.95,
+      "identical_to": []
+    },
+    {
+      "file": 11905,
+      "anim_extras_file": 11905,
+      "extras_agree": true,
+      "catalog_id": "lock-up-actor",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-actor.glb",
+      "in_file_map": true,
+      "baked_samples": 31,
+      "played_half_frames": 30,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.88,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.88,
+        0.0
+      ],
+      "root_travel_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "loop_wrap_max_joint_cm": 1.74,
+      "identical_to": []
+    },
+    {
+      "file": 11906,
+      "anim_extras_file": 11906,
+      "extras_agree": true,
+      "catalog_id": "lock-up-target",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-target.glb",
+      "in_file_map": true,
+      "baked_samples": 31,
+      "played_half_frames": 30,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.82,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.82,
+        0.0
+      ],
+      "root_travel_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "loop_wrap_max_joint_cm": 1.67,
+      "identical_to": []
+    },
+    {
+      "file": 11907,
+      "anim_extras_file": 11907,
+      "extras_agree": true,
+      "catalog_id": "lock-up-actor-kind-2",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-2.glb",
+      "in_file_map": false,
+      "baked_samples": 27,
+      "played_half_frames": 26,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.88,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.9,
+        -0.49
+      ],
+      "root_travel_m": [
+        0.0,
+        0.02,
+        -0.49
+      ],
+      "loop_wrap_max_joint_cm": 73.74,
+      "identical_to": []
+    },
+    {
+      "file": 11908,
+      "anim_extras_file": 11908,
+      "extras_agree": true,
+      "catalog_id": "lock-up-target-kind-2",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-2.glb",
+      "in_file_map": false,
+      "baked_samples": 27,
+      "played_half_frames": 26,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.83,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.9,
+        -0.58
+      ],
+      "root_travel_m": [
+        0.0,
+        0.07,
+        -0.58
+      ],
+      "loop_wrap_max_joint_cm": 79.14,
+      "identical_to": []
+    },
+    {
+      "file": 11909,
+      "anim_extras_file": 11909,
+      "extras_agree": true,
+      "catalog_id": "lock-up-actor-kind-3",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-3.glb",
+      "in_file_map": false,
+      "baked_samples": 31,
+      "played_half_frames": 30,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.78,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.01,
+        0.78,
+        0.0
+      ],
+      "root_travel_m": [
+        0.01,
+        0.0,
+        0.0
+      ],
+      "loop_wrap_max_joint_cm": 1.52,
+      "identical_to": []
+    },
+    {
+      "file": 11910,
+      "anim_extras_file": 11910,
+      "extras_agree": true,
+      "catalog_id": "lock-up-target-kind-3",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-3.glb",
+      "in_file_map": false,
+      "baked_samples": 31,
+      "played_half_frames": 30,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.8,
+        -0.29
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.81,
+        -0.28
+      ],
+      "root_travel_m": [
+        0.0,
+        0.01,
+        0.01
+      ],
+      "loop_wrap_max_joint_cm": 2.24,
+      "identical_to": []
+    },
+    {
+      "file": 11911,
+      "anim_extras_file": 11911,
+      "extras_agree": true,
+      "catalog_id": "lock-up-actor-kind-9",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-9.glb",
+      "in_file_map": false,
+      "baked_samples": 39,
+      "played_half_frames": 38,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.78,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.89,
+        -0.55
+      ],
+      "root_travel_m": [
+        0.0,
+        0.11,
+        -0.55
+      ],
+      "loop_wrap_max_joint_cm": 87.87,
+      "identical_to": []
+    },
+    {
+      "file": 11912,
+      "anim_extras_file": 11912,
+      "extras_agree": true,
+      "catalog_id": "lock-up-target-kind-9",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-9.glb",
+      "in_file_map": false,
+      "baked_samples": 39,
+      "played_half_frames": 38,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.81,
+        -0.28
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.9,
+        0.49
+      ],
+      "root_travel_m": [
+        0.0,
+        0.09,
+        0.77
+      ],
+      "loop_wrap_max_joint_cm": 94.81,
+      "identical_to": []
+    },
+    {
+      "file": 11917,
+      "anim_extras_file": 11917,
+      "extras_agree": true,
+      "catalog_id": "lock-up-actor-kind-7",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-7.glb",
+      "in_file_map": false,
+      "baked_samples": 25,
+      "played_half_frames": 24,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.88,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.88,
+        0.0
+      ],
+      "root_travel_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "loop_wrap_max_joint_cm": 1.0,
+      "identical_to": []
+    },
+    {
+      "file": 11918,
+      "anim_extras_file": 11918,
+      "extras_agree": true,
+      "catalog_id": "lock-up-target-kind-7",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-7.glb",
+      "in_file_map": false,
+      "baked_samples": 25,
+      "played_half_frames": 24,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.94,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.94,
+        0.0
+      ],
+      "root_travel_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "loop_wrap_max_joint_cm": 1.23,
+      "identical_to": []
+    },
+    {
+      "file": 11919,
+      "anim_extras_file": 11919,
+      "extras_agree": true,
+      "catalog_id": "lock-up-actor-kind-10",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-10.glb",
+      "in_file_map": false,
+      "baked_samples": 43,
+      "played_half_frames": 42,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.88,
+        -0.01
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.9,
+        -1.5
+      ],
+      "root_travel_m": [
+        0.0,
+        0.02,
+        -1.49
+      ],
+      "loop_wrap_max_joint_cm": 174.71,
+      "identical_to": []
+    },
+    {
+      "file": 11920,
+      "anim_extras_file": 11920,
+      "extras_agree": true,
+      "catalog_id": "lock-up-target-kind-10",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-10.glb",
+      "in_file_map": false,
+      "baked_samples": 43,
+      "played_half_frames": 42,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.94,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.01,
+        0.9,
+        0.05
+      ],
+      "root_travel_m": [
+        0.01,
+        -0.04,
+        0.05
+      ],
+      "loop_wrap_max_joint_cm": 105.46,
+      "identical_to": []
+    },
+    {
+      "file": 11921,
+      "anim_extras_file": 11921,
+      "extras_agree": true,
+      "catalog_id": "lock-up-actor-kind-8",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-8.glb",
+      "in_file_map": false,
+      "baked_samples": 31,
+      "played_half_frames": 30,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        -0.01,
+        0.92,
+        0.01
+      ],
+      "pelvis_end_m": [
+        0.01,
+        0.92,
+        0.01
+      ],
+      "root_travel_m": [
+        0.02,
+        0.0,
+        0.0
+      ],
+      "loop_wrap_max_joint_cm": 2.76,
+      "identical_to": []
+    },
+    {
+      "file": 11922,
+      "anim_extras_file": 11922,
+      "extras_agree": true,
+      "catalog_id": "lock-up-target-kind-8",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-8.glb",
+      "in_file_map": false,
+      "baked_samples": 31,
+      "played_half_frames": 30,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.82,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.82,
+        0.0
+      ],
+      "root_travel_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "loop_wrap_max_joint_cm": 2.9,
+      "identical_to": []
+    },
+    {
+      "file": 11923,
+      "anim_extras_file": 11923,
+      "extras_agree": true,
+      "catalog_id": "lock-up-actor-kind-11",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-11.glb",
+      "in_file_map": false,
+      "baked_samples": 17,
+      "played_half_frames": 16,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.92,
+        0.01
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.9,
+        -0.04
+      ],
+      "root_travel_m": [
+        0.0,
+        -0.02,
+        -0.05
+      ],
+      "loop_wrap_max_joint_cm": 40.42,
+      "identical_to": []
+    },
+    {
+      "file": 11924,
+      "anim_extras_file": 11924,
+      "extras_agree": true,
+      "catalog_id": "lock-up-target-kind-11",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-11.glb",
+      "in_file_map": false,
+      "baked_samples": 34,
+      "played_half_frames": 33,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.82,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.95,
+        0.005
+      ],
+      "root_travel_m": [
+        0.0,
+        0.13,
+        0.005
+      ],
+      "loop_wrap_max_joint_cm": 36.64,
+      "identical_to": []
+    },
+    {
+      "file": 11925,
+      "anim_extras_file": 11925,
+      "extras_agree": true,
+      "catalog_id": "lock-up-actor-kind-4",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-4.glb",
+      "in_file_map": false,
+      "baked_samples": 31,
+      "played_half_frames": 30,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.95,
+        0.02
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.95,
+        0.02
+      ],
+      "root_travel_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "loop_wrap_max_joint_cm": 2.13,
+      "identical_to": []
+    },
+    {
+      "file": 11926,
+      "anim_extras_file": 11926,
+      "extras_agree": true,
+      "catalog_id": "lock-up-target-kind-4",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-4.glb",
+      "in_file_map": false,
+      "baked_samples": 31,
+      "played_half_frames": 30,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.84,
+        0.09
+      ],
+      "pelvis_end_m": [
+        -0.01,
+        0.84,
+        0.09
+      ],
+      "root_travel_m": [
+        -0.01,
+        0.0,
+        0.0
+      ],
+      "loop_wrap_max_joint_cm": 2.21,
+      "identical_to": []
+    },
+    {
+      "file": 11927,
+      "anim_extras_file": 11927,
+      "extras_agree": true,
+      "catalog_id": "lock-up-actor-kind-12",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-12.glb",
+      "in_file_map": false,
+      "baked_samples": 41,
+      "played_half_frames": 40,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.95,
+        0.02
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.94,
+        0.09
+      ],
+      "root_travel_m": [
+        0.0,
+        -0.01,
+        0.07
+      ],
+      "loop_wrap_max_joint_cm": 38.75,
+      "identical_to": []
+    },
+    {
+      "file": 11928,
+      "anim_extras_file": 11928,
+      "extras_agree": true,
+      "catalog_id": "lock-up-target-kind-12",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-12.glb",
+      "in_file_map": false,
+      "baked_samples": 35,
+      "played_half_frames": 34,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.84,
+        0.09
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.9,
+        -0.2
+      ],
+      "root_travel_m": [
+        0.0,
+        0.06,
+        -0.29
+      ],
+      "loop_wrap_max_joint_cm": 55.78,
+      "identical_to": []
+    },
+    {
+      "file": 11929,
+      "anim_extras_file": 11929,
+      "extras_agree": true,
+      "catalog_id": "lock-up-actor-kind-5",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-5.glb",
+      "in_file_map": false,
+      "baked_samples": 21,
+      "played_half_frames": 20,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.9,
+        0.0
+      ],
+      "pelvis_end_m": [
+        -0.22,
+        0.78,
+        0.89
+      ],
+      "root_travel_m": [
+        -0.22,
+        -0.12,
+        0.89
+      ],
+      "loop_wrap_max_joint_cm": 139.88,
+      "identical_to": []
+    },
+    {
+      "file": 11930,
+      "anim_extras_file": 11930,
+      "extras_agree": true,
+      "catalog_id": "lock-up-target-kind-5",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-5.glb",
+      "in_file_map": false,
+      "baked_samples": 21,
+      "played_half_frames": 20,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.88,
+        0.0
+      ],
+      "pelvis_end_m": [
+        -0.02,
+        0.81,
+        -0.06
+      ],
+      "root_travel_m": [
+        -0.02,
+        -0.07,
+        -0.06
+      ],
+      "loop_wrap_max_joint_cm": 83.53,
+      "identical_to": []
+    },
+    {
+      "file": 11933,
+      "anim_extras_file": 11933,
+      "extras_agree": true,
+      "catalog_id": "lock-up-actor-kind-13",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-13.glb",
+      "in_file_map": false,
+      "baked_samples": 31,
+      "played_half_frames": 30,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.78,
+        -0.02
+      ],
+      "pelvis_end_m": [
+        -0.39,
+        0.88,
+        -0.03
+      ],
+      "root_travel_m": [
+        -0.39,
+        0.1,
+        -0.01
+      ],
+      "loop_wrap_max_joint_cm": 78.56,
+      "identical_to": []
+    },
+    {
+      "file": 11934,
+      "anim_extras_file": 11934,
+      "extras_agree": true,
+      "catalog_id": "lock-up-target-kind-13",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-13.glb",
+      "in_file_map": false,
+      "baked_samples": 31,
+      "played_half_frames": 30,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.8,
+        0.03
+      ],
+      "pelvis_end_m": [
+        -0.39,
+        0.82,
+        0.46
+      ],
+      "root_travel_m": [
+        -0.39,
+        0.02,
+        0.43
+      ],
+      "loop_wrap_max_joint_cm": 106.29,
+      "identical_to": []
+    },
+    {
+      "file": 11937,
+      "anim_extras_file": 11937,
+      "extras_agree": true,
+      "catalog_id": "lock-up-actor-kind-6",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-6.glb",
+      "in_file_map": false,
+      "baked_samples": 21,
+      "played_half_frames": 20,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.89,
+        0.0
+      ],
+      "pelvis_end_m": [
+        -0.02,
+        0.81,
+        -0.06
+      ],
+      "root_travel_m": [
+        -0.02,
+        -0.08,
+        -0.06
+      ],
+      "loop_wrap_max_joint_cm": 85.99,
+      "identical_to": [
+        "lock-up-11939"
+      ]
+    },
+    {
+      "file": 11938,
+      "anim_extras_file": 11938,
+      "extras_agree": true,
+      "catalog_id": "lock-up-target-kind-6",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-6.glb",
+      "in_file_map": false,
+      "baked_samples": 21,
+      "played_half_frames": 20,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.89,
+        0.01
+      ],
+      "pelvis_end_m": [
+        -0.22,
+        0.79,
+        0.83
+      ],
+      "root_travel_m": [
+        -0.22,
+        -0.1,
+        0.82
+      ],
+      "loop_wrap_max_joint_cm": 134.65,
+      "identical_to": [
+        "lock-up-11940"
+      ]
+    },
+    {
+      "file": 11939,
+      "anim_extras_file": 11939,
+      "extras_agree": true,
+      "catalog_id": "lock-up-11939",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-11939.glb",
+      "in_file_map": false,
+      "baked_samples": 21,
+      "played_half_frames": 20,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.89,
+        0.0
+      ],
+      "pelvis_end_m": [
+        -0.02,
+        0.81,
+        -0.06
+      ],
+      "root_travel_m": [
+        -0.02,
+        -0.08,
+        -0.06
+      ],
+      "loop_wrap_max_joint_cm": 85.99,
+      "identical_to": [
+        "lock-up-actor-kind-6"
+      ]
+    },
+    {
+      "file": 11940,
+      "anim_extras_file": 11940,
+      "extras_agree": true,
+      "catalog_id": "lock-up-11940",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-11940.glb",
+      "in_file_map": false,
+      "baked_samples": 21,
+      "played_half_frames": 20,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.89,
+        0.01
+      ],
+      "pelvis_end_m": [
+        -0.22,
+        0.79,
+        0.83
+      ],
+      "root_travel_m": [
+        -0.22,
+        -0.1,
+        0.82
+      ],
+      "loop_wrap_max_joint_cm": 134.65,
+      "identical_to": [
+        "lock-up-target-kind-6"
+      ]
+    },
+    {
+      "file": 12099,
+      "anim_extras_file": 12099,
+      "extras_agree": true,
+      "catalog_id": "leaping-onto-the-target-from-the-lock-up-kind-1",
+      "repo_path": "assets/animations/shared/grappling/lock-up/leaping-onto-the-target-from-the-lock-up-kind-1.glb",
+      "in_file_map": false,
+      "baked_samples": 81,
+      "played_half_frames": 80,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.87,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        1.72,
+        0.32
+      ],
+      "root_travel_m": [
+        0.0,
+        0.85,
+        0.32
+      ],
+      "loop_wrap_max_joint_cm": 112.92,
+      "identical_to": []
+    },
+    {
+      "file": 12101,
+      "anim_extras_file": 12101,
+      "extras_agree": true,
+      "catalog_id": "leaping-onto-the-target-from-the-lock-up-kind-2",
+      "repo_path": "assets/animations/shared/grappling/lock-up/leaping-onto-the-target-from-the-lock-up-kind-2.glb",
+      "in_file_map": false,
+      "baked_samples": 113,
+      "played_half_frames": 112,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.88,
+        0.0
+      ],
+      "pelvis_end_m": [
+        0.0,
+        1.79,
+        0.34
+      ],
+      "root_travel_m": [
+        0.0,
+        0.91,
+        0.34
+      ],
+      "loop_wrap_max_joint_cm": 105.51,
+      "identical_to": []
+    },
+    {
+      "file": 12438,
+      "anim_extras_file": 12438,
+      "extras_agree": true,
+      "catalog_id": "lock-up-12438",
+      "repo_path": "assets/animations/shared/grappling/lock-up/lock-up-12438.glb",
+      "in_file_map": false,
+      "baked_samples": 31,
+      "played_half_frames": 30,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.9,
+        0.01
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.8,
+        -0.02
+      ],
+      "root_travel_m": [
+        0.0,
+        -0.1,
+        -0.03
+      ],
+      "loop_wrap_max_joint_cm": 26.09,
+      "identical_to": []
+    },
+    {
+      "file": 12923,
+      "anim_extras_file": 12923,
+      "extras_agree": true,
+      "catalog_id": "grapple-attempt-12923",
+      "repo_path": "assets/animations/shared/grappling/lock-up/grapple-attempt-12923.glb",
+      "in_file_map": false,
+      "baked_samples": 27,
+      "played_half_frames": 26,
+      "engine_csv_length": null,
+      "move_csv_length": null,
+      "pelvis_start_m": [
+        0.0,
+        0.95,
+        -0.01
+      ],
+      "pelvis_end_m": [
+        0.0,
+        0.95,
+        0.0
+      ],
+      "root_travel_m": [
+        0.0,
+        0.0,
+        0.01
+      ],
+      "loop_wrap_max_joint_cm": 8.46,
+      "identical_to": []
+    }
+  ],
+  "grab_contact_evidence": {
+    "11892_weak_window_13_14": {
+      "clock_status": "approved UNVERIFIED stand-in (22 updates, window 13-14; absent from engine/move CSVs)",
+      "blender_clean_contact_z_front_m": [
+        1.35,
+        1.65
+      ],
+      "blender_clean_contact_pelvis_dist_front_m": [
+        0.66,
+        0.96
+      ],
+      "blender_clean_contact_z_back_m": [
+        1.35,
+        1.4
+      ],
+      "window_frames": [
+        {
+          "frame": 13,
+          "pelvis_m": [
+            0.0,
+            0.86,
+            0.69
+          ],
+          "left_hand_local_m": [
+            0.169,
+            1.3837,
+            0.6239
+          ],
+          "right_hand_local_m": [
+            -0.3818,
+            1.34,
+            0.3653
+          ],
+          "max_forward_reach_from_pelvis_m": 0.6662,
+          "local_diff_to_11905_f0_cm": 11.19
+        },
+        {
+          "frame": 14,
+          "pelvis_m": [
+            0.0,
+            0.88,
+            0.72
+          ],
+          "left_hand_local_m": [
+            0.1477,
+            1.3341,
+            0.6513
+          ],
+          "right_hand_local_m": [
+            -0.3754,
+            1.2617,
+            0.3704
+          ],
+          "max_forward_reach_from_pelvis_m": 0.6903,
+          "local_diff_to_11905_f0_cm": 10.33
+        }
+      ]
+    },
+    "11893_strong_window_20_21": {
+      "clock_status": "approved UNVERIFIED stand-in (34 updates, window 20-21; absent from engine/move CSVs)",
+      "blender_clean_contact_z_front_m": [
+        1.0,
+        1.3
+      ],
+      "blender_clean_contact_pelvis_dist_front_m": [
+        0.61,
+        0.91
+      ],
+      "blender_clean_contact_z_back_m": [
+        1.0,
+        1.15
+      ],
+      "window_frames": [
+        {
+          "frame": 20,
+          "pelvis_m": [
+            0.0,
+            0.87,
+            0.39
+          ],
+          "left_hand_local_m": [
+            0.1349,
+            1.4505,
+            0.6121
+          ],
+          "right_hand_local_m": [
+            -0.3979,
+            1.3939,
+            0.3418
+          ],
+          "max_forward_reach_from_pelvis_m": 0.6309,
+          "local_diff_to_11905_f0_cm": 10.32
+        },
+        {
+          "frame": 21,
+          "pelvis_m": [
+            0.0,
+            0.855,
+            0.395
+          ],
+          "left_hand_local_m": [
+            0.1689,
+            1.2717,
+            0.6292
+          ],
+          "right_hand_local_m": [
+            -0.3691,
+            1.2653,
+            0.4053
+          ],
+          "max_forward_reach_from_pelvis_m": 0.6819,
+          "local_diff_to_11905_f0_cm": 13.79
+        }
+      ]
+    }
+  },
+  "placement_evidence": {
+    "front_lockup_11905_11906": {
+      "recommended_core_free": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.74
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "likely",
+        "core_frames": 0,
+        "max_core_pairs": 0,
+        "grip_frames": 31,
+        "total_samples": 31,
+        "tested_range": {
+          "yaw": [
+            175,
+            180,
+            185
+          ],
+          "x_m": [
+            -0.1,
+            0.1
+          ],
+          "z_m": [
+            0.5,
+            0.86
+          ]
+        },
+        "core_free_z_band_at_x0_yaw180_m": [
+          0.72,
+          0.86
+        ]
+      },
+      "move_category_comparison": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.63
+        ],
+        "yaw_degrees": 180.0,
+        "core_frames": 31,
+        "max_core_pairs": 66,
+        "grip_frames": 31,
+        "note": "Matches 409 front-grapple moves in animations.json (0 cm receiver shift at move start), but head/upper-body interpenetrate on all 31 lock-up updates."
+      }
+    },
+    "front_release_11907_11908": {
+      "recommended_core_free": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.74
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "likely",
+        "core_frames": 0,
+        "max_core_pairs": 0,
+        "grip_frames": 13,
+        "total_samples": 27,
+        "note": "Identical placement to 11905/11906 (0.0 cm body jump at picking->releasing handoff)."
+      },
+      "move_category_comparison": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.63
+        ],
+        "yaw_degrees": 180.0,
+        "core_frames": 12,
+        "max_core_pairs": 45,
+        "grip_frames": 14
+      }
+    },
+    "back_lockup_11909_11910": {
+      "recommended_core_free": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "status": "hypothesis",
+        "core_frames": 0,
+        "max_core_pairs": 0,
+        "contact_frames": 31,
+        "total_samples": 31,
+        "note": "11910 pelvis starts at z=-0.29 m in clip space, so placement z=0.70 m places target pelvis 0.41 m ahead of actor pelvis."
+      }
+    },
+    "back_release_11911_11912": {
+      "recommended_core_free": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "status": "hypothesis",
+        "core_frames": 0,
+        "max_core_pairs": 0,
+        "contact_frames": 19,
+        "total_samples": 39,
+        "note": "Matches 11909/11910 placement; target turns 180 deg and steps forward +0.77 m while actor steps back -0.55 m."
+      }
+    }
+  },
+  "handoffs_multi_heading": {
+    "11905_11906_loop_wrap_at_z74": {
+      "0": {
+        "actor_max_joint_cm": 1.742,
+        "actor_pelvis_cm": 0.0,
+        "target_max_joint_cm": 1.672,
+        "target_pelvis_cm": 0.0
+      },
+      "90": {
+        "actor_max_joint_cm": 1.742,
+        "actor_pelvis_cm": 0.0,
+        "target_max_joint_cm": 1.672,
+        "target_pelvis_cm": 0.0
+      },
+      "180": {
+        "actor_max_joint_cm": 1.742,
+        "actor_pelvis_cm": 0.0,
+        "target_max_joint_cm": 1.672,
+        "target_pelvis_cm": 0.0
+      },
+      "275": {
+        "actor_max_joint_cm": 1.742,
+        "actor_pelvis_cm": 0.0,
+        "target_max_joint_cm": 1.672,
+        "target_pelvis_cm": 0.0
+      }
+    },
+    "11905_11906_to_11907_11908_at_z74": {
+      "0": {
+        "actor_max_joint_cm": 6.551,
+        "actor_pelvis_cm": 0.0,
+        "target_max_joint_cm": 4.01,
+        "target_pelvis_cm": 1.0
+      },
+      "90": {
+        "actor_max_joint_cm": 6.551,
+        "actor_pelvis_cm": 0.0,
+        "target_max_joint_cm": 4.01,
+        "target_pelvis_cm": 1.0
+      },
+      "180": {
+        "actor_max_joint_cm": 6.551,
+        "actor_pelvis_cm": 0.0,
+        "target_max_joint_cm": 4.01,
+        "target_pelvis_cm": 1.0
+      },
+      "275": {
+        "actor_max_joint_cm": 6.551,
+        "actor_pelvis_cm": 0.0,
+        "target_max_joint_cm": 4.01,
+        "target_pelvis_cm": 1.0
+      }
+    },
+    "11905_11906_z74_to_slap_z63": {
+      "0": {
+        "actor_max_joint_cm": 5.174,
+        "actor_pelvis_cm": 1.0,
+        "target_max_joint_cm": 11.096,
+        "target_pelvis_cm": 10.0
+      },
+      "90": {
+        "actor_max_joint_cm": 5.174,
+        "actor_pelvis_cm": 1.0,
+        "target_max_joint_cm": 11.096,
+        "target_pelvis_cm": 10.0
+      },
+      "180": {
+        "actor_max_joint_cm": 5.174,
+        "actor_pelvis_cm": 1.0,
+        "target_max_joint_cm": 11.096,
+        "target_pelvis_cm": 10.0
+      },
+      "275": {
+        "actor_max_joint_cm": 5.174,
+        "actor_pelvis_cm": 1.0,
+        "target_max_joint_cm": 11.096,
+        "target_pelvis_cm": 10.0
+      }
+    },
+    "11905_11906_z63_to_slap_z63": {
+      "0": {
+        "actor_max_joint_cm": 5.174,
+        "actor_pelvis_cm": 1.0,
+        "target_max_joint_cm": 3.746,
+        "target_pelvis_cm": 1.0
+      },
+      "90": {
+        "actor_max_joint_cm": 5.174,
+        "actor_pelvis_cm": 1.0,
+        "target_max_joint_cm": 3.746,
+        "target_pelvis_cm": 1.0
+      },
+      "180": {
+        "actor_max_joint_cm": 5.174,
+        "actor_pelvis_cm": 1.0,
+        "target_max_joint_cm": 3.746,
+        "target_pelvis_cm": 1.0
+      },
+      "275": {
+        "actor_max_joint_cm": 5.174,
+        "actor_pelvis_cm": 1.0,
+        "target_max_joint_cm": 3.746,
+        "target_pelvis_cm": 1.0
+      }
+    },
+    "11905_11906_z74_to_headlock_punch_z63": {
+      "0": {
+        "actor_max_joint_cm": 3.791,
+        "actor_pelvis_cm": 2.236,
+        "target_max_joint_cm": 12.021,
+        "target_pelvis_cm": 11.0
+      },
+      "90": {
+        "actor_max_joint_cm": 3.791,
+        "actor_pelvis_cm": 2.236,
+        "target_max_joint_cm": 12.021,
+        "target_pelvis_cm": 11.0
+      },
+      "180": {
+        "actor_max_joint_cm": 3.791,
+        "actor_pelvis_cm": 2.236,
+        "target_max_joint_cm": 12.021,
+        "target_pelvis_cm": 11.0
+      },
+      "275": {
+        "actor_max_joint_cm": 3.791,
+        "actor_pelvis_cm": 2.236,
+        "target_max_joint_cm": 12.021,
+        "target_pelvis_cm": 11.0
+      }
+    },
+    "11905_11906_z63_to_headlock_punch_z63": {
+      "0": {
+        "actor_max_joint_cm": 3.791,
+        "actor_pelvis_cm": 2.236,
+        "target_max_joint_cm": 3.77,
+        "target_pelvis_cm": 0.0
+      },
+      "90": {
+        "actor_max_joint_cm": 3.791,
+        "actor_pelvis_cm": 2.236,
+        "target_max_joint_cm": 3.77,
+        "target_pelvis_cm": 0.0
+      },
+      "180": {
+        "actor_max_joint_cm": 3.791,
+        "actor_pelvis_cm": 2.236,
+        "target_max_joint_cm": 3.77,
+        "target_pelvis_cm": 0.0
+      },
+      "275": {
+        "actor_max_joint_cm": 3.791,
+        "actor_pelvis_cm": 2.236,
+        "target_max_joint_cm": 3.77,
+        "target_pelvis_cm": 0.0
+      }
+    },
+    "11909_11910_to_11911_11912_at_z70": {
+      "0": {
+        "actor_max_joint_cm": 1.616,
+        "actor_pelvis_cm": 0.0,
+        "target_max_joint_cm": 4.516,
+        "target_pelvis_cm": 1.414
+      },
+      "90": {
+        "actor_max_joint_cm": 1.616,
+        "actor_pelvis_cm": 0.0,
+        "target_max_joint_cm": 4.516,
+        "target_pelvis_cm": 1.414
+      },
+      "180": {
+        "actor_max_joint_cm": 1.616,
+        "actor_pelvis_cm": 0.0,
+        "target_max_joint_cm": 4.516,
+        "target_pelvis_cm": 1.414
+      },
+      "275": {
+        "actor_max_joint_cm": 1.616,
+        "actor_pelvis_cm": 0.0,
+        "target_max_joint_cm": 4.516,
+        "target_pelvis_cm": 1.414
+      }
+    }
+  },
+  "release_to_state_48": {
+    "11907_end_to_12519_local_max_cm": 6.75,
+    "11908_end_to_12519_local_max_cm": 4.72,
+    "11907_root_travel_m": [
+      0.0,
+      0.02,
+      -0.49
+    ],
+    "11908_root_travel_m": [
+      0.0,
+      0.07,
+      -0.58
+    ],
+    "post_release_separation_from_z74_m": 1.81,
+    "post_release_separation_from_z63_m": 1.7
+  }
+}

@@ -44,6 +44,7 @@ export interface StrikeCombatOptions {
   readonly freshCut:ReactionOptions["freshCut"];
   readonly blockSpirit:GuardOptions["blockSpirit"];
   readonly tauntSpirit?:StrikeOptions["tauntSpirit"];
+  readonly apronCounter?:StrikeOptions["apronCounter"];
   readonly grab?:(w:Wrestler,match:Match)=>boolean;
   readonly taunt?:StandingTauntActions;
   readonly defense?:DefenseActions;
@@ -65,7 +66,8 @@ export class StrikeCombat {
   constructor(options:StrikeCombatOptions) {
     const states=options.motion.states,afterUpdate=options.motion.physics.bind(options.motion);
     this.guard=new Guard({states,clips:options.clips,faceFocus:(w,m)=>options.motion.faceFocus(w,m),injury:options.injury,blockSpirit:options.blockSpirit,afterUpdate});
-    this.reactions=new Reactions({states,clips:options.clips,condition:options.condition,damage:options.strikeDamage,freshCut:options.freshCut,receiverEnd:options.reactionEnd,gettingUpTaunt:options.gettingUpTaunt,afterUpdate});
+    this.reactions=new Reactions({states,clips:options.clips,condition:options.condition,damage:options.strikeDamage,freshCut:options.freshCut,receiverEnd:options.reactionEnd,gettingUpTaunt:options.gettingUpTaunt,afterUpdate,
+      positionalHit:(w,stagger,applyDamage)=>options.motion.queuePositionalHit(w,stagger,applyDamage)});
     this.counters=new StrikeCounters({states,clips:options.clips,catalog:options.catalog,placement:options.placement,damage:options.pairedDamage,
       receiverEnd:options.receiverEnd,afterUpdate,special:w=>options.condition(w).special,
       prepareEnd:(move,end,match)=>{
@@ -81,7 +83,7 @@ export class StrikeCombat {
       }});
     this.strikes=new Strikes({states,clips:options.clips,catalog:options.catalog,timings:options.timings,reactions:this.reactions,guard:this.guard,radii:options.radii,
       guardStatus:w=>({...options.condition(w),companion:options.companion(w),location:w.body!.loc.bits}),
-      counter:this.counters.counter.bind(this.counters),tauntSpirit:options.tauntSpirit,afterUpdate});
+      counter:this.counters.counter.bind(this.counters),apronCounter:options.apronCounter,tauntSpirit:options.tauntSpirit,afterUpdate});
     this.input=new StrikeInput(options.motion,this.strikes,this.guard,options.grab,options.taunt,options.defense,options.mat);
   }
 }

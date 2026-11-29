@@ -6,5 +6,5 @@
  * module participates in the larger data → rules → presentation pipeline.
  */
 export const RING = {
-  file: "assets/environments/arenas/shared/ring/models/ring-standard-2.glb",
+  file: "assets/environments/arenas/shared/ring/models/ring-standard.glb",
 };

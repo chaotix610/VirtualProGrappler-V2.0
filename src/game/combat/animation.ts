@@ -7,6 +7,19 @@
  */
 import type { Vec3 } from "./geometry";
 
+/** Right-handed glTF rotation in XYZW order. */
+export type PoseQuaternion = readonly [number, number, number, number];
+
+export interface LocalPoseChannels {
+  readonly rotations: readonly PoseQuaternion[];
+  readonly translations: readonly Readonly<Vec3>[];
+}
+
+export function multiplyQuaternion(a: PoseQuaternion, b: PoseQuaternion): PoseQuaternion {
+  const [x, y, z, w] = a, [X, Y, Z, W] = b;
+  return [w*X + x*W + y*Z - z*Y, w*Y - x*Z + y*W + z*X, w*Z + x*Y - y*X + z*W, w*W - x*X - y*Y - z*Z];
+}
+
 /** Numeric samples supplied by src/data; joint order is catalog skeleton index + 1. */
 export interface AnimationClip {
   readonly file: number;
@@ -18,16 +31,28 @@ export interface AnimationClip {
   /** Null/absent for engine exports without a traced location byte. */
   readonly locationCode?: number | null;
   readonly frames: readonly (readonly Vec3[])[];
+  /** Clip-local joint rotations and translations (metres), in frame order. */
+  readonly localChannels?: readonly LocalPoseChannels[];
 }
 
 export interface ClipLibrary { get(file: number): AnimationClip }
 
 export class AnimationPlayer {
   elapsed = 0;
-  constructor(readonly clip: AnimationClip, readonly loop: boolean, readonly rootMotion: boolean) {
+  constructor(readonly clip: AnimationClip, readonly loop: boolean, readonly rootMotion: boolean,
+    private readonly extractedRoot = { x: 0, z: 0 }) {
     if (!Number.isInteger(clip.length) || clip.length < 1 || clip.frames.length !== clip.playedHalfFrames + 1) {
       throw new Error(`Invalid numeric animation: ${clip.file}`);
     }
+  }
+
+  /** Start a new clip authored in the same origin. The body already moved by this root travel. */
+  continueWith(clip: AnimationClip): AnimationPlayer {
+    const start = this.sample(0)[0], end = this.joints[0];
+    return new AnimationPlayer(clip, false, true, {
+      x: this.extractedRoot.x + end.x - start.x,
+      z: this.extractedRoot.z + end.z - start.z,
+    });
   }
 
   get frame(): number { return this.loop ? this.elapsed % this.clip.length : Math.min(this.elapsed, this.clip.length); }
@@ -36,7 +61,15 @@ export class AnimationPlayer {
 
   /** CSV clock; clamp sampling to the GLB endpoint, without time stretching. */
   sample(frame: number): readonly Vec3[] {
-    return this.clip.frames[Math.max(0, Math.min(Math.floor(frame), this.clip.playedHalfFrames))];
+    return this.clip.frames[this.sampleIndex(frame)];
+  }
+
+  localChannels(frame = this.frame): LocalPoseChannels | undefined {
+    return this.clip.localChannels?.[this.sampleIndex(frame)];
+  }
+
+  private sampleIndex(frame: number): number {
+    return Math.max(0, Math.min(Math.floor(frame), this.clip.playedHalfFrames));
   }
 
   advance(): Vec3 {
@@ -51,6 +84,10 @@ export class AnimationPlayer {
     const joints = this.joints;
     if (!this.rootMotion) return joints;
     const first = this.clip.frames[0][0], root = joints[0];
-    return joints.map(j => ({ x: j.x - root.x + first.x, y: j.y, z: j.z - root.z + first.z }));
+    return joints.map(j => ({
+      x: j.x - root.x + first.x - this.extractedRoot.x,
+      y: j.y,
+      z: j.z - root.z + first.z - this.extractedRoot.z,
+    }));
   }
 }

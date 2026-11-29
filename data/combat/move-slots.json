@@ -2,8 +2,18 @@
   "$schema": "./move-slots.schema.json",
   "schema_version": 3,
   "description": "Move slot catalog for the VPG Engine, keyed by WWF No Mercy's moveset slot numbers (1-291). Generated from nm-slot-map.csv (AKI Anvil, NM USA v1.1). Every slot a wrestler's moveset can hold is listed: the 157 stored in the moveset file, the 104 the loader fills from fixed lists or from a stored slot's move family, the 2 used only by the Combo style list, and the 28 numbers the loader never fills. Hold-continuation slots (292+) are created per hold at load and aren't listed.",
+  "source": {
+    "game": "WWF No Mercy (NTSC-U v1.1)",
+    "generated_from": [
+      "nm-slot-map.csv",
+      "findings.md (slot-map follow-up)",
+      "_all-wrestlers_min.json (roster_count)",
+      "move-slots.json v2 (slot_id names)"
+    ],
+    "generated": "2026-10-18"
+  },
   "field_definitions": {
-    "slot": "Moveset slot number. The primary key.",
+    "slot": "No Mercy moveset slot number. The primary key.",
     "slot_id": "Readable snake_case name. The 138 slot_ids from v2 are kept on the slots they correspond to, so moves.json slot_ids stay valid.",
     "slot_display_name": "Name for UI display.",
     "position": "Broad area of the game, as in v2. Null for unused slots.",
@@ -13,7 +23,7 @@
     "trigger": "How the slot gets played: 'input' (the actor's input), 'reversal' (a defender's successful reversal roll or mash), 'counter' (a guard or kick catch), 'follow_up' (plays after another slot, e.g. the throw half of a whip catch), 'automatic' (the engine picks it), 'entrance' (entrance sequence; not read by the match code), 'not_played' (nothing in the match code plays it).",
     "played_from": "Whose moveset the move comes from: 'own' (the wrestler performing it) or 'opponent' (e.g. lock-up reversal variants and strike counters come from the attacker's or striker's moveset). Null for unused slots.",
     "requires_special": "True when the slot is only offered in Special!.",
-    "nm_categories": "Stored slots: the move categories the style list allows here (main first, then alternatives).",
+    "nm_categories": "Stored slots: the No Mercy move categories the style list allows here (main first, then alternatives).",
     "derived_from": "Derived slots: the stored slot whose move family supplies this one, and which member (1-4).",
     "fixed_move": "Fixed slots: the category and index of the move every wrestler gets.",
     "roster_count": "How many of the 64 roster wrestlers have a move in this slot.",

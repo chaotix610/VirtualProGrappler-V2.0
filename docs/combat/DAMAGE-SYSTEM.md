@@ -268,12 +268,11 @@ $$
 
 # 7. Submissions [Confirmed]
 
-**Current implementation, 2026-10-26:** `mat.ts` plays continuation pairs in
-72/73 and runs the wrench, escape and tap-out paths below; pin-type holds use
-74/75. The preview supplies no crawl or release plan, so it pauses when those
-choices are needed. The core exposes a submission-defeat callback; match
-resolution remains with the director. The three wording questions below were
-settled on 2026-11-24 (decision log §28).
+**Current implementation:** `mat.ts` plays continuation pairs in 72/73 and
+runs the wrench, escape and tap-out paths below. Escape and rope break return
+the actor to 48 and the receiver to 49 immediately. Submission crawl remains
+a missing playback and movement hook. Pin-type holds use 74/75. The director
+resolves the match from the submission-defeat callback.
 
 - **Wrench:** every **31 updates**, the continuation record hits the held wrestler (mode 1, plus the skill matrix).
 - **Tap-out:** at a wrench, if the record is a submission, the held wrestler's Spirit is **90 or less**, and the targeted joint is at **0**, he submits. **[Inferred]** The targeted joint is the record's part hit.
@@ -283,25 +282,17 @@ $$
 \left\lfloor \frac{300 + \text{AttackerSpirit}/2 - \text{Spirit}/4 - \text{Health}}{2} \right\rfloor \text{ updates} \qquad (60 \text{ in Special!})
 $$
 
-  and drops by 1 every update, plus 1 for every 4th accepted button press (presses count at most once every 3 updates). Below 0, he escapes. It is computed once, when the hold starts.
-- **Rope break:** with the rope-break rule on and a record flagged `rope_break_applies` (and not `ignores_the_ropes`), the hold breaks when the held wrestler, in the ring, touches an in-ring rope. Unless the record is flagged `no_crawl_to_the_ropes`, the held wrestler crawls toward them on any press.
-- Lower health and Spirit give a **longer** escape countdown, so a worn-down wrestler stays in the hold for more wrenches. Offense parameters matter only through health damage dealt before a hold starts (PARAMETERS.md §5).
+  and drops by 1 every update, plus 1 for every 4th accepted button press (presses count at most once every 3 updates). Below 0, he escapes.
+- **Rope break:** with the rope-break rule on, the held wrestler's body must contact a ring-rope wall. The record must have `rope_break_applies` and allow rope breaks. The crawl rule calls for a step on any press unless the record is flagged `no_crawl_to_the_ropes`.
 
-**Approved resolutions (2026-11-24, decision log §28):**
+**Approved Package G resolutions**
 
-- **Health term:** the formula is the rule. It subtracts health, so lower
-  health gives a longer escape countdown. The earlier prose, which said lower
-  health shortens the escape, was a summary error. The timer is not
-  recalculated when a wrench lowers health. Examples: a fresh defender (255
-  health, 50 Spirit) against a 50-Spirit attacker gets 28 updates and escapes
-  before the first 31-update wrench. A worn defender (80 health, 30 Spirit)
-  against an 80-Spirit attacker gets 126 updates, about four wrenches.
-- **Termination:** escape happens strictly **below 0**, as for the pin
-  kick-out. HFSM-BLUEPRINT.md §7's floor at 0 covers the stun and get-up
-  clocks.
-- **Rope break:** contact with an in-ring rope. "230 units" is the ropes'
-  distance from ring centre (`nm-ring-geometry.csv`), not a range. The
-  match-rules table says the wrestler must be "touching the ropes".
+- **C1.** Submission escape and pin kick-out both occur strictly below zero.
+- **C2.** Compute the written formula once on hold entry. Lower health yields
+  a longer countdown. The opposite direction in PARAMETERS.md §5 is a wording error.
+- **C3.** Both pins and submissions use ring-rope wall contact for rope breaks.
+- **C4.** Ground grapples, rollovers and manual covers require a target in
+  state 49. Getting up (79) and rolling (153) are ineligible.
 
 # 8. KO and Bleeding [Confirmed]
 

@@ -1,227 +1,178 @@
-# Mat source packet (package G, part 1)
+# Package G — Mat Grapple, Rollover, Pin, and Release Source Packet
 
-Reviewed **2026-11-24** by headless decoding of the repository GLBs against the
-real catalog and moveset pipeline, with one Blender mesh check. This is the
-evidence for milestone 8's missing selectors: ground setup and drag (70/71),
-rollover (54/55), pin cover (68/69), release, submission crawl and the referee
-count. The rules that gate them were settled earlier the same day
-([decision log §28](../combat/IMPLEMENTATION-DECISIONS.md#28-milestone-8-rule-review--2026-11-24)).
-The user **approved all four recommendations on 2026-11-24**, amending the
-release posture rule after the end-code finding below
-([decisions](#decisions-requested)). Release, crawl and the sandbox referee
-count were integrated the same day
-([decision log §31](../combat/IMPLEMENTATION-DECISIONS.md#31-mat-source-packet-and-release-slice--2026-11-24));
-the ground placements are the next step. The stand-ins are marked
-`UNVERIFIED` in code; none is a recovered rule.
+**Status:** Evidence packet complete; awaiting user approval of Section 8 decisions before Sol integrates Package G.  
+**Environment:** Blender 5.0.1 MCP (`VPG Mat Source Review` scene only; no other scene, GLB, production catalog, `src/`, or `tests/` file touched).  
+**Machine-readable outputs:** [analysis.json](mat-source-packet/analysis.json), [proposed-catalog-manifest.json](mat-source-packet/proposed-catalog-manifest.json).  
+**Reproducible scripts:** [glb_tools.py](mat-source-packet/scripts/glb_tools.py), [survey.py](mat-source-packet/scripts/survey.py), [mat_review.py](mat-source-packet/scripts/mat_review.py), [build_sheets.py](mat-source-packet/scripts/build_sheets.py).
 
-**Outcome**
+---
 
-| Selector | Finding | Status |
-| --- | --- | --- |
-| Ground setup (A → 70/71) | Every ground move starts with the actor **bent over** at its origin and the receiver in his exact lying pose at his own root. No clip goes from standing to that pose | Source fact; setup motion has no source |
-| Ground-move placement | The catalog's 0/0 is an *assumed* status, not a recovered fit. The Choke Hold puts the choke on the **feet** at 0/0 and on the neck at 180°; most moves fit neither without a large offset | **Blocks the ground setup**: per-move placements needed |
-| Rollover (54/55) | **12358–12373**: four approaches each way, actor bent before and after, receiver face down ↔ face up | Identities verified; placement and approach choice unknown |
-| Pin cover (68/69) | **12256–12293**: four approaches × four steps (cover, 30-update loop, kick-out, pinner gets up), plus variants. Every pinned receiver lies face up | Identities verified; placement and approach choice unknown |
-| Hold/pin release | No release clips exist. The source handlers only set states (68, 69, 73 → 48) | Source fact; immediate release approved and integrated |
-| Submission crawl | "Presses crawl to the ropes"; no distance or direction recorded | Stand-in approved and integrated |
-| Referee count | `nm-match-rules.csv`: one count per 30 updates, 3 wins | Source rule, director-owned; sandbox stand-in approved and integrated |
-| Ground drag | No drag clip found anywhere in the catalog | Gap |
+## 1. Executive Summary
 
-Machine-readable results: [`inventory.json`](mat-source-packet/inventory.json)
-(ground slots, plain-pin and hold records from the moveset pipeline) and
-[`analysis_results.json`](mat-source-packet/analysis_results.json) (decoded
-clips).
+We audited **157 mat-related GLBs** across `shared/pinning/` (63), `shared/referee/` (16), `shared/ground/picking-up/` (66), and 12 spot-checked Austin/Rock ground grapple & continuation clips under `moves/ground/`, verified all embedded IDs, measured pose/loop continuity across four world headings (`0°`, `90°`, `180°`, `275°`), ran BVH + visual Workbench reviews in Blender 5.0.1, and audited the four open Milestone 8 cross-spec conflicts in `src/game/combat/mat.ts` and `src/game/combat/matRules.ts`.
 
-## Rules the slice must follow
+**Five decisive findings:**
 
-From the specs and research tables, unchanged:
+1. **Zero embedded ID mismatches** across all 157 scanned GLBs (`asset.extras.animation_file == animations[0].extras.file` on every file).
+2. **One unifying ground-approach coordinate system governs `70/71`, `54/55`, and `68/69`:**
+   - `12168` (`shared/referee/going-down-on-one-knee-12168.glb`, **already mapped** and **present in `nm-engine-animations.csv`** with `length_updates = 10`, `end_code = 2`) transitions the actor cleanly from standing (`3.4 cm` from `12519[0]`) to a one-knee crouch (`pelvis = [0, 0.70, 0]`).
+   - Every tested ground grapple (`3.6–8.8 cm`), every rollover actor (`6.3–16.7 cm`), and every pin step-1 actor (`8.5–10.3 cm`) starts in that exact kneeling pose.
+   - All four cardinal approaches (`1 = Head`, `2 = Right Side`, `3 = Feet`, `4 = Left Side`) place the lying target along `+Z` (`0.78–1.42 m`) at the matching cardinal yaw (`0°`, `+90°`, `180°`, `-90°`), flipped by `180°` between face-up (`12520`, head at `-Z`) and face-down (`12521`, head at `+Z`).
+3. **Rollover (`54/55`) receivers require a `180°` `endTurn` on handoff to `49`:** Every rollover target clip (`12359–12373` odd) rolls the wrestler in place without rotating head-to-feet, so its final pose matches the opposite lying pose (`12520` / `12521`) rotated by **`180°`** (`10.2–12.0 cm` error with `180°` turn vs `>140 cm` head/feet flip without it).
+4. **Catalog ground-grapple `"assumed: target authored in the actor frame"` (`[0, 0, 0] / 0°`) is provably wrong:** All 148 `moves/ground/*-target.glb` entries in `data/animations/animations.json` carry that assumed status (with no `translation` or `yaw`, because `_all-wrestlers.json` has `opponentAnimation = null`). Blender inspection on four diverse Austin/Rock ground moves (`Head Pound`, `Sitting Reverse Armbar` + continuation, `Groin Knee Drop`, `Mahistrol Cradle` + continuation) proves `[0, 0, 0] / 0°` misses completely (up to `2.6 m` separation on `Mahistrol Cradle p2`), whereas cardinal `[0, 0, Z] + 0°/180°` aligns every contact cleanly.
+5. **Strict honesty on missing source assets:** Zero `shared/pinning/` clips have rows in `nm-engine-animations.csv`. No source clips or displacement rules exist for **`groundDrag`**, **`submissionCrawl`**, or **dedicated submission release clips**; `refereeCount` remains a director hook; and zero roster moves have `flags & 0x600 === 0x600` (pin-type hold `74/75`).
 
-- A standing wrestler within 100 units of an opponent **in state 49**, in the
-  same area, enters ground grapple 70/71 with A, or with C-Left
-  (`nm-player-states.csv` row 70). In 70, C-Left held drags; otherwise C-Left
-  leads to the rollover 54/55 ("70 (no drag)" in row 54) and A to the ground
-  move for the opponent's posture and end (Blueprint §6.4). This reconciles
-  §6.1's "C-Left → 54/55" with the state table: the rollover passes through
-  70.
-- The one on the mat gets the Spirit-only reversal (row 71; already built).
-- Pins: the director counts **1 per 30 updates, 3 = defeat**, only in the ring
-  and between active participants; with Pinfall off the kick-out timer still
-  runs (`nm-match-rules.csv`, *Pinfall*).
-- Submissions: "A/B/L/R mash; presses crawl to ropes" (row 73). Rope break:
-  "a pinned or held wrestler touching the ropes in the ring breaks the
-  pin/hold; crawling to the ropes for holds without no_crawl"
-  (`nm-match-rules.csv`, *Rope break*).
-- The handlers' static state setters: 68 → 48, 69 → 48, 72 → 1/24/48/52,
-  73 → 48 (`nm-player-states.csv`). No handler sets a release clip.
+---
 
-## Inventory
+## 2. Identity & Source Inventory
 
-For the preview roster (Rock, Austin, Undertaker, Kane;
-[`inventory.json`](mat-source-packet/inventory.json)):
+| Family | Directory | GLBs | Embedded ID Match | In `nm-engine-animations.csv` | In `nm-move-timing.csv` | In `animation-file-map.json` | Combat Role |
+|---|---|---:|---:|---:|---:|---:|---|
+| Ground approach kneel | `shared/referee/going-down-on-one-knee-12168..12170.glb` | 3 | 3/3 | **3/3** | 0/3 | 1/3 (`12168`) | `70` ground setup (actor) & kneeling entry into `54`/`68` |
+| Rollover (`54/55`) | `shared/pinning/roll*-approach-1..4.glb` | 16 | 16/16 | **0/16** | 0/16 | 0/16 | 4 approaches × 2 directions (`dn→up` `12358–12365`, `up→dn` `12366–12373`) |
+| Pinning (`68/69`) | `shared/pinning/pin*-approach-1..4-step-1..4.glb` | 32 | 32/32 | **0/32** | 0/32 | 0/32 | 4 approaches × 4 steps (`entry`, `hold`, `kickout`, `release`) |
+| Pinning duplicates/offsets | `shared/pinning/` (`11977`, `12275`, `12285`, `12294–12321`) | 15 | 15/15 | **0/15** | 0/15 | 0/15 | Exact/shifted variants of A1–A4 (`11977 == 12258` at `0.0 cm`; `12296/12298/12302` are A2 shifted `+0.50 m` in `X`) |
+| Referee count / give-up | `shared/referee/referee-*.glb` (`12933–12956`) | 13 | 13/13 | 0/13 | 0/13 | 0/13 | **Director-owned** referee animations (out of player combat scope) |
+| Picking up (`56/57`) | `shared/ground/picking-up/*.glb` (`11951–11952`, `12174–12255`) | 66 | 66/66 | 0/66 | 0/66 | 0/66 | States **`56/57`** (`R` near lying opponent, starts standing `69.5 cm` from `12168`), **not** `70/71` |
+| Ground moves (spot-checked) | `moves/ground/*` (Austin/Rock slots `236, 238, 240, 246` + conts) | 12 | 12/12 | 0/12 | **12/12** | 0/12 | Paired ground moves & hold continuations (`148` total targets in `animations.json`) |
 
-- **Ground slots 236–251:** 23 distinct records. The eight reversal slots
-  (237 … 251) hold the same records for all four. Nine are holds that
-  continue into 72/73, one (Rock's 246 Mahistrol Cradle) is a pin with a
-  continuation, and the rest release to 48/49.
-- **Ground specials 155–158:** Rock's 155 People's Elbow and 157 Figure 4 Leg
-  Lock, Undertaker's and Kane's 155 Undertaker's Pin (a pin with a
-  continuation).
-- **Roster-wide:** 71 ground-move receiver files, every one with the catalog
-  placement 0/0 (`raw` turn 0, distance 0) and status *"assumed: target
-  authored in the actor frame"*.
-- **Plain pins** (a pin ending with no continuation, which need a generic
-  cover): only dives (261/262/264) among real moves. They are milestone 9
-  and unreachable in the sandbox. A manual cover input is not in the specs
-  (COMBAT §12 lists it as open).
-- **Holds:** 201 hold records roster-wide; 140 are submissions, 40 have
-  `no_crawl_to_the_ropes`.
+### Note on `shared/pinning/` extra files (`11977`, `12275`, `12285`, `12294–12321`)
+Headless joint comparison against Approaches 1–4 shows these 15 files are duplicates or lateral-offset variants rather than missing release/submission clips:
+- `11977` = `12258` (`0.0 cm`, A1 hold), `12275` / `12299` / `12305` = `12269` (`0.0 cm`, A2 hold target), `12297` = `12267` (`0.0 cm`, A2 entry target), `12301` = `12271` (`0.0 cm`, A2 kick-out target), `12303` = `12273` (`1.0 cm`, A2 release target).
+- `12296`, `12298`, `12302` match `12266`, `12268`, `12272` (A2 actor) shifted by exactly `x = +0.50 m` (alternate lateral pin offset along the torso).
 
-None of the shared mat clips below has a gameplay timing row or an entry in
-`animation-file-map.json`. Each GLB's `asset.extras.animation_file` and
-animation `extras.file` both equal the file number.
+---
 
-## The ground-grapple pose
+## 3. Timing & Playback Audit
 
-The preview has 26 ground records: 18 moves and the 8 shared reversals. The
-first frame of every one of the 18 moves has the actor in the same bent-over
-pose: 1.4–5.5 cm mean from the rollover's first frame (Armbar 02: 13 cm). The
-receiver's first frame is his lying pose at his own root, to under 1 cm: face
-up (12877, pelvis (0, 18, −10), head toward −z), face down (12878, pelvis
-(0, 19, 10), head toward +z) or the sitting poses. The reversals (237 … 251)
-start the other way round, with the on-mat wrestler as actor.
+- **Verified CSV timing (no stand-in needed):**
+  - `12168` (`going-down-on-one-knee-12168.glb`): `nm-engine-animations.csv` gives `frames = 6`, `length_updates = 10`, `end_code = 2`, `end_turn_deg = 0.0`, `travel_y_m = -0.19`.
+  - All 12 spot-checked Austin/Rock ground grapple & continuation clips (`15909/15910`, `15975–15978`, `16422/16423`, `16133–16136`) have full rows in `nm-move-timing.csv`.
+- **Missing CSV timing (explicit timing gaps requiring `// UNVERIFIED` approval if integrated):**
+  - **All 16 rollover clips (`12358–12373`)** and **all 32 pinning clips (`12256–12293`)** are absent from `nm-engine-animations.csv` and `nm-move-timing.csv`.
+  - Their baked GLB `played_half_frames` (`samples - 1` at 30 Hz, `time_step_ok = true` on every file) are exact integers (`13–58` half-frames), and every pin hold loop (`12258/12259`, `12268/12269`, `12278/12279`, `12288/12289`) has `played_half_frames = 30` with **`0.0 cm` frame-0-to-end loop closure**.
+  - Proposed stand-in clocks use `played_half_frames`, marked `// UNVERIFIED: Package G baked half-frames (no nm-engine-animations.csv row)` — never presented as verified CSV timing.
+- **Note on `Mat` pin playback model (`src/game/combat/mat.ts`):**
+  - `Mat` currently models `PinCoverPlan` as a **single looping playback** (`actorPlayback`/`receiverPlayback`), whereas No Mercy's manual cover has an explicit **step-1 entry** (`14–20` hf) feeding into the **step-2 hold loop** (`30` hf, `0.0 cm` loop), followed by **step-3 kick-out** or **step-4 release**. Sol can either play step-2 directly for a minimal vertical slice, or add optional `entry` phase support to `PinCoverPlan` (Decision 3).
 
-The rollover actor clips start and end in that pose, and every pin cover's
-step 1 starts from it. So 70's pose is "bent over the downed opponent", and
-the rollover and the cover both start from it. No clip in the catalog goes
-from standing to the bent pose. The nearest is pick-up step 1 (12248–12254,
-standing → crouched, ending 20 cm to one side), which belongs to state 56.
+---
 
-## Ground-move placement
+## 4. Placement & Visual Verification (Blender 5.0.1)
 
-With the receiver at the actor's root and yaw (the catalog's 0/0), the
-receiver needs no move at the start: his first frame is already his lying
-pose. The actor would step onto the receiver's root and face the receiver's
-yaw. But the moves themselves do not line up at 0/0:
+All placements below are **visually inferred** from Blender 5.0.1 Workbench renders and BVH overlap checks (`status: "likely"`, **no `raw` field**).
 
-- **Choke Hold** (236, 15859/15860 and its loop 15861/15862): at 0/0 the
-  actor ends kneeling past the receiver's **feet**, hands on his ankles, while
-  the receiver raises his hands to his own throat. Turned 180° about the
-  actor, the same frames put the actor kneeling behind the head with his
-  hands on the neck (12 cm grip) and the receiver gripping his arms. Blender
-  mesh check, frame 10 of the loop:
-  [catalog 0/0](mat-source-packet/screenshots/choke-hold-part-2-catalog-yaw0.png),
-  [180°](mat-source-packet/screenshots/choke-hold-part-2-yaw180.png);
-  [stick figures](mat-source-packet/screenshots/choke-hold-sticks.png).
-- **Groin Knee Drop** (240): at 0/0 the actor's hands meet the receiver's feet
-  at frame 10 (10 cm), but the knee lands at z 118, 128 cm from the groin.
-  No rigid placement fits both moments.
-- Over the second half of each record, the median distance from the actor's
-  nearest hand to the receiver is under 25 cm for only 7 of the 26: four at
-  yaw 0, five at yaw 180 (Head Pound and Choke Hold qualify at both). Eight
-  stay 50 cm or more away at both (for example Sitting Reverse Armbar 88 / 73
-  cm, Mahistrol Cradle 86 / 96 cm, People's Elbow 98 / 102 cm). See
-  `groundMoves` in the results.
+### 4.1 Ground Setup `12168` (`70/71`)
 
-So the 0/0 placements are not a reliable source, and the ground setup can't
-position the actor until each move has a fitted placement. A simple
-contact score (hand distance and core overlap) did not identify placements
-reliably: it found the Choke Hold best at 45°, 1.15 m. The placements need
-a per-move review with meshes, as package B did for the lock-up.
+![Ground Setup 12168](mat-source-packet/screenshots/ground_setup_12168.jpg)
 
-## Rollover (54/55)
+- `12168` starts `3.4 cm` from standing stance `12519[0]` and drops cleanly onto one knee at `pelvis = [0.00, 0.70, 0.00]`.
+- Every ground grapple actor (`3.6–8.8 cm`), rollover actor (`6.3–16.7 cm`), and pin step-1 actor (`8.5–10.3 cm`) starts in that exact kneeling posture (`nm-player-states.csv` also names *"Going down on one knee"* as state `54`'s sample animation).
+- During state `70/71` (`groundSetup`), the actor plays `12168` (`loop: false`, `length: 10` hf) while the receiver holds its existing lying/sitting pose (`12520`, `12521`, `12202`, or `12227`) during the `10`-update ground-reversal window.
 
-| Files | Clip | Half-frames | Receiver |
-| --- | --- | ---: | --- |
-| 12358/12359 … 12364/12365 | rolling the target over, approaches 1–4 | 32 / 24 / 32 / 24 | face down → face up; pelvis x 0, +10, 0, −10 |
-| 12366/12367 … 12372/12373 | the same, the other way, approaches 1–4 | 32 / 24 / 32 / 24 | face up → face down |
+### 4.2 Rollover (`54/55`) — 4 Cardinal Approaches × 2 Directions
 
-The actor starts and ends bent over (loop seam 1.5–4 cm), so the rollover
-returns to the ground-grapple pose, consistent with entering from 70. The
-receiver starts and ends at his own root. At 0/0 the actor's hands stay 20–50
-cm from the receiver throughout, so the pairs need placements. The pick-up
-clips use the same "approach" numbering: face up / face down crossed with
-left / right side (step 1 ends 20 cm to one side). For the rollover the
-receiver is face down in every "rolled over" clip, so its four approaches
-are probably sides and ends, not posture. That is untraced.
+![Rollover 54/55 Approaches](mat-source-packet/screenshots/rollover_54_55_approaches.jpg)
 
-## Pin cover (68/69)
+| Approach & Side | Direction | Actor / Target | Baked hf | Placement `[x, y, z]` (m) | Yaw | Target Start Ref | Target End Ref (needs `180°` turn) | Multi-heading `55→49` error (`0°/90°/180°/275°`) |
+|---|---|---|---:|---|---:|---|---|---|
+| A1 Head | `dn → up` | `12358 / 12359` | 32 / 32 | `[0.00, 0.00, 1.15]` | `180°` | `dn_12521` (`11.1 cm`) | `up_12520 @ 180°` (`10.2 cm`) | `10.2 / 10.2 / 10.2 / 10.2 cm` |
+| A2 Right Side | `dn → up` | `12360 / 12361` | 24 / 24 | `[0.00, 0.00, 0.78]` | `-90°` | `dn_12521` (`11.1 cm`) | `up_12520 @ 180°` (`11.3 cm`) | `11.3 / 11.3 / 11.3 / 11.3 cm` |
+| A3 Feet | `dn → up` | `12362 / 12363` | 32 / 32 | `[0.00, 0.00, 1.15]` | `0°` | `dn_12521` (`11.1 cm`) | `up_12520 @ 180°` (`11.0 cm`) | `11.0 / 11.0 / 11.0 / 11.0 cm` |
+| A4 Left Side | `dn → up` | `12364 / 12365` | 24 / 24 | `[0.00, 0.00, 0.78]` | `+90°` | `dn_12521` (`11.1 cm`) | `up_12520 @ 180°` (`11.8 cm`) | `11.8 / 11.8 / 11.8 / 11.8 cm` |
+| A1 Head | `up → dn` | `12366 / 12367` | 32 / 32 | `[0.00, 0.00, 1.15]` | `0°` | `up_12520` (`10.9 cm`) | `dn_12521 @ 180°` (`11.0 cm`) | `11.0 / 11.0 / 11.0 / 11.0 cm` |
+| A2 Right Side | `up → dn` | `12368 / 12369` | 24 / 24 | `[0.00, 0.00, 0.80]` | `+90°` | `up_12520` (`10.9 cm`) | `dn_12521 @ 180°` (`11.8 cm`) | `11.8 / 11.8 / 11.8 / 11.8 cm` |
+| A3 Feet | `up → dn` | `12370 / 12371` | 32 / 32 | `[0.00, 0.00, 1.15]` | `180°` | `up_12520` (`10.9 cm`) | `dn_12521 @ 180°` (`11.7 cm`) | `11.7 / 11.7 / 11.7 / 11.7 cm` |
+| A4 Left Side | `up → dn` | `12372 / 12373` | 24 / 24 | `[0.00, 0.00, 0.80]` | `-90°` | `up_12520` (`10.9 cm`) | `dn_12521 @ 180°` (`12.0 cm`) | `12.0 / 12.0 / 12.0 / 12.0 cm` |
 
-Each approach has four steps; the pinned wrestler is always face up at his
-own root (lying pose 1):
+*(Actor clips are reused identically between directions: `12358 == 12366`, `12360 == 12364 == 12368 == 12372`, `12362 == 12370`, all `0.00 cm` diff.)*
 
-| Step | Pinner (approach 1 / 2 / 3 / 4) | Pinned | Meaning (from the poses) |
-| --- | --- | --- | --- |
-| 1 | 12256 / 12266 / 12276 / 12286: bent → covering (16 / 14 / 18 / 20 half-frames) | 12257 … 12287 | cover |
-| 2 | 12258 / 12268 / 12278 / 12288 (30) | 12259 … 12289 | seamless hold loop (seam 0.0); 11977 is a copy of 12258 |
-| 3 | 12260 / 12270 / 12280 / 12290: thrown 0.9–1.0 m sideways, ending lying (30 / 30 / 30 / 27) | 12261 … 12291 | kick-out |
-| 4 | 12262 / 12272 / 12282 / 12292: gets up to standing (36 / 58 / 45 / 58) | 12263 … 12293 | pinner stands (after the fall or a rope break) |
+### 4.3 Pinning (`68/69`) — 4 Cardinal Approaches × 4 Steps (Entry, Hold, Kick-Out, Release)
 
-The covers differ: approach 1 lies face down along the receiver (pelvis at
-36 cm height), approach 2 the same but 44 cm further forward, approach 3
-leans back with the receiver's legs lifted (a cradle), approach 4 lies across
-him on one side. Files 12294–12303 repeat approach 2's and 4's steps with the
-pinner offset 50 cm sideways; 12275, 12285, 12305, 12311 and 12321 are extra
-pinned loops. All need placements, and no source says which approach to
-pick. In the sandbox no flow reaches a generic cover yet: pins from moves play
-their own continuation (for example Undertaker's Pin, Austin's School Boy).
+![Pin 68/69 Approaches](mat-source-packet/screenshots/pin_68_69_approaches.jpg)
 
-## Release, crawl and the referee count
+![Pin Kick-Out and Release](mat-source-packet/screenshots/pin_kickout_and_release.jpg)
 
-These need no clips or placements:
+| Approach & Style | Shared Placement `[x, y, z]` / Yaw | Entry (Step 1) | Hold Loop (Step 2) | Kick-Out (Step 3) | Release / Rope Break (Step 4) | Step Continuity (`1→2` / `2→3` / `2→4` act/tgt) |
+|---|---|---|---|---|---|---|
+| **A1 Head** (double-leg press) | `[0.00, 0.00, 0.96]` / `0°` | `12256 / 12257` (16/16 hf) | `12258 / 12259` (30/30 hf, **0.0 cm** loop) | `12260 / 12261` (30/38 hf) | `12262 / 12263` (36/13 hf) | `1.7/0.0` · `0.0/0.0` · `0.0/0.0 cm` |
+| **A2 Right Side** (flat lateral press) | `[0.35, 0.00, 1.03]` / `+90°` | `12266 / 12267` (14/14 hf) | `12268 / 12269` (30/30 hf, **0.0 cm** loop) | `12270 / 12271` (30/30 hf) | `12272 / 12273` (58/58 hf) | `1.4/0.1` · `0.6/0.1` · `0.6/0.0 cm` |
+| **A3 Feet** (climb-up leg hook) | `[0.00, 0.00, 1.42]` / `180°` | `12276 / 12277` (18/18 hf) | `12278 / 12279` (30/30 hf, **0.0 cm** loop) | `12280 / 12281` (30/30 hf) | `12282 / 12283` (45/26 hf) | `12.0/8.2` · `1.5/0.0` · `0.0/0.0 cm` |
+| **A4 Left Side** (lateral leg hook) | `[-0.26, 0.00, 0.95]` / `-90°` | `12286 / 12287` (20/20 hf) | `12288 / 12289` (30/30 hf, **0.0 cm** loop) | `12290 / 12291` (27/27 hf) | `12292 / 12293` (58/36 hf) | `2.5/6.5` · `1.4/6.0` · `1.4/2.4 cm` |
 
-- **Release.** No hold or pin release clip exists: the ground-move catalog
-  has only part 2 (the loop) for each hold, and no shared clip is named for a
-  release, escape or rope break. The handlers set 48 directly. The pin
-  cover's step 3 (kick-out) belongs with the generic cover above.
-- **Crawl.** No distance per press or direction is recorded. Presses are
-  already throttled to one per 3 updates for the escape clock.
-- **Referee count.** The match rule is the only source; the referee clips
-  (12933–12940) and the director contract are not written.
+All four step chains share one exact placement per approach and preserve identical continuity across all four tested world headings (`0°`, `90°`, `180°`, `275°`).
 
-## Decisions requested
+### 4.4 Ground Grapple Spot-Check — Catalog `[0, 0, 0] / 0°` Disproved
 
-All four were approved as recommended on 2026-11-24; decision 2 was amended
-the same day (below).
+![Ground Grapple Assumed Zero vs Verified](mat-source-packet/screenshots/ground_grapple_zero_vs_verified.jpg)
 
-1. **Ground-move placements:** a per-move placement review with meshes for
-   the preview roster's ground moves (26 records) and, with it, the rollover,
-   pin-cover and pick-up pairs, before enabling ground grapples
-   (recommended); or keep the catalog 0/0 and accept misplaced moves as a
-   known limitation.
-2. **Hold and pin release (escape, kick-out, rope break):** release
-   immediately: the actor to 48, the receiver to 49 if his hold clip ends
-   lying, otherwise 48, `UNVERIFIED` (recommended); or keep the gap. Lying
-   receivers then get up through 79 as usual.
+| Move (Austin / Rock Slot) | Actor / Target | Catalog Status | Pelvis Distance @ Mid (`[0,0,0] / 0°`) | Blender-Verified Placement | Pelvis Distance @ Mid (Verified) | Visual Result |
+|---|---|---|---:|---|---:|---|
+| `236` Head Pound | `15909 / 15910` | `assumed` (no `t`/`yaw`) | `0.96 m` (punches mat behind target) | `[0.00, 0.00, 1.00]` / `0°` | `0.61 m` | Knees straddle shoulders; fist lands square on face |
+| `238` Sitting Reverse Armbar | `15975 / 15976` | `assumed` (no `t`/`yaw`) | `1.20 m` (kneels on head, misses arm) | `[0.00, 0.00, 1.10]` / `180°` | `0.62 m` | Clean arm hook & roll-over into seated lock |
+| `319` Sitting Reverse Armbar p2 | `15977 / 15978` | `assumed` (no `t`/`yaw`) | `0.73 m` (pulls empty air) | `[0.00, 0.00, 1.10]` / `180°` | `0.29 m` | Hands wrench target's trapped arm cleanly |
+| `240` Groin Knee Drop | `16422 / 16423` | `assumed` (no `t`/`yaw`) | `1.32 m` (kneels in torso, misses legs) | `[0.00, 0.00, 1.40]` / `180°` | `1.07 m` | Both hands lock target's ankles mid-air before drop |
+| `246` Mahistrol Cradle | `16133 / 16134` | `assumed` (no `t`/`yaw`) | `0.81 m` (rolls opposite directions) | `[0.00, 0.00, 1.10]` / `180°` | `0.40 m` | Clean cradle roll-up from kneeling all-fours |
+| `322` Mahistrol Cradle p2 | `16135 / 16136` | `assumed` (no `t`/`yaw`) | **`2.64 m` (opposite sides of mat!)** | `[0.00, 0.00, 1.30]` / `180°` | `0.40 m` | Locked cradle pin hold (`0.0 cm` actor loop) |
 
-   **Amended:** 133 of the 138 hold and pin loops roster-wide carry end code
-   0, so "his hold clip ends lying" would almost never hold and every held
-   wrestler would pop upright. The approved rule reads his current pose
-   instead: pelvis below 40 cm = on the mat (49), head 40 cm or more above
-   the pelvis = sitting, torso facing down = face down; otherwise 48. 87 of
-   the 147 hold-loop receivers end with the pelvis below 40 cm. A 49 entry
-   without a lying end code lies on the pose for that posture (codes 20, 21,
-   44, 45).
-3. **Submission crawl:** each accepted press (at most one every 3 updates)
-   moves the pair **4 units** toward the nearest in-ring rope, the rope break
-   firing on contact, `UNVERIFIED` (recommended); or keep the gap. From the
-   centre that is about 50 presses, five seconds of fast mashing.
-4. **Referee count in the sandbox:** a preview-only stand-in from the match
-   rule (count 1, 2, 3 at 30, 60, 90 updates of the pin; 3 reports the
-   pinfall), replaced by the director later (recommended); or keep the gap.
+**Implication:** Ground grapple moves MUST NOT be integrated blindly on top of the catalog's `assumed` `[0, 0, 0] / 0°` entries. Each ground move in a vertical slice requires Blender-verified placement (and continuation clips checked for continuity — note that Rock's `236` `Armbar 02` `15747 → 15739` has an `80.0 cm` actor jump into `Armbar 01 p2`, whereas `Sit Rev Armbar`, `Single Crab`, `Sleeper Hold`, `Mahistrol Cradle`, and `Figure 4` all hand off cleanly within `1.3–3.9 cm`).
 
-## Method and reproduction
+---
 
-1. `npx vitest run --config docs/animations/mat-source-packet/scripts/packet.vitest.config.mjs`
-   runs `scripts/inventory.check.test.ts` against the real `src/` catalog and
-   moveset pipeline, with Vitest's root and caches in a temporary directory,
-   and writes `inventory.json`.
-2. `node docs/animations/mat-source-packet/scripts/analyze.mjs` decodes the
-   clips with the grapple packet's `glb.mjs` and writes
-   `analysis_results.json`.
-3. The Blender check imported `choke-hold-part-2.glb` and its target twice
-   (Blender 5.0.1, MCP add-on 1.8, protocol 15), one target turned 180° about
-   the actor's origin, at frame 10.
+## 5. Transitions & End-State Findings
 
-Not established: placements for any shared mat pair or ground move, which
-approach the source picks, gameplay timing for the shared clips, the drag,
-and how the source animates entering 70.
+1. **Rollover (`54/55 → 48 / 49`):**
+   - Actor ends kneeling (`3.6–6.4 cm` from `12168_end`); `Mat.updateRollover` releases actor to `48` (`12519` rises smoothly from crouch/stance) and receiver to `49` (`LYING`) with flipped `faceDown`.
+   - **Critical fix required in timing metadata:** All 8 rollover target clips (`12359–12373` odd) MUST carry **`endTurn = π` (`180°`)** (and matching `endCode` `46` for face-up / `47` for face-down), because `12520` (head `-Z`) and `12521` (head `+Z`) are authored `180°` opposite. Without `endTurn = π`, the rolled wrestler flips head-for-feet on the `55 → 49` handoff (`>140 cm` snap); with `endTurn = π`, handoff error is `10.2–12.0 cm` across all four world headings.
+2. **Pin Step-3 Kick-Out vs Step-4 Release (`68/69` end states):**
+   - **Step-4 Release / Rope Break (`12262/12263`, `12272/12273`, `12282/12283`, `12292/12293`):** Actor stands cleanly (`1.0–4.5 cm` from `12519`; note `12282` A3 finishes at `yaw = -90°` so needs `endTurn = -π/2`), Target relaxes to `12520` (`10.9–13.2 cm`) → **Actor → `48` (`BACK_TO_STANCE`), Receiver → `49` (`LYING`)**.
+   - **Step-3 Kick-Out (`12260/12261`, `12270/12271`, `12280/12281`, `12290/12291`):** Target stays face-up (`10.3–10.9 cm` from `12520` → **`49` `LYING`**), while **the actor is thrown sideways onto the mat (`pelvis_y = 0.17–0.18 m`, lying!)**. Notice `nm-player-states.csv` lists static setter target `48` for `68/69`, which would snap the lying pinner instantly upright into `12519`, whereas releasing the kicked-off actor to `49` (`LYING`, with `endTurn = π` on A1) matches the clip's authored end pose cleanly (Decision 4).
+3. **Empty-continuation pin moves (`reference-setup.json` `emptyContinuationParents`):**
+   - All 8 empty-continuation pin moves (`12320` Body Splash through `12530` 450 Splash) are diving splashes that enter `Mat.prepareHold` without a continuation clip and fall back to `options.pinPlayback` (`68/69`). Once `pinPlayback` is wired, both manual covers and those splash-into-pin endings share the same verified `68/69` cover clips.
+
+---
+
+## 6. Rule Status & The Four Open M8 Cross-Spec Conflicts
+
+Before Sol ships Package G integration, the four open Milestone 8 rule conflicts already documented in `DAMAGE-SYSTEM.md §7`, `MOVE-SYSTEM.md §9.2`, `HFSM-BLUEPRINT.md §7`, and `src/game/combat/mat.ts` / `matRules.ts` require explicit decisions:
+
+| # | Conflict | Spec Sources | Current Code (`mat.ts` / `matRules.ts`) | Concrete Example | Recommendation |
+|---|---|---|---|---|---|
+| **C1** | **Pin kick-out & submission escape termination: strictly `< 0` vs zero floor** | `MOVE-SYSTEM.md §9.2` ("Below 0 → kick-out, unless stick tilted then holds at 0") & `DAMAGE-SYSTEM.md §7` ("Below 0, he escapes") **vs** `HFSM-BLUEPRINT.md §7` ("All count down 1 per update, floor at 0") | `matRules.ts:155,196` uses strictly **`next < 0`** (stick tilt holds pin at `0`, preventing `< 0`) | Timer at `1`: next tick → `0` (still pinned/held); following tick → `-1` (kicks out / escapes). Stick tilt holding at `0` only makes sense if `0` does **not** escape! | **Approve strictly `< 0`** (keep current `matRules.ts` behavior; update Blueprint §7 note that hold timers trigger below `0` while stun/get-up timers floor at `0`). |
+| **C2** | **Submission escape timer health direction & recomputation** | `DAMAGE-SYSTEM.md §7` formula `floor((300 + AttackerSpirit/2 - Spirit/4 - Health) / 2)` **vs** prose ("Offense parameters only shorten a submission through health damage, which lowers the escape timer", `PARAMETERS.md §5`) | `matRules.ts:177` implements the **written formula once at hold entry** (never recomputes on wrenches) | Equal Spirit `50`: at `Health = 200`, `floor((300 + 25 - 12.5 - 200)/2) = 56` updates; at `Health = 40`, `floor((300 + 25 - 12.5 - 40)/2) = 136` updates (damaged wrestler stays trapped *longer* — which actually matches wrestling gameplay!). | **Approve written formula computed once at entry** (keep `matRules.ts`; mark the prose sentence in `DAMAGE-SYSTEM.md §7` / `PARAMETERS.md §5` as a spec wording error where "shorten/lowers" meant the opposite sign). |
+| **C3** | **Rope-break distance ("within 230 units") vs ring-rope contact** | `DAMAGE-SYSTEM.md §7` ("within 230 units of the ropes") **vs** `MOVE-SYSTEM.md §9.2` ("touching the ropes breaks the pin") | `mat.ts:1253–1261` (`touchesRingRopes`) checks `wallSphere`/`wallPush` **ring-rope wall contact** (plus `loc.touched`) | Ring half-width is `~245–265` units (`2.45–2.65 m`), so "within 230 units of any rope" would trigger rope breaks almost everywhere inside the ring, making pins/submissions impossible! | **Approve ring-rope wall contact** (`touchesRingRopes` in `mat.ts`; keep current behavior for both pins and submissions). |
+| **C4** | **Ground-target eligibility during `79` (getting up) and `153` (rolling)** | `HFSM-BLUEPRINT.md §6.1` ("a lying opponent within 100") **vs** `mat.ts:571,616` checking `target.posture.lying` | `mat.ts` checks `target.posture.lying` (which stays `true` throughout `79` getting up and `153` rolling until `48`/`1` normalizes posture!) | A defender mid-standup in phase 2 (`12157`, almost upright) still has `posture.lying === true`, allowing a standing attacker to snap them back into a ground grapple `70/71` or rollover `54/55`! | **Restrict `requestGroundGrapple` and `requestRollover` (and manual pin entry) to `target.state === STATE.LYING` (`49`) only** (matching `nm-player-states.csv` `49` as the lying state and preventing mid-get-up snaps). |
+
+---
+
+## 7. Explicit Remaining Gaps & Director Hooks
+
+> **Errata (2026-11-28, MATREC-D9).** The `groundDrag` "no source GLB" finding below, and the same clause in §1 item 5, are
+> **superseded** by [continuity-and-mat-gaps-packet §4.1](continuity-and-mat-gaps-packet.md#41-grounddrag-1232612357-identified-by-motion-confirmed-identities-hypothesis-placements).
+> This packet searched the catalog only and missed the unidentified pool. The drag source is `12326–12357`, identified by
+> motion: 24 entry, loop and let-go files, selected by the receiver's `faceDown` and `atHead`. The 8 short-variant files
+> `12332/12333`, `12340/12341`, `12348/12349` and `12356/12357` stay unused. Those 24 files are now catalogued at today's
+> paths with hypothesis placements (no `raw`) and UNVERIFIED baked clocks 22 / 26 / 10 (MATREC-D1, D2, D3, D6). The
+> original text stays below as it was reviewed.
+
+- **`groundDrag` (`70` holding `C-Left`):** No source GLB or drag movement vector exists in `assets/animations/` or `data/reference/`. Keep returning `null` so `Mat` reports `"ground drag"` honestly.
+- **`submissionCrawl` (`72/73`):** No crawl animation or per-press crawl step vector exists. Keep returning `null` so `Mat` reports `"submission crawl"` honestly (or gate crawl tests explicitly).
+- **Submission release clips (`72/73`, `74/75`):** No dedicated submission escape or rope-break release GLBs exist. `Mat` already supports `{ kind: "immediate", actorState: STATE.BACK_TO_STANCE, receiverState: STATE.LYING }` (Decision 5) vs keeping an explicit `"submission escape"` / `"rope break"` gap.
+- **`refereeCount` (`68/69`, `74/75`):** Stays an explicit **director hook** supplied by the match/sandbox shell (10 referee counting GLBs `12933–12940`, `12956` remain outside player combat state).
+- **`74/75` pin-type holds:** Zero records in the 64-wrestler roster have `flags & 0x600 === 0x600`; unit coverage remains synthetic.
+- **Unreviewed ground-grapple catalog targets:** 142 of 148 `moves/ground/*-target.glb` entries remain unreviewed until visually audited; only the 4 spot-checked Austin/Rock pairs (6 pairs including continuations) are verified in this packet.
+
+---
+
+## 8. Numbered Decisions Needed Before Sol Integrates Package G
+
+Please approve or adjust these **9 decisions** before Sol implements Package G:
+
+1. **Rollover (`54/55`) scope & `UNVERIFIED` timing stand-ins:** Approve mapping all 16 rollover clips (`12358–12373`, 4 approaches × 2 directions) with a narrow `animations.schema.json` exception for those shared IDs, Blender-verified cardinal `likely` placements (no `raw`), baked-`hf` `UNVERIFIED` timing stand-ins, and **`endTurn = π` (`180°`)** on all 8 target clips so `55 → 49` preserves head/feet orientation. *(Alternative: Approach 1 only, 4 clips.)*
+2. **Pinning (`68/69`) scope & `UNVERIFIED` timing stand-ins:** Approve mapping Pin Approaches 1–4 (`12256–12263`, `12266–12273`, `12276–12283`, `12286–12293` — 32 clips, or narrower A1+A2 = 16 clips?) with the same narrow schema exception, shared cardinal `likely` placements per approach, and baked-`hf` `UNVERIFIED` timing stand-ins (`endTurn = -π/2` on `12282`).
+3. **Pin entry step-1 playback:** Should `PinCoverPlan` add an optional one-shot `entry` phase (`12256/12257` → `12258/12259` loop) for manual covers (recommended — clean kneeling-to-cover transition!), or enter step-2 hold directly?
+4. **Pin step-3 kick-out end state for the pinner:** Approve releasing the kicked-off pinner to `STATE.LYING` (`49`, with `endTurn = π` on A1 `12260`) to match the authored lying end pose of `12260/12270/12280/12290`, while step-4 release (`12262/12272/12282/12292`) releases actor to `STATE.BACK_TO_STANCE` (`48`) and receiver to `STATE.LYING` (`49`)? *(Alternative: `48` for both, accepting a lying→standing snap on kick-out.)*
+5. **Ground setup (`70/71`) & first ground-grapple slice:** Approve wiring `groundSetup` to `12168` (actor, verified CSV `len = 10`) + receiver's current lying/sitting pose (`12520`/`12521`/`12202`/`12227`), AND approve mapping the **4 Blender-verified Austin/Rock ground grapple pairs** (`236 Head Pound`, `238 Sitting Reverse Armbar + 319 p2`, `240 Groin Knee Drop`, `246 Mahistrol Cradle + 322 p2`) with their verified `likely` placements while keeping all other unreviewed ground slots explicitly gated? *(Alternative: wire `70/71` + rollover + pin first and defer ground-grapple catalog edits to a dedicated ground-moves sweep.)*
+6. **Submission release (`72/73` escape / rope break):** Approve `{ kind: "immediate", actorState: STATE.BACK_TO_STANCE, receiverState: STATE.LYING }` (cleanly closes the submission loop in the sandbox, including the Rock `191` counter → `312` submission!) OR keep `"submission escape"` / `"rope break"` as an explicit gap?
+7. **M8 Conflict C1 (`< 0` vs zero floor) & C2 (submission health formula):** Approve keeping `matRules.ts` as-is (strictly `< 0` termination for pin/submission holds; written health formula computed once at entry) and updating the spec docs to resolve the wording contradiction.
+8. **M8 Conflict C3 (rope break 230u vs wall contact):** Approve keeping `mat.ts` ring-rope wall contact (`touchesRingRopes`) for both pins and submissions.
+9. **M8 Conflict C4 (`79/153` ground-target eligibility):** Approve restricting `requestGroundGrapple`, `requestRollover`, and manual pin entry to **`target.state === STATE.LYING` (`49`)** only (preventing mid-get-up/roll snaps while `posture.lying` is still `true`).

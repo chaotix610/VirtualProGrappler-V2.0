@@ -73,12 +73,12 @@
     },
     "directory": {
       "type": "string",
-      "pattern": "^(moves|shared)(/[a-z0-9][a-z0-9-]*)+$"
+      "pattern": "^(?:(moves|shared)(/[a-z0-9][a-z0-9-]*)+|unidentified/(?:unnamed|named-by-similarity))$"
     },
     "path": {
       "description": "Path of the GLB inside the export: directory + '/' + filename.",
       "type": "string",
-      "pattern": "^(moves|shared)(/[a-z0-9][a-z0-9-]*)+/[a-z0-9][a-z0-9-]*\\.glb$"
+      "pattern": "^(?:(moves|shared)(/[a-z0-9][a-z0-9-]*)+/[a-z0-9][a-z0-9-]*|unidentified/unnamed/unnamed-[0-9]+|unidentified/named-by-similarity/(?:grappled-across-the-ropes|front-special-grapple-11913|front-headlock-12342))\\.glb$"
     },
     "move_id": {
       "description": "Must mirror the move_id pattern in moves.schema.json.",
@@ -361,11 +361,97 @@
           "if": { "properties": { "group": { "const": "shared" } }, "required": ["group"] },
           "then": {
             "required": ["shared_by_all_wrestlers"],
-            "properties": { "role": { "const": null } },
             "allOf": [
               { "not": { "required": ["moves"] } },
-              { "not": { "required": ["pair"] } },
-              { "not": { "required": ["placement"] } }
+              {
+                "if": {
+                  "properties": { "id": { "enum": ["lock-up-actor", "lock-up-target", "lock-up-actor-kind-2", "lock-up-target-kind-2"] } }
+                },
+                "then": { "$ref": "#/$defs/shared_front_lockup" },
+                "else": {
+                  "if": {
+                    "properties": {
+                      "id": { "pattern": "^(?:(?:pinning|pinned)-approach-[1-4]-step-[1-4]|(?:rolling-the-target-over|rolled-over-by-the-actor)(?:-the-other-way)?-approach-[1-4])$" }
+                    }
+                  },
+                  "then": { "$ref": "#/$defs/shared_mat_pair" },
+                  "else": {
+                    "if": { "properties": { "id": { "enum": [
+                      "grappled-across-the-ropes",
+                      "grappled-from-the-apron-kind-1",
+                      "grappled-from-the-apron-kind-3",
+                      "grappled-from-the-apron-kind-5",
+                      "grappling-from-the-apron-kind-1",
+                      "grappling-from-the-apron-kind-3",
+                      "grappling-from-the-apron-kind-5",
+                      "hanging-the-target-upside-down-in-the-corner",
+                      "hung-upside-down-in-the-corner",
+                      "irish-whip-actor-release",
+                      "irish-whip-actor-start",
+                      "irish-whip-target-release",
+                      "irish-whip-target-start"
+                    ] } } },
+                    "then": { "$ref": "#/$defs/shared_increment_2_pair" },
+                    "else": {
+                      "if": { "properties": { "id": { "enum": [
+                        "lock-up-actor-kind-3", "lock-up-target-kind-3",
+                        "lock-up-actor-kind-9", "lock-up-target-kind-9",
+                        "front-turnbuckle-lock-up-actor-11913", "stuck-in-the-corner-11914",
+                        "lock-up-actor-kind-7", "lock-up-target-kind-7",
+                        "lock-up-actor-kind-10", "lock-up-target-kind-10",
+                        "countering-a-grapple-attempt-11858", "grapple-attempt-countered-11859",
+                        "countering-a-grapple-attempt-11881", "grapple-attempt-countered-11882"
+                      ] } } },
+                      "then": { "$ref": "#/$defs/shared_package_i_pair" },
+                      "else": {
+                        "if": { "properties": { "id": { "enum": [
+                          "lock-up-actor-kind-8", "lock-up-target-kind-8",
+                          "lock-up-actor-kind-11", "lock-up-target-kind-11",
+                          "lock-up-actor-kind-4", "lock-up-target-kind-4",
+                          "lock-up-actor-kind-12", "lock-up-target-kind-12"
+                        ] } } },
+                        "then": { "$ref": "#/$defs/shared_package_j_pair" },
+                        "else": {
+                          "if": { "properties": { "id": { "enum": [
+                            "unnamed-12326", "unnamed-12327", "unnamed-12328", "unnamed-12329", "unnamed-12330", "unnamed-12331",
+                            "unnamed-12334", "unnamed-12335", "unnamed-12336", "unnamed-12337", "unnamed-12338", "unnamed-12339",
+                            "front-headlock-12342", "unnamed-12343", "unnamed-12344", "unnamed-12345", "unnamed-12346", "unnamed-12347",
+                            "unnamed-12350", "unnamed-12351", "unnamed-12352", "unnamed-12353", "unnamed-12354", "unnamed-12355"
+                          ] } } },
+                          "then": { "$ref": "#/$defs/shared_ground_drag_pair" },
+                          "else": {
+                            "properties": { "role": { "const": null } },
+                            "allOf": [
+                              { "not": { "required": ["pair"] } },
+                              { "not": { "required": ["placement"] } }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": { "properties": { "directory": { "const": "unidentified/named-by-similarity" } } },
+          "then": {
+            "properties": { "group": { "const": "shared" } },
+            "oneOf": [
+              { "properties": {
+                "id": { "const": "grappled-across-the-ropes" },
+                "path": { "const": "unidentified/named-by-similarity/grappled-across-the-ropes.glb" }
+              } },
+              { "properties": {
+                "id": { "const": "front-turnbuckle-lock-up-actor-11913" },
+                "path": { "const": "unidentified/named-by-similarity/front-special-grapple-11913.glb" }
+              } },
+              { "properties": {
+                "id": { "const": "front-headlock-12342" },
+                "path": { "const": "unidentified/named-by-similarity/front-headlock-12342.glb" }
+              } }
             ]
           }
         },
@@ -385,6 +471,267 @@
           "if": { "properties": { "role": { "const": "actor" } }, "required": ["role"] },
           "then": {
             "properties": { "pair": { "$ref": "#/$defs/pair_of_actor" } }
+          }
+        }
+      ]
+    },
+    "shared_package_i_pair": {
+      "description": "Reviewed in-ring rear and mat-side corner lock-ups and standing grab counters. Only approved receivers can carry inferred placement.",
+      "required": ["pair"],
+      "if": { "properties": { "id": { "enum": [
+        "lock-up-target-kind-3", "lock-up-target-kind-9", "stuck-in-the-corner-11914",
+        "lock-up-target-kind-7", "lock-up-target-kind-10",
+        "grapple-attempt-countered-11859", "grapple-attempt-countered-11882"
+      ] } } },
+      "then": {
+        "required": ["placement"],
+        "properties": {
+          "role": { "const": "target" },
+          "placement": { "not": { "required": ["raw"] } }
+        }
+      },
+      "else": { "properties": { "role": { "const": "actor" } } }
+    },
+    "shared_package_j_pair": {
+      "description": "Reviewed Package J apron lock-up loops and releases.",
+      "required": ["pair"],
+      "properties": { "directory": { "const": "shared/grappling/lock-up" } },
+      "if": { "properties": { "id": { "enum": [
+        "lock-up-target-kind-8", "lock-up-target-kind-11",
+        "lock-up-target-kind-4", "lock-up-target-kind-12"
+      ] } } },
+      "then": {
+        "required": ["placement"],
+        "properties": {
+          "role": { "const": "target" },
+          "placement": { "properties": { "status": { "const": "likely" } }, "not": { "required": ["raw"] } }
+        }
+      },
+      "else": { "properties": { "role": { "const": "actor" } } }
+    },
+    "shared_increment_2_pair": {
+      "description": "Approved Package H Increment 2 shared pairs. Inferred placements have no source raw bytes.",
+      "oneOf": [
+        {
+          "required": ["pair"],
+          "properties": {
+            "id": {"const": "grappling-from-the-apron-kind-1"},
+            "path": {"const": "shared/apron/grapples/grappling-from-the-apron-kind-1.glb"},
+            "directory": {"const": "shared/apron/grapples"},
+            "role": {"const": "actor"},
+            "pair": {"properties": {"target_id": {"const": "grappled-from-the-apron-kind-1"}, "target_path": {"const": "shared/apron/grapples/grappled-from-the-apron-kind-1.glb"}}}
+          }
+        },
+        {
+          "required": ["pair", "placement"],
+          "properties": {
+            "id": {"const": "grappled-from-the-apron-kind-1"},
+            "path": {"const": "shared/apron/grapples/grappled-from-the-apron-kind-1.glb"},
+            "directory": {"const": "shared/apron/grapples"},
+            "role": {"const": "target"},
+            "pair": {"properties": {"actor_id": {"const": "grappling-from-the-apron-kind-1"}, "actor_path": {"const": "shared/apron/grapples/grappling-from-the-apron-kind-1.glb"}}},
+            "placement": {"properties": {"status": {"const": "hypothesis"}}, "not": {"required": ["raw"]}}
+          }
+        },
+        {
+          "required": ["pair"],
+          "properties": {
+            "id": {"const": "irish-whip-actor-start"},
+            "path": {"const": "shared/irish-whip/irish-whip-actor-start.glb"},
+            "directory": {"const": "shared/irish-whip"},
+            "role": {"const": "actor"},
+            "pair": {"properties": {"target_id": {"const": "irish-whip-target-start"}, "target_path": {"const": "shared/irish-whip/irish-whip-target-start.glb"}}}
+          }
+        },
+        {
+          "required": ["pair", "placement"],
+          "properties": {
+            "id": {"const": "irish-whip-target-start"},
+            "path": {"const": "shared/irish-whip/irish-whip-target-start.glb"},
+            "directory": {"const": "shared/irish-whip"},
+            "role": {"const": "target"},
+            "pair": {"properties": {"actor_id": {"const": "irish-whip-actor-start"}, "actor_path": {"const": "shared/irish-whip/irish-whip-actor-start.glb"}}},
+            "placement": {"properties": {"status": {"const": "likely"}}, "not": {"required": ["raw"]}}
+          }
+        },
+        {
+          "required": ["pair"],
+          "properties": {
+            "id": {"const": "irish-whip-actor-release"},
+            "path": {"const": "shared/irish-whip/irish-whip-actor-release.glb"},
+            "directory": {"const": "shared/irish-whip"},
+            "role": {"const": "actor"},
+            "pair": {"properties": {"target_id": {"const": "irish-whip-target-release"}, "target_path": {"const": "shared/irish-whip/irish-whip-target-release.glb"}}}
+          }
+        },
+        {
+          "required": ["pair", "placement"],
+          "properties": {
+            "id": {"const": "irish-whip-target-release"},
+            "path": {"const": "shared/irish-whip/irish-whip-target-release.glb"},
+            "directory": {"const": "shared/irish-whip"},
+            "role": {"const": "target"},
+            "pair": {"properties": {"actor_id": {"const": "irish-whip-actor-release"}, "actor_path": {"const": "shared/irish-whip/irish-whip-actor-release.glb"}}},
+            "placement": {"properties": {"status": {"const": "likely"}}, "not": {"required": ["raw"]}}
+          }
+        },
+        {
+          "required": ["pair"],
+          "properties": {
+            "id": {"const": "hanging-the-target-upside-down-in-the-corner"},
+            "path": {"const": "shared/turnbuckle/corner/hanging-the-target-upside-down-in-the-corner.glb"},
+            "directory": {"const": "shared/turnbuckle/corner"},
+            "role": {"const": "actor"},
+            "pair": {"properties": {"target_id": {"const": "hung-upside-down-in-the-corner"}, "target_path": {"const": "shared/turnbuckle/corner/hung-upside-down-in-the-corner.glb"}}}
+          }
+        },
+        {
+          "required": ["pair", "placement"],
+          "properties": {
+            "id": {"const": "hung-upside-down-in-the-corner"},
+            "path": {"const": "shared/turnbuckle/corner/hung-upside-down-in-the-corner.glb"},
+            "directory": {"const": "shared/turnbuckle/corner"},
+            "role": {"const": "target"},
+            "pair": {"properties": {"actor_id": {"const": "hanging-the-target-upside-down-in-the-corner"}, "actor_path": {"const": "shared/turnbuckle/corner/hanging-the-target-upside-down-in-the-corner.glb"}}},
+            "placement": {"properties": {"status": {"const": "hypothesis"}}, "not": {"required": ["raw"]}}
+          }
+        },
+        {
+          "required": ["pair"],
+          "properties": {
+            "id": {"const": "grappling-from-the-apron-kind-5"},
+            "path": {"const": "shared/apron/grapples/grappling-from-the-apron-kind-5.glb"},
+            "directory": {"const": "shared/apron/grapples"},
+            "role": {"const": "actor"},
+            "pair": {"properties": {"target_id": {"const": "grappled-from-the-apron-kind-5"}, "target_path": {"const": "shared/apron/grapples/grappled-from-the-apron-kind-5.glb"}}}
+          }
+        },
+        {
+          "required": ["pair", "placement"],
+          "properties": {
+            "id": {"const": "grappled-from-the-apron-kind-5"},
+            "path": {"const": "shared/apron/grapples/grappled-from-the-apron-kind-5.glb"},
+            "directory": {"const": "shared/apron/grapples"},
+            "role": {"const": "target"},
+            "pair": {"properties": {"actor_id": {"const": "grappling-from-the-apron-kind-5"}, "actor_path": {"const": "shared/apron/grapples/grappling-from-the-apron-kind-5.glb"}}},
+            "placement": {"properties": {"status": {"const": "hypothesis"}}, "not": {"required": ["raw"]}}
+          }
+        },
+        {
+          "required": ["pair"],
+          "properties": {
+            "id": {"const": "grappling-from-the-apron-kind-3"},
+            "path": {"const": "shared/apron/grapples/grappling-from-the-apron-kind-3.glb"},
+            "directory": {"const": "shared/apron/grapples"},
+            "role": {"const": "actor"},
+            "pair": {"properties": {"target_id": {"const": "grappled-from-the-apron-kind-3"}, "target_path": {"const": "shared/apron/grapples/grappled-from-the-apron-kind-3.glb"}}}
+          }
+        },
+        {
+          "required": ["pair", "placement"],
+          "properties": {
+            "id": {"const": "grappled-from-the-apron-kind-3"},
+            "path": {"const": "shared/apron/grapples/grappled-from-the-apron-kind-3.glb"},
+            "directory": {"const": "shared/apron/grapples"},
+            "role": {"const": "target"},
+            "pair": {"properties": {"actor_id": {"const": "grappling-from-the-apron-kind-3"}, "actor_path": {"const": "shared/apron/grapples/grappling-from-the-apron-kind-3.glb"}}},
+            "placement": {"properties": {"status": {"const": "hypothesis"}}, "not": {"required": ["raw"]}}
+          }
+        },
+        {
+          "required": ["pair", "placement"],
+          "properties": {
+            "id": {"const": "grappled-across-the-ropes"},
+            "path": {"const": "unidentified/named-by-similarity/grappled-across-the-ropes.glb"},
+            "directory": {"const": "unidentified/named-by-similarity"},
+            "role": {"const": "target"},
+            "pair": {"properties": {"actor_id": {"const": "unused-special"}, "actor_path": {"const": "moves/special/unused-special.glb"}}},
+            "placement": {"properties": {"status": {"const": "hypothesis"}}, "not": {"required": ["raw"]}}
+          }
+        }
+      ]
+    },
+    "shared_ground_drag_pair": {
+      "description": "The 24 approved ground-drag entry, loop and let-go clips (continuity-and-mat-gaps-packet MATREC-D1/D2/D6), identified by motion at today's unidentified paths. Even files are actors with a pair and no placement; odd files are targets with a pair and a hypothesis placement without raw bytes. The short variants 12332/12333, 12340/12341, 12348/12349 and 12356/12357 are not approved.",
+      "required": ["pair"],
+      "properties": { "directory": { "enum": ["unidentified/unnamed", "unidentified/named-by-similarity"] } },
+      "if": { "properties": { "id": { "enum": [
+        "unnamed-12327", "unnamed-12329", "unnamed-12331", "unnamed-12335", "unnamed-12337", "unnamed-12339",
+        "unnamed-12343", "unnamed-12345", "unnamed-12347", "unnamed-12351", "unnamed-12353", "unnamed-12355"
+      ] } } },
+      "then": {
+        "required": ["pair", "placement"],
+        "properties": {
+          "role": { "const": "target" },
+          "pair": { "properties": { "actor_id": { "enum": [
+            "unnamed-12326", "unnamed-12328", "unnamed-12330", "unnamed-12334", "unnamed-12336", "unnamed-12338",
+            "front-headlock-12342", "unnamed-12344", "unnamed-12346", "unnamed-12350", "unnamed-12352", "unnamed-12354"
+          ] } } },
+          "placement": { "properties": { "status": { "const": "hypothesis" } }, "not": { "required": ["raw"] } }
+        }
+      },
+      "else": {
+        "properties": {
+          "role": { "const": "actor" },
+          "pair": { "properties": { "target_id": { "enum": [
+            "unnamed-12327", "unnamed-12329", "unnamed-12331", "unnamed-12335", "unnamed-12337", "unnamed-12339",
+            "unnamed-12343", "unnamed-12345", "unnamed-12347", "unnamed-12351", "unnamed-12353", "unnamed-12355"
+          ] } } }
+        },
+        "not": { "required": ["placement"] }
+      }
+    },
+    "shared_mat_pair": {
+      "description": "The 32 reviewed manual cover clips and 16 reviewed rollover clips in shared/pinning.",
+      "properties": { "directory": { "const": "shared/pinning" } },
+      "if": { "properties": { "id": { "pattern": "^(?:pinned-|rolled-over-)" } } },
+      "then": {
+        "required": ["pair", "placement"],
+        "properties": {
+          "role": { "const": "target" },
+          "placement": {
+            "properties": { "status": { "const": "likely" } },
+            "not": { "required": ["raw"] }
+          }
+        }
+      },
+      "else": { "properties": { "role": { "const": "actor" } } }
+    },
+    "shared_front_lockup": {
+      "description": "The verified shared front lock-up and break-off pairs.",
+      "required": ["pair"],
+      "properties": {
+        "placement": { "not": { "required": ["raw"] } }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "id": { "const": "lock-up-actor" },
+            "role": { "const": "actor" },
+            "pair": { "properties": { "target_id": { "const": "lock-up-target" } } }
+          }
+        },
+        {
+          "required": ["placement"],
+          "properties": {
+            "id": { "const": "lock-up-target" },
+            "role": { "const": "target" },
+            "pair": { "properties": { "actor_id": { "const": "lock-up-actor" } } }
+          }
+        },
+        {
+          "properties": {
+            "id": { "const": "lock-up-actor-kind-2" },
+            "role": { "const": "actor" },
+            "pair": { "properties": { "target_id": { "const": "lock-up-target-kind-2" } } }
+          }
+        },
+        {
+          "required": ["placement"],
+          "properties": {
+            "id": { "const": "lock-up-target-kind-2" },
+            "role": { "const": "target" },
+            "pair": { "properties": { "actor_id": { "const": "lock-up-actor-kind-2" } } }
           }
         }
       ]

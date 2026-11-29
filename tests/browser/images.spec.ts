@@ -175,6 +175,6 @@ test("a version 1 browser database upgrades in place and keeps its saves", async
   await page.getByRole("button", { name: "Rename", exact: true }).click();
   await expect(page.getByLabel("Selected save").locator("option:checked")).toHaveText("Upgraded Save");
   const upgraded = await stored(page);
-  expect(upgraded.schemaVersion).toBe(2);
-  expect(upgraded.saves[0]).toMatchObject({ id: saveId, images: [], arenas: [{ id: "legacy_arena" }] });
+  expect(upgraded.schemaVersion).toBe(5);
+  expect(upgraded.saves[0]).toMatchObject({ id: saveId, images: [], arenas: [{ id: "legacy_arena" }], wrestlers: [], bundledWrestlerEdits: [] });
 });

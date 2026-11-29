@@ -5,36 +5,39 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import { clipLoader, locomotionFiles } from "./animations";
+import { clipLoader, groundDragFiles, locomotionFiles, sharedMatFiles } from "./animations";
 import type { ClipBytes } from "./animations";
-import type { ClipLibrary } from "@/game/combat/animation";
+import type { AnimationClip, ClipLibrary } from "@/game/combat/animation";
 import type { AttackCatalog } from "@/game/combat/attackSelection";
 import { availableAttack } from "@/game/combat/attackSelection";
-import { groundFiles } from "./ground";
-import { frontLockupFiles, frontLockupPreloadSlots } from "./lockup";
-import { recoveryFiles } from "./recovery";
 import type { ResolvedMoveset } from "./types";
 
 export const soloStrikeSlots:readonly number[]=Object.freeze([172,173,174,175,186,188,190,192,194,196,198,200,202,204,205,217]);
 export const strikeCounterSlots:readonly number[]=Object.freeze([180,181,182,183,184,185,187,189,191,193,195,197,199,201,203]);
-export const groundGrappleSlots:readonly number[]=Object.freeze([...Array.from({length:16},(_,i)=>236+i),155,156,157,158]);
-export const tauntSlots:readonly number[]=Object.freeze([227,228,229,230,231,232,233,234,235]);
+export const tauntSlots:readonly number[]=Object.freeze([227,228,229,230,231,232,235]);
 export const evasionSlots:readonly number[]=Object.freeze([208]);
-const sharedFiles=[...locomotionFiles,11858,11859,11877,11878,11879,11880,11881,11882,11892,11893,
+const recoveryFiles=[
+  12556,12557,12562,12563, // Standing stuns, 50/51.
+  ...Array.from({length:24},(_,i)=>12877+i),12202,12227,12520,12521, // Lying poses, 49.
+  12153,12158,12220,12245,12157, // Get-up phases, 79 (12153 is also used by 78).
+  12076,12081, // Tree of woe loop and drop, 52.
+];
+const sharedFiles=[...locomotionFiles,11858,11859,11877,11878,11879,11880,11881,11882,11892,11893,11905,11906,11907,11908,
+  11981,11982,11983,11984,12074,12075,11890,11891,13072,13073,12912,12913,16870,16871,
   11746,11747,11748,11749,...Array.from({length:24},(_,i)=>11797+i),
   ...Array.from({length:6},(_,i)=>11863+i),...Array.from({length:6},(_,i)=>11870+i),
   ...Array.from({length:10},(_,i)=>12531+i),12575,12576,12543,12544,
-  ...Array.from({length:10},(_,i)=>12565+i),...Array.from({length:10},(_,i)=>12579+i),12603,12153,12168,...frontLockupFiles,...recoveryFiles,...groundFiles];
+  ...Array.from({length:10},(_,i)=>12565+i),...Array.from({length:10},(_,i)=>12579+i),12603,12168,...recoveryFiles,...sharedMatFiles,...groundDragFiles];
 
 export function strikeClipFiles(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog):readonly number[] {
   const files=new Set(sharedFiles);
   for(const moveset of movesets) {
-    for(const slot of [...soloStrikeSlots,...tauntSlots,...evasionSlots]) {
+    for(const slot of [...soloStrikeSlots,...tauntSlots,...evasionSlots,207,219]) {
       const move=availableAttack(moveset,slot,catalog);
       // MOVE-SYSTEM §§8.4, 10: solo strikes and taunts use only the actor file.
       if(move)files.add(move.master.actorFile);
     }
-    for(const slot of [...strikeCounterSlots,...groundGrappleSlots,...frontLockupPreloadSlots]) {
+    for(const slot of strikeCounterSlots) {
       const move=availableAttack(moveset,slot,catalog);
       if(move){
         files.add(move.master.actorFile);files.add(move.master.receiverFile);
@@ -48,8 +51,16 @@ export function strikeClipFiles(movesets:readonly ResolvedMoveset[],catalog:Atta
   }
   return Object.freeze([...files].sort((a,b)=>a-b));
 }
-export async function loadStrikeClips(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog,bytes?:ClipBytes):Promise<ClipLibrary> {
-  const load=clipLoader(bytes),entries=await Promise.all(strikeClipFiles(movesets,catalog).map(async file=>[file,await load(file)] as const));
-  const clips=new Map(entries);
-  return {get:file=>{const clip=clips.get(file);if(!clip)throw new Error(`Animation file ${file} is not loaded for these movesets`);return clip;}};
+export interface StrikeClipLibrary extends ClipLibrary {
+  load(files:readonly number[]):Promise<void>;
+}
+
+export async function loadStrikeClips(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog,bytes?:ClipBytes):Promise<StrikeClipLibrary> {
+  const decode=clipLoader(bytes),clips=new Map<number,AnimationClip>();
+  const load=async(files:readonly number[])=>{
+    const entries=await Promise.all(files.filter(file=>!clips.has(file)).map(async file=>[file,await decode(file)] as const));
+    for(const [file,clip] of entries)clips.set(file,clip);
+  };
+  await load(strikeClipFiles(movesets,catalog));
+  return {load,get:file=>{const clip=clips.get(file);if(!clip)throw new Error(`Animation file ${file} is not loaded for these movesets`);return clip;}};
 }

@@ -48,6 +48,12 @@ export class InputHistory {
   /** Newest first, including initial neutral samples. */
   get history(): readonly PadSnapshot[] { return this.samples; }
 
+  reset(): void {
+    this.samples = Object.freeze(Array.from({ length: INPUT_HISTORY_LENGTH }, () => EMPTY_PAD));
+    this.held.clear();
+    this.decisions.clear();
+  }
+
   sample(snapshot: PadSnapshot): InputWords {
     assertButtonWord(snapshot.down);
     assertButtonWord(snapshot.pressed);

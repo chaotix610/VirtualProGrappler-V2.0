@@ -11,13 +11,16 @@ import type { AnimationClip, ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
 import type { Engagement, EngagementKind } from "./Engagement";
-import { rotate } from "./geometry";
+import { clampLockupTravel, inRingHold } from "./frontLockup";
+import { bearing, distance, rotate } from "./geometry";
+import type { RingGeometry, Vec2 } from "./geometry";
+import { DIRECT_CHAIN_SLOTS } from "./grappleRules";
 import type { LockupMoveChoice } from "./grappleRules";
 import type { GrabContact, Grapples, HoldBits } from "./grapples";
 import { BUTTON } from "./input/buttons";
 import type { Match } from "./Match";
 import type { PairedMove, PairedMoves, PairPlacement, PendingMoveSwap } from "./pairedMoves";
-import { endPosture, endState } from "./reactionRules";
+import { endState } from "./reactionRules";
 import {
   effectiveReversalFrame,
   GIANT_WEIGHT_CLASS,
@@ -53,6 +56,7 @@ export interface GrabCounterPlan {
   readonly actorFile: number;
   readonly receiverFile: number;
   readonly placement: PairPlacement;
+  readonly geometry: RingGeometry;
 }
 
 export interface ReversalsOptions {
@@ -67,7 +71,7 @@ export interface ReversalsOptions {
   readonly companion: (w: Wrestler) => boolean;
   readonly isDerivedReversalSlot?: (baseSlot: number, reversalSlot: number) => boolean;
   readonly blockPlayback: (w: Wrestler, match: Match) => { readonly file: number } | null;
-  readonly grabCounter: (blocker: Wrestler, grabber: Wrestler, match: Match) => GrabCounterPlan | null;
+  readonly grabCounter: (grabber: Wrestler, contact: GrabContact, match: Match) => GrabCounterPlan | null;
   readonly grabCounterEnd?: (actor: Wrestler, receiver: Wrestler, receiverNext: number, match: Match) => void;
   readonly dazedCounter?: (grabber: Wrestler, contact: GrabContact, match: Match) => (() => void) | false | null;
   readonly runningEvadeL?: (w: Wrestler, match: Match) => (() => void) | null;
@@ -95,7 +99,6 @@ interface ActiveGrabCounter {
 const CHAINED_WEAK_BACK: readonly number[] = Object.freeze([73, 74, 75, 76]);
 const CHAINED_STRONG_BACK: readonly number[] = Object.freeze([77, 78, 79, 80]);
 const CHAINED_TURNBUCKLE_FRONT: ReadonlySet<number> = new Set([108, 113, 118, 123]);
-const CHAINED_DIRECT_SLOTS: ReadonlySet<number> = new Set([45, 50, 55, 60, 70, 81, 85]);
 
 /** REVERSALS §§2–4, 7.5: lock-up rolls/resolution, grapple defense 107 -> 108/109, role swaps, chained giant rolls and state 6 evade. */
 export class Reversals {
@@ -282,16 +285,10 @@ export class Reversals {
     }
   }
 
-  /** REVERSALS §3.1–3.3: resolves immediate back/apron counters or pending front/turnbuckle swaps at t9. */
-  reversedMove(pair: Engagement, choice: LockupMoveChoice, match: Match): (() => void) | false | null {
-    const ownerMoveset = choice.owner.moveset;
-    if (!ownerMoveset) return false;
-    const move = availableAttack(ownerMoveset, choice.slot, this.options.catalog);
-    if (!move) return false;
-
+  /** Share the exact selected reversal with resource preflight before starting the move. */
+  lockupReversal(pair: Engagement, choice: LockupMoveChoice, move: AttackMove) {
     const defender = pair.receiver;
-    const attacker = pair.actor;
-    const resolution = resolveLockupReversal({
+    return resolveLockupReversal({
       reversed: pair.reversal.reversed,
       hold: pair.hold,
       slot: move.slot,
@@ -304,6 +301,18 @@ export class Reversals {
       variants: this.options.variants,
       isDerivedReversalSlot: this.options.isDerivedReversalSlot,
     });
+  }
+
+  /** REVERSALS §3.1–3.3: immediate back/apron counters or pending front/turnbuckle swaps at t9. */
+  reversedMove(pair: Engagement, choice: LockupMoveChoice, match: Match): (() => void) | false | null {
+    const ownerMoveset = choice.owner.moveset;
+    if (!ownerMoveset) return false;
+    const move = availableAttack(ownerMoveset, choice.slot, this.options.catalog);
+    if (!move) return false;
+
+    const defender = pair.receiver;
+    const attacker = pair.actor;
+    const resolution = this.lockupReversal(pair, choice, move);
     if (!resolution) return false;
 
     if (resolution.kind === "immediate") {
@@ -359,8 +368,10 @@ export class Reversals {
     const target = contact.target;
 
     if (target.state === STATE.GRAPPLE_BLOCK) {
-      if (!this.isInCounterWindow(target, match)) return false;
-      const plan = this.options.grabCounter(target, grabber, match);
+      if (!inRingHold(grabber, target, contact.hold)) return false;
+      // UNVERIFIED: back-corner-counter-packet §7.13. Rear contact bypasses a standing block.
+      if (contact.hold.back || !this.isInCounterWindow(target, match)) return false;
+      const plan = this.options.grabCounter(grabber, contact, match);
       if (!plan || !this.canStartGrabCounter(plan)) {
         this.reportGap(grabber, "grab counter", match);
         return null;
@@ -420,31 +431,24 @@ export class Reversals {
     const isStrongBack = linkSlot >= 77 && linkSlot <= 80;
     const isBackChain = isWeakBack || isStrongBack;
     const isTurnbuckleChain = CHAINED_TURNBUCKLE_FRONT.has(linkSlot);
-    const isDirect = CHAINED_DIRECT_SLOTS.has(linkSlot);
+    const isDirect = DIRECT_CHAIN_SLOTS.has(linkSlot);
     if (!isBackChain && !isTurnbuckleChain && !isDirect) return null;
 
     const candidates = isWeakBack ? CHAINED_WEAK_BACK : isStrongBack ? CHAINED_STRONG_BACK : [linkSlot];
     const strong = isStrongBack || (isTurnbuckleChain && linkSlot >= 118);
     const giantCheck = (isBackChain || isTurnbuckleChain) && receiver.profile?.weightClass === GIANT_WEIGHT_CLASS;
-    // UNVERIFIED: HFSM-BLUEPRINT §8 / MOVE-SYSTEM §6.4: a chained back grapple is read from the moveset owner
-    // (for a derived front reversal, the attacker) and performed by the actor (the defender who reversed). It plays
-    // as 95/96. Both user-approved 2026-11-24 (decision log §30); the original's runtime choice is untraced.
-    // Turnbuckle and direct links still read the performer's own moveset and play as 85/86.
-    const owner = isBackChain ? move.owner : actor;
-    const [actorState, receiverState] = isBackChain ? [STATE.CHAINED_BACK_ACTOR, STATE.CHAINED_BACK_RECEIVER] : [85, 86];
-    if (!owner.moveset) return null;
 
     for (const candidateSlot of candidates) {
-      if (!this.canExecuteChainedCandidate(owner, actor, receiver, candidateSlot, isBackChain, strong, giantCheck, pair, match, actorState, receiverState)) {
+      if (!this.canExecuteChainedCandidate(actor, receiver, candidateSlot, isBackChain, strong, giantCheck, pair, match)) {
         return null;
       }
     }
 
     return () => {
       const chosenSlot = candidates.length === 4 ? candidates[Math.floor(match.rng.draw() / 250)] : candidates[0];
-      let chosen = availableAttack(owner.moveset!, chosenSlot, this.options.catalog)!;
+      let chosen = availableAttack(actor.moveset!, chosenSlot, this.options.catalog)!;
       if (receiver.profile?.weightClass === GIANT_WEIGHT_CLASS && !chosen.record.worksOnGiant) {
-        chosen = availableAttack(owner.moveset!, isBackChain ? 161 : 159, this.options.catalog)!;
+        chosen = availableAttack(actor.moveset!, isBackChain ? 161 : 159, this.options.catalog)!;
       }
 
       if (giantCheck && chosen.record.reversible && !isSpecialGrappleChoice(chosen.slot, false)) {
@@ -491,7 +495,7 @@ export class Reversals {
         }
       }
 
-      const startNormal = this.options.moves.prepare(owner, chosen.slot, actor, receiver, match, actorState, receiverState, pair, "chained");
+      const startNormal = this.options.moves.prepare(actor, chosen.slot, actor, receiver, match, 85, 86, pair, "chained");
       const updated = startNormal();
       updated.reversal.frontPending = false;
       updated.reversal.swapDone = false;
@@ -503,7 +507,6 @@ export class Reversals {
   }
 
   private canExecuteChainedCandidate(
-    owner: Wrestler,
     actor: Wrestler,
     receiver: Wrestler,
     candidateSlot: number,
@@ -512,19 +515,17 @@ export class Reversals {
     giantCheck: boolean,
     pair: Engagement,
     match: Match,
-    actorState: number,
-    receiverState: number,
   ): boolean {
-    if (!owner.moveset?.capabilities.has(candidateSlot)) return false;
-    let chosen = availableAttack(owner.moveset, candidateSlot, this.options.catalog);
+    if (!actor.moveset?.capabilities.has(candidateSlot)) return false;
+    let chosen = availableAttack(actor.moveset, candidateSlot, this.options.catalog);
     if (!chosen) return false;
     if (receiver.profile?.weightClass === GIANT_WEIGHT_CLASS && !chosen.record.worksOnGiant) {
       const fallbackSlot = isBackChain ? 161 : 159;
-      if (!owner.moveset.capabilities.has(fallbackSlot)) return false;
-      chosen = availableAttack(owner.moveset, fallbackSlot, this.options.catalog);
+      if (!actor.moveset.capabilities.has(fallbackSlot)) return false;
+      chosen = availableAttack(actor.moveset, fallbackSlot, this.options.catalog);
       if (!chosen) return false;
     }
-    if (!this.tryPreparePairedMove(owner, chosen.slot, actor, receiver, match, actorState, receiverState, pair, "chained")) {
+    if (!this.tryPreparePairedMove(actor, chosen.slot, actor, receiver, match, 85, 86, pair, "chained")) {
       return false;
     }
     if (giantCheck && chosen.record.reversible && !isSpecialGrappleChoice(chosen.slot, false)) {
@@ -539,8 +540,8 @@ export class Reversals {
         const n = reversalVariantOffset(chosen.slot, chosen.record.id, style, this.options.variants);
         const revSlot = chosen.slot + 1 + n;
         if (!this.options.isDerivedReversalSlot || this.options.isDerivedReversalSlot(chosen.slot, revSlot)) {
-          if (!owner.moveset.capabilities.has(revSlot)) return false;
-          if (!this.tryPreparePairedMove(owner, revSlot, receiver, actor, match, 85, 86, pair, "chained")) {
+          if (!actor.moveset.capabilities.has(revSlot)) return false;
+          if (!this.tryPreparePairedMove(actor, revSlot, receiver, actor, match, 85, 86, pair, "chained")) {
             return false;
           }
         }
@@ -591,14 +592,38 @@ export class Reversals {
       complete: [false, false],
       finished: false,
     };
-    const offset = rotate(plan.placement.translation, actor.body!.yaw);
-    receiver.body!.position.x = actor.body!.position.x + offset.x;
-    receiver.body!.position.y = actor.body!.position.y + offset.y;
-    receiver.body!.position.z = actor.body!.position.z + offset.z;
-    receiver.body!.yaw = actor.body!.yaw + plan.placement.yaw;
+    const blocker = actor.body!, grabber = receiver.body!;
+    const from = blocker.pelvis, toward = grabber.pelvis;
+    // UNVERIFIED: back-corner-counter-packet §7.13. Face the contact and
+    // use its pelvis separation above the catalog's core-free floor.
+    blocker.yaw = bearing({ x: toward.x - from.x, z: toward.z - from.z });
+    const offset = rotate({
+      ...plan.placement.translation,
+      z: Math.max(plan.placement.translation.z, distance(from, toward) - 3),
+    }, blocker.yaw);
+    const endpoint = { x: blocker.position.x + offset.x, z: blocker.position.z + offset.z };
+    const receiverYaw = blocker.yaw + plan.placement.yaw;
+    const startingJoints = (clip: AnimationClip, origin: Vec2, yaw: number) =>
+      clip.frames[0].map(joint => {
+        const local = rotate(joint, yaw);
+        return { x: origin.x + local.x, z: origin.z + local.z };
+      });
+    const posed = [...startingJoints(actorClip, blocker.position, blocker.yaw), ...startingJoints(receiverClip, endpoint, receiverYaw)];
+    const shift = clampLockupTravel(plan.geometry, blocker.position, endpoint, { x: 0, z: 0 }, posed);
+    blocker.position.x += shift.x;
+    blocker.position.z += shift.z;
+    grabber.position.x = endpoint.x + shift.x;
+    grabber.position.y = blocker.position.y + offset.y;
+    grabber.position.z = endpoint.z + shift.z;
+    grabber.yaw = receiverYaw;
     this.counters.set(actor, active);
     this.counters.set(receiver, active);
     match.pair("counter", actor, STATE.GRAB_COUNTER_ACTOR, receiver, STATE.GRAB_COUNTER_RECEIVER);
+    for (const body of [blocker, grabber]) {
+      body.previousPosition = { ...body.position };
+      body.previousYaw = body.yaw;
+      body.commitPose(true);
+    }
   }
 
   private updateGrabCounter(w: Wrestler, match: Match): void {
@@ -621,7 +646,7 @@ export class Reversals {
         active.complete[index] = true;
         b.yaw += animation.clip.endTurn;
         b.loc.applyCode(animation.clip.locationCode ?? 0, b.position);
-        w.posture = Object.freeze(endPosture(animation.clip.endCode));
+        w.setEndPosture(animation.clip.endCode);
       }
     }
     this.options.afterUpdate?.(w, match);
@@ -645,7 +670,7 @@ export class Reversals {
       const clip = w.body!.animation!.clip;
       w.body!.yaw += clip.endTurn;
       w.body!.loc.applyCode(clip.locationCode ?? 0, w.body!.position);
-      w.posture = Object.freeze(endPosture(clip.endCode));
+      w.setEndPosture(clip.endCode);
       match.setState(w, endState(clip.endCode));
     }
   }
@@ -658,7 +683,7 @@ export class Reversals {
       const clip = w.body!.animation!.clip;
       w.body!.yaw += clip.endTurn;
       w.body!.loc.applyCode(clip.locationCode ?? 0, w.body!.position);
-      w.posture = Object.freeze(endPosture(clip.endCode));
+      w.setEndPosture(clip.endCode);
       this.options.evadeComplete?.(w, move.record, match);
       match.setState(w, endState(clip.endCode));
     }

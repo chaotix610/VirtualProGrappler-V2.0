@@ -1,0 +1,353 @@
+/**
+ * Production Singles roster (MODE-D2) and shared match resources.
+ * File: tests/combat/singlesRoster.test.ts
+ *
+ * Expected values are the audited table in
+ * docs/combat/PRODUCTION-SINGLES-CONTRACT.md#playable-roster-audit.
+ */
+import { readFile } from "node:fs/promises";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { clipDefinition, clipGap } from "@/data/combat/animations";
+import { combatCatalog } from "@/data/combat/catalog";
+import { CombatModelResources } from "@/data/combat/hitRadii";
+import { loadMatchResources, type MatchResources } from "@/data/combat/matchResources";
+import { normalizeAuthoredProfile, profiles } from "@/data/combat/profiles";
+import {
+  buildSinglesRoster, isSinglesWrestlerId, resolveSinglesWrestler, SINGLES_FACE_OFF, SINGLES_INVENTORY,
+  SINGLES_ROSTER_SUMMARY, singlesRosterEntries, singlesRosterEntry, singlesRosterRecord,
+  type SinglesRosterSources,
+} from "@/data/combat/singlesRoster";
+import { strikeClipFiles } from "@/data/combat/strikeClips";
+import { resolveAsset } from "@/data/assets";
+import type { ClipLibrary } from "@/game/combat/animation";
+import { availableAttack } from "@/game/combat/attackSelection";
+import { legalActions } from "@/game/combat/cpu/actions";
+import type { CapabilityCertificate, CpuAction, MemberFacts, PerceptionFacts } from "@/game/combat/cpu/types";
+import { buildHostCapabilityCertificate } from "@/ui/combat/matchBootstrap";
+import { WINNER_TAUNT_SLOT } from "@/ui/combat/matchWinnerPresentation";
+
+const bytes = async (path: string) => Uint8Array.from(await readFile(new URL(`../../${path}`, import.meta.url))).buffer;
+const text = (path: string) => readFile(new URL(`../../${path}`, import.meta.url), "utf8");
+
+type Source = "A" | "K" | "R";
+/** id, display name, short name, profile source, model, pelvis, head, lb, weight class, speed, startup, slot 235, CPU counts. */
+type Row = [string, string, string, Source, string, number, number, number, number, 1 | 2 | 3, number, number,
+  [number, [number, number], [number, number], number]];
+const AUDIT: readonly Row[] = [
+  ["aki-man", "AKI MAN", "AKI MAN", "K", "aki_man", 41.60, 18.75, 242, 0x800, 2, 391, 17467, [10, [3, 7], [3, 5], 2]],
+  ["al-snow", "AL SNOW", "AL", "R", "al_snow", 41.60, 18.75, 234, 0x800, 2, 394, 17258, [6, [2, 7], [6, 7], 0]],
+  ["albert", "ALBERT", "ALBERT", "R", "albert", 46.80, 18.00, 325, 0x800, 2, 393, 17087, [10, [2, 7], [2, 8], 2]],
+  ["andre-the-giant", "ANDRE THE GIANT", "ANDRE", "R", "andre_the_giant", 50.70, 18.00, 562, 0x1000, 1, 389, 17057, [10, [2, 8], [4, 7], 0]],
+  ["big-boss-man", "BIG BOSS MAN", "BOSS MAN", "R", "big_boss_man", 46.80, 17.25, 315, 0x800, 2, 392, 17087, [10, [3, 7], [4, 6], 2]],
+  ["bradshaw", "BRADSHAW", "BRADSHAW", "R", "bradshaw", 46.80, 18.75, 290, 0x800, 2, 388, 17004, [6, [2, 7], [3, 6], 1]],
+  ["british-bulldog", "BRITISH BULLDOG", "BULLDOG", "R", "british_bulldog", 41.60, 17.25, 270, 0x800, 2, 393, 17087, [6, [1, 7], [3, 7], 1]],
+  ["buh-buh-ray-dudley", "BUH BUH RAY DUDLEY", "BUH BUH", "R", "buh_buh_ray_dudley", 57.20, 17.25, 275, 0x800, 2, 390, 17104, [10, [2, 7], [6, 7], 2]],
+  ["bull-buchanan", "BULL BUCHANAN", "BUCHANAN", "R", "bull_buchanan", 41.60, 18.00, 297, 0x800, 2, 394, 17087, [10, [3, 8], [3, 7], 1]],
+  ["cactus-jack", "CACTUS JACK", "CACTUS", "R", "cactus_jack", 66.30, 18.75, 287, 0x800, 2, 393, 17428, [10, [1, 7], [5, 6], 0]],
+  ["chris-benoit", "CHRIS BENOIT", "BENOIT", "R", "chris_benoit", 41.60, 17.25, 220, 0x400, 3, 396, 17244, [6, [1, 7], [3, 7], 0]],
+  ["chris-jericho", "CHRIS JERICHO", "JERICHO", "R", "chris_jericho", 41.60, 18.75, 225, 0x400, 2, 394, 17087, [6, [2, 7], [6, 8], 0]],
+  ["christian", "CHRISTIAN", "CHRISTIAN", "R", "christian", 41.60, 18.75, 215, 0x400, 3, 394, 17462, [9, [1, 7], [5, 8], 1]],
+  ["chyna", "CHYNA", "CHYNA", "R", "chyna", 32.50, 17.25, 140, 0x400, 2, 392, 17087, [10, [1, 7], [4, 7], 2]],
+  ["crash", "CRASH", "CRASH", "R", "crash", 41.60, 17.25, 120, 0x400, 3, 390, 16990, [9, [1, 7], [5, 6], 0]],
+  ["d-lo-brown", "D'LO BROWN", "D'LO", "R", "d_lo_brown", 41.60, 17.25, 286, 0x800, 3, 391, 17416, [10, [1, 7], [4, 7], 1]],
+  ["d-von-dudley", "D-VON DUDLEY", "D-VON", "R", "d_von_dudley", 41.60, 17.25, 240, 0x800, 2, 389, 17455, [10, [1, 8], [6, 7], 1]],
+  ["dean-malenko", "DEAN MALENKO", "MALENKO", "R", "dean_malenko", 41.60, 17.25, 212, 0x400, 2, 395, 17087, [9, [1, 7], [4, 6], 0]],
+  ["eddie-guerrero", "EDDIE GUERRERO", "GUERRERO", "R", "eddie_guerrero", 41.60, 18.75, 220, 0x400, 3, 391, 17225, [10, [2, 7], [4, 7], 0]],
+  ["edge", "EDGE", "EDGE", "R", "edge", 41.60, 18.75, 240, 0x800, 3, 393, 17462, [9, [2, 7], [6, 8], 0]],
+  ["essa-rios", "ESSA RIOS", "RIOS", "R", "essa_rios", 41.60, 18.75, 195, 0x400, 3, 397, 17087, [10, [0, 7], [5, 6], 1]],
+  ["faarooq", "FAAROOQ", "FAAROOQ", "R", "faarooq", 41.60, 17.25, 270, 0x800, 2, 393, 17004, [6, [1, 7], [4, 8], 1]],
+  ["steve-austin", "STEVE AUSTIN", "AUSTIN", "A", "steve_austin", 41.60, 17.25, 252, 0x800, 2, 391, 17467, [10, [3, 7], [3, 5], 2]],
+];
+const IDS = AUDIT.map(row => row[0]);
+const DISTINCT_STARTUP_FILES = 574;
+
+describe("singles roster registry", () => {
+  it("lists exactly the 23 audited IDs in ID order with the audited labels and profile data", () => {
+    expect(SINGLES_INVENTORY.map(entry => entry.id)).toEqual(IDS);
+    expect(singlesRosterEntries()).toBe(SINGLES_ROSTER_SUMMARY);
+    expect(Object.isFrozen(SINGLES_ROSTER_SUMMARY)).toBe(true);
+    expect(SINGLES_ROSTER_SUMMARY.map(entry => entry.id)).toEqual(IDS);
+    for (const [id, displayName, shortName, source, model, , , weightLb, weightClass, speed] of AUDIT) {
+      expect(singlesRosterEntry(id)).toEqual({
+        id, displayName, shortName, modelPath: `assets/characters/models/${model}.glb`,
+        weightLb, weightClass, speed, profileSource: source === "R" ? "reference" : "authored",
+      });
+      expect(resolveAsset(`assets/characters/models/${model}.glb`)).toBeTruthy();
+      expect(isSinglesWrestlerId(id)).toBe(true);
+    }
+    // Andre is the sole giant and the sole speed-1 profile; Crash resolves to 120 lb.
+    expect(SINGLES_ROSTER_SUMMARY.filter(entry => entry.weightClass === 0x1000).map(entry => entry.id)).toEqual(["andre-the-giant"]);
+    expect(SINGLES_ROSTER_SUMMARY.filter(entry => entry.speed === 1).map(entry => entry.id)).toEqual(["andre-the-giant"]);
+    expect(singlesRosterEntry("crash")?.weightLb).toBe(120);
+    expect(isSinglesWrestlerId("the-rock")).toBe(false);
+    expect(isSinglesWrestlerId("legacy/aki_man_2x")).toBe(false);
+    expect(singlesRosterEntry("the-rock")).toBeNull();
+  });
+
+  it("gives authored profiles precedence and maps AKI Man to the Austin donor moveset", async () => {
+    const own = (id: string) => combatCatalog.wrestlers.find(row => row.profile.id === id)!.moveset;
+    const austin = singlesRosterRecord("steve-austin");
+    const aki = singlesRosterRecord("aki-man");
+    expect(austin.profile).toEqual(normalizeAuthoredProfile(JSON.parse(await text("data/characters/steve_austin.json")),
+      "data/characters/steve_austin.json"));
+    expect(aki.profile).toEqual(normalizeAuthoredProfile(JSON.parse(await text("data/characters/aki_man.json")),
+      "data/characters/aki_man.json"));
+    // A reference row exists for Austin, but the authored document wins.
+    expect(profiles.some(row => row.id === "steve-austin")).toBe(true);
+    expect(austin.profile).not.toBe(profiles.find(row => row.id === "steve-austin"));
+    expect(austin).toMatchObject({ profileSource: "authored", profilePath: "data/characters/steve_austin.json", movesetSource: "steve-austin" });
+    expect(aki).toMatchObject({ profileSource: "authored", profilePath: "data/characters/aki_man.json", movesetSource: "steve-austin" });
+    expect(austin.moveset).toBe(own("steve-austin"));
+    expect(aki.moveset).toBe(own("steve-austin"));
+    for (const id of IDS.filter(id => id !== "aki-man" && id !== "steve-austin")) {
+      const record = singlesRosterRecord(id);
+      expect(record.profile).toBe(profiles.find(row => row.id === id));
+      expect(record).toMatchObject({ profileSource: "reference", movesetSource: id });
+      expect(record.moveset).toBe(own(id));
+    }
+  });
+
+  it("resolves face-off slots, mirrors and unknown IDs", () => {
+    const p1 = resolveSinglesWrestler("edge", 0);
+    const p2 = resolveSinglesWrestler("edge", 1);
+    expect(p1.setup).toEqual({ position: { x: -110, y: 90, z: 0 }, yaw: 90, speed: 3, movementStyle: 0 });
+    expect(p2.setup).toEqual({ position: { x: 110, y: 90, z: 0 }, yaw: -90, speed: 3, movementStyle: 0 });
+    expect([p1.index, p2.index]).toEqual([0, 1]);
+    // Mirrors share immutable data and differ only by slot and setup.
+    expect(p2.profile).toBe(p1.profile);
+    expect(p2.moveset).toBe(p1.moveset);
+    expect(p2.modelPath).toBe(p1.modelPath);
+    expect(p2.setup).not.toBe(p1.setup);
+    expect(Object.isFrozen(p1) && Object.isFrozen(p1.setup) && Object.isFrozen(p1.setup.position)).toBe(true);
+    expect(SINGLES_FACE_OFF.map(slot => slot.position.x)).toEqual([-110, 110]);
+    expect(resolveSinglesWrestler("andre-the-giant").setup.speed).toBe(1);
+    expect(() => resolveSinglesWrestler("the-rock")).toThrow(/Unknown singles wrestler "the-rock"/);
+    expect(() => resolveSinglesWrestler("edge", 2)).toThrow(RangeError);
+    expect(() => resolveSinglesWrestler("edge", 0.5)).toThrow(RangeError);
+  });
+
+  it("rejects ambiguous, missing, unbundled and mismatched mappings when building", () => {
+    const sources: SinglesRosterSources = {
+      resolveAsset,
+      readProfile: path => path === "data/characters/aki_man.json"
+        ? JSON.stringify({ id: "aki-man", rosterIndex: 1, costumeIndices: [1], profile: { fullName: "X", shortName: "X", weight: "200 lb", allParams: [] } })
+        : undefined,
+      profiles,
+      referenceRows: combatCatalog.wrestlers.map(row => ({ id: row.profile.id, profile: { shortName: "S" } })),
+      catalogRows: combatCatalog.wrestlers,
+    };
+    expect(() => buildSinglesRoster([{ id: "edge", model: "edge" }, { id: "edge", model: "christian" }], sources))
+      .toThrow(/edge is ambiguous/);
+    expect(() => buildSinglesRoster([{ id: "edge", model: "edge" }, { id: "christian", model: "edge" }], sources))
+      .toThrow(/model edge is ambiguous/);
+    expect(() => buildSinglesRoster([{ id: "nobody", model: "edge" }], sources)).toThrow(/profile nobody is missing/);
+    expect(() => buildSinglesRoster([{ id: "edge", model: "missing_model" }], sources))
+      .toThrow("assets/characters/models/missing_model.glb: required character model is not bundled");
+    expect(() => buildSinglesRoster([{ id: "edge", model: "edge", movesetDonor: "nobody" }], sources))
+      .toThrow(/resolved moveset nobody is missing/);
+    expect(() => buildSinglesRoster([{ id: "edge", model: "edge" }], { ...sources, profiles: [...profiles, ...profiles] }))
+      .toThrow(/profile edge is ambiguous/);
+    expect(() => buildSinglesRoster([{ id: "steve-austin", model: "steve_austin", authoredProfile: "data/characters/steve_austin.json" }], sources))
+      .toThrow("data/characters/steve_austin.json: required profile is missing");
+    expect(() => buildSinglesRoster([{ id: "edge", model: "edge", authoredProfile: "data/characters/aki_man.json" }], {
+      ...sources, readProfile: () => "{",
+    })).toThrow(/invalid JSON/);
+    expect(() => buildSinglesRoster([], sources)).toThrow(/empty/);
+  });
+});
+
+describe("singles roster resources and CPU certificates", () => {
+  let models: CombatModelResources;
+  let resources: MatchResources;
+  const read = vi.fn(bytes);
+
+  beforeAll(async () => {
+    models = new CombatModelResources(path => read(path));
+    resources = await loadMatchResources({
+      movesets: IDS.map(id => singlesRosterRecord(id).moveset),
+      modelPaths: IDS.map(id => singlesRosterRecord(id).modelPath),
+      bytes: read, models,
+    });
+  }, 180_000);
+
+  it("prepares normalized 0.01 hit radii for every model through the shared model resources", () => {
+    expect(resources.radii.size).toBe(23);
+    for (const [id, , , , , pelvis, head] of AUDIT) {
+      const vector = resources.radii.get(singlesRosterRecord(id).modelPath)!;
+      expect(vector).toHaveLength(19);
+      expect(Object.isFrozen(vector)).toBe(true);
+      expect(models.peek(singlesRosterRecord(id).modelPath)).toBe(vector);
+      expect([vector[0].toFixed(2), vector[4].toFixed(2)], id).toEqual([pelvis.toFixed(2), head.toFixed(2)]);
+    }
+    // Chyna and Cactus Jack bound the pelvis range; Andre is the giant.
+    expect(resources.radii.get("assets/characters/models/chyna.glb")![0]).toBeCloseTo(32.50, 2);
+    expect(resources.radii.get("assets/characters/models/cactus_jack.glb")![0]).toBeCloseTo(66.30, 2);
+    expect(resources.radii.get("assets/characters/models/andre_the_giant.glb")![0]).toBeCloseTo(50.70, 2);
+    // The shared cache read each GLB once; the scene can reuse those bytes.
+    expect(models.counts.reads).toBe(23);
+  });
+
+  it("decodes the exact startup union with per-wrestler counts, clip identity and timing", () => {
+    const union = new Set<number>();
+    for (const [id, , , , , , , , , , startup] of AUDIT) {
+      const files = strikeClipFiles([singlesRosterRecord(id).moveset], combatCatalog);
+      expect(files.length, id).toBe(startup);
+      for (const file of files) {
+        expect(clipGap(file), `${id} ${file}`).toBeNull();
+        const definition = clipDefinition(file);
+        expect(definition.length, `${id} ${file}`).toBeGreaterThan(0);
+        expect(definition.path.startsWith("assets/animations/")).toBe(true);
+        expect(resolveAsset(definition.path), definition.path).toBeTruthy();
+        union.add(file);
+      }
+    }
+    expect(union.size).toBe(DISTINCT_STARTUP_FILES);
+    expect(resources.startupClipFiles).toEqual([...union].sort((a, b) => a - b));
+    for (const file of union) expect(resources.clips.get(file).file).toBe(file);
+    expect(() => resources.clips.get(1)).toThrow(/not loaded for this match/);
+  });
+
+  it("decodes local pose channels for every wrestler's slot-235 winner taunt", () => {
+    for (const [id, , , , , , , , , , , slot235] of AUDIT) {
+      const move = availableAttack(singlesRosterRecord(id).moveset, WINNER_TAUNT_SLOT, combatCatalog);
+      expect(move?.master.actorFile, id).toBe(slot235);
+      const clip = resources.clips.get(slot235);
+      expect(clip.length).toBeGreaterThan(0);
+      expect(clip.frames.length).toBeGreaterThan(0);
+      expect(clip.localChannels?.length, id).toBeGreaterThan(0);
+    }
+  });
+
+  it("certifies all 529 directed actor/opponent pairs over each pair's startup union", () => {
+    const fileSets = new Map(IDS.map(id => [id, strikeClipFiles([singlesRosterRecord(id).moveset], combatCatalog)]));
+    const base = (index: number, z: number, yaw: number): MemberFacts => Object.freeze({
+      index, available: true, position: { x: 0, y: 90, z }, pelvis: { x: 0, y: 110, z },
+      head: { x: 0, y: 170, z }, feet: { x: 0, y: 90, z }, yaw, surface: "ring" as const,
+      baseSide: 0, touchedWalls: [], leaf: 1,
+      posture: { lying: false, faceDown: false, sitting: false }, cornerPose: false,
+      health: 255, maxHealth: 255, bleeding: false, ko: false, spirit: 50, spiritMode: "normal" as const,
+      visible: { actionId: 1, phase: "stance" as const, approaching: false, running: null, key: "1:stance" },
+    });
+    // Facing, standing ring wrestlers 80 game units apart.
+    const standing: PerceptionFacts = Object.freeze({
+      tick: 1, selfIndex: 0, focusIndex: 1, self: base(0, 0, 0), focus: base(1, 80, 180),
+      engagement: null, director: null, affordances: { contacts: [], corner: null, apron: null, committed: false },
+    });
+    const picking = (strong: boolean): PerceptionFacts => Object.freeze({
+      ...standing,
+      self: Object.freeze({ ...standing.self, leaf: 81 }),
+      focus: Object.freeze({ ...standing.focus!, leaf: 82 }),
+      engagement: Object.freeze({
+        id: 1, kind: "lockup", actorIndex: 0, receiverIndex: 1, phase: "picking" as const,
+        variant: { front: true, back: false, corner: false, apron: false, strong },
+        specialAtGrab: false, holdKind: null, noCrawl: null,
+      }),
+    });
+    const frontMovePicks = (actions: readonly CpuAction[]) =>
+      actions.filter(action => action.cls === "pick" && action.id !== "pick:front:whip");
+
+    let certified = 0;
+    const essaVsAndre: { weak?: readonly CpuAction[]; strong?: readonly CpuAction[] } = {};
+    for (const [actorId, , , , , , , , , , , , [strikes, weakRange, strongRange, ground]] of AUDIT) {
+      const actor = singlesRosterRecord(actorId);
+      const weakCounts: number[] = [];
+      const strongCounts: number[] = [];
+      for (const opponentId of IDS) {
+        const opponent = singlesRosterRecord(opponentId);
+        const loaded = new Set([...fileSets.get(actorId)!, ...fileSets.get(opponentId)!]);
+        const clips: ClipLibrary = {
+          get(file) {
+            if (!loaded.has(file)) throw new Error(`Animation file ${file} is not in this pair's startup union`);
+            return resources.clips.get(file);
+          },
+        };
+        let certificate!: CapabilityCertificate;
+        expect(() => {
+          certificate = buildHostCapabilityCertificate(actor, [opponent], {
+            clips, directed: true, pinSupported: true, pinHoldReleaseSupported: true, submissionCrawlSupported: true,
+          });
+        }, `${actorId} vs ${opponentId}`).not.toThrow();
+        const label = `${actorId} vs ${opponentId}`;
+        const neutral = legalActions(standing, certificate);
+        expect(neutral.filter(action => action.cls === "strike").length, label).toBe(strikes);
+        expect(neutral.filter(action => action.cls === "grapple").map(action => action.id), label)
+          .toEqual(["grab:front:weak", "grab:front:strong"]);
+        expect(neutral.filter(action => action.cls === "guard" || action.cls === "grappleBlock").map(action => action.cls), label)
+          .toEqual(["guard", "grappleBlock"]);
+        expect(certificate.groundOpeners.length, label).toBe(ground);
+        const weak = legalActions(picking(false), certificate);
+        const strong = legalActions(picking(true), certificate);
+        expect(frontMovePicks(strong).length, label).toBeGreaterThan(0);
+        weakCounts.push(frontMovePicks(weak).length);
+        strongCounts.push(frontMovePicks(strong).length);
+        if (actorId === "essa-rios" && opponentId === "andre-the-giant") Object.assign(essaVsAndre, { weak, strong });
+        certified++;
+      }
+      expect([Math.min(...weakCounts), Math.max(...weakCounts)], actorId).toEqual(weakRange);
+      expect([Math.min(...strongCounts), Math.max(...strongCounts)], actorId).toEqual(strongRange);
+    }
+    expect(certified).toBe(23 * 23);
+
+    // Essa Rios vs Andre: no certified weak front move pick, a certified release, and five strong picks.
+    expect(frontMovePicks(essaVsAndre.weak!)).toEqual([]);
+    expect(essaVsAndre.weak!.some(action => action.id === "release:front")).toBe(true);
+    expect(frontMovePicks(essaVsAndre.strong!)).toHaveLength(5);
+  }, 240_000);
+});
+
+describe("shared match resources", () => {
+  const moveset = () => singlesRosterRecord("steve-austin").moveset;
+  const model = "assets/characters/models/steve_austin.glb";
+
+  it("drops a failed clip read so the next load retries it", async () => {
+    const startup = strikeClipFiles([moveset()], combatCatalog);
+    const failing = clipDefinition(startup[0]).path;
+    let failures = 1;
+    const read = vi.fn(async (path: string) => {
+      if (path === failing && failures-- > 0) throw new Error("connection reset");
+      return bytes(path);
+    });
+    await expect(loadMatchResources({ movesets: [moveset()], modelPaths: [model], bytes: read }))
+      .rejects.toThrow(`Animation file ${startup[0]} (${failing}): connection reset`);
+    const loaded = await loadMatchResources({ movesets: [moveset()], modelPaths: [model, model], bytes: read });
+    expect(loaded.radii.size).toBe(1);
+    expect(loaded.clips.get(startup[0]).file).toBe(startup[0]);
+
+    // On-demand loads share the same retry rule.
+    const extra = [...combatCatalog.animationFiles.keys()].find(file => !startup.includes(file) && clipGap(file) === null)!;
+    const extraPath = clipDefinition(extra).path;
+    let extraFailures = 1;
+    read.mockImplementation(async (path: string) => {
+      if (path === extraPath && extraFailures-- > 0) throw new Error("HTTP 503");
+      return bytes(path);
+    });
+    await expect(loaded.clips.load([extra])).rejects.toThrow(`Animation file ${extra} (${extraPath}): HTTP 503`);
+    await loaded.clips.load([extra]);
+    expect(loaded.clips.get(extra).file).toBe(extra);
+  }, 60_000);
+
+  it("rejects with the abort reason and ignores late bytes", async () => {
+    const controller = new AbortController();
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const read = vi.fn(async (path: string) => {
+      await gate;
+      return bytes(path);
+    });
+    const loading = loadMatchResources({ movesets: [moveset()], modelPaths: [model], bytes: read, signal: controller.signal });
+    await vi.waitFor(() => expect(read).toHaveBeenCalled());
+    const reason = new DOMException("Cancelled", "AbortError");
+    controller.abort(reason);
+    await expect(loading).rejects.toBe(reason);
+    release();
+    await expect(loadMatchResources({ movesets: [moveset()], modelPaths: [model], bytes: read, signal: controller.signal }))
+      .rejects.toBe(reason);
+  });
+
+  it("fetches through the given resolver and names missing assets", async () => {
+    await expect(loadMatchResources({ movesets: [moveset()], modelPaths: [model], resolveAsset: () => null }))
+      .rejects.toThrow(/required asset is missing/);
+    await expect(loadMatchResources({ movesets: [], modelPaths: [model] })).rejects.toThrow(/at least one moveset/);
+    await expect(loadMatchResources({ movesets: [moveset()], modelPaths: [""] })).rejects.toThrow(/model path/);
+  });
+});

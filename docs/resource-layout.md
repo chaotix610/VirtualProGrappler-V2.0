@@ -54,12 +54,6 @@ For future wrestlers, use matching IDs in
 pattern within `environments/props/`. Animation clips belong in
 `assets/animations/`, with their catalog at `data/animations/animations.json`.
 
-Today's character models live flat in `assets/characters/models/<id>.glb`,
-all on Steve Austin's rig. Combat hit bounds use the selected model at the
-effective 0.01 root scale. The pre-CHAR-01 AKI Man export is available in
-Git for reproducing the model rebuild.
-[AKI Man rebuild instructions](characters/aki-man-rebuild.md)
-
 For the combat kickoff, the existing roster input is
 `data/reference/no-mercy/_all-wrestlers.json`: 64 wrestlers with 157 stored slots
 and 49 profile fields each, plus costume indices covering 256 reference entries.
@@ -74,13 +68,11 @@ inputs, which remain unchanged; no migration/removal has taken place. The
 
 Milestone 3 uses `data/animations/animation-file-map.json` and
 `data/schemas/animation-file-map.schema.json` for No Mercy file numbers → GLB ids.
-The explicit shared map now contains 321 file identities, including 63
-locomotion clips and thirteen identities verified from embedded GLB source
-metadata: grabs 11892/11893, lock-up loop 11905/11906, lock-up release
-11907/11908, kneel 12168 and grapple defense/counter clips 11858/11859 and
-11879–11882. The lock-up files have no source timing; they load with the
-user-approved `UNVERIFIED` clocks (loop 30, release 26). Move record/role joins
-supply 3,126 more identities.
+The explicit shared map now contains 319 file identities, including 63
+locomotion clips and eleven identities verified from embedded GLB source
+metadata: grabs 11892/11893, base lock-up 11905/11906, kneel 12168 and grapple
+defense/counter clips 11858/11859 and 11879–11882. Lock-up files 11905/11906
+still lack gameplay timing. Move record/role joins supply 3,126 more identities.
 `data/combat/reference-setup.json` holds the approved temporary fixed-master
 and continuation-parent lookups, with schema
 `data/schemas/reference-setup.schema.json`. The join, known gaps and implementation file plan

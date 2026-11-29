@@ -5,11 +5,13 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
+import { defaultMapping, defaultPlayerMappings } from "../../src/data/controls";
 import { afterEach, describe, expect, it } from "vitest";
 import { IDBDatabase, IDBFactory } from "fake-indexeddb";
 import { IndexedDbRepository, type SaveRepository } from "../../src/data/save/repository";
 import { SaveCoordinator } from "../../src/data/save/coordinator";
 import { firstWorkspace } from "../../src/data/save/migrations";
+import { emptyProgress } from "../../src/data/save/progress";
 import { LIMITS, copy, type ImageMime, type LibraryImage, type SaveRecord, type StoredImage, type Workspace } from "../../src/data/save/types";
 import { validateArena, validateSave, validateWorkspace } from "../../src/data/save/validation";
 import {
@@ -343,7 +345,10 @@ describe("database upgrade from version 1", () => {
     const { workspace } = firstWorkspace();
     const legacy = copy(workspace) as unknown as Record<string, any>;
     legacy.schemaVersion = 1;
-    for (const save of legacy.saves) delete save.images;
+    legacy.settings.controls = defaultMapping();
+    for (const save of legacy.saves) {
+      delete save.images; delete save.progress; delete save.wrestlers; delete save.bundledWrestlerEdits;
+    }
     legacy.saves[0].arenas = [draftToJson(cloneArena(arenaById("raw")!, "kept_arena", "Kept Arena"))];
     const v1 = await new Promise<IDBDatabase>((resolve, reject) => {
       const req = factory.open("vpg-player-data", 1);
@@ -360,8 +365,9 @@ describe("database upgrade from version 1", () => {
     v1.close();
     const repository = await IndexedDbRepository.open({ factory }); repositories.push(repository);
     const loaded = (await repository.load()) as Workspace;
-    expect(loaded.schemaVersion).toBe(2);
+    expect(loaded.schemaVersion).toBe(5);
     expect(loaded.saves[0].images).toEqual([]);
+    expect(loaded.saves[0].progress).toEqual(emptyProgress());
     expect(loaded.saves[0].arenas.map((arena) => arena.id)).toEqual(["kept_arena"]);
     const image = await prepared(1);
     const next = copy(loaded); next.revision++;
@@ -370,13 +376,138 @@ describe("database upgrade from version 1", () => {
     expect(await storedImageIds(factory)).toEqual([image.info.id]);
   });
 
-  it("rejects a version 1 workspace that does not match its frozen schema", async () => {
+  it("rejects a version 1 or 3 workspace that does not match its frozen schema, and rejects future versions", async () => {
     const { migrateWorkspace } = await import("../../src/data/save/migrations");
     const { workspace } = firstWorkspace();
     const legacy = copy(workspace) as unknown as Record<string, any>;
     legacy.schemaVersion = 1;
-    // A v1 save could not have held a library.
+    legacy.settings.controls = defaultMapping();
+    // A v1 save could not have held a library or progress.
     expect(() => migrateWorkspace(legacy)).toThrow("v1");
-    expect(() => migrateWorkspace({ ...legacy, schemaVersion: 3 })).toThrow("Unsupported");
+    // A v3 save could not have held progress.
+    const badV3 = copy(workspace) as unknown as Record<string, any>;
+    badV3.schemaVersion = 3;
+    expect(() => migrateWorkspace(badV3)).toThrow("v3");
+    expect(() => migrateWorkspace({ ...legacy, schemaVersion: 6 })).toThrow(/Unsupported local save version \(6\)/);
+  });
+});
+
+describe("workspace v2 and v3 migration to v5", () => {
+  it("preserves imported bytes, drafts, provenance and revisions from v2 through the first workspace v5 commit", async () => {
+    const factory = new IDBFactory();
+    const repository = await IndexedDbRepository.open({ factory });
+    repositories.push(repository);
+    const { workspace } = firstWorkspace();
+    const asset = await prepared(2);
+    const save = workspace.saves[0];
+    save.images = [library(asset)];
+    const draft = cloneArena(arenaById("raw")!, "legacy_texture", "Legacy Texture");
+    draft.ringTextures = { ...draft.ringTextures, mat_canvas: userImageRef(asset.info.id) };
+    save.arenas = [draftToJson(draft)];
+    save.drafts = [{ id: "editor", editingId: "legacy_texture", draft }];
+    save.revision = 3;
+    save.source = { id: crypto.randomUUID(), createdAt: save.createdAt, exportedAt: save.updatedAt };
+    save.lastBackup = { attemptedAt: save.updatedAt, revision: 2, settingsRevision: 1 };
+    workspace.settingsRevision = 4;
+    await repository.commit(workspace, null, [{ ...asset.info, blob: asset.blob }]);
+
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = factory.open("vpg-player-data");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const p1 = defaultMapping();
+    p1.$schema = "kept-schema.json";
+    p1.profile = "Archived preferences";
+    p1.bindings.a = ["gamepad:button:4", "KeyU", "Enter"];
+    p1.bindings.r = [];
+    const { saves: _saves, ...metadata } = workspace;
+    const legacySave = copy(save) as unknown as Record<string, any>;
+    delete legacySave.progress;
+    delete legacySave.wrestlers;
+    delete legacySave.bundledWrestlerEdits;
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(["metadata", "saves"], "readwrite");
+      tx.objectStore("metadata").put({ ...metadata, schemaVersion: 2, settings: { ...metadata.settings, controls: p1 } }, "workspace");
+      tx.objectStore("saves").put(legacySave);
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+    });
+    const loaded = (await repository.load())!;
+    expect(loaded).toEqual({ ...workspace, settings: { ...workspace.settings, controls: defaultPlayerMappings(p1) } });
+    expect(loaded.saves[0].progress).toEqual(emptyProgress());
+    const next = copy(loaded);
+    next.revision++;
+    await repository.commit(next, loaded.revision);
+    const persisted = await new Promise<Workspace>((resolve, reject) => {
+      const request = db.transaction("metadata").objectStore("metadata").get("workspace");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    expect(db.version).toBe(2);
+    db.close();
+    expect(persisted.schemaVersion).toBe(5);
+    expect(persisted.settings.controls[0]).toEqual(p1);
+    const bytes = (await repository.readImages([asset.info.id])).get(asset.info.id)!;
+    expect(await bytes.arrayBuffer()).toEqual(await asset.blob.arrayBuffer());
+  });
+
+  it("migrates a frozen v3 workspace in IndexedDB to v5 with emptyProgress and unchanged DB version 2", async () => {
+    const factory = new IDBFactory();
+    const repository = await IndexedDbRepository.open({ factory });
+    repositories.push(repository);
+    const { workspace } = firstWorkspace();
+    const asset = await prepared(3);
+    const save = workspace.saves[0];
+    save.images = [library(asset)];
+    const draft = cloneArena(arenaById("raw")!, "v3_arena", "V3 Arena");
+    draft.ringTextures = { ...draft.ringTextures, mat_canvas: userImageRef(asset.info.id) };
+    save.arenas = [draftToJson(draft)];
+    save.drafts = [{ id: "editor", editingId: "v3_arena", draft }];
+    save.revision = 5;
+    save.source = { id: crypto.randomUUID(), createdAt: save.createdAt, exportedAt: save.updatedAt };
+    save.lastBackup = { attemptedAt: save.updatedAt, revision: 4, settingsRevision: 2 };
+    workspace.settings.controls[1].bindings.a = ["gamepad:button:3"];
+    workspace.settingsRevision = 2;
+    await repository.commit(workspace, null, [{ ...asset.info, blob: asset.blob }]);
+
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = factory.open("vpg-player-data");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const { saves: _saves, ...metadata } = workspace;
+    const legacyV3Save = copy(save) as unknown as Record<string, any>;
+    delete legacyV3Save.progress;
+    delete legacyV3Save.wrestlers;
+    delete legacyV3Save.bundledWrestlerEdits;
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(["metadata", "saves"], "readwrite");
+      tx.objectStore("metadata").put({ ...metadata, schemaVersion: 3 }, "workspace");
+      tx.objectStore("saves").put(legacyV3Save);
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+    });
+
+    const loaded = (await repository.load())!;
+    expect(loaded).toEqual(workspace);
+    expect(loaded.schemaVersion).toBe(5);
+    expect(loaded.saves[0].progress).toEqual(emptyProgress());
+    expect(loaded.saves[0].arenas.map((a) => a.id)).toEqual(["v3_arena"]);
+    expect(loaded.settings.controls[1].bindings.a).toEqual(["gamepad:button:3"]);
+
+    const next = copy(loaded);
+    next.revision++;
+    await repository.commit(next, loaded.revision);
+    const persisted = await new Promise<Workspace>((resolve, reject) => {
+      const request = db.transaction("metadata").objectStore("metadata").get("workspace");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    expect(db.version).toBe(2);
+    db.close();
+    expect(persisted.schemaVersion).toBe(5);
+    const bytes = (await repository.readImages([asset.info.id])).get(asset.info.id)!;
+    expect(await bytes.arrayBuffer()).toEqual(await asset.blob.arrayBuffer());
   });
 });

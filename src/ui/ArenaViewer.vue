@@ -1,96 +1,148 @@
-<!-- Vue presentation module. Teaching focus: how reactive screen state calls domain stores and presents results without owning gameplay rules. File: src/ui/ArenaViewer.vue -->
+<!--
+  Arena Viewer styled with the reusable Configuration Menus design system
+  (`docs/ui/configuration-menus.md`). Shows every arena (bundled and saved in
+  this browser) with its preview art in the purple wireframe booth; choosing
+  one opens it in a full-viewport orbiting Babylon scene. MainMenu loads this
+  component on demand so Babylon stays out of the menu's chunk.
+-->
 <template>
-  <div class="viewer">
+  <ConfigScreenShell
+    aria-label="Arena Viewer"
+    :screen-class="sceneOpen ? 'viewer viewer--scene' : 'viewer'"
+    :toast-message="status"
+    :toast-error="Boolean(status)"
+    @pointermove="ignoreHover = false"
+  >
     <canvas ref="canvas" class="viewer__canvas" :data-active="sceneOpen" />
 
     <!-- Selection UI, hidden once an arena is on screen. -->
-    <div v-if="!sceneOpen" class="select" :style="backgroundStyle">
-      <h1 class="select__title">Arena Viewer</h1>
+    <template v-if="!sceneOpen">
+      <ConfigPreviewBooth class="arena-booth" layout="framed-rail" :center-x="680">
+        <div class="stage-canvas preview-stage">
+          <div class="preview">
+            <img
+              v-if="previewUrl"
+              class="preview__image"
+              :src="previewUrl"
+              :alt="`${selected?.displayName} preview`"
+            />
+            <div v-else class="preview__empty">No preview</div>
+          </div>
+        </div>
 
-      <div class="select__layout">
+        <template v-if="selected" #hud-bottom>
+          <span class="booth-pill booth-pill--name">{{ selected.displayName }}</span>
+          <span class="booth-pill">{{ selected.id }}</span>
+          <span class="booth-pill booth-pill--dim">{{ isBundledArena(selected.id) ? "Bundled" : "Custom" }}</span>
+        </template>
+      </ConfigPreviewBooth>
+
+      <ConfigBreadcrumbHeader
+        top="COMMISSIONER"
+        second="Arena Viewer"
+        back-label="Back to Commissioner"
+        @back="exitViewer"
+      />
+
+      <aside class="arena-rail" aria-label="Arenas">
+        <p class="rail-meta">{{ arenas.length }} ARENAS</p>
         <ul class="rows">
-          <li
-            v-for="(arena, index) in arenas"
-            :key="arena.id"
-            class="row"
-            :class="{ 'row--active': index === cursor }"
-            @click="choose(index)"
-            @mouseenter="cursor = index"
-          >
-            {{ arena.displayName }}
+          <li v-for="(arena, index) in arenas" :key="arena.id">
+            <ConfigMenuBar
+              variant="clip"
+              class="row"
+              :class="{ 'row--active': index === cursor }"
+              :active="index === cursor"
+              @click="choose(index)"
+              @focus="cursor = index"
+              @mouseenter="!ignoreHover && (cursor = index)"
+            >
+              <span class="row__name">{{ arena.displayName }}</span>
+            </ConfigMenuBar>
           </li>
-          <li
-            class="row row--back"
-            :class="{ 'row--active': cursor === backIndex }"
-            @click="choose(backIndex)"
-            @mouseenter="cursor = backIndex"
-          >
-            Back
+          <li>
+            <ConfigMenuBar
+              variant="clip"
+              class="row row--back"
+              :class="{ 'row--active': cursor === backIndex }"
+              :active="cursor === backIndex"
+              @click="choose(backIndex)"
+              @focus="cursor = backIndex"
+              @mouseenter="!ignoreHover && (cursor = backIndex)"
+            >
+              Back
+            </ConfigMenuBar>
           </li>
         </ul>
+      </aside>
 
-        <div class="preview">
-          <img
-            v-if="previewUrl"
-            class="preview__image"
-            :src="previewUrl"
-            :alt="`${selected?.displayName} preview`"
-          />
-          <div v-else class="preview__empty">No preview</div>
-        </div>
+      <ConfigControllerBar :hints="selectControllerHints" />
+    </template>
+
+    <!-- Overlay while a 3D arena scene is open. -->
+    <template v-else>
+      <!-- Live camera readout; polled because mouse drags move it too. -->
+      <dl v-if="view" class="position">
+        <dt>Pos</dt>
+        <dd>{{ formatVec(view.position) }}</dd>
+        <dt>Target</dt>
+        <dd>{{ formatVec(view.target) }}</dd>
+        <dt>Orbit</dt>
+        <dd>
+          &alpha; {{ degrees(view.alpha) }}&deg; &middot; &beta; {{ degrees(view.beta) }}&deg; &middot; r
+          {{ view.radius.toFixed(2) }}
+        </dd>
+      </dl>
+
+      <div class="hud">
+        <span class="hud__name">{{ selected?.displayName }}</span>
+        <span class="hud__keys">
+          <kbd>{{ keyFor("controlStickUp") }}</kbd><kbd>{{ keyFor("controlStickLeft") }}</kbd><kbd>{{ keyFor("controlStickDown") }}</kbd><kbd>{{ keyFor("controlStickRight") }}</kbd>
+          rotate &middot; <kbd>{{ keyFor("cUp") }}</kbd>/<kbd>{{ keyFor("cDown") }}</kbd> zoom &middot; mouse drag/scroll &middot;
+          <kbd>{{ keyFor("b") }}</kbd> close
+        </span>
+        <ConfigMenuBar variant="back" class="hud__close" @click="onCloseClick">Close</ConfigMenuBar>
+        <span v-if="warnings.length" class="hud__warning">{{ warnings.join(" / ") }}</span>
       </div>
 
-      <p class="select__hint">
-        <kbd>&uarr;</kbd><kbd>&darr;</kbd> move &middot; <kbd>Enter</kbd> view
-        &middot; <kbd>{{ keyLabel("b") }}</kbd> back
-      </p>
-      <p v-if="status" class="select__status">{{ status }}</p>
+      <ConfigControllerBar :hints="sceneControllerHints" />
+    </template>
+
+    <div v-if="loading" class="loading">
+      <span class="loading__pill">Loading Arena&hellip;</span>
     </div>
-
-    <!-- Overlay while a scene is open. -->
-    <div v-else class="hud">
-      <span class="hud__name">{{ selected?.displayName }}</span>
-      <span class="hud__keys">
-        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> rotate &middot;
-        <kbd>I</kbd>/<kbd>K</kbd> zoom &middot; <kbd>{{ keyLabel("b") }}</kbd> close
-      </span>
-      <span v-if="warnings.length" class="hud__warning">
-        {{ warnings.join(" / ") }}
-      </span>
-    </div>
-
-    <!-- Live camera readout; polled because mouse drags move it too. -->
-    <dl v-if="sceneOpen && view" class="position">
-      <dt>Pos</dt>
-      <dd>{{ formatVec(view.position) }}</dd>
-      <dt>Target</dt>
-      <dd>{{ formatVec(view.target) }}</dd>
-      <dt>Orbit</dt>
-      <dd>
-        &alpha; {{ degrees(view.alpha) }}&deg; &middot; &beta;
-        {{ degrees(view.beta) }}&deg; &middot; r {{ view.radius.toFixed(2) }}
-      </dd>
-    </dl>
-
-    <div v-if="loading" class="loading">Loading&hellip;</div>
-  </div>
+  </ConfigScreenShell>
 </template>
 
 <script lang="ts">
 import { defineComponent, markRaw } from "vue";
-import { ArenaSummary, availableArenas } from "@/data/arenas";
-import { describeBinding, keysForControl } from "@/data/controls";
-import { resolveAsset } from "@/data/assets";
+import { type ArenaSummary, arenaById, availableArenas, isBundledArena } from "@/data/arenas";
+import { type PadControl, describeBinding, keysForControl } from "@/data/controls";
 import { ArenaScene, CameraState } from "@/renderer/ArenaScene";
-import {
-  isInteractivePointerTarget,
-  isMenuDown,
-  isMenuUp,
-  pollGamepadBindings,
-  virtualInputFor,
-  virtualInputForBinding,
-} from "@/game/VirtualController";
+import { isMenuDown, isMenuUp, type VirtualInput } from "@/game/VirtualController";
+import { inputRouter } from "@/game/InputRouter";
 import { playMenuCue } from "@/audio/menuAudio";
+
+import type { ControllerHintItem } from "@/ui/controllerIcons";
+import {
+  ConfigBreadcrumbHeader,
+  ConfigControllerBar,
+  ConfigMenuBar,
+  ConfigPreviewBooth,
+  ConfigScreenShell,
+} from "@/ui/configuration-menus";
+
+const SELECT_CONTROLLER_HINTS: readonly ControllerHintItem[] = [
+  { icons: ["dPad"], label: "MOVE" },
+  { icons: ["a"], label: "VIEW" },
+  { icons: ["b"], label: "BACK" },
+];
+
+const SCENE_CONTROLLER_HINTS: readonly ControllerHintItem[] = [
+  { icons: ["stick"], label: "ROTATE" },
+  { icons: ["c"], label: "ZOOM" },
+  { icons: ["b"], label: "CLOSE" },
+];
 
 /** Inputs the camera responds to while a scene is open. */
 const CAMERA_INPUTS = [
@@ -104,12 +156,16 @@ const CAMERA_INPUTS = [
 
 export default defineComponent({
   name: "ArenaViewer",
+  components: { ConfigBreadcrumbHeader, ConfigControllerBar, ConfigMenuBar, ConfigPreviewBooth, ConfigScreenShell },
 
   emits: ["back"],
 
   data() {
     return {
       cursor: 0,
+      ignoreHover: false,
+      selectControllerHints: SELECT_CONTROLLER_HINTS,
+      sceneControllerHints: SCENE_CONTROLLER_HINTS,
       sceneOpen: false,
       loading: false,
       status: "",
@@ -122,7 +178,7 @@ export default defineComponent({
       /** The camera as of the last readout poll. */
       view: null as CameraState | null,
       viewTimer: 0,
-      stopGamepadPolling: null as (() => void) | null,
+      stopMenuInput: null as (() => void) | null,
     };
   },
 
@@ -141,86 +197,44 @@ export default defineComponent({
       return this.selected?.previewUrl ?? null;
     },
 
-    /**
-     * The crowd art behind the selection screen.
-     *
-     * The scrim rides on top of the photo in the same property, so the menu
-     * text keeps its contrast over the bright spots in the crowd.
-     */
-    backgroundStyle(): Record<string, string> {
-      const url = resolveAsset("assets/ui/textures/artwork/crowd-1.png");
-      if (!url) return {};
-      return {
-        backgroundImage:
-          `linear-gradient(rgba(11, 14, 20, 0.66), rgba(11, 14, 20, 0.66)), ` +
-          `url(${url})`,
-      };
-    },
+
   },
 
   mounted() {
-    window.addEventListener("keydown", this.onKeyDown);
-    window.addEventListener("pointerdown", this.onPointerDown);
-    this.stopGamepadPolling = pollGamepadBindings(this.onGamepadBinding);
+    this.stopMenuInput = inputRouter.openMenu(({ input }) => this.onMappedInput(input));
     // A few updates a second is plenty to read, and keeps Vue out of the
     // render loop.
     this.viewTimer = window.setInterval(this.pollView, 100);
   },
 
   beforeUnmount() {
-    window.removeEventListener("keydown", this.onKeyDown);
-    window.removeEventListener("pointerdown", this.onPointerDown);
-    this.stopGamepadPolling?.();
+    this.stopMenuInput?.();
     window.clearInterval(this.viewTimer);
+    this.loadToken++;
     this.scene?.dispose();
     this.scene = null;
   },
 
   methods: {
-    keyLabel(control: "b"): string {
+    isBundledArena,
+
+    keyFor(control: PadControl): string {
       const keys = keysForControl(control);
       return keys.length ? keys.map(describeBinding).join(", ") : "unbound";
     },
 
-    onKeyDown(event: KeyboardEvent) {
-      const input = virtualInputFor(event);
-      if (!input) return;
-      event.preventDefault();
-
-      this.onMappedInput(input);
-    },
-
-    onPointerDown(event: PointerEvent) {
-      if (isInteractivePointerTarget(event)) return;
-      const input = virtualInputFor(event);
-      if (!input) return;
-      event.preventDefault();
-      this.onMappedInput(input);
-    },
-
-    onGamepadBinding(binding: string) {
-      const input = virtualInputForBinding(binding);
-      if (input) this.onMappedInput(input);
-    },
-
-    onMappedInput(input: NonNullable<ReturnType<typeof virtualInputFor>>) {
+    onMappedInput(input: VirtualInput): boolean {
       if (this.sceneOpen) {
         if (input === "b") {
-          playMenuCue("back");
-          return this.closeScene();
-        }
-        if (CAMERA_INPUTS.includes(input)) this.scene?.moveCamera(input);
-        return;
-      }
-
-      if (isMenuUp(input)) return this.move(-1);
-      if (isMenuDown(input)) return this.move(1);
-      if (input === "a") return this.choose(this.cursor);
-      if (input === "b") {
-        playMenuCue("back");
-        return this.$emit("back");
-      }
-      // Left and right stay inert, as they are in the menus.
+          this.onCloseClick();
+        } else if (CAMERA_INPUTS.includes(input)) this.scene?.moveCamera(input);
+        else return false;
+      } else if (isMenuUp(input)) this.move(-1);
+      else if (isMenuDown(input)) this.move(1);
+      else if (input === "a") this.choose(this.cursor);
+      else if (input === "b") this.exitViewer();
+      else return false;
+      return true;
     },
 
     pollView() {
@@ -240,15 +254,18 @@ export default defineComponent({
       const count = this.arenas.length + 1;
       this.cursor = (this.cursor + delta + count) % count;
       this.status = "";
+      this.ignoreHover = true;
+      this.$nextTick(() => {
+        const active = this.$el.querySelector(".row--active") as HTMLElement | null;
+        if (this.$el.contains(document.activeElement)) active?.focus({ preventScroll: true });
+        active?.scrollIntoView({ block: "nearest" });
+      });
       playMenuCue("move");
     },
 
     choose(index: number) {
       this.cursor = index;
-      if (index === this.backIndex) {
-        playMenuCue("back");
-        return this.$emit("back");
-      }
+      if (index === this.backIndex) return this.exitViewer();
       const arena = this.arenas[index];
       if (!arena) return;
       playMenuCue("select");
@@ -264,23 +281,36 @@ export default defineComponent({
       // measures it; a hidden canvas would come back with a zero viewport.
       this.sceneOpen = true;
       await this.$nextTick();
+      if (token !== this.loadToken) return;
 
       try {
+        const arena = arenaById(arenaId);
+        if (!arena) throw new Error(`No arena data for "${arenaId}"`);
         if (!this.scene) {
           const canvas = this.$refs.canvas as HTMLCanvasElement;
           this.scene = markRaw(new ArenaScene(canvas));
         }
-        const report = await this.scene.load(arenaId);
+        const report = await this.scene.load(arena);
         if (token !== this.loadToken) return;
         this.warnings = report.warnings;
       } catch (error) {
         if (token !== this.loadToken) return;
-        this.sceneOpen = false;
+        this.closeScene();
         this.status = `Could not load ${arenaId}: ${String(error)}`;
         playMenuCue("deny");
       } finally {
         if (token === this.loadToken) this.loading = false;
       }
+    },
+
+    exitViewer() {
+      playMenuCue("back");
+      this.$emit("back");
+    },
+
+    onCloseClick() {
+      playMenuCue("back");
+      this.closeScene();
     },
 
     closeScene() {
@@ -289,6 +319,8 @@ export default defineComponent({
       this.scene?.dispose();
       this.scene = null;
       this.sceneOpen = false;
+      this.ignoreHover = true;
+      this.view = null;
       this.loading = false;
       this.warnings = [];
     },
@@ -297,14 +329,6 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.viewer {
-  position: absolute;
-  inset: 0;
-  background: #0b0e14;
-  color: #f2f5f8;
-  font-family: var(--vpg-font-body);
-}
-
 .viewer__canvas {
   position: absolute;
   inset: 0;
@@ -315,185 +339,136 @@ export default defineComponent({
   touch-action: none;
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background: #070914;
 }
 
 .viewer__canvas[data-active="true"] {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
+  z-index: 5;
 }
 
-.select {
+.position {
   position: absolute;
-  inset: 0;
-  background-color: #0b0e14;
-  background-size: cover;
-  background-position: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.25rem;
-  padding: 2rem 1rem;
-  box-sizing: border-box;
-  overflow-y: auto;
+  top: 0.85rem;
+  left: 0.95rem;
+  z-index: 12;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.18rem 0.65rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--vpg-cfg-panel-bg);
+  border: 1px solid rgba(204, 168, 255, 0.45);
+  border-left: 3px solid var(--vpg-cfg-accent-lime);
+  color: #e6d4ff;
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
-.select__title {
-  margin: 0;
-  font-family: var(--vpg-font-display);
-  font-size: clamp(1.6rem, 4vw, 2.4rem);
-  letter-spacing: 0.12em;
+.position dt {
+  color: var(--vpg-cfg-accent-lime);
   text-transform: uppercase;
 }
 
-.select__layout {
-  display: grid;
-  grid-template-columns: minmax(220px, 26vw) minmax(280px, 30rem);
-  gap: clamp(24px, 5vw, 64px);
-  align-items: center;
-}
-
-.rows {
+.position dd {
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.row {
-  padding: 4px 12px;
-  color: var(--vpg-item-color-idle);
-  font-family: var(--vpg-font-menu-item);
-  font-size: clamp(18px, 1.8vw, 24px);
-  font-weight: 700;
-  letter-spacing: -1px;
-  -webkit-text-stroke-width: 0.5px;
-  -webkit-text-stroke-color: var(--vpg-item-stroke);
-  cursor: pointer;
-  transition: -webkit-text-fill-color var(--vpg-state-transition),
-    -webkit-text-stroke-width var(--vpg-state-transition);
-}
-
-.row--back {
-  margin-top: 0.5rem;
-}
-
-.row--active {
-  -webkit-text-fill-color: var(--vpg-item-color-active);
-  -webkit-text-stroke-width: 1.5px;
-  animation: glowPulse 1s ease-in-out infinite;
-}
-
-.preview__image {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  display: block;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-}
-
-.preview__empty {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  display: grid;
-  place-items: center;
-  border: 1px dashed rgba(255, 255, 255, 0.25);
-  opacity: 0.5;
-  font-size: 0.85rem;
-}
-
-.select__hint {
-  margin: 0;
-  font-size: 0.8rem;
-  opacity: 0.6;
-}
-
-.select__status {
-  margin: 0;
-  color: var(--vpg-item-color-active);
-  font-size: 0.85rem;
-  max-width: 40rem;
-  text-align: center;
+  color: var(--vpg-cfg-text);
 }
 
 .hud {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: var(--vpg-cfg-footer-height);
+  z-index: 12;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.25rem;
-  padding: 0.75rem 1rem;
-  background: linear-gradient(transparent, rgba(10, 14, 20, 0.8));
+  gap: 0.5rem 1rem;
+  padding: 0.65rem 1.25rem;
+  background: linear-gradient(transparent, rgba(7, 9, 20, 0.86));
+  font-family: var(--vpg-font-pixel);
   font-size: 0.82rem;
+  letter-spacing: 0.05em;
   pointer-events: none;
 }
 
 .hud__name {
-  font-family: var(--vpg-font-menu-item);
-  font-weight: 700;
-  font-size: 1.1rem;
-  letter-spacing: -1px;
+  padding: 0.22rem 0.62rem;
+  background: rgba(12, 8, 30, 0.88);
+  border: 1px solid rgba(182, 255, 116, 0.6);
+  color: var(--vpg-cfg-accent-lime);
+  font-family: var(--vpg-font-cfg-display);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .hud__keys {
-  opacity: 0.75;
+  flex: 1;
+  color: #d6e4ff;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 rgba(5, 8, 18, 0.92);
+}
+
+.hud__close {
+  pointer-events: auto;
+  width: auto;
+  min-width: 7.2rem;
+  min-height: 2.25rem;
 }
 
 .hud__warning {
   flex-basis: 100%;
-  color: #ffcc80;
-}
-
-.position {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  display: grid;
-  grid-template-columns: auto auto;
-  gap: 0.15rem 0.6rem;
-  margin: 0;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.25rem;
-  background: rgba(10, 14, 20, 0.7);
-  font-family: ui-monospace, monospace;
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
-.position dt {
-  opacity: 0.6;
-}
-
-.position dd {
-  margin: 0;
+  padding: 0.28rem 0.6rem;
+  background: rgba(42, 10, 20, 0.88);
+  border-left: 3px solid var(--vpg-cfg-accent-amber);
+  color: var(--vpg-cfg-accent-amber);
 }
 
 .loading {
   position: absolute;
   inset: 0;
+  z-index: 25;
   display: grid;
   place-items: center;
-  background: rgba(6, 8, 12, 0.6);
-  font-family: var(--vpg-font-menu-item);
-  font-size: 1.2rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  background: rgba(7, 5, 18, 0.62);
   pointer-events: none;
+}
+
+.loading__pill {
+  padding: 0.55rem 1.15rem;
+  background: var(--vpg-cfg-modal-bg);
+  border: 3px solid var(--vpg-cfg-frame-border);
+  box-shadow: 0 0 24px var(--vpg-cfg-frame-glow);
+  color: var(--vpg-cfg-accent-lime);
+  font-family: var(--vpg-font-cfg-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 kbd {
   display: inline-block;
   min-width: 1.3rem;
-  padding: 0.05rem 0.3rem;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-bottom-width: 2px;
-  border-radius: 0.25rem;
-  background: rgba(255, 255, 255, 0.1);
-  font-family: var(--vpg-font-body);
-  font-size: 0.75rem;
+  margin: 0 0.08rem;
+  padding: 0.08rem 0.34rem;
+  border: 1px solid rgba(204, 168, 255, 0.55);
+  background: rgba(16, 22, 52, 0.88);
+  color: #f4f8ff;
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.74rem;
   text-align: center;
+}
+
+@media (max-width: 760px) {
+  .hud__keys { flex-basis: 100%; order: 1; }
 }
 </style>

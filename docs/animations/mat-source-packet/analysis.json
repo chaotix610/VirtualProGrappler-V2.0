@@ -1,0 +1,5175 @@
+{
+  "summary": {
+    "total_scanned_glbs": 157,
+    "embedded_id_mismatches": 0,
+    "shared_pinning_count": 63,
+    "shared_pinning_in_engine_csv": 0,
+    "shared_referee_count": 16,
+    "shared_referee_in_engine_csv": 3,
+    "shared_picking_up_count": 66,
+    "shared_picking_up_in_engine_csv": 0,
+    "ground_target_assumed_count_in_catalog": 148,
+    "roster_pin_type_hold_0x600_count": 0
+  },
+  "id_mismatches": [],
+  "ground_setup_12168": {
+    "file": 12168,
+    "path": "shared/referee/going-down-on-one-knee-12168.glb",
+    "in_engine_csv": true,
+    "in_file_map": true,
+    "engine_csv_row": {
+      "anim_id": "12168",
+      "anvil_name": "Going down on one knee #1",
+      "frames": "6",
+      "length_updates": "10",
+      "length_s": "0.33",
+      "end_code": "2",
+      "end_code_next_state": "48 back to stance",
+      "end_turn_units": "0",
+      "end_turn_deg": "0.0",
+      "pelvis_y_first": "89",
+      "pelvis_y_last": "70",
+      "travel_x": "0",
+      "travel_y": "-19",
+      "travel_z_forward": "0",
+      "travel_horizontal_units": "0.0",
+      "travel_horizontal_m": "0.0",
+      "travel_y_m": "-0.19",
+      "used_by": "78 / 79 getting up"
+    },
+    "start_vs_12519_cm": 3.4,
+    "end_pelvis_m": [
+      0.0,
+      0.7,
+      0.0
+    ]
+  },
+  "rollover_54_55": [
+    {
+      "approach": 1,
+      "side": "head",
+      "direction": "face_down_to_face_up",
+      "actor": 12358,
+      "target": 12359,
+      "translation": [
+        0.0,
+        0.0,
+        1.15
+      ],
+      "yaw": 180.0,
+      "end_ref": "up_12520",
+      "receiver_end_turn_deg": 180.0,
+      "actor_samples": 33,
+      "target_samples": 33,
+      "actor_start_vs_12168_cm": 8.5,
+      "actor_end_vs_12168_cm": 6.4,
+      "target_start_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 0,
+        "max_joint_cm": 11.1
+      },
+      "target_end_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 180,
+        "max_joint_cm": 10.2
+      },
+      "multi_heading_deg": [
+        0.0,
+        90.0,
+        180.0,
+        275.0
+      ],
+      "handoff_to_49_with_180_turn_cm": [
+        10.2,
+        10.2,
+        10.2,
+        10.2
+      ],
+      "handoff_to_49_without_turn_cm": [
+        170.1,
+        170.1,
+        170.1,
+        170.1
+      ]
+    },
+    {
+      "approach": 2,
+      "side": "right_side",
+      "direction": "face_down_to_face_up",
+      "actor": 12360,
+      "target": 12361,
+      "translation": [
+        0.0,
+        0.0,
+        0.78
+      ],
+      "yaw": -90.0,
+      "end_ref": "up_12520",
+      "receiver_end_turn_deg": 180.0,
+      "actor_samples": 25,
+      "target_samples": 25,
+      "actor_start_vs_12168_cm": 16.7,
+      "actor_end_vs_12168_cm": 4.0,
+      "target_start_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 0,
+        "max_joint_cm": 11.1
+      },
+      "target_end_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 180,
+        "max_joint_cm": 11.3
+      },
+      "multi_heading_deg": [
+        0.0,
+        90.0,
+        180.0,
+        275.0
+      ],
+      "handoff_to_49_with_180_turn_cm": [
+        11.3,
+        11.3,
+        11.3,
+        11.3
+      ],
+      "handoff_to_49_without_turn_cm": [
+        170.3,
+        170.3,
+        170.3,
+        170.3
+      ]
+    },
+    {
+      "approach": 3,
+      "side": "feet",
+      "direction": "face_down_to_face_up",
+      "actor": 12362,
+      "target": 12363,
+      "translation": [
+        0.0,
+        0.0,
+        1.15
+      ],
+      "yaw": 0.0,
+      "end_ref": "up_12520",
+      "receiver_end_turn_deg": 180.0,
+      "actor_samples": 33,
+      "target_samples": 33,
+      "actor_start_vs_12168_cm": 6.3,
+      "actor_end_vs_12168_cm": 3.6,
+      "target_start_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 0,
+        "max_joint_cm": 11.1
+      },
+      "target_end_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 180,
+        "max_joint_cm": 11.0
+      },
+      "multi_heading_deg": [
+        0.0,
+        90.0,
+        180.0,
+        275.0
+      ],
+      "handoff_to_49_with_180_turn_cm": [
+        11.0,
+        11.0,
+        11.0,
+        11.0
+      ],
+      "handoff_to_49_without_turn_cm": [
+        170.3,
+        170.3,
+        170.3,
+        170.3
+      ]
+    },
+    {
+      "approach": 4,
+      "side": "left_side",
+      "direction": "face_down_to_face_up",
+      "actor": 12364,
+      "target": 12365,
+      "translation": [
+        0.0,
+        0.0,
+        0.78
+      ],
+      "yaw": 90.0,
+      "end_ref": "up_12520",
+      "receiver_end_turn_deg": 180.0,
+      "actor_samples": 25,
+      "target_samples": 25,
+      "actor_start_vs_12168_cm": 16.7,
+      "actor_end_vs_12168_cm": 4.0,
+      "target_start_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 0,
+        "max_joint_cm": 11.1
+      },
+      "target_end_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 180,
+        "max_joint_cm": 11.8
+      },
+      "multi_heading_deg": [
+        0.0,
+        90.0,
+        180.0,
+        275.0
+      ],
+      "handoff_to_49_with_180_turn_cm": [
+        11.8,
+        11.8,
+        11.8,
+        11.8
+      ],
+      "handoff_to_49_without_turn_cm": [
+        170.4,
+        170.4,
+        170.4,
+        170.4
+      ]
+    },
+    {
+      "approach": 1,
+      "side": "head",
+      "direction": "face_up_to_face_down",
+      "actor": 12366,
+      "target": 12367,
+      "translation": [
+        0.0,
+        0.0,
+        1.15
+      ],
+      "yaw": 0.0,
+      "end_ref": "dn_12521",
+      "receiver_end_turn_deg": 180.0,
+      "actor_samples": 33,
+      "target_samples": 33,
+      "actor_start_vs_12168_cm": 8.5,
+      "actor_end_vs_12168_cm": 6.4,
+      "target_start_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "target_end_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 180,
+        "max_joint_cm": 11.0
+      },
+      "multi_heading_deg": [
+        0.0,
+        90.0,
+        180.0,
+        275.0
+      ],
+      "handoff_to_49_with_180_turn_cm": [
+        11.0,
+        11.0,
+        11.0,
+        11.0
+      ],
+      "handoff_to_49_without_turn_cm": [
+        170.5,
+        170.5,
+        170.5,
+        170.5
+      ]
+    },
+    {
+      "approach": 2,
+      "side": "right_side",
+      "direction": "face_up_to_face_down",
+      "actor": 12368,
+      "target": 12369,
+      "translation": [
+        0.0,
+        0.0,
+        0.8
+      ],
+      "yaw": 90.0,
+      "end_ref": "dn_12521",
+      "receiver_end_turn_deg": 180.0,
+      "actor_samples": 25,
+      "target_samples": 25,
+      "actor_start_vs_12168_cm": 16.7,
+      "actor_end_vs_12168_cm": 4.0,
+      "target_start_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "target_end_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 180,
+        "max_joint_cm": 11.8
+      },
+      "multi_heading_deg": [
+        0.0,
+        90.0,
+        180.0,
+        275.0
+      ],
+      "handoff_to_49_with_180_turn_cm": [
+        11.8,
+        11.8,
+        11.8,
+        11.8
+      ],
+      "handoff_to_49_without_turn_cm": [
+        171.0,
+        171.0,
+        171.0,
+        171.0
+      ]
+    },
+    {
+      "approach": 3,
+      "side": "feet",
+      "direction": "face_up_to_face_down",
+      "actor": 12370,
+      "target": 12371,
+      "translation": [
+        0.0,
+        0.0,
+        1.15
+      ],
+      "yaw": 180.0,
+      "end_ref": "dn_12521",
+      "receiver_end_turn_deg": 180.0,
+      "actor_samples": 33,
+      "target_samples": 33,
+      "actor_start_vs_12168_cm": 6.3,
+      "actor_end_vs_12168_cm": 3.6,
+      "target_start_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "target_end_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 180,
+        "max_joint_cm": 11.7
+      },
+      "multi_heading_deg": [
+        0.0,
+        90.0,
+        180.0,
+        275.0
+      ],
+      "handoff_to_49_with_180_turn_cm": [
+        11.7,
+        11.7,
+        11.7,
+        11.7
+      ],
+      "handoff_to_49_without_turn_cm": [
+        171.0,
+        171.0,
+        171.0,
+        171.0
+      ]
+    },
+    {
+      "approach": 4,
+      "side": "left_side",
+      "direction": "face_up_to_face_down",
+      "actor": 12372,
+      "target": 12373,
+      "translation": [
+        0.0,
+        0.0,
+        0.8
+      ],
+      "yaw": -90.0,
+      "end_ref": "dn_12521",
+      "receiver_end_turn_deg": 180.0,
+      "actor_samples": 25,
+      "target_samples": 25,
+      "actor_start_vs_12168_cm": 16.7,
+      "actor_end_vs_12168_cm": 4.0,
+      "target_start_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "target_end_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 180,
+        "max_joint_cm": 12.0
+      },
+      "multi_heading_deg": [
+        0.0,
+        90.0,
+        180.0,
+        275.0
+      ],
+      "handoff_to_49_with_180_turn_cm": [
+        12.0,
+        12.0,
+        12.0,
+        12.0
+      ],
+      "handoff_to_49_without_turn_cm": [
+        171.3,
+        171.3,
+        171.3,
+        171.3
+      ]
+    }
+  ],
+  "pinning_68_69": [
+    {
+      "approach": 1,
+      "side": "head",
+      "style": "double-leg press from head",
+      "translation": [
+        0.0,
+        0.0,
+        0.96
+      ],
+      "yaw": 0.0,
+      "steps": {
+        "entry": [
+          12256,
+          12257
+        ],
+        "hold": [
+          12258,
+          12259
+        ],
+        "kickout": [
+          12260,
+          12261
+        ],
+        "release": [
+          12262,
+          12263
+        ]
+      },
+      "step_samples": {
+        "entry": [
+          17,
+          17
+        ],
+        "hold": [
+          31,
+          31
+        ],
+        "kickout": [
+          31,
+          39
+        ],
+        "release": [
+          37,
+          14
+        ]
+      },
+      "actor_entry_start_vs_12168_cm": 10.2,
+      "hold_loop_cm": {
+        "actor": 0.0,
+        "target": 0.0
+      },
+      "continuity_cm": {
+        "entry_to_hold": {
+          "actor": 1.7,
+          "target": 0.0
+        },
+        "hold_to_kickout": {
+          "actor": 0.0,
+          "target": 0.0
+        },
+        "hold_to_release": {
+          "actor": 0.0,
+          "target": 0.0
+        }
+      },
+      "multi_heading_actor_continuity_cm": {
+        "headings": [
+          0.0,
+          90.0,
+          180.0,
+          275.0
+        ],
+        "1_to_2": [
+          1.7,
+          1.7,
+          1.7,
+          1.7
+        ],
+        "2_to_3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "2_to_4": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "kickout_end_actor": {
+        "pelvis_m": [
+          -0.9,
+          0.18,
+          0.17
+        ],
+        "posture": "face up",
+        "closest_ref": {
+          "ref": "up_12520",
+          "yaw_deg": 180,
+          "max_joint_cm": 11.2
+        }
+      },
+      "kickout_end_target": {
+        "pelvis_m": [
+          0.0,
+          0.18,
+          -0.13
+        ],
+        "posture": "face up",
+        "closest_ref": {
+          "ref": "up_12520",
+          "yaw_deg": 0,
+          "max_joint_cm": 10.9
+        }
+      },
+      "release_end_actor": {
+        "pelvis_m": [
+          0.11,
+          0.9,
+          -0.11
+        ],
+        "posture": "standing",
+        "closest_ref": {
+          "ref": "stand_12519",
+          "yaw_deg": 0,
+          "max_joint_cm": 1.4
+        }
+      },
+      "release_end_target": {
+        "pelvis_m": [
+          0.0,
+          0.18,
+          -0.125
+        ],
+        "posture": "face up",
+        "closest_ref": {
+          "ref": "up_12520",
+          "yaw_deg": 0,
+          "max_joint_cm": 13.2
+        }
+      }
+    },
+    {
+      "approach": 2,
+      "side": "right_side",
+      "style": "flat lateral press from right side",
+      "translation": [
+        0.35,
+        0.0,
+        1.03
+      ],
+      "yaw": 90.0,
+      "steps": {
+        "entry": [
+          12266,
+          12267
+        ],
+        "hold": [
+          12268,
+          12269
+        ],
+        "kickout": [
+          12270,
+          12271
+        ],
+        "release": [
+          12272,
+          12273
+        ]
+      },
+      "step_samples": {
+        "entry": [
+          15,
+          15
+        ],
+        "hold": [
+          31,
+          31
+        ],
+        "kickout": [
+          31,
+          31
+        ],
+        "release": [
+          59,
+          59
+        ]
+      },
+      "actor_entry_start_vs_12168_cm": 12.5,
+      "hold_loop_cm": {
+        "actor": 0.0,
+        "target": 0.0
+      },
+      "continuity_cm": {
+        "entry_to_hold": {
+          "actor": 1.4,
+          "target": 0.1
+        },
+        "hold_to_kickout": {
+          "actor": 0.6,
+          "target": 0.1
+        },
+        "hold_to_release": {
+          "actor": 0.6,
+          "target": 0.0
+        }
+      },
+      "multi_heading_actor_continuity_cm": {
+        "headings": [
+          0.0,
+          90.0,
+          180.0,
+          275.0
+        ],
+        "1_to_2": [
+          1.4,
+          1.4,
+          1.4,
+          1.4
+        ],
+        "2_to_3": [
+          0.6,
+          0.6,
+          0.6,
+          0.6
+        ],
+        "2_to_4": [
+          0.6,
+          0.6,
+          0.6,
+          0.6
+        ]
+      },
+      "kickout_end_actor": {
+        "pelvis_m": [
+          -0.91,
+          0.18,
+          0.6
+        ],
+        "posture": "face up",
+        "closest_ref": {
+          "ref": "up_12520",
+          "yaw_deg": 180,
+          "max_joint_cm": 66.5
+        }
+      },
+      "kickout_end_target": {
+        "pelvis_m": [
+          0.0,
+          0.18,
+          -0.1
+        ],
+        "posture": "face up",
+        "closest_ref": {
+          "ref": "up_12520",
+          "yaw_deg": 0,
+          "max_joint_cm": 10.9
+        }
+      },
+      "release_end_actor": {
+        "pelvis_m": [
+          0.0,
+          0.9,
+          0.32
+        ],
+        "posture": "standing",
+        "closest_ref": {
+          "ref": "stand_12519",
+          "yaw_deg": 0,
+          "max_joint_cm": 1.0
+        }
+      },
+      "release_end_target": {
+        "pelvis_m": [
+          0.0,
+          0.18,
+          -0.1
+        ],
+        "posture": "face up",
+        "closest_ref": {
+          "ref": "up_12520",
+          "yaw_deg": 0,
+          "max_joint_cm": 10.9
+        }
+      }
+    },
+    {
+      "approach": 3,
+      "side": "feet",
+      "style": "climb-up single-leg hook cover from feet",
+      "translation": [
+        0.0,
+        0.0,
+        1.42
+      ],
+      "yaw": 180.0,
+      "steps": {
+        "entry": [
+          12276,
+          12277
+        ],
+        "hold": [
+          12278,
+          12279
+        ],
+        "kickout": [
+          12280,
+          12281
+        ],
+        "release": [
+          12282,
+          12283
+        ]
+      },
+      "step_samples": {
+        "entry": [
+          19,
+          19
+        ],
+        "hold": [
+          31,
+          31
+        ],
+        "kickout": [
+          31,
+          31
+        ],
+        "release": [
+          46,
+          27
+        ]
+      },
+      "actor_entry_start_vs_12168_cm": 9.2,
+      "hold_loop_cm": {
+        "actor": 0.0,
+        "target": 0.0
+      },
+      "continuity_cm": {
+        "entry_to_hold": {
+          "actor": 12.0,
+          "target": 8.2
+        },
+        "hold_to_kickout": {
+          "actor": 1.5,
+          "target": 0.0
+        },
+        "hold_to_release": {
+          "actor": 0.0,
+          "target": 0.0
+        }
+      },
+      "multi_heading_actor_continuity_cm": {
+        "headings": [
+          0.0,
+          90.0,
+          180.0,
+          275.0
+        ],
+        "1_to_2": [
+          12.0,
+          12.0,
+          12.0,
+          12.0
+        ],
+        "2_to_3": [
+          1.5,
+          1.5,
+          1.5,
+          1.5
+        ],
+        "2_to_4": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "kickout_end_actor": {
+        "pelvis_m": [
+          -1.03,
+          0.18,
+          1.83
+        ],
+        "posture": "face down",
+        "closest_ref": {
+          "ref": "dn_12521",
+          "yaw_deg": 0,
+          "max_joint_cm": 29.7
+        }
+      },
+      "kickout_end_target": {
+        "pelvis_m": [
+          0.0,
+          0.18,
+          -0.1
+        ],
+        "posture": "face up",
+        "closest_ref": {
+          "ref": "up_12520",
+          "yaw_deg": 0,
+          "max_joint_cm": 10.9
+        }
+      },
+      "release_end_actor": {
+        "pelvis_m": [
+          -1.18,
+          0.895,
+          1.47
+        ],
+        "posture": "standing",
+        "closest_ref": {
+          "ref": "stand_12519",
+          "yaw_deg": -90,
+          "max_joint_cm": 4.5
+        }
+      },
+      "release_end_target": {
+        "pelvis_m": [
+          0.0,
+          0.18,
+          -0.1
+        ],
+        "posture": "face up",
+        "closest_ref": {
+          "ref": "up_12520",
+          "yaw_deg": 0,
+          "max_joint_cm": 10.9
+        }
+      }
+    },
+    {
+      "approach": 4,
+      "side": "left_side",
+      "style": "lateral press with leg hook from left side",
+      "translation": [
+        -0.26,
+        0.0,
+        0.95
+      ],
+      "yaw": -90.0,
+      "steps": {
+        "entry": [
+          12286,
+          12287
+        ],
+        "hold": [
+          12288,
+          12289
+        ],
+        "kickout": [
+          12290,
+          12291
+        ],
+        "release": [
+          12292,
+          12293
+        ]
+      },
+      "step_samples": {
+        "entry": [
+          21,
+          21
+        ],
+        "hold": [
+          31,
+          31
+        ],
+        "kickout": [
+          28,
+          28
+        ],
+        "release": [
+          59,
+          37
+        ]
+      },
+      "actor_entry_start_vs_12168_cm": 11.2,
+      "hold_loop_cm": {
+        "actor": 0.0,
+        "target": 0.0
+      },
+      "continuity_cm": {
+        "entry_to_hold": {
+          "actor": 2.5,
+          "target": 6.5
+        },
+        "hold_to_kickout": {
+          "actor": 1.4,
+          "target": 6.0
+        },
+        "hold_to_release": {
+          "actor": 1.4,
+          "target": 2.4
+        }
+      },
+      "multi_heading_actor_continuity_cm": {
+        "headings": [
+          0.0,
+          90.0,
+          180.0,
+          275.0
+        ],
+        "1_to_2": [
+          2.5,
+          2.5,
+          2.5,
+          2.5
+        ],
+        "2_to_3": [
+          1.4,
+          1.4,
+          1.4,
+          1.4
+        ],
+        "2_to_4": [
+          1.4,
+          1.4,
+          1.4,
+          1.4
+        ]
+      },
+      "kickout_end_actor": {
+        "pelvis_m": [
+          0.835,
+          0.175,
+          0.72
+        ],
+        "posture": "face up",
+        "closest_ref": {
+          "ref": "up_12520",
+          "yaw_deg": 180,
+          "max_joint_cm": 61.2
+        }
+      },
+      "kickout_end_target": {
+        "pelvis_m": [
+          0.05,
+          0.18,
+          -0.1
+        ],
+        "posture": "face up",
+        "closest_ref": {
+          "ref": "up_12520",
+          "yaw_deg": 0,
+          "max_joint_cm": 10.3
+        }
+      },
+      "release_end_actor": {
+        "pelvis_m": [
+          0.34,
+          0.9,
+          0.22
+        ],
+        "posture": "standing",
+        "closest_ref": {
+          "ref": "stand_12519",
+          "yaw_deg": 0,
+          "max_joint_cm": 1.4
+        }
+      },
+      "release_end_target": {
+        "pelvis_m": [
+          0.1,
+          0.18,
+          -0.1
+        ],
+        "posture": "face up",
+        "closest_ref": {
+          "ref": "up_12520",
+          "yaw_deg": 0,
+          "max_joint_cm": 10.9
+        }
+      }
+    }
+  ],
+  "ground_grapple_spotcheck": [
+    {
+      "name": "Head Pound (slot 236, head face-up)",
+      "actor": 15909,
+      "target": 15910,
+      "actor_path": "moves/ground/upper-body/facing-up/head-pound.glb",
+      "target_path": "moves/ground/upper-body/facing-up/head-pound-target.glb",
+      "verified_translation": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "verified_yaw": 0.0,
+      "actor_samples": 27,
+      "target_samples": 27,
+      "catalog_placement_status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+      "actor_start_vs_12168_cm": 7.5,
+      "target_start_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 12.2
+      },
+      "mid_frame": 13,
+      "mid_pelvis_dist_at_zero_m": 0.96,
+      "mid_pelvis_dist_at_verified_m": 0.71
+    },
+    {
+      "name": "Sitting Reverse Armbar (slot 238, head dn)",
+      "actor": 15975,
+      "target": 15976,
+      "actor_path": "moves/ground/upper-body/facing-down/sitting-reverse-armbar.glb",
+      "target_path": "moves/ground/upper-body/facing-down/sitting-reverse-armbar-target.glb",
+      "verified_translation": [
+        0.0,
+        0.0,
+        1.1
+      ],
+      "verified_yaw": 180.0,
+      "actor_samples": 55,
+      "target_samples": 55,
+      "catalog_placement_status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+      "actor_start_vs_12168_cm": 3.9,
+      "target_start_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 0,
+        "max_joint_cm": 11.5
+      },
+      "mid_frame": 27,
+      "mid_pelvis_dist_at_zero_m": 1.2,
+      "mid_pelvis_dist_at_verified_m": 0.65
+    },
+    {
+      "name": "Sitting Reverse Armbar p2 (slot 319, sub cont)",
+      "actor": 15977,
+      "target": 15978,
+      "actor_path": "moves/ground/upper-body/facing-down/sitting-reverse-armbar-part-2.glb",
+      "target_path": "moves/ground/upper-body/facing-down/sitting-reverse-armbar-part-2-target.glb",
+      "verified_translation": [
+        0.0,
+        0.0,
+        1.1
+      ],
+      "verified_yaw": 180.0,
+      "actor_samples": 31,
+      "target_samples": 31,
+      "catalog_placement_status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+      "actor_start_vs_12168_cm": 71.6,
+      "target_start_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 0,
+        "max_joint_cm": 74.0
+      },
+      "mid_frame": 15,
+      "mid_pelvis_dist_at_zero_m": 0.73,
+      "mid_pelvis_dist_at_verified_m": 0.29
+    },
+    {
+      "name": "Groin Knee Drop (slot 240, feet face-up)",
+      "actor": 16422,
+      "target": 16423,
+      "actor_path": "moves/ground/lower-body/facing-up/groin-knee-drop.glb",
+      "target_path": "moves/ground/lower-body/facing-up/groin-knee-drop-target.glb",
+      "verified_translation": [
+        0.0,
+        0.0,
+        1.4
+      ],
+      "verified_yaw": 180.0,
+      "actor_samples": 83,
+      "target_samples": 89,
+      "catalog_placement_status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+      "actor_start_vs_12168_cm": 8.5,
+      "target_start_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 9.9
+      },
+      "mid_frame": 41,
+      "mid_pelvis_dist_at_zero_m": 1.32,
+      "mid_pelvis_dist_at_verified_m": 1.08
+    },
+    {
+      "name": "Mahistrol Cradle (slot 246, head sit-dn)",
+      "actor": 16133,
+      "target": 16134,
+      "actor_path": "moves/ground/upper-body/kneeling-all-fours/mahistrol-cradle-upper-body-kneeling.glb",
+      "target_path": "moves/ground/upper-body/kneeling-all-fours/mahistrol-cradle-upper-body-kneeling-target.glb",
+      "verified_translation": [
+        0.0,
+        0.0,
+        1.1
+      ],
+      "verified_yaw": 180.0,
+      "actor_samples": 59,
+      "target_samples": 59,
+      "catalog_placement_status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+      "actor_start_vs_12168_cm": 8.8,
+      "target_start_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 1.4
+      },
+      "mid_frame": 29,
+      "mid_pelvis_dist_at_zero_m": 0.82,
+      "mid_pelvis_dist_at_verified_m": 0.63
+    },
+    {
+      "name": "Mahistrol Cradle p2 (slot 322, pin cont)",
+      "actor": 16135,
+      "target": 16136,
+      "actor_path": "moves/ground/upper-body/kneeling-all-fours/mahistrol-cradle-upper-body-kneeling-part-2.glb",
+      "target_path": "moves/ground/upper-body/kneeling-all-fours/mahistrol-cradle-upper-body-kneeling-part-2-target.glb",
+      "verified_translation": [
+        0.0,
+        0.0,
+        1.3
+      ],
+      "verified_yaw": 180.0,
+      "actor_samples": 13,
+      "target_samples": 13,
+      "catalog_placement_status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)",
+      "actor_start_vs_12168_cm": 119.0,
+      "target_start_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": -90,
+        "max_joint_cm": 98.3
+      },
+      "mid_frame": 6,
+      "mid_pelvis_dist_at_zero_m": 2.64,
+      "mid_pelvis_dist_at_verified_m": 0.35
+    }
+  ],
+  "explicit_missing_source_gaps": [
+    {
+      "hook": "groundDrag",
+      "states": "70 holding C-Left",
+      "status": "no source GLB or drag displacement constant found in assets/animations or data/reference"
+    },
+    {
+      "hook": "submissionCrawl",
+      "states": "72/73",
+      "status": "no crawl clip or per-press crawl step vector found in assets/animations or data/reference"
+    },
+    {
+      "hook": "submission release clips",
+      "states": "72/73 (and 74/75)",
+      "status": "no dedicated submission escape or rope-break release GLBs exist; Mat supports immediate release or explicit gap"
+    },
+    {
+      "hook": "refereeCount",
+      "states": "68/69, 74/75",
+      "status": "director-owned hook; 10 referee counting GLBs (12933-12940, 12956) exist in shared/referee/ with no CSV timing and remain outside player combat state"
+    },
+    {
+      "hook": "ground grapple catalog placements",
+      "states": "70/71 -> 236-251 / 155-158",
+      "status": "all 148 ground target entries in animations.json carry an assumed [0,0,0]/0deg status disproved by Blender inspection; each integrated move requires reviewed placement"
+    }
+  ],
+  "inventory": [
+    {
+      "group": "shared_pinning",
+      "file": 12275,
+      "path": "shared/pinning/pinned-12275.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-12275",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12285,
+      "path": "shared/pinning/pinned-12285.glb",
+      "id_match": true,
+      "keyframes": 15,
+      "played_half_frames": 28,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-12285",
+      "samples": 29,
+      "time_step_ok": true,
+      "loop_cm": 134.4,
+      "start_pelvis_m": [
+        0.0,
+        0.31,
+        -0.16
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "sitU_12202",
+        "yaw_deg": 90,
+        "max_joint_cm": 110.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12295,
+      "path": "shared/pinning/pinned-12295.glb",
+      "id_match": true,
+      "keyframes": 15,
+      "played_half_frames": 28,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-12295",
+      "samples": 29,
+      "time_step_ok": true,
+      "loop_cm": 103.0,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 103.0
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12297,
+      "path": "shared/pinning/pinned-12297.glb",
+      "id_match": true,
+      "keyframes": 8,
+      "played_half_frames": 14,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-12297",
+      "samples": 15,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12299,
+      "path": "shared/pinning/pinned-12299.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-12299",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12301,
+      "path": "shared/pinning/pinned-12301.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-12301",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12303,
+      "path": "shared/pinning/pinned-12303.glb",
+      "id_match": true,
+      "keyframes": 30,
+      "played_half_frames": 58,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-12303",
+      "samples": 59,
+      "time_step_ok": true,
+      "loop_cm": 1.0,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12305,
+      "path": "shared/pinning/pinned-12305.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-12305",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12311,
+      "path": "shared/pinning/pinned-12311.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-12311",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 90.1,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 90.3
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12321,
+      "path": "shared/pinning/pinned-12321.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-12321",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 90.1,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 90.3
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12257,
+      "path": "shared/pinning/pinned-approach-1-step-1.glb",
+      "id_match": true,
+      "keyframes": 9,
+      "played_half_frames": 16,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-1-step-1",
+      "samples": 17,
+      "time_step_ok": true,
+      "loop_cm": 40.6,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 11.6
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 37.1
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12259,
+      "path": "shared/pinning/pinned-approach-1-step-2.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-1-step-2",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 37.1
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 37.1
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12261,
+      "path": "shared/pinning/pinned-approach-1-step-3.glb",
+      "id_match": true,
+      "keyframes": 20,
+      "played_half_frames": 38,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-1-step-3",
+      "samples": 39,
+      "time_step_ok": true,
+      "loop_cm": 41.4,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.13
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 37.1
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12263,
+      "path": "shared/pinning/pinned-approach-1-step-4.glb",
+      "id_match": true,
+      "keyframes": 8,
+      "played_half_frames": 13,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-1-step-4",
+      "samples": 14,
+      "time_step_ok": true,
+      "loop_cm": 38.2,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.125
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 37.1
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 13.2
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12267,
+      "path": "shared/pinning/pinned-approach-2-step-1.glb",
+      "id_match": true,
+      "keyframes": 8,
+      "played_half_frames": 14,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-2-step-1",
+      "samples": 15,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12269,
+      "path": "shared/pinning/pinned-approach-2-step-2.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-2-step-2",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12271,
+      "path": "shared/pinning/pinned-approach-2-step-3.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-2-step-3",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12273,
+      "path": "shared/pinning/pinned-approach-2-step-4.glb",
+      "id_match": true,
+      "keyframes": 30,
+      "played_half_frames": 58,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-2-step-4",
+      "samples": 59,
+      "time_step_ok": true,
+      "loop_cm": 0.1,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12277,
+      "path": "shared/pinning/pinned-approach-3-step-1.glb",
+      "id_match": true,
+      "keyframes": 10,
+      "played_half_frames": 18,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-3-step-1",
+      "samples": 19,
+      "time_step_ok": true,
+      "loop_cm": 129.7,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.31,
+        -0.16
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "end_closest_ref": {
+        "ref": "sitU_12202",
+        "yaw_deg": 90,
+        "max_joint_cm": 110.0
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12279,
+      "path": "shared/pinning/pinned-approach-3-step-2.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-3-step-2",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.0,
+        0.31,
+        -0.16
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.31,
+        -0.16
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "sitU_12202",
+        "yaw_deg": 90,
+        "max_joint_cm": 110.9
+      },
+      "end_closest_ref": {
+        "ref": "sitU_12202",
+        "yaw_deg": 90,
+        "max_joint_cm": 110.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12281,
+      "path": "shared/pinning/pinned-approach-3-step-3.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-3-step-3",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 134.4,
+      "start_pelvis_m": [
+        0.0,
+        0.31,
+        -0.16
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "sitU_12202",
+        "yaw_deg": 90,
+        "max_joint_cm": 110.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12283,
+      "path": "shared/pinning/pinned-approach-3-step-4.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-3-step-4",
+      "samples": 27,
+      "time_step_ok": true,
+      "loop_cm": 134.4,
+      "start_pelvis_m": [
+        0.0,
+        0.31,
+        -0.16
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "sitU_12202",
+        "yaw_deg": 90,
+        "max_joint_cm": 110.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12287,
+      "path": "shared/pinning/pinned-approach-4-step-1.glb",
+      "id_match": true,
+      "keyframes": 11,
+      "played_half_frames": 20,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-4-step-1",
+      "samples": 21,
+      "time_step_ok": true,
+      "loop_cm": 101.0,
+      "start_pelvis_m": [
+        0.05,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.05,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 12.2
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 102.3
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12289,
+      "path": "shared/pinning/pinned-approach-4-step-2.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-4-step-2",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.1,
+        0.17,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.1,
+        0.17,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 102.1
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 102.1
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12291,
+      "path": "shared/pinning/pinned-approach-4-step-3.glb",
+      "id_match": true,
+      "keyframes": 15,
+      "played_half_frames": 27,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-4-step-3",
+      "samples": 28,
+      "time_step_ok": true,
+      "loop_cm": 101.8,
+      "start_pelvis_m": [
+        0.05,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.05,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 103.0
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.3
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12293,
+      "path": "shared/pinning/pinned-approach-4-step-4.glb",
+      "id_match": true,
+      "keyframes": 19,
+      "played_half_frames": 36,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinned-approach-4-step-4",
+      "samples": 37,
+      "time_step_ok": true,
+      "loop_cm": 103.0,
+      "start_pelvis_m": [
+        0.1,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.1,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 103.0
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 11977,
+      "path": "shared/pinning/pinning-11977.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-11977",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.0,
+        0.36,
+        0.36
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.36,
+        0.36
+      ],
+      "start_posture": "all fours (face down, raised)",
+      "end_posture": "all fours (face down, raised)",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 48.9
+      },
+      "end_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 48.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12294,
+      "path": "shared/pinning/pinning-12294.glb",
+      "id_match": true,
+      "keyframes": 15,
+      "played_half_frames": 28,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-12294",
+      "samples": 29,
+      "time_step_ok": true,
+      "loop_cm": 172.4,
+      "start_pelvis_m": [
+        0.0,
+        0.35,
+        0.75
+      ],
+      "end_pelvis_m": [
+        0.84,
+        0.18,
+        0.72
+      ],
+      "start_posture": "all fours (face down, raised)",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 54.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 180,
+        "max_joint_cm": 60.0
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12296,
+      "path": "shared/pinning/pinning-12296.glb",
+      "id_match": true,
+      "keyframes": 8,
+      "played_half_frames": 14,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-12296",
+      "samples": 15,
+      "time_step_ok": true,
+      "loop_cm": 123.4,
+      "start_pelvis_m": [
+        0.5,
+        0.67,
+        0.05
+      ],
+      "end_pelvis_m": [
+        0.5,
+        0.39,
+        0.8
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "all fours (face down, raised)",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 12.5
+      },
+      "end_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 42.4
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12298,
+      "path": "shared/pinning/pinning-12298.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-12298",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.5,
+        0.4,
+        0.8
+      ],
+      "end_pelvis_m": [
+        0.5,
+        0.4,
+        0.8
+      ],
+      "start_posture": "all fours (face down, raised)",
+      "end_posture": "all fours (face down, raised)",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 42.1
+      },
+      "end_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 42.1
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12302,
+      "path": "shared/pinning/pinning-12302.glb",
+      "id_match": true,
+      "keyframes": 30,
+      "played_half_frames": 58,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-12302",
+      "samples": 59,
+      "time_step_ok": true,
+      "loop_cm": 161.1,
+      "start_pelvis_m": [
+        0.5,
+        0.4,
+        0.8
+      ],
+      "end_pelvis_m": [
+        0.5,
+        0.9,
+        0.32
+      ],
+      "start_posture": "all fours (face down, raised)",
+      "end_posture": "standing",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 42.1
+      },
+      "end_closest_ref": {
+        "ref": "stand_12519",
+        "yaw_deg": 0,
+        "max_joint_cm": 1.0
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12256,
+      "path": "shared/pinning/pinning-approach-1-step-1.glb",
+      "id_match": true,
+      "keyframes": 9,
+      "played_half_frames": 16,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-1-step-1",
+      "samples": 17,
+      "time_step_ok": true,
+      "loop_cm": 88.6,
+      "start_pelvis_m": [
+        0.0,
+        0.67,
+        0.02
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.36,
+        0.36
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "all fours (face down, raised)",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.2
+      },
+      "end_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 48.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12258,
+      "path": "shared/pinning/pinning-approach-1-step-2.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-1-step-2",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.0,
+        0.36,
+        0.36
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.36,
+        0.36
+      ],
+      "start_posture": "all fours (face down, raised)",
+      "end_posture": "all fours (face down, raised)",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 48.9
+      },
+      "end_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 48.9
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12260,
+      "path": "shared/pinning/pinning-approach-1-step-3.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-1-step-3",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 189.0,
+      "start_pelvis_m": [
+        0.0,
+        0.36,
+        0.36
+      ],
+      "end_pelvis_m": [
+        -0.9,
+        0.18,
+        0.17
+      ],
+      "start_posture": "all fours (face down, raised)",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 48.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 180,
+        "max_joint_cm": 11.2
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12262,
+      "path": "shared/pinning/pinning-approach-1-step-4.glb",
+      "id_match": true,
+      "keyframes": 19,
+      "played_half_frames": 36,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-1-step-4",
+      "samples": 37,
+      "time_step_ok": true,
+      "loop_cm": 157.8,
+      "start_pelvis_m": [
+        0.0,
+        0.36,
+        0.36
+      ],
+      "end_pelvis_m": [
+        0.11,
+        0.9,
+        -0.11
+      ],
+      "start_posture": "all fours (face down, raised)",
+      "end_posture": "standing",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 48.9
+      },
+      "end_closest_ref": {
+        "ref": "stand_12519",
+        "yaw_deg": 0,
+        "max_joint_cm": 1.4
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12266,
+      "path": "shared/pinning/pinning-approach-2-step-1.glb",
+      "id_match": true,
+      "keyframes": 8,
+      "played_half_frames": 14,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-2-step-1",
+      "samples": 15,
+      "time_step_ok": true,
+      "loop_cm": 123.4,
+      "start_pelvis_m": [
+        0.0,
+        0.67,
+        0.05
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.39,
+        0.8
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "all fours (face down, raised)",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 12.5
+      },
+      "end_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 42.4
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12268,
+      "path": "shared/pinning/pinning-approach-2-step-2.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-2-step-2",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.0,
+        0.4,
+        0.8
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.4,
+        0.8
+      ],
+      "start_posture": "all fours (face down, raised)",
+      "end_posture": "all fours (face down, raised)",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 42.1
+      },
+      "end_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 42.1
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12270,
+      "path": "shared/pinning/pinning-approach-2-step-3.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-2-step-3",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 197.4,
+      "start_pelvis_m": [
+        0.0,
+        0.4,
+        0.8
+      ],
+      "end_pelvis_m": [
+        -0.91,
+        0.18,
+        0.6
+      ],
+      "start_posture": "all fours (face down, raised)",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 42.1
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 180,
+        "max_joint_cm": 66.5
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12272,
+      "path": "shared/pinning/pinning-approach-2-step-4.glb",
+      "id_match": true,
+      "keyframes": 30,
+      "played_half_frames": 58,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-2-step-4",
+      "samples": 59,
+      "time_step_ok": true,
+      "loop_cm": 161.1,
+      "start_pelvis_m": [
+        0.0,
+        0.4,
+        0.8
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.9,
+        0.32
+      ],
+      "start_posture": "all fours (face down, raised)",
+      "end_posture": "standing",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 42.1
+      },
+      "end_closest_ref": {
+        "ref": "stand_12519",
+        "yaw_deg": 0,
+        "max_joint_cm": 1.0
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12276,
+      "path": "shared/pinning/pinning-approach-3-step-1.glb",
+      "id_match": true,
+      "keyframes": 10,
+      "played_half_frames": 18,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-3-step-1",
+      "samples": 19,
+      "time_step_ok": true,
+      "loop_cm": 186.1,
+      "start_pelvis_m": [
+        -0.03,
+        0.68,
+        0.05
+      ],
+      "end_pelvis_m": [
+        -0.35,
+        0.27,
+        1.76
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 9.2
+      },
+      "end_closest_ref": {
+        "ref": "sitU_12202",
+        "yaw_deg": 180,
+        "max_joint_cm": 71.8
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12278,
+      "path": "shared/pinning/pinning-approach-3-step-2.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-3-step-2",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        -0.33,
+        0.27,
+        1.79
+      ],
+      "end_pelvis_m": [
+        -0.33,
+        0.27,
+        1.79
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "sitU_12202",
+        "yaw_deg": -90,
+        "max_joint_cm": 72.6
+      },
+      "end_closest_ref": {
+        "ref": "sitU_12202",
+        "yaw_deg": -90,
+        "max_joint_cm": 72.6
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12280,
+      "path": "shared/pinning/pinning-approach-3-step-3.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-3-step-3",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 156.2,
+      "start_pelvis_m": [
+        -0.33,
+        0.27,
+        1.79
+      ],
+      "end_pelvis_m": [
+        -1.03,
+        0.18,
+        1.83
+      ],
+      "start_posture": "face up",
+      "end_posture": "face down",
+      "start_closest_ref": {
+        "ref": "sitU_12202",
+        "yaw_deg": -90,
+        "max_joint_cm": 72.8
+      },
+      "end_closest_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 0,
+        "max_joint_cm": 29.7
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12282,
+      "path": "shared/pinning/pinning-approach-3-step-4.glb",
+      "id_match": true,
+      "keyframes": 24,
+      "played_half_frames": 45,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-3-step-4",
+      "samples": 46,
+      "time_step_ok": true,
+      "loop_cm": 187.6,
+      "start_pelvis_m": [
+        -0.33,
+        0.27,
+        1.79
+      ],
+      "end_pelvis_m": [
+        -1.18,
+        0.895,
+        1.47
+      ],
+      "start_posture": "face up",
+      "end_posture": "standing",
+      "start_closest_ref": {
+        "ref": "sitU_12202",
+        "yaw_deg": -90,
+        "max_joint_cm": 72.6
+      },
+      "end_closest_ref": {
+        "ref": "stand_12519",
+        "yaw_deg": -90,
+        "max_joint_cm": 4.5
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12286,
+      "path": "shared/pinning/pinning-approach-4-step-1.glb",
+      "id_match": true,
+      "keyframes": 11,
+      "played_half_frames": 20,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-4-step-1",
+      "samples": 21,
+      "time_step_ok": true,
+      "loop_cm": 106.7,
+      "start_pelvis_m": [
+        0.0,
+        0.67,
+        0.04
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.36,
+        0.75
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "all fours (face down, raised)",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 11.2
+      },
+      "end_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 54.4
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12288,
+      "path": "shared/pinning/pinning-approach-4-step-2.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-4-step-2",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        0.0,
+        0.35,
+        0.75
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.35,
+        0.75
+      ],
+      "start_posture": "all fours (face down, raised)",
+      "end_posture": "all fours (face down, raised)",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 55.3
+      },
+      "end_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 55.3
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12290,
+      "path": "shared/pinning/pinning-approach-4-step-3.glb",
+      "id_match": true,
+      "keyframes": 15,
+      "played_half_frames": 27,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-4-step-3",
+      "samples": 28,
+      "time_step_ok": true,
+      "loop_cm": 172.1,
+      "start_pelvis_m": [
+        0.0,
+        0.35,
+        0.75
+      ],
+      "end_pelvis_m": [
+        0.835,
+        0.175,
+        0.72
+      ],
+      "start_posture": "all fours (face down, raised)",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 54.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 180,
+        "max_joint_cm": 61.2
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12292,
+      "path": "shared/pinning/pinning-approach-4-step-4.glb",
+      "id_match": true,
+      "keyframes": 30,
+      "played_half_frames": 58,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "pinning-approach-4-step-4",
+      "samples": 59,
+      "time_step_ok": true,
+      "loop_cm": 171.9,
+      "start_pelvis_m": [
+        0.0,
+        0.35,
+        0.75
+      ],
+      "end_pelvis_m": [
+        0.34,
+        0.9,
+        0.22
+      ],
+      "start_posture": "all fours (face down, raised)",
+      "end_posture": "standing",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 54.9
+      },
+      "end_closest_ref": {
+        "ref": "stand_12519",
+        "yaw_deg": 0,
+        "max_joint_cm": 1.4
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12359,
+      "path": "shared/pinning/rolled-over-by-the-actor-approach-1.glb",
+      "id_match": true,
+      "keyframes": 17,
+      "played_half_frames": 32,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolled-over-by-the-actor-approach-1",
+      "samples": 33,
+      "time_step_ok": true,
+      "loop_cm": 77.3,
+      "start_pelvis_m": [
+        0.0,
+        0.19,
+        0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        0.1
+      ],
+      "start_posture": "face down",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 0,
+        "max_joint_cm": 11.1
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 180,
+        "max_joint_cm": 10.2
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12361,
+      "path": "shared/pinning/rolled-over-by-the-actor-approach-2.glb",
+      "id_match": true,
+      "keyframes": 13,
+      "played_half_frames": 24,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolled-over-by-the-actor-approach-2",
+      "samples": 25,
+      "time_step_ok": true,
+      "loop_cm": 74.9,
+      "start_pelvis_m": [
+        0.1,
+        0.19,
+        0.1
+      ],
+      "end_pelvis_m": [
+        0.1,
+        0.18,
+        0.1
+      ],
+      "start_posture": "face down",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 0,
+        "max_joint_cm": 11.1
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 180,
+        "max_joint_cm": 11.3
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12363,
+      "path": "shared/pinning/rolled-over-by-the-actor-approach-3.glb",
+      "id_match": true,
+      "keyframes": 17,
+      "played_half_frames": 32,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolled-over-by-the-actor-approach-3",
+      "samples": 33,
+      "time_step_ok": true,
+      "loop_cm": 76.7,
+      "start_pelvis_m": [
+        0.0,
+        0.19,
+        0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.18,
+        0.1
+      ],
+      "start_posture": "face down",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 0,
+        "max_joint_cm": 11.1
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 180,
+        "max_joint_cm": 11.0
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12365,
+      "path": "shared/pinning/rolled-over-by-the-actor-approach-4.glb",
+      "id_match": true,
+      "keyframes": 13,
+      "played_half_frames": 24,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolled-over-by-the-actor-approach-4",
+      "samples": 25,
+      "time_step_ok": true,
+      "loop_cm": 79.6,
+      "start_pelvis_m": [
+        -0.1,
+        0.19,
+        0.1
+      ],
+      "end_pelvis_m": [
+        -0.1,
+        0.18,
+        0.1
+      ],
+      "start_posture": "face down",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 0,
+        "max_joint_cm": 11.1
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 180,
+        "max_joint_cm": 11.8
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12367,
+      "path": "shared/pinning/rolled-over-by-the-actor-the-other-way-approach-1.glb",
+      "id_match": true,
+      "keyframes": 17,
+      "played_half_frames": 32,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolled-over-by-the-actor-the-other-way-approach-1",
+      "samples": 33,
+      "time_step_ok": true,
+      "loop_cm": 75.6,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.19,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face down",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "end_closest_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 180,
+        "max_joint_cm": 11.0
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12369,
+      "path": "shared/pinning/rolled-over-by-the-actor-the-other-way-approach-2.glb",
+      "id_match": true,
+      "keyframes": 13,
+      "played_half_frames": 24,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolled-over-by-the-actor-the-other-way-approach-2",
+      "samples": 25,
+      "time_step_ok": true,
+      "loop_cm": 75.8,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.19,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face down",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "end_closest_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 180,
+        "max_joint_cm": 11.8
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12371,
+      "path": "shared/pinning/rolled-over-by-the-actor-the-other-way-approach-3.glb",
+      "id_match": true,
+      "keyframes": 17,
+      "played_half_frames": 32,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolled-over-by-the-actor-the-other-way-approach-3",
+      "samples": 33,
+      "time_step_ok": true,
+      "loop_cm": 76.4,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.19,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face down",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "end_closest_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 180,
+        "max_joint_cm": 11.7
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12373,
+      "path": "shared/pinning/rolled-over-by-the-actor-the-other-way-approach-4.glb",
+      "id_match": true,
+      "keyframes": 13,
+      "played_half_frames": 24,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolled-over-by-the-actor-the-other-way-approach-4",
+      "samples": 25,
+      "time_step_ok": true,
+      "loop_cm": 74.2,
+      "start_pelvis_m": [
+        0.0,
+        0.18,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.2,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face down",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 10.9
+      },
+      "end_closest_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 180,
+        "max_joint_cm": 12.0
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12358,
+      "path": "shared/pinning/rolling-the-target-over-approach-1.glb",
+      "id_match": true,
+      "keyframes": 17,
+      "played_half_frames": 32,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolling-the-target-over-approach-1",
+      "samples": 33,
+      "time_step_ok": true,
+      "loop_cm": 4.2,
+      "start_pelvis_m": [
+        0.0,
+        0.69,
+        0.02
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.69,
+        0.02
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "kneeling/crouched upright",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 8.5
+      },
+      "end_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 6.4
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12360,
+      "path": "shared/pinning/rolling-the-target-over-approach-2.glb",
+      "id_match": true,
+      "keyframes": 13,
+      "played_half_frames": 24,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolling-the-target-over-approach-2",
+      "samples": 25,
+      "time_step_ok": true,
+      "loop_cm": 13.7,
+      "start_pelvis_m": [
+        0.0,
+        0.69,
+        0.02
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.69,
+        0.01
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "kneeling/crouched upright",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 16.7
+      },
+      "end_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 4.0
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12362,
+      "path": "shared/pinning/rolling-the-target-over-approach-3.glb",
+      "id_match": true,
+      "keyframes": 17,
+      "played_half_frames": 32,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolling-the-target-over-approach-3",
+      "samples": 33,
+      "time_step_ok": true,
+      "loop_cm": 4.4,
+      "start_pelvis_m": [
+        0.01,
+        0.7,
+        0.02
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.69,
+        0.0
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "kneeling/crouched upright",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 6.3
+      },
+      "end_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 3.6
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12364,
+      "path": "shared/pinning/rolling-the-target-over-approach-4.glb",
+      "id_match": true,
+      "keyframes": 13,
+      "played_half_frames": 24,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolling-the-target-over-approach-4",
+      "samples": 25,
+      "time_step_ok": true,
+      "loop_cm": 13.7,
+      "start_pelvis_m": [
+        0.0,
+        0.69,
+        0.02
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.69,
+        0.01
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "kneeling/crouched upright",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 16.7
+      },
+      "end_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 4.0
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12366,
+      "path": "shared/pinning/rolling-the-target-over-the-other-way-approach-1.glb",
+      "id_match": true,
+      "keyframes": 17,
+      "played_half_frames": 32,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolling-the-target-over-the-other-way-approach-1",
+      "samples": 33,
+      "time_step_ok": true,
+      "loop_cm": 4.2,
+      "start_pelvis_m": [
+        0.0,
+        0.69,
+        0.02
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.69,
+        0.02
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "kneeling/crouched upright",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 8.5
+      },
+      "end_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 6.4
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12368,
+      "path": "shared/pinning/rolling-the-target-over-the-other-way-approach-2.glb",
+      "id_match": true,
+      "keyframes": 13,
+      "played_half_frames": 24,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolling-the-target-over-the-other-way-approach-2",
+      "samples": 25,
+      "time_step_ok": true,
+      "loop_cm": 13.7,
+      "start_pelvis_m": [
+        0.0,
+        0.69,
+        0.02
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.69,
+        0.01
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "kneeling/crouched upright",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 16.7
+      },
+      "end_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 4.0
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12370,
+      "path": "shared/pinning/rolling-the-target-over-the-other-way-approach-3.glb",
+      "id_match": true,
+      "keyframes": 17,
+      "played_half_frames": 32,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolling-the-target-over-the-other-way-approach-3",
+      "samples": 33,
+      "time_step_ok": true,
+      "loop_cm": 4.4,
+      "start_pelvis_m": [
+        0.01,
+        0.7,
+        0.02
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.69,
+        0.0
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "kneeling/crouched upright",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 6.3
+      },
+      "end_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 3.6
+      }
+    },
+    {
+      "group": "shared_pinning",
+      "file": 12372,
+      "path": "shared/pinning/rolling-the-target-over-the-other-way-approach-4.glb",
+      "id_match": true,
+      "keyframes": 13,
+      "played_half_frames": 24,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "rolling-the-target-over-the-other-way-approach-4",
+      "samples": 25,
+      "time_step_ok": true,
+      "loop_cm": 13.7,
+      "start_pelvis_m": [
+        0.0,
+        0.69,
+        0.02
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.69,
+        0.01
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "kneeling/crouched upright",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 16.7
+      },
+      "end_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 4.0
+      }
+    },
+    {
+      "group": "shared_referee",
+      "file": 12168,
+      "path": "shared/referee/going-down-on-one-knee-12168.glb",
+      "id_match": true,
+      "keyframes": 6,
+      "played_half_frames": 10,
+      "in_engine_csv": true,
+      "in_move_timing_csv": false,
+      "in_file_map": true,
+      "in_catalog": true,
+      "catalog_id": "going-down-on-one-knee-12168",
+      "samples": 11,
+      "time_step_ok": true,
+      "loop_cm": 66.4,
+      "start_pelvis_m": [
+        0.0,
+        0.89,
+        0.0
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.7,
+        0.0
+      ],
+      "start_posture": "standing",
+      "end_posture": "kneeling/crouched upright",
+      "start_closest_ref": {
+        "ref": "stand_12519",
+        "yaw_deg": 0,
+        "max_joint_cm": 3.4
+      },
+      "end_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 0.0
+      }
+    },
+    {
+      "group": "shared_referee",
+      "file": 12169,
+      "path": "shared/referee/going-down-on-one-knee-12169.glb",
+      "id_match": true,
+      "keyframes": 6,
+      "played_half_frames": 10,
+      "in_engine_csv": true,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "going-down-on-one-knee-12169",
+      "samples": 11,
+      "time_step_ok": true,
+      "loop_cm": 66.4,
+      "start_pelvis_m": [
+        0.0,
+        0.89,
+        0.0
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.7,
+        0.0
+      ],
+      "start_posture": "standing",
+      "end_posture": "kneeling/crouched upright",
+      "start_closest_ref": {
+        "ref": "stand_12519",
+        "yaw_deg": 0,
+        "max_joint_cm": 3.4
+      },
+      "end_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 0.0
+      }
+    },
+    {
+      "group": "shared_referee",
+      "file": 12170,
+      "path": "shared/referee/going-down-on-one-knee-12170.glb",
+      "id_match": true,
+      "keyframes": 6,
+      "played_half_frames": 10,
+      "in_engine_csv": true,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "going-down-on-one-knee-12170",
+      "samples": 11,
+      "time_step_ok": true,
+      "loop_cm": 66.4,
+      "start_pelvis_m": [
+        0.0,
+        0.89,
+        0.0
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.7,
+        0.0
+      ],
+      "start_posture": "standing",
+      "end_posture": "kneeling/crouched upright",
+      "start_closest_ref": {
+        "ref": "stand_12519",
+        "yaw_deg": 0,
+        "max_joint_cm": 3.4
+      },
+      "end_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 0.0
+      }
+    },
+    {
+      "group": "shared_referee",
+      "file": 12941,
+      "path": "shared/referee/referee-asking-for-a-give-up-kneeling.glb",
+      "id_match": true,
+      "keyframes": 5,
+      "played_half_frames": 8,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "referee-asking-for-a-give-up-kneeling"
+    },
+    {
+      "group": "shared_referee",
+      "file": 12948,
+      "path": "shared/referee/referee-asking-for-a-give-up-standing.glb",
+      "id_match": true,
+      "keyframes": 6,
+      "played_half_frames": 10,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "referee-asking-for-a-give-up-standing"
+    },
+    {
+      "group": "shared_referee",
+      "file": 12943,
+      "path": "shared/referee/referee-asking-for-a-give-up-waving-it-off-at-the-ropes-kneeling.glb",
+      "id_match": true,
+      "keyframes": 13,
+      "played_half_frames": 24,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "referee-asking-for-a-give-up-waving-it-off-at-the-ropes-kneeling"
+    },
+    {
+      "group": "shared_referee",
+      "file": 12950,
+      "path": "shared/referee/referee-asking-for-a-give-up-waving-it-off-at-the-ropes-standing.glb",
+      "id_match": true,
+      "keyframes": 9,
+      "played_half_frames": 16,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "referee-asking-for-a-give-up-waving-it-off-at-the-ropes-standing"
+    },
+    {
+      "group": "shared_referee",
+      "file": 12937,
+      "path": "shared/referee/referee-counting-a-pin-a-count.glb",
+      "id_match": true,
+      "keyframes": 7,
+      "played_half_frames": 12,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "referee-counting-a-pin-a-count"
+    },
+    {
+      "group": "shared_referee",
+      "file": 12940,
+      "path": "shared/referee/referee-counting-a-pin-after-a-kick-out-just-before-three.glb",
+      "id_match": true,
+      "keyframes": 29,
+      "played_half_frames": 56,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "referee-counting-a-pin-after-a-kick-out-just-before-three"
+    },
+    {
+      "group": "shared_referee",
+      "file": 12935,
+      "path": "shared/referee/referee-counting-a-pin-after-a-kick-out.glb",
+      "id_match": true,
+      "keyframes": 8,
+      "played_half_frames": 14,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "referee-counting-a-pin-after-a-kick-out"
+    },
+    {
+      "group": "shared_referee",
+      "file": 12933,
+      "path": "shared/referee/referee-counting-a-pin-getting-down-to-count.glb",
+      "id_match": true,
+      "keyframes": 6,
+      "played_half_frames": 10,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "referee-counting-a-pin-getting-down-to-count"
+    },
+    {
+      "group": "shared_referee",
+      "file": 12938,
+      "path": "shared/referee/referee-counting-a-pin-raising-the-hand-for-three.glb",
+      "id_match": true,
+      "keyframes": 2,
+      "played_half_frames": 2,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "referee-counting-a-pin-raising-the-hand-for-three"
+    },
+    {
+      "group": "shared_referee",
+      "file": 12936,
+      "path": "shared/referee/referee-counting-a-pin-the-count-broken-off.glb",
+      "id_match": true,
+      "keyframes": 9,
+      "played_half_frames": 16,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "referee-counting-a-pin-the-count-broken-off"
+    },
+    {
+      "group": "shared_referee",
+      "file": 12939,
+      "path": "shared/referee/referee-counting-a-pin-the-count-of-three.glb",
+      "id_match": true,
+      "keyframes": 30,
+      "played_half_frames": 58,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "referee-counting-a-pin-the-count-of-three"
+    },
+    {
+      "group": "shared_referee",
+      "file": 12934,
+      "path": "shared/referee/referee-counting-a-pin-waiting-to-count.glb",
+      "id_match": true,
+      "keyframes": 17,
+      "played_half_frames": 32,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "referee-counting-a-pin-waiting-to-count"
+    },
+    {
+      "group": "shared_referee",
+      "file": 12956,
+      "path": "shared/referee/referee-counting-a-pin-waving-it-off-at-the-ropes.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "referee-counting-a-pin-waving-it-off-at-the-ropes"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12249,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-1-step-1.glb",
+      "id_match": true,
+      "keyframes": 10,
+      "played_half_frames": 18,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-1-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12175,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-1-step-2.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-1-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12179,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-1-step-3.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-1-step-3"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12183,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-1-step-4.glb",
+      "id_match": true,
+      "keyframes": 11,
+      "played_half_frames": 20,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-1-step-4"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12199,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-1-step-5.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-1-step-5"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12251,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-2-step-1.glb",
+      "id_match": true,
+      "keyframes": 9,
+      "played_half_frames": 16,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-2-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12177,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-2-step-2.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-2-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12181,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-2-step-3.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-2-step-3"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12185,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-2-step-4.glb",
+      "id_match": true,
+      "keyframes": 11,
+      "played_half_frames": 20,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-2-step-4"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12201,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-2-step-5.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-2-step-5"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12255,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-3-step-1.glb",
+      "id_match": true,
+      "keyframes": 9,
+      "played_half_frames": 16,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-3-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12189,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-3-step-2.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-3-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12193,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-3-step-3.glb",
+      "id_match": true,
+      "keyframes": 10,
+      "played_half_frames": 18,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-3-step-3"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12197,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-3-step-4.glb",
+      "id_match": true,
+      "keyframes": 10,
+      "played_half_frames": 18,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-3-step-4"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12226,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-3-step-5.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-3-step-5"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12253,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-4-step-1.glb",
+      "id_match": true,
+      "keyframes": 9,
+      "played_half_frames": 16,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-4-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12187,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-4-step-2.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-4-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12191,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-4-step-3.glb",
+      "id_match": true,
+      "keyframes": 11,
+      "played_half_frames": 20,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-4-step-3"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12195,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-4-step-4.glb",
+      "id_match": true,
+      "keyframes": 10,
+      "played_half_frames": 18,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-4-step-4"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12224,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-4-step-5.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-approach-4-step-5"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12207,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-1-step-1.glb",
+      "id_match": true,
+      "keyframes": 15,
+      "played_half_frames": 28,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-short-form-approach-1-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12211,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-1-step-2.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-short-form-approach-1-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12215,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-1-step-3.glb",
+      "id_match": true,
+      "keyframes": 11,
+      "played_half_frames": 20,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-short-form-approach-1-step-3"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12209,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-2-step-1.glb",
+      "id_match": true,
+      "keyframes": 15,
+      "played_half_frames": 28,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-short-form-approach-2-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12213,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-2-step-2.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-short-form-approach-2-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12217,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-2-step-3.glb",
+      "id_match": true,
+      "keyframes": 11,
+      "played_half_frames": 20,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-short-form-approach-2-step-3"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12234,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-3-step-1.glb",
+      "id_match": true,
+      "keyframes": 13,
+      "played_half_frames": 24,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-short-form-approach-3-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12238,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-3-step-2.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-short-form-approach-3-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12242,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-3-step-3.glb",
+      "id_match": true,
+      "keyframes": 8,
+      "played_half_frames": 14,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-short-form-approach-3-step-3"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12232,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-4-step-1.glb",
+      "id_match": true,
+      "keyframes": 13,
+      "played_half_frames": 24,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-short-form-approach-4-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12236,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-4-step-2.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-short-form-approach-4-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12240,
+      "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-4-step-3.glb",
+      "id_match": true,
+      "keyframes": 8,
+      "played_half_frames": 14,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "being-picked-up-off-the-mat-short-form-approach-4-step-3"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 11951,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-11951.glb",
+      "id_match": true,
+      "keyframes": 8,
+      "played_half_frames": 13,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-11951"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 11952,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-11952.glb",
+      "id_match": true,
+      "keyframes": 8,
+      "played_half_frames": 13,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-11952"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12248,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-1-step-1.glb",
+      "id_match": true,
+      "keyframes": 10,
+      "played_half_frames": 18,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-1-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12174,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-1-step-2.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-1-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12178,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-1-step-3.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-1-step-3"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12182,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-1-step-4.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-1-step-4"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12198,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-1-step-5.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-1-step-5"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12250,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-2-step-1.glb",
+      "id_match": true,
+      "keyframes": 9,
+      "played_half_frames": 16,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-2-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12176,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-2-step-2.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-2-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12180,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-2-step-3.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-2-step-3"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12184,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-2-step-4.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-2-step-4"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12200,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-2-step-5.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-2-step-5"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12254,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-3-step-1.glb",
+      "id_match": true,
+      "keyframes": 9,
+      "played_half_frames": 16,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-3-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12188,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-3-step-2.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-3-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12192,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-3-step-3.glb",
+      "id_match": true,
+      "keyframes": 10,
+      "played_half_frames": 18,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-3-step-3"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12196,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-3-step-4.glb",
+      "id_match": true,
+      "keyframes": 10,
+      "played_half_frames": 18,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-3-step-4"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12225,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-3-step-5.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-3-step-5"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12252,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-4-step-1.glb",
+      "id_match": true,
+      "keyframes": 9,
+      "played_half_frames": 16,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-4-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12186,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-4-step-2.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-4-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12190,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-4-step-3.glb",
+      "id_match": true,
+      "keyframes": 11,
+      "played_half_frames": 20,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-4-step-3"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12194,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-4-step-4.glb",
+      "id_match": true,
+      "keyframes": 10,
+      "played_half_frames": 18,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-4-step-4"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12223,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-4-step-5.glb",
+      "id_match": true,
+      "keyframes": 15,
+      "played_half_frames": 28,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-approach-4-step-5"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12206,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-1-step-1.glb",
+      "id_match": true,
+      "keyframes": 15,
+      "played_half_frames": 28,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-short-form-approach-1-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12210,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-1-step-2.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-short-form-approach-1-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12214,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-1-step-3.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-short-form-approach-1-step-3"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12208,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-2-step-1.glb",
+      "id_match": true,
+      "keyframes": 15,
+      "played_half_frames": 28,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-short-form-approach-2-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12212,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-2-step-2.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-short-form-approach-2-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12216,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-2-step-3.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-short-form-approach-2-step-3"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12233,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-3-step-1.glb",
+      "id_match": true,
+      "keyframes": 13,
+      "played_half_frames": 24,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-short-form-approach-3-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12237,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-3-step-2.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-short-form-approach-3-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12241,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-3-step-3.glb",
+      "id_match": true,
+      "keyframes": 8,
+      "played_half_frames": 14,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-short-form-approach-3-step-3"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12231,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-4-step-1.glb",
+      "id_match": true,
+      "keyframes": 13,
+      "played_half_frames": 24,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-short-form-approach-4-step-1"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12235,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-4-step-2.glb",
+      "id_match": true,
+      "keyframes": 12,
+      "played_half_frames": 22,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-short-form-approach-4-step-2"
+    },
+    {
+      "group": "shared_picking_up",
+      "file": 12239,
+      "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-4-step-3.glb",
+      "id_match": true,
+      "keyframes": 8,
+      "played_half_frames": 14,
+      "in_engine_csv": false,
+      "in_move_timing_csv": false,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "picking-up-a-downed-target-short-form-approach-4-step-3"
+    },
+    {
+      "group": "spotcheck_ground",
+      "file": 15909,
+      "path": "moves/ground/upper-body/facing-up/head-pound.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": true,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "head-pound",
+      "samples": 27,
+      "time_step_ok": true,
+      "loop_cm": 172.4,
+      "start_pelvis_m": [
+        0.03,
+        0.7,
+        0.02
+      ],
+      "end_pelvis_m": [
+        0.49,
+        0.44,
+        1.09
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "sitting",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 7.5
+      },
+      "end_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 180,
+        "max_joint_cm": 67.9
+      }
+    },
+    {
+      "group": "spotcheck_ground",
+      "file": 15910,
+      "path": "moves/ground/upper-body/facing-up/head-pound-target.glb",
+      "id_match": true,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "in_engine_csv": false,
+      "in_move_timing_csv": true,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "head-pound-target",
+      "samples": 27,
+      "time_step_ok": true,
+      "loop_cm": 59.4,
+      "start_pelvis_m": [
+        0.0,
+        0.17,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        -0.02,
+        0.13,
+        -0.09
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 12.2
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 59.3
+      }
+    },
+    {
+      "group": "spotcheck_ground",
+      "file": 15975,
+      "path": "moves/ground/upper-body/facing-down/sitting-reverse-armbar.glb",
+      "id_match": true,
+      "keyframes": 28,
+      "played_half_frames": 54,
+      "in_engine_csv": false,
+      "in_move_timing_csv": true,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "sitting-reverse-armbar",
+      "samples": 55,
+      "time_step_ok": true,
+      "loop_cm": 117.9,
+      "start_pelvis_m": [
+        0.0,
+        0.71,
+        0.03
+      ],
+      "end_pelvis_m": [
+        -0.19,
+        0.46,
+        0.8
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "sitting",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 3.9
+      },
+      "end_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": -90,
+        "max_joint_cm": 52.9
+      }
+    },
+    {
+      "group": "spotcheck_ground",
+      "file": 15976,
+      "path": "moves/ground/upper-body/facing-down/sitting-reverse-armbar-target.glb",
+      "id_match": true,
+      "keyframes": 28,
+      "played_half_frames": 54,
+      "in_engine_csv": false,
+      "in_move_timing_csv": true,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "sitting-reverse-armbar-target",
+      "samples": 55,
+      "time_step_ok": true,
+      "loop_cm": 73.2,
+      "start_pelvis_m": [
+        0.0,
+        0.19,
+        0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.4,
+        0.1
+      ],
+      "start_posture": "face down",
+      "end_posture": "all fours (face down, raised)",
+      "start_closest_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 0,
+        "max_joint_cm": 11.5
+      },
+      "end_closest_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 0,
+        "max_joint_cm": 74.0
+      }
+    },
+    {
+      "group": "spotcheck_ground",
+      "file": 15977,
+      "path": "moves/ground/upper-body/facing-down/sitting-reverse-armbar-part-2.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": true,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "sitting-reverse-armbar-part-2",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 1.4,
+      "start_pelvis_m": [
+        -0.2,
+        0.45,
+        0.8
+      ],
+      "end_pelvis_m": [
+        -0.2,
+        0.45,
+        0.8
+      ],
+      "start_posture": "sitting",
+      "end_posture": "sitting",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": -90,
+        "max_joint_cm": 53.0
+      },
+      "end_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": -90,
+        "max_joint_cm": 53.0
+      }
+    },
+    {
+      "group": "spotcheck_ground",
+      "file": 15978,
+      "path": "moves/ground/upper-body/facing-down/sitting-reverse-armbar-part-2-target.glb",
+      "id_match": true,
+      "keyframes": 16,
+      "played_half_frames": 30,
+      "in_engine_csv": false,
+      "in_move_timing_csv": true,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "sitting-reverse-armbar-part-2-target",
+      "samples": 31,
+      "time_step_ok": true,
+      "loop_cm": 1.1,
+      "start_pelvis_m": [
+        0.0,
+        0.4,
+        0.1
+      ],
+      "end_pelvis_m": [
+        0.0,
+        0.4,
+        0.1
+      ],
+      "start_posture": "all fours (face down, raised)",
+      "end_posture": "all fours (face down, raised)",
+      "start_closest_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 0,
+        "max_joint_cm": 74.0
+      },
+      "end_closest_ref": {
+        "ref": "dn_12521",
+        "yaw_deg": 0,
+        "max_joint_cm": 73.8
+      }
+    },
+    {
+      "group": "spotcheck_ground",
+      "file": 16422,
+      "path": "moves/ground/lower-body/facing-up/groin-knee-drop.glb",
+      "id_match": true,
+      "keyframes": 42,
+      "played_half_frames": 82,
+      "in_engine_csv": false,
+      "in_move_timing_csv": true,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "groin-knee-drop",
+      "samples": 83,
+      "time_step_ok": true,
+      "loop_cm": 73.4,
+      "start_pelvis_m": [
+        0.0,
+        0.69,
+        0.01
+      ],
+      "end_pelvis_m": [
+        -0.07,
+        0.9,
+        0.4
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "standing",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 8.5
+      },
+      "end_closest_ref": {
+        "ref": "stand_12519",
+        "yaw_deg": 0,
+        "max_joint_cm": 25.1
+      }
+    },
+    {
+      "group": "spotcheck_ground",
+      "file": 16423,
+      "path": "moves/ground/lower-body/facing-up/groin-knee-drop-target.glb",
+      "id_match": true,
+      "keyframes": 45,
+      "played_half_frames": 88,
+      "in_engine_csv": false,
+      "in_move_timing_csv": true,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "groin-knee-drop-target",
+      "samples": 89,
+      "time_step_ok": true,
+      "loop_cm": 67.9,
+      "start_pelvis_m": [
+        0.0,
+        0.17,
+        -0.1
+      ],
+      "end_pelvis_m": [
+        -0.14,
+        0.18,
+        -0.1
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 9.9
+      },
+      "end_closest_ref": {
+        "ref": "up_12520",
+        "yaw_deg": 0,
+        "max_joint_cm": 55.9
+      }
+    },
+    {
+      "group": "spotcheck_ground",
+      "file": 16133,
+      "path": "moves/ground/upper-body/kneeling-all-fours/mahistrol-cradle-upper-body-kneeling.glb",
+      "id_match": true,
+      "keyframes": 30,
+      "played_half_frames": 58,
+      "in_engine_csv": false,
+      "in_move_timing_csv": true,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "mahistrol-cradle-upper-body-kneeling",
+      "samples": 59,
+      "time_step_ok": true,
+      "loop_cm": 262.9,
+      "start_pelvis_m": [
+        0.08,
+        0.7,
+        0.04
+      ],
+      "end_pelvis_m": [
+        -0.49,
+        0.32,
+        1.9
+      ],
+      "start_posture": "kneeling/crouched upright",
+      "end_posture": "on side / transitional",
+      "start_closest_ref": {
+        "ref": "knee_12168",
+        "yaw_deg": 0,
+        "max_joint_cm": 8.8
+      },
+      "end_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 180,
+        "max_joint_cm": 76.9
+      }
+    },
+    {
+      "group": "spotcheck_ground",
+      "file": 16134,
+      "path": "moves/ground/upper-body/kneeling-all-fours/mahistrol-cradle-upper-body-kneeling-target.glb",
+      "id_match": true,
+      "keyframes": 30,
+      "played_half_frames": 58,
+      "in_engine_csv": false,
+      "in_move_timing_csv": true,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "mahistrol-cradle-upper-body-kneeling-target",
+      "samples": 59,
+      "time_step_ok": true,
+      "loop_cm": 208.7,
+      "start_pelvis_m": [
+        0.0,
+        0.47,
+        0.01
+      ],
+      "end_pelvis_m": [
+        0.75,
+        0.49,
+        -0.41
+      ],
+      "start_posture": "all fours (face down, raised)",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 0,
+        "max_joint_cm": 1.4
+      },
+      "end_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": -90,
+        "max_joint_cm": 99.3
+      }
+    },
+    {
+      "group": "spotcheck_ground",
+      "file": 16135,
+      "path": "moves/ground/upper-body/kneeling-all-fours/mahistrol-cradle-upper-body-kneeling-part-2.glb",
+      "id_match": true,
+      "keyframes": 7,
+      "played_half_frames": 12,
+      "in_engine_csv": false,
+      "in_move_timing_csv": true,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "mahistrol-cradle-upper-body-kneeling-part-2",
+      "samples": 13,
+      "time_step_ok": true,
+      "loop_cm": 0.0,
+      "start_pelvis_m": [
+        -0.5,
+        0.32,
+        1.9
+      ],
+      "end_pelvis_m": [
+        -0.5,
+        0.32,
+        1.9
+      ],
+      "start_posture": "on side / transitional",
+      "end_posture": "on side / transitional",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 180,
+        "max_joint_cm": 77.6
+      },
+      "end_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": 180,
+        "max_joint_cm": 77.6
+      }
+    },
+    {
+      "group": "spotcheck_ground",
+      "file": 16136,
+      "path": "moves/ground/upper-body/kneeling-all-fours/mahistrol-cradle-upper-body-kneeling-part-2-target.glb",
+      "id_match": true,
+      "keyframes": 7,
+      "played_half_frames": 12,
+      "in_engine_csv": false,
+      "in_move_timing_csv": true,
+      "in_file_map": false,
+      "in_catalog": true,
+      "catalog_id": "mahistrol-cradle-upper-body-kneeling-part-2-target",
+      "samples": 13,
+      "time_step_ok": true,
+      "loop_cm": 4.9,
+      "start_pelvis_m": [
+        0.75,
+        0.49,
+        -0.42
+      ],
+      "end_pelvis_m": [
+        0.75,
+        0.49,
+        -0.42
+      ],
+      "start_posture": "face up",
+      "end_posture": "face up",
+      "start_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": -90,
+        "max_joint_cm": 98.3
+      },
+      "end_closest_ref": {
+        "ref": "sitD_12227",
+        "yaw_deg": -90,
+        "max_joint_cm": 99.2
+      }
+    }
+  ]
+}

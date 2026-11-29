@@ -116,11 +116,13 @@ The rules **[Confirmed]**:
 - **Tap-out:** at a wrench, the held wrestler submits when the targeted joint's stamina is at **0** and his Spirit is **90 or less**.
 - **Joint damage per wrench** = the record's value + the **submission skill** matrix (attacker's skill vs defender's). Parameters play no part.
 - **Escape:** a timer based on the attacker's Spirit and the held wrestler's Spirit and health.
-- **Offense** only adds health damage. Lower health gives a **longer** escape countdown in the next hold, because the formula subtracts health. The countdown is set once when a hold starts, so damage from that hold's own wrenches doesn't change it.
+- **Offense** only adds health damage per wrench, which lowers the held wrestler's health and so shortens his escape timer.
 
-**Resolved 2026-11-24** (decision log §28): the formula governs. An earlier
-version of this section said lower health shortens the escape timer; that
-contradicted the confirmed formula and has been corrected.
+**Unresolved contradiction:** the escape formula in DAMAGE-SYSTEM.md §7
+subtracts health, so lower health gives a **longer initial countdown**, contrary
+to the sentence above. It also initializes on hold entry; repeated health damage
+does not by itself specify a timer recalculation. Retain the formula and flag
+the wording rather than changing either behavior by assumption.
 
 So the order of influence the tests found still holds:
 

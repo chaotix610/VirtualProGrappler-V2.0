@@ -10,7 +10,7 @@ import type { ClipLibrary } from "./animation";
 import type { CombatTimers } from "./combatTimers";
 import { rotate } from "./geometry";
 import type { Match } from "./Match";
-import { endPosture, endState } from "./reactionRules";
+import { endState } from "./reactionRules";
 import type { StateRegistry } from "./stateRegistry";
 import { lyingEntryChance } from "./timerRules";
 import type { TimerCondition } from "./timerRules";
@@ -22,13 +22,12 @@ export interface RecoveryPlayback {
   readonly rootMotion: boolean;
 }
 
+export type RecoverySequence = readonly [RecoveryPlayback, ...RecoveryPlayback[]];
+
 export interface StunPlayback {
   readonly waiting: RecoveryPlayback;
   readonly recovering: RecoveryPlayback;
 }
-
-/** One finishing clip, or ordered phases played as steps of the same leaf (Blueprint §4.2). */
-export type RecoveryPhases = RecoveryPlayback | readonly RecoveryPlayback[];
 
 export interface LyingContext {
   readonly lastDamage: number;
@@ -54,13 +53,8 @@ export interface RecoveryOptions {
   readonly condition: (w: Wrestler) => TimerCondition;
   /** Null explicitly reports unavailable source/configuration; it never selects a fallback. */
   readonly stunPlayback: (w: Wrestler, match: Match) => StunPlayback | null;
-  /**
-   * `entryCode` is the end code of the clip that put him in 49 (MOVE-SYSTEM §6.3), captured on real entry
-   * before any recovery clip replaces it; null when no clip was playing.
-   */
-  readonly lyingPlayback: (w: Wrestler, match: Match, entryCode: number | null) => RecoveryPlayback | null;
-  /** Every phase must finish. Each phase end applies its end turn, lying flags and location; the last also its end state. */
-  readonly recoveryPlayback: (w: Wrestler, state: 79 | 153, match: Match) => RecoveryPhases | null;
+  readonly lyingPlayback: (w: Wrestler, match: Match) => RecoveryPlayback | null;
+  readonly recoveryPlayback: (w: Wrestler, state: 79 | 153, match: Match) => RecoveryPlayback | RecoverySequence | null;
   readonly lyingContext: (w: Wrestler, match: Match) => LyingContext | null;
   readonly treeOfWoeStrong: (w: Wrestler, match: Match) => boolean | null;
   readonly selectGetUp: (w: Wrestler, match: Match) => 79 | 153 | null;
@@ -81,16 +75,14 @@ interface RecoveryInstance {
   timerReady: boolean;
   entrySuccessPending: boolean;
   knockedFlat: boolean;
-  entryCode: number | null;
-  /** Get-up/mat-roll phases still to play after the current one. */
-  queue: AnimationPlayer[];
+  remainingPhases: AnimationPlayer[];
 }
 
 /** Blueprint §7: states own transitions; clocks tick later in the wrestler's timer region. */
 export class Recovery {
   private readonly active = new WeakMap<Wrestler, RecoveryInstance>();
   private readonly processedAt = new WeakMap<Wrestler, number>();
-  private readonly prepared = new WeakMap<Wrestler, { state: 79 | 153; players: readonly AnimationPlayer[] }>();
+  private readonly prepared = new WeakMap<Wrestler, { state: 79 | 153; players: AnimationPlayer[] }>();
 
   constructor(private readonly options: RecoveryOptions) {
     for (const [id, name] of [[50, "dazed"], [51, "doubled over"], [52, "tree of woe"]] as const) {
@@ -111,8 +103,7 @@ export class Recovery {
     if (!w.body) throw new Error("Recovery states require a body");
     const instance: RecoveryInstance = {
       gap: null, stun: null, animationReady: false, timerReady: false,
-      entrySuccessPending: false, knockedFlat: w.prevState === 46 || w.prevState === 47,
-      entryCode: w.body.animation?.clip.endCode ?? null, queue: [],
+      entrySuccessPending: false, knockedFlat: w.prevState === 46 || w.prevState === 47, remainingPhases: [],
     };
     this.active.set(w, instance);
     if (w.state === 49) {
@@ -160,7 +151,7 @@ export class Recovery {
       instance.timerReady = true;
     }
     if (!instance.animationReady) {
-      const playback = this.options.lyingPlayback(w, match, instance.entryCode);
+      const playback = this.options.lyingPlayback(w, match);
       if (!playback) return this.missing(w, instance, "lying animation", match);
       this.play(w, this.player(playback));
       instance.animationReady = true;
@@ -184,8 +175,9 @@ export class Recovery {
       const players = prepared?.state === w.state ? prepared.players : this.recoveryPlayers(w, w.state, instance, match);
       if (!players) return false;
       this.prepared.delete(w);
-      instance.queue = players.slice(1);
-      this.play(w, players[0]);
+      const [first, ...remaining] = players;
+      this.play(w, first);
+      instance.remainingPhases = remaining;
       instance.animationReady = true;
     }
     instance.gap = null;
@@ -226,23 +218,18 @@ export class Recovery {
     const instance = this.instance(w);
     if (!this.initializeRecovery(w, instance, match)) return;
     if (w.state === 79 && this.options.gettingUpTaunt?.(w, match)) return;
-    if (!this.advance(w, match)) return;
-    const next = instance.queue.shift();
-    if (!next) { this.finish(w, match); return; }
-    // MOVE-SYSTEM §6.2: the end of every animation applies its end turn, lying flags and location code.
-    this.applyEnd(w);
-    match.setState(w, w.state, w.step + 1);
-    this.play(w, next);
+    if (this.advance(w, match)) this.finish(w, match, instance.remainingPhases.shift());
   }
 
   private recoveryPlayers(w: Wrestler, state: 79 | 153, instance: RecoveryInstance, match: Match): AnimationPlayer[] | null {
-    const plan = this.options.recoveryPlayback(w, state, match);
-    if (!plan) { this.missing(w, instance, "recovery animation", match); return null; }
-    const phases: readonly RecoveryPlayback[] = "file" in plan ? [plan] : plan;
-    if (!phases.length) throw new Error("A get-up or mat-roll plan needs at least one phase");
-    if (phases.some(phase => phase.loop)) throw new Error("A get-up or mat-roll animation must finish");
-    // Validate every phase before replacing the current pose.
-    return phases.map(phase => this.player(phase));
+    const playback = this.options.recoveryPlayback(w, state, match);
+    if (!playback) { this.missing(w, instance, "recovery animation", match); return null; }
+    const phases = "file" in playback ? [playback] : playback;
+    // Preflight the whole sequence before leaving the current pose.
+    return phases.map(phase => {
+      if (phase.loop) throw new Error("A get-up or mat-roll animation must finish");
+      return this.player(phase);
+    });
   }
 
   private player(playback: RecoveryPlayback): AnimationPlayer {
@@ -262,19 +249,20 @@ export class Recovery {
     return player.done;
   }
 
-  private finish(w: Wrestler, match: Match): void {
-    const next = endState(w.body!.animation!.clip.endCode);
-    if (next === w.state) throw new Error("A recovery animation must end in another leaf");
-    if (match.states.get(next).paired) throw new Error("Recovery completion requires an unpaired destination");
-    this.applyEnd(w);
-    match.setState(w, next);
-  }
-
-  private applyEnd(w: Wrestler): void {
+  private finish(w: Wrestler, match: Match, following?: AnimationPlayer): void {
     const body = w.body!, clip = body.animation!.clip;
+    const next = following ? w.state : endState(clip.endCode);
+    if (!following) {
+      if (next === w.state) throw new Error("A recovery animation must end in another leaf");
+      if (match.states.get(next).paired) throw new Error("Recovery completion requires an unpaired destination");
+    }
     body.yaw += clip.endTurn;
     body.loc.applyCode(clip.locationCode ?? 0, body.position);
-    w.posture = Object.freeze(endPosture(clip.endCode));
+    w.setEndPosture(clip.endCode);
+    if (following) {
+      match.setState(w, next, w.step + 1);
+      this.play(w, following);
+    } else match.setState(w, next);
   }
 
   private instance(w: Wrestler): RecoveryInstance {

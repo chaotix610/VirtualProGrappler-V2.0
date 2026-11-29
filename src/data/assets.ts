@@ -12,8 +12,12 @@
 
 const modules = import.meta.glob(
   [
-    "../../assets/**/*.{png,jpg,jpeg,webp,gif,svg,ico,ttf,woff,woff2,glb,mp3,ogg,wav}",
+    "../../assets/**/*.{png,jpg,jpeg,webp,gif,svg,ico,ttf,otf,woff,woff2,glb,mp3,ogg,wav}",
     "!../../assets/**/source/**",
+    // CHAR-D5: the legacy 2x AKI Man export is test-only regression evidence.
+    "!../../assets/characters/models/legacy/**",
+    // Modular creator library (3,149 lazy files) is served on demand via vite-creator-assets.
+    "!../../assets/characters/creator/**",
     // Extractor filenames containing # cannot be used as module specifiers.
     "!../../assets/**/*#*",
   ],

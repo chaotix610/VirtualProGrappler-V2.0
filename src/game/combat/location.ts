@@ -13,6 +13,9 @@ export const LOCATION = Object.freeze({
   BOX_2: 0x80, BOX_3: 0x100, CAGE_LADDER: 0x400, TURNBUCKLE: 0x800,
 });
 
+// CSV wall bands and body positions use arena-floor coordinates.
+export const MAT_HEIGHT = 90;
+
 export class Location {
   bits: number = LOCATION.RING;
   baseSide = 0;
@@ -34,11 +37,13 @@ export class Location {
   applyCode(code: number, base: Vec3): void {
     switch (code) {
       case 0: return;
-      case 1: this.bits = LOCATION.RING; base.y = 90; return;
+      case 1: this.bits = LOCATION.RING; base.y = MAT_HEIGHT; return;
       case 2: this.bits = LOCATION.FLOOR; base.y = 0; return;
-      case 3: this.bits = LOCATION.APRON; base.y = 90; return;
+      case 3: this.bits = LOCATION.APRON; base.y = MAT_HEIGHT; return;
+      // UNVERIFIED: Package H inc 2 D11, top-rope taunts stay perched.
+      case 4: this.bits = LOCATION.TURNBUCKLE; return;
       case 6: this.bits = LOCATION.CAGE_LADDER; return;
-      case 7: this.bits = LOCATION.AREA_7; base.y = 90; return;
+      case 7: this.bits = LOCATION.AREA_7; base.y = MAT_HEIGHT; return;
       default: throw new Error(`Unspecified animation location code: ${code}`);
     }
   }

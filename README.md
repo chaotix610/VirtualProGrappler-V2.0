@@ -58,7 +58,7 @@ possible.
 │   └── ui/               Fonts, audio, controller textures, and artwork
 ├── docs/                 Design notes and implementation documentation
 │   ├── animations/       Animation catalog and workflow notes
-│   ├── characters/       Character documentation (empty locally; not in Git)
+│   ├── characters/       Character cleanup plan and skinned-renderer rig packet
 │   ├── combat/           Combat, movement, moves, and reversal specifications
 │   ├── settings/         Save-system plan and storage contract
 │   ├── HANDOFF.md        Current status and next steps
@@ -91,25 +91,41 @@ the [handoff's Git note](docs/HANDOFF.md#validation-and-session-notes).
 
 ## Current State
 
-Updated **2026-11-27**. Start a future session with the
-[project handoff](docs/HANDOFF.md): current milestone status, source blockers,
-file map, validation baseline and next steps. The
-[implementation plan](docs/IMPLEMENTATION-PLAN.md) is one ordered queue of
-session-sized steps, each with prerequisites, a completion check and a
-recommended model and tools. Every session begins with its session-start
-steps, which include telling you when a different model is recommended. The
-queue adds local players/controller mapping, the Austin-vs.-AKI-Man match dev
-tool in RAW is WAR, and CPU development; these features are planned, not
-implemented. **BASE-01** repaired the 14 failing unit tests. The [DEV-01 fixture contract](docs/combat/match-dev-tool.md) is complete.
-**CHAR-01** rebuilt AKI Man on Austin’s rig; **DEV-04** (skeleton/mesh binding
-evidence) is next. The six combat documents specify
-intended behavior, including handlers still on the queue.
+Reviewed **2026-11-29**. Start a future session with the
+[project handoff](docs/HANDOFF.md): current milestone status, verified baseline,
+file map, remaining explicit gaps and next directions. All ten combat work
+packages (**A–J**) plus **Wave 1–3** milestones in the
+[agent implementation plan](docs/IMPLEMENTATION-PLAN.md) are complete. The six
+combat documents specify intended behavior; their state lists still include
+unimplemented or hook-gated handlers beyond the completed vertical slices.
+
+Wave 4 Stage 1 adds shared configuration menus, the native 19-bone character
+creation and moveset editing core, and per-save wrestler persistence. Stage 2
+connects Character Editor and Production Singles to that foundation.
+[Wave 4 checkpoint](docs/combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 What runs today:
 
+- **Production Singles Mode (`Multi Play → Exhibition` & `Single Play → Single Match`):**
+  playable 1 vs. 1 matches with all **23 audited skinned wrestlers** (legal
+  mirrors, lazy 3D roster preview), P1 Human / P2 CPU (`Easy / Normal / Hard`)
+  or explicitly assigned **Controller 2** + optional **CPU vs. CPU** watch mode,
+  all **9 visible bundled arenas** across all 3 approved stage alignments (`RAW is
+  WAR` `B2`, `Royal Rumble` `B2-RR`, `Monday Nitro` `B2-NITRO`) plus **saved
+  custom arenas** with leased imported textures, full rules/start configuration
+  (Pinfall, Submission, Count-out `10/20/Off`, KO, Time Limit, Rope Break,
+  Pre-Bell Intro, Winner Taunt), live pause/rejoin/camera/audio controls,
+  sanitized asset/gap recovery, and compile-time removal of dev launchers from
+  production builds.
 - A data-driven main menu built from `data/ui/main-menu.json`.
 - A single main menu with Multi Play, Single Play, and Commissioner submenus.
-- A Commissioner Controls screen with remappable keyboard, mouse, gamepad button, and stick direction bindings, saved automatically in browser storage.
+- Arena Viewer, Arena Editor, Controls and Save Data share Retropix typography,
+  controller hints and preview styling. [Configuration Menus](docs/ui/configuration-menus.md)
+- A Commissioner Controls screen supporting **P1–P4 independent player slots**,
+  per-slot device assignment (`P1` Keyboard & Mouse default; `P2–P4` gamepad-only
+  with explicit disconnect rejoin and Standard Gamepad defaults), isolated device
+  capture, per-slot JSON export, and automatic browser persistence (**Workspace v5
+  / Format v4** with v1–v4 save and v1–v3 `.vpg` backup compatibility).
 - UI button texture support for D-pad, control stick, C-buttons, A, B, Z, Start, L, and R.
 - An Arena Viewer selection screen with arena preview images.
 - Babylon.js arena loading only after an arena is selected/opened.
@@ -125,127 +141,118 @@ What runs today:
   Exit action.
 - Layered menu music and menu sound cues.
 - Vite build/dev tooling and Vitest test setup.
-- A development combat sandbox with a fixed 30 Hz tick, seeded PCG32, four
-  virtual pads, input histories, HFSM transitions and controllable ring locomotion.
+- A development **Match Dev Tool** (root Main Menu action or `?match=1` in dev)
+  running **Steve Austin (P1) vs. AKI Man (P2)** inside the B2-aligned bundled
+  **RAW is WAR** arena with skinned 3D meshes, render-only N=3 cross-clip pose
+  blending, `0.01`-normalized per-model hit radii, split character/arena
+  lighting, elevated hard-cam presets + dev orbit toggle, P1 Start pause freeze,
+  Opponent Control (`Idle` / `Controller 2` / enabled `CPU` with session-only
+  `Easy / Normal / Hard` difficulty), authoritative **Match Director** singles
+  officiating (match clock, 12-update referee approach + `1/2/3` pin counts,
+  AKI shared 10/20 count-out warnings, KO/time-limit/draw arbitration, official
+  bell/count/result audio cues, and optional detached slot-`235` winner
+  presentation), independent Sound Effects & Background Music controls with
+  token-scoped audio ownership, Participant HUD, 9 selectable read-only Dev
+  Outputs panels, named-gap diagnostics, deterministic Reset, and confirmed Exit.
+- A development combat sandbox (`?combat=1` in dev) with a fixed 30 Hz tick,
+  seeded PCG32, four virtual pads, Single-pad plus **Local multiplayer (2)**
+  (with P2 `Idle / Controller 2 / CPU` + `Difficulty` in full strike preview)
+  and **Local multiplayer (4)** modes, input histories, HFSM transitions (**79
+  registered leaves**), controllable ring/apron/floor locomotion, and a
+  **Babylon.js skinned-mesh combat renderer** driving all 23 Austin-rig
+  character GLBs (including rebuilt `aki_man.glb`) via skeleton-exact
+  `0.01 m/unit` Form L local-channel retargeting, render-only N=3 cross-clip
+  pose blending, normalized per-model hit radii with deterministic pause-and-commit
+  live model swaps, key+fill PBR lighting, P1–P4 badges, per-player skeleton
+  fallback, and `Body.pose`-truth `Debug skeleton` / `Hit bounds` / `Focus lines`
+  overlay toggles (verified to **0.562 µm** max joint error in Chromium/WebGL
+  across **43/43** combat WebGL tests, **15/15** production Chromium
+  persistence/multiplayer tests, and **902/902** unit tests across 55 files).
 - A combat data inspector for resolved numeric slots, masters, records, timing
   and GLB joint samples, including explicit reports of source-data gaps.
-- A strike preview with weak/strong and running attacks, guard, paired counter
-  handlers, standing grapple defense (`107`), voluntary running Roll/Cartwheel
-  (`6`, slot `208`), live condition/Spirit/ring taunts and effect-dispatch counts;
-  missing selectors pause the preview.
-- Mat handlers for ground grapples (`70/71`), rollovers (`54/55`), pins
-  (`68/69`), submissions (`72/73`) and pin-type holds (`74/75`), including
-  escape timers, wrench damage and defeat callbacks. These are wired into the
-  preview, but setup/release/crawl selectors and the referee count remain hooks.
+- A strike/combat preview supporting weak/strong/running strikes, guard,
+  reviewed paired strike counters (`180` parry → Austin Punch; `15020/15021 → 15022/15023`
+  submission hold), front, back (`11909–11912`), and mat-side corner
+  (`11913/11914` front, `11917–11920` back) lock-ups with on-demand moves,
+  immediate defender-owned back reversals (`84/85/162`), `t9` front/corner
+  reversals (including `131/133` → new actor's slot `85`), and re-based
+  break-offs, standing grapple defense (`107`) and front-only paired grab
+  counters (`108/109`, `11858/11859` → `48/51`), voluntary running
+  Roll/Cartwheel (`6`, slot `208`) and running-`L` duck-around (`11850 → 11851`),
+  live condition/Spirit/ring, apron & top-rope taunts, and full repeatable
+  recovery (`49` lying table, `50/51/52` stun chains, two-phase `79` get-up).
+- Integrated mat gameplay: `12168` ground setup (`70/71`) into 4 Blender-verified
+  Austin/Rock ground moves on-demand (`236`, `238+319`, `240`, `246+322`),
+  4-approach `groundDrag` (`12326–12355`, `C-Left` entry → `continueWith` loop →
+  look-ahead rope stop & let-go returning to `70/71` kneel), 4-approach rollovers
+  (`54/55`), 4-approach manual pins (`68/69` with `entry → hold → kick-out/release`),
+  authoritative `MatchDirector` pin/submission officiating (including directed
+  immediate `74/75 → 48/49` release), immediate submission release (`72/73`),
+  `UNVERIFIED` `submissionCrawl = () => false` escape-mash stand-in, and approved
+  M8 conflict rules C1–C4. State `153` roll-away and unreviewed ground moves stay
+  explicitly gated.
+- Integrated ring-position gameplay (Milestone 9 Increments 1–3): six `C-Up`
+  ring/apron/floor transits (`110/111`, re-based via `AnimationPlayer.continueWith`),
+  inward-facing `11745` 1D apron track with L-path corner continuation and
+  outside floor walls, running slide-in (`155` → `11853`), whipped floor wall
+  crashes (`21`, `12005 → 12004/12003` with type-3 roll & type-4 stun),
+  over-the-top-rope falls (`112`, `12143/12144` ring → floor), corners
+  (`23/24`), Irish whips (`11/12 → 3 → 4` rebounds & counters `25/26`),
+  turnbuckle climbs (`10`) / perch (`12092`) / climb-downs / dives (`256–271`) /
+  taunts (`233/234`), tree of woe (`62/63 → 52`), apron lock-ups (`kind-8`
+  `11921–11924` & `kind-4` `11925–11928`, apron attempts `11902/11903`, slots
+  `145–152` & immediate `148/152` counters), and shared apron grapples
+  (`134/135`, `156/157` slot `154`).
 
-Multi Play and Single Play submenus are navigable, but their game modes are not implemented yet. Options currently contains Save Data. There are no playable wrestling matches yet.
+- Multi Play → **Exhibition** (`Single Match` live; Tag/Triple Threat/Handicap/Cage Planned) and Single Play → **Single Match** launch playable production 1 vs. 1 matches (Championship and Survival stay clearly signaled as Planned). Options contains Save Data with Exhibition W-L-D & match-history summaries.
 
-The save foundation, arena/backup and imported-texture milestones **S1–S3 are
-implemented**. Startup creates a local save and migrates legacy controls/audio
-once. Global preferences stay the same when switching saves; custom arenas,
-recovery drafts and imported images belong to the selected save. One tab owns
-durable writes; other tabs or blocked storage use a labeled temporary session
-with backup export available. See the
-[storage contract](docs/settings/save-storage.md) and
-[save-system plan](docs/settings/save-file-plan.md). Created wrestlers and
-progress are integrated with their future features (S4–S5).
+The save foundation, arena backups, imported textures, wrestler persistence and
+**S5-alpha Exhibition progress** (**S1–S4 + S5-alpha**, **Workspace v5 / `.vpg` Format v4**)
+are implemented and verified in Chromium. Startup creates a local save and
+migrates legacy workspaces cleanly (`v1–v4 → v5` on `DATABASE_VERSION = 2`).
+Global preferences stay the same when switching saves; custom arenas, recovery
+drafts, imported images, wrestlers, bundled wrestler edits and Exhibition W-L-D / bounded 50-match history belong
+to the selected save (with non-blocking `Retry Saving` on write failure,
+excluding `CPU vs. CPU`, dev tools, and abandoned runs). One tab owns durable
+writes; other tabs or blocked storage use a labeled temporary session with
+backup export available. See the
+[storage contract](docs/settings/save-storage.md),
+[save-system plan](docs/settings/save-file-plan.md), and
+[Persistence S4/S5 specification](docs/settings/PERSISTENCE-S4-S5-SPEC.md).
+Character Editor and the custom wrestler roster in Singles are Stage 2 work.
+Championship and Survival progression are Full S5 work.
 
-Combat implementation starts with [HFSM-BLUEPRINT.md](docs/combat/HFSM-BLUEPRINT.md),
-especially its build order (§10). The
-[kickoff decisions and open questions](docs/combat/IMPLEMENTATION-DECISIONS.md)
-record the agreed input/movement rules, milestones 1–3 file plan and data-loading
-gaps. The tick/input foundation, ring locomotion, live condition/Spirit/ring
-taunts (milestone 6) and lock-up/grapple reversals and defenses (milestone 7) are
-implemented under `src/game/combat/`. Strike, reaction, guard and counter handlers
-are wired into the development sandbox. A Blender review supplied visually inferred
-placement for 19 of the preview roster's 20 strike-counter receiver files.
-The user-approved 15021 overlap compromise and derived 15023 hold placement
-are in the catalog, and their real-clip handoff passes headlessly and through
-real virtual-pad input in automated development Chromium/WebGL (see the
-[placement review](docs/animations/strike-counter-placement-review.md)).
-The grappling and reversal modules register the solo attempt (80), lock-up
-(81/82), paired move (85/86) with `t9` front-reversal swaps, grapple block (107),
-paired grab counter (108/109) and running Roll/Cartwheel (6), with numeric move
-selection, pick clocks, reversal rolls/variants and release hooks.
-The in-ring front lock-up now uses user-approved `UNVERIFIED` stand-ins
-from the [grapple source packet](docs/animations/grapple-source-packet.md):
-a mesh-calibrated contact band, the 11905/11906 loop at 0.63 m / 180°,
-six-update positioning and the 11907/11908 release. Back, turnbuckle and apron
-lock-ups, lock-up options and grab-counter placement still report their gaps.
-The timer/recovery module implements stun/get-up formulas, sampled-input
-mashing and handlers 49–52, 79 and 153. In-ring recovery now uses
-user-approved `UNVERIFIED` stand-ins from the
-[recovery source packet](docs/animations/recovery-source-packet.md): dazed and
-doubled-over stun clips, lying poses chosen by end code and a two-phase get-up
-(lying → kneel by posture, then kneel → standing). The same review found that
-research end turns rotate opposite to the GLBs; the data adapter now negates
-them. Tree of woe (52) and state 153 still report gaps. Milestone 5 remains
-incomplete while those rules and the other lock-up variants are missing.
-Milestone 8's mat core now implements ground move selection and Spirit-only
-reversals, pin kick-out and submission escape timers, 31-update wrench damage,
-tap-out checks and rope-contact checks. Its four cross-spec rule questions
-were settled on 2026-11-24: below-zero kick-out/escape, the submission health
-formula, rope contact, and only a wrestler lying in 49 as a ground-grapple or
-rollover target. Its fixture tests exercise these paths; missing production
-selectors keep the milestone incomplete. The director and CPU remain hooks.
+Combat implementation follows [HFSM-BLUEPRINT.md](docs/combat/HFSM-BLUEPRINT.md)
+(§10 build order) and the
+[implementation decisions](docs/combat/IMPLEMENTATION-DECISIONS.md) (§1 settled
+rules, §4 open gaps, §§5–36 dated checkpoints). Blender 5.0.1 source-evidence
+packets under `docs/animations/` and `docs/characters/` document the reviewed
+placements, timing stand-ins, multi-stage arena alignments (`RAW is WAR`,
+`Royal Rumble`, `Monday Nitro`), Austin-rig retargeting, cross-clip blending,
+and ground-drag/mat-gap continuity measurements.
 
-Open **Combat sandbox** from its development shortcut or append `?combat=1` to
-the development URL. Its seed reset, pause and single-update controls expose
-the tick order and virtual pad words. Choose **Load ring locomotion** to walk,
-run, cycle focus and rebound off the ropes. **Inspect combat data** opens the
-roster/slot inspector and loads selected clip samples on demand. Outside-ring
-movement, climbing and dives are reserved for milestone 9.
+Open **Match Dev Tool** (`?match=1` in dev) or **Combat sandbox** (`?combat=1`
+in dev) from the development root menu shortcuts (both are compiled out of
+production builds via `import.meta.env.DEV`). The sandbox's seed reset,
+pause, and single-update controls expose the tick order and virtual pad words.
+Choose **Load ring locomotion** to test ring/apron/floor movement, transits,
+focus and rebounds, **Inspect combat data** to inspect resolved slots and sample
+clips, or **Load strike preview** to drive the full 79-leaf combat sandbox
+(The Rock, Steve Austin, Undertaker, Kane). Unsupported variants and unreviewed
+placements stop with an explicit named gap instead of guessing; Reset restarts
+the probe.
 
-**Load strike preview** loads the first four roster profiles. Tap/hold B chooses
-weak/strong strikes; D-pad/A select variants; R guards while standing; B strikes
-while running; tilting the stick taunts (27, or 28 toward a corner; holding down
-10 updates kneels via 12168). Tap/hold A starts a weak/strong grab. One that connects
-forms the front lock-up: after six positioning updates, A/B ± D-pad picks a
-front-table move, and R or the pick clock releases. A+B during an ordinary grab
-follows the strike path; the ground chooser supports Special! steals when
-its required setup is supplied.
-Switch the Human pad to control another wrestler. Austin uses his own model
-for hit bounds. The sandbox uses AKI Man's model for The Rock, Undertaker and
-Kane. The preview runs milestone 6's live health, max health,
-joint stamina, held-limb hurt locomotion/guard, bleeding/KO, Spirit/Special! and
-taunt states, displaying per-wrestler condition values in the pad cards. Automatic linked strikes retain their
-selected moveset and use the normal hit test. Stunned and lying wrestlers
-recover on their timers and return to control; a tilted stick keeps a lying
-wrestler down, and Stick while getting up taunts. Available hold continuations now
-play through the mat module, with the approved immediate release, rope crawl and a
-preview-only referee count. Standing A less than 100 units from the focused
-opponent lying in 49 in the same area enters a ground grapple: the attacker bends
-over (12168) while sliding to the start spot for that end and posture, then the
-slot's move plays. C-Left takes the same setup into a rollover, or pauses at the
-missing drag if still held. A wrestler already getting up or rolling away gets an
-ordinary grab attempt.
-Grabbing a wrestler with his back turned forms the back hold: A/B ± D-pad
-picks a back grapple, R or the clock releases, and a won reversal plays the
-defender's back counter. A front reversal that links into a back grapple now
-plays it (with a visible handoff pop, a known limitation). Corner and apron
-lock-ups, lock-up options and the tree of woe pause at their missing selectors. The pause message names the missing choice. Reset
-restarts it.
-Counter playback uses the catalog's reviewed
-placement; missing receiver placement is reported explicitly. The approved
-15021/15023 counter plays into its hold with real clips; its handoff test
-checks the clips' authored pose jump exactly. The separate combat browser gate
-also checks the reviewed parry and hold transforms, one-time counter effects,
-the front lock-up's positioning, release and move start, the receiver's
-get-up to standing, a ground grapple into its submission hold and release,
-the rollover, and absence of runtime/network failures.
-
-Latest run, **2026-11-24**: **511** unit tests in **41 files**, 497 passing.
-The 14 failures come from uncommitted arena/data edits outside combat.
-Typecheck and a temporary-output production build pass. The separate package-F
-development Chromium gate (two specs) also passes; validation details are recorded in the
-[handoff](docs/HANDOFF.md#validation-and-session-notes).
-Arena save/reload/clean-profile restore,
-imported textures and WebGL loading pass in Chromium. The combat renderer gate
-proves debug-skeleton playback, not skinned-mesh alignment. Milestones 1–3, 6
-and the milestone-7 reversal slice
-are implemented; 4, 5 and 8 remain incomplete. Ring-position handlers and
-apron/top-rope taunts follow with milestone 9; winner taunts, CPU and director
-behavior await their specifications/integration.
+Wave 3 baseline, **2026-11-29** (`chaotix610/coordinate-project-implementation`):
+**1,052** passing unit tests in **61 files**, `npm run typecheck`, a temporary
+production Vite build outside tracked `dist/` (verified zero dev chunks and zero
+eager Babylon/combat/roster modules in the entry graph), **22/22** passing
+production Chromium/WebGL tests (all 15 S1–S3/multiplayer + 4 Production Singles
++ 3 S5-alpha progress tests), and **43/43** passing real-input development
+Chromium/WebGL combat tests (`npm run test:browser:combat`; recorded in the
+[handoff](docs/HANDOFF.md#validation-and-session-notes)). Character Editor,
+Championship/Survival + Full S5, multi-man/tag rules, `BLEND-D9`
+posture-flip / paired push-out triage, and remaining source-evidence combat
+slices remain future work.
 
 ## Menus and Tools
 

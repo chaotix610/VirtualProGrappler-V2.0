@@ -6,55 +6,118 @@
  * module participates in the larger data → rules → presentation pipeline.
  */
 import type { ClipLibrary } from "@/game/combat/animation";
-import { CombatCondition } from "@/game/combat/condition";
+import { availableAttack } from "@/game/combat/attackSelection";
+import type { AttackMove } from "@/game/combat/attackSelection";
+import { BODY_RADIUS } from "@/game/combat/collision";
+import { CombatCondition, type ConfirmedHitEvent } from "@/game/combat/condition";
 import { CombatTimers } from "@/game/combat/combatTimers";
-import { FrontLockup } from "@/game/combat/frontLockup";
+import type { Engagement } from "@/game/combat/Engagement";
+import { apronHold, apronLockupPosition, clampLockupTravel, cornerLockupPosition, frontLockupPosition, grabContacts, inRingHold } from "@/game/combat/frontLockup";
+import { angleDifference, bearing, distance, heading } from "@/game/combat/geometry";
 import { Grapples } from "@/game/combat/grapples";
+import type { HoldBits } from "@/game/combat/grapples";
 import { lockupPick } from "@/game/combat/grappleRules";
+import type { LockupMoveChoice } from "@/game/combat/grappleRules";
 import type { RegionHooks } from "@/game/combat/hooks";
 import { Locomotion } from "@/game/combat/locomotion";
+import { PositionPairs } from "@/game/combat/positionPairs";
 import type { Match } from "@/game/combat/Match";
-import { Mat } from "@/game/combat/mat";
-import { PickUp } from "@/game/combat/pickUp";
-import { groundDragPlan, groundSetupPlan, immediateMatRelease, lyingEntryCode, pickUpPlan, rolloverPlan, ropeCrawl, sandboxRefereeCount } from "@/game/combat/matSelection";
-import { PICK_UP_ROLL_MAX_HEALTH, pickUpReversalChance } from "@/game/combat/reversalRules";
+import { Mat, type MatOptions } from "@/game/combat/mat";
+import { GROUND_GRAPPLE_RANGE } from "@/game/combat/matRules";
+import type { RefereeCount } from "@/game/combat/matRules";
 import type { PairedMoveOptions } from "@/game/combat/pairedMoves";
 import { Recovery } from "@/game/combat/recovery";
-import { RecoverySelection } from "@/game/combat/recoverySelection";
+import { GIANT_WEIGHT_CLASS } from "@/game/combat/reversalRules";
 import { Reversals } from "@/game/combat/reversals";
 import { CombatSpirit } from "@/game/combat/spirit";
 import { StrikeCombat } from "@/game/combat/strikeCombat";
+import { runningAt } from "@/game/combat/strikeGeometry";
 import { Taunts } from "@/game/combat/taunts";
+import { Turnbuckle } from "@/game/combat/turnbuckle";
+import { STATE } from "@/game/combat/types";
 import type { Wrestler } from "@/game/combat/Wrestler";
 import { combatCatalog } from "@/data/combat/catalog";
-import type { ClipBytes } from "@/data/combat/animations";
-import { loadModelHitRadii } from "@/data/combat/hitRadii";
-import { groundClipConfig, pickUpConfig } from "@/data/combat/ground";
-import { frontLockupConfig } from "@/data/combat/lockup";
-import { recoveryClipConfig } from "@/data/combat/recovery";
+import { clipDefinition, clipGap } from "@/data/combat/animations";
+import { frontGrappleClips } from "@/data/combat/frontGrappleClips";
+import type { FrontClipGap } from "@/data/combat/frontGrappleClips";
+import { groundGrappleClips } from "@/data/combat/groundGrappleClips";
+import { directedMatReleasePlayback, groundDragPlayback, groundSetupPlayback, matReleasePlayback, pinCoverPlayback, rolloverPlayback } from "@/data/combat/matPlayback";
+import type { ActiveMoveIdentity } from "@/data/combat/types";
 import { movementData, ringGeometry } from "@/data/combat/movement";
 
-export type WrestlerHitRadii = (wrestler:Wrestler)=>readonly number[];
-
-/** Model assignments for the sandbox's reference roster. */
-export async function loadSandboxHitRadii(bytes?:ClipBytes):Promise<WrestlerHitRadii> {
-  const [austin,akiMan]=await Promise.all([
-    loadModelHitRadii("assets/characters/models/steve_austin.glb",bytes),
-    loadModelHitRadii("assets/characters/models/aki_man.glb",bytes),
-  ]);
-  // The sandbox already uses AKI Man as a stand-in for wrestlers with no bundled model.
-  const byId=new Map([
-    ["steve-austin",austin],["the-rock",akiMan],["undertaker",akiMan],["kane",akiMan],
-  ]);
-  return wrestler=>{
-    const id=wrestler.profile?.id;
-    const radii=id && byId.get(id);
-    if(!radii)throw new Error(`No sandbox hit model for ${id ?? "unidentified wrestler"}`);
-    return radii;
-  };
+// UNVERIFIED: HFSM-BLUEPRINT §5.3 and back-corner-counter-packet §7.1–2, 7–9.
+// Each hold selects its reviewed shared loop and optional paired release.
+const FRONT_LOCKUP = { loop: [11905,11906], release: [11907,11908] } as const;
+const BACK_LOCKUP = { loop: [11909,11910], release: [11911,11912] } as const;
+const CORNER_FRONT_LOCKUP = { loop: [11913,11914], release: null } as const;
+const CORNER_BACK_LOCKUP = { loop: [11917,11918], release: [11919,11920] } as const;
+// UNVERIFIED: apron-lockup-m9-packet §8.1–3, surface-specific shared pairs.
+const RING_TO_APRON_LOCKUP = { loop: [11921,11922], release: [11923,11924], followThrough: undefined } as const;
+const APRON_TO_RING_LOCKUP = { loop: [11925,11926], release: [11927,11928], followThrough: 12559 } as const;
+function lockupFiles(hold: Readonly<HoldBits>) {
+  if (hold.defenderOnApron) return RING_TO_APRON_LOCKUP;
+  if (hold.attackerOnApron) return APRON_TO_RING_LOCKUP;
+  if (hold.turnbuckle) return hold.back ? CORNER_BACK_LOCKUP : CORNER_FRONT_LOCKUP;
+  return hold.back ? BACK_LOCKUP : FRONT_LOCKUP;
 }
 
-/** Development probe: wires live condition, Spirit, taunts, the front and back lock-up slices, recovery, the approved hold release/crawl stand-ins and the ground grapple/rollover slice; pauses at missing mat/position choices and at a fall. */
+type HitKind = "strike" | "paired" | "dive" | "wrench";
+export type CombatEffect =
+  | (ConfirmedHitEvent & { readonly kind: HitKind })
+  | { readonly kind: "block"; readonly tick: number; readonly target: number };
+
+export interface StrikePreviewHooks {
+  readonly onEffect?: (effect: CombatEffect) => void;
+  readonly refereeCount?: MatOptions["refereeCount"];
+  readonly onDefeat?: MatOptions["onDefeat"];
+  readonly pinAllowed?: MatOptions["pinAllowed"];
+  readonly submissionAllowed?: MatOptions["submissionAllowed"];
+  readonly ropeBreakEnabled?: MatOptions["ropeBreakEnabled"];
+  readonly releasePlayback?: MatOptions["releasePlayback"];
+  /** DIR-D1: use directedMatReleasePlayback when releasePlayback is omitted. */
+  readonly directed?: boolean;
+  readonly groundDrag?: MatOptions["groundDrag"];
+  readonly submissionCrawl?: MatOptions["submissionCrawl"];
+  readonly onGap?: (gap: CombatGap) => void;
+}
+
+interface ClipFailure {
+  readonly file: number;
+  readonly path: string | null;
+  readonly dependency: string;
+  readonly error: string;
+}
+
+export interface CombatGap {
+  readonly reason: string;
+  readonly participant: number | null;
+  readonly state: number | null;
+  readonly frame: number | null;
+  readonly move: ActiveMoveIdentity | null;
+  readonly clip: number | null;
+  readonly path: string | null;
+  readonly dependency: string | null;
+  readonly error: string | null;
+}
+
+function clipPath(file: number): string | null {
+  return clipGap(file) ? null : clipDefinition(file).path;
+}
+
+function atHead(actor: Wrestler, target: Wrestler): boolean {
+  const actorPelvis = actor.body!.pelvis;
+  const joints = target.body!.joints;
+  const head = joints[4];
+  const feet = { x: (joints[7].x + joints[14].x) / 2, z: (joints[7].z + joints[14].z) / 2 };
+  const dHead = distance(actorPelvis, head);
+  const dFeet = distance(actorPelvis, feet);
+  if (Math.abs(dHead - dFeet) > 1e-6) return dHead < dFeet;
+  const forward = heading(target.body!.yaw);
+  const targetPelvis = target.body!.pelvis;
+  return (actorPelvis.x - targetPelvis.x) * forward.x + (actorPelvis.z - targetPelvis.z) * forward.z >= 0;
+}
+
+/** Development probe for live combat; pauses at missing move and state selectors. */
 export class StrikePreview {
   readonly spirit:CombatSpirit;
   readonly condition:CombatCondition;
@@ -64,12 +127,12 @@ export class StrikePreview {
   readonly taunts:Taunts;
   readonly combat:StrikeCombat;
   readonly recovery:Recovery;
-  readonly recoverySelection:RecoverySelection;
   readonly reversals:Reversals;
   readonly grapples:Grapples;
-  readonly lockup:FrontLockup;
   readonly mat:Mat;
-  readonly pickUp:PickUp;
+  readonly positionPairs: PositionPairs;
+  readonly turnbuckle: Turnbuckle;
+  readonly directed: boolean;
   handoff:number|null=null;
   handoffState:number|null=null;
   nextSlot:number|null=null;
@@ -79,12 +142,36 @@ export class StrikePreview {
   wrenchEffects=0;
   blockEffects=0;
   freshCuts=0;
+  sandboxRefereeCount:RefereeCount|null=null;
+  private readonly onGap?: (gap: CombatGap) => void;
+  private hitKind: HitKind = "wrench";
+  private gap: CombatGap | null = null;
+  private readonly clipFailures = new WeakMap<object, ClipFailure>();
+  private readonly selectedMoves = new WeakMap<Engagement, ActiveMoveIdentity>();
+  private readonly loadingMoves=new Set<object>();
+  private readonly moveLoads=new WeakMap<Engagement,{slot:number;result:"loading"|FrontClipGap|null}>();
+  private readonly groundLoads=new WeakMap<Engagement,{result:"loading"|"missing"|null}>();
+  private readonly positionalLoads = new Map<number, { status: "loading" | "ready" | "missing" }>();
+  private readonly apronTaunts = new WeakMap<Wrestler, number>();
+  private readonly treeStrength = new WeakMap<Wrestler, boolean>();
 
-  constructor(clips:ClipLibrary,radii:WrestlerHitRadii,placement:PairedMoveOptions["placement"]) {
+  /**
+   * `radii(w)` returns each participant's fixed model hit radii for the
+   * current update (CHAR-D2); single strikes and dives read both actors.
+   */
+  constructor(clips:ClipLibrary,radii:(w:Wrestler)=>readonly number[],placement:PairedMoveOptions["placement"],
+    private readonly loadMoveClips: (files:readonly number[])=>Promise<void> = async files=>{
+      for(const file of files)clips.get(file);
+    },
+    hooks: StrikePreviewHooks = {},
+  ) {
+    this.directed = Boolean(hooks.directed);
+    this.onGap = hooks.onGap;
     this.spirit=new CombatSpirit();
     this.condition=new CombatCondition({
       spirit:this.spirit,
       isSpecialSlot:slot=>Boolean(combatCatalog.slots.get(slot)?.special),
+      onDamage: hooks.onEffect && (event => hooks.onEffect?.(Object.freeze({ ...event, kind: this.hitKind }))),
     });
     const timerCondition=(w:Wrestler)=>this.condition.timerCondition(w);
     this.timers=new CombatTimers(timerCondition);
@@ -97,6 +184,10 @@ export class StrikePreview {
       data:movementData,geometry:ringGeometry,clips,
       injury:w=>this.condition.injury(w),
       standingUpdate:w=>this.timers.standingUpdate(w),
+      startPositionalStun:w=>this.timers.startStun(w,{type:2}),
+      startWallCrashStun:w=>this.timers.startStun(w,{type:4}),
+      positionalStunRemaining:w=>this.timers.snapshot(w).stun,
+      missingPosition:(w,gap)=>this.stop(w,`Missing ${gap}`),
     });
     this.taunts=new Taunts({
       states:this.motion.states,clips,catalog:combatCatalog,
@@ -104,13 +195,44 @@ export class StrikePreview {
       inCorner:w=>this.motion.inCorner(w),
       afterUpdate:(w,m)=>this.motion.physics(w,m),
     });
-    // UNVERIFIED: HFSM-BLUEPRINT §§7.1–7.2: approved package-E selectors; tree of woe (52) and 153 keep their gaps.
-    const select=this.recoverySelection=new RecoverySelection(recoveryClipConfig);
     this.recovery=new Recovery({states:this.motion.states,clips,timers:this.timers,condition:timerCondition,
-      stunPlayback:w=>select.stun(w),lyingPlayback:(w,_m,code)=>select.lying(lyingEntryCode(code,w.posture)),recoveryPlayback:(w,state)=>select.getUp(w,state),
-      lyingContext:w=>this.condition.lyingContext(w),treeOfWoeStrong:()=>null,selectGetUp:()=>select.selectGetUp(),
-      blockers:(w,m)=>select.blockers(w,m),
-      forceFifteen:()=>select.forceFifteen(),prepareLyingEntrySuccess:()=>select.lyingEntrySuccess(),
+      stunPlayback:w=>{
+        // UNVERIFIED: HFSM-BLUEPRINT §7.1: style A for dazed; one-shot hold for doubled over.
+        if(w.state===50)return {
+          waiting:{file:12556,loop:true,rootMotion:false},recovering:{file:12557,loop:false,rootMotion:true},
+        };
+        if(w.state===51)return {
+          waiting:{file:12562,loop:false,rootMotion:false},recovering:{file:12563,loop:false,rootMotion:false},
+        };
+        return { waiting:{file:12076,loop:true,rootMotion:false},recovering:{file:12081,loop:false,rootMotion:true} };
+      },
+      lyingPlayback:w=>{
+        // UNVERIFIED: HFSM-BLUEPRINT §7.2: pose loop; posture fallback for synthetic entries.
+        const code=w.lastEndCode ?? -1;
+        const fallback=w.posture.sitting ? (w.posture.faceDown ? 12227 : 12202) : (w.posture.faceDown ? 12521 : 12520);
+        const file=code>=20 && code<=43 ? 12877+(code-20) : [12202,12227,12520,12521][code-44] ?? fallback;
+        return {file,loop:true,rootMotion:false};
+      },
+      recoveryPlayback:(w,state)=>{
+        if(state===153)return null; // Roll-away travel and exit are unresolved.
+        // UNVERIFIED: HFSM-BLUEPRINT §7.2: posture-to-kneel clip, then kneel-to-stand.
+        const file=w.posture.sitting ? (w.posture.faceDown ? 12245 : 12220) : (w.posture.faceDown ? 12158 : 12153);
+        return [{file,loop:false,rootMotion:true},{file:12157,loop:false,rootMotion:true}];
+      },
+      lyingContext:w=>this.condition.lyingContext(w),treeOfWoeStrong:w=>this.treeStrength.get(w)??null,
+      // UNVERIFIED: HFSM-BLUEPRINT §7.2: 153 selection, the force-15 flag and the type-7 success action are untraced.
+      selectGetUp:()=>79,
+      forceFifteen:()=>false,
+      prepareLyingEntrySuccess:(w,m)=>()=>m.setState(w,78),
+      // UNVERIFIED: HFSM-BLUEPRINT §7.2: narrow world predicates for the get-up blockers.
+      blockers:(w,m)=>{
+        const others=m.wrestlers.filter(other=>other!==w && other.body?.available);
+        return {
+          obstructed:others.some(other=>distance(other.body!.pelvis,w.body!.pelvis)<=BODY_RADIUS),
+          opponentTaunting:others.some(other=>(other.state===27 || other.state===28) && other.body!.focus===w),
+          opponentRunningAtYou:others.some(other=>runningAt(other,w)),
+        };
+      },
       gettingUpTaunt:(w,m)=>this.taunts.requestGettingUp(w,m),
       missing:(w,gap,m)=>this.matGap(w,m,gap),
       afterUpdate:(w,m)=>{
@@ -127,47 +249,61 @@ export class StrikePreview {
         runningEvadeR:(w,m)=>this.reversals.requestRunningEvadeR(w,m),
         runningEvadeL:(w,m)=>this.reversals.requestRunningEvadeL(w,m),
       },
-      mat:{rollover:(w,m)=>this.mat.requestRollover(w,m),pickUp:(w,m)=>this.pickUp.request(w,m)},
+      mat:{rollover:(w,m)=>this.mat.requestRollover(w,m)},
       gettingUpTaunt:(w,m)=>this.taunts.requestGettingUp(w,m),
-      strikeDamage:(target,hit,match)=>{this.strikeEffects++;return this.condition.applyStrikeHit(target,hit,match);},
-      pairedDamage:(move,match)=>{this.pairedEffects++;this.condition.applyPairedHit(move,match);},
+      strikeDamage:(target,hit,match)=>{this.strikeEffects++;return this.hit("strike", () => this.condition.applyStrikeHit(target,hit,match));},
+      pairedDamage:(move,match)=>{this.pairedEffects++;this.hit("paired", () => this.condition.applyPairedHit(move,match));},
       receiverEnd:move=>this.timers.startStun(move.receiver,{type:2}),reactionEnd:w=>this.timers.startStun(w,{type:2}),
       freshCut:w=>{this.freshCuts++;this.condition.markBleeding(w);},
-      blockSpirit:w=>{this.blockEffects++;this.condition.blockSpirit(w);},
+      blockSpirit:(w,_amount,match)=>{
+        this.blockEffects++;this.condition.blockSpirit(w);
+        hooks.onEffect?.(Object.freeze({ kind:"block", tick:match.tick, target:w.index }));
+      },
       tauntSpirit:target=>{this.condition.tauntInterrupted(target);},
+      apronCounter:(defender,attacker,match)=>this.positionPairs.sharedApron(1,defender,attacker,match),
       prepareHold:(move,end,match)=>this.mat.prepareHold(move,end,match),
       prepareOtherLink:(move,end,match)=>{
-        if(end.kind==="lockup")return this.grapples.prepareLockup(move.actor,move.receiver,{...move.actor.engagement!.hold},match,move.actor.engagement!);
+        if(end.kind==="lockup") {
+          const pair=move.actor.engagement!;
+          return this.grapples.prepareLockup(move.actor,move.receiver,this.returnHold(pair),match,pair);
+        }
         const chained=this.reversals.prepareChainedLink(move,end.slot,match);
         if(chained)return chained;
-        return ()=>{this.nextSlot=end.slot;move.actor.engagement!.move=null;this.stop(move.actor);};
+        return ()=>{this.nextSlot=end.slot;this.stop(move.actor);move.actor.engagement!.move=null;};
       }});
     this.mat=new Mat({
       states:this.motion.states,
       clips,
       catalog:combatCatalog,
       moves:this.combat.counters.moves,
-      placement,
+      placement:file=>{
+        const clip=combatCatalog.clip(file);
+        if(clip.path.startsWith("assets/animations/moves/ground/") && clip.placement?.status!=="likely") {
+          throw new Error(`Ground animation file ${file} lacks reviewed placement`);
+        }
+        return placement(file);
+      },
       spirit:this.spirit,
       condition:this.condition,
       walls:ringGeometry.walls,
-      // UNVERIFIED: MOVE-SYSTEM §9: preview-only referee (one count per 30 updates); the director owns the real count.
-      refereeCount:(_pair,_match,pin)=>sandboxRefereeCount(pin),
-      pinPlayback:()=>null,
-      // UNVERIFIED: HFSM-BLUEPRINT §5.5 / DAMAGE-SYSTEM §7: approved 2026-11-24 immediate release and rope crawl.
-      releasePlayback:pair=>immediateMatRelease(pair),
-      submissionCrawl:ropeCrawl(ringGeometry.walls),
-      // UNVERIFIED: HFSM-BLUEPRINT §§6.1, 6.4: approved 2026-11-24 ground placement review: 12168 setup with the
-      // attacker moved to the category start spot, and the rollover from there. The generic cover keeps its gap.
-      groundSetup:groundSetupPlan(groundClipConfig),
-      // UNVERIFIED: HFSM-BLUEPRINT §6.4: approved 2026-11-25 drag (drag source packet): C-Left still held at the end of
-      // the setup drags by the opponent's posture and the attacker's end; sitting and kneeling opponents keep the gap.
-      groundDrag:groundDragPlan(groundClipConfig),
-      rollover:rolloverPlan(groundClipConfig),
+      refereeCount:hooks.refereeCount ?? (()=>this.sandboxRefereeCount),
+      onDefeat:hooks.onDefeat,
+      pinAllowed:hooks.pinAllowed,
+      submissionAllowed:hooks.submissionAllowed,
+      ropeBreakEnabled:hooks.ropeBreakEnabled,
+      pinPlayback:(actor,receiver,_match,manual)=>pinCoverPlayback(actor,receiver,manual),
+      releasePlayback:hooks.releasePlayback ?? (hooks.directed ? directedMatReleasePlayback : matReleasePlayback),
+      // UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D7
+      submissionCrawl:hooks.submissionCrawl ?? (()=>false),
+      groundSetup:(_actor,receiver)=>groundSetupPlayback(receiver),
+      groundMoveResources:(pair,owner,attack)=>this.preflightGroundMove(pair,owner,attack),
+      // UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1
+      groundDrag:hooks.groundDrag ?? (pair=>groundDragPlayback(
+        pair.actor,pair.receiver,this.mat.groundSnapshot(pair.actor)?.atHead ?? atHead(pair.actor,pair.receiver),
+      )),
+      rollover:rolloverPlayback,
       onHoldDamage:()=>{this.wrenchEffects++;},
       onNextSlot:slot=>{this.nextSlot=slot;},
-      // No director yet: a fall pauses the preview where the match would end.
-      onDefeat:outcome=>this.stop(outcome.loser,`${outcome.kind==="pinfall" ? "Pinfall" : "Submission"} (match end needs the director)`),
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
       afterUpdate:(w,m)=>{if(!this.mat.pending(w))this.motion.physics(w,m);},
     });
@@ -190,49 +326,307 @@ export class StrikePreview {
       },
       // UNVERIFIED: REVERSALS §4.1: provisional grapple-block clip 11878 until kind-1/2/#1/#2 selector is traced.
       blockPlayback:()=>({file:11878}),
-      grabCounter:()=>null,
+      // Both source variants share the same samples. Use the first CSV pair.
+      grabCounter:(grabber,contact)=>{
+        if(!inRingHold(grabber,contact.target,contact.hold))return null;
+        const placement=combatCatalog.clip(11859).placement;
+        return placement && {actorFile:11858,receiverFile:11859,placement,geometry:ringGeometry};
+      },
       grabCounterEnd:(_actor,receiver,receiverNext)=>{
         if(receiverNext===50 || receiverNext===51)this.timers.startStun(receiver,{type:2});
       },
       evadeComplete:(w,record)=>this.condition.completeEvade(w,record),
+      runningEvadeL:(w,m)=>this.motion.prepareRunningDuck(w,m),
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
       afterUpdate:(w,m)=>{if(!this.reversals.pending(w))this.motion.physics(w,m);},
     });
-    // UNVERIFIED: HFSM-BLUEPRINT §§5.2–5.3: approved first-slice contact, setup and release; other holds report gaps.
-    this.lockup=new FrontLockup(frontLockupConfig);
     this.grapples=new Grapples({states:this.motion.states,clips,catalog:combatCatalog,moves:this.combat.counters.moves,
       special:w=>this.spirit.snapshot(w).special,
-      contacts:(w,m)=>this.lockup.contacts(w,m),
-      lockup:(actor,receiver,hold)=>this.lockup.setup(actor,receiver,hold),
-      release:pair=>this.lockup.release(pair),
+      contacts:(w,m)=>grabContacts(w,m.wrestlers,ringGeometry),
+      lockup:(actor,receiver,hold)=>{
+        const apron=apronHold(hold);
+        if(!apron && !inRingHold(actor,receiver,hold))return null;
+        const files=lockupFiles(hold),[actorFile,receiverFile]=files.loop;
+        const placement=combatCatalog.clip(receiverFile).placement;
+        if(!placement)return null;
+        if(files.release) {
+          const release=combatCatalog.clip(files.release[1]).placement;
+          if(!release || release.yaw!==placement.yaw ||
+            (["x","y","z"] as const).some(axis=>release.translation[axis]!==placement.translation[axis]))return null;
+        }
+        const preflight: number[] = [...files.loop,...(files.release??[])];
+        if ("followThrough" in files && files.followThrough !== undefined) preflight.push(files.followThrough);
+        try { for(const file of preflight)clips.get(file); }
+        catch { return null; }
+        const position=apron ? apronLockupPosition(actor,receiver,hold,placement,ringGeometry)
+          : (hold.turnbuckle?cornerLockupPosition:frontLockupPosition)(actor,receiver,placement,ringGeometry);
+        if (!position) return null;
+        const wasStunned=receiver.state===STATE.CORNER_STUCK || receiver.state===STATE.ROPE_LEAN;
+        return {
+          actor:{file:actorFile,loop:true,rootMotion:false},receiver:{file:receiverFile,loop:true,rootMotion:false},
+          position,
+          onEnter:wasStunned?()=>this.timers.clearStun(receiver):undefined,
+        };
+      },
+      release:pair=>{
+        const plan=lockupFiles(pair.hold), files=plan.release;
+        const apron=apronHold(pair.hold);
+        if(!files || !apron && !inRingHold(pair.actor,pair.receiver,pair.hold))return null;
+        return {
+          actor:{file:files[0],loop:false,rootMotion:true,followThrough:"followThrough" in plan?plan.followThrough:undefined},
+          receiver:{file:files[1],loop:false,rootMotion:true},
+          rebaseStance:apron || pair.hold.back,
+        };
+      },
       pick:pair=>lockupPick(pair,pair.actor.pad,this.spirit.isCompanion(pair.receiver)),
       grabResponse:(w,contact,m)=>this.reversals.grabResponse(w,contact,m),
       checkReversal:(defender,pair,m)=>this.reversals.checkLockupReversal(defender,pair,m),
       reversedMove:(pair,choice,m)=>this.reversals.reversedMove(pair,choice,m),
-      option:()=>null,outsideSlot:()=>null,
-      walkDelta:pair=>this.motion.lockupWalkDelta(pair.actor,pair.receiver),
+      moveResources:(pair,choice,attack)=>this.preflightMove(pair,choice,attack),
+      // UNVERIFIED: back-corner-counter-packet §7.7. Corner options stay gated
+      // until they have their own selectors and playback.
+      option:(pair,pick,match)=>pair.hold.turnbuckle?null:this.positionPairs.lockupOption(pair,pick.button,match),outsideSlot:()=>null,
+      carry:(pair,move,match)=>move.record.flags&0x1800 ? ()=>{match.pair("carry",pair.actor,89,pair.receiver,90,pair);} : null,
+      ringsideGrab:(actor,contact,match)=>this.positionPairs.ringsideGrab(actor,contact,match),
+      // UNVERIFIED: back-corner-counter-packet §7.7. Preserve the corner anchor while picking.
+      walkDelta:pair=>pair.hold.turnbuckle || apronHold(pair.hold)?{x:0,z:0}:clampLockupTravel(ringGeometry,pair.actor.body!.position,pair.receiver.body!.position,
+        this.motion.lockupWalkDelta(pair.actor,pair.receiver)),
       divertToStrike:(w,m)=>{m.setState(w,1);this.combat.strikes.requestStanding(w,m);},
       groundGrapple:(actor,target,m)=>this.mat.requestGroundGrapple(actor,target,m),
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
-      afterUpdate:(w,m)=>{if(!this.grapples.pending(w))this.motion.physics(w,m);}});
-    // UNVERIFIED: HFSM-BLUEPRINT §6.1 / REVERSALS §8: approved 2026-11-25 pick-up (pick-up source packet): R held at
-    // the end of the lift picks up fully, the opponent's type-11 roll (health ≤ 128) picks the ending, and the face-down
-    // counter hands off to the back hold.
-    this.pickUp=new PickUp({states:this.motion.states,clips,
-      plan:pickUpPlan(pickUpConfig),
-      roll:(receiver,match)=>{
-        const c=this.condition.snapshot(receiver);
-        return c.health>PICK_UP_ROLL_MAX_HEALTH ? null : match.rng.roll(pickUpReversalChance(c.spirit));
-      },
-      backHold:(actor,receiver,match,existing)=>this.grapples.prepareLockup(actor,receiver,{...existing.hold,strong:false,back:true},match,existing),
-      backHoldLoop:frontLockupConfig.back!.lockup,
-      stun:w=>this.timers.startStun(w,{type:2}),
+      afterUpdate:(w,m)=>{
+        if(this.grapples.pending(w))return;
+        const body=w.body!;
+        const lockup=w.state===STATE.LOCKUP_ACTOR || w.state===STATE.LOCKUP_RECEIVER;
+        if(lockup && (body.animation?.loop || apronHold(w.engagement!.hold)))body.loc.updateSides(body.position,body.pelvis);
+        else this.motion.physics(w,m);
+      }});
+    this.positionPairs = new PositionPairs({ motion:this.motion, geometry:ringGeometry, clips, catalog:combatCatalog, placement,
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
-      afterUpdate:(w,m)=>{if(!this.pickUp.pending(w))this.motion.physics(w,m);}});
+      treeOfWoe:(w,strong)=>this.treeStrength.set(w,strong),
+      finishApron:(pair,move,match)=>{
+        if (move) {
+          this.pairedEffects++;
+          this.hit("paired", () => this.condition.applyRecordHit(pair.actor,pair.actor,pair.receiver,move.record,move.slot,match));
+        }
+        if (pair.receiver.lastEndCode === 3) this.timers.startStun(pair.receiver,{type:2});
+      },
+    });
+    this.turnbuckle = new Turnbuckle({ states:this.motion.states, clips, catalog:combatCatalog,
+      timings:combatCatalog.timings, geometry:ringGeometry, radii,
+      focus:(w,m,cycle)=>this.motion.selectFocus(w,m,cycle),
+      extendGetUp:(w,length)=>this.timers.extendGetUp(w,length),
+      resource:(w,file)=>this.positionalResource(w,file),
+      startSpecial:w=>{ if(this.spirit.snapshot(w).mode==="full")this.spirit.startSpecial(w); },
+      completeTaunt:(w,move)=>this.condition.completeTaunt(w,w.body!.focus,move.record),
+      apronTaunt:(w,m)=>{
+        if(!this.apronTaunts.has(w)) {
+          if(!w.pad.stick.tilted || !w.moveset)return false;
+          const move=availableAttack(w.moveset,234,combatCatalog);
+          if(!move)return false;
+          this.apronTaunts.set(w,move.master.actorFile);
+        }
+        if(!this.positionalResource(w,this.apronTaunts.get(w)!))return true;
+        this.apronTaunts.delete(w);
+        return this.taunts.requestApron(w,m);
+      },
+      apronStrike:(w,m)=>this.combat.strikes.start(w,m,32,219),
+      diveHit:(w,target,move,m)=>{
+        this.strikeEffects++;
+        this.hit("dive", () => this.condition.applyRecordHit(w,w,target,move.record,move.slot,m));
+        if(target.state!==49) {
+          target.setEndPosture(20);
+          m.setState(target,49);
+        }
+      },
+      diveMiss:(w,move,lying)=>{
+        this.spirit.change(w,move.record.diveMissSpirit);
+        if(lying)this.condition.set(w,{lastDamage:25});
+      },
+    });
+    this.motion.setPositionalActions({
+      climb:(w,m,corner,side)=>this.turnbuckle.climb(w,m,corner,side),
+      apron:(w,m)=>this.turnbuckle.apron(w,m),
+      whipSpirit:w=>this.spirit.snapshot(w).spirit,
+      whipCornerAttack:(w,m)=>this.combat.strikes.start(w,m,26,207),
+    });
   }
 
-  private stop(w:Wrestler,reason:string|null=null):void {
-    if(this.handoff===null){this.handoff=w.index;this.handoffState=w.state;this.handoffReason=reason;}
+  get loadingMove():boolean { return this.loadingMoves.size>0; }
+
+  discardLoads(): void { this.loadingMoves.clear(); }
+
+  namedGap(): CombatGap | null { return this.gap; }
+
+  activeMove(w: Wrestler): ActiveMoveIdentity | null {
+    const pair = w.engagement;
+    const paired = pair?.move;
+    return paired ? this.moveIdentity(paired.owner, paired.move)
+      : this.mat.activeMove(w) ?? this.combat.strikes.activeMove(w)
+        ?? this.turnbuckle.activeMove(w) ?? this.taunts.activeMove(w)
+        ?? (pair && (pair.kind === "ground" || pair.kind === "lockup") ? this.selectedMoves.get(pair) : null) ?? null;
+  }
+
+  clocks(w: Wrestler) {
+    return Object.freeze({
+      ...this.timers.snapshot(w),
+      lockUpPick: w.engagement?.kind === "lockup" ? w.engagement.pickTimer : null,
+      pin: this.mat.pinSnapshot(w),
+      submission: this.mat.submissionSnapshot(w),
+    });
+  }
+
+  private hit<T>(kind: HitKind, apply: () => T): T {
+    const previous = this.hitKind;
+    this.hitKind = kind;
+    try { return apply(); }
+    finally { this.hitKind = previous; }
+  }
+
+  private moveIdentity(owner: Wrestler, move: AttackMove): ActiveMoveIdentity {
+    return Object.freeze({
+      slot: move.slot, master: move.master.id, record: move.record.id,
+      owner: owner.index, ownerId: owner.profile?.id ?? null,
+      nextSlot: owner.moveset?.continuations.get(move.slot) ?? null,
+    });
+  }
+
+  private positionalResource(w: Wrestler, file: number): boolean {
+    const current=this.positionalLoads.get(file);
+    if(current?.status==="ready")return true;
+    if(current?.status==="missing" || clipGap(file)) {
+      const failure = current && this.clipFailures.get(current);
+      this.stop(w,`Missing positional animation ${file}`, failure ?? {
+        file, path: clipPath(file), dependency: "positional animation", error: clipGap(file) ?? "Missing animation",
+      });
+      return false;
+    }
+    if(!current) {
+      const request: { status: "loading" | "ready" | "missing" } = { status: "loading" };
+      this.positionalLoads.set(file,request);
+      this.stageClips(request,new Map([[file,"missing" as const]]),gap=>{request.status=gap ?? "ready";});
+    }
+    return false;
+  }
+
+  selectionPending(w: Wrestler): boolean {
+    return (w.state === STATE.WEAK_STRIKE && this.combat.strikes.isPending(w))
+      || (w.state === STATE.GRAPPLE_ATTEMPT && this.grapples.grabAttempt(w)?.strong === null);
+  }
+
+  submissionNoCrawl(pair: Engagement): boolean | null {
+    const move = this.mat.activeMove(pair.actor);
+    return move && move.record !== null ? (combatCatalog.records.get(move.record)?.noCrawlToTheRopes ?? false) : null;
+  }
+
+  cancelPendingDecision(w: Wrestler, match: Match): void {
+    if (this.selectionPending(w)) {
+      match.setState(w, STATE.STANDING);
+    }
+  }
+
+  canStartSandboxPin(actor:Wrestler):boolean {
+    const body=actor.body,target=body?.focus;
+    return Boolean(actor.state===STATE.STANDING && !actor.engagement && body && target?.body?.available
+      && target.state===STATE.LYING && !target.engagement && !target.posture.sitting && !target.posture.faceDown
+      && (body.loc.bits & target.body.loc.bits) && distance(body.pelvis,target.body.pelvis)<GROUND_GRAPPLE_RANGE);
+  }
+
+  startSandboxPin(actor:Wrestler,match:Match):void {
+    if(this.canStartSandboxPin(actor))this.mat.startPin(actor,actor.body!.focus!,match);
+  }
+
+  private preflightGroundMove(pair:Engagement,owner:Wrestler,attack:AttackMove):"loading"|"missing"|null {
+    this.selectedMoves.set(pair, this.moveIdentity(owner, attack));
+    const current=this.groundLoads.get(pair);
+    if(current)return current.result;
+    const files=groundGrappleClips(owner.moveset!,attack,combatCatalog);
+    if(!files)return "missing";
+    const request:{result:"loading"|"missing"|null}={result:"loading"};
+    this.groundLoads.set(pair,request);
+    this.stageClips(pair,new Map(files.map(file=>[file,"missing"] as const)),gap=>{request.result=gap;});
+    return "loading";
+  }
+
+  private preflightMove(pair:Engagement,choice:LockupMoveChoice,attack:AttackMove):"loading"|FrontClipGap|null {
+    this.selectedMoves.set(pair, this.moveIdentity(choice.owner, attack));
+    const current=this.moveLoads.get(pair);
+    if(current?.slot===choice.slot) {
+      if(current.result!=="loading")this.moveLoads.delete(pair);
+      return current.result;
+    }
+    const reversal=this.reversals.lockupReversal(pair,choice,attack);
+    const ending=(actor:Wrestler,receiver:Wrestler)=>({
+      actorMoveset:actor.moveset!, receiverIsGiant:receiver.profile?.weightClass===GIANT_WEIGHT_CLASS,
+    });
+    const files=new Map<number,FrontClipGap>();
+    const moveset=choice.owner.moveset!;
+    if(reversal?.kind!=="immediate") {
+      const original=frontGrappleClips(moveset,attack,combatCatalog,"lock-up move",reversal?null:ending(pair.actor,pair.receiver));
+      if("gap" in original)return original.gap;
+      for(const [file,gap] of original.files)files.set(file,gap);
+    }
+    if(reversal) {
+      const owner=reversal.kind==="immediate"?pair.receiver.moveset!:moveset;
+      const variant=owner.capabilities.has(reversal.slot) && availableAttack(owner,reversal.slot,combatCatalog);
+      if(!variant || reversal.kind==="frontSwap" && reversal.swapFrame>=combatCatalog.clip(attack.master.actorFile).length)return "lock-up reversal";
+      const reversed=frontGrappleClips(owner,variant,combatCatalog,"lock-up reversal",ending(pair.receiver,pair.actor));
+      if("gap" in reversed)return reversed.gap;
+      for(const [file,gap] of reversed.files)if(!files.has(file))files.set(file,gap);
+    }
+    // Every selection stages for one update, including a warm cache. Match time
+    // is paused between those updates while the browser fetches the selected files.
+    const request:{slot:number;result:"loading"|FrontClipGap|null}={slot:choice.slot,result:"loading"};
+    this.clipFailures.delete(pair);
+    this.moveLoads.set(pair,request);
+    this.stageClips(pair,files,gap=>{request.result=gap;});
+    return "loading";
+  }
+
+  private returnHold(pair:Engagement):HoldBits {
+    const actor=pair.actor.body!,receiver=pair.receiver.body!;
+    const towardActor=bearing({x:actor.position.x-receiver.position.x,z:actor.position.z-receiver.position.z});
+    // UNVERIFIED: back-corner-counter-packet §7.12. Preserve corner context
+    // only while the new receiver is still in range and aligned with the pad.
+    const back=Math.abs(angleDifference(towardActor,receiver.yaw))>90;
+    const turnbuckle=pair.hold.turnbuckle && ringGeometry.corners.some(corner=>
+      distance(corner,receiver.position)<=movementData.cornerRadii[2] &&
+      Math.abs(angleDifference(receiver.yaw+(back?0:180),bearing(corner)))<=45);
+    return {...pair.hold,back,turnbuckle};
+  }
+
+  private stageClips<Gap extends string>(pair:object,files:ReadonlyMap<number,Gap>,complete:(gap:Gap|null)=>void):void {
+    this.loadingMoves.add(pair);
+    const entries=[...files];
+    void Promise.allSettled(entries.map(async ([file])=>this.loadMoveClips([file]))).then(results=>{
+      if (!this.loadingMoves.has(pair)) return;
+      const failed=results.findIndex(result=>result.status==="rejected");
+      const rejected = results[failed];
+      if (rejected?.status === "rejected") {
+        const [file, dependency] = entries[failed];
+        this.clipFailures.set(pair, Object.freeze({
+          file, path: clipPath(file), dependency,
+          error: rejected.reason instanceof Error ? rejected.reason.message : String(rejected.reason),
+        }));
+      }
+      complete(failed===-1 ? null : entries[failed][1]);
+      this.loadingMoves.delete(pair);
+    });
+  }
+
+  private stop(w:Wrestler,reason:string|null=null, failure = w.engagement ? this.clipFailures.get(w.engagement) : undefined):void {
+    if(this.handoff!==null) return;
+    this.handoff=w.index;this.handoffState=w.state;this.handoffReason=reason;
+    const clip = failure?.file ?? w.body?.animation?.clip.file ?? null;
+    this.gap = Object.freeze({
+      reason: reason ?? (this.nextSlot === null ? "Unresolved move handoff" : `Missing continuation slot ${this.nextSlot}`),
+      participant: w.index, state: w.state, frame: w.frame, move: this.activeMove(w),
+      clip,
+      path: failure?.path ?? (clip === null ? null : clipPath(clip)),
+      dependency: failure?.dependency ?? reason?.replace(/^Missing /, "") ?? null,
+      error: failure?.error ?? null,
+    });
+    this.onGap?.(this.gap);
   }
   private matGap(w:Wrestler,match:Match,gap:string):void {
     // Let an already-armed automatic strike resolve before pausing its target's missing selector.
@@ -240,6 +634,12 @@ export class StrikePreview {
   }
   reset():void {
     this.spirit.reset();this.condition.reset();this.mat.reset();
+    this.discardLoads();
+    for (const [file, request] of this.positionalLoads) {
+      if (request.status !== "ready") this.positionalLoads.delete(file);
+    }
+    this.sandboxRefereeCount=null;
+    this.gap=null;
     this.handoff=null;this.handoffState=null;this.nextSlot=null;this.handoffReason=null;
     this.strikeEffects=0;this.pairedEffects=0;this.wrenchEffects=0;this.blockEffects=0;this.freshCuts=0;
   }

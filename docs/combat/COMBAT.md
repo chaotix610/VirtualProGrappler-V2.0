@@ -3,7 +3,11 @@
 How fighting works in Virtual Pro Grappler (VPG), explained in plain terms.
 
 VPG is a modern professional wrestling game built on the gameplay of the AKI
-engine from the classic N64 wrestling games. This guide explains how the system works and why. The [combat specs](#13-further-reading) hold the exact rules and numbers; where this guide and a spec disagree, the spec is right.
+engine from the classic N64 wrestling games. Its combat follows **WWF No Mercy**
+(NTSC-U v1.1), as traced from that game's code and data, plus a set of agreed
+VPG changes. This guide explains how the system works and why. The
+[combat specs](#13-further-reading) hold the exact rules and numbers; where
+this guide and a spec disagree, the spec is right.
 
 > **Status.** This guide describes the intended design. Much of the engine is
 > built, but there are no complete playable matches yet. The
@@ -606,16 +610,12 @@ every 31 updates the hold **wrenches**, applying its repeating part.
 - **Tap-out:** at a wrench, the held wrestler submits if their Spirit is 90 or
   less and the targeted body part's stamina is at 0.
 - **Escape:** mashing runs down an escape timer of
-  `(300 + AttackerSpirit/2 − Spirit/4 − Health) / 2` updates (60 in Special!),
-  set once when the hold starts. Lower health and Spirit make it **longer**, so
-  a worn-down wrestler stays in the hold for more wrenches. He escapes when
-  it goes below 0.
-- **Rope break:** with the rope-break rule on, a hold that allows it breaks
-  when the held wrestler touches the ropes. Pressing buttons also crawls the
-  held wrestler toward the ropes.
+  `(300 + AttackerSpirit/2 − Spirit/4 − Health) / 2` updates (60 in Special!).
+- **Rope break:** with the rope-break rule on, a hold that allows it breaks at
+  the ropes. Pressing buttons also crawls the held wrestler toward the ropes.
 
-These rules were settled on 2026-11-24
-([decision log §28](IMPLEMENTATION-DECISIONS.md#28-milestone-8-rule-review--2026-11-24)).
+Some submission details are still open questions in the
+[decision log](IMPLEMENTATION-DECISIONS.md#4-questions-still-open).
 
 ### Pins
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905-11912, 12168, lying poses 25-28 (12202, 12227, 12520, 12521) and sitting get-ups 12220/12245 the rollover pairs 12358-12373, the pick-up chains 12174-12201, 12206-12217, 12223-12226, 12231-12242 and 12248-12255 (pick-up source packet) and the drag pairs 12326-12331, 12334-12339, 12342-12347 and 12350-12355 (identified by motion in the drag source packet, moved out of the unidentified pool) are verified from the GLBs asset.extras.animation_file and animation extras.file metadata.",
+  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905\u201311908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata. Package G adds reviewed shared mat clips and the visually reviewed ground move pairs. Package I adds the verified in-ring rear and mat-side corner lock-up identities. Package J adds the cross-rope lock-ups and apron grab attempts. The continuity-and-mat-gaps packet (MATREC-D1/D6) adds the 24 ground-drag entry, loop and let-go clips 12326\u201312331, 12334\u201312339, 12342\u201312347 and 12350\u201312355, identified by motion and verified from both embedded GLB file fields; the short variants 12332/12333, 12340/12341, 12348/12349 and 12356/12357 stay unmapped.",
   "animations": [
     {
       "file": 11737,
@@ -29,6 +29,10 @@
     {
       "file": 11743,
       "clipId": "standing-movement-style-6"
+    },
+    {
+      "file": 11745,
+      "clipId": "unnamed-11745"
     },
     {
       "file": 11746,
@@ -379,6 +383,14 @@
       "clipId": "run-stop-during-a-move-kind-2"
     },
     {
+      "file": 11850,
+      "clipId": "unnamed-11850"
+    },
+    {
+      "file": 11851,
+      "clipId": "unnamed-11851"
+    },
+    {
       "file": 11852,
       "clipId": "rolling-under-the-ropes-kind-1"
     },
@@ -491,12 +503,28 @@
       "clipId": "grapple-attempt-countered-11882"
     },
     {
+      "file": 11890,
+      "clipId": "grappling-from-the-apron-kind-1"
+    },
+    {
+      "file": 11891,
+      "clipId": "grappled-from-the-apron-kind-1"
+    },
+    {
       "file": 11892,
       "clipId": "grapple-attempt-weak"
     },
     {
       "file": 11893,
       "clipId": "grapple-attempt-strong"
+    },
+    {
+      "file": 11902,
+      "clipId": "grapple-attempt-kind-5"
+    },
+    {
+      "file": 11903,
+      "clipId": "grapple-attempt"
     },
     {
       "file": 11905,
@@ -531,12 +559,72 @@
       "clipId": "lock-up-target-kind-9"
     },
     {
+      "file": 11913,
+      "clipId": "front-turnbuckle-lock-up-actor-11913"
+    },
+    {
+      "file": 11914,
+      "clipId": "stuck-in-the-corner-11914"
+    },
+    {
+      "file": 11917,
+      "clipId": "lock-up-actor-kind-7"
+    },
+    {
+      "file": 11918,
+      "clipId": "lock-up-target-kind-7"
+    },
+    {
+      "file": 11919,
+      "clipId": "lock-up-actor-kind-10"
+    },
+    {
+      "file": 11920,
+      "clipId": "lock-up-target-kind-10"
+    },
+    {
+      "file": 11921,
+      "clipId": "lock-up-actor-kind-8"
+    },
+    {
+      "file": 11922,
+      "clipId": "lock-up-target-kind-8"
+    },
+    {
+      "file": 11923,
+      "clipId": "lock-up-actor-kind-11"
+    },
+    {
+      "file": 11924,
+      "clipId": "lock-up-target-kind-11"
+    },
+    {
+      "file": 11925,
+      "clipId": "lock-up-actor-kind-4"
+    },
+    {
+      "file": 11926,
+      "clipId": "lock-up-target-kind-4"
+    },
+    {
+      "file": 11927,
+      "clipId": "lock-up-actor-kind-12"
+    },
+    {
+      "file": 11928,
+      "clipId": "lock-up-target-kind-12"
+    },
+    {
       "file": 11953,
       "clipId": "bouncing-off-the-ropes-into-them"
     },
     {
       "file": 11954,
       "clipId": "bouncing-off-the-ropes-out-of-them"
+    },
+    {
+      "file": 11955,
+      "clipId": "bouncing-off-the-ropes-11955"
     },
     {
       "file": 11956,
@@ -553,6 +641,22 @@
     {
       "file": 11980,
       "clipId": "running-up-to-a-wrestler-on-the-mat"
+    },
+    {
+      "file": 11981,
+      "clipId": "irish-whip-actor-start"
+    },
+    {
+      "file": 11982,
+      "clipId": "irish-whip-target-start"
+    },
+    {
+      "file": 11983,
+      "clipId": "irish-whip-actor-release"
+    },
+    {
+      "file": 11984,
+      "clipId": "irish-whip-target-release"
     },
     {
       "file": 12003,
@@ -573,6 +677,14 @@
     {
       "file": 12051,
       "clipId": "stuck-in-the-corner-kind-1-other-side"
+    },
+    {
+      "file": 12052,
+      "clipId": "stuck-in-the-corner-12052"
+    },
+    {
+      "file": 12055,
+      "clipId": "unnamed-12055"
     },
     {
       "file": 12056,
@@ -603,12 +715,28 @@
       "clipId": "hit-by-a-strike-other-reaction-kind-2"
     },
     {
+      "file": 12074,
+      "clipId": "hanging-the-target-upside-down-in-the-corner"
+    },
+    {
+      "file": 12075,
+      "clipId": "hung-upside-down-in-the-corner"
+    },
+    {
+      "file": 12076,
+      "clipId": "hanging-upside-down-in-the-corner"
+    },
+    {
       "file": 12079,
       "clipId": "hit-by-a-strike-other-reaction-kind-3"
     },
     {
       "file": 12080,
       "clipId": "hit-by-a-strike-other-reaction-kind-4"
+    },
+    {
+      "file": 12081,
+      "clipId": "hanging-upside-down-in-the-corner-dropping-down"
     },
     {
       "file": 12084,
@@ -639,8 +767,16 @@
       "clipId": "springing-onto-the-turnbuckle-crouching-on-top"
     },
     {
+      "file": 12093,
+      "clipId": "springing-onto-the-turnbuckle-12093"
+    },
+    {
       "file": 12094,
       "clipId": "springing-onto-the-turnbuckle-from-outside-the-ring-kind-1"
+    },
+    {
+      "file": 12095,
+      "clipId": "springing-onto-the-turnbuckle-12095"
     },
     {
       "file": 12096,
@@ -871,172 +1007,12 @@
       "clipId": "getting-up-kind-5"
     },
     {
-      "file": 12174,
-      "clipId": "picking-up-a-downed-target-approach-1-step-2"
-    },
-    {
-      "file": 12175,
-      "clipId": "being-picked-up-off-the-mat-approach-1-step-2"
-    },
-    {
-      "file": 12176,
-      "clipId": "picking-up-a-downed-target-approach-2-step-2"
-    },
-    {
-      "file": 12177,
-      "clipId": "being-picked-up-off-the-mat-approach-2-step-2"
-    },
-    {
-      "file": 12178,
-      "clipId": "picking-up-a-downed-target-approach-1-step-3"
-    },
-    {
-      "file": 12179,
-      "clipId": "being-picked-up-off-the-mat-approach-1-step-3"
-    },
-    {
-      "file": 12180,
-      "clipId": "picking-up-a-downed-target-approach-2-step-3"
-    },
-    {
-      "file": 12181,
-      "clipId": "being-picked-up-off-the-mat-approach-2-step-3"
-    },
-    {
-      "file": 12182,
-      "clipId": "picking-up-a-downed-target-approach-1-step-4"
-    },
-    {
-      "file": 12183,
-      "clipId": "being-picked-up-off-the-mat-approach-1-step-4"
-    },
-    {
-      "file": 12184,
-      "clipId": "picking-up-a-downed-target-approach-2-step-4"
-    },
-    {
-      "file": 12185,
-      "clipId": "being-picked-up-off-the-mat-approach-2-step-4"
-    },
-    {
-      "file": 12186,
-      "clipId": "picking-up-a-downed-target-approach-4-step-2"
-    },
-    {
-      "file": 12187,
-      "clipId": "being-picked-up-off-the-mat-approach-4-step-2"
-    },
-    {
-      "file": 12188,
-      "clipId": "picking-up-a-downed-target-approach-3-step-2"
-    },
-    {
-      "file": 12189,
-      "clipId": "being-picked-up-off-the-mat-approach-3-step-2"
-    },
-    {
-      "file": 12190,
-      "clipId": "picking-up-a-downed-target-approach-4-step-3"
-    },
-    {
-      "file": 12191,
-      "clipId": "being-picked-up-off-the-mat-approach-4-step-3"
-    },
-    {
-      "file": 12192,
-      "clipId": "picking-up-a-downed-target-approach-3-step-3"
-    },
-    {
-      "file": 12193,
-      "clipId": "being-picked-up-off-the-mat-approach-3-step-3"
-    },
-    {
-      "file": 12194,
-      "clipId": "picking-up-a-downed-target-approach-4-step-4"
-    },
-    {
-      "file": 12195,
-      "clipId": "being-picked-up-off-the-mat-approach-4-step-4"
-    },
-    {
-      "file": 12196,
-      "clipId": "picking-up-a-downed-target-approach-3-step-4"
-    },
-    {
-      "file": 12197,
-      "clipId": "being-picked-up-off-the-mat-approach-3-step-4"
-    },
-    {
-      "file": 12198,
-      "clipId": "picking-up-a-downed-target-approach-1-step-5"
-    },
-    {
-      "file": 12199,
-      "clipId": "being-picked-up-off-the-mat-approach-1-step-5"
-    },
-    {
-      "file": 12200,
-      "clipId": "picking-up-a-downed-target-approach-2-step-5"
-    },
-    {
-      "file": 12201,
-      "clipId": "being-picked-up-off-the-mat-approach-2-step-5"
-    },
-    {
       "file": 12202,
       "clipId": "lying-on-the-mat-pose-25"
     },
     {
       "file": 12204,
       "clipId": "rolling-on-the-mat-kind-1"
-    },
-    {
-      "file": 12206,
-      "clipId": "picking-up-a-downed-target-short-form-approach-1-step-1"
-    },
-    {
-      "file": 12207,
-      "clipId": "being-picked-up-off-the-mat-short-form-approach-1-step-1"
-    },
-    {
-      "file": 12208,
-      "clipId": "picking-up-a-downed-target-short-form-approach-2-step-1"
-    },
-    {
-      "file": 12209,
-      "clipId": "being-picked-up-off-the-mat-short-form-approach-2-step-1"
-    },
-    {
-      "file": 12210,
-      "clipId": "picking-up-a-downed-target-short-form-approach-1-step-2"
-    },
-    {
-      "file": 12211,
-      "clipId": "being-picked-up-off-the-mat-short-form-approach-1-step-2"
-    },
-    {
-      "file": 12212,
-      "clipId": "picking-up-a-downed-target-short-form-approach-2-step-2"
-    },
-    {
-      "file": 12213,
-      "clipId": "being-picked-up-off-the-mat-short-form-approach-2-step-2"
-    },
-    {
-      "file": 12214,
-      "clipId": "picking-up-a-downed-target-short-form-approach-1-step-3"
-    },
-    {
-      "file": 12215,
-      "clipId": "being-picked-up-off-the-mat-short-form-approach-1-step-3"
-    },
-    {
-      "file": 12216,
-      "clipId": "picking-up-a-downed-target-short-form-approach-2-step-3"
-    },
-    {
-      "file": 12217,
-      "clipId": "being-picked-up-off-the-mat-short-form-approach-2-step-3"
     },
     {
       "file": 12218,
@@ -1047,76 +1023,12 @@
       "clipId": "getting-up-kind-6"
     },
     {
-      "file": 12223,
-      "clipId": "picking-up-a-downed-target-approach-4-step-5"
-    },
-    {
-      "file": 12224,
-      "clipId": "being-picked-up-off-the-mat-approach-4-step-5"
-    },
-    {
-      "file": 12225,
-      "clipId": "picking-up-a-downed-target-approach-3-step-5"
-    },
-    {
-      "file": 12226,
-      "clipId": "being-picked-up-off-the-mat-approach-3-step-5"
-    },
-    {
       "file": 12227,
       "clipId": "lying-on-the-mat-pose-26"
     },
     {
       "file": 12229,
       "clipId": "rolling-on-the-mat-kind-3"
-    },
-    {
-      "file": 12231,
-      "clipId": "picking-up-a-downed-target-short-form-approach-4-step-1"
-    },
-    {
-      "file": 12232,
-      "clipId": "being-picked-up-off-the-mat-short-form-approach-4-step-1"
-    },
-    {
-      "file": 12233,
-      "clipId": "picking-up-a-downed-target-short-form-approach-3-step-1"
-    },
-    {
-      "file": 12234,
-      "clipId": "being-picked-up-off-the-mat-short-form-approach-3-step-1"
-    },
-    {
-      "file": 12235,
-      "clipId": "picking-up-a-downed-target-short-form-approach-4-step-2"
-    },
-    {
-      "file": 12236,
-      "clipId": "being-picked-up-off-the-mat-short-form-approach-4-step-2"
-    },
-    {
-      "file": 12237,
-      "clipId": "picking-up-a-downed-target-short-form-approach-3-step-2"
-    },
-    {
-      "file": 12238,
-      "clipId": "being-picked-up-off-the-mat-short-form-approach-3-step-2"
-    },
-    {
-      "file": 12239,
-      "clipId": "picking-up-a-downed-target-short-form-approach-4-step-3"
-    },
-    {
-      "file": 12240,
-      "clipId": "being-picked-up-off-the-mat-short-form-approach-4-step-3"
-    },
-    {
-      "file": 12241,
-      "clipId": "picking-up-a-downed-target-short-form-approach-3-step-3"
-    },
-    {
-      "file": 12242,
-      "clipId": "being-picked-up-off-the-mat-short-form-approach-3-step-3"
     },
     {
       "file": 12243,
@@ -1127,132 +1039,228 @@
       "clipId": "getting-up-kind-7"
     },
     {
-      "file": 12248,
-      "clipId": "picking-up-a-downed-target-approach-1-step-1"
+      "file": 12256,
+      "clipId": "pinning-approach-1-step-1"
     },
     {
-      "file": 12249,
-      "clipId": "being-picked-up-off-the-mat-approach-1-step-1"
+      "file": 12257,
+      "clipId": "pinned-approach-1-step-1"
     },
     {
-      "file": 12250,
-      "clipId": "picking-up-a-downed-target-approach-2-step-1"
+      "file": 12258,
+      "clipId": "pinning-approach-1-step-2"
     },
     {
-      "file": 12251,
-      "clipId": "being-picked-up-off-the-mat-approach-2-step-1"
+      "file": 12259,
+      "clipId": "pinned-approach-1-step-2"
     },
     {
-      "file": 12252,
-      "clipId": "picking-up-a-downed-target-approach-4-step-1"
+      "file": 12260,
+      "clipId": "pinning-approach-1-step-3"
     },
     {
-      "file": 12253,
-      "clipId": "being-picked-up-off-the-mat-approach-4-step-1"
+      "file": 12261,
+      "clipId": "pinned-approach-1-step-3"
     },
     {
-      "file": 12254,
-      "clipId": "picking-up-a-downed-target-approach-3-step-1"
+      "file": 12262,
+      "clipId": "pinning-approach-1-step-4"
     },
     {
-      "file": 12255,
-      "clipId": "being-picked-up-off-the-mat-approach-3-step-1"
+      "file": 12263,
+      "clipId": "pinned-approach-1-step-4"
+    },
+    {
+      "file": 12266,
+      "clipId": "pinning-approach-2-step-1"
+    },
+    {
+      "file": 12267,
+      "clipId": "pinned-approach-2-step-1"
+    },
+    {
+      "file": 12268,
+      "clipId": "pinning-approach-2-step-2"
+    },
+    {
+      "file": 12269,
+      "clipId": "pinned-approach-2-step-2"
+    },
+    {
+      "file": 12270,
+      "clipId": "pinning-approach-2-step-3"
+    },
+    {
+      "file": 12271,
+      "clipId": "pinned-approach-2-step-3"
+    },
+    {
+      "file": 12272,
+      "clipId": "pinning-approach-2-step-4"
+    },
+    {
+      "file": 12273,
+      "clipId": "pinned-approach-2-step-4"
+    },
+    {
+      "file": 12276,
+      "clipId": "pinning-approach-3-step-1"
+    },
+    {
+      "file": 12277,
+      "clipId": "pinned-approach-3-step-1"
+    },
+    {
+      "file": 12278,
+      "clipId": "pinning-approach-3-step-2"
+    },
+    {
+      "file": 12279,
+      "clipId": "pinned-approach-3-step-2"
+    },
+    {
+      "file": 12280,
+      "clipId": "pinning-approach-3-step-3"
+    },
+    {
+      "file": 12281,
+      "clipId": "pinned-approach-3-step-3"
+    },
+    {
+      "file": 12282,
+      "clipId": "pinning-approach-3-step-4"
+    },
+    {
+      "file": 12283,
+      "clipId": "pinned-approach-3-step-4"
+    },
+    {
+      "file": 12286,
+      "clipId": "pinning-approach-4-step-1"
+    },
+    {
+      "file": 12287,
+      "clipId": "pinned-approach-4-step-1"
+    },
+    {
+      "file": 12288,
+      "clipId": "pinning-approach-4-step-2"
+    },
+    {
+      "file": 12289,
+      "clipId": "pinned-approach-4-step-2"
+    },
+    {
+      "file": 12290,
+      "clipId": "pinning-approach-4-step-3"
+    },
+    {
+      "file": 12291,
+      "clipId": "pinned-approach-4-step-3"
+    },
+    {
+      "file": 12292,
+      "clipId": "pinning-approach-4-step-4"
+    },
+    {
+      "file": 12293,
+      "clipId": "pinned-approach-4-step-4"
     },
     {
       "file": 12326,
-      "clipId": "dragging-a-downed-target-approach-1-step-1"
+      "clipId": "unnamed-12326"
     },
     {
       "file": 12327,
-      "clipId": "being-dragged-on-the-mat-approach-1-step-1"
+      "clipId": "unnamed-12327"
     },
     {
       "file": 12328,
-      "clipId": "dragging-a-downed-target-approach-1-step-2"
+      "clipId": "unnamed-12328"
     },
     {
       "file": 12329,
-      "clipId": "being-dragged-on-the-mat-approach-1-step-2"
+      "clipId": "unnamed-12329"
     },
     {
       "file": 12330,
-      "clipId": "dragging-a-downed-target-approach-1-step-3"
+      "clipId": "unnamed-12330"
     },
     {
       "file": 12331,
-      "clipId": "being-dragged-on-the-mat-approach-1-step-3"
+      "clipId": "unnamed-12331"
     },
     {
       "file": 12334,
-      "clipId": "dragging-a-downed-target-approach-2-step-1"
+      "clipId": "unnamed-12334"
     },
     {
       "file": 12335,
-      "clipId": "being-dragged-on-the-mat-approach-2-step-1"
+      "clipId": "unnamed-12335"
     },
     {
       "file": 12336,
-      "clipId": "dragging-a-downed-target-approach-2-step-2"
+      "clipId": "unnamed-12336"
     },
     {
       "file": 12337,
-      "clipId": "being-dragged-on-the-mat-approach-2-step-2"
+      "clipId": "unnamed-12337"
     },
     {
       "file": 12338,
-      "clipId": "dragging-a-downed-target-approach-2-step-3"
+      "clipId": "unnamed-12338"
     },
     {
       "file": 12339,
-      "clipId": "being-dragged-on-the-mat-approach-2-step-3"
+      "clipId": "unnamed-12339"
     },
     {
       "file": 12342,
-      "clipId": "dragging-a-downed-target-approach-3-step-1"
+      "clipId": "front-headlock-12342"
     },
     {
       "file": 12343,
-      "clipId": "being-dragged-on-the-mat-approach-3-step-1"
+      "clipId": "unnamed-12343"
     },
     {
       "file": 12344,
-      "clipId": "dragging-a-downed-target-approach-3-step-2"
+      "clipId": "unnamed-12344"
     },
     {
       "file": 12345,
-      "clipId": "being-dragged-on-the-mat-approach-3-step-2"
+      "clipId": "unnamed-12345"
     },
     {
       "file": 12346,
-      "clipId": "dragging-a-downed-target-approach-3-step-3"
+      "clipId": "unnamed-12346"
     },
     {
       "file": 12347,
-      "clipId": "being-dragged-on-the-mat-approach-3-step-3"
+      "clipId": "unnamed-12347"
     },
     {
       "file": 12350,
-      "clipId": "dragging-a-downed-target-approach-4-step-1"
+      "clipId": "unnamed-12350"
     },
     {
       "file": 12351,
-      "clipId": "being-dragged-on-the-mat-approach-4-step-1"
+      "clipId": "unnamed-12351"
     },
     {
       "file": 12352,
-      "clipId": "dragging-a-downed-target-approach-4-step-2"
+      "clipId": "unnamed-12352"
     },
     {
       "file": 12353,
-      "clipId": "being-dragged-on-the-mat-approach-4-step-2"
+      "clipId": "unnamed-12353"
     },
     {
       "file": 12354,
-      "clipId": "dragging-a-downed-target-approach-4-step-3"
+      "clipId": "unnamed-12354"
     },
     {
       "file": 12355,
-      "clipId": "being-dragged-on-the-mat-approach-4-step-3"
+      "clipId": "unnamed-12355"
     },
     {
       "file": 12358,
@@ -1727,6 +1735,14 @@
       "clipId": "falling-over-the-top-rope-kind-9"
     },
     {
+      "file": 12912,
+      "clipId": "grappling-from-the-apron-kind-5"
+    },
+    {
+      "file": 12913,
+      "clipId": "grappled-from-the-apron-kind-5"
+    },
+    {
       "file": 13016,
       "clipId": "on-the-apron-kind-10"
     },
@@ -1741,6 +1757,70 @@
     {
       "file": 13019,
       "clipId": "rolling-under-the-ropes-kind-6"
+    },
+    {
+      "file": 13072,
+      "clipId": "grappling-from-the-apron-kind-3"
+    },
+    {
+      "file": 13073,
+      "clipId": "grappled-from-the-apron-kind-3"
+    },
+    {
+      "file": 15909,
+      "clipId": "head-pound"
+    },
+    {
+      "file": 15910,
+      "clipId": "head-pound-target"
+    },
+    {
+      "file": 15975,
+      "clipId": "sitting-reverse-armbar"
+    },
+    {
+      "file": 15976,
+      "clipId": "sitting-reverse-armbar-target"
+    },
+    {
+      "file": 15977,
+      "clipId": "sitting-reverse-armbar-part-2"
+    },
+    {
+      "file": 15978,
+      "clipId": "sitting-reverse-armbar-part-2-target"
+    },
+    {
+      "file": 16133,
+      "clipId": "mahistrol-cradle-upper-body-kneeling"
+    },
+    {
+      "file": 16134,
+      "clipId": "mahistrol-cradle-upper-body-kneeling-target"
+    },
+    {
+      "file": 16135,
+      "clipId": "mahistrol-cradle-upper-body-kneeling-part-2"
+    },
+    {
+      "file": 16136,
+      "clipId": "mahistrol-cradle-upper-body-kneeling-part-2-target"
+    },
+    {
+      "file": 16422,
+      "clipId": "groin-knee-drop"
+    },
+    {
+      "file": 16423,
+      "clipId": "groin-knee-drop-target"
+    },
+    {
+      "file": 16870,
+      "clipId": "unused-special"
+    },
+    {
+      "file": 16871,
+      "clipId": "grappled-across-the-ropes"
     }
   ]
 }

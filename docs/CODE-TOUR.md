@@ -117,9 +117,6 @@ or mutate a clearly owned object.
   [`pairedMoves.ts`](../src/game/combat/pairedMoves.ts) model two-person
   engagements. One [`Engagement`](../src/game/combat/Engagement.ts) coordinates
   the actor and receiver even though they have separate states.
-  [`frontLockup.ts`](../src/game/combat/frontLockup.ts) supplies the approved
-  contact, positioning and release choices for an in-ring front lock-up; its
-  numbers come from [`src/data/combat/lockup.ts`](../src/data/combat/lockup.ts).
 - [`reversals.ts`](../src/game/combat/reversals.ts) and
   [`reversalRules.ts`](../src/game/combat/reversalRules.ts) make reversals a
   timed, seeded decision rather than a branch duplicated inside every move.
@@ -128,9 +125,6 @@ or mutate a clearly owned object.
   [`recovery.ts`](../src/game/combat/recovery.ts), and
   [`combatTimers.ts`](../src/game/combat/combatTimers.ts) own health, joint
   damage, bleeding, stun, getting up, and mash-based recovery.
-  [`recoverySelection.ts`](../src/game/combat/recoverySelection.ts) supplies the
-  approved stun, lying and get-up clip choices; its numbers come from
-  [`src/data/combat/recovery.ts`](../src/data/combat/recovery.ts).
 - [`mat.ts`](../src/game/combat/mat.ts) is separate because grounded moves have
   different legal locations, escape clocks, rope rules, and outcomes.
 - [`taunts.ts`](../src/game/combat/taunts.ts) shows that even a presentation-
@@ -226,8 +220,8 @@ fixture setup demonstrates the minimum state required to exercise it.
 - `location`, `collision`, and `locomotion` build the spatial foundation.
 - `strikes`, `strikeInput`, and `strikeExecution` walk through attack flow.
 - `grapples`, `reversals`, and `mat` cover paired and grounded state machines.
-- `damage`, `recovery`, `recoverySelection`, `timers`, `spirit`, and `taunts`
-  cover slower condition systems.
+- `damage`, `recovery`, `timers`, `spirit`, and `taunts` cover slower condition
+  systems.
 - `tests/save/` demonstrates validation, migration, IndexedDB, images, and
   backup round trips.
 - `tests/browser/` proves build, WebGL, file-input, reload, and storage edges

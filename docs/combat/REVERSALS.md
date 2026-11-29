@@ -17,6 +17,11 @@ dazed-counter animations and the unmapped running `L` evade remain explicit
 hooks/future milestone slices. See the [project handoff](../HANDOFF.md) for
 validation and how to resume.
 
+**Package H Increment 2, 2026-11-27.** The front Irish whip, role swap,
+first-rope counter and corner counters 25/26 are implemented. The slot-219
+counter uses the reviewed kind-1 apron pair. Carry playback remains an
+explicit gap.
+
 > **Source.** Every rule here is **WWF No Mercy (USA) NTSC‑U v1.1** behaviour, as traced from the game's code and data. VPG follows No Mercy unless a rule is marked **VPG design**.
 >
 > **Status tags**: **[Confirmed]** seen in No Mercy's code · **[Data]** read from No Mercy's tables · **[Inferred]** reasoned, not proven · **[Unverified]** not traced; build a placeholder.
@@ -244,6 +249,10 @@ If the defender won the roll and the attacker presses **Run**:
 - at the whipped wrestler's reversal frame, the "reversed" mark **swaps whipper and whipped** (engine record 4);
 - there's no reversible check, so every whip can be reversed.
 
+**Package H Increment 2 D5 [Unverified].** The standard whip pair has no
+timing CSV row. The swap uses frame 1 and restarts the start clips with
+the roles exchanged. Engine record 4's effects remain untraced.
+
 ### 3.6 Both Grab at Once [Confirmed]
 
 If the target was making his own grapple attempt, within its first 3 updates, when the grab connected, the lock-up starts **role-swapped**: the target becomes the attacker, with 210 or 150 updates to pick.
@@ -288,6 +297,12 @@ and candidate order remain required inputs, rather than invented defaults.
 - **Finisher steal**: A+B together, with Special! at the start, a strong grab, and a defender who isn't a ringside companion → the defender's **own** slot 70 (front) or 81 (back).
 - **Run** (C‑Down) → Irish whip. A strong grab makes a strong whip.
 - **L** (front only) → corner hang (pair 62 / 63).
+
+**Package H Increment 2 D1–D4 [Unverified].** Slot 154 uses record 746
+and plays 16870/16871 from the floor and apron surfaces. Kind 1 uses
+11890/11891 on the slot-219 counter path. Kinds 3 and 5 have reviewed
+playback from the ring to the floor. Their gameplay selectors and every
+placement for kinds 2, 4 and 6 remain open.
 
 ---
 
@@ -504,9 +519,7 @@ type 7's original success effect.
 Build each as a placeholder:
 
 - what each **dazed counter** plays (§7.2);
-- what the **pick-up reversal** (type 11) plays (approved VPG stand-in since 2026-11-25: rolled after the pull-up when the
-  opponent's health is at most 128, values 600/500/400/300/200/100 on the Spirit bands; face up it plays the counter
-  clip, face down the escape; [pick-up packet](../animations/pick-up-source-packet.md), decision log §38);
+- what the **pick-up reversal** (type 11) plays;
 - any effect of the whip **A-mark** beyond the stop rule (§7.3);
 - the mash threshold for the **shoulder-carry escape** (§7.6);
 - what **C‑Right** starts in a lock-up;

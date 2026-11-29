@@ -67,6 +67,8 @@ export interface ResolvedMoveset {
 export interface Profile {
   readonly id: string;
   readonly name: string;
+  readonly shortName?: string;
+  readonly displayName?: string;
   readonly rosterIndex: number;
   readonly costumeIndices: readonly number[];
   readonly sourceParameters: readonly number[];
@@ -74,6 +76,18 @@ export interface Profile {
   readonly weightLb: number;
   readonly weightFactor: number;
   readonly weightClass: number;
+}
+export interface AuthoredProfile extends Profile {
+  readonly shortName: string;
+}
+/** Scalar readback from the handler that selected the move. */
+export interface ActiveMoveIdentity {
+  readonly slot: number | null;
+  readonly master: number | null;
+  readonly record: number | null;
+  readonly owner: number;
+  readonly ownerId: string | null;
+  readonly nextSlot: number | null;
 }
 export interface AnimationTiming {
   readonly file: number;
