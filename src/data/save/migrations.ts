@@ -9,7 +9,7 @@ import { AUDIO_STORAGE_KEY } from "../../audio/menuAudio";
 import { PAD_CONTROLS, STORAGE_KEY, defaultMapping, defaultPlayerMappings, type ControlMapping } from "../controls";
 import { emptyProgress } from "./progress";
 import { WORKSPACE_VERSION, copy, newSave, type GlobalSettings, type Workspace } from "./types";
-import { validateSettings, validateWorkspace, validateWorkspaceV1, validateWorkspaceV2, validateWorkspaceV3 } from "./validation";
+import { validateSettings, validateWorkspace, validateWorkspaceV1, validateWorkspaceV2, validateWorkspaceV3, validateWorkspaceV4 } from "./validation";
 
 export function defaultSettings(): GlobalSettings {
   return { controls: defaultPlayerMappings(), audio: { muted: false, volume: 0.5 }, preferences: { remindOnExit: true } };
@@ -57,7 +57,7 @@ export function firstWorkspace(storage?: Pick<Storage, "getItem"> | null): { wor
 export function migrateWorkspace(value: unknown): Workspace {
   const version = value && typeof value === "object" ? (value as { schemaVersion?: unknown }).schemaVersion : undefined;
   if (version === WORKSPACE_VERSION) return copy(value as Workspace);
-  if (version !== 1 && version !== 2 && version !== 3) {
+  if (version !== 1 && version !== 2 && version !== 3 && version !== 4) {
     throw new Error(`Unsupported local save version (${String(version)}). Update the application before opening this local save.`);
   }
 
@@ -81,6 +81,15 @@ export function migrateWorkspace(value: unknown): Workspace {
     validateWorkspaceV3(current);
     const saves = current.saves as Array<Record<string, unknown>>;
     for (const save of saves) save.progress = emptyProgress();
+    current.schemaVersion = 4;
+  }
+  if (current.schemaVersion === 4) {
+    validateWorkspaceV4(current);
+    const saves = current.saves as Array<Record<string, unknown>>;
+    for (const save of saves) {
+      save.wrestlers = [];
+      save.bundledWrestlerEdits = [];
+    }
     current.schemaVersion = WORKSPACE_VERSION;
   }
 

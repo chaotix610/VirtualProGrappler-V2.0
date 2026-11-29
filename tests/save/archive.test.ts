@@ -49,7 +49,7 @@ describe("portable .vpg backups", () => {
     const bytes = await encodeBackup(source);
     const restored = await decodeBackup(bytes);
     expect(restored.snapshot).toEqual(source);
-    expect(restored.manifest.formatVersion).toBe(3);
+    expect(restored.manifest.formatVersion).toBe(4);
     expect(restored.manifest.gameVersion).toBe("0.1.0");
     expect(restored.manifest.components.controls).toBe(2);
     expect("progress" in restored.manifest.components && restored.manifest.components.progress).toBe(1);
@@ -64,14 +64,30 @@ describe("portable .vpg backups", () => {
     expect(bytes.length).toBeLessThan(10_000);
   });
 
-  it.each(["formatVersion", "components", "progressVersion"] as const)("rejects unsupported %s before application", async (field) => {
+  it("restores frozen Format v3 backups with progress and empty wrestler lists", async () => {
     const bytes = await alter((_zip, manifest) => {
-      if (field === "formatVersion") manifest.formatVersion = 4;
-      else if (field === "progressVersion") manifest.components.progress = 2;
-      else manifest.components.wrestlers = 1;
+      manifest.formatVersion = 3;
+      delete manifest.components.wrestlers;
     });
-    const expected = field === "formatVersion" ? /manifest.*formatVersion 4/ : field === "progressVersion" ? /manifest.*progress@2/ : /manifest.*wrestlers@1/;
-    await expect(decodeBackup(bytes)).rejects.toThrow(expected);
+    const { snapshot: restored, manifest } = await decodeBackup(bytes);
+    expect(manifest.formatVersion).toBe(3);
+    expect(restored.save.progress).toEqual(snapshot().save.progress);
+    expect(restored.save.wrestlers).toEqual([]);
+    expect(restored.save.bundledWrestlerEdits).toEqual([]);
+  });
+
+  it.each(["formatVersion", "unknownComponent", "wrestlerVersion", "progressVersion"] as const)("rejects unsupported %s before application", async (field) => {
+    const bytes = await alter((_zip, manifest) => {
+      if (field === "formatVersion") manifest.formatVersion = 5;
+      else if (field === "progressVersion") manifest.components.progress = 2;
+      else if (field === "wrestlerVersion") manifest.components.wrestlers = 2;
+      else manifest.components.other = 1;
+    });
+    const expected = {
+      formatVersion: /manifest.*formatVersion 5/, unknownComponent: /manifest.*other@1/,
+      wrestlerVersion: /manifest.*wrestlers@2/, progressVersion: /manifest.*progress@2/,
+    };
+    await expect(decodeBackup(bytes)).rejects.toThrow(expected[field]);
   });
 
   it("rejects missing entries, extra state files, and tampered progress counters", async () => {

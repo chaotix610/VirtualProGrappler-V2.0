@@ -8,6 +8,7 @@
 import { applyPlayerMappings, setPlayerMappingsPersistence } from "../controls";
 import { applyAudioSettings, setAudioPersistence } from "../../audio/menuAudio";
 import { publishUserArenas, isBundledArena } from "../arenas";
+import { publishUserWrestlers } from "../wrestlers";
 import { SaveCoordinator } from "./coordinator";
 import { LIMITS, copy, type ArenaRecovery, type LibraryImage } from "./types";
 import { libraryIds, validateRecovery } from "./validation";
@@ -16,10 +17,17 @@ import { browserCodec } from "./imageCodec";
 import type { decodeBackup } from "./archive";
 
 export { emptyProgress, isMatchCommitEligible, type MatchCommitResult, type MatchCompletionCommitRequest, type ProgressRecord } from "./progress";
+export { newWrestlerId, WRESTLER_LIMITS, type CreatedWrestlerRecord, type BundledWrestlerEditRecord, type CreatedWrestlerCombatProfile, type CreatedWrestlerMoveset, type WrestlerLook } from "./types";
+export { userWrestlers, userWrestlerById, bundledWrestlerEdits, bundledWrestlerEditById } from "../wrestlers";
+
+/** Load the profile and moveset tools when the editor or match setup needs them. */
+export function loadWrestlerTools() { return import("./wrestlers"); }
 
 export const saves = new SaveCoordinator({
   onPublish(workspace) {
-    publishUserArenas(workspace.saves.find((save) => save.id === workspace.activeSaveId)!.arenas);
+    const active = workspace.saves.find(save => save.id === workspace.activeSaveId)!;
+    publishUserArenas(active.arenas);
+    publishUserWrestlers(active.wrestlers, active.bundledWrestlerEdits);
     const settings = saves.effectiveSettings;
     applyPlayerMappings(settings.controls);
     applyAudioSettings(settings.audio);

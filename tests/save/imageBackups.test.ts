@@ -62,7 +62,7 @@ describe("backups with imported images", () => {
     const source = await snapshot();
     const restored = await decodeBackup(await encodeBackup(source));
     expect(restored.snapshot.save).toEqual(source.save);
-    expect(restored.manifest.formatVersion).toBe(3);
+    expect(restored.manifest.formatVersion).toBe(4);
     for (const entry of source.save.images) {
       expect(new Uint8Array(await restored.snapshot.images.get(entry.id)!.arrayBuffer())).toEqual(new Uint8Array(await source.images.get(entry.id)!.arrayBuffer()));
     }
@@ -109,6 +109,8 @@ describe("backups with imported images", () => {
     const restored = await decodeBackup(await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" }));
     expect(restored.snapshot.save.images).toEqual([]);
     expect(restored.snapshot.save.progress).toEqual(emptyProgress());
+    expect(restored.snapshot.save.wrestlers).toEqual([]);
+    expect(restored.snapshot.save.bundledWrestlerEdits).toEqual([]);
     expect(restored.snapshot.save.arenas.map((entry) => entry.id)).toEqual(["old_arena"]);
     expect(restored.snapshot.images.size).toBe(0);
     expect(restored.snapshot.save.drafts).toHaveLength(1);
@@ -129,6 +131,7 @@ describe("backups with imported images", () => {
     manifest.formatVersion = 2;
     manifest.components.controls = 1;
     delete manifest.components.progress;
+    delete manifest.components.wrestlers;
     manifest.entries = manifest.entries.filter((entry: { component: string; path: string }) => {
       if (entry.component !== "controls" && entry.component !== "progress") return true;
       zip.remove(entry.path);
@@ -136,7 +139,7 @@ describe("backups with imported images", () => {
     });
     const path = "data/settings/controls.json";
     const bytes = new TextEncoder().encode(JSON.stringify(p1));
-    expect(bytes.length).toBeGreaterThan(LIMITS.entryBytes - 1000);
+    expect(bytes.length).toBeGreaterThan(64 * 1024 - 1000);
     zip.file(path, bytes, { createFolders: false });
     manifest.entries.push({ path, component: "controls", schemaVersion: 1, byteLength: bytes.length });
     zip.file("save.json", JSON.stringify(manifest), { createFolders: false });
@@ -147,11 +150,13 @@ describe("backups with imported images", () => {
     expect(restored.snapshot.settings.controls).toEqual(defaultPlayerMappings(p1));
     expect(restored.snapshot.save).toEqual(source.save);
     expect(restored.snapshot.save.progress).toEqual(emptyProgress());
+    expect(restored.snapshot.save.wrestlers).toEqual([]);
+    expect(restored.snapshot.save.bundledWrestlerEdits).toEqual([]);
     for (const [id, blob] of source.images) {
       expect(await restored.snapshot.images.get(id)?.arrayBuffer()).toEqual(await blob.arrayBuffer());
     }
     const upgraded = await decodeBackup(await encodeBackup(restored.snapshot));
-    expect(upgraded.manifest.formatVersion).toBe(3);
+    expect(upgraded.manifest.formatVersion).toBe(4);
     expect(upgraded.manifest.components.controls).toBe(2);
     expect("progress" in upgraded.manifest.components && upgraded.manifest.components.progress).toBe(1);
     expect(upgraded.snapshot.settings.controls[0]).toEqual(p1);
@@ -164,6 +169,7 @@ describe("backups with imported images", () => {
     const manifest = JSON.parse(await zip.file("save.json")!.async("string"));
     manifest.formatVersion = 2;
     delete manifest.components.progress;
+    delete manifest.components.wrestlers;
     manifest.entries = manifest.entries.filter((entry: { component: string; path: string }) => {
       if (entry.component !== "progress") return true;
       zip.remove(entry.path);
@@ -177,6 +183,8 @@ describe("backups with imported images", () => {
     expect(restored.snapshot.settings.controls).toEqual(source.settings.controls);
     expect(restored.snapshot.save).toEqual(source.save);
     expect(restored.snapshot.save.progress).toEqual(emptyProgress());
+    expect(restored.snapshot.save.wrestlers).toEqual([]);
+    expect(restored.snapshot.save.bundledWrestlerEdits).toEqual([]);
     for (const [id, blob] of source.images) {
       expect(await restored.snapshot.images.get(id)?.arrayBuffer()).toEqual(await blob.arrayBuffer());
     }

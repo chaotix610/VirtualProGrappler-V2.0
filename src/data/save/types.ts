@@ -9,13 +9,14 @@ import type { ArenaData } from "../arenas";
 import type { ArenaDraft } from "../arenaDraft";
 import type { PlayerControlMappings } from "../controls";
 import type { AudioSettings } from "../../audio/menuAudio";
+import type { Part } from "../combat/types";
 import { PROGRESS_LIMITS, emptyProgress, type ProgressRecord } from "./progress";
 
 // Database upgrades, component schemas and portable formats evolve separately.
 export const DATABASE_VERSION = 2;
-export const WORKSPACE_VERSION = 4;
-export const FORMAT_VERSION = 3;
-export const COMPONENTS = { controls: 2, audio: 1, preferences: 1, arenas: 1, drafts: 1, images: 1, progress: 1 } as const;
+export const WORKSPACE_VERSION = 5;
+export const FORMAT_VERSION = 4;
+export const COMPONENTS = { controls: 2, audio: 1, preferences: 1, arenas: 1, drafts: 1, images: 1, progress: 1, wrestlers: 1 } as const;
 export type Component = keyof typeof COMPONENTS;
 
 export interface GlobalSettings {
@@ -52,6 +53,64 @@ export interface StoredImage extends ImageInfo {
   blob: Blob;
 }
 
+export interface WrestlerLook {
+  readonly activeCostume: number;
+  readonly costumes: readonly { readonly fields: Readonly<Record<string, number>> }[];
+}
+
+export interface CreatedWrestlerCombatProfile {
+  readonly baseProfileId: string;
+  readonly heightRaw: number;
+  readonly weightLb: number;
+  readonly speed: 1 | 2 | 3;
+  readonly movementStyle: number;
+  readonly fightingStyle: number;
+  readonly reversalStyle: number;
+  readonly attack: Readonly<Record<Part, number>>;
+  readonly defence: Readonly<Record<Part, number>>;
+  readonly diveReach: number;
+  readonly bleedTendency: number;
+  readonly bleedingSpiritCode: number;
+  readonly standingRegen: number;
+  readonly bleedingRegen: number;
+  readonly submissionSkill: number;
+  readonly specificWeapon: number;
+  readonly finisherSlots: readonly [number, number];
+  readonly combatFlags: { readonly counterCapable: boolean; readonly comboStyle: boolean };
+  readonly partner?: string | null;
+  readonly rivals: readonly string[];
+}
+
+export interface CreatedWrestlerMoveset {
+  readonly donorId: string;
+  readonly slotOverrides: Readonly<Record<string, number | null>>;
+}
+
+interface WrestlerRecord {
+  readonly schemaVersion: 1;
+  readonly id: string;
+  readonly displayName: string;
+  readonly shortName: string;
+  readonly ringName?: string | null;
+  readonly updatedAt: string;
+  readonly revision: number;
+  readonly look: WrestlerLook;
+  readonly combatProfile: CreatedWrestlerCombatProfile;
+  readonly moveset: CreatedWrestlerMoveset;
+}
+
+export interface CreatedWrestlerRecord extends WrestlerRecord {
+  readonly source: "user";
+  readonly createdAt: string;
+}
+
+export interface BundledWrestlerEditRecord extends WrestlerRecord {
+  readonly source: "bundled_edit";
+}
+
+export const WRESTLER_LIMITS = Object.freeze({ maxCreated: 40, maxBundledEdits: 65, maxStatBudget: 30, maxSlotOverrides: 157 });
+export function newWrestlerId(): string { return `caw_${crypto.randomUUID()}`; }
+
 export interface SaveRecord {
   id: string;
   name: string;
@@ -62,6 +121,8 @@ export interface SaveRecord {
   drafts: ArenaRecovery[];
   images: LibraryImage[];
   progress: ProgressRecord;
+  wrestlers: CreatedWrestlerRecord[];
+  bundledWrestlerEdits: BundledWrestlerEditRecord[];
   source?: { id: string; createdAt: string; exportedAt: string };
   lastBackup?: { attemptedAt: string; revision: number; settingsRevision: number };
 }
@@ -98,14 +159,16 @@ export interface BackupManifest {
   entries: (BackupEntry | BackupImageEntry)[];
 }
 
-type LegacyComponentsV2ControlsV2 = Omit<typeof COMPONENTS, "progress">;
+type LegacyComponentsV3 = Omit<typeof COMPONENTS, "wrestlers">;
+type LegacyComponentsV2ControlsV2 = Omit<LegacyComponentsV3, "progress">;
 type LegacyComponentsV2ControlsV1 = Omit<LegacyComponentsV2ControlsV2, "controls"> & { controls: 1 };
 type LegacyManifest = Omit<BackupManifest, "formatVersion" | "components">;
 
 export type BackupManifestV1 = LegacyManifest & { formatVersion: 1; components: Omit<LegacyComponentsV2ControlsV1, "images"> };
 export type BackupManifestV2ControlsV1 = LegacyManifest & { formatVersion: 2; components: LegacyComponentsV2ControlsV1 };
 export type BackupManifestV2ControlsV2 = LegacyManifest & { formatVersion: 2; components: LegacyComponentsV2ControlsV2 };
-export type ReadableBackupManifest = BackupManifest | BackupManifestV1 | BackupManifestV2ControlsV1 | BackupManifestV2ControlsV2;
+export type BackupManifestV3 = LegacyManifest & { formatVersion: 3; components: LegacyComponentsV3 };
+export type ReadableBackupManifest = BackupManifest | BackupManifestV1 | BackupManifestV2ControlsV1 | BackupManifestV2ControlsV2 | BackupManifestV3;
 
 const MiB = 1024 * 1024;
 
@@ -124,9 +187,11 @@ export const LIMITS = {
   importSide: 16384,
   importPixels: 50_000_000,
   archiveBytes: 80 * MiB,
-  entries: 192,
+  wrestlers: WRESTLER_LIMITS.maxCreated,
+  bundledWrestlerEdits: WRESTLER_LIMITS.maxBundledEdits,
+  entries: 256,
   /** One JSON entry, and all JSON entries together. */
-  entryBytes: 64 * 1024,
+  entryBytes: 128 * 1024,
   jsonBytes: 8 * MiB,
   extractedBytes: 72 * MiB,
   ...PROGRESS_LIMITS,
@@ -135,5 +200,8 @@ export const LIMITS = {
 export function copy<T>(value: T): T { return JSON.parse(JSON.stringify(value)) as T; }
 
 export function newSave(name: string, now = new Date().toISOString()): SaveRecord {
-  return { id: crypto.randomUUID(), name: name.trim(), createdAt: now, updatedAt: now, revision: 0, arenas: [], drafts: [], images: [], progress: emptyProgress() };
+  return {
+    id: crypto.randomUUID(), name: name.trim(), createdAt: now, updatedAt: now, revision: 0,
+    arenas: [], drafts: [], images: [], progress: emptyProgress(), wrestlers: [], bundledWrestlerEdits: [],
+  };
 }

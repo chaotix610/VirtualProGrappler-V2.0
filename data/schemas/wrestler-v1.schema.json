@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vpg-engine.local/schemas/wrestler-v1.schema.json",
+  "title": "VPG wrestler record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "source",
+    "id",
+    "displayName",
+    "shortName",
+    "updatedAt",
+    "revision",
+    "look",
+    "combatProfile",
+    "moveset"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "source": {
+      "enum": [
+        "user",
+        "bundled_edit"
+      ]
+    },
+    "id": {
+      "type": "string"
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "shortName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16
+    },
+    "ringName": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "look": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "activeCostume",
+        "costumes"
+      ],
+      "properties": {
+        "activeCostume": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "costumes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fields"
+            ],
+            "properties": {
+              "fields": {
+                "type": "object",
+                "maxProperties": 48,
+                "propertyNames": {
+                  "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 511
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "combatProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseProfileId",
+        "heightRaw",
+        "weightLb",
+        "speed",
+        "movementStyle",
+        "fightingStyle",
+        "reversalStyle",
+        "attack",
+        "defence",
+        "diveReach",
+        "bleedTendency",
+        "bleedingSpiritCode",
+        "standingRegen",
+        "bleedingRegen",
+        "submissionSkill",
+        "specificWeapon",
+        "finisherSlots",
+        "combatFlags",
+        "rivals"
+      ],
+      "properties": {
+        "baseProfileId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "maxLength": 80
+        },
+        "heightRaw": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 40
+        },
+        "weightLb": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 600
+        },
+        "speed": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "movementStyle": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "fightingStyle": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15
+        },
+        "reversalStyle": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "attack": {
+          "$ref": "#/$defs/attributes"
+        },
+        "defence": {
+          "$ref": "#/$defs/attributes"
+        },
+        "diveReach": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "bleedTendency": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "bleedingSpiritCode": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "standingRegen": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "bleedingRegen": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "submissionSkill": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "specificWeapon": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        },
+        "finisherSlots": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 291
+          }
+        },
+        "combatFlags": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "counterCapable",
+            "comboStyle"
+          ],
+          "properties": {
+            "counterCapable": {
+              "type": "boolean"
+            },
+            "comboStyle": {
+              "type": "boolean"
+            }
+          }
+        },
+        "partner": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 40
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rivals": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    "moveset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "donorId",
+        "slotOverrides"
+      ],
+      "properties": {
+        "donorId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "maxLength": 80
+        },
+        "slotOverrides": {
+          "type": "object",
+          "maxProperties": 157,
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]{0,2}$"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "source": {
+        "const": "user"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "createdAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^caw_[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+      }
+    }
+  },
+  "else": {
+    "not": {
+      "required": [
+        "createdAt"
+      ]
+    },
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$",
+        "maxLength": 80
+      }
+    }
+  },
+  "$defs": {
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "head",
+        "body",
+        "arms",
+        "legs",
+        "flying"
+      ],
+      "properties": {
+        "head": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "body": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "arms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "legs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "flying": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      }
+    },
+    "created": {
+      "$ref": "#",
+      "properties": {
+        "source": {
+          "const": "user"
+        }
+      }
+    },
+    "edit": {
+      "$ref": "#",
+      "properties": {
+        "source": {
+          "const": "bundled_edit"
+        }
+      }
+    }
+  }
+}

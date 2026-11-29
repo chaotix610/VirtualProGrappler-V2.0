@@ -346,7 +346,9 @@ describe("database upgrade from version 1", () => {
     const legacy = copy(workspace) as unknown as Record<string, any>;
     legacy.schemaVersion = 1;
     legacy.settings.controls = defaultMapping();
-    for (const save of legacy.saves) { delete save.images; delete save.progress; }
+    for (const save of legacy.saves) {
+      delete save.images; delete save.progress; delete save.wrestlers; delete save.bundledWrestlerEdits;
+    }
     legacy.saves[0].arenas = [draftToJson(cloneArena(arenaById("raw")!, "kept_arena", "Kept Arena"))];
     const v1 = await new Promise<IDBDatabase>((resolve, reject) => {
       const req = factory.open("vpg-player-data", 1);
@@ -363,7 +365,7 @@ describe("database upgrade from version 1", () => {
     v1.close();
     const repository = await IndexedDbRepository.open({ factory }); repositories.push(repository);
     const loaded = (await repository.load()) as Workspace;
-    expect(loaded.schemaVersion).toBe(4);
+    expect(loaded.schemaVersion).toBe(5);
     expect(loaded.saves[0].images).toEqual([]);
     expect(loaded.saves[0].progress).toEqual(emptyProgress());
     expect(loaded.saves[0].arenas.map((arena) => arena.id)).toEqual(["kept_arena"]);
@@ -386,12 +388,12 @@ describe("database upgrade from version 1", () => {
     const badV3 = copy(workspace) as unknown as Record<string, any>;
     badV3.schemaVersion = 3;
     expect(() => migrateWorkspace(badV3)).toThrow("v3");
-    expect(() => migrateWorkspace({ ...legacy, schemaVersion: 5 })).toThrow(/Unsupported local save version \(5\)/);
+    expect(() => migrateWorkspace({ ...legacy, schemaVersion: 6 })).toThrow(/Unsupported local save version \(6\)/);
   });
 });
 
-describe("workspace v2 and v3 migration to v4", () => {
-  it("preserves imported bytes, drafts, provenance and revisions from v2 through the first workspace v4 commit", async () => {
+describe("workspace v2 and v3 migration to v5", () => {
+  it("preserves imported bytes, drafts, provenance and revisions from v2 through the first workspace v5 commit", async () => {
     const factory = new IDBFactory();
     const repository = await IndexedDbRepository.open({ factory });
     repositories.push(repository);
@@ -422,6 +424,8 @@ describe("workspace v2 and v3 migration to v4", () => {
     const { saves: _saves, ...metadata } = workspace;
     const legacySave = copy(save) as unknown as Record<string, any>;
     delete legacySave.progress;
+    delete legacySave.wrestlers;
+    delete legacySave.bundledWrestlerEdits;
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(["metadata", "saves"], "readwrite");
       tx.objectStore("metadata").put({ ...metadata, schemaVersion: 2, settings: { ...metadata.settings, controls: p1 } }, "workspace");
@@ -442,13 +446,13 @@ describe("workspace v2 and v3 migration to v4", () => {
     });
     expect(db.version).toBe(2);
     db.close();
-    expect(persisted.schemaVersion).toBe(4);
+    expect(persisted.schemaVersion).toBe(5);
     expect(persisted.settings.controls[0]).toEqual(p1);
     const bytes = (await repository.readImages([asset.info.id])).get(asset.info.id)!;
     expect(await bytes.arrayBuffer()).toEqual(await asset.blob.arrayBuffer());
   });
 
-  it("migrates a frozen v3 workspace in IndexedDB to v4 with emptyProgress and unchanged DB version 2", async () => {
+  it("migrates a frozen v3 workspace in IndexedDB to v5 with emptyProgress and unchanged DB version 2", async () => {
     const factory = new IDBFactory();
     const repository = await IndexedDbRepository.open({ factory });
     repositories.push(repository);
@@ -475,6 +479,8 @@ describe("workspace v2 and v3 migration to v4", () => {
     const { saves: _saves, ...metadata } = workspace;
     const legacyV3Save = copy(save) as unknown as Record<string, any>;
     delete legacyV3Save.progress;
+    delete legacyV3Save.wrestlers;
+    delete legacyV3Save.bundledWrestlerEdits;
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(["metadata", "saves"], "readwrite");
       tx.objectStore("metadata").put({ ...metadata, schemaVersion: 3 }, "workspace");
@@ -485,7 +491,7 @@ describe("workspace v2 and v3 migration to v4", () => {
 
     const loaded = (await repository.load())!;
     expect(loaded).toEqual(workspace);
-    expect(loaded.schemaVersion).toBe(4);
+    expect(loaded.schemaVersion).toBe(5);
     expect(loaded.saves[0].progress).toEqual(emptyProgress());
     expect(loaded.saves[0].arenas.map((a) => a.id)).toEqual(["v3_arena"]);
     expect(loaded.settings.controls[1].bindings.a).toEqual(["gamepad:button:3"]);
@@ -500,7 +506,7 @@ describe("workspace v2 and v3 migration to v4", () => {
     });
     expect(db.version).toBe(2);
     db.close();
-    expect(persisted.schemaVersion).toBe(4);
+    expect(persisted.schemaVersion).toBe(5);
     const bytes = (await repository.readImages([asset.info.id])).get(asset.info.id)!;
     expect(await bytes.arrayBuffer()).toEqual(await asset.blob.arrayBuffer());
   });

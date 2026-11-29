@@ -29,7 +29,7 @@
               <ConfigMenuBar variant="category" danger :disabled="busy || workspace.saves.length < 2" @click="confirmDelete = true">Delete Selected Save…</ConfigMenuBar>
             </div>
             <div v-if="confirmDelete" class="confirmation" role="group" aria-label="Confirm save deletion">
-              <p>Delete “{{ active.name }}” and its custom arenas, imported images, recovery draft, exhibition progress and unlockables? Images another save also uses stay with that save.</p>
+              <p>Delete “{{ active.name }}” and its custom arenas, imported images, recovery draft, wrestlers, bundled wrestler edits, exhibition progress and unlockables? Images another save also uses stay with that save.</p>
               <ConfigMenuBar variant="category" danger :disabled="busy" @click="deleteSave">Delete Save</ConfigMenuBar>
               <ConfigMenuBar variant="category" @click="confirmDelete = false">Cancel</ConfigMenuBar>
             </div>
@@ -42,7 +42,7 @@
 
           <section>
             <h2>Backup &amp; Restore</h2>
-            <p>Downloads one complete selected save: custom arenas, every imported image (including unused ones), its recovery draft, exhibition progress and unlockables, and a copy of global controls/audio preferences. Bundled game assets stay with the game.</p>
+            <p>The backup includes the selected save’s custom arenas, imported images, recovery draft, wrestlers, bundled wrestler edits, exhibition progress and unlockables, plus a copy of global controls and audio preferences.</p>
             <p>{{ saves.needsBackup ? 'Changes since the last backup download request.' : 'No changes since the last backup download request.' }}</p>
             <p v-if="active.lastBackup">Last download requested: {{ new Date(active.lastBackup.attemptedAt).toLocaleString() }}. Check that you retained the file.</p>
             <div class="actions">
@@ -50,14 +50,14 @@
               <ConfigMenuBar variant="category" :disabled="busy" @click="picker?.click()">Restore Backup…</ConfigMenuBar>
               <input ref="picker" type="file" accept=".vpg,application/zip" hidden @change="stageBackup" />
             </div>
-            <p>Restore accepts backups up to 80 MiB with at most 192 files: JSON entries up to 64 KiB each (8 MiB in total) and up to 64 images of 4 MiB each (64 MiB in total).</p>
+            <p>Restore accepts backups up to {{ formatBytes(LIMITS.archiveBytes) }} and {{ LIMITS.entries }} files. JSON entries can be up to {{ formatBytes(LIMITS.entryBytes) }} each ({{ formatBytes(LIMITS.jsonBytes) }} total). Up to {{ LIMITS.images }} images can be {{ formatBytes(LIMITS.imageBytes) }} each ({{ formatBytes(LIMITS.libraryBytes) }} total).</p>
             <div v-if="staged" class="confirmation" role="group" aria-label="Restore backup">
               <h3>Restore “{{ staged.snapshot.save.name }}”</h3>
-              <p>{{ staged.snapshot.save.arenas.length }} custom arenas, {{ staged.snapshot.save.images.length }} imported images ({{ formatBytes(libraryBytes(staged.snapshot.save.images)) }}) and {{ staged.snapshot.save.drafts.length }} recovery drafts. Exhibition: {{ formatProgressSummary(staged.snapshot.save.progress) }}. Exported {{ new Date(staged.manifest.exportedAt).toLocaleString() }}.</p>
+              <p>{{ staged.snapshot.save.arenas.length }} custom arenas, {{ staged.snapshot.save.images.length }} imported images ({{ formatBytes(libraryBytes(staged.snapshot.save.images)) }}), {{ staged.snapshot.save.drafts.length }} recovery drafts, {{ staged.snapshot.save.wrestlers.length }} created wrestler records and {{ staged.snapshot.save.bundledWrestlerEdits.length }} bundled wrestler edits. Exhibition: {{ formatProgressSummary(staged.snapshot.save.progress) }}. Exported {{ new Date(staged.manifest.exportedAt).toLocaleString() }}.</p>
               <label class="save-data__field"><span>Destination</span><select v-model="replace"><option :value="false">New local save (recommended)</option><option :value="true">Replace “{{ active.name }}”</option></select></label>
               <label><input v-model="restoreSettings" type="checkbox" /> Also restore global controls, audio and backup reminders</label>
               <p v-if="staged.manifest.components.controls === 1">This backup has P1 controls. Restoring global settings also resets P2–P4 to the Standard Gamepad defaults.</p>
-              <p v-if="replace" class="warning">Replacing removes this save’s current custom arenas, imported images, recovery draft, exhibition progress and unlockables.</p>
+              <p v-if="replace" class="warning">Replacing removes this save’s current custom arenas, imported images, recovery draft, wrestlers, bundled wrestler edits, exhibition progress and unlockables.</p>
               <ConfigMenuBar variant="category" :disabled="busy" @click="run(restore)">Restore Backup</ConfigMenuBar>
               <ConfigMenuBar variant="category" :disabled="busy" @click="staged = null">Cancel Restore</ConfigMenuBar>
             </div>

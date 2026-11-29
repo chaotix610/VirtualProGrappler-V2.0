@@ -18,10 +18,11 @@ interface IndexedField {
 }
 
 const fieldCount = 49;
-const authoredRanges = rosterSource[0].profile.allParams;
+export const authoredRanges: readonly Readonly<Pick<IndexedField, "min" | "max">>[] =
+  Object.freeze(rosterSource[0].profile.allParams.map(({ min, max }) => Object.freeze({ min, max })));
 const parts: readonly Part[] = ["head", "body", "arms", "legs", "flying"];
 
-function validatedValue(value: number, { min, max }: IndexedField, label: string): number {
+export function validatedValue(value: number, { min, max }: Pick<IndexedField, "min" | "max">, label: string): number {
   if (!Number.isInteger(value) || value < min || value > max) {
     throw new Error(`Invalid profile field ${label}: expected an integer in ${min}..${max}`);
   }
@@ -46,7 +47,7 @@ function indexedParameters(fields: readonly IndexedField[], label: string, autho
   return raw;
 }
 
-function applyWeight(parameters: number[], weightLb: number) {
+export function applyWeight(parameters: number[], weightLb: number) {
   const weightFactor=Math.floor((weightLb-100)/42);
   const effectiveCode=weightLb-100;
   const weightClass=effectiveCode<131 ? 0x400 : effectiveCode<300 ? 0x800 : 0x1000;

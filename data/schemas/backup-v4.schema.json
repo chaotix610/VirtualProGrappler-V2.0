@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vpg-engine.local/schemas/backup-v4.schema.json",
+  "title": "VPG portable backup manifest v4",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "formatVersion",
+    "gameVersion",
+    "save",
+    "exportedAt",
+    "settingsRevision",
+    "components",
+    "entries"
+  ],
+  "properties": {
+    "format": {
+      "const": "virtual-pro-grappler"
+    },
+    "formatVersion": {
+      "const": 4
+    },
+    "gameVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "save": {
+      "$ref": "https://vpg-engine.local/schemas/backup-v2.schema.json#/properties/save"
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "settingsRevision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "components": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "controls",
+        "audio",
+        "preferences",
+        "arenas",
+        "drafts",
+        "images",
+        "progress",
+        "wrestlers"
+      ],
+      "properties": {
+        "controls": {
+          "const": 2
+        },
+        "audio": {
+          "const": 1
+        },
+        "preferences": {
+          "const": 1
+        },
+        "arenas": {
+          "const": 1
+        },
+        "drafts": {
+          "const": 1
+        },
+        "images": {
+          "const": 1
+        },
+        "progress": {
+          "const": 1
+        },
+        "wrestlers": {
+          "const": 1
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 255,
+      "minItems": 9,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/jsonEntry"
+          },
+          {
+            "$ref": "https://vpg-engine.local/schemas/backup-v2.schema.json#/$defs/imageEntry"
+          },
+          {
+            "$ref": "#/$defs/controlEntry"
+          },
+          {
+            "$ref": "#/$defs/progressEntry"
+          },
+          {
+            "$ref": "#/$defs/wrestlerEntry"
+          }
+        ]
+      },
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "path": {
+                "const": "data/settings/controls/p1.json"
+              },
+              "component": {
+                "const": "controls"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "path": {
+                "const": "data/settings/controls/p2.json"
+              },
+              "component": {
+                "const": "controls"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "path": {
+                "const": "data/settings/controls/p3.json"
+              },
+              "component": {
+                "const": "controls"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "path": {
+                "const": "data/settings/controls/p4.json"
+              },
+              "component": {
+                "const": "controls"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "path": {
+                "const": "state/progress.json"
+              },
+              "component": {
+                "const": "progress"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "path": {
+                "const": "state/unlockables.json"
+              },
+              "component": {
+                "const": "progress"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "jsonEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "component",
+        "schemaVersion",
+        "byteLength"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "\\.json$"
+        },
+        "component": {
+          "enum": [
+            "audio",
+            "preferences",
+            "arenas",
+            "drafts",
+            "images"
+          ]
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 131072
+        }
+      }
+    },
+    "progressEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "component",
+        "schemaVersion",
+        "byteLength"
+      ],
+      "properties": {
+        "path": {
+          "enum": [
+            "state/progress.json",
+            "state/unlockables.json"
+          ]
+        },
+        "component": {
+          "const": "progress"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 131072
+        }
+      }
+    },
+    "wrestlerEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "component",
+        "schemaVersion",
+        "byteLength"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^data/characters/(wrestlers/caw_[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|edits/[a-z0-9][a-z0-9-]{0,79})\\.json$"
+        },
+        "component": {
+          "const": "wrestlers"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 131072
+        }
+      }
+    },
+    "controlEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "component",
+        "schemaVersion",
+        "byteLength"
+      ],
+      "properties": {
+        "path": {
+          "pattern": "^data/settings/controls/p[1-4]\\.json$",
+          "type": "string"
+        },
+        "component": {
+          "const": "controls"
+        },
+        "schemaVersion": {
+          "const": 2
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 131072
+        }
+      }
+    }
+  }
+}

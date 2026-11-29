@@ -9,9 +9,9 @@ import { reactive, shallowRef } from "vue";
 import type { ArenaData } from "../arenas";
 import { firstWorkspace } from "./migrations";
 import { IndexedDbRepository, type SaveRepository } from "./repository";
-import { LIMITS, copy, newSave, type ArenaRecovery, type BackupSnapshot, type GlobalSettings, type LibraryImage, type SaveRecord, type StoredImage, type Workspace } from "./types";
+import { LIMITS, copy, newSave, type ArenaRecovery, type BackupSnapshot, type BundledWrestlerEditRecord, type CreatedWrestlerRecord, type GlobalSettings, type LibraryImage, type SaveRecord, type StoredImage, type Workspace } from "./types";
 import { applyMatchResult, validateMatchCompletionRequest, type MatchCommitResult, type MatchCompletionCommitRequest } from "./progress";
-import { libraryIds, validateRecovery, validateSave, validateSettings, validateWorkspace } from "./validation";
+import { libraryIds, validateRecovery, validateSave, validateSavedWrestlers, validateSettings, validateWorkspace } from "./validation";
 import { imageUsage, type PreparedImage } from "./images";
 
 export interface WriterLease { release(): void }
@@ -177,6 +177,7 @@ export class SaveCoordinator {
       // keeps invalid application state out of both persistent IndexedDB and
       // the temporary in-memory session.
       validateWorkspace(next);
+      await validateSavedWrestlers(next.saves);
       if (this.status.mode === "persistent") {
         if (!this.repository) throw new Error("Local storage is disconnected. Reload or export your changes.");
         await this.repository.commit(next, current.revision, images);
@@ -220,6 +221,62 @@ export class SaveCoordinator {
       const save = next.saves.find((candidate) => candidate.id === saveId)!;
       save.arenas = save.arenas.filter((arena) => arena.id !== id);
       save.drafts = save.drafts.filter((draft) => draft.editingId !== id);
+      touch(save);
+    });
+  }
+
+  saveWrestler(record: CreatedWrestlerRecord): Promise<CreatedWrestlerRecord> {
+    return this.writeWrestler(record, save => save.wrestlers);
+  }
+
+  saveBundledWrestlerEdit(record: BundledWrestlerEditRecord): Promise<BundledWrestlerEditRecord> {
+    return this.writeWrestler(record, save => save.bundledWrestlerEdits);
+  }
+
+  private async writeWrestler<T extends CreatedWrestlerRecord | BundledWrestlerEditRecord>(
+    record: T, recordsFor: (save: SaveRecord) => T[],
+  ): Promise<T> {
+    const saveId = this.activeSave.id;
+    const captured = copy(record);
+    let committed: T = captured;
+    await this.change(next => {
+      const save = next.saves.find(candidate => candidate.id === saveId);
+      if (!save) throw new Error("The selected save was removed before the wrestler was saved.");
+      const records = recordsFor(save);
+      const index = records.findIndex(candidate => candidate.id === captured.id);
+      const previous = records[index];
+      const limit = captured.source === "user" ? LIMITS.wrestlers : LIMITS.bundledWrestlerEdits;
+      if (!previous && records.length >= limit) throw new Error(`This save already contains ${limit} wrestler records of this type.`);
+      committed = {
+        ...captured,
+        ...(previous?.source === "user" && captured.source === "user" ? { createdAt: previous.createdAt } : {}),
+        updatedAt: new Date().toISOString(),
+        revision: (previous?.revision ?? 0) + 1,
+      };
+      if (previous) records[index] = committed;
+      else records.push(committed);
+      touch(save);
+    });
+    return copy(committed);
+  }
+
+  deleteWrestler(id: string): Promise<void> {
+    return this.removeWrestler(id, "wrestlers");
+  }
+
+  revertBundledWrestlerEdit(id: string): Promise<void> {
+    return this.removeWrestler(id, "bundledWrestlerEdits");
+  }
+
+  private async removeWrestler(id: string, field: "wrestlers" | "bundledWrestlerEdits"): Promise<void> {
+    const saveId = this.activeSave.id;
+    await this.change(next => {
+      const save = next.saves.find(candidate => candidate.id === saveId);
+      if (!save) throw new Error("The selected save was removed before the wrestler was deleted.");
+      const records = save[field];
+      const index = records.findIndex(candidate => candidate.id === id);
+      if (index < 0) return false;
+      records.splice(index, 1);
       touch(save);
     });
   }
@@ -400,6 +457,8 @@ export class SaveCoordinator {
       restored.drafts = prepared.save.drafts;
       restored.images = prepared.save.images;
       restored.progress = prepared.save.progress;
+      restored.wrestlers = prepared.save.wrestlers;
+      restored.bundledWrestlerEdits = prepared.save.bundledWrestlerEdits;
       restored.source = { id: prepared.save.id, createdAt: prepared.save.createdAt, exportedAt: options.exportedAt };
       if (options.replace) {
         restored.id = current.id;

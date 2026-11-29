@@ -14,10 +14,11 @@ import progressV1Schema from "#data/schemas/progress-v1.schema.json";
 import unlockablesV1Schema from "#data/schemas/unlockables-v1.schema.json";
 import saveV2Schema from "#data/schemas/save-v2.schema.json";
 import saveV3Schema from "#data/schemas/save-v3.schema.json";
-import saveV4Schema from "#data/schemas/save-v4.schema.json";
+import saveV5Schema from "#data/schemas/save-v5.schema.json";
+import wrestlerSchema from "#data/schemas/wrestler-v1.schema.json";
 import backupV2Schema from "#data/schemas/backup-v2.schema.json";
 import backupV2ControlsV2Schema from "#data/schemas/backup-v2-controls-v2.schema.json";
-import backupV3Schema from "#data/schemas/backup-v3.schema.json";
+import backupV4Schema from "#data/schemas/backup-v4.schema.json";
 import type { CpuDifficulty } from "../../src/game/combat/cpu/types";
 import type { MatchResult, MatchRules } from "../../src/game/combat/director/types";
 import {
@@ -156,20 +157,21 @@ describe("S5-alpha JSON schemas (Ajv 2020)", () => {
     .addSchema(unlockablesV1Schema)
     .addSchema(saveV2Schema)
     .addSchema(saveV3Schema)
-    .addSchema(saveV4Schema)
+    .addSchema(wrestlerSchema)
+    .addSchema(saveV5Schema)
     .addSchema(backupV2Schema)
     .addSchema(backupV2ControlsV2Schema)
-    .addSchema(backupV3Schema);
+    .addSchema(backupV4Schema);
 
-  it("compiles and validates progress-v1, unlockables-v1, save-v4, and backup-v3 schemas", async () => {
+  it("compiles and validates progress-v1, unlockables-v1, save-v5, and backup-v4 schemas", async () => {
     const checkProgress = ajv.getSchema(progressV1Schema.$id)!;
     const checkUnlockables = ajv.getSchema(unlockablesV1Schema.$id)!;
-    const checkSaveV4 = ajv.getSchema(saveV4Schema.$id)!;
-    const checkBackupV3 = ajv.getSchema(backupV3Schema.$id)!;
+    const checkSaveV5 = ajv.getSchema(saveV5Schema.$id)!;
+    const checkBackupV4 = ajv.getSchema(backupV4Schema.$id)!;
 
     const { workspace } = firstWorkspace();
     expect(workspace.schemaVersion).toBe(WORKSPACE_VERSION);
-    expect(checkSaveV4(workspace), JSON.stringify(checkSaveV4.errors)).toBe(true);
+    expect(checkSaveV5(workspace), JSON.stringify(checkSaveV5.errors)).toBe(true);
 
     const applied = applyMatchResult(emptyProgress(), makeMatch()).progress;
     const { unlockables, ...progressPayload } = applied;
@@ -186,21 +188,21 @@ describe("S5-alpha JSON schemas (Ajv 2020)", () => {
     expect(checkUnlockables(populatedUnlockables), JSON.stringify(checkUnlockables.errors)).toBe(true);
 
     workspace.saves[0].progress = { ...applied, unlockables: populatedUnlockables };
-    expect(checkSaveV4(workspace), JSON.stringify(checkSaveV4.errors)).toBe(true);
+    expect(checkSaveV5(workspace), JSON.stringify(checkSaveV5.errors)).toBe(true);
 
     const encoded = await encodeBackup({ save: workspace.saves[0], settings: workspace.settings, settingsRevision: 0, images: new Map() });
     const { manifest } = await decodeBackup(encoded);
     expect(manifest.formatVersion).toBe(FORMAT_VERSION);
     expect(manifest.components).toEqual(COMPONENTS);
-    expect(checkBackupV3(manifest), JSON.stringify(checkBackupV3.errors)).toBe(true);
+    expect(checkBackupV4(manifest), JSON.stringify(checkBackupV4.errors)).toBe(true);
 
     // Reject additional properties & invalid reserved versions across all four schemas.
     expect(checkProgress({ ...progressPayload, currency: 5 })).toBe(false);
     expect(checkProgress({ ...progressPayload, extra: true })).toBe(false);
     expect(checkUnlockables({ ...populatedUnlockables, unlockedIds: ["bad-no-namespace"] })).toBe(false);
-    expect(checkSaveV4({ ...workspace, schemaVersion: 3 })).toBe(false);
-    expect(checkBackupV3({ ...manifest, formatVersion: 4 })).toBe(false);
-    expect(checkBackupV3({ ...manifest, components: { ...manifest.components, progress: 2 } })).toBe(false);
+    expect(checkSaveV5({ ...workspace, schemaVersion: 3 })).toBe(false);
+    expect(checkBackupV4({ ...manifest, formatVersion: 5 })).toBe(false);
+    expect(checkBackupV4({ ...manifest, components: { ...manifest.components, progress: 2 } })).toBe(false);
   });
 });
 
@@ -424,17 +426,16 @@ describe("Exhibition progress accounting (applyMatchResult)", () => {
     validateProgress(progress);
   });
 
-  it("keeps bounded 50-match / 200-wrestler / 128-unlockable backup entries under 64 KiB each", async () => {
+  it("keeps bounded 50-match / 200-wrestler / 128-unlockable backup entries under 128 KiB each", async () => {
     let progress = emptyProgress();
-    for (let i = 1; i <= 199; i++) {
-      const id = `roster_${String(i).padStart(3, "0")}`;
+    for (let i = 0; i < 100; i++) {
       progress = applyMatchResult(progress, makeMatch({
         completedAt: isoAtSecond(i),
-        arenaId: "raw",
-        arenaDisplayName: "RAW is WAR",
+        arenaId: "a".repeat(80),
+        arenaDisplayName: "場".repeat(160),
         participants: [
-          participant(0, { wrestlerId: "steve-austin", wrestlerSource: "bundled", displayName: "STEVE AUSTIN" }),
-          participant(1, { wrestlerId: id, wrestlerSource: "bundled", displayName: `Wrestler ${String(i).padStart(3, "0")}`, control: "cpu", cpuDifficulty: "hard" }),
+          participant(0, { wrestlerId: cawId(i * 2), wrestlerSource: "user", displayName: "龍".repeat(40) }),
+          participant(1, { wrestlerId: cawId(i * 2 + 1), wrestlerSource: "user", displayName: "虎".repeat(40), control: "cpu", cpuDifficulty: "hard" }),
         ],
       })).progress;
     }
@@ -452,7 +453,9 @@ describe("Exhibition progress accounting (applyMatchResult)", () => {
 
     const { unlockables, ...progressPayload } = full;
     const encoder = new TextEncoder();
-    expect(encoder.encode(JSON.stringify(progressPayload)).byteLength).toBeLessThan(LIMITS.entryBytes);
+    const progressBytes = encoder.encode(JSON.stringify(progressPayload)).byteLength;
+    expect(progressBytes).toBeGreaterThan(64 * 1024);
+    expect(progressBytes).toBeLessThan(LIMITS.entryBytes);
     expect(encoder.encode(JSON.stringify(unlockables)).byteLength).toBeLessThan(LIMITS.entryBytes);
 
     const { workspace } = firstWorkspace();
