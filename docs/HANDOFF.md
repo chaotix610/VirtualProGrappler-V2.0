@@ -8,7 +8,7 @@ Historical test counts and checkpoints remain in the decision log and placement
 review, with their dates. Wave 4 Stages 1A–1C are integrated on
 `chaotix610/resume-w4-stage-1a`. Stage 2 connects Character Editor and
 Production Singles to the creator and persistence APIs.
-[Wave 4 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
+[Wave 4 review](combat/IMPLEMENTATION-DECISIONS.md#39-wave-4-stage-1-independent-review--2026-11-29)
 
 The Wave 3 baseline was **1,052 passing unit tests in 61 files** on 2026-11-29.
 **Packages A, B, C, D, E, G, H (Increments 1 & 2),
@@ -70,7 +70,7 @@ backup/restore and explicit Exit reminders.
    build order**; then all five companion specs linked there.
 3. [Settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions)
    and [open questions](combat/IMPLEMENTATION-DECISIONS.md#4-questions-still-open).
-   §§5–38 of that log are dated implementation/review checkpoints.
+   §§5–39 of that log are dated implementation/review checkpoints.
 4. [Resource layout](resource-layout.md), [animation guide](animations/README.md)
    and [counter placement review](animations/strike-counter-placement-review.md).
 5. [Save-system plan](settings/save-file-plan.md): agreed storage/backup
@@ -553,6 +553,10 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**Wave 4 Stage 1 review fixes, 2026-11-29**, at `fd7fc086`.
+Typecheck, the temporary Vite build, 1,094 Vitest tests and 23 production
+Chromium tests passed. [Review and validation](combat/IMPLEMENTATION-DECISIONS.md#39-wave-4-stage-1-independent-review--2026-11-29)
 
 **Wave 4 Stage 1C, 2026-11-29**, at `d2c43455`.
 Typecheck, the temporary Vite build, 1,092 Vitest tests in 66 files, 23

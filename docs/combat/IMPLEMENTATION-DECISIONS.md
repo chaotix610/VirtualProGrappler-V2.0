@@ -1786,3 +1786,27 @@ schemas continue to validate their historical formats. Format v4 allows
 - **Stage 2.** Wire Character Editor and the Singles roster to the record
   APIs and creator core. A created wrestler’s combat profile includes the
   locomotion style for the match body setup. [Creator checkpoint](#37-wave-4-stages-1a-and-1b--2026-11-29)
+
+## 39. Wave 4 Stage 1 independent review — 2026-11-29
+
+Claude reviewed the integrated Stage 1A–1C branch at `b2976f8e`. The review
+found no defects in the configuration menu navigation or the creator rig and
+GLB export. It reproduced two persistence defects and identified a history
+pruning gap. Commit `fd7fc086` addresses all three.
+
+- The coordinator checks the total Format v4 file count when a mutation
+  adds content. Existing records can be edited or removed at the limit.
+- Startup, unrelated writes and export keep structurally valid local records
+  accessible even when the combat catalog changes. Edits to wrestler records
+  and backup restore still check the current catalog. Stage 2 must validate a
+  wrestler before using that record in a match and surface any obsolete move
+  for repair in Character Editor.
+- Match result recording passes the active save’s created-wrestler IDs to
+  the Exhibition record pruner, which removes deleted wrestlers first.
+
+Typecheck, the temporary production build, 1,094 unit tests in 66 files
+and 23 production Chromium tests passed. The wrestler browser test verified
+that reloading and exporting a populated save makes no combat catalog request.
+
+Stage 2 still needs to decide whether to expose the creator’s `default`
+template as an edit target. The creator inventory includes it today.
