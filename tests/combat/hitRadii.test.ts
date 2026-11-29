@@ -32,6 +32,8 @@ function fixture(blended=false,inverseBindScale=1):ArrayBuffer {
 const bytes=async(path:string)=>{
   const b=await readFile(new URL(`../../${path}`,import.meta.url));return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength) as ArrayBuffer;
 };
+const modelPaths=["assets/characters/models/aki_man.glb","assets/characters/models/steve_austin.glb"] as const;
+
 describe("model bone hit-radii boundary",()=>{
   it("uses glTF skin bind transforms, converts metres once, and preserves empty bone bounds",()=>{
     const radii=numericHitRadii(fixture());
@@ -45,11 +47,45 @@ describe("model bone hit-radii boundary",()=>{
     expect(()=>numericHitRadii(new ArrayBuffer(20))).toThrow("Invalid model GLB");
   });
   it("loads both supplied rigid wrestler models and reports model-specific radii",async()=>{
-    const [aki,austin]=await Promise.all(["aki_man","steve_austin"].map(id=>loadModelHitRadii(`assets/characters/models/${id}.glb`,bytes)));
+    const loads=modelPaths.map(path=>loadModelHitRadii(path,bytes));
+    expect(loadModelHitRadii(modelPaths[0],bytes)).toBe(loads[0]);
+    const [aki,austin]=await Promise.all(loads);
     for(const radii of [aki,austin]) {
       expect(radii).toHaveLength(19);expect(radii.every(r=>Number.isFinite(r)&&r>=0)).toBe(true);
       expect(radii[4]).toBeGreaterThan(5);expect(radii[4]).toBeLessThan(100);
+      expect(radii[3]).toBeCloseTo(5,3);
     }
-    expect(aki).not.toEqual(austin);expect(aki[3]).toBe(0);
+    expect(aki[4]).toBeCloseTo(18.75,3);
+    expect(austin[4]).toBeCloseTo(17.25,3);
+  });
+  it("sizes both wrestler models at the approved 0.01 combat root scale",async()=>{
+    const authoredRootScale=0.010966712608933449;
+    for(const path of modelPaths) {
+      const authored=numericHitRadii(await bytes(path));
+      const combat=await loadModelHitRadii(path,bytes);
+      expect(combat[0]).toBeCloseTo(41.6,3);
+      combat.forEach((radius,i)=>expect(radius).toBeCloseTo(authored[i]*0.01/authoredRootScale,3));
+    }
+  });
+});
+
+function glbChunks(buffer:ArrayBuffer) {
+  const view=new DataView(buffer),jsonLength=view.getUint32(12,true);
+  const json=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,jsonLength)));
+  return {json,bin:new Uint8Array(buffer,28+jsonLength,view.getUint32(20+jsonLength,true))};
+}
+describe("AKI Man model on Austin's rig (CHAR-01)",()=>{
+  it("carries Austin's nodes, skin, inverse binds and 119 animations, with no reference-only generator text",async()=>{
+    const [aki,austin]=(await Promise.all(modelPaths.map(bytes))).map(glbChunks);
+    const nodes=(g:typeof aki)=>g.json.nodes.map((n:{name:string},i:number)=>i===19||i===20?{...n,name:undefined}:n);
+    expect(nodes(aki)).toEqual(nodes(austin));
+    expect([aki.json.nodes[20].name,aki.json.nodes[19].name,aki.json.meshes[0].name]).toEqual(["akiman","akiman_mesh","AkiMan"]);
+    expect(aki.json.skins[0].joints).toEqual(austin.json.skins[0].joints);
+    const ibm=(g:typeof aki)=>{const v=g.json.bufferViews[g.json.accessors[g.json.skins[0].inverseBindMatrices].bufferView];return g.bin.slice(v.byteOffset,v.byteOffset+v.byteLength);};
+    expect(ibm(aki)).toEqual(ibm(austin));
+    expect(aki.json.animations.map((a:{name:string})=>a.name)).toEqual(austin.json.animations.map((a:{name:string})=>a.name));
+    expect(aki.json.animations).toHaveLength(119);
+    expect(aki.json.samplers).toEqual(austin.json.samplers);
+    expect(aki.json.asset.generator).not.toMatch(/local reference only/i);
   });
 });

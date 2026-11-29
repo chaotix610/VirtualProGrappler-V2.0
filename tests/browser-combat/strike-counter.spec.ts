@@ -6,7 +6,7 @@
  * module participates in the larger data → rules → presentation pipeline.
  */
 import { expect, test } from "@playwright/test";
-import { control, expectNoFailures, openStrikePreview, players, reset, state, step, stepButton, motion, tap, walkRockIntoRange, watchFailures } from "./sandbox";
+import { condition, control, effects, expectNoFailures, holdKey, openStrikePreview, players, reset, state, step, stepButton, motion, tap, walkRockIntoRange, watchFailures } from "./sandbox";
 
 test("real combat input reaches both reviewed counters, their links, and the approved front lock-up", async ({ page }, info) => {
   const failures = watchFailures(page);
@@ -37,7 +37,7 @@ test("real combat input reaches both reviewed counters, their links, and the app
   await expect(state(players(page).nth(0))).toHaveText("51");
   await expect(state(players(page).nth(1))).toHaveText("35");
   await expect(motion(players(page).nth(1))).toContainText("animation 15198 / 0");
-  await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0. Debug skeletons use AKI Man hit bounds.", { exact: true })).toBeVisible();
+  await expect(page.getByText(effects(1), { exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath("automatic-austin-punch.png") });
 
   // Real strong A+B selection: Rock 190 -> reviewed 15020/15021 -> hold 15022/15023.
@@ -80,7 +80,7 @@ test("real combat input reaches both reviewed counters, their links, and the app
   await expect(motion(players(page).nth(0))).toContainText("animation 15023 / 0");
   await expect(motion(players(page).nth(1))).toContainText("x 67.6 · z 107.6 · yaw -116.4°");
   await expect(motion(players(page).nth(1))).toContainText("animation 15022 / 0");
-  await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0. Debug skeletons use AKI Man hit bounds.", { exact: true })).toBeVisible();
+  await expect(page.getByText(effects(1), { exact: true })).toBeVisible();
   await expect(page.getByRole("status")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("15022-15023-hold.png") });
 
@@ -143,9 +143,33 @@ test("real combat input reaches both reviewed counters, their links, and the app
   await expect(state(players(page).nth(1))).toHaveText("1");
   await expect(state(players(page).nth(0))).toHaveText("1");
   await expect(page.getByRole("status")).toHaveCount(0);
-  await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0. Debug skeletons use AKI Man hit bounds.", { exact: true })).toBeVisible();
+  await expect(page.getByText(effects(1), { exact: true })).toBeVisible();
   await expect(stepButton(page)).toBeEnabled();
   await page.screenshot({ path: info.outputPath("recovery-standing.png") });
 
+  expectNoFailures(failures);
+});
+
+test("Rock's Front Kick 01 misses Austin from 148 cm and connects from 142 cm", async ({ page }) => {
+  const failures = watchFailures(page);
+  await openStrikePreview(page);
+  const rock = players(page).nth(0);
+  const austin = players(page).nth(1);
+
+  for (const { walkUpdates, rockX, strikes, health } of [
+    { walkUpdates: 12, rockX: "-38.0", strikes: 0, health: 255 },
+    { walkUpdates: 13, rockX: "-32.0", strikes: 1, health: 252 },
+  ]) {
+    await reset(page);
+    await control(page, 0);
+    await holdKey(page, "ArrowRight", walkUpdates);
+    await expect(motion(rock)).toContainText(`x ${rockX} · z 110.0`);
+    await expect(motion(austin)).toContainText("x 110.0 · z 110.0");
+    await tap(page, "Escape");
+    await expect(motion(rock)).toContainText("animation 13116 / 1");
+    await step(page, 33);
+    await expect(page.getByText(effects(0, strikes), { exact: true })).toBeVisible();
+    await expect(condition(austin)).toContainText(`HP ${health}/`);
+  }
   expectNoFailures(failures);
 });

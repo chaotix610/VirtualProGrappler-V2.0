@@ -1,6 +1,6 @@
 # Combat implementation decisions
 
-Updated **2026-11-24**. The tick/input foundation, ring locomotion, reference
+Updated **2026-11-27**. The tick/input foundation, ring locomotion, reference
 data pipeline, milestone 6's condition/Spirit/ring-taunt owners and milestone 7's
 lock-up/grapple reversals and running Roll/Cartwheel are implemented. Milestone 4
 has strike, reaction, guard, counter and virtual-pad handlers with a development
@@ -25,13 +25,12 @@ referee integration keep that milestone incomplete.
 
 For a new session, use [the project handoff](../HANDOFF.md) for the exact preview
 registry, current validation, source-input checklist and ordered next steps.
-**Sections 1–4 describe current decisions/gaps; §§5–34 are dated
+**Sections 1–4 describe current decisions/gaps; §§5–47 are dated
 checkpoints**, with test counts and module availability at that point in time.
-The current baseline (2026-11-24, §34) is **511 unit tests in 41 files:
-497 pass**; the 14 failures come from uncommitted arena/data edits outside combat.
-Typecheck passes; the last temporary-output production build passed at §33. The
-separate headless combat Chromium target passes both specs, including the
-ground grapple and rollover (§34).
+The CHAR-02 baseline (**2026-11-27**, §47) passed **541 unit tests in 42
+files**, **eight combat Chromium tests**, typecheck and a temporary-output
+production build. BASE-01 resolved the 14 arena and catalog failures from
+`d6cdd0a2` and passed all 13 production Chromium persistence tests (§42).
 
 This records the kickoff decisions and the remaining questions. The owning specs
 contain the agreed rules: [HFSM-BLUEPRINT.md](HFSM-BLUEPRINT.md),
@@ -41,17 +40,23 @@ original No Mercy behavior. They are labeled **VPG design**, not **[Confirmed]**
 research findings. Research CSVs and catalog input prose still describe the
 exported No Mercy behavior; they are not executable chooser rules.
 
-**Current authorization:** implement the HFSM in Blueprint §10's build order.
-The match director and CPU remain hooks pending their specifications. Resolve
-unspecified behavior before implementing it.
+**Current roadmap:** the [implementation plan's queue](../IMPLEMENTATION-PLAN.md#the-queue)
+([§41](#41-ordered-queue-aki-man-rig-and-model-recommendations--2026-11-25)).
+It finishes a complete in-ring match (remaining in-ring gaps, the CPU's
+in-ring scope, the real director) before combat milestone 9's ring positions,
+deliberately ahead of Blueprint §10's milestone order; the milestone numbers
+are unchanged. CPU and director remain hooks today. M10-01 and DIR-01 supply
+their separate specifications before dependent implementation. Unresolved
+gameplay rules still need sources or a settled decision before coding.
 
 The separate [save-system plan](../settings/save-file-plan.md) and
 [handoff persistence roadmap](../HANDOFF.md#persistence-roadmap) schedule
 application tasks S1–S5. They preserve this combat order and do not authorize
 inventing future wrestler/progress/director behavior. Persistence **S1–S3 is
 implemented**; S4–S5 wait for their owning features. The
-[agent plan](../IMPLEMENTATION-PLAN.md) defines the next integration/evidence
-assignments without changing those boundaries.
+[implementation plan](../IMPLEMENTATION-PLAN.md) defines the ordered steps,
+dependencies, model/tool recommendations and evidence gates. Start at the
+first step not marked Done (DEV-02 after CHAR-02 on 2026-11-27).
 
 ## 1. Settled decisions
 
@@ -162,6 +167,9 @@ assignments without changing those boundaries.
 |Front / turnbuckle swap at `t9`|Preflight both the attacker move and the reversal move (including strict receiver placement) before starting 85/86; swap roles atomically via `PairedMoves` when actor (`85`) reaches `w.frame >= Math.max(1, t9)`, preserving per-member `lastTick` guards so neither wrestler advances twice on the swap tick or on reruns.|REVERSALS §§3.1–3.2; Blueprint §5.4|
 |Standing grapple defense (`107 -> 108/109`)|Map the six verified embedded-GLB shared clips (`11858, 11859, 11879–11882`); play provisional `11878` for standing `L` (`107`, `UNVERIFIED: REVERSALS §4.1`); require an explicit `grabCounter` selector/placement hook for paired `108/109` until the `#1/#2` variant selector and `11859`/`11882` placement are supplied.|REVERSALS §4.1; Blueprint §5.2|
 |Milestone 7 feature slice|Wire voluntary running `R` in the ring area (`loc.bits & 0x3C5` -> state `6`, slot `208` Roll/Cartwheel) and automatic giant `type 8` reversal rolls on chained grapple links (`73–80` and `108–123`); export `type 0` and `type 3` probability helpers. Ground grapples were deferred to M8 and now have a mat implementation with required setup hooks. Whips/carries (`M9`), dazed-counter animations and the unmapped running `L` evade remain hooks.|REVERSALS §§2.6, 7.1–7.5; Blueprint §6.2|
+|Requested application milestones (2026-11-25)|Plan additional local players and separately mapped controllers; a RAW is WAR match dev tool with Steve Austin on P1 and AKI Man initially Idle; pause controls for Exit confirmation, independent effects/music, participant HUD, opponent Idle/Controller 2/disabled CPU and selectable dev outputs. These are requested features, not implemented behavior. CPU development is explicitly scheduled as M10; CPU stays disabled in the tool until M10-08's readiness gate.|§40; implementation plan MP/DEV/M10|
+|AKI Man model (2026-11-25)|The user chose to rebuild `aki_man.glb` on Austin's rig, as the 21 roster models were rebuilt on 2026-10-26. CHAR-01 retained a byte-for-byte copy of the old export for its hit bounds. CHAR-02 switches to per-wrestler hit bounds and removes the duplicate after validating the approved test updates.|§41; implementation plan CHAR-01–02|
+|Combat model scale and AKI Man's Neck quad (2026-11-27)|Use an effective root scale of 0.01 m per raw unit for hit bounds and for DEV-05's visible meshes. AKI Man uses Austin's four-vertex Neck quad with an invisible material. Both models yield a 5 cm Neck radius.|§46; [skin-binding packet](../animations/skin-binding-packet.md#scale-a-decision-for-the-user)|
 
 The 47-update state 2 has an explicit transition with supplied turn direction;
 C-Right does not invoke it. C-Right's untraced lock-up option remains separate from the agreed focus
@@ -273,6 +281,9 @@ behavior it affects.
 |Strike integration|Use approved provisional 0x8 for ordinary running strikes; retain initial target context during state 34's tap/hold decision. Both are implemented. The original per-slot 0x10 selector remains untraced.|MOVE-SYSTEM §§3.3, 10.1; Blueprint §6.1|
 |Counter validation|All 60 initial-profile counter assignments now have placement across 20 receiver files. The user accepted 15021's reviewed overlap compromise and derived 15023 (§21); source values remain unavailable. The handoff is validated headlessly against its authored discontinuity (§22), the Blender check records the accepted hold overlap (§23), and automated real-input Chromium verifies the reviewed parry/counter/hold transforms (§24). Skinned-mesh alignment and other browser engines remain unverified. No generic contact-transform fallback is approved.|MOVE-SYSTEM §6.2; [placement review](../animations/strike-counter-placement-review.md)|
 |Kick-catch data|Shared catch GLBs exist without a verified numeric file/timing join. Timing rows 13577/13578 have catch names but join by record 170 to Powerbomb Pin 07 continuation assets. Do not alias those files to the shared catch clips. Use the approved contact-pose placeholder pending reconciliation.|MOVE-SYSTEM §13.3; REVERSALS §6|
+|Additional players/controllers|The existing mapper stores one control mapping and the sandbox uses one selected human adapter. MP-01 must define player/device ownership, conflict/disconnect behavior and the versioned mapping migration; four local slots are the recommended first target, not an existing multiplayer mode.|Implementation plan MP-01–06|
+|Match dev tool|The [DEV-01 contract](match-dev-tool.md) settles fixture data, names, controls, audio and lifecycle. CHAR-02 supplies cached model hit sizes. Pending work includes the runtime bootstrap, skinned rendering, option routing and browser acceptance.|Implementation plan DEV-02–12|
+|CPU/director contracts|M10-01 specifies CPU perception, legal pad actions, seeded decisions, cadence/difficulty and supported scope. DIR-01 specifies authoritative match/count/result rules. DEV may use a clearly labeled development count/outcome/reset; it does not establish production director rules.|Implementation plan M10-01–09, DIR-01–04|
 
 Other unverified behavior and scope questions remain in the owning specs. Keep
 their placeholders explicit and name the spec section in `// UNVERIFIED:`
@@ -1569,3 +1580,323 @@ interactively.
   unit suite was not rerun; the §38 baseline stands.
 - **Boundary:** debug skeletons, Chromium only. The debug control is a staging aid, not a game rule.
 
+## 40. Session-sized roadmap and requested features — 2026-11-25
+
+- **Scope:** documentation only, at the user's request. Reorganized the
+  [implementation plan](../IMPLEMENTATION-PLAN.md) and the
+  [handoff's next work](../HANDOFF.md#next-work-in-order) into fresh-session
+  steps with prerequisites, deliverables, completion checks and recommended
+  models/tools. Preserved the dated package checkpoints; their older next-step
+  suggestions are historical. README links to the current queue.
+- **Additional players/controllers (MP-01–06):** player/device ownership,
+  per-player saved mappings and migration, isolated input routing, mapper and
+  assignment UI, participant-list setup and independent hardware/browser
+  checks. Four local slots are the recommended first target, following the
+  existing four virtual pads; that limit is a planning recommendation.
+- **Match dev tool (DEV-01–12):** Steve Austin is controlled by Player 1 in
+  the bundled RAW is WAR arena/ring; AKI Man initially receives neutral input.
+  His combat simulation, reactions, damage, Spirit and recovery continue.
+  Pause offers **Opponent Control: Idle / Controller 2 / CPU**; CPU is visible
+  but greyed out until the readiness gate. Ownership changes clear old inputs
+  and allow only one pad writer.
+- **Required pause options:** **Exit → Yes / No**, **Sound Effects → On /
+  Off**, **Background Music → On / Off**, **HUD → On / Off**, opponent mode
+  and selectable **Dev Outputs**. HUD is one small box per current participant,
+  containing display name (falling back to Short Name when unset/blank) and
+  the live Spirit / Attitude meter. Diagnostics expose inputs/modes,
+  state/frame/clip/move IDs, transforms/focus/pairs, condition/damage/Spirit,
+  combat clocks/counts and missing-data gaps independently of HUD visibility.
+- **Prerequisites found:** Austin/AKI character GLBs and bundled `raw` arena
+  (`raw_is_war` stage) exist, but `data/characters/aki_man.json` is empty;
+  DEV-01 must resolve the development data instead of silently relabeling a
+  reference wrestler. The current profile adapter lacks the requested name
+  fallback, the combat scene shows debug skeletons and audio currently has a
+  shared mute/volume setting. Binding evidence, skinned rendering and separate
+  audio channels are explicit tasks.
+- **Remaining combat:** H-01–22 split M9 into geometry, transit, apron/corner,
+  climb/dive, cover, whip/carry, taunt and browser slices. R-01–14 separately
+  track the remaining counter, running-L, strike posture, giant, recovery,
+  drag and numeric/source gaps. Evidence and integration are separate steps;
+  accepted overlap and approved stand-ins are preserved.
+- **CPU (M10-01–08):** behavior contract, perception/legal actions, scheduled
+  virtual-pad writing, in-ring offense, grapple/mat, defense/difficulty,
+  positional policies and seeded acceptance scenarios. **M10-08 enables the
+  CPU menu option only after the agreed CPU scope passes its readiness checks.**
+  A deterministic controller is recommended; exact policy values, RNG stream
+  ownership and difficulty behavior are not approved merely by listing them.
+- **Director/persistence:** DIR-01–03 separate real count/result/lifecycle
+  rules from a development-only outcome/reset. S1–S3 stay complete; S4/S5
+  remain gated by actual creation/mode contracts, with contract/integration
+  steps now listed. No new storage system is proposed.
+- **Model/tools:** GPT-6.2 Astra Extra High for difficult contracts/evidence,
+  GPT-6.2 Sol High for bounded implementation and GPT-6.1 Terra High for
+  visual/browser review. Per-step recommendations include shell/tests,
+  Blender MCP or the established headless scripts, and browser/Playwright
+  checks. These are task-fit judgments with a model-selection source in the
+  plan; tool connections must be checked by the implementing session.
+- **Validation:** documentation link/anchor, step-ID/dependency and requested
+  feature coverage checks, plus `git diff --check`. No game, data, assets,
+  tests or generated outputs changed. No unit/browser rerun was required;
+  the implementation baseline remains §§38–39.
+
+## 41. Ordered queue, AKI Man rig and model recommendations — 2026-11-25
+
+- **Scope:** documentation only, at the user's request, after a review of the
+  §40 roadmap. Rewrote the [implementation plan](../IMPLEMENTATION-PLAN.md) as
+  one ordered queue of 81 numbered steps with a status column, and updated the
+  [handoff](../HANDOFF.md), README and `CLAUDE.md` to point to it. §40's
+  ordering (starting at DEV-01, M9 before M10) is superseded; its feature
+  requirements stand.
+- **Session-start steps (user request):** every agent starts at the first step
+  not marked Done. Before working it names the step and its recommended model;
+  if it is a different model or lacks a needed tool such as Blender, it says
+  which model is recommended and why and asks the user whether to continue or
+  stop. Model recommendations are recommendations, not assignments.
+  `AGENTS.md` (GPT/Codex) and `GEMINI.md` (Gemini) were added on 2026-11-27
+  with the same rules as `CLAUDE.md`, so each tool loads these steps.
+- **Models (user request):** steps that use Blender recommend Claude (Opus 5.5,
+  Extra High) or the latest Gemini Pro, which have Blender access in this
+  project's setup. Contract steps keep GPT-6.2 Astra, coding steps GPT-6.2 Sol
+  and browser acceptance GPT-6.1 Terra.
+- **Review findings folded in:** `aki_man.glb` is the old export (armature 2×
+  Austin's, no `root_motion`, no animations), and its hit sizes are exactly
+  2× Austin's (pelvis 91.5 vs. 45.6 game units, measured with
+  `numericHitRadii`); the sandbox applies them to every wrestler, and ten test
+  files load the file. The match has no sound effects. No character field
+  holds a display name. The user's new `aki_man.json` has a profile but no
+  moveset, and its model path names `aki-man.glb`. The [character cleanup plan](../characters/character-cleanup-plan.md)
+  already proposes a loader and per-wrestler hit bounds and is now linked.
+- **New steps:** BASE-01 fixes the 14 failures first; CHAR-01 rebuilds AKI Man
+  on Austin's rig behind a legacy copy and commits the converter under
+  `tools/`; CHAR-02 switches to per-wrestler hit sizes after user approval;
+  R-15–16 move the manual pin cover out of the dive packet, so H-13/H-15 now
+  cover dives and dive-to-cover handoffs; `M10-07/<family>` rows follow each H
+  family, M10-09 re-checks full-scope CPU readiness, and DIR-04 adds ring-out
+  rules after H-04.
+- **Order:** baseline → AKI rig and hit sizes → dev tool (DEV-02 no longer waits
+  for MP-03; DEV-04 no longer waits for DEV-03) → local players with DEV-08 and
+  DEV-12 → remaining in-ring gaps → in-ring CPU (M10-08 enables the menu
+  option) → director → ring positions with CPU policies → giants/data batches →
+  gated S4/S5. Moving the in-ring CPU and director ahead of milestone 9 departs
+  from Blueprint §10's milestone order; the milestone numbers are unchanged.
+- **Validation:** `npx vitest run --maxWorkers=2` at `d6cdd0a2` with only
+  documentation changed: **538 tests in 42 files, 524 passed**; the same 14
+  failures (13 save/backup tests rejecting
+  `ringTextures.turnbuckleBoltCoverColor` at `src/data/save/validation.ts:87`,
+  one `move-slots.json` schema case missing `source`) are now committed. The
+  tracked Vitest cache was restored. Documentation links/anchors, queue
+  numbering and prerequisite order were checked, and `git diff --check` is
+  clean. No game, data, asset or test files changed.
+
+## 42. Green baseline — 2026-11-27
+
+- The initial `npx vitest run --maxWorkers=2` reproduced the 14 failures from
+  `d6cdd0a2`, with 524 passing of 538 tests in 42 files.
+- `src/data/textureSlots.ts` and `src/data/save/validation.ts` accept
+  `turnbuckleBoltCoverColor` as a legacy color and validate old
+  `mat_turnbuckle` textures against the current pad slot. The new ring's
+  hardware uses its embedded art. `src/data/arenaDraft.ts`,
+  `src/ui/ArenaEditor.vue` and `src/renderer/ArenaLoader.ts` use `mat_pad` for
+  older textures when opening a draft, saving an edit or rendering the ring.
+  The arena and backup schemas already accommodate both legacy keys.
+- `data/schemas/move-slots.schema.json` makes `source` optional in line with
+  the catalog edit in `d6cdd0a2`. A supplied block retains its existing schema.
+- `tests/save/archive.test.ts` checks both legacy fields through backup
+  round trips and verifies the old pad key becomes `mat_pad` on edit.
+  `tests/browser/saves.spec.ts` explicitly selects RAW is WAR for the
+  production save, reload, download and clean-browser restore test.
+- `npx vitest run --maxWorkers=2 tests/data.test.ts tests/save` passed 83
+  tests. `npx vitest run --maxWorkers=2` passed all **539 tests in 42 files**.
+  `npm run typecheck` and `npx vite build --outDir <temporary dir> --emptyOutDir`
+  passed, with the existing Vite chunk-size warning. `npx playwright test
+  --config <temporary config>` passed all **13 production persistence tests**
+  using Chromium 1254 and the temporary Vite build. The Vitest cache was
+  restored. The plan, handoff and README reflect the current baseline.
+- **Next is DEV-01**, the fixture and lifecycle contract. The recommended
+  model is **GPT-6.2 Astra, Extra High**.
+
+## 43. Match dev tool fixture and lifecycle contract — 2026-11-27
+
+- Completed [DEV-01](match-dev-tool.md) after the user's go-ahead with the
+  proposed defaults. Austin supplies AKI Man's development moveset. AKI's
+  authored attributes take precedence over the overlapping raw fields. The
+  HUD uses optional `profile.displayName` with Short Name fallback. Impacts
+  are synthesized and the menu base track supplies placeholder music.
+- The contract sets seed 42 and fixed facing starts, freezes gameplay during
+  pause, restores Idle on reset and returns to the main-menu launcher on
+  confirmed exit. Presentation switches last for one tool visit. A sandbox
+  fall and a missing-rule stop each offer a deterministic reset. The queue,
+  handoff and root README now point to CHAR-01.
+- Read-only Python checks parsed the two character JSON files and the
+  64-entry reference roster. Both profiles contain all 49 parameter indices.
+  AKI's six raw/named discrepancies are listed in the contract. Austin's 157
+  stored slots equal the donor export. Both model GLB v2 JSON chunks parsed
+  with one skin each. Austin has `root_motion` and 119 animations. AKI has
+  neither. His authored costume path already names the correct file.
+- Checked 11 distinct RAW asset paths across arena, stage and shared ring,
+  and all three bundled menu MP3s. Loaded the catalog and strike-clip modules
+  through Vite SSR, passed the resolved Austin moveset for both participants
+  to `strikeClipFiles` and `loadStrikeClips` with local file bytes, and
+  confirmed all 477 selected clips had frames. Checked local document links,
+  queue order and `git diff --check`. These are contract and inventory checks.
+  BASE-01 (§42) remains the latest full unit and browser validation.
+- **Next is CHAR-01**, recommended for **Claude Opus 5.5, Extra High**, or the
+  **latest Gemini Pro, high thinking**, with Blender MCP. Its model conversion
+  and contact-sheet evidence are pending.
+
+## 44. AKI Man on Austin's rig — 2026-11-27
+
+- Completed [CHAR-01](../characters/aki-man-rebuild.md) with Claude Opus 5.5
+  and Blender 5.0.1 over MCP. `assets/characters/models/aki_man.glb` now
+  carries Austin's nodes, skin, inverse binds, scenes, sampler and 119
+  animations byte-for-byte. AKI's mesh maps through one root-to-root matrix,
+  (−x, y, −z) × 0.4984869: both rigs bind in world space, and their raw bone
+  offsets agree within 1.5×10⁻⁵ units. Each part's touched UV tiles (rounded up
+  to powers of two) are baked 8× bilinearly with the source's wraps into 0–1
+  UVs, with Austin's material and nearest sampler. The generator text is VPG's
+  own.
+- The old export is preserved byte-for-byte (SHA-256 `5ebd18f2…`, equal to
+  `HEAD`) at `assets/characters/models/legacy/aki_man_2x.glb`.
+  `src/ui/CombatSandbox.vue` and the ten test files that read hit sizes load
+  it, so no combat result changed. `tests/combat/hitRadii.test.ts` keeps its
+  legacy assertions on that copy. It adds two checks on the new file: sizes
+  equal the legacy × 0.4984869 and lie within 10% of Austin's apart from Neck,
+  and the rig and animations match Austin's.
+- New `tools/rebuild-character-on-austin-rig.mjs` (Node, no dependencies)
+  replaces the uncommitted 2026-10-26 converter. It verifies before writing.
+  Results: rig byte identity; bind error 0.00015 mm; pose error 0.00033 mm
+  over all 5,077 keyframe poses of Austin's animations; joint error vs. Austin
+  0. Two runs produced identical output (`7480d20b…`, 4,114,460 bytes). A
+  separate numpy check gave 0.00014 mm. The baked textures differ from bilinear
+  lookups of the source by 0.95/255 on average (max 16.6 at sharp edges).
+  Heights: rebuilt 1.952 m, Austin 1.941 m, legacy 3.916 m.
+- Contact sheet (rest, `austin_punch`, `suplex`, get-up 12153) and an
+  as-stored panel are in `docs/characters/aki-man-rebuild/screenshots/`; the
+  scripts are beside them. The renders use EEVEE: Workbench ignores the glTF
+  importer's mirrored-repeat UV nodes. The temporary Blender scene was removed
+  afterwards.
+- **Findings, not integrated:** AKI's mesh has no Neck vertices, so its Neck
+  radius is 0, as in the legacy file. The plan's CHAR-02 row now asks the user
+  whether to add the roster's hidden Neck quad. Austin's embedded animations
+  turn the Pelvis 180° from the bind pose (Y180 × clip rotation). The
+  clip-to-rig conventions were measured, and the embedded `austin_punch`
+  differs mid-swing from the numeric clip by up to 0.16 per quaternion
+  component. The DEV-04 row points to these findings.
+- Checks: ten focused files passed 114 tests. `npx vitest run --maxWorkers=2`
+  passed **541 tests in 42 files**. `npm run typecheck` and `npx vite build
+  --outDir <temporary dir> --emptyOutDir` passed with the existing chunk-size
+  warning; both GLBs were bundled with the expected hashes.
+  `npm run test:browser:combat` (Chromium 1254) passed all
+  7 tests, with the sandbox loading the legacy file. The tracked Vitest cache was restored.
+- **Next is DEV-04**, recommended for **Claude Opus 5.5, Extra High**, or the
+  **latest Gemini Pro, high thinking**, with Blender MCP.
+
+## 45. Skin-binding evidence — 2026-11-27
+
+- Completed [DEV-04](../animations/skin-binding-packet.md) with Claude Opus 5.5
+  and Blender 5.0.1 over MCP. The packet maps `body.position`, `body.yaw` and
+  the clip sample onto Austin's rig. Both character models use this mapping.
+  The model root keeps its Y180, and the Pelvis takes `Y180⁻¹ · q` and the clip
+  translation in the root's turned frame. Upper limbs take `q · X180`, the rest
+  of each limb `X180⁻¹ · q · X180`, and spine, neck and head take `q`. All six
+  translations the clips animate are applied. With root motion on, the pelvis
+  x/z stays at sample 0's. Pure functions are in `skin_mapping.mjs`.
+- Checks: `verify_binding.mjs` ran the real catalog, clip loader,
+  `AnimationPlayer`, `Body` and `rotate` through Vite SSR over all 477 DEV-01
+  fixture clips. It used six headings, root motion on and off, and root motion
+  advanced as `PairedMoves` does. Model joints matched `Body.joints` within
+  **2.1×10⁻⁵ units** over 203,652 updates. Austin's skinned mesh matched each
+  clip's embedded mesh within 0.0006 mm. The two meshes have the same 408
+  vertex positions on the same bones. AKI's joints equal Austin's. Blender's
+  importer posed 608 joints within 0.007 mm of the simulation's. In the rest
+  pose, both models face the simulation heading (AKI's shoes point 4.9° off).
+  In the stance their feet sit 1.7–1.8 mm below the mat.
+- Contact sheets: a strike, the front lock-up, a suplex, a get-up and a
+  root-motion release at 0°/90°/225°, with the simulation joints overlaid.
+  A second sheet shows the bind pose against the clips' rest pose, and the
+  stance and lock-up at both scales. The committed Blender script reproduced
+  them, and its scene was removed afterwards.
+- **Finding for the user (open question, §4):** the models' authored root
+  scale 0.0109667 is 9.67% larger than the simulation's 0.01. At it, joints
+  miss the meshes by 14.5 cm (stance head), about 15 cm (lock-up hands) and up
+  to 32 cm overall. **Recommended:** render at 0.01, with hit sizes at the
+  same scale, settled at the start of CHAR-02. Asset constraints for DEV-05:
+  never show the bind pose (it faces −Z with its origin at the waist); load
+  without Babylon's default autoplay of the first embedded animation; leave
+  `root_motion` alone. Interface gaps for DEV-05: the decoder drops rotations
+  and the bone translations, and nothing snapshots clip and sample at
+  `samplePose`. No new placement gap was found.
+- No `src/`, data, asset or test file changed. The test baseline stays §44's
+  541. Checks run: the three scripts, the Blender joint check, document links
+  and `git diff --check`.
+- **Next is CHAR-02**, recommended for **GPT-6.2 Sol, High** (shell, Vitest,
+  browser). It first asks the user to settle the render scale.
+
+## 46. CHAR-02 model hit sizes — 2026-11-27
+
+- The user approved root scale **0.01** for render and hit sizes and the
+  hidden four-vertex Neck quad for AKI Man. At that scale Austin's model
+  measures **1.77 m**, about **11 cm** below his billed 6′2″ (1.88 m).
+  DEV-05 uses this scale for mesh alignment.
+- `src/data/combat/hitRadii.ts` normalizes the rig root and caches each model
+  read by path. `src/ui/{CombatSandbox.vue,combat/strikePreview.ts}` use the
+  existing per-wrestler `radii(w)` callback. The sandbox loads Austin's own
+  model and keeps AKI Man as the stand-in for The Rock, Undertaker and Kane,
+  whose character models are absent. The nine real-clip unit fixtures now
+  use the same assignment. The synthetic `counterEndings.test.ts` fixture
+  supplies its radii through the callback.
+- Rebuilt `assets/characters/models/aki_man.glb` with the converter's
+  `--neck-quad` option. The original mesh matches the previous rebuild's bind
+  and animation tolerances (0.00015 mm and 0.00033 mm over 5,077 keyframe
+  poses). Nodes, skin, inverse binds and 119 animations match Austin's rig.
+  The historical CHAR-01 script can reproduce its original model and pose
+  assets from `d6cdd0a2`.
+- **Proposed test updates at `CHAR-02/expectations`.** In
+  `tests/combat/hitRadii.test.ts`, “loads both supplied rigid wrestler models”
+  should load rebuilt AKI Man and expect a 5 cm Neck radius instead of 0.
+  “Sizes the rebuilt AKI Man like Austin” should verify the 0.01 scale and
+  the 41.6 cm pelvis radius in both models (91.52 cm with the legacy shared
+  bounds). The Rock's Front Kick 01 (slot 174, file 13116, right lower leg,
+  upper leg and foot) used to hit Austin at 148 cm starting separation. It now
+  misses there and hits from 142 cm. Add a regression for those two inputs.
+  The existing browser gameplay assertions pass. Update the sandbox label
+  and the effect text assertions to identify the model stand-in.
+- Preapproval checks: `npx vitest run --maxWorkers=2 --no-cache --no-fsModuleCache`
+  passed 540/541 tests across 42 files, with the old radius assertion as the
+  sole failure. `npm run typecheck` and
+  `npx vite build --outDir /tmp/vpg-char02-build --emptyOutDir` passed (existing
+  chunk-size warning). `npm run test:browser:combat` passed all seven tests
+  with Chromium 1254 in a clean rerun (2.2 minutes). A Vite reload had
+  interrupted the pin test during the initial run. It also passed its focused
+  retry with `-- --grep 'pins a worn-down'`. The CHAR-01 reproduction script
+  recreated the original model hash and all three posed files.
+- The session paused for approval. See §47 for the continuation and final
+  validation.
+
+## 47. CHAR-02 validation and legacy export removal — 2026-11-27
+
+- The user said to continue with the test updates proposed in §46.
+  `tests/combat/hitRadii.test.ts` verifies path caching, the 0.01 scale,
+  41.6 cm pelvis and 5 cm Neck radii in both models, and distinct head radii
+  of 18.75 cm (AKI Man) and 17.25 cm (Austin).
+- `src/ui/CombatSandbox.vue` names the model assignments in the preview.
+  `tests/browser-combat/sandbox.ts` and `strike-counter.spec.ts` verify the
+  label and the reach boundary through actual keyboard inputs. The initial
+  test named Elbow Strike and expected clip 13093. The browser and the slot
+  selector established that both distances choose Front Kick 01 (slot 174,
+  clip 13116). At 148 cm the kick misses. At 142 cm it connects once and
+  Austin's health falls from 255 to 252.
+- Removed the duplicate `assets/characters/models/legacy/aki_man_2x.glb`
+  after the runtime and tests stopped referencing it. The original exported
+  bytes match the `d6cdd0a2` Git blob. The CHAR-01 historical evidence can
+  reproduce its assets using that blob.
+- Checks passed: `npx vitest run tests/combat/hitRadii.test.ts --maxWorkers=2
+  --no-cache --no-fsModuleCache` (five tests), `npx vitest run --maxWorkers=2
+  --no-cache --no-fsModuleCache` (541 tests in 42 files),
+  `npm run typecheck`, `npx vite build --outDir /tmp/vpg-char02-final-build
+  --emptyOutDir`, and `npm run test:browser:combat` with Chromium 1254
+  (eight tests). Vite reported the existing chunk-size warning and a
+  development config extension warning. `git diff --check` passed.
+- **Next is DEV-02** with **GPT-6.2 Sol, High** (shell and real-clip Vitest).
+  The next session starts from DEV-01's fixture contract and the match setup
+  in `src/ui/{CombatSandbox.vue,combat/strikePreview.ts}`.

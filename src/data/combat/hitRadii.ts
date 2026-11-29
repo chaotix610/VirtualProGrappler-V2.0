@@ -19,6 +19,9 @@ interface Document {
   bufferViews:{buffer:number;byteOffset?:number;byteLength:number;byteStride?:number}[];
 }
 type Matrix=readonly number[];
+/** Metres per raw unit on the combat rig, shared with the numeric clips. */
+export const COMBAT_MODEL_ROOT_SCALE = 0.01;
+
 const identity=():Matrix=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 function multiply(a:Matrix,b:Matrix):Matrix {
   return Array.from({length:16},(_,i)=>{
@@ -40,7 +43,8 @@ function transform(node:Node):Matrix {
 }
 
 // UNVERIFIED: MOVE-SYSTEM §10.1: approved rigid-vertex bind-pose bounds, with model scale.
-export function numericHitRadii(buffer:ArrayBuffer):readonly number[] {
+export function numericHitRadii(buffer:ArrayBuffer, rootScale?:number):readonly number[] {
+  if(rootScale!==undefined && (!Number.isFinite(rootScale) || rootScale<=0)) throw new RangeError("Invalid combat model root scale");
   const view=new DataView(buffer);
   if(buffer.byteLength<20 || view.getUint32(0,true)!==0x46546c67 || view.getUint32(4,true)!==2 || view.getUint32(8,true)!==buffer.byteLength)throw new Error("Invalid model GLB");
   let document:Document|undefined,bin:DataView|undefined;
@@ -76,8 +80,21 @@ export function numericHitRadii(buffer:ArrayBuffer):readonly number[] {
     const cached=worlds.get(index);if(cached)return cached;
     if(visiting.has(index) || !g.nodes[index])throw new Error("Invalid model hierarchy");
     visiting.add(index);
-    const parent=parents.get(index),m=multiply(parent===undefined?identity():world(parent),transform(g.nodes[index]));
-    visiting.delete(index);worlds.set(index,m);return m;
+    const parent=parents.get(index);
+    let matrix=transform(g.nodes[index]);
+    if(parent!==undefined) {
+      matrix=multiply(world(parent),matrix);
+    } else if(rootScale!==undefined) {
+      const authoredScale=Math.hypot(matrix[0],matrix[1],matrix[2]);
+      const scaleY=Math.hypot(matrix[4],matrix[5],matrix[6]);
+      const scaleZ=Math.hypot(matrix[8],matrix[9],matrix[10]);
+      if(!(authoredScale>0) || Math.abs(scaleY-authoredScale)>1e-6 || Math.abs(scaleZ-authoredScale)>1e-6) {
+        throw new Error("Combat models require a uniform rig root scale");
+      }
+      const adjustment=rootScale/authoredScale;
+      matrix=matrix.map((value,i)=>i<12?value*adjustment:value);
+    }
+    visiting.delete(index);worlds.set(index,matrix);return matrix;
   }
   const names=catalog.skeleton.map(j=>j.node);
   const modelBones=["Pelvis","LowerAbdomen","UpperBody","Neck","Head","LeftLowerLeg","LeftUpperLeg","LeftFoot","LeftHand","LeftFingers","LeftForearm","LeftUpperArm","RightLowerLeg","RightUpperLeg","RightFoot","RightForearm","RightHand","RightFingers","RightUpperArm"];
@@ -115,6 +132,25 @@ export function numericHitRadii(buffer:ArrayBuffer):readonly number[] {
   return Object.freeze(bounds.map((b,i)=>jointHitRadius(i+1,b.count?Math.max(b.maxX-b.minX,b.maxZ-b.minZ):0)));
 }
 
-export async function loadModelHitRadii(path:string,bytes:ClipBytes=async path=>{
-  const response=await fetch(requireAsset(path));if(!response.ok)throw new Error(`Cannot load ${path}: ${response.status}`);return response.arrayBuffer();
-}):Promise<readonly number[]> {return numericHitRadii(await bytes(path));}
+const fetchModelBytes:ClipBytes=async path=>{
+  const response=await fetch(requireAsset(path));
+  if(!response.ok)throw new Error(`Cannot load ${path}: ${response.status}`);
+  return response.arrayBuffer();
+};
+const modelCaches=new WeakMap<ClipBytes,Map<string,Promise<readonly number[]>>>();
+
+export function loadModelHitRadii(path:string,bytes:ClipBytes=fetchModelBytes):Promise<readonly number[]> {
+  let cache=modelCaches.get(bytes);
+  if(!cache) {
+    cache=new Map();
+    modelCaches.set(bytes,cache);
+  }
+  const cached=cache.get(path);
+  if(cached)return cached;
+  const load=Promise.resolve().then(()=>bytes(path)).then(buffer=>numericHitRadii(buffer,COMBAT_MODEL_ROOT_SCALE)).catch(error=>{
+    cache.delete(path);
+    throw error;
+  });
+  cache.set(path,load);
+  return load;
+}

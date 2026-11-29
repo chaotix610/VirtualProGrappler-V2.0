@@ -24,7 +24,7 @@ import "@babylonjs/loaders/glTF";
 import { RING } from "../game/ringConfig";
 import { resolveAsset } from "../data/assets";
 import { ArenaData, arenaParts } from "../data/arenas";
-import { colorTargets } from "../data/textureSlots";
+import { colorTargets, normalizeRingTextures } from "../data/textureSlots";
 import { cssColorToRgb } from "./cssColor";
 
 /**
@@ -386,7 +386,7 @@ function applyTextures(
     ...applyTo(
       scene,
       [...loaded.ring, ...loaded.steps],
-      arena.ringTextures,
+      arena.ringTextures && normalizeRingTextures(arena.ringTextures),
       "ringTextures",
       resolveTexture
     )

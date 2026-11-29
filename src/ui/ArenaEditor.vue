@@ -303,7 +303,7 @@ import {
   slotTextureOptions,
   unknownKeys,
 } from "@/data/arenaDraft";
-import { slotSections } from "@/data/textureSlots";
+import { normalizeRingTextures, slotSections } from "@/data/textureSlots";
 import { PieceKind, availableStages } from "@/data/stages";
 import { saveArena, saveAvailable } from "@/data/arenaStore";
 import { importImageFile, saves } from "@/data/save/runtime";
@@ -1093,7 +1093,9 @@ export default defineComponent({
     restoreDraft() {
       const recovery = saves.activeSave.drafts[0];
       if (!recovery) return;
-      this.draft = copy(recovery.draft);
+      const draft = copy(recovery.draft);
+      draft.ringTextures = normalizeRingTextures(draft.ringTextures);
+      this.draft = draft;
       this.editingId = recovery.editingId;
       this.status = "Recovered your unfinished arena draft.";
       this.beginEditing();

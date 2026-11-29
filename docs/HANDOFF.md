@@ -1,5 +1,16 @@
 # Project handoff
 
+> **Every session starts with the
+> [session-start steps](IMPLEMENTATION-PLAN.md#start-of-every-session):** find
+> the next step in [the queue](IMPLEMENTATION-PLAN.md#the-queue), tell the user
+> which model it recommends and why, and if you are a different model or lack a
+> tool it needs (such as Blender), ask whether to continue or stop before doing
+> the work. If the step needs Blender, Claude and Gemini first try to connect
+> through the Blender MCP on port 9876
+> ([connection steps](IMPLEMENTATION-PLAN.md#blender-connection)); Blender is
+> missing only if that attempt fails. The next step is **DEV-02** (shared
+> match bootstrap).
+
 Reviewed **2026-10-26** against the current source, catalogs and test suite;
 integration status and the test baseline updated **2026-11-23** (packages B
 and D: the [grapple source packet](animations/grapple-source-packet.md) and
@@ -37,18 +48,34 @@ stand-up or a counter), and the user approved all four recommendations;
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. The latest full run (2026-11-25) has **538 unit
-tests in 42 files: 524 pass**. All 14 failures come from uncommitted
-arena/data edits outside combat ([validation](#validation-and-session-notes)).
+review, with their dates. BASE-01 resolved all 14 arena/data failures from
+`d6cdd0a2`. The latest full run on **2026-11-27**, after CHAR-02 put
+per-model hit bounds into the sandbox, passed **541 unit tests in 42 files**.
+DEV-04 (the same day) added the [skin-binding packet](animations/skin-binding-packet.md)
+and changed no code.
+[Validation and session notes](#validation-and-session-notes)
 The package-F development-Chromium target passes, now including the front
 lock-up slice, the receiver's get-up back to standing, a ground grapple into
 its hold, the rollover, the drag, a pick-up, the back hold, a submission crawl
-into a rope break and the referee's three counts (decision log §39). The approved counter slice
+into a rope break and the referee's three counts. With CHAR-02's Front Kick 01
+reach regression it passes **eight tests** (decision log §§39, 47). The approved counter slice
 has passed its headless, Blender and automated browser gates (see
 [current work](#current-work-and-delegation)).
 The [persistence roadmap](#persistence-roadmap) now has **S1–S3 implemented**:
 IndexedDB settings/user arenas, recovery drafts, local save management,
 imported texture images, `.vpg` backup/restore and explicit Exit reminders.
+
+**Planning update 2026-11-25:** the [implementation plan](IMPLEMENTATION-PLAN.md)
+is one ordered queue of 81 session-sized steps (decision log §41). It adds
+**MP** (additional local players/controller mapping), **DEV** (Steve Austin vs.
+idle AKI Man in RAW is WAR, with pause options/HUD/diagnostics) and **M10** (CPU
+logic). These are planned features, not new working modes. After BASE-01, the
+queue settles the dev tool's fixture and lifecycle contract (**DEV-01**),
+rebuilds AKI Man on Austin's rig (**CHAR-01**) and gives each wrestler their
+own hit sizes (**CHAR-02**) before building the tool. The CPU option stays
+greyed out until **M10-08** passes. Model
+recommendations are recommendations, not assignments; Blender steps recommend
+Claude or Gemini.
 
 ## Read first
 
@@ -57,21 +84,24 @@ imported texture images, `.vpg` backup/restore and explicit Exit reminders.
    build order**; then all five companion specs linked there.
 3. [Settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions)
    and [open questions](combat/IMPLEMENTATION-DECISIONS.md#4-questions-still-open).
-   §§5–39 of that log are dated implementation/review checkpoints.
+   §§5–47 of that log are dated implementation/review/planning checkpoints.
 4. [Resource layout](resource-layout.md), [animation guide](animations/README.md)
    and [counter placement review](animations/strike-counter-placement-review.md).
 5. [Save-system plan](settings/save-file-plan.md): agreed storage/backup
    behavior, application tasks S1–S5 and feature release gates.
    The [storage contract](settings/save-storage.md) records the implemented v2
    database/workspace/backup details and v1 compatibility.
-6. [Agent implementation plan](IMPLEMENTATION-PLAN.md): work packages,
-   Sol/Blender-enabled Opus assignments, dependencies and evidence gates.
+6. [Implementation plan](IMPLEMENTATION-PLAN.md): the session-start steps and
+   the ordered queue, with each step's prerequisites, deliverable, completion
+   check and recommended model/tools. Its historical package checkpoints
+   preserve the earlier Sol/Opus work.
 
 Use the agreed VPG rules in the specs/decision log over the unchanged No Mercy
 input prose in reference data. Ask about behavior that has no source or approved
 stand-in. Keep `// UNVERIFIED: <owning spec section>` on approved stand-ins.
-The director and CPU specs have not been written; leave their interfaces in
-place and do not implement them from research filenames alone.
+The director and CPU specs have not been written. **DIR-01** and **M10-01**
+create those contracts before their dependent implementation steps; preserve
+the interfaces and do not derive behavior from research filenames alone.
 
 ## What runs
 
@@ -95,15 +125,20 @@ with export access. Multi Play/Single Play do not launch matches. There are
 |6 — Damage/Spirit|Health/max health/joints, damage log/formula, regeneration, bleeding/KO, Spirit/Special!, hurt locomotion/guard and ring taunts (27/28, kneel 12168, mock taunt)|Apron/top-rope/winner taunt triggers follow with 9/director; field-5 bleed Spirit bonus uses an approved UNVERIFIED stand-in|
 |7 — Reversals|Lock-up rolls/probability (`type 1`/`8`), `nm-reversal-variants.csv` loader, `t9` front/turnbuckle swaps, back/apron counters (`84/85/162/148/152`), chained grapple links (`73–80`, `108–123`) with automatic giant rolls, standing `L` (`107 -> 108/109`), simultaneous-grab swap and running `R` (`6`, slot `208`); ground Spirit-only reversals now live in the mat module|Whips/carries (`M9`), paired `108/109` selector/placement, dazed-counter animations and unmapped running `L` evade remain explicit hooks|
 |8 — Mat|Ground grapples `70/71`, rollover `54/55`, pins `68/69`, submissions `72/73` and pin-type holds `74/75`; ground chooser/Special! steal/reversal, pin/escape timers, 31-update wrenches, tap-out/defeat callbacks and rope-contact checks. **Rules settled 2026-11-24:** below-zero kick-out/escape, the submission health formula, rope contact, and only a wrestler in 49 as a ground/rollover target (`UNVERIFIED`). **Holds and pins playable to their end** (2026-11-24): immediate release by pose, 4-unit rope crawl and a preview-only referee count (`UNVERIFIED`). **Ground grapples and the rollover playable** (2026-11-24): one placement per slot category, the 12168 setup moving the attacker to the start spot, the rollover from there and pelvis re-anchoring at every continuation start (`UNVERIFIED`); the combat Chromium gate drives both through real input (§34). **Roster-wide placements** (2026-11-24): after a spot check, all 71 roster ground records and their continuations carry fitted placements (§35). **End turns on continued moves** (2026-11-24): none at a hold or pin handoff or a loop wrap; the loop's turn at the release (§36). **Drag playable** (2026-11-25): C-Left held through the setup drags by posture × end (12326–12357), cycle by cycle until C-Left is released or the ropes are near, then 48/49; engaged pairs leave walls as a unit (§37). **Pick-up playable** (2026-11-25): R near a downed opponent lifts him; R held picks him up fully, released sits him up; the opponent's type-11 roll (health ≤ 128) picks the stand-up, his counter (face up) or escape (face down); the face-down pick-up otherwise ends in the back hold (§38)|**Not complete:** the generic pin cover (approach selector with M9 dives), the sitting/kneeling drag and the pick-up's corner outcomes; the director owns the real referee count|
-|9 — Ring positions|Agreed movement/transit/climb/dive rules documented|Numeric handlers, geometry/clip selectors, whips/carries and the separate L running evade mapping|
-|10 — CPU|Virtual-pad writer interface only|Await the CPU specification; director implementation is also out of scope|
+|9 — Ring positions|Agreed movement/transit/climb/dive rules documented|**H-01–22** split geometry, transit, apron/corners, recovery, climb/dive, whips/carries and taunts into evidence and integration steps, after the in-ring match is complete; the manual pin cover moved to **R-15–16**, running L is **R-03–04**|
+|10 — CPU|Virtual-pad writer interface only|**M10-01–06, M10-08**: behavior spec, perception/legal actions, deterministic pad writer, offense, grapple/mat, defense/difficulty and the in-ring readiness gate; then **M10-07** policies after each H family and **M10-09** full-scope readiness|
+|BASE / CHAR (application)|**BASE-01** restored the green unit baseline. **CHAR-01** rebuilt `aki_man.glb` on Austin's rig ([evidence](characters/aki-man-rebuild.md)). **CHAR-02** wired hit sizes at 0.01 and added AKI Man's hidden Neck quad. The unit and Chromium gates pass (decision log §§46–47).|Use the cached model radii in DEV-02 and the same scale for visible meshes in DEV-05.|
+|MP — Additional local players/controllers (application)|Planned; four virtual pads exist, one human input adapter follows the selected pad|**MP-01–06**: slot/device contract, per-player saved mappings, isolated routing, mapper UI, additional participants and hardware/browser acceptance; four local slots are the recommended first target|
+|DEV — Match dev tool (application)|[Fixture and lifecycle contract](combat/match-dev-tool.md) complete. AKI Man has his own profile and will use Austin’s moveset in this tool. The [skin-binding packet](animations/skin-binding-packet.md) (DEV-04) maps simulation poses onto both models at the approved 0.01 render scale.|**DEV-02–12**: shared setup, arena, skinned playback, continuity review, pause/exit, opponent modes, separate audio toggles, HUD, outputs and acceptance|
+|DIR — Match director (application)|Hooks and a sandbox-only referee count|**DIR-01–03** (in-ring match contract, authoritative count, result/lifecycle) after the in-ring CPU; **DIR-04** ring-out rules after H's transits. DEV uses an explicitly development-only outcome/reset until then|
 
 The preview runs milestone 6's live condition and Spirit/Special! models (health
 **255**, max health **255**, five joints at **50.0**, Spirit **50**, movement
 style **0**), updating hurt locomotion/guard, KO/bleeding and ring taunts.
-The debug renderer shows 19-joint skeletons with AKI Man hit bounds. Its real
-input/playback path now passes in automated headless Chromium/WebGL; skinned
-character rendering, blending and mesh-alignment validation remain pending.
+The debug renderer shows 19-joint skeletons. Sandbox strikes use Austin's
+model for Austin and rebuilt AKI Man as the stand-in for The Rock,
+Undertaker and Kane. DEV-04 mapped the simulation poses onto the skinned
+models offline. Skinned rendering and blending in the app remain pending.
 
 ## Run and inspect
 
@@ -238,6 +273,7 @@ added. Only an automatic linked strike gets its former receiver's standing-stun
 |Arena persistence|`src/data/{arenas,arenaDraft,arenaStore}.ts`; Vite endpoint retained for explicit developer authoring only|
 |Player saves and backups|`src/data/save/` types, schemas/validation, migrations, repository, coordinator, archive and runtime adapters; `src/ui/{SaveData,ExitSession}.vue`; [storage contract](settings/save-storage.md)|
 |Imported texture images|`src/data/save/{images,imageCodec}.ts` (references, header checks, import processing, browser codec), `src/data/userImages.ts` (object URL leases), `src/renderer/{ArenaScene,ArenaLoader}.ts` texture resolver; editor slot import in `src/ui/ArenaEditor.vue`|
+|Character models|`assets/characters/models/<id>.glb`, all on Steve Austin's rig. Rebuild an old-rig export with `tools/rebuild-character-on-austin-rig.mjs` ([CHAR-01 evidence](characters/aki-man-rebuild.md)). `src/data/combat/hitRadii.ts` uses the approved root scale 0.01. See [DEV-04's pose mapping](animations/skin-binding-packet.md#the-mapping) for skinned rendering.|
 
 Keep engine code plain TypeScript, independent of Babylon, devices and CSVs.
 Only `src/data/` imports the research inputs. States/slots stay numeric.
@@ -248,84 +284,54 @@ per-member tick guards; completion and linked-phase effects apply once.
 
 ## Next work, in order
 
-Use the [delegation plan](IMPLEMENTATION-PLAN.md) for owners, parallel work and
-acceptance criteria. Packages A, B and C are closed; D's front and back
-slices, E's in-ring recovery and G's release slice are integrated, for Sol to
-review.
+[The queue in the implementation plan](IMPLEMENTATION-PLAN.md#the-queue) is the
+task list, in the order to follow. Start every session with its
+[session-start steps](IMPLEMENTATION-PLAN.md#start-of-every-session): take the
+first step that is not Done, tell the user its recommended model and why, and
+ask whether to continue or stop if you are a different model or lack a tool it
+needs. Packages A–C are closed, the front/back grapple and in-ring
+recovery/mat slices are integrated, and F covers them. The history below is
+evidence, not a request to restart completed packages.
 
-1. **Persistence S1–S3 is complete.** S4 (created wrestlers) waits for an
-   approved Create-a-Wrestler schema/UI and S5 for playable modes and their
-   result/director rules; do not add wrestler/progress rules before those
-   features. Extend the existing repository, workspace schema (v2) and backup
-   format (v2) explicitly when they land. Combat work continues independently
-   in the existing source-review order below.
-2. **Keep milestone 4's approved counter browser gate green.** The user
-   accepted **15021** at `[-0.1, 0, 0.8]` m / 180°, including the recorded
-   overlap, and derived **15023** at `[0.28, 0, -0.55]` m / 180°. Both
-   placements are in the catalog as `hypothesis`; do not request the same
-   decision again. Its headless real-clip gate passed on 2026-10-27, and the
-   Blender check's hold overlap was accepted as a known limitation
-   ([below](#current-work-and-delegation)). The real-input Chromium/WebGL gate
-   passed on 2026-11-04 through 15020/15021 and its 15022/15023 handoff. Keep
-   production missing-placement checks strict for other files. This approval
-   is specific to the recorded compromise, not a general fallback; skinned
-   mesh alignment is still outside the current debug renderer.
-3. **Done for the front slice (B/D, 2026-11-23): milestone 5's contact/setup/release data.** In `GrappleOptions`,
-   `contacts` needs exact joint choices, radius/reach definitions and candidate
-   order; `null` reports missing data and `[]` means a verified miss. `lockup`
-   needs both numeric playbacks and a per-member six-update positioning plan;
-   `release` needs both finishing playbacks. Base files **11905/11906** are
-   verified identities only, with no gameplay timing/variant/placement rule.
-   Do not promote fixture plans or catalog sample counts into source rules.
-   The [grapple source packet](animations/grapple-source-packet.md) (B,
-   2026-11-23) supplies each of these inputs. The user approved its
-   stand-ins on 2026-11-23, and package D integrated them in
-   `src/game/combat/frontLockup.ts` and `src/data/combat/lockup.ts` (decision
-   log §26). Keep them `UNVERIFIED`. The back hold followed on 2026-11-24
-   (back-grapple source packet, decision log §30); turnbuckle and apron
-   lock-ups still need their own source packets.
-4. **Done for the front slice: wire ordinary grapple resources.** The preload now adds
-   11905–11908, the front table, its reversal variants and slot 70 with their
-   continuations; since 2026-11-24 also back slots 73–81, 84/85 and
-   11909–11912. Giant fallbacks 159–162 are still excluded. Originally: the current
-   `loadStrikeClips` preload covers strikes, counters, ground slots **236–251**
-   and **155–158**, their available hold/pin continuations, taunts, evade and
-   shared clips including the two grab attempts, not every standing grapple
-   slot. Extend the loading boundary for selected grapple playbacks/continuations
-   and verify placement before enabling them in the sandbox. Keep 85/86's
-   existing ending resolver and shared per-member guards.
-5. **Done for in-ring recovery (E, 2026-11-23).** The
-   [recovery source packet](animations/recovery-source-packet.md) supplied the
-   evidence; the user approved its stand-ins and the end-turn sign fix, and
-   they are integrated (decision log §27). Tree of woe (52), state 153's flag
-   and clips, and the get-up variant selectors remain open. Originally:
-   `RecoveryOptions` needs waiting/
-   recovering/lying/get-up clips, the **79 versus 153** choice, lying-entry
-   type-7 success and force-15 semantics, tree-of-woe strength, condition context
-   and world blocker queries. Required hooks are already approved; preserve
-   their explicit gaps until rules are supplied. Test real selector wiring,
-   then run a browser/WebGL walkthrough of strikes, grabs and recovery.
-6. **Finish milestone 8.** Its rules are settled (§28), the mat source packet
-   settled release, crawl and a sandbox referee count (§31), and the
-   [ground placement review](animations/ground-placement-review.md) is approved
-   and integrated (§§32–33): ground grapples and the rollover play in the
-   sandbox, and every continuation start re-anchors the attacker (holds no
-   longer jump 26–195 cm). The combat browser gate (F) now drives a ground
-   grapple into its hold and the rollover (§34). The roster spot check is done
-   and applied (§35), and the end-turn rule for continued moves is
-   implemented (§36). The drag and the paired push-out are approved and
-   integrated (§37), and so is pick-up (§38). Milestone 8's remaining gaps
-   belong elsewhere: the generic pin cover's approach selector comes with
-   milestone 9's dives, the pick-up's corner outcomes (24, 52) with the
-   corners, and the real referee count with the director. The generic pin cover's approach selector belongs with the
-   dives (milestone 9). The core exposes pinfall/submission defeat events; the
-   director owns the real count and the match end.
-7. **Continue Blueprint §10's remaining milestones.** Milestones 6 (condition,
-   Spirit, ring taunts) and 7 (lock-up reversals, `t9` swaps, grapple defense,
-   running Roll/Cartwheel) are implemented; milestone 8 has a core with the
-   gaps above. Milestone 9 is ring positions (including whips, carries and
-   apron/top-rope taunts). Resolve the [recorded cross-spec conflicts](combat/IMPLEMENTATION-DECISIONS.md#4-questions-still-open)
-   when they become relevant. CPU/director remain hooks pending their specs.
+**DEV-02 — Shared match bootstrap** is next. It recommends **GPT-6.2 Sol,
+High** with shell and real-clip Vitest. Extract the shared combat setup from
+`src/ui/combat/strikePreview.ts` and `src/ui/CombatSandbox.vue` for selected
+participants. Use the approved fixture in `data/characters/{steve_austin,aki_man}.json`
+and model radii from `src/data/combat/hitRadii.ts`. The headless checks cover
+Austin's input, neutral AKI Man input, damage, recovery and deterministic
+reset. [DEV-01 fixture contract](combat/match-dev-tool.md)
+
+1. **Phase 1 — Match dev tool (steps 2–13).** DEV-01 settled the fixture and
+   lifecycle contract. CHAR-01 rebuilt AKI Man on Austin's rig, keeping a
+   legacy copy for the old hit bounds. DEV-04 mapped the skin binding.
+   CHAR-02 installed model-derived hit bounds and retired the legacy copy.
+   DEV-02/03/05–07/09–11 then build the tool: Austin
+   (P1) vs. idle AKI Man in RAW is WAR with skinned models, pause with
+   **Exit → Yes/No**, separate **Sound Effects** and **Background Music**
+   switches, **HUD** boxes (display name, else Short Name, and the live
+   Spirit / Attitude meter) and selectable dev outputs.
+2. **Phase 2 — Local players and controllers (steps 14–21).** MP-01–06 add
+   player slots, per-player saved mappings and isolated device routing;
+   DEV-08 adds **Opponent Control → Idle / Controller 2 / CPU** (CPU greyed out);
+   DEV-12 is the tool's acceptance gate.
+3. **Phase 3 — Finish the in-ring game (steps 22–33).** Manual pin cover
+   (R-15–16), recovery 153/variants, counters/kick-catch, strike postures,
+   running L and the sitting/kneeling drag, each as evidence then integration.
+4. **Phase 4 — In-ring CPU (steps 34–40).** M10-08 enables CPU in the pause
+   menu after its readiness checks.
+5. **Phase 5 — Real match director (steps 41–43).** After this, a complete
+   one-on-one match runs in the ring.
+6. **Phase 6 — Ring positions (steps 44–73).** Each H family is followed by its
+   CPU policy (M10-07); DIR-04 adds ring-out rules after the transits.
+7. **Phases 7–8 — Giants and remaining data batches (74–77), then
+   feature-gated persistence S4/S5 (78–81).**
+
+Model recommendations are recommendations, not assignments. Steps that use
+Blender recommend Claude (Opus 5.5) or Gemini, which have Blender access in
+this project's setup through the Blender MCP on port 9876
+([connection steps](IMPLEMENTATION-PLAN.md#blender-connection)); contract steps recommend GPT-6.2 Astra, coding steps
+GPT-6.2 Sol and browser acceptance GPT-6.1 Terra. Preserve the strict
+missing-data boundary and accepted overlap while building the tool.
 
 Do not re-ask settled decisions: front diagonals use Up/Down priority; finisher
 steal precedes **Run → L → C-Up → C-Right → A → B**; positioning gets six full
@@ -407,7 +413,7 @@ on restore. Keep persistence APIs outside the deterministic combat engine.
 |12358–12373|Rollover pairs (2026-11-24): embedded GLB IDs verified; no source timing. Approved `UNVERIFIED` `mat-fallback` clocks: baked lengths 32/24, actor end code 1, opponent 20 (rolled face up) or 21 (face down) with a 180° end turn|
 |12326–12357|Drag (2026-11-25): found by motion in `unidentified/`; the entry, loop and let-go pairs (24 files) moved to `shared/ground/dragging/`, embedded GLB IDs verified; no source timing. Approved `UNVERIFIED` `mat-fallback` clocks: 22 / 26 per cycle / 10; let-go actor code 1, receivers 20 (face up) or 21 (face down). The short variants (+6/+7 per approach) stay in the pool, unused|
 |Pick-up chains|2026-11-25: long steps 1–5 (12174–12201, 12223–12226, 12248–12255) and short-form steps 1–3 (12206–12217, 12231–12242) of four approaches, 64 embedded-GLB-verified identities; no source timing. Approved `UNVERIFIED` `mat-fallback` clocks (baked lengths) with the next state's end code (1, 3 → 51, 44/45) and fitted end turns. 11951/11952 are unpaired and unused|
-|Ground placements|All 71 roster ground-move receivers carry their category placement and all 49 continuation receiver files their derived placement (`hypothesis`): the preview's 26 + 12 from the review, the other 45 + 37 from the roster spot check (§§35–36; 51 moves continue, two loop files serve two moves each). Pin-cover and pick-up placements are recorded in `src/data/combat/ground.ts`, unwired|
+|Ground placements|All 71 roster ground-move receivers carry their category placement and all 49 continuation receiver files their derived placement (`hypothesis`): the preview's 26 + 12 from the review, the other 45 + 37 from the roster spot check (§§35–36; 51 moves continue, two loop files serve two moves each). Pin-cover placements are recorded in `src/data/combat/ground.ts`, unwired; pick-up is wired since §38|
 |11858/11859, 11879–11882|Embedded GLB IDs verified for grapple defense/counter clips; `11859`/`11882` lack static placement; `11878` plays provisionally for `107` (`UNVERIFIED`)|
 |20 master-used receiver identity gaps|14793, 14903, 15014, 15019, 15076, 15096, 15099, 15102, 15114, 15127, 15247, 15257, 15286, 15292, 15295, 15311, 15334, 15338, 16871, 17524; **17524 also lacks timing**|
 |Shared source coverage|78 of the 393 engine CSV rows still need reconciliation; the catalog has 828 shared clips, beyond that CSV's coverage|
@@ -426,6 +432,10 @@ The mat core's negative escape/kick-out expiry, written submission formula
 rules, not provisional implementation choices.
 
 ## Current work and delegation
+
+This section preserves the completed package history. For active work, use
+[the queue](IMPLEMENTATION-PLAN.md#the-queue); its steps supersede older
+next-step suggestions below.
 
 The user approved the reviewed 15021 compromise and derived 15023 placement
 on **2026-10-26**; the catalog, `placements.json`, review and test changes are
@@ -653,6 +663,52 @@ mesh-fitted placement. The browser gate drives a real-input pick-up.
 
 ## Validation and session notes
 
+**DEV-04, 2026-11-27 (§45)** delivered the [skin-binding packet](animations/skin-binding-packet.md)
+with Claude Opus 5.5 and Blender 5.0.1 over MCP. No `src/`, data or asset file
+changed, so no unit or browser baseline was claimed. `verify_binding.mjs` ran
+the real simulation modules through Vite SSR: model joints matched
+`Body.joints` within 2.1×10⁻⁵ units over 203,652 updates (477 clips, six
+headings, root motion on and off). Austin's skinned mesh matched each clip's
+embedded mesh within 0.0006 mm. Blender's import put 608 posed joints within
+0.007 mm. The committed Blender script reproduced the contact sheets over MCP,
+and its temporary scene was removed. Besides the packet's own `results.json`
+and screenshots, the scripts write only scratch output to a directory you name.
+
+**CHAR-01, 2026-11-27 (§44)** rebuilt `aki_man.glb` on Austin's rig with the
+new `tools/rebuild-character-on-austin-rig.mjs`. The tool's own checks passed:
+rig byte identity, bind error 0.00015 mm, and pose error 0.00033 mm over 5,077
+keyframe poses. A second run gave the same bytes. Ten focused files passed **114
+tests**. `npx vitest run --maxWorkers=2` passed **541 tests in 42 files**, and
+`npm run typecheck` and a temporary-output Vite build passed. `npm run
+test:browser:combat` (Chromium 1254 via `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`)
+passed all **7** tests, with the sandbox loading the legacy hit-bounds file.
+The Blender contact sheet is in the [evidence](characters/aki-man-rebuild.md).
+The tracked Vitest cache was restored.
+
+**BASE-01, 2026-11-27 (§42)** restored the green baseline. All **539 unit
+tests in 42 files** passed with `npx vitest run --maxWorkers=2`. Typecheck and a
+temporary-output Vite build passed, with the existing chunk-size warning.
+All **13 production Chromium tests** passed, including saving a RAW is WAR
+copy, reloading it, downloading a `.vpg` backup and restoring it in a clean
+browser. The tracked Vitest cache was restored and generated entries cleared.
+
+**Ordered queue and baseline rerun, 2026-11-25 (§41):** the implementation
+plan became one ordered queue with session-start steps and model
+recommendations (Blender steps recommend Claude or Gemini). `npx vitest run
+--maxWorkers=2` at `d6cdd0a2`, with only documentation changed, ran **538
+tests in 42 files: 524 passed**. The same 14 failures remain, now committed on
+`main`: 13 save/backup tests reject `ringTextures.turnbuckleBoltCoverColor`
+(`src/data/save/validation.ts:87`) and one data test finds `move-slots.json`
+without its required `source`. The tracked Vitest cache was restored afterwards.
+`aki_man.glb`'s hit sizes measured exactly 2× Austin's (pelvis 91.5 vs. 45.6).
+No game, data or asset files changed.
+
+**Roadmap documentation, 2026-11-25 (§40):** the implementation plan, this
+handoff, README and decision log now cross-reference the smaller steps and
+the requested controller/dev-tool/CPU milestones. No game, data or asset code
+changed. Documentation links and requirement coverage were checked; the dated
+implementation test baseline below was not rerun for this documentation pass.
+
 **Combat browser gate, 2026-11-25 (§39):** `npm run test:browser:combat`
 passes seven tests in three specs, the new `holds.spec.ts` adding the back hold
 and release, a submission crawl into a rope break and the referee's three
@@ -660,7 +716,7 @@ counts. Only `CombatSandbox.vue` (the hold readout and debug control), the
 browser driver and the new spec changed; typecheck passed and the unit baseline
 below stands.
 
-**Current baseline, 2026-11-25 (pick-up)**, after decision log §38. Engine:
+**Previous baseline, 2026-11-25 (pick-up)**, after decision log §38. Engine:
 new `pickUp.ts`, selectors in `matSelection.ts`, the type-11 chance in
 `reversalRules.ts`, R's press in `strikeInput.ts`; data: 64 pick-up
 identities, clocks and `pickUpConfig`; tests: new `pickUp.test.ts` (15
@@ -900,6 +956,14 @@ is authoritative). The 2026-10-26 pass used Blender 5.0.1 with MCP addon 1.8
 (protocol 14). The MCP server expects protocol 15 and suggests
 `uvx mcp-for-blender install-addon`; that update was not applied, and the
 review's calls worked on protocol 14.
+
+**Blender connection (2026-11-27):** when a step needs Blender, Claude and
+Gemini first try the Blender MCP server, which reaches the Blender add-on at
+`localhost:9876`; Blender counts as not connected only if that fails
+([connection steps](IMPLEMENTATION-PLAN.md#blender-connection)). On
+2026-11-27 `get_addon_status` reported a failed handshake (add-on 1.8, server
+expecting protocol 16) while `get_scene_info`, `execute_blender_code` and
+`look` worked on that port, so test the connection with `get_scene_info`.
 
 **Git:** the app root is a Git checkout (`main`, origin
 `github.com/chaotix610/VirtualProGrappler-V2.0`). Work through the 15021/15023

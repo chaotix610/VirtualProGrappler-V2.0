@@ -11,7 +11,7 @@ import { encodeBackup, decodeBackup } from "../../src/data/save/archive";
 import { firstWorkspace } from "../../src/data/save/migrations";
 import { LIMITS, type BackupSnapshot } from "../../src/data/save/types";
 import { arenaById } from "../../src/data/arenas";
-import { cloneArena, draftToJson } from "../../src/data/arenaDraft";
+import { cloneArena, draftFromArena, draftToJson } from "../../src/data/arenaDraft";
 
 function snapshot(): BackupSnapshot {
   const { workspace } = firstWorkspace();
@@ -32,12 +32,29 @@ async function alter(change: (zip: JSZip, manifest: Record<string, any>) => void
 describe("portable .vpg backups", () => {
   it("round-trips settings, a custom arena and its recovery draft without bundled assets", async () => {
     const source = snapshot();
+    const boltCoverColor = arenaById("raw")!.ringTextures!.turnbuckleBoltCoverColor;
+    expect(source.save.arenas[0].ringTextures!.turnbuckleBoltCoverColor).toBe(boltCoverColor);
+    expect(source.save.drafts[0].draft.ringTextures.turnbuckleBoltCoverColor).toBe(boltCoverColor);
     const bytes = await encodeBackup(source);
     const restored = await decodeBackup(bytes);
     expect(restored.snapshot).toEqual(source);
     expect(restored.manifest.gameVersion).toBe("0.1.0");
     expect(restored.manifest.entries.some((entry) => entry.path.startsWith("assets/"))).toBe(false);
     expect(bytes.length).toBeLessThan(10_000);
+  });
+
+  it("restores the old turnbuckle pad texture key and uses the current key for edits", async () => {
+    const source = snapshot();
+    const texture = "assets/environments/arenas/shared/ring/textures/turnbuckle/turnbuckle.png";
+    source.save.arenas[0].ringTextures!.mat_turnbuckle = texture;
+    source.save.drafts[0].draft.ringTextures.mat_turnbuckle = texture;
+
+    const { snapshot: restored } = await decodeBackup(await encodeBackup(source));
+    expect(restored.save).toEqual(source.save);
+    expect(draftFromArena(restored.save.arenas[0]).ringTextures.mat_pad).toBe(texture);
+    const edited = draftToJson(restored.save.drafts[0].draft);
+    expect(edited.ringTextures!.mat_pad).toBe(texture);
+    expect(edited.ringTextures).not.toHaveProperty("mat_turnbuckle");
   });
 
   it.each(["formatVersion", "components"])("rejects unsupported %s before application", async (field) => {

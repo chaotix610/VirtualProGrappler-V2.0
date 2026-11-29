@@ -8,14 +8,13 @@
 import { readFile } from "node:fs/promises";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { combatCatalog } from "../../src/data/combat/catalog";
-import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { loadStrikeClips } from "../../src/data/combat/strikeClips";
 import { VirtualPad } from "../../src/game/VirtualController";
 import type { ClipLibrary } from "../../src/game/combat/animation";
 import { availableAttack } from "../../src/game/combat/attackSelection";
 import { Match } from "../../src/game/combat/Match";
 import { KNEEL_FILE, isOppositeStickSwing, isTaunting, stickTauntQuadrant } from "../../src/game/combat/taunts";
-import { StrikePreview } from "../../src/ui/combat/strikePreview";
+import { StrikePreview, loadSandboxHitRadii, type WrestlerHitRadii } from "../../src/ui/combat/strikePreview";
 
 const roster = combatCatalog.wrestlers.slice(0, 2);
 const bytes = async (path: string) => {
@@ -24,11 +23,11 @@ const bytes = async (path: string) => {
 };
 
 let clips: ClipLibrary;
-let radii: readonly number[];
+let radii: WrestlerHitRadii;
 beforeAll(async () => {
   [clips, radii] = await Promise.all([
     loadStrikeClips(roster.map(w => w.moveset), combatCatalog, bytes),
-    loadModelHitRadii("assets/characters/models/aki_man.glb", bytes),
+    loadSandboxHitRadii(bytes),
   ]);
 });
 

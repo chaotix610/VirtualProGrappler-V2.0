@@ -11,8 +11,7 @@ import { combatCatalog } from "../../src/data/combat/catalog";
 import { loadStrikeClips, strikeClipFiles, strikeCounterSlots, tauntSlots, evasionSlots } from "../../src/data/combat/strikeClips";
 import { availableAttack } from "../../src/game/combat/attackSelection";
 import { stunDuration } from "../../src/game/combat/timerRules";
-import { StrikePreview } from "../../src/ui/combat/strikePreview";
-import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
+import { StrikePreview, loadSandboxHitRadii, type WrestlerHitRadii } from "../../src/ui/combat/strikePreview";
 import { Match } from "../../src/game/combat/Match";
 import { rotate } from "../../src/game/combat/geometry";
 import { VirtualPad } from "../../src/game/VirtualController";
@@ -25,9 +24,9 @@ const bytes=async(path:string)=>{
   const buffer=await readFile(new URL(`../../${path}`,import.meta.url));
   return buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength) as ArrayBuffer;
 };
-let clips:ClipLibrary,radii:readonly number[];
+let clips:ClipLibrary,radii:WrestlerHitRadii;
 beforeAll(async()=>{
-  [clips,radii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),loadModelHitRadii("assets/characters/models/aki_man.glb",bytes)]);
+  [clips,radii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),loadSandboxHitRadii(bytes)]);
 });
 
 // Same strict lookup as CombatSandbox: catalog placement only, no fallback.

@@ -4,7 +4,7 @@
   "title": "VPG Engine — Move Slots",
   "description": "Schema for the move slot catalog, keyed by WWF No Mercy's moveset slot numbers. Version 3 replaces v2's 138 input/state combinations with No Mercy's 291 slots. The 138 v2 slot_ids are kept on their matching slots, so moves.json slot_ids stay valid. v2's actor_state, target_state, range, input_pattern and category_id are gone: inputs and conditions are prose from the slot map, and the state machine resolves slots per state.",
   "type": "object",
-  "required": ["schema_version", "source", "slots"],
+  "required": ["schema_version", "slots"],
   "additionalProperties": false,
   "properties": {
     "$schema": { "type": "string" },

@@ -66,6 +66,7 @@ export interface TextureSlot {
  * stops at the first path segment.
  */
 const WIP_SEGMENT = "_wip";
+const PAD_MATERIAL = "mat_pad";
 
 const RING_SLOTS: TextureSlot[] = [
   {
@@ -116,9 +117,9 @@ const RING_SLOTS: TextureSlot[] = [
     label: "Turnbuckle pad",
     map: "ringTextures",
     section: "Ring",
-    materials: ["mat_pad"],
+    materials: [PAD_MATERIAL],
     folders: ["assets/environments/arenas/shared/ring/textures/turnbuckle"],
-    colors: [{ key: "turnbucklePadColor", materials: ["mat_pad"] }],
+    colors: [{ key: "turnbucklePadColor", materials: [PAD_MATERIAL] }],
   },
   {
     // Colour only: every arena loads the same steps with the same art, so
@@ -176,15 +177,32 @@ const ARENA_SLOTS: TextureSlot[] = [
 export const TEXTURE_SLOTS: TextureSlot[] = [...ARENA_SLOTS, ...RING_SLOTS];
 
 /**
- * Colour keys the renderer still honours but the editor no longer offers.
+ * Legacy colour keys kept in arenas and saves.
  *
  * `ropeColor` set all three ropes at once. The per-rope keys say the same
  * thing and more, so drafts expand it on the way in; this keeps a hand-written
  * or older file rendering correctly in the meantime.
+ * The current ring has no separate bolt cover, so its tint has no target.
  */
 export const LEGACY_COLOR_TARGETS: Record<string, string[]> = {
   ropeColor: ["mat_rope_top", "mat_rope_middle", "mat_rope_bottom"],
+  turnbuckleBoltCoverColor: [],
 };
+
+/** The same pad uses a different material name on the current ring. */
+const LEGACY_PAD_MATERIAL = "mat_turnbuckle";
+
+export function ringTextureMaterial(key: string): string {
+  return key === LEGACY_PAD_MATERIAL ? PAD_MATERIAL : key;
+}
+
+/** Use the current pad key when loading an arena or opening an older draft. */
+export function normalizeRingTextures(textures: Record<string, string> = {}): Record<string, string> {
+  if (!Object.hasOwn(textures, LEGACY_PAD_MATERIAL)) return textures;
+  const { [LEGACY_PAD_MATERIAL]: oldPad, ...current } = textures;
+  if (!Object.hasOwn(current, PAD_MATERIAL)) current[PAD_MATERIAL] = oldPad;
+  return current;
+}
 
 const slotsById = new Map(TEXTURE_SLOTS.map((slot) => [slot.id, slot]));
 
@@ -224,7 +242,7 @@ export function colorTargets(key: string): string[] {
   return LEGACY_COLOR_TARGETS[key] ?? [];
 }
 
-/** Every `*Color` key the editor or renderer recognises. */
+/** Every `*Color` key accepted in arena data. */
 export function knownColorKeys(): string[] {
   const keys = TEXTURE_SLOTS.flatMap((slot) => slot.colors.map((c) => c.key));
   return [...keys, ...Object.keys(LEGACY_COLOR_TARGETS)];

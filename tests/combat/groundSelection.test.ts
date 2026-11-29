@@ -12,7 +12,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { clipDefinition, clipLoader } from "../../src/data/combat/animations";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { groundClipConfig, groundFiles, pickUpConfig } from "../../src/data/combat/ground";
-import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { loadStrikeClips } from "../../src/data/combat/strikeClips";
 import type { ClipLibrary } from "../../src/game/combat/animation";
 import { availableAttack } from "../../src/game/combat/attackSelection";
@@ -22,7 +21,7 @@ import { Match } from "../../src/game/combat/Match";
 import { groundCategory, groundDragPlan, inversePlacement, rolloverPlan } from "../../src/game/combat/matSelection";
 import type { GroundCategory } from "../../src/game/combat/matSelection";
 import type { Wrestler } from "../../src/game/combat/Wrestler";
-import { StrikePreview } from "../../src/ui/combat/strikePreview";
+import { StrikePreview, loadSandboxHitRadii, type WrestlerHitRadii } from "../../src/ui/combat/strikePreview";
 import { VirtualPad } from "../../src/game/VirtualController";
 
 const roster=combatCatalog.wrestlers.slice(0,4),movesets=roster.map(w=>w.moveset);
@@ -37,9 +36,9 @@ const catalogPlacement=(file:number)=>{
   if(!placement)throw new Error(`Counter file ${file} lacks paired placement`);
   return placement;
 };
-let clips:ClipLibrary,radii:readonly number[];
+let clips:ClipLibrary,radii:WrestlerHitRadii;
 beforeAll(async()=>{
-  [clips,radii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),loadModelHitRadii("assets/characters/models/aki_man.glb",bytes)]);
+  [clips,radii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),loadSandboxHitRadii(bytes)]);
 });
 
 const dist=(a:Vec3,b:Vec3)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);

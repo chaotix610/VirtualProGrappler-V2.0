@@ -16,9 +16,8 @@ import {
 import type { GrappleResource } from "../../src/data/combat/grappleResources";
 import { frontLockupPreloadSlots } from "../../src/data/combat/lockup";
 import { strikeClipFiles } from "../../src/data/combat/strikeClips";
-import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { Match } from "../../src/game/combat/Match";
-import { StrikePreview } from "../../src/ui/combat/strikePreview";
+import { StrikePreview, loadSandboxHitRadii, type WrestlerHitRadii } from "../../src/ui/combat/strikePreview";
 import { VirtualPad } from "../../src/game/VirtualController";
 import type { AnimationClip, ClipLibrary } from "../../src/game/combat/animation";
 import { availableAttack } from "../../src/game/combat/attackSelection";
@@ -124,13 +123,13 @@ describe("ordinary grapple resource audit",()=>{
 
 describe("ordinary grapple loading boundary",()=>{
   const files=grappleClipFiles(movesets,combatCatalog);
-  let clips:ClipLibrary,radii:readonly number[];
+  let clips:ClipLibrary,radii:WrestlerHitRadii;
   beforeAll(async()=>{
     // Standing wrestlers also need the locomotion clips.
     const load=clipLoader(bytes),library=[...new Set([...files,...locomotionFiles])];
     const loaded=new Map<number,AnimationClip>(await Promise.all(library.map(async file=>[file,await load(file)] as const)));
     clips={get:file=>{const clip=loaded.get(file);if(!clip)throw new Error(`Animation file ${file} is not loaded`);return clip;}};
-    radii=await loadModelHitRadii("assets/characters/models/aki_man.glb",bytes);
+    radii=await loadSandboxHitRadii(bytes);
   });
 
   it("lists only explicit numeric files from audited slots",()=>{

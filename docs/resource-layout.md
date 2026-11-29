@@ -54,6 +54,12 @@ For future wrestlers, use matching IDs in
 pattern within `environments/props/`. Animation clips belong in
 `assets/animations/`, with their catalog at `data/animations/animations.json`.
 
+Today's character models live flat in `assets/characters/models/<id>.glb`,
+all on Steve Austin's rig. Combat hit bounds use the selected model at the
+effective 0.01 root scale. The pre-CHAR-01 AKI Man export is available in
+Git for reproducing the model rebuild.
+[AKI Man rebuild instructions](characters/aki-man-rebuild.md)
+
 For the combat kickoff, the existing roster input is
 `data/reference/no-mercy/_all-wrestlers.json`: 64 wrestlers with 157 stored slots
 and 49 profile fields each, plus costume indices covering 256 reference entries.

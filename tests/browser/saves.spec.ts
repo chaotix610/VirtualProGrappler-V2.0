@@ -15,7 +15,7 @@ test("production arena save, reload, download and clean-browser restore with Web
   page.on("response", (response) => { if (response.status() >= 400) missing.push(response.url()); });
   await page.goto("/"); await commissioner(page);
   await page.locator(".items .item", { hasText: /^Arena Editor$/ }).click();
-  await page.locator(".row__name").first().click();
+  await page.locator(".row__name", { hasText: /^RAW is WAR$/ }).click();
   await page.getByLabel("Live preview").uncheck();
   await page.getByLabel("Arena ID", { exact: true }).fill("browser_arena");
   await page.getByLabel("Display name", { exact: true }).fill("Browser Arena");

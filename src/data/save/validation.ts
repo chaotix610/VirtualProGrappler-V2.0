@@ -15,7 +15,7 @@ import manifestSchema from "#data/schemas/backup-v2.schema.json";
 import { bundledArenaIds, type ArenaData } from "../arenas";
 import { resolveAsset } from "../assets";
 import { stageById, pieceFitsStage } from "../stages";
-import { TEXTURE_SLOTS, pathBelongsToSlot, LEGACY_COLOR_TARGETS } from "../textureSlots";
+import { TEXTURE_SLOTS, pathBelongsToSlot, LEGACY_COLOR_TARGETS, ringTextureMaterial } from "../textureSlots";
 import { PAD_CONTROLS, type ControlMapping } from "../controls";
 import { isUserImageRef, userImageId } from "./images";
 import { LIMITS, copy, type Workspace, type GlobalSettings, type ArenaRecovery, type BackupManifest, type SaveRecord, type ImageInfo } from "./types";
@@ -82,7 +82,8 @@ export function validateArena(value: unknown, library: ReadonlySet<string> = new
   if (arena.previewImage) asset(arena.previewImage, "image");
   for (const map of ["arenaTextures", "ringTextures"] as const) {
     for (const [key, value] of Object.entries(arena[map] ?? {})) {
-      const slot = TEXTURE_SLOTS.find((s) => s.map === map && (s.materials.includes(key) || s.colors.some((c) => c.key === key)));
+      const material = map === "ringTextures" ? ringTextureMaterial(key) : key;
+      const slot = TEXTURE_SLOTS.find((s) => s.map === map && (s.materials.includes(material) || s.colors.some((c) => c.key === key)));
       const legacyColor = map === "ringTextures" && Object.hasOwn(LEGACY_COLOR_TARGETS, key);
       if (!slot && !legacyColor) throw new Error(`Unsupported texture slot: ${map}.${key}`);
       if (value == null) throw new Error(`Texture slot ${key} must have a value or be omitted.`);

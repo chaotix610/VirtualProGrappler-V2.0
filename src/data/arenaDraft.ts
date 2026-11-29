@@ -19,6 +19,7 @@ import {
   TEXTURE_SLOTS,
   colorTargets,
   knownColorKeys,
+  normalizeRingTextures,
   pathBelongsToSlot,
   texturedMaterials,
 } from "./textureSlots";
@@ -134,7 +135,7 @@ export function draftFromArena(arena: ArenaData): ArenaDraft {
     barricade: resolvePiece(stage, "barricade", arena.barricade),
     outer: resolvePiece(stage, "outer", arena.outer),
     arenaTextures: expandLegacyColors(arena.arenaTextures ?? {}),
-    ringTextures: expandLegacyColors(arena.ringTextures ?? {}),
+    ringTextures: expandLegacyColors(normalizeRingTextures(arena.ringTextures)),
   };
 }
 
@@ -210,7 +211,7 @@ export function draftToJson(draft: ArenaDraft): ArenaData {
   const arenaTextures = pruneUnknown(draft.arenaTextures);
   if (Object.keys(arenaTextures).length) out.arenaTextures = arenaTextures;
 
-  const ringTextures = pruneUnknown(draft.ringTextures);
+  const ringTextures = pruneUnknown(normalizeRingTextures(draft.ringTextures));
   if (Object.keys(ringTextures).length) out.ringTextures = ringTextures;
 
   return out;

@@ -23,8 +23,8 @@ export async function wearDown(page: Page, index: number): Promise<void> {
   await players(page).nth(index).getByRole("button", { name: "Debug: wear down", exact: true }).click();
   await expect(condition(players(page).nth(index))).toContainText("HP 40/");
 }
-export const effects = (counters: number) =>
-  `Effect dispatches: strikes 0 · counters ${counters} · blocks 0 · cuts 0. Debug skeletons use AKI Man hit bounds.`;
+export const effects = (counters: number, strikes = 0) =>
+  `Effect dispatches: strikes ${strikes} · counters ${counters} · blocks 0 · cuts 0. Austin uses his own hit bounds. AKI Man's model supplies hit bounds for The Rock, Undertaker and Kane.`;
 
 export async function step(page: Page, count = 1): Promise<void> {
   for (let update = 0; update < count; update++) await stepButton(page).click();

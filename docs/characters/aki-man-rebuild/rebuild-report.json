@@ -1,0 +1,391 @@
+{
+  "source": "assets/characters/models/legacy/aki_man_2x.glb",
+  "template": "assets/characters/models/steve_austin.glb",
+  "output": "assets/characters/models/aki_man.glb",
+  "sha256": {
+    "source": "5ebd18f227fba1ce360451274f2887f5bd7e8ff228014412c710bbeeb8120be3",
+    "template": "0de554c25e0a46b32df1ee2565542de35fabd886d4e36d030a06c7c8c207edba",
+    "output": "7480d20b5381ae95b5f13158e2adee8c6297a401437d34497ac8b8f7e1bc08bd"
+  },
+  "bytes": 4114460,
+  "meshScale": 0.4984869394708055,
+  "rootToRootMap": [
+    -0.4984869394708055,
+    0,
+    0,
+    0,
+    0,
+    0.4984869394708055,
+    0,
+    0,
+    0,
+    0,
+    -0.4984869394708055,
+    0,
+    0,
+    0,
+    0,
+    1
+  ],
+  "sourceRigMaxDeviation": 0.0000152587890625,
+  "textureBakes": [
+    {
+      "primitive": 0,
+      "source": [
+        128,
+        32
+      ],
+      "tiles": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "output": [
+        2048,
+        256
+      ]
+    },
+    {
+      "primitive": 1,
+      "source": [
+        128,
+        32
+      ],
+      "tiles": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "output": [
+        2048,
+        256
+      ]
+    },
+    {
+      "primitive": 2,
+      "source": [
+        64,
+        64
+      ],
+      "tiles": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "output": [
+        1024,
+        512
+      ]
+    },
+    {
+      "primitive": 3,
+      "source": [
+        32,
+        64
+      ],
+      "tiles": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "output": [
+        512,
+        512
+      ]
+    },
+    {
+      "primitive": 4,
+      "source": [
+        32,
+        64
+      ],
+      "tiles": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "output": [
+        512,
+        512
+      ]
+    },
+    {
+      "primitive": 5,
+      "source": [
+        64,
+        32
+      ],
+      "tiles": [
+        2,
+        4,
+        2,
+        1
+      ],
+      "output": [
+        2048,
+        256
+      ]
+    },
+    {
+      "primitive": 6,
+      "source": [
+        64,
+        32
+      ],
+      "tiles": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "output": [
+        1024,
+        256
+      ]
+    },
+    {
+      "primitive": 7,
+      "source": [
+        32,
+        64
+      ],
+      "tiles": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "output": [
+        256,
+        512
+      ]
+    },
+    {
+      "primitive": 8,
+      "source": [
+        32,
+        64
+      ],
+      "tiles": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "output": [
+        512,
+        512
+      ]
+    },
+    {
+      "primitive": 9,
+      "source": [
+        32,
+        64
+      ],
+      "tiles": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "output": [
+        512,
+        512
+      ]
+    },
+    {
+      "primitive": 10,
+      "source": [
+        32,
+        64
+      ],
+      "tiles": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "output": [
+        512,
+        512
+      ]
+    },
+    {
+      "primitive": 11,
+      "source": [
+        32,
+        64
+      ],
+      "tiles": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "output": [
+        512,
+        512
+      ]
+    },
+    {
+      "primitive": 12,
+      "source": [
+        64,
+        32
+      ],
+      "tiles": [
+        2,
+        4,
+        2,
+        1
+      ],
+      "output": [
+        2048,
+        256
+      ]
+    },
+    {
+      "primitive": 13,
+      "source": [
+        32,
+        64
+      ],
+      "tiles": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "output": [
+        512,
+        512
+      ]
+    },
+    {
+      "primitive": 14,
+      "source": [
+        64,
+        32
+      ],
+      "tiles": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "output": [
+        1024,
+        256
+      ]
+    },
+    {
+      "primitive": 15,
+      "source": [
+        32,
+        64
+      ],
+      "tiles": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "output": [
+        256,
+        512
+      ]
+    },
+    {
+      "primitive": 16,
+      "source": [
+        32,
+        64
+      ],
+      "tiles": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "output": [
+        512,
+        512
+      ]
+    },
+    {
+      "primitive": 17,
+      "source": [
+        64,
+        32
+      ],
+      "tiles": [
+        2,
+        4,
+        2,
+        1
+      ],
+      "output": [
+        2048,
+        256
+      ]
+    },
+    {
+      "primitive": 18,
+      "source": [
+        32,
+        64
+      ],
+      "tiles": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "output": [
+        256,
+        512
+      ]
+    },
+    {
+      "primitive": 19,
+      "source": [
+        32,
+        64
+      ],
+      "tiles": [
+        2,
+        4,
+        2,
+        1
+      ],
+      "output": [
+        1024,
+        512
+      ]
+    }
+  ],
+  "ok": true,
+  "rig": {
+    "nodes": true,
+    "skinJoints": true,
+    "inverseBinds": true,
+    "animations": true,
+    "scenes": true,
+    "samplers": true
+  },
+  "bindErrorMm": 0.00015292058258199384,
+  "poseErrorMm": 0.00032817869440225574,
+  "worstPose": {
+    "animation": "standing_clothesline",
+    "time": 0
+  },
+  "jointErrorVsTemplateMm": 0,
+  "posesChecked": 5077,
+  "generator": "VPG character rebuild on the Steve Austin rig (tools/rebuild-character-on-austin-rig.mjs)"
+}

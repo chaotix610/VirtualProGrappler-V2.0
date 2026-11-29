@@ -9,7 +9,6 @@ import { readFile } from "node:fs/promises";
 import { beforeAll, describe, expect, it } from "vitest";
 import { clipDefinition } from "../../src/data/combat/animations";
 import { combatCatalog } from "../../src/data/combat/catalog";
-import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { recoveryClipConfig, recoveryFiles } from "../../src/data/combat/recovery";
 import { loadStrikeClips, strikeClipFiles } from "../../src/data/combat/strikeClips";
 import { AnimationPlayer } from "../../src/game/combat/animation";
@@ -21,7 +20,7 @@ import { endPosture } from "../../src/game/combat/reactionRules";
 import { RecoverySelection } from "../../src/game/combat/recoverySelection";
 import { getUpDuration } from "../../src/game/combat/timerRules";
 import type { Wrestler } from "../../src/game/combat/Wrestler";
-import { StrikePreview } from "../../src/ui/combat/strikePreview";
+import { StrikePreview, loadSandboxHitRadii, type WrestlerHitRadii } from "../../src/ui/combat/strikePreview";
 import { VirtualPad } from "../../src/game/VirtualController";
 
 const roster=combatCatalog.wrestlers.slice(0,4),movesets=roster.map(w=>w.moveset);
@@ -35,9 +34,9 @@ const catalogPlacement=(file:number)=>{
   if(!placement)throw new Error(`Paired file ${file} lacks placement`);
   return placement;
 };
-let clips:ClipLibrary,radii:readonly number[];
+let clips:ClipLibrary,radii:WrestlerHitRadii;
 beforeAll(async()=>{
-  [clips,radii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),loadModelHitRadii("assets/characters/models/aki_man.glb",bytes)]);
+  [clips,radii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),loadSandboxHitRadii(bytes)]);
 });
 
 const START=[{x:0,z:0,yaw:0},{x:0,z:66,yaw:180}] as const;

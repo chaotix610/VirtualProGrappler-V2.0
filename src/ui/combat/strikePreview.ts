@@ -27,10 +27,32 @@ import { StrikeCombat } from "@/game/combat/strikeCombat";
 import { Taunts } from "@/game/combat/taunts";
 import type { Wrestler } from "@/game/combat/Wrestler";
 import { combatCatalog } from "@/data/combat/catalog";
+import type { ClipBytes } from "@/data/combat/animations";
+import { loadModelHitRadii } from "@/data/combat/hitRadii";
 import { groundClipConfig, pickUpConfig } from "@/data/combat/ground";
 import { frontLockupConfig } from "@/data/combat/lockup";
 import { recoveryClipConfig } from "@/data/combat/recovery";
 import { movementData, ringGeometry } from "@/data/combat/movement";
+
+export type WrestlerHitRadii = (wrestler:Wrestler)=>readonly number[];
+
+/** Model assignments for the sandbox's reference roster. */
+export async function loadSandboxHitRadii(bytes?:ClipBytes):Promise<WrestlerHitRadii> {
+  const [austin,akiMan]=await Promise.all([
+    loadModelHitRadii("assets/characters/models/steve_austin.glb",bytes),
+    loadModelHitRadii("assets/characters/models/aki_man.glb",bytes),
+  ]);
+  // The sandbox already uses AKI Man as a stand-in for wrestlers with no bundled model.
+  const byId=new Map([
+    ["steve-austin",austin],["the-rock",akiMan],["undertaker",akiMan],["kane",akiMan],
+  ]);
+  return wrestler=>{
+    const id=wrestler.profile?.id;
+    const radii=id && byId.get(id);
+    if(!radii)throw new Error(`No sandbox hit model for ${id ?? "unidentified wrestler"}`);
+    return radii;
+  };
+}
 
 /** Development probe: wires live condition, Spirit, taunts, the front and back lock-up slices, recovery, the approved hold release/crawl stand-ins and the ground grapple/rollover slice; pauses at missing mat/position choices and at a fall. */
 export class StrikePreview {
@@ -58,7 +80,7 @@ export class StrikePreview {
   blockEffects=0;
   freshCuts=0;
 
-  constructor(clips:ClipLibrary,radii:readonly number[],placement:PairedMoveOptions["placement"]) {
+  constructor(clips:ClipLibrary,radii:WrestlerHitRadii,placement:PairedMoveOptions["placement"]) {
     this.spirit=new CombatSpirit();
     this.condition=new CombatCondition({
       spirit:this.spirit,
@@ -96,7 +118,7 @@ export class StrikePreview {
         if(gap)this.matGap(w,m,gap);else this.motion.physics(w,m);
       }});
     this.combat=new StrikeCombat({motion:this.motion,clips,catalog:combatCatalog,timings:combatCatalog.timings,placement,
-      radii:()=>radii,
+      radii,
       condition:timerCondition,injury:w=>this.condition.injury(w),companion:()=>false,
       grab:(w,m)=>this.grapples.request(w,m),
       taunt:{corner:(w,m)=>this.taunts.requestCorner(w,m),standing:(w,m)=>this.taunts.requestStanding(w,m)},

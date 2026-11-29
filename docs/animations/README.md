@@ -10,7 +10,9 @@ has separate clips for the **actor** performing it and the **target** receiving 
 The catalog and assets exist today. The combat sandbox loads numeric GLB joint
 samples, displays ring-locomotion skeletons and interpolates between simulation
 poses. Its data inspector loads individual move clips on demand. Skinned
-character rendering and blending remain future work. Paired playback is
+character rendering and blending remain future work; the
+[skin-binding packet](skin-binding-packet.md) (DEV-04) maps numeric samples
+onto the character rigs exactly. Paired playback is
 implemented for strike counters, the grappling core and mat holds/ground
 moves/rollovers. Ground slots 236–251 and 155–158 and their available hold/pin
 continuations are included in the preview preload, as is the approved in-ring

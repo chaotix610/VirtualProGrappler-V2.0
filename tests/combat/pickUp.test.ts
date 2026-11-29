@@ -12,7 +12,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { clipDefinition } from "../../src/data/combat/animations";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { groundFiles, pickUpConfig } from "../../src/data/combat/ground";
-import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { loadStrikeClips } from "../../src/data/combat/strikeClips";
 import fileMap from "../../data/animations/animation-file-map.json";
 import type { ClipLibrary } from "../../src/game/combat/animation";
@@ -21,7 +20,7 @@ import { Match } from "../../src/game/combat/Match";
 import { pickUpApproach, pickUpPlan } from "../../src/game/combat/matSelection";
 import { PICK_UP_ROLL_MAX_HEALTH, pickUpReversalChance } from "../../src/game/combat/reversalRules";
 import type { Wrestler } from "../../src/game/combat/Wrestler";
-import { StrikePreview } from "../../src/ui/combat/strikePreview";
+import { StrikePreview, loadSandboxHitRadii, type WrestlerHitRadii } from "../../src/ui/combat/strikePreview";
 import { VirtualPad } from "../../src/game/VirtualController";
 
 const roster = combatCatalog.wrestlers.slice(0, 4), movesets = roster.map(w => w.moveset);
@@ -35,9 +34,9 @@ const catalogPlacement = (file: number) => {
   if (!placement) throw new Error(`Counter file ${file} lacks paired placement`);
   return placement;
 };
-let clips: ClipLibrary, radii: readonly number[];
+let clips: ClipLibrary, radii: WrestlerHitRadii;
 beforeAll(async () => {
-  [clips, radii] = await Promise.all([loadStrikeClips(movesets, combatCatalog, bytes), loadModelHitRadii("assets/characters/models/aki_man.glb", bytes)]);
+  [clips, radii] = await Promise.all([loadStrikeClips(movesets, combatCatalog, bytes), loadSandboxHitRadii(bytes)]);
 });
 /** Mean joint distance between two world poses (cm). */
 const poseJump = (a: readonly Vec3[], b: readonly Vec3[]) => a.reduce((sum, p, i) => sum + Math.hypot(p.x - b[i].x, p.y - b[i].y, p.z - b[i].z), 0) / a.length;

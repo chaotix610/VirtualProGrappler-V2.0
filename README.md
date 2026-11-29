@@ -91,12 +91,19 @@ the [handoff's Git note](docs/HANDOFF.md#validation-and-session-notes).
 
 ## Current State
 
-Reviewed **2026-10-26**. Start a future session with the
+Updated **2026-11-27**. Start a future session with the
 [project handoff](docs/HANDOFF.md): current milestone status, source blockers,
-file map, validation baseline and ordered next steps. The
-[agent implementation plan](docs/IMPLEMENTATION-PLAN.md) divides upcoming work
-between Sol integration and Blender-enabled Opus evidence review. The six combat documents
-specify intended behavior; their state lists include handlers not yet built.
+file map, validation baseline and next steps. The
+[implementation plan](docs/IMPLEMENTATION-PLAN.md) is one ordered queue of
+session-sized steps, each with prerequisites, a completion check and a
+recommended model and tools. Every session begins with its session-start
+steps, which include telling you when a different model is recommended. The
+queue adds local players/controller mapping, the Austin-vs.-AKI-Man match dev
+tool in RAW is WAR, and CPU development; these features are planned, not
+implemented. **BASE-01** repaired the 14 failing unit tests. The [DEV-01 fixture contract](docs/combat/match-dev-tool.md) is complete.
+**CHAR-01** rebuilt AKI Man on Austin’s rig; **DEV-04** (skeleton/mesh binding
+evidence) is next. The six combat documents specify
+intended behavior, including handlers still on the queue.
 
 What runs today:
 
@@ -197,8 +204,9 @@ forms the front lock-up: after six positioning updates, A/B ± D-pad picks a
 front-table move, and R or the pick clock releases. A+B during an ordinary grab
 follows the strike path; the ground chooser supports Special! steals when
 its required setup is supplied.
-Switch the Human pad to control another wrestler. Debug skeletons
-use AKI Man hit bounds. The preview runs milestone 6's live health, max health,
+Switch the Human pad to control another wrestler. Austin uses his own model
+for hit bounds. The sandbox uses AKI Man's model for The Rock, Undertaker and
+Kane. The preview runs milestone 6's live health, max health,
 joint stamina, held-limb hurt locomotion/guard, bleeding/KO, Spirit/Special! and
 taunt states, displaying per-wrestler condition values in the pad cards. Automatic linked strikes retain their
 selected moveset and use the normal hit test. Stunned and lying wrestlers

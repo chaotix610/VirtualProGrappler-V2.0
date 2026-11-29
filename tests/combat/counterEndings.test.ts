@@ -22,7 +22,8 @@ function setup(movesets:readonly ResolvedMoveset[]=combatCatalog.wrestlers.slice
       frames:Array.from({length:length+1},()=>Array.from({length:19},()=>({x:0,y:88,z:0})))};
   }};
   // Explicit fixture alignment isolates the transition logic. Production still rejects missing placement.
-  const preview=new StrikePreview(clips,Array(19).fill(40),()=>({translation:{x:0,y:0,z:20},yaw:180}));
+  const radii=Array(19).fill(40);
+  const preview=new StrikePreview(clips,()=>radii,()=>({translation:{x:0,y:0,z:20},yaw:180}));
   const match=new Match({seed:42n,states:preview.motion.states,animation:preview.motion}),pads=[new VirtualPad(),new VirtualPad()];
   const players=pads.map((source,index)=>match.addWrestler({source,state:1,moveset:movesets[index],profile:combatCatalog.wrestlers[index].profile,
     body:{position:{x:0,y:90,z:index*100},yaw:0,speed:2,movementStyle:0}}));

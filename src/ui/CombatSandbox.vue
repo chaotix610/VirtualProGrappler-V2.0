@@ -20,7 +20,7 @@
     </section>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-if="handoff !== null" role="status">Player {{ handoff + 1 }} reached state {{ strikePreview?.handoffState }}<template v-if="strikePreview?.nextSlot">, next slot {{ strikePreview.nextSlot }}</template>. Preview paused: {{ strikePreview?.handoffReason ?? 'hold or positional gameplay is not implemented yet' }}. Reset to restart.</p>
-    <p v-if="strikePreview" class="motion">Effect dispatches: strikes {{ effects.strikes }} · counters {{ effects.counters }} · blocks {{ effects.blocks }} · cuts {{ effects.cuts }}. Debug skeletons use AKI Man hit bounds.</p>
+    <p v-if="strikePreview" class="motion">Effect dispatches: strikes {{ effects.strikes }} · counters {{ effects.counters }} · blocks {{ effects.blocks }} · cuts {{ effects.cuts }}. Austin uses his own hit bounds. AKI Man's model supplies hit bounds for The Rock, Undertaker and Kane.</p>
     <section v-if="movement" class="ring-view" aria-label="Locomotion preview">
       <canvas ref="sceneCanvas" aria-label="Ring and animated wrestler skeletons"></canvas>
       <p>D-pad walks · C-Down starts a run · fresh D-pad/C-Down stops it · C-Right cycles focus. Drag to orbit; scroll to zoom. Corners stop here; climbing and ring transit are milestone 9.</p>
@@ -299,13 +299,13 @@ async function loadStrikes() {
   loading.value=true;
   const previousMotion=motion,previousStrike=strikePreview.value,previousMovement=movement.value;
   try {
-    const [{combatCatalog},{loadStrikeClips},{loadModelHitRadii},{StrikePreview},{jointParents},{ringGeometry},{CombatDebugScene}]=await Promise.all([
-      import("@/data/combat/catalog"),import("@/data/combat/strikeClips"),import("@/data/combat/hitRadii"),import("./combat/strikePreview"),
+    const [{combatCatalog},{loadStrikeClips},{StrikePreview,loadSandboxHitRadii},{jointParents},{ringGeometry},{CombatDebugScene}]=await Promise.all([
+      import("@/data/combat/catalog"),import("@/data/combat/strikeClips"),import("./combat/strikePreview"),
       import("@/data/combat/animations"),import("@/data/combat/movement"),import("@/renderer/CombatDebugScene"),
     ]);
     const [clips,radii]=await Promise.all([
       loadStrikeClips(combatCatalog.wrestlers.slice(0,4).map(w=>w.moveset),combatCatalog),
-      loadModelHitRadii("assets/characters/models/aki_man.glb"),
+      loadSandboxHitRadii(),
     ]);
     if(disposed)return;
     const probe=new StrikePreview(clips,radii,file=>{

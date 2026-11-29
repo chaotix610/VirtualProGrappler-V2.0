@@ -10,7 +10,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { clipDefinition } from "../../src/data/combat/animations";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { frontLockupSlots, frontReversalSlots } from "../../src/data/combat/grappleResources";
-import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { frontLockupConfig, frontLockupFiles, frontLockupPreloadSlots } from "../../src/data/combat/lockup";
 import { loadStrikeClips, strikeClipFiles } from "../../src/data/combat/strikeClips";
 import { availableAttack } from "../../src/game/combat/attackSelection";
@@ -19,7 +18,7 @@ import { angleDifference, rotate } from "../../src/game/combat/geometry";
 import { Match } from "../../src/game/combat/Match";
 import { continuesInLoop } from "../../src/game/combat/pairedMoves";
 import type { Wrestler } from "../../src/game/combat/Wrestler";
-import { StrikePreview } from "../../src/ui/combat/strikePreview";
+import { StrikePreview, loadSandboxHitRadii, type WrestlerHitRadii } from "../../src/ui/combat/strikePreview";
 import { VirtualPad } from "../../src/game/VirtualController";
 
 const roster=combatCatalog.wrestlers.slice(0,4),movesets=roster.map(w=>w.moveset);
@@ -33,9 +32,9 @@ const catalogPlacement=(file:number)=>{
   if(!placement)throw new Error(`Counter file ${file} lacks paired placement`);
   return placement;
 };
-let clips:ClipLibrary,radii:readonly number[];
+let clips:ClipLibrary,radii:WrestlerHitRadii;
 beforeAll(async()=>{
-  [clips,radii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),loadModelHitRadii("assets/characters/models/aki_man.glb",bytes)]);
+  [clips,radii]=await Promise.all([loadStrikeClips(movesets,combatCatalog,bytes),loadSandboxHitRadii(bytes)]);
 });
 
 /** Rock at the origin facing +Z; the others stand where `at` puts them (default: 66 ahead, facing him). */
