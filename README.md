@@ -99,6 +99,11 @@ packages (**A–J**) plus **Wave 1–3** milestones in the
 combat documents specify intended behavior; their state lists still include
 unimplemented or hook-gated handlers beyond the completed vertical slices.
 
+Wave 4 Stages 1A and 1B add shared configuration menus and the native 19-bone
+character creation and moveset editing core. Saving created wrestlers and
+using them in a match are later Wave 4 stages.
+[Wave 4 checkpoint](docs/combat/IMPLEMENTATION-DECISIONS.md#37-wave-4-stages-1a-and-1b--2026-11-29)
+
 What runs today:
 
 - **Production Singles Mode (`Multi Play → Exhibition` & `Single Play → Single Match`):**
@@ -114,6 +119,8 @@ What runs today:
   production builds.
 - A data-driven main menu built from `data/ui/main-menu.json`.
 - A single main menu with Multi Play, Single Play, and Commissioner submenus.
+- Arena Viewer, Arena Editor, Controls and Save Data share Retropix typography,
+  controller hints and preview styling. [Configuration Menus](docs/ui/configuration-menus.md)
 - A Commissioner Controls screen supporting **P1–P4 independent player slots**,
   per-slot device assignment (`P1` Keyboard & Mouse default; `P2–P4` gamepad-only
   with explicit disconnect rejoin and Standard Gamepad defaults), isolated device

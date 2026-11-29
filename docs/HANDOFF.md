@@ -5,8 +5,13 @@ integration status and the test baseline updated **2026-11-29**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. The last full baseline is **1,052 passing unit tests
-in 61 files** (2026-11-29): **Packages A, B, C, D, E, G, H (Increments 1 & 2),
+review, with their dates. Wave 4 Stages 1A and 1B are integrated on
+`chaotix610/resume-w4-stage-1a`. Stage 1C wrestler persistence and Stage 2
+editor and match integration remain pending.
+[Wave 4 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#37-wave-4-stages-1a-and-1b--2026-11-29)
+
+The Wave 3 baseline was **1,052 passing unit tests in 61 files** on 2026-11-29.
+**Packages A, B, C, D, E, G, H (Increments 1 & 2),
 I and J**, the **Skinned-Mesh Combat Renderer & AKI Man Austin-rig rebuild**,
 **Local Multiplayer (P1–P4 Controllers, Workspace v3 / Controls v2)**, the
 **Match Dev Tool (Austin vs. AKI Man in RAW is WAR)**, **CHAR-02 Normalized
@@ -535,10 +540,24 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   builds, custom arena deletion in `ArenaEditor.vue`, and **1,052/1,052 Vitest +
   22/22 production Chromium/WebGL + 43/43 dev combat WebGL gates**
   ([§36](combat/IMPLEMENTATION-DECISIONS.md#36-wave-3-production-singles-mode-multi-stage-alignment-and-persistence-s5-alpha--2026-11-29)).
+- **Wave 4 Stages 1A and 1B (2026-11-29).** Stage 1A (`fcc0f46b`)
+  applies the shared Retropix menu kit to Arena Viewer, Arena Editor,
+  Controls and Save Data. Stage 1B (`51563191`) supplies the native 19-bone
+  creator rig, Form L preview stage, modular GLB compiler and moveset slot
+  editor. Resume with Stage 1C for Workspace v5 and `.vpg` Format v4, then
+  connect Character Editor and Production Singles to the saved wrestlers in
+  Stage 2. [Configuration Menus](ui/configuration-menus.md) ·
+  [Wave 4 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#37-wave-4-stages-1a-and-1b--2026-11-29)
 
 ## Validation and session notes
 
-**Current baseline, 2026-11-29**, at `fa853888` (plus docs-only sync commit):
+**Wave 4 Stages 1A and 1B, 2026-11-29**, at `fcc0f46b`.
+Typecheck and the temporary Vite build passed. Vitest passed 1,077 tests
+across 65 files. Chromium 1254 passed all 22 production tests and all 43
+development combat tests. The four updated menus passed desktop and phone
+layout checks. [Validation details](combat/IMPLEMENTATION-DECISIONS.md#37-wave-4-stages-1a-and-1b--2026-11-29)
+
+**Wave 3 baseline, 2026-11-29**, at `fa853888` (plus docs-only sync commit):
 - Static invariants: passed (zero `@babylonjs/*`, Vue, DOM, `.csv`, `#data`, or
   IndexedDB/save imports in `src/game/`; zero production callers of
   `grappleResources.ts`; zero `legacy/aki_man_2x.glb` refs in `src/`; zero edits

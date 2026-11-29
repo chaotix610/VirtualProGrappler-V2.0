@@ -1718,3 +1718,41 @@ interactively.
     3 S5-alpha progress tests).
   - Development combat Chromium suite (`npm run test:browser:combat`, Chromium
     1254): **43/43 passed** (`523.22s`, zero retries/skips).
+
+## 37. Wave 4 Stages 1A and 1B — 2026-11-29
+
+The Wave 4 run resumed on `chaotix610/resume-w4-stage-1a`. The integration
+uses the Wave 3 completion and creator asset import at `2f1f973d` as its base.
+
+- **Stage 1A (`fcc0f46b`).** The Configuration Menus kit provides the shared
+  Retropix font, arena backdrop, preview booth, bars, controller hints and
+  spatial navigation. Arena Viewer, Arena Editor, Controls and Save Data use
+  the kit with their existing `InputRouter` and save flows. The narrow-screen
+  layout wraps breadcrumb titles and stacks binding labels over their values.
+  [Configuration Menus](../ui/configuration-menus.md)
+- **Stage 1B (`51563191`).** The creator lazily loads modular assets and
+  compiles a GLB using the native 19-bone AKI bind pose. `CharacterStage`
+  previews Form L animation. The moveset editor enumerates eligible base
+  masters for assignable slots and resolves overrides against donor movesets.
+  The Stage 1B browser audit covered 520 bundled looks and 1,654 edited
+  combinations. Both test exports yielded 19 positive hit radii and at most
+  0.235 µm joint error. Slot validation covered 8,580 playable donor
+  assignments and excluded 153 inherited catalog gaps and 53 inherited
+  sentinel entries from new overrides.
+- **Integrated checks (`fcc0f46b`).** Typecheck and the temporary Vite build
+  passed. The production build inlines the Retropix WOFF2 font and bundles
+  the OTF and TTF fallbacks. Babylon stays lazy, and the production build
+  excludes both dev launchers. Chromium loaded all four menus at 1280 × 900
+  and 390 × 844 with the bundled font. Vitest passed all 1,077 tests in 65
+  files with `--maxWorkers=2 --testTimeout=15000` after the existing rig audit
+  hit the default five-second limit during concurrent browser checks. With
+  one Vitest worker and the default timeout, all 52 focused creator, menu
+  and rig tests passed.
+  Chromium 1254 passed all 22 production tests with `VPG_BUILD_DIR`
+  pointing to the temporary build served by Vite preview. The development
+  combat gate passed all 43 Chromium tests.
+- **Next.** Stage 1C supplies Workspace v5 and `.vpg` Format v4 wrestler
+  persistence. Stage 2 can consume `CharacterStage` and the look and moveset
+  modules in Character Editor and pass the canvas-free
+  `compileModularCharacterGlb` output through `CombatModelResources` for
+  roster preview and Production Singles. [S4 and S5 persistence specification](../settings/PERSISTENCE-S4-S5-SPEC.md)
