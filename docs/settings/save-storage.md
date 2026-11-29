@@ -204,9 +204,11 @@ Bundled assets are referenced by their stable resource paths, never copied.
 
 Limits are **80 MiB archive** and **256 files**, including the manifest. The
 file count applies across all components. The coordinator checks the combined
-count before adding content, including a new recovery draft. Deleting content
-or editing existing entries can bring an oversized local save back within the
-limit. JSON entries are at most **128 KiB**
+count before adding content, including a new recovery draft. If an arena
+commit takes the last file while a draft update is queued, the draft stays
+pending and other writes can proceed. Free a file to save the pending draft.
+Deleting content or editing existing entries can bring an oversized local
+save back within the limit. JSON entries are at most **128 KiB**
 each and **8 MiB** together. Historical formats retain their 192-file and
 64 KiB JSON entry limits. Current and historical formats allow
 image entries at most **4 MiB** each and **64 MiB** together (**72 MiB**

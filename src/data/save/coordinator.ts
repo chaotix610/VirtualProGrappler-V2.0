@@ -38,6 +38,11 @@ interface Options {
 
 /** Headroom an import or restore leaves for the records written beside its bytes. */
 const STORAGE_MARGIN = 1024 * 1024;
+const DRAFT_CAPACITY_NOTICE = `Arena draft recovery is waiting for space within the ${LIMITS.entries}-file backup limit.`;
+
+function draftExceedsBackupCapacity(save: SaveRecord): boolean {
+  return !save.drafts.length && backupFileCount(save) >= LIMITS.entries;
+}
 
 function requireBackupCapacity(fileCount: number): void {
   if (fileCount > LIMITS.entries) {
@@ -141,7 +146,9 @@ export class SaveCoordinator {
     const save = this.workspace.value?.saves.find((candidate) => candidate.id === saveId);
     if (value) {
       validateRecovery(value, save ? libraryIds(save) : new Set());
-      if (save && !save.drafts.length) requireBackupCapacity(backupFileCount(save) + 1);
+      if (save && draftExceedsBackupCapacity(save) && !this.pendingDrafts.get(saveId)?.value) {
+        requireBackupCapacity(backupFileCount(save) + 1);
+      }
     }
     this.pendingDrafts.set(saveId, { value: copy(value), sequence: ++this.sequence });
     this.schedule();
@@ -153,17 +160,24 @@ export class SaveCoordinator {
     this.timer = setTimeout(() => { void this.flush().catch(() => { /* Visible in status, retained for retry/export. */ }); }, this.options.debounceMs ?? 250);
   }
 
-  private applyPending(next: Workspace, settings: GlobalSettings | null, drafts: Map<string, { value: ArenaRecovery | null; sequence: number }>): void {
+  private applyPending(next: Workspace, settings: GlobalSettings | null, drafts: ReadonlyMap<string, { value: ArenaRecovery | null; sequence: number }>): Set<string> {
     if (settings && JSON.stringify(next.settings) !== JSON.stringify(settings)) {
       next.settings = copy(settings);
       next.settingsRevision++;
     }
+    const deferred = new Set<string>();
     for (const [id, pending] of drafts) {
       const save = next.saves.find((candidate) => candidate.id === id);
       if (!save) throw new Error("A pending draft belongs to a removed save.");
+      // A concurrent arena commit can consume the last file before this draft flushes.
+      if (pending.value && draftExceedsBackupCapacity(save)) {
+        deferred.add(id);
+        continue;
+      }
       const draft = pending.value ? [copy(pending.value)] : [];
       if (JSON.stringify(save.drafts) !== JSON.stringify(draft)) { save.drafts = draft; touch(save); }
     }
+    return deferred;
   }
 
   /** `images` supplies bytes for library entries the mutation adds. Returning `false` skips commit as a no-op. */
@@ -179,7 +193,7 @@ export class SaveCoordinator {
       const next = copy(current);
       const settings = this.pendingSettings;
       const drafts = new Map(this.pendingDrafts);
-      this.applyPending(next, settings, drafts);
+      const deferred = this.applyPending(next, settings, drafts);
       if (await mutate(next) === false) return;
       next.revision++;
       // Validation happens before the repository sees the new workspace. This
@@ -201,9 +215,11 @@ export class SaveCoordinator {
         for (const id of this.memoryImages.keys()) if (!kept.has(id)) this.memoryImages.delete(id);
       }
       if (this.pendingSettings === settings) this.pendingSettings = null;
-      for (const [id, value] of drafts) if (this.pendingDrafts.get(id)?.sequence === value.sequence) this.pendingDrafts.delete(id);
+      for (const [id, value] of drafts) {
+        if (!deferred.has(id) && this.pendingDrafts.get(id)?.sequence === value.sequence) this.pendingDrafts.delete(id);
+      }
       this.status.unsaved = !!this.pendingSettings || !!this.pendingDrafts.size;
-      this.status.error = "";
+      this.status.error = this.hasDraftWaitingForSpace(next) ? DRAFT_CAPACITY_NOTICE : "";
       this.publish(next);
     }).catch((error) => { this.status.error = message(error); throw error; }).finally(() => { this.status.pending--; });
     this.tail = operation.catch(() => {});
@@ -214,6 +230,11 @@ export class SaveCoordinator {
     clearTimeout(this.timer);
     await this.tail;
     if (this.pendingSettings || this.pendingDrafts.size) await this.change(() => {});
+    if (this.workspace.value && this.hasDraftWaitingForSpace(this.workspace.value)) throw new Error(DRAFT_CAPACITY_NOTICE);
+  }
+
+  private hasDraftWaitingForSpace(workspace: Workspace): boolean {
+    return workspace.saves.some(save => this.pendingDrafts.get(save.id)?.value && draftExceedsBackupCapacity(save));
   }
 
   async putArena(arena: ArenaData): Promise<void> {

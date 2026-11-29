@@ -7,13 +7,15 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IDBFactory, IDBDatabase } from "fake-indexeddb";
+import creatorRoster from "../../assets/characters/creator/roster.json";
 import { IndexedDbRepository, type SaveRepository } from "../../src/data/save/repository";
 import { SaveCoordinator } from "../../src/data/save/coordinator";
 import { firstWorkspace, defaultSettings } from "../../src/data/save/migrations";
-import { DATABASE_VERSION, copy, type StoredImage, type Workspace } from "../../src/data/save/types";
+import { DATABASE_VERSION, LIMITS, backupFileCount, copy, type StoredImage, type Workspace } from "../../src/data/save/types";
 import { validateSettings, validateRecovery, validateWorkspace } from "../../src/data/save/validation";
 import { arenaById, availableArenas, publishUserArenas } from "../../src/data/arenas";
 import { cloneArena, draftToJson } from "../../src/data/arenaDraft";
+import { bundledWrestlerEdit, createdWrestler } from "../wrestlerFixture";
 
 const custom = () => draftToJson(cloneArena(arenaById("raw")!, "my_arena", "My Arena"));
 const draft = () => ({ id: "editor" as const, editingId: null, draft: cloneArena(arenaById("raw")!, "unfinished", "Unfinished") });
@@ -125,6 +127,53 @@ describe("settings migration and save validation", () => {
 });
 
 describe("ordered save coordinator", () => {
+  it("keeps a late recovery draft pending at capacity while committing other writes", async () => {
+    const { c, repository } = coordinator();
+    const { workspace } = firstWorkspace();
+    const save = workspace.saves[0];
+    const base = arenaById("raw")!;
+    save.arenas = Array.from({ length: LIMITS.arenas - 1 }, (_, i) =>
+      draftToJson(cloneArena(base, `arena_${i}`, `Arena ${i}`)));
+    save.wrestlers = Array.from({ length: LIMITS.wrestlers }, () => createdWrestler());
+    save.bundledWrestlerEdits = creatorRoster.wrestlers.map(bundledWrestlerEdit);
+    save.drafts = [draft()];
+    const imageCount = LIMITS.entries - backupFileCount(save);
+    for (let i = 0; i < imageCount; i++) {
+      const id = i.toString(16).padStart(64, "0");
+      save.images.push({ id, name: `Image ${i}`, importedAt: save.createdAt, mime: "image/png", width: 1, height: 1, byteLength: 1 });
+      repository.images.set(id, new Blob(["x"], { type: "image/png" }));
+    }
+    repository.value = workspace;
+    await c.start();
+    expect(backupFileCount(c.activeSave)).toBe(LIMITS.entries);
+
+    const gate = Promise.withResolvers<void>();
+    repository.gate = gate.promise;
+    const commits = vi.spyOn(repository, "commit");
+    const saving = c.putArena(draftToJson(save.drafts[0].draft));
+    await vi.waitFor(() => expect(commits).toHaveBeenCalledTimes(1));
+    const late = draft();
+    late.draft.displayName = "Latest draft";
+    c.draftChanged(save.id, late);
+    gate.resolve();
+    await saving;
+
+    await expect(c.flush()).rejects.toThrow("Arena draft recovery is waiting for space");
+    await expect(c.renameSave("Still writable")).resolves.toBeUndefined();
+    expect(c.activeSave.name).toBe("Still writable");
+    expect(c.status.unsaved).toBe(true);
+    expect(c.status.error).toContain("Arena draft recovery is waiting for space");
+    const snapshot = await c.snapshot(true);
+    expect(backupFileCount(snapshot.save)).toBe(LIMITS.entries);
+    expect(snapshot.save.drafts).toEqual([]);
+
+    await c.deleteArena(save.arenas[0].id);
+    await c.flush();
+    expect(c.activeSave.drafts).toEqual([late]);
+    expect(backupFileCount(c.activeSave)).toBe(LIMITS.entries);
+    expect(c.status.unsaved).toBe(false);
+  });
+
   it("initializes once and does not reapply legacy settings over database values", async () => {
     const legacy = new Map([["vpg-audio", '{"volume":0.8}']]);
     const { c, repository } = coordinator(undefined, true, legacy);
