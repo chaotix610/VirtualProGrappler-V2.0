@@ -1756,3 +1756,33 @@ uses the Wave 3 completion and creator asset import at `2f1f973d` as its base.
   modules in Character Editor and pass the canvas-free
   `compileModularCharacterGlb` output through `CombatModelResources` for
   roster preview and Production Singles. [S4 and S5 persistence specification](../settings/PERSISTENCE-S4-S5-SPEC.md)
+
+## 38. Wave 4 Stage 1C wrestler persistence — 2026-11-29
+
+Stage 1C (`d2c43455`) adds created wrestlers and bundled wrestler edits to
+Workspace v5 and `.vpg` Format v4 under `wrestlers: 1`. IndexedDB stays at
+database version 2. Checked-in v1–v4 workspace schemas and v1–v3 backup
+schemas continue to validate their historical formats. Format v4 allows
+256 files per archive and 128 KiB per JSON entry. [Storage contract](../settings/save-storage.md)
+
+- **Write and read APIs.** Use `saveWrestler`, `deleteWrestler`,
+  `saveBundledWrestlerEdit` and `revertBundledWrestlerEdit` on `saves`.
+  `newWrestlerId`, `WRESTLER_LIMITS`, the record types and active-save listing
+  and lookup functions are exported by the save runtime. `loadWrestlerTools()`
+  loads the record validators, `createdWrestlerToProfile` and
+  `resolveCreatedWrestlerMoveset` on demand.
+- **Validation and matches.** The workspace schema checks record shape and
+  bounds. Populated records trigger reference catalog validation at storage
+  and archive boundaries. The moveset resolver starts from the repaired donor
+  assignments and computes derived and continuation slots from the overrides.
+  Deleting a wrestler preserves their Exhibition results. Save Data displays
+  wrestler counts during restore and uses the archive limits from the save API.
+- **Checks.** Typecheck, the temporary production build and the initial
+  bundle audit passed. Vitest passed 1,092 tests in 66 files, including 99
+  save tests. Chromium 1254 passed all 23 production tests, including restore,
+  reload and re-export of both wrestler record types, and two development
+  combat smoke tests. The archive tests exercised all 256 file positions and
+  a progress payload larger than 64 KiB with 200 created-wrestler entries.
+- **Stage 2.** Wire Character Editor and the Singles roster to the record
+  APIs and creator core. A created wrestler’s combat profile includes the
+  locomotion style for the match body setup. [Creator checkpoint](#37-wave-4-stages-1a-and-1b--2026-11-29)

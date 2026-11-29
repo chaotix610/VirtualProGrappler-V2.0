@@ -5,10 +5,10 @@ integration status and the test baseline updated **2026-11-29**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. Wave 4 Stages 1A and 1B are integrated on
-`chaotix610/resume-w4-stage-1a`. Stage 1C wrestler persistence and Stage 2
-editor and match integration remain pending.
-[Wave 4 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#37-wave-4-stages-1a-and-1b--2026-11-29)
+review, with their dates. Wave 4 Stages 1A–1C are integrated on
+`chaotix610/resume-w4-stage-1a`. Stage 2 connects Character Editor and
+Production Singles to the creator and persistence APIs.
+[Wave 4 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 The Wave 3 baseline was **1,052 passing unit tests in 61 files** on 2026-11-29.
 **Packages A, B, C, D, E, G, H (Increments 1 & 2),
@@ -54,11 +54,12 @@ arbitration, typed audio cues, and optional detached slot-`235` winner
 presentation) in the B2-aligned RAW is WAR arena.
 See [current work](#current-work-and-delegation) and
 [decision log §36](combat/IMPLEMENTATION-DECISIONS.md#36-wave-3-production-singles-mode-multi-stage-alignment-and-persistence-s5-alpha--2026-11-29).
-The [persistence roadmap](#persistence-roadmap) now has **S1–S3 and S5-alpha
-implemented** (**Workspace v4 / Format v3 / `progress: 1`** on
-`DATABASE_VERSION = 2` with full v1–v3 save & v1–v2 `.vpg` backward
+The [persistence roadmap](#persistence-roadmap) now has **S1–S4 and S5-alpha
+implemented** (**Workspace v5 / Format v4 / `wrestlers: 1` / `progress: 1`** on
+`DATABASE_VERSION = 2` with v1–v4 save and v1–v3 `.vpg` backward
 compatibility): IndexedDB P1–P4 controls/audio/user arenas, recovery drafts,
-local save management, imported texture images, Exhibition W-L-D & bounded
+local save management, imported texture images, created wrestlers, bundled
+wrestler edits, Exhibition W-L-D & bounded
 50-match history (with `runId`-idempotent non-blocking `Retry Saving`), `.vpg`
 backup/restore and explicit Exit reminders.
 
@@ -69,14 +70,14 @@ backup/restore and explicit Exit reminders.
    build order**; then all five companion specs linked there.
 3. [Settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions)
    and [open questions](combat/IMPLEMENTATION-DECISIONS.md#4-questions-still-open).
-   §§5–36 of that log are dated implementation/review checkpoints.
+   §§5–38 of that log are dated implementation/review checkpoints.
 4. [Resource layout](resource-layout.md), [animation guide](animations/README.md)
    and [counter placement review](animations/strike-counter-placement-review.md).
 5. [Save-system plan](settings/save-file-plan.md): agreed storage/backup
    behavior, application tasks S1–S5 and feature release gates.
    The [storage contract](settings/save-storage.md) records the implemented
-   database v2 / workspace v4 / backup format v3 (`controls: 2`, `progress: 1`)
-   details and v1–v3 compatibility. See also
+   database v2 / workspace v5 / backup format v4 (`controls: 2`, `progress: 1`,
+   `wrestlers: 1`) details and migration compatibility. See also
    [PERSISTENCE-S4-S5-SPEC.md](settings/PERSISTENCE-S4-S5-SPEC.md),
    [PRODUCTION-SINGLES-CONTRACT.md](combat/PRODUCTION-SINGLES-CONTRACT.md),
    [multi-stage-alignment-packet.md](animations/multi-stage-alignment-packet.md),
@@ -95,7 +96,7 @@ Authoritative initial 1v1 singles rules ([MATCH-DIRECTOR-SPEC.md](combat/MATCH-D
 Milestone 10 CPU AI ([CPU-SPEC.md](combat/CPU-SPEC.md)), Production Singles Mode
 ([PRODUCTION-SINGLES-CONTRACT.md](combat/PRODUCTION-SINGLES-CONTRACT.md)), and
 Persistence S5-alpha ([PERSISTENCE-S4-S5-SPEC.md](settings/PERSISTENCE-S4-S5-SPEC.md))
-are implemented; Create-a-Wrestler + Persistence S4, Championship/Survival +
+are implemented; Character Editor and created wrestler match integration, Championship/Survival +
 Full S5, and multi-man/tag/DQ/weapon rules remain future specs.
 
 ## What runs
@@ -301,12 +302,11 @@ for the exact remaining scope.
    and **43/43 Package F dev Chromium/WebGL combat tests**, plus zero production
    callers of `grappleResources.ts`, zero `legacy/aki_man_2x.glb` runtime
    references, and strict missing-placement checks.
-2. **Create-a-Wrestler UI & Persistence S4 (Track B of [PERSISTENCE-S4-S5-SPEC.md](settings/PERSISTENCE-S4-S5-SPEC.md)):**
-   implement Workspace v5 / `.vpg` Format v4 (`wrestlers: 1`, `caw_<uuid>`,
-   30-pt budget & engine-safe parameter bounds, `donorId` + sparse
-   `slotOverrides`, shared 64-image library + unified `imageUsage` deletion
-   protection, and `entryBytes` sizing review for 200 CAW keys + 50 matches)
-   alongside the Create-a-Wrestler authoring UI.
+2. **Wave 4 Stage 2.** Connect Character Editor and the Singles roster to the
+   shared configuration menus, creator core, and persisted wrestler lists.
+   Use the canvas-free GLB compiler for match preview and play, and retain the
+   catalog’s slot eligibility and 30-point profile validation.
+   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 3. **Championship / Survival Modes, Full S5 & Multi-Man Rules:**
    specify and build Championship quest progression, Survival gauntlet, live
    unlockables (such as unlocking hidden `arena:budokan`), and multi-man/tag/
@@ -367,8 +367,8 @@ Chromium. See the
 |S1 — Save foundation|Implemented and verified|Transactional repository, startup hydration, settings migration, ordered writes, tab ownership and visible failures|
 |S2 — Arenas and backups|Implemented and verified in Chromium|Reactive user-arena catalog, production save/reload, staged atomic `.vpg` restore and Save Data/exit-reminder UI|
 |S3 — Imported textures|Implemented and verified in Chromium|Actual image Blobs, stable references, deduplication, limits and clean-browser backup restore|
-|S4 — Created wrestlers|Specified ([PERSISTENCE-S4-S5-SPEC.md](settings/PERSISTENCE-S4-S5-SPEC.md)); code deferred to CAW UI|Persistence and backups for creation data, movesets and image references; no separate save system|
-|S5 — Progress/unlockables|**S5-alpha implemented and verified in Chromium** (Workspace v4 / Format v3 / `progress: 1`); Full S5 deferred to Championship/Survival|Versioned Exhibition progress records, `runId`-idempotent commit & non-blocking `Retry Saving`, reload and clean-profile `.vpg` restore|
+|S4 — Created wrestlers|Persistence and backup implemented in Wave 4 Stage 1C|Workspace v5 and `.vpg` Format v4 store created wrestlers, bundled edits and sparse movesets per save|
+|S5 — Progress/unlockables|**S5-alpha implemented and verified in Chromium** (`progress: 1`); Full S5 deferred to Championship/Survival|Versioned Exhibition progress records, `runId`-idempotent commit & non-blocking `Retry Saving`, reload and clean-profile `.vpg` restore|
 
 S1–S3 serve the existing settings and arena tools. Preserve the relative combat
 build order while working through its source inputs; persistence does not
@@ -544,12 +544,20 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   applies the shared Retropix menu kit to Arena Viewer, Arena Editor,
   Controls and Save Data. Stage 1B (`51563191`) supplies the native 19-bone
   creator rig, Form L preview stage, modular GLB compiler and moveset slot
-  editor. Resume with Stage 1C for Workspace v5 and `.vpg` Format v4, then
-  connect Character Editor and Production Singles to the saved wrestlers in
-  Stage 2. [Configuration Menus](ui/configuration-menus.md) ·
+  editor. [Configuration Menus](ui/configuration-menus.md) ·
   [Wave 4 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#37-wave-4-stages-1a-and-1b--2026-11-29)
+- **Wave 4 Stage 1C (2026-11-29).** Workspace v5 and `.vpg` Format v4
+  store created wrestlers and bundled edits. Stage 2 can read the active
+  save’s records and load conversion and validation through `loadWrestlerTools()`.
+  [Storage contract](settings/save-storage.md#wrestlers) ·
+  [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**Wave 4 Stage 1C, 2026-11-29**, at `d2c43455`.
+Typecheck, the temporary Vite build, 1,092 Vitest tests in 66 files, 23
+production Chromium tests, and two development combat browser smoke tests
+passed. [Validation details](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 **Wave 4 Stages 1A and 1B, 2026-11-29**, at `fcc0f46b`.
 Typecheck and the temporary Vite build passed. Vitest passed 1,077 tests

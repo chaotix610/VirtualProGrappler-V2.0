@@ -2,6 +2,10 @@
 
 Stage 1 architecture and storage contract on base commit `9d116af6` (`chaotix610/coordinate-project-implementation`). This document extends the implemented S1–S3 browser persistence and portable `.vpg` backup system to cover **S4 (Created Wrestlers / Create-a-Wrestler)** and **S5 (Progress, Match Records & Unlockables)** without breaking backward compatibility with existing v1–v3 IndexedDB workspaces or v1/v2 `.vpg` backups.
 
+Wave 4 Stage 1C uses a compact modular AKI look and supports per-save bundled
+wrestler edits. The implemented Workspace v5 and Format v4 contract is recorded
+with the save coordinator and archive APIs. [Implemented storage contract](save-storage.md#wrestlers)
+
 References: [Save roadmap](save-file-plan.md) · [Implemented storage contract](save-storage.md) · [Multiplayer controls contract](MULTIPLAYER-CONTROLS-CONTRACT.md) · [Match Director spec](../combat/MATCH-DIRECTOR-SPEC.md) · [Parameters spec](../combat/PARAMETERS.md) · [Character cleanup proposal](../characters/character-cleanup-plan.md) · [Project handoff](../HANDOFF.md#persistence-roadmap)
 
 ---

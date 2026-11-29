@@ -99,10 +99,10 @@ packages (**A–J**) plus **Wave 1–3** milestones in the
 combat documents specify intended behavior; their state lists still include
 unimplemented or hook-gated handlers beyond the completed vertical slices.
 
-Wave 4 Stages 1A and 1B add shared configuration menus and the native 19-bone
-character creation and moveset editing core. Saving created wrestlers and
-using them in a match are later Wave 4 stages.
-[Wave 4 checkpoint](docs/combat/IMPLEMENTATION-DECISIONS.md#37-wave-4-stages-1a-and-1b--2026-11-29)
+Wave 4 Stage 1 adds shared configuration menus, the native 19-bone character
+creation and moveset editing core, and per-save wrestler persistence. Stage 2
+connects Character Editor and Production Singles to that foundation.
+[Wave 4 checkpoint](docs/combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 What runs today:
 
@@ -124,8 +124,8 @@ What runs today:
 - A Commissioner Controls screen supporting **P1–P4 independent player slots**,
   per-slot device assignment (`P1` Keyboard & Mouse default; `P2–P4` gamepad-only
   with explicit disconnect rejoin and Standard Gamepad defaults), isolated device
-  capture, per-slot JSON export, and automatic browser persistence (**Workspace v4
-  / Format v3** with full v1–v3 save & v1–v2 `.vpg` backup compatibility).
+  capture, per-slot JSON export, and automatic browser persistence (**Workspace v5
+  / Format v4** with v1–v4 save and v1–v3 `.vpg` backup compatibility).
 - UI button texture support for D-pad, control stick, C-buttons, A, B, Z, Start, L, and R.
 - An Arena Viewer selection screen with arena preview images.
 - Babylon.js arena loading only after an arena is selected/opened.
@@ -206,12 +206,12 @@ What runs today:
 
 - Multi Play → **Exhibition** (`Single Match` live; Tag/Triple Threat/Handicap/Cage Planned) and Single Play → **Single Match** launch playable production 1 vs. 1 matches (Championship and Survival stay clearly signaled as Planned). Options contains Save Data with Exhibition W-L-D & match-history summaries.
 
-The save foundation, arena/backup, imported-texture, and **S5-alpha Exhibition
-progress** milestones (**S1–S3 + S5-alpha**, **Workspace v4 / `.vpg` Format v3**)
+The save foundation, arena backups, imported textures, wrestler persistence and
+**S5-alpha Exhibition progress** (**S1–S4 + S5-alpha**, **Workspace v5 / `.vpg` Format v4**)
 are implemented and verified in Chromium. Startup creates a local save and
-migrates legacy workspaces cleanly (`v1–v3 → v4` on `DATABASE_VERSION = 2`).
+migrates legacy workspaces cleanly (`v1–v4 → v5` on `DATABASE_VERSION = 2`).
 Global preferences stay the same when switching saves; custom arenas, recovery
-drafts, imported images, and Exhibition W-L-D / bounded 50-match history belong
+drafts, imported images, wrestlers, bundled wrestler edits and Exhibition W-L-D / bounded 50-match history belong
 to the selected save (with non-blocking `Retry Saving` on write failure,
 excluding `CPU vs. CPU`, dev tools, and abandoned runs). One tab owns durable
 writes; other tabs or blocked storage use a labeled temporary session with
@@ -219,8 +219,8 @@ backup export available. See the
 [storage contract](docs/settings/save-storage.md),
 [save-system plan](docs/settings/save-file-plan.md), and
 [Persistence S4/S5 specification](docs/settings/PERSISTENCE-S4-S5-SPEC.md).
-Created wrestlers (**S4**) and Championship/Survival progression (**Full S5**)
-remain deferred until their UIs/mode specs are prioritized.
+Character Editor and the custom wrestler roster in Singles are Stage 2 work.
+Championship and Survival progression are Full S5 work.
 
 Combat implementation follows [HFSM-BLUEPRINT.md](docs/combat/HFSM-BLUEPRINT.md)
 (§10 build order) and the
@@ -242,15 +242,15 @@ clips, or **Load strike preview** to drive the full 79-leaf combat sandbox
 placements stop with an explicit named gap instead of guessing; Reset restarts
 the probe.
 
-Current integrated baseline, **2026-11-29** (`chaotix610/coordinate-project-implementation`):
+Wave 3 baseline, **2026-11-29** (`chaotix610/coordinate-project-implementation`):
 **1,052** passing unit tests in **61 files**, `npm run typecheck`, a temporary
 production Vite build outside tracked `dist/` (verified zero dev chunks and zero
 eager Babylon/combat/roster modules in the entry graph), **22/22** passing
 production Chromium/WebGL tests (all 15 S1–S3/multiplayer + 4 Production Singles
 + 3 S5-alpha progress tests), and **43/43** passing real-input development
 Chromium/WebGL combat tests (`npm run test:browser:combat`; recorded in the
-[handoff](docs/HANDOFF.md#validation-and-session-notes)). Create-a-Wrestler UI +
-Persistence S4, Championship/Survival + Full S5, multi-man/tag rules, `BLEND-D9`
+[handoff](docs/HANDOFF.md#validation-and-session-notes)). Character Editor,
+Championship/Survival + Full S5, multi-man/tag rules, `BLEND-D9`
 posture-flip / paired push-out triage, and remaining source-evidence combat
 slices remain future work.
 
