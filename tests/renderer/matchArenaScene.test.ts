@@ -201,7 +201,8 @@ it("loads the actual RAW assets, positions both wrestlers, and splits lighting a
     expect(data.camera).toMatchObject({ mode: "default", orbitEnabled: false, ...RAW_MATCH_ARENA_PRESET.camera.default, fov: 0.8, minZ: 0.1 });
     expect(data.landmarks.find(mesh => mesh.name === "canvas")?.bounds.max[1]).toBeCloseTo(0.9, 5);
     const glow = data.landmarks.find(mesh => mesh.name === "glow_01");
-    expect(glow?.parent).toBe("match-environment");
+    // STAGE-D4: ceiling glows follow the stage-invariant ceiling group (= RAW's environment wrapper).
+    expect(glow?.parent).toBe("match-ceiling");
     expect(glow?.position[0]).toBeCloseTo(6.426, 2);
     expect(data.steps.map(step => Math.sign(step.position[0]))).toEqual([1, -1]);
     for (const step of data.steps) expect(step.bounds.max[1]).toBeCloseTo(0.9, 4);

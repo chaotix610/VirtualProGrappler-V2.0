@@ -11,6 +11,16 @@ import {
 export type CharacterStatus = "loading" | "ready" | "missing-channels" | "error";
 export interface CombatOverlays { skeleton: boolean; hitBounds: boolean; focus: boolean }
 
+export interface CombatCharacterViewsOptions {
+  /**
+   * Draw the gameplay skeleton for a slot that cannot show a skinned pose
+   * (default `true`, the development diagnostic). Production scenes pass
+   * `false`: a failed model or missing pose channels then throws from
+   * `applyPoses` so the host can take its asset-recovery path.
+   */
+  readonly allowSkeletonFallback?: boolean;
+}
+
 export const combatPalette = [
   new Color3(.95, .65, .32), new Color3(.4, .8, 1), new Color3(.65, .95, .55), new Color3(.85, .55, 1),
 ];
@@ -49,6 +59,8 @@ export class CombatCharacterViews {
   private _blendTicks = DEFAULT_BLEND_TICKS;
   /** Per-slot game-unit hit radii, independent of any instantiated rig. */
   private readonly radii = new Map<number, readonly number[]>();
+  /** Whether a slot without a skinned pose falls back to the gameplay skeleton. */
+  readonly allowSkeletonFallback: boolean;
   overlays: CombatOverlays = { skeleton: false, hitBounds: false, focus: false };
 
   constructor(
@@ -57,7 +69,16 @@ export class CombatCharacterViews {
     private readonly onStatus: (index: number, status: CharacterStatus) => void = () => {},
     private readonly loadContainer: (path: string) => Promise<AssetContainer> =
       path => loadCharacterContainer(scene, requireAsset(path)),
-  ) {}
+    options: CombatCharacterViewsOptions = {},
+  ) {
+    this.allowSkeletonFallback = options.allowSkeletonFallback ?? true;
+  }
+
+  /** The slot's current presentation status, or undefined for an unknown slot. */
+  status(index: number): CharacterStatus | undefined { return this.slots.get(index)?.status; }
+
+  /** True when the slot has an instantiated skinned rig. */
+  hasRig(index: number): boolean { return Boolean(this.slots.get(index)?.rig); }
 
   /** The slot's effective hit radii in game units; drawn for skinned and skeleton views alike. */
   setHitRadii(index: number, radii: readonly number[] | undefined): void {
@@ -212,6 +233,11 @@ export class CombatCharacterViews {
         if (!skinned) rig.resetBlend();
         rig.setVisible(skinned);
         this.updateStatus(index, slot, !hasPose ? "missing-channels" : skinned ? "ready" : "loading");
+        if (!hasPose && !this.allowSkeletonFallback) {
+          throw new Error(`P${index + 1} ${slot.path}: skinned pose channels are missing`);
+        }
+      } else if (slot.status === "error" && !this.allowSkeletonFallback) {
+        throw new Error(slot.error ?? `P${index + 1} ${slot.path}: skinned model is unavailable`);
       }
 
       // BLEND-D7: overlays always draw gameplay truth from Body.pose, never the blended rig joints.
@@ -224,7 +250,7 @@ export class CombatCharacterViews {
       const pelvis = gameplayPoint(0);
       const head = body.pose.length > 4 ? gameplayPoint(4) : pelvis;
       slot.badgeAnchor.set(head.x, Math.max(head.y, pelvis.y) + .27, head.z);
-      const showSkeleton = this.overlays.skeleton || !skinned;
+      const showSkeleton = this.overlays.skeleton || (!skinned && this.allowSkeletonFallback);
       const radii = this.overlays.hitBounds ? this.radii.get(index) : undefined;
       if (showSkeleton || radii) {
         const points = body.pose.map((_, joint) => gameplayPoint(joint));

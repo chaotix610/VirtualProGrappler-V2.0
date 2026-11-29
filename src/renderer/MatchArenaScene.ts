@@ -3,16 +3,16 @@ import {
   MeshBuilder, Quaternion, Scene, TransformNode, Vector3,
 } from "@babylonjs/core";
 import type { AbstractEngine, AbstractMesh, AssetContainer, LinesMesh } from "@babylonjs/core";
-import type { MatchDevFixture } from "@/data/combat/matchDevFixture";
+import type { ArenaData } from "@/data/arenas";
 import { ringGeometry } from "@/data/combat/movement";
 import { jointParents } from "@/data/combat/skeleton";
 import { RING } from "@/game/ringConfig";
 import type { Wrestler } from "@/game/combat/Wrestler";
-import { allArenaMeshes, disposeArena, isLightCard, loadArena, type LoadedArena } from "./ArenaLoader";
+import { allArenaMeshes, disposeArena, isLightCard, loadArena, type LoadedArena, type TextureResolver } from "./ArenaLoader";
 import { loadCharacterContainer, METRES_PER_GAME_UNIT } from "./CombatCharacterRig";
 import { CombatCharacterViews, type CharacterStatus, type CombatOverlays } from "./CombatCharacterViews";
 import { matchArenaPresetFor, matchRingGroup } from "./matchArenaPresets";
-import type { MatchArenaGroup, MatchArenaTransform, MatchCameraMode } from "./matchArenaPresets";
+import type { MatchArenaGroup, MatchArenaPreset, MatchArenaTransform, MatchCameraMode } from "./matchArenaPresets";
 
 export interface MatchArenaOverlays extends CombatOverlays { floorWalls: boolean }
 
@@ -22,8 +22,37 @@ export interface MatchPoseOverride {
   readonly alpha?: number;
 }
 
+/** One rendered participant: a slot index and its repository GLB path. Mirrors may share a path. */
+export interface MatchArenaSceneParticipant {
+  readonly index: number;
+  readonly modelPath: string;
+}
+
+/**
+ * The narrow render input. `MatchDevFixture` and a production launch snapshot
+ * both satisfy it structurally. `arenaPath` is a diagnostic label only.
+ */
+export interface MatchArenaSceneInput {
+  readonly arena: ArenaData;
+  readonly arenaPath: string;
+  readonly participants: readonly MatchArenaSceneParticipant[];
+  /** Bundled asset resolver for character models (and the arena unless `resolveTexture` is given). */
+  readonly resolveAsset: (path: string) => string | null;
+}
+
 export interface MatchArenaSceneOptions {
   readonly signal?: AbortSignal;
+  /**
+   * Strict arena resolver for models and texture values, e.g. an
+   * `acquireImageUrls(...).resolve` lease for `user-image:<sha256>` refs
+   * (STAGE-D6). Defaults to the input's `resolveAsset`.
+   */
+  readonly resolveTexture?: TextureResolver;
+  /**
+   * Production: a slot that cannot show a valid skin and pose fails instead of
+   * falling back to the debug skeleton. Development scenes keep the fallback.
+   */
+  readonly strictSkins?: boolean;
   readonly onStatus?: (index: number, status: CharacterStatus) => void;
   readonly onResize?: () => void;
   /** Supply a headless engine for inspection. This scene owns its disposal. */
@@ -42,7 +71,7 @@ export class MatchArenaScene {
   private readonly floorWalls: LinesMesh;
   private readonly resize?: ResizeObserver;
   private readonly controller = new AbortController();
-  private readonly preset: NonNullable<ReturnType<typeof matchArenaPresetFor>>;
+  private readonly preset: MatchArenaPreset;
   private readonly groups = new Map<MatchArenaGroup, TransformNode>();
   private loading?: Promise<void>;
   private arena?: LoadedArena;
@@ -56,12 +85,20 @@ export class MatchArenaScene {
 
   constructor(
     private readonly canvas: HTMLCanvasElement | null,
-    private readonly fixture: MatchDevFixture,
+    private readonly fixture: MatchArenaSceneInput,
     private readonly options: MatchArenaSceneOptions = {},
   ) {
-    const preset = matchArenaPresetFor(fixture.arena.id, fixture.arena.stage);
+    const preset = matchArenaPresetFor(fixture.arena);
     if (!preset) throw new Error(`${fixture.arenaPath}: no approved match arena preset`);
     if (!canvas && !options.engine) throw new Error("Match scene needs a canvas or engine");
+    const indices = fixture.participants.map(({ index }) => index);
+    if (!indices.length || new Set(indices).size !== indices.length ||
+        indices.some(index => !Number.isInteger(index) || index < 0)) {
+      throw new Error(`${fixture.arenaPath}: match participants need distinct non-negative slot indices`);
+    }
+    if (fixture.participants.some(({ modelPath }) => typeof modelPath !== "string" || !modelPath)) {
+      throw new Error(`${fixture.arenaPath}: every match participant needs a model path`);
+    }
     options.signal?.throwIfAborted();
     this.preset = preset;
     this.engine = options.engine ?? new Engine(canvas!, true);
@@ -71,7 +108,8 @@ export class MatchArenaScene {
     this.scene.imageProcessingConfiguration.exposure = preset.lighting.exposure;
     this.scene.imageProcessingConfiguration.contrast = preset.lighting.contrast;
     this.characters = new CombatCharacterViews(this.scene, jointParents, options.onStatus, path =>
-      options.loadCharacter?.(this.scene, path, this.controller.signal) ?? this.loadCharacter(path));
+      options.loadCharacter?.(this.scene, path, this.controller.signal) ?? this.loadCharacter(path),
+    { allowSkeletonFallback: !options.strictSkins });
 
     this.camera = new ArcRotateCamera("match-camera", 0, 0, 1, Vector3.Zero(), this.scene);
     this.camera.minZ = preset.minZ;
@@ -108,7 +146,44 @@ export class MatchArenaScene {
     });
   }
 
+  /** The stage-keyed preset in use (`B2`, `B2-RR` or `B2-NITRO`). */
+  get presetId(): MatchArenaPreset["id"] { return this.preset.id; }
+  get stage(): MatchArenaPreset["stage"] { return this.preset.stage; }
+  get lightingPresetId(): MatchArenaPreset["lighting"]["id"] { return this.preset.lighting.id; }
+
   setHitRadii(index: number, radii: readonly number[] | undefined): void { this.characters.setHitRadii(index, radii); }
+
+  /**
+   * Applies the initial committed poses while a loading screen still covers
+   * the canvas and requires every participant to show a ready skin. Call it
+   * before the first tick; blend history is cleared afterwards so the first
+   * rendered pose is exact. With `strictSkins`, a slot without a valid skin
+   * and pose rejects instead of falling back to the skeleton.
+   */
+  async verifyInitialPose(wrestlers: readonly Wrestler[]): Promise<void> {
+    await this.load();
+    const { signal } = this.controller;
+    const byIndex = new Map(wrestlers.map(wrestler => [wrestler.index, wrestler]));
+    const participants = this.fixture.participants.map(({ index, modelPath }) => {
+      const wrestler = byIndex.get(index);
+      if (!wrestler?.body?.pose.length) throw new Error(`P${index + 1} ${modelPath}: no committed pose to render`);
+      return { index, modelPath, wrestler };
+    });
+    const apply = () => {
+      signal.throwIfAborted();
+      this.characters.applyPoses(participants.map(({ wrestler }) => wrestler), 1);
+      return participants.filter(({ index }) => this.characters.status(index) !== "ready");
+    };
+    if (apply().length) {
+      await this.scene.whenReadyAsync();
+      const pending = apply();
+      if (pending.length) {
+        const [{ index, modelPath }] = pending;
+        throw new Error(`P${index + 1} ${modelPath}: skinned model is not ready (${this.characters.status(index) ?? "missing"})`);
+      }
+    }
+    this.resetBlend();
+  }
 
   get blendTicks(): number { return this.characters.blendTicks; }
   setBlendTicks(ticks: number): void { this.characters.setBlendTicks(ticks); }
@@ -225,10 +300,11 @@ export class MatchArenaScene {
       resetBlend: (index?: number) => this.resetBlend(index),
       inspectArena: () => ({
         ready: this.ready, rightHanded: this.scene.useRightHandedSystem,
-        preset: this.preset.id, lightingPreset: this.preset.lighting.id,
+        preset: this.preset.id, stage: this.preset.stage, lightingPreset: this.preset.lighting.id,
         counts: this.arena && { ring: this.arena.ring.length, steps: this.arena.steps.length,
           arena: this.arena.arena.length, ceiling: this.arena.ceiling.length },
         wrappers: Object.fromEntries([...this.groups].map(([name, node]) => [name, transform(node)])),
+        groupChildren: Object.fromEntries([...this.groups].map(([name, node]) => [name, node.getChildren().length])),
         steps: this.arena?.steps.filter(mesh => mesh.name === "ring-steps").map(mesh => ({ ...transform(mesh), bounds: world(mesh).bounds })) ?? [],
         landmarks: this.arena ? allArenaMeshes(this.arena).filter(mesh => mesh.getTotalVertices() > 0).map(world) : [],
         lights: this.scene.lights.map(light => ({
@@ -243,6 +319,7 @@ export class MatchArenaScene {
           beta: this.camera.beta, radius: this.camera.radius, fov: this.camera.fov,
           minZ: this.camera.minZ, target: this.camera.target.asArray(),
           position: this.camera.position.asArray(),
+          orbitRadius: [this.camera.lowerRadiusLimit, this.camera.upperRadiusLimit],
         },
       }),
     };
@@ -287,7 +364,7 @@ export class MatchArenaScene {
 
   private async loadContent(): Promise<void> {
     const { signal } = this.controller;
-    const load = loadArena(this.scene, this.fixture.arena, this.fixture.resolveAsset, {
+    const load = loadArena(this.scene, this.fixture.arena, this.options.resolveTexture ?? this.fixture.resolveAsset, {
       strict: true, staticLightCards: true, signal,
     }).then(arena => {
       if (signal.aborted) {
@@ -302,6 +379,11 @@ export class MatchArenaScene {
       load, ...this.fixture.participants.map(({ index, modelPath }) => this.characters.setModel(index, modelPath)),
     ]);
     signal.throwIfAborted();
+    if (this.options.strictSkins) {
+      for (const { index, modelPath } of this.fixture.participants) {
+        if (!this.characters.hasRig(index)) throw new Error(`P${index + 1} ${modelPath}: skinned model did not load`);
+      }
+    }
     this.addLights(arena);
     await this.scene.whenReadyAsync();
   }
@@ -343,11 +425,15 @@ export class MatchArenaScene {
     }
     const steps = arena.steps.filter(mesh => mesh.name === "ring-steps");
     this.preset.steps.forEach((placement, index) => apply(steps[index], placement));
-    for (const mesh of [...arena.arena, ...arena.ceiling]) {
-      if (!mesh.parent) {
-        const group = isLightCard(mesh) ? this.preset.detachedBillboardsParent : "environment";
-        mesh.parent = this.groups.get(group)!;
-      }
+    // STAGE-D4: each load's roots and detached billboards follow the wrapper of
+    // the load they came from. Stage flares go with the stage-keyed environment;
+    // the shared ceiling and its glows keep the stage-invariant ceiling group.
+    const billboards = this.preset.detachedBillboards;
+    for (const mesh of arena.arena) {
+      if (!mesh.parent) mesh.parent = this.groups.get(isLightCard(mesh) ? billboards.arena : "environment")!;
+    }
+    for (const mesh of arena.ceiling) {
+      if (!mesh.parent) mesh.parent = this.groups.get(isLightCard(mesh) ? billboards.ceiling : "ceiling")!;
     }
   }
 
