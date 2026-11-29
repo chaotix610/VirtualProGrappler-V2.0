@@ -91,23 +91,34 @@ the [handoff's Git note](docs/HANDOFF.md#validation-and-session-notes).
 
 ## Current State
 
-Reviewed **2026-11-28**. Start a future session with the
+Reviewed **2026-11-29**. Start a future session with the
 [project handoff](docs/HANDOFF.md): current milestone status, verified baseline,
 file map, remaining explicit gaps and next directions. All ten combat work
-packages (**A–J**) in the [agent implementation plan](docs/IMPLEMENTATION-PLAN.md)
-are complete. The six combat documents specify intended behavior; their state
-lists still include unimplemented or hook-gated handlers beyond the completed
-vertical slices.
+packages (**A–J**) plus **Wave 1–3** milestones in the
+[agent implementation plan](docs/IMPLEMENTATION-PLAN.md) are complete. The six
+combat documents specify intended behavior; their state lists still include
+unimplemented or hook-gated handlers beyond the completed vertical slices.
 
 What runs today:
 
+- **Production Singles Mode (`Multi Play → Exhibition` & `Single Play → Single Match`):**
+  playable 1 vs. 1 matches with all **23 audited skinned wrestlers** (legal
+  mirrors, lazy 3D roster preview), P1 Human / P2 CPU (`Easy / Normal / Hard`)
+  or explicitly assigned **Controller 2** + optional **CPU vs. CPU** watch mode,
+  all **9 visible bundled arenas** across all 3 approved stage alignments (`RAW is
+  WAR` `B2`, `Royal Rumble` `B2-RR`, `Monday Nitro` `B2-NITRO`) plus **saved
+  custom arenas** with leased imported textures, full rules/start configuration
+  (Pinfall, Submission, Count-out `10/20/Off`, KO, Time Limit, Rope Break,
+  Pre-Bell Intro, Winner Taunt), live pause/rejoin/camera/audio controls,
+  sanitized asset/gap recovery, and compile-time removal of dev launchers from
+  production builds.
 - A data-driven main menu built from `data/ui/main-menu.json`.
 - A single main menu with Multi Play, Single Play, and Commissioner submenus.
 - A Commissioner Controls screen supporting **P1–P4 independent player slots**,
   per-slot device assignment (`P1` Keyboard & Mouse default; `P2–P4` gamepad-only
   with explicit disconnect rejoin and Standard Gamepad defaults), isolated device
-  capture, per-slot JSON export, and automatic browser persistence (**Workspace v3
-  / Controls v2** with full v1/v2 save & `.vpg` backup compatibility).
+  capture, per-slot JSON export, and automatic browser persistence (**Workspace v4
+  / Format v3** with full v1–v3 save & v1–v2 `.vpg` backup compatibility).
 - UI button texture support for D-pad, control stick, C-buttons, A, B, Z, Start, L, and R.
 - An Arena Viewer selection screen with arena preview images.
 - Babylon.js arena loading only after an arena is selected/opened.
@@ -186,28 +197,36 @@ What runs today:
   `145–152` & immediate `148/152` counters), and shared apron grapples
   (`134/135`, `156/157` slot `154`).
 
-Multi Play and Single Play submenus are navigable, but their production game-mode launchers are not wired yet (singles matches run via the development Match Dev Tool). Options currently contains Save Data.
+- Multi Play → **Exhibition** (`Single Match` live; Tag/Triple Threat/Handicap/Cage Planned) and Single Play → **Single Match** launch playable production 1 vs. 1 matches (Championship and Survival stay clearly signaled as Planned). Options contains Save Data with Exhibition W-L-D & match-history summaries.
 
-The save foundation, arena/backup and imported-texture milestones **S1–S3 are
-implemented**. Startup creates a local save and migrates legacy controls/audio
-once. Global preferences stay the same when switching saves; custom arenas,
-recovery drafts and imported images belong to the selected save. One tab owns
-durable writes; other tabs or blocked storage use a labeled temporary session
-with backup export available. See the
-[storage contract](docs/settings/save-storage.md) and
-[save-system plan](docs/settings/save-file-plan.md). Created wrestlers and
-progress are integrated with their future features (S4–S5).
+The save foundation, arena/backup, imported-texture, and **S5-alpha Exhibition
+progress** milestones (**S1–S3 + S5-alpha**, **Workspace v4 / `.vpg` Format v3**)
+are implemented and verified in Chromium. Startup creates a local save and
+migrates legacy workspaces cleanly (`v1–v3 → v4` on `DATABASE_VERSION = 2`).
+Global preferences stay the same when switching saves; custom arenas, recovery
+drafts, imported images, and Exhibition W-L-D / bounded 50-match history belong
+to the selected save (with non-blocking `Retry Saving` on write failure,
+excluding `CPU vs. CPU`, dev tools, and abandoned runs). One tab owns durable
+writes; other tabs or blocked storage use a labeled temporary session with
+backup export available. See the
+[storage contract](docs/settings/save-storage.md),
+[save-system plan](docs/settings/save-file-plan.md), and
+[Persistence S4/S5 specification](docs/settings/PERSISTENCE-S4-S5-SPEC.md).
+Created wrestlers (**S4**) and Championship/Survival progression (**Full S5**)
+remain deferred until their UIs/mode specs are prioritized.
 
 Combat implementation follows [HFSM-BLUEPRINT.md](docs/combat/HFSM-BLUEPRINT.md)
 (§10 build order) and the
 [implementation decisions](docs/combat/IMPLEMENTATION-DECISIONS.md) (§1 settled
-rules, §4 open gaps, §§5–35 dated checkpoints). Blender 5.0.1 source-evidence
+rules, §4 open gaps, §§5–36 dated checkpoints). Blender 5.0.1 source-evidence
 packets under `docs/animations/` and `docs/characters/` document the reviewed
-placements, timing stand-ins, RAW is WAR arena alignment, Austin-rig retargeting,
-cross-clip blending, and ground-drag/mat-gap continuity measurements.
+placements, timing stand-ins, multi-stage arena alignments (`RAW is WAR`,
+`Royal Rumble`, `Monday Nitro`), Austin-rig retargeting, cross-clip blending,
+and ground-drag/mat-gap continuity measurements.
 
 Open **Match Dev Tool** (`?match=1` in dev) or **Combat sandbox** (`?combat=1`
-in dev) from the development root menu shortcuts. The sandbox's seed reset,
+in dev) from the development root menu shortcuts (both are compiled out of
+production builds via `import.meta.env.DEV`). The sandbox's seed reset,
 pause, and single-update controls expose the tick order and virtual pad words.
 Choose **Load ring locomotion** to test ring/apron/floor movement, transits,
 focus and rebounds, **Inspect combat data** to inspect resolved slots and sample
@@ -216,15 +235,17 @@ clips, or **Load strike preview** to drive the full 79-leaf combat sandbox
 placements stop with an explicit named gap instead of guessing; Reset restarts
 the probe.
 
-Current integrated baseline, **2026-11-28** (`chaotix610/coordinate-project-implementation`):
-**902** passing unit tests in **55 files**, `npm run typecheck`, a temporary
-production Vite build outside tracked `dist/`, **43/43** passing real-input
-development Chromium/WebGL combat tests (`npm run test:browser:combat`), and
-**15/15** passing production Chromium persistence/multiplayer tests (recorded in
-the [handoff](docs/HANDOFF.md#validation-and-session-notes)). Production Single
-Play / Multi Play mode launchers, Persistence S4–S5, `BLEND-D9` posture-flip /
-paired push-out triage, and remaining source-evidence combat slices remain future
-work.
+Current integrated baseline, **2026-11-29** (`chaotix610/coordinate-project-implementation`):
+**1,052** passing unit tests in **61 files**, `npm run typecheck`, a temporary
+production Vite build outside tracked `dist/` (verified zero dev chunks and zero
+eager Babylon/combat/roster modules in the entry graph), **22/22** passing
+production Chromium/WebGL tests (all 15 S1–S3/multiplayer + 4 Production Singles
++ 3 S5-alpha progress tests), and **43/43** passing real-input development
+Chromium/WebGL combat tests (`npm run test:browser:combat`; recorded in the
+[handoff](docs/HANDOFF.md#validation-and-session-notes)). Create-a-Wrestler UI +
+Persistence S4, Championship/Survival + Full S5, multi-man/tag rules, `BLEND-D9`
+posture-flip / paired push-out triage, and remaining source-evidence combat
+slices remain future work.
 
 ## Menus and Tools
 

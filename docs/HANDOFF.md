@@ -1,25 +1,27 @@
 # Project handoff
 
 Reviewed **2026-10-26** against the current source, catalogs and test suite;
-integration status and the test baseline updated **2026-11-28**.
+integration status and the test baseline updated **2026-11-29**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. The last full baseline is **902 passing unit tests in
-55 files** (2026-11-28): **Packages A, B, C, D, E, G, H (Increments 1 & 2), I
-and J**, the **Skinned-Mesh Combat Renderer & AKI Man Austin-rig rebuild**,
+review, with their dates. The last full baseline is **1,052 passing unit tests
+in 61 files** (2026-11-29): **Packages A, B, C, D, E, G, H (Increments 1 & 2),
+I and J**, the **Skinned-Mesh Combat Renderer & AKI Man Austin-rig rebuild**,
 **Local Multiplayer (P1–P4 Controllers, Workspace v3 / Controls v2)**, the
 **Match Dev Tool (Austin vs. AKI Man in RAW is WAR)**, **CHAR-02 Normalized
 Per-Model Hit Radii**, **Milestone 10 (CPU AI + M10-08 gate)**, **Match Director
 (initial 1v1 singles rules)**, **DEV-06 render-only cross-clip pose blending**,
-and **Mat `groundDrag` (`12326–12355`) + `MATREC-D7` `submissionCrawl`** are
-complete. The **Package F** development-Chromium target passes **43 real-input
-combat & WebGL tests** (25 Packages A–J gameplay + 2 CHAR-02 reach/dive + 7
-skinned-renderer alignment, hot-swap, overlay, fallback & asymmetric 204 cm
-reach + 3 local multiplayer input + 6 Match Dev Tool / Director / CPU
-acceptance), and the production Chromium persistence/multiplayer suite passes
-**15/15 tests** (13 S1–S3 save/arena/image + 2 multiplayer ControlMapper/
-migration/backup tests).
+**Mat `groundDrag` (`12326–12355`) + `MATREC-D7` `submissionCrawl`**,
+**Production Singles Mode (Exhibition & Single Play across all 23 skinned
+wrestlers)**, **Multi-Stage Arena Alignment (`raw_is_war` `B2`, `royal_rumble`
+`B2-RR`, `monday_nitro` `B2-NITRO` + leased custom arenas)**, and **Persistence
+S5-alpha (Workspace v4 / `.vpg` Format v3 / `progress: 1`)** are complete. The
+**Package F** development-Chromium target passes **43/43 real-input combat &
+WebGL tests**, and the production Chromium suite passes **22/22 tests** (13
+S1–S3 save/arena/image + 2 multiplayer ControlMapper/migration/backup + 4
+Production Singles journeys + 3 S5-alpha Exhibition progress/retry/backup
+journeys).
 Covered combat flows include both reviewed
 strike counters, front/back/mat-side-corner/apron lock-ups (`11905–11914`,
 `11917–11928`), apron attempts (`11902/11903`), moves, defender-owned back &
@@ -46,12 +48,14 @@ approach + `30/60/90` pin counts, shared 10/20 count-out, KO/time-limit/draw
 arbitration, typed audio cues, and optional detached slot-`235` winner
 presentation) in the B2-aligned RAW is WAR arena.
 See [current work](#current-work-and-delegation) and
-[decision log §35](combat/IMPLEMENTATION-DECISIONS.md#35-wave-2-char-02-normalized-hit-radii-m10-cpu-ai-match-director-dev-06-blending-and-ground-drag--2026-11-28).
-The [persistence roadmap](#persistence-roadmap) now has **S1–S3 implemented**
-(upgraded to **Workspace v3 / Controls component v2** with full v1/v2 backward
+[decision log §36](combat/IMPLEMENTATION-DECISIONS.md#36-wave-3-production-singles-mode-multi-stage-alignment-and-persistence-s5-alpha--2026-11-29).
+The [persistence roadmap](#persistence-roadmap) now has **S1–S3 and S5-alpha
+implemented** (**Workspace v4 / Format v3 / `progress: 1`** on
+`DATABASE_VERSION = 2` with full v1–v3 save & v1–v2 `.vpg` backward
 compatibility): IndexedDB P1–P4 controls/audio/user arenas, recovery drafts,
-local save management, imported texture images, `.vpg` backup/restore and
-explicit Exit reminders.
+local save management, imported texture images, Exhibition W-L-D & bounded
+50-match history (with `runId`-idempotent non-blocking `Retry Saving`), `.vpg`
+backup/restore and explicit Exit reminders.
 
 ## Read first
 
@@ -60,14 +64,18 @@ explicit Exit reminders.
    build order**; then all five companion specs linked there.
 3. [Settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions)
    and [open questions](combat/IMPLEMENTATION-DECISIONS.md#4-questions-still-open).
-   §§5–35 of that log are dated implementation/review checkpoints.
+   §§5–36 of that log are dated implementation/review checkpoints.
 4. [Resource layout](resource-layout.md), [animation guide](animations/README.md)
    and [counter placement review](animations/strike-counter-placement-review.md).
 5. [Save-system plan](settings/save-file-plan.md): agreed storage/backup
    behavior, application tasks S1–S5 and feature release gates.
    The [storage contract](settings/save-storage.md) records the implemented
-   database v2 / workspace v3 / backup format v2 (controls v2) details and v1/v2
-   compatibility. See also [MULTIPLAYER-CONTROLS-CONTRACT.md](settings/MULTIPLAYER-CONTROLS-CONTRACT.md),
+   database v2 / workspace v4 / backup format v3 (`controls: 2`, `progress: 1`)
+   details and v1–v3 compatibility. See also
+   [PERSISTENCE-S4-S5-SPEC.md](settings/PERSISTENCE-S4-S5-SPEC.md),
+   [PRODUCTION-SINGLES-CONTRACT.md](combat/PRODUCTION-SINGLES-CONTRACT.md),
+   [multi-stage-alignment-packet.md](animations/multi-stage-alignment-packet.md),
+   [MULTIPLAYER-CONTROLS-CONTRACT.md](settings/MULTIPLAYER-CONTROLS-CONTRACT.md),
    [MATCH-DEV-TOOL-CONTRACT.md](combat/MATCH-DEV-TOOL-CONTRACT.md),
    [CHAR02-HIT-RADII-AUDIT.md](combat/CHAR02-HIT-RADII-AUDIT.md),
    [CPU-SPEC.md](combat/CPU-SPEC.md), [MATCH-DIRECTOR-SPEC.md](combat/MATCH-DIRECTOR-SPEC.md),
@@ -78,23 +86,31 @@ explicit Exit reminders.
 Use the agreed VPG rules in the specs/decision log over the unchanged No Mercy
 input prose in reference data. Ask about behavior that has no source or approved
 stand-in. Keep `// UNVERIFIED: <owning spec section>` on approved stand-ins.
-Authoritative initial 1v1 singles rules ([MATCH-DIRECTOR-SPEC.md](combat/MATCH-DIRECTOR-SPEC.md))
-and Milestone 10 CPU AI ([CPU-SPEC.md](combat/CPU-SPEC.md)) are implemented and
-gated on M10-08; multi-man/tag/DQ/weapon rules and production Single Play /
-Multi Play mode launchers remain future specs.
+Authoritative initial 1v1 singles rules ([MATCH-DIRECTOR-SPEC.md](combat/MATCH-DIRECTOR-SPEC.md)),
+Milestone 10 CPU AI ([CPU-SPEC.md](combat/CPU-SPEC.md)), Production Singles Mode
+([PRODUCTION-SINGLES-CONTRACT.md](combat/PRODUCTION-SINGLES-CONTRACT.md)), and
+Persistence S5-alpha ([PERSISTENCE-S4-S5-SPEC.md](settings/PERSISTENCE-S4-S5-SPEC.md))
+are implemented; Create-a-Wrestler + Persistence S4, Championship/Survival +
+Full S5, and multi-man/tag/DQ/weapon rules remain future specs.
 
 ## What runs
 
-The app has data-driven menus, a saved control mapper, arena viewer/editor and
-menu audio. Options → Save Data manages local saves and backups. Arena Editor
-saves custom copies into the selected browser save in development and production;
-recovery drafts remain separate from playable records. Texture slots accept
-imported PNG/JPEG images, re-encoded into the selected save's library; Save Data
-lists, imports and deletes unused images. Settings hydrate before
-menus open. A second tab or unavailable storage uses labeled temporary mode
-with export access. Multi Play/Single Play do not launch production matches yet
-(complete 1v1 singles officiating and CPU play run in the development Match Dev
-Tool).
+The app has data-driven menus, **Production Singles Mode** (`Multi Play →
+Exhibition` and `Single Play → Single Match` with all 23 skinned wrestlers,
+lazy 3D preview, P1 Human / P2 CPU / Controller 2 / CPU vs. CPU watch mode,
+all 9 visible bundled arenas across `raw_is_war`/`royal_rumble`/`monday_nitro`
+plus saved custom arenas, full rules UI, pause/rejoin/recovery, and persistent
+S5-alpha Exhibition W-L-D & match history with non-blocking `Retry Saving`), a
+saved P1–P4 control mapper, arena viewer/editor (with save, edit, and delete),
+and menu/match audio. Options → Save Data manages local saves, Exhibition
+summaries, and `.vpg` backups. Arena Editor saves custom copies into the
+selected browser save in development and production; recovery drafts remain
+separate from playable records. Texture slots accept imported PNG/JPEG images,
+re-encoded into the selected save's library; Save Data lists, imports and
+deletes unused images. Settings hydrate before menus open. A second tab or
+unavailable storage uses labeled temporary mode with export access. Development
+launchers (`Match Dev Tool` and `Combat sandbox`) are compiled out of
+production builds behind `import.meta.env.DEV`.
 
 |Blueprint milestone|Current implementation|Remaining work|
 |---|---|---|
@@ -261,40 +277,47 @@ per-member tick guards; completion and linked-phase effects apply once.
 
 ## Next work, in order
 
-Wave 1 and Wave 2 packages in the [implementation plan](IMPLEMENTATION-PLAN.md)
+Waves 1, 2, and 3 in the [implementation plan](IMPLEMENTATION-PLAN.md)
 (**A–J**, **Skinned-Mesh Combat Renderer**, **Local Multiplayer P1–P4**,
 **Match Dev Tool**, **CHAR-02 Normalized Hit Radii**, **M10 CPU AI**,
-**Match Director**, **DEV-06 Render Blending**, and **Mat `groundDrag`**) are
-complete and verified on branch `chaotix610/coordinate-project-implementation`.
-See [decision log §§25–35](combat/IMPLEMENTATION-DECISIONS.md#25-package-c-closure-and-package-b-evidence-packet--2026-11-27)
+**Match Director**, **DEV-06 Render Blending**, **Mat `groundDrag`**,
+**Production Singles Mode**, **Multi-Stage Arena Alignment**, and **Persistence
+S5-alpha**) are complete and verified on branch
+`chaotix610/coordinate-project-implementation`. See
+[decision log §§25–36](combat/IMPLEMENTATION-DECISIONS.md#25-package-c-closure-and-package-b-evidence-packet--2026-11-27)
 and the [follow-up backlog](IMPLEMENTATION-PLAN.md#follow-up-backlog-post-aj-skinned-renderer-mp--match-dev-tool)
 for the exact remaining scope.
 
 1. **Keep the full regression gate green.** Every change must preserve the
-   **902 unit tests** (55 files, including all 110 full 3600-update M10-08
-   replays), `npm run typecheck`, temporary-dir Vite build, **43/43 Package F
-   Chromium/WebGL combat tests**, and **15/15 production Chromium persistence/
-   multiplayer tests**, plus zero production callers of `grappleResources.ts`,
-   zero `legacy/aki_man_2x.glb` runtime references, and strict missing-placement
-   checks (never promote fixture plans or catalog sample counts into source
-   rules).
-2. **Production singles launcher, pre-match rules UI & Persistence S4–S5:**
-   wire Single Play / Multi Play match-setup screens (roster/arena selection,
-   `MatchRules` toggles including count-out 10/20/off, KO, time limit, pre-bell
-   hold, and winner taunt `235`) on top of the implemented `MatchDirector` and
-   `CpuController`; add Persistence S4 (Create-a-Wrestler schema/UI) and S5
-   (match progress/unlockables) extending the existing Workspace v3 repository.
-3. **Non-render continuity triage (`BLEND-D9`):** investigate and resolve the
+   **1,052 unit tests** (61 files, including all 110 full 3600-update M10-08
+   replays and 529 directed roster certificates), `npm run typecheck`,
+   temporary-dir Vite build (zero dev chunks and zero eager Babylon/combat/
+   roster modules in entry graph), **22/22 production Chromium/WebGL tests**,
+   and **43/43 Package F dev Chromium/WebGL combat tests**, plus zero production
+   callers of `grappleResources.ts`, zero `legacy/aki_man_2x.glb` runtime
+   references, and strict missing-placement checks.
+2. **Create-a-Wrestler UI & Persistence S4 (Track B of [PERSISTENCE-S4-S5-SPEC.md](settings/PERSISTENCE-S4-S5-SPEC.md)):**
+   implement Workspace v5 / `.vpg` Format v4 (`wrestlers: 1`, `caw_<uuid>`,
+   30-pt budget & engine-safe parameter bounds, `donorId` + sparse
+   `slotOverrides`, shared 64-image library + unified `imageUsage` deletion
+   protection, and `entryBytes` sizing review for 200 CAW keys + 50 matches)
+   alongside the Create-a-Wrestler authoring UI.
+3. **Championship / Survival Modes, Full S5 & Multi-Man Rules:**
+   specify and build Championship quest progression, Survival gauntlet, live
+   unlockables (such as unlocking hidden `arena:budokan`), and multi-man/tag/
+   triple-threat/handicap/cage/DQ/weapon rules.
+4. **Non-render continuity triage (`BLEND-D9`):** investigate and resolve the
    two non-upright lying posture flips (`13540 → 12877` 165°, `15023 → 12520`
    178°) and per-member paired rope push-out (`46.9 cm` T5 receiver drift).
-4. **Remaining source-evidence slices & RAW far-side asset:**
+5. **Remaining source-evidence slices & stage assets:**
    elevated corner climbs (`12099–12102`) into Superplex/Super Back Drop
    (`123/128/134/136/138`), corner whip starts (`11991–11994`), handling states
    (`58/59`, `60/61`, `89/90`), apron grapple kinds `2/4/6`, post crash `22`,
    front-corner break-off, lock-up spins (`kinds 5/6/13`), `dazedCounter`
    (`50/51/53`), `153` roll-away exit/travel design (`MATREC-D8`), broader
-   ground/dive targets, kick-catch clip reconciliation, and RAW far-barricade /
-   announce-table asset follow-up (`ARENA-D7`).
+   ground/dive targets, kick-catch clip reconciliation, RAW far-barricade /
+   announce-table follow-up (`ARENA-D7`), and Royal Rumble asset gaps
+   (`multi-stage-alignment-packet.md` §5: aisle walls / walkway).
 
 Do not re-ask settled decisions: front diagonals use Up/Down priority; finisher
 steal precedes **Run → L → C-Up → C-Right → A → B**; positioning gets six full
@@ -339,8 +362,8 @@ Chromium. See the
 |S1 — Save foundation|Implemented and verified|Transactional repository, startup hydration, settings migration, ordered writes, tab ownership and visible failures|
 |S2 — Arenas and backups|Implemented and verified in Chromium|Reactive user-arena catalog, production save/reload, staged atomic `.vpg` restore and Save Data/exit-reminder UI|
 |S3 — Imported textures|Implemented and verified in Chromium|Actual image Blobs, stable references, deduplication, limits and clean-browser backup restore|
-|S4 — Created wrestlers|With Create-a-Wrestler, after its editable data contract is defined|Persistence and backups for creation data, movesets and image references; no separate save system|
-|S5 — Progress/unlockables|With implemented game modes and their result/director rules|Versioned progress records and tested commit/retry/restore behavior|
+|S4 — Created wrestlers|Specified ([PERSISTENCE-S4-S5-SPEC.md](settings/PERSISTENCE-S4-S5-SPEC.md)); code deferred to CAW UI|Persistence and backups for creation data, movesets and image references; no separate save system|
+|S5 — Progress/unlockables|**S5-alpha implemented and verified in Chromium** (Workspace v4 / Format v3 / `progress: 1`); Full S5 deferred to Championship/Survival|Versioned Exhibition progress records, `runId`-idempotent commit & non-blocking `Retry Saving`, reload and clean-profile `.vpg` restore|
 
 S1–S3 serve the existing settings and arena tools. Preserve the relative combat
 build order while working through its source inputs; persistence does not
@@ -497,10 +520,49 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   Dev Tool & 2P Sandbox preview, and **902/902 Vitest + 43/43 combat WebGL +
   15/15 production Chromium gates**
   ([§35](combat/IMPLEMENTATION-DECISIONS.md#35-wave-2-char-02-normalized-hit-radii-m10-cpu-ai-match-director-dev-06-blending-and-ground-drag--2026-11-28)).
+- **Wave 3: Production Singles Mode, Multi-Stage Alignment & Persistence S5-alpha (2026-11-29, `d6609f76` / `0fdbf2d2` / `36e590de` / `98911542` / `a60f1ca7` / `82e6c4fd` / `033ae8f7` / `fa853888`):**
+  [PRODUCTION-SINGLES-CONTRACT.md](combat/PRODUCTION-SINGLES-CONTRACT.md),
+  [multi-stage-alignment-packet.md](animations/multi-stage-alignment-packet.md),
+  [PERSISTENCE-S4-S5-SPEC.md](settings/PERSISTENCE-S4-S5-SPEC.md), Workspace v4 /
+  `.vpg` Format v3 / `progress: 1` Exhibition W-L-D & 50-match history
+  (`saves.recordMatchResult`, non-blocking `Retry Saving`, `SaveData.vue`
+  summary), stage-keyed `B2`/`B2-RR`/`B2-NITRO` presets & stage-invariant
+  `ceiling` + custom leased textures, 23-wrestler `singlesRoster` (574 startup
+  clips, 529 directed CPU certificates) + lazy `MatchRosterPreview.vue`, shared
+  generation-guarded 30 Hz `MatchSession` & mirror/dual-CPU bootstrap,
+  `MatchSetup.vue` + `ProductionMatch.vue` (pause/rejoin/result/recovery),
+  compile-time removal of `CombatSandbox` and `MatchDevTool` from production
+  builds, custom arena deletion in `ArenaEditor.vue`, and **1,052/1,052 Vitest +
+  22/22 production Chromium/WebGL + 43/43 dev combat WebGL gates**
+  ([§36](combat/IMPLEMENTATION-DECISIONS.md#36-wave-3-production-singles-mode-multi-stage-alignment-and-persistence-s5-alpha--2026-11-29)).
 
 ## Validation and session notes
 
-**Current baseline, 2026-11-28**, at `86b24b57` (plus docs-only sync commit):
+**Current baseline, 2026-11-29**, at `fa853888` (plus docs-only sync commit):
+- Static invariants: passed (zero `@babylonjs/*`, Vue, DOM, `.csv`, `#data`, or
+  IndexedDB/save imports in `src/game/`; zero production callers of
+  `grappleResources.ts`; zero `legacy/aki_man_2x.glb` refs in `src/`; zero edits
+  to `data/reference/*`, `assets/*`, `dist/`, `node_modules/`, or
+  `src/game/combat/*`).
+- `npm run typecheck`: passed (`vue-tsc --noEmit`, 0 errors).
+- `npm test -- --maxWorkers=2`: **1,052 tests passed across 61 files** (`89.96s`,
+  adding `progress.test.ts`, `singlesRoster.test.ts`, `singlesArena.test.ts`,
+  `matchSession.test.ts`, `singlesSetup.test.ts`, and
+  `productionMatchView.test.ts`), with tracked Vitest caches restored clean.
+- Temporary-output production build & manifest audit (`npx vite build --outDir
+  /tmp/vpg-w3-final-audit --emptyOutDir --manifest`): passed (`3.61s`), leaving
+  tracked `dist/` untouched; **0** `CombatSandbox`/`MatchDevTool` chunks emitted;
+  **0** Babylon/roster/match-runtime modules in the entry graph (`1,176,900 B`
+  min / `238,246 B` gzip).
+- Production Chromium/WebGL suite (`tests/browser/*.spec.ts` served from `/tmp`
+  build, Chromium 1254): **22/22 passed** (`221.09s`, zero retries/skips; all
+  15 existing S1–S3/multiplayer + 4 Production Singles + 3 S5-alpha progress
+  journeys).
+- `npm run test:browser:combat`: **43/43 Playwright Chromium/WebGL combat tests
+  passed** (`523.22s`, zero retries/skips, Playwright 1.64.1, Chromium 1254).
+  Physical gamepad hardware smoke testing remains manual.
+
+**Historical baseline, 2026-11-28 (Wave 2)**, at `86b24b57` (`9d116af6`):
 - Static invariants: passed (zero `@babylonjs/*`, Vue, DOM, `.csv`, or `#data`
   imports in `src/game/`; zero production callers of `grappleResources.ts`; zero
   `legacy/aki_man_2x.glb` refs in `src/` or build; zero edits to `data/reference/*`,

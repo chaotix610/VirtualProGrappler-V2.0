@@ -1591,3 +1591,130 @@ interactively.
     `1.86e-7 m` – `5.62e-7 m`)
   - Production Chromium suite (`tests/browser/*.spec.ts` served from
     `/tmp/vpg-wave2-final-build`): **15/15 passed** (`1.2m`, `dist/` untouched).
+
+## 36. Wave 3: Production Singles Mode, Multi-Stage Alignment, and Persistence S5-alpha — 2026-11-29
+
+- **Scope:** implement playable **Production Singles Mode** (both `Multi Play →
+  Exhibition` and new `Single Play → Single Match` entry points, shared
+  pre-match setup across all 23 audited skinned wrestlers, full rules & device
+  configuration, and lazy player-facing match runtime), **Multi-Stage Arena
+  Alignment** across all 3 stages (`raw_is_war` `B2`, `royal_rumble` `B2-RR`,
+  `monday_nitro` `B2-NITRO`, plus custom user arenas via leased `user-image:`
+  URLs), and **Persistence S5-alpha** (Workspace v4 / Format v3 / `progress: 1`
+  Exhibition W-L-D & bounded 50-match history with non-blocking `Retry Saving`,
+  while authoring the full S4/S5 spec and deferring S4 CAW implementation until
+  CAW UI is prioritized).
+- **Stage 1 contracts & Blender packet (parallel, 2026-11-28):**
+  - [PRODUCTION-SINGLES-CONTRACT.md](PRODUCTION-SINGLES-CONTRACT.md) (`d6609f76`,
+    from `93b5d6e6`): audited all 23 top-level skinned GLBs (**574** distinct
+    decoded startup clips, slot `235` verified across all 23, **529/529**
+    ordered directed CPU capability certificates without crashes, Essa Rios vs.
+    Andre retaining certified front release and five strong front picks), all 10
+    bundled arenas, bundle-isolation baseline, and `MODE-D1`–`MODE-D10`.
+  - [multi-stage-alignment-packet.md](../animations/multi-stage-alignment-packet.md)
+    (`0fdbf2d2`, from `ba3f26ff`): Blender 5.0.1 + Babylon audit of all 10
+    bundled + 9 user arenas (`0 m` RH/LH mirror error, invariant B2 ring groups
+    & `MATCH_STEPS`, `royal_rumble` centred environment + stage-invariant
+    `ceiling` group + `24.3 m` orbit cap, `monday_nitro` shared B2 wrapper for
+    both `nitro_outer` and `arena_outer`, unchanged split lighting D),
+    reproducible `analysis.json` + 10 scripts (`run_all.sh`), 5 contact sheets,
+    and `STAGE-D1`–`STAGE-D8`.
+  - [PERSISTENCE-S4-S5-SPEC.md](../settings/PERSISTENCE-S4-S5-SPEC.md)
+    (`36e590de`, from `7ebafe91`): full S4 (Created Wrestlers) and S5
+    (S5-alpha Exhibition progress + deferred Championship/Survival/unlockables)
+    specification, empirically verifying `move-slots.json` `nm_categories` covers
+    `8,733/8,733` reference stored slots and hard combat-engine bounds, with
+    `SAVE-D1`–`SAVE-D9`.
+- **Approved user decisions (2026-11-28):** all recommended defaults approved
+  (**MODE-D1–D10**, **STAGE-D1–D8**, **SAVE-D1–D9**), including shared
+  `stageWide` camera target `y = 2.0` across all 3 stages, immediate S5-alpha
+  delivery in Wave 3 Stage 2 with S4 deferred to CAW UI, and compile-time
+  `import.meta.env.DEV` gating of both `MatchDevTool` and `CombatSandbox` in
+  `src/ui/App.vue`.
+- **Stage 2 implementation commits (disjoint Batch 1 + Batch 2A UI + Batch 2B browser gates):**
+  - **Stage 2A Persistence S5-alpha (`98911542`, from `5166e4b0`):** added
+    `data/schemas/{progress-v1,unlockables-v1,save-v4,backup-v3}.schema.json`
+    (keeping `DATABASE_VERSION = 2` and all frozen v1–v3 / backup v1–v2 schemas
+    intact), pure `src/data/save/progress.ts` (`emptyProgress`, `applyMatchResult`,
+    `validateProgress`, `validateUnlockables`, `validateMatchCompletionRequest`,
+    `isMatchCommitEligible`), Workspace v4 / Format v3 (`components.progress = 1`
+    split into `state/progress.json` + `state/unlockables.json`), ordered
+    v1→v2→v3→v4 migrations, `saves.recordMatchResult(request)` idempotent by
+    `runId` (excluding `CPU vs. CPU` & `Idle` per `SAVE-D6`), `SaveData.vue`
+    Exhibition W-L-D summaries & delete/replace notices, `docs/settings/save-storage.md`,
+    and `tests/save/progress.test.ts` (+18 save tests).
+    *Future S4 `backup-v4` sizing note:* while current S5-alpha bundled records
+    stay comfortably below `LIMITS.entryBytes = 64 KiB`, a future S4 save with
+    200 long `caw_<uuid>` `wrestlerRecords` keys plus 50 40-char CAW matches can
+    reach ~73–78 KiB; account for `entryBytes` (e.g. raising or splitting
+    `recentMatches`) when Track B S4 `backup-v4` lands.
+  - **Stage 2B Multi-Stage Presets, 23-Wrestler Roster & Preview (`a60f1ca7`, from `51ad336e`):**
+    stage-keyed `B2` / `B2-RR` / `B2-NITRO` presets (`matchArenaPresets.ts`,
+    Babylon-free with piece-validated `matchArenaPresetFor`, `supportsMatchArena`,
+    `MATCH_STAGE_ENVIRONMENTS`, `MATCH_CEILING`), narrow `MatchArenaSceneInput`
+    + `resolveTexture` / `strictSkins` / `verifyInitialPose` + stage-invariant
+    `ceiling` group in `MatchArenaScene.ts`, `allowSkeletonFallback` in
+    `CombatCharacterViews.ts`, 23-wrestler registry (`singlesRoster.ts`, all 529
+    directed CPU capability certificates verified), shared cancelable
+    `loadMatchResources` (`matchResources.ts`), lazy single-viewport
+    `MatchRosterPreview.vue`, and `tests/{combat/singlesRoster,renderer/singlesArena}.test.ts`.
+  - **Stage 2C Shared MatchSession (`82e6c4fd`, from `9074db7f`):** extracted
+    Vue/DOM-independent generation-guarded 30 Hz `MatchSession` (`matchSession.ts`,
+    `randomMatchSeed`, `MatchSelectionChangedError`, `MatchResultCommitEvent`
+    once-per-`runId` observer), dual-CPU and mirror bootstrap (`matchBootstrap.ts`),
+    structural `MatchParticipantHud.vue`, disabled-aware `useMenuForm` +
+    `assignedDeviceValue`/`deviceOptions`/`selectDevice` (`menuForm.ts`), keeping
+    `MatchDevTool` / `42n` fixture intact, plus `tests/combat/matchSession.test.ts`.
+  - **Stage 2D Production Singles UI & S5-alpha Wiring (`033ae8f7`, from `7890efd2`):**
+    `data/ui/main-menu.json` (`single_match` under `singlePlay`, updated
+    Exhibition planned copy), `MainMenu.vue` (`open-singles(origin)`, focus &
+    submenu restoration, planned Championship/Survival status), `App.vue` (lazy
+    `MatchSetup` & `ProductionMatch` with load-failure recovery preserving draft,
+    compile-time `import.meta.env.DEV` removal of both `CombatSandbox` and
+    `MatchDevTool`), `singlesSetup.ts` & `MatchSetup.vue` (all 23 wrestlers,
+    lazy preview, P1/P2 controllers + watch mode + live device assignment,
+    visible bundled & active-save custom arenas omitting hidden Budokan/drafts,
+    all 8 rule/start controls with `"Enable a finish rule or set a time limit."`
+    guard), `ProductionMatch.vue` + `ProductionMatchPause.vue` +
+    `ProductionMatchResult.vue` + `productionMatchView.ts` (per-attempt arena
+    revalidation, acquire-before-release `ImageUrls` lease & `scene → models →
+    lease` teardown, strict initial-pose verification, controller disconnect/rejoin,
+    sanitized recovery, non-blocking S5-alpha commit & exact-`runId` **Retry
+    Saving**), `tests/combat/{singlesSetup,productionMatchView}.test.ts`, and
+    `tests/browser/images.spec.ts` updated for Workspace v4.
+  - **Stage 2E Production Chromium/WebGL Acceptance Gates & Live Fixes (`fa853888`, from `dff7a92a`):**
+    added `tests/browser/{singles-match,progress}.spec.ts` and `matchHelpers.ts`
+    covering all 4 Production Singles journeys (Exhibition Edge vs. Chyna in
+    Royal Rumble with Controller 2 & real count-out 20 finish + Rematch; Single
+    Play mapped form traversal + Controller 2 disconnect/replug/rejoin; custom
+    Monday Nitro arena with imported magenta canvas texture via `magentaShare`,
+    edit & delete; sanitized asset-failure recovery, query-flag isolation, and
+    zero dev/Babylon/GLB eager requests) plus all 3 S5-alpha persistence journeys
+    (completed match reload survival & clean-profile `.vpg` backup/restore;
+    injected write-failure non-blocking **Retry Saving** with zero
+    double-counting; Pause→Exit abandon writing zero records & temporary-session
+    persistence/export). Also fixed 3 real Chromium bugs discovered by the gate:
+    `MatchRosterPreview.vue` + `rosterPreviewScene.ts` WebGL teardown,
+    temporary-session banner overlap in `App.vue`, and custom arena deletion UI
+    in `ArenaEditor.vue`.
+- **Integrated Validation on `gramma` (`fa853888`):**
+  - Static invariants: **passed** (zero `@babylonjs/*`, Vue, DOM, `.csv`,
+    `#data`, or IndexedDB/save imports in `src/game/`; zero production callers
+    of `grappleResources.ts`; zero `legacy/aki_man_2x.glb` refs in `src/`; zero
+    edits to `data/reference/*`, `assets/*`, `dist/`, `node_modules/`, or
+    `src/game/combat/*`).
+  - `npm run typecheck`: **passed** (`vue-tsc --noEmit`, 0 errors)
+  - `npm test -- --maxWorkers=2`: **1,052 passed (61 files)** (`89.96s`)
+  - Temporary Vite production build & manifest audit (`/tmp/vpg-w3-final-audit`,
+    `3.61s`, tracked `dist/` untouched): **0** `CombatSandbox` / `MatchDevTool`
+    chunks emitted; **0** Babylon / `singlesRoster` / `matchSession` /
+    `MatchArenaScene` / `MatchSetup` / `ProductionMatch` modules in the entry
+    graph; initial entry JS **1,176,900 B** minified / **238,246 B** gzip (vs.
+    `1,141,823` / `230,171` pre-Wave-3 baseline, reflecting S5-alpha startup
+    validation plus ~5.9 KB / ~1.8 KB gzip routing glue).
+  - Production Chromium suite (`tests/browser/*.spec.ts`, single uninterrupted
+    run against `/tmp` build, Chromium 1254): **22/22 passed** (`221.09s`, zero
+    retries/skips; all 15 existing S1–S3/multiplayer + 4 Production Singles +
+    3 S5-alpha progress tests).
+  - Development combat Chromium suite (`npm run test:browser:combat`, Chromium
+    1254): **43/43 passed** (`523.22s`, zero retries/skips).
