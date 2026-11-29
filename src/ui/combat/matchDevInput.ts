@@ -3,11 +3,10 @@ import { DEFAULT_CPU_DIFFICULTY, isCpuDifficulty } from "@/game/combat/cpu/polic
 import type { CpuDifficulty } from "@/game/combat/cpu/types";
 import { WriterCoordinator, type EffectiveWriter } from "@/game/combat/cpu/writers";
 import type { ControlHooks } from "@/game/combat/hooks";
-import { BUTTON } from "@/game/combat/input/buttons";
 import { EMPTY_PAD, type PadSnapshot, type PadSource } from "@/game/combat/input/inputWords";
 import type { Match } from "@/game/combat/Match";
 import type { Wrestler } from "@/game/combat/Wrestler";
-import type { MatchRun } from "./matchBootstrap";
+import { matchPadSource, prepareMatchWriters, type MatchRun } from "./matchBootstrap";
 
 export type OpponentControl = "idle" | "controller2" | "cpu";
 
@@ -93,13 +92,7 @@ export class MatchDevInput {
   }
 
   sourceFor(index: WrestlerIndex): PadSource {
-    const source = this.coordinator.sourceFor(index);
-    return {
-      sample() {
-        const pad = source.sample();
-        return { ...pad, down: pad.down & ~BUTTON.START, pressed: pad.pressed & ~BUTTON.START };
-      },
-    };
+    return matchPadSource(this.coordinator.sourceFor(index));
   }
 
   controlFor(index: WrestlerIndex): ControlHooks {
@@ -122,9 +115,7 @@ export class MatchDevInput {
 
   dispose(): void { this.session.dispose(); }
 
-  prepareUpdate({ match, runtime }: MatchRun): readonly number[] {
-    return this.coordinator.prepareUpdate(match, (wrestler, activeMatch) => {
-      runtime.cancelPendingDecision(wrestler, activeMatch);
-    });
+  prepareUpdate(run: MatchRun): readonly number[] {
+    return prepareMatchWriters(run, this.coordinator);
   }
 }

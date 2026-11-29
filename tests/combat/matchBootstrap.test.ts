@@ -3,8 +3,12 @@ import { beforeAll, expect, it, vi } from "vitest";
 import { combatCatalog } from "@/data/combat/catalog";
 import { strikeClipFiles } from "@/data/combat/strikeClips";
 import { availableAttack } from "@/game/combat/attackSelection";
+import { createCpuRng } from "@/game/combat/cpu/policy";
 import { UNCONNECTED_PAD } from "@/game/combat/input/inputWords";
-import { createMatch, prepareMatch, type PreparedMatch } from "@/ui/combat/matchBootstrap";
+import {
+  buildHostCapabilityCertificate, createMatch, createSinglesMatch, prepareMatch,
+  type PreparedMatch, type SinglesParticipants,
+} from "@/ui/combat/matchBootstrap";
 import { developmentRefereeCount } from "@/ui/combat/matchDevSession";
 import { participantLabel, readGameplay } from "@/ui/combat/matchDevSnapshots";
 import { StrikePreview } from "@/ui/combat/strikePreview";
@@ -16,6 +20,40 @@ const akiModel = "assets/characters/models/aki_man.glb";
 
 let loaded: Awaited<ReturnType<typeof loadFixture>>;
 beforeAll(async () => { loaded = await loadFixture(); }, 30_000);
+
+it.each([false, true])("builds two actual-pair CPU writers with isolated streams in directed singles (mirror=%s)", mirror => {
+  const { fixture, prepared } = loaded;
+  const [first, second] = fixture.participants;
+  const participants: SinglesParticipants = [first, mirror ? { ...first, setup: second.setup } : second];
+  const run = createSinglesMatch(prepared, participants, [
+    { kind: "cpu", difficulty: "easy" }, { kind: "cpu", difficulty: "hard" },
+  ], 99n, {
+    router: { sourceFor: () => UNCONNECTED_PAD, prepareUpdate: () => [] },
+    director: { rules: { pinfall: false }, generation: 3 },
+  });
+  expect(run.match.wrestlers.map(w => [w.profile?.id, w.control.kind, w.body?.focus?.index]))
+    .toEqual([[first.profile.id, "cpu", 1], [participants[1].profile.id, "cpu", 0]]);
+  expect(run.match.wrestlers[0].body).not.toBe(run.match.wrestlers[1].body);
+  expect(run.models.radii(0) === run.models.radii(1)).toBe(mirror);
+  const [left, right] = run.cpuWriters;
+  expect(left!.controller.difficulty).toBe("easy");
+  expect(right!.controller.difficulty).toBe("hard");
+  expect(left!.controller.rng.stateHex).toBe(createCpuRng(99n, 0).stateHex);
+  expect(right!.controller.rng.stateHex).toBe(createCpuRng(99n, 1).stateHex);
+  expect(new Set([left!.controller.rng.stream, right!.controller.rng.stream, run.match.rng.stream]).size).toBe(3);
+  const otherRng = right!.controller.rng.stateHex;
+  const combatRng = run.match.rng.stateHex;
+  left!.controller.rng.nextUint32();
+  expect(right!.controller.rng.stateHex).toBe(otherRng);
+  expect(run.match.rng.stateHex).toBe(combatRng);
+  for (const index of [0, 1] as const) {
+    const expected = buildHostCapabilityCertificate(participants[index], [participants[1 - index]], {
+      clips: prepared.clips, directed: true, pinSupported: false, submissionCrawlSupported: true,
+    });
+    const actual = run.cpuWriters[index]!.certificate;
+    expect(actual).toEqual(expected);
+  }
+});
 
 it("uses the same 79 leaves and clip selection as the preview with separate mutable matches", () => {
   const { fixture, prepared } = loaded;

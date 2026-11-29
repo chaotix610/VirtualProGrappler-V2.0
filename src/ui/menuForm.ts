@@ -44,41 +44,47 @@ export function selectDevice(snapshot: DeviceSnapshot, slot: PlayerSlot, select:
 export function useMenuForm(root: Ref<HTMLElement | null>, back: () => void): void {
   let typing = false;
   let mappedFocus = false;
-  let index = 0;
+  let cursor: HTMLElement | undefined;
   let stop: (() => void) | undefined;
-  const fields = () => [...(root.value?.querySelectorAll<HTMLElement>("button:not(:disabled), input:not(:disabled):not([type=file]), select:not(:disabled)") ?? [])].filter(element => element.offsetParent !== null);
+  const fields = () => [...(root.value?.querySelectorAll<HTMLElement>("button, input:not([type=file]), select") ?? [])]
+    .filter(element => element.offsetParent !== null);
   const textField = (element: EventTarget | null): element is HTMLInputElement =>
     element instanceof HTMLInputElement && element.type === "text";
   const focus = (event: Event) => {
-    const i = fields().indexOf(event.target as HTMLElement);
-    if (i >= 0) index = i;
+    const field = event.target as HTMLElement;
+    if (fields().includes(field)) cursor = field;
     if (!mappedFocus) typing = textField(event.target);
   };
   const pointer = (event: Event) => { typing = textField(event.target); };
   const focusFromMenu = (field?: HTMLElement) => {
+    if (!field) return;
+    cursor = field;
     mappedFocus = true;
-    field?.focus();
+    field.focus();
     mappedFocus = false;
   };
   const input: MenuListener = ({ input: value }) => {
     const all = fields();
+    const enabled = all.filter(field => !field.matches(":disabled"));
     const focused = document.activeElement as HTMLElement;
-    const i = all.indexOf(focused);
-    if (i >= 0) index = i;
-    if (typing && textField(focused)) {
+    if (all.includes(focused)) cursor = focused;
+    if (typing && textField(focused) && enabled.includes(focused)) {
       if (value !== "b") return false;
       typing = false;
       focused.blur();
       return true;
     }
     if (value === "b") { back(); return true; }
-    if ((isMenuUp(value) || isMenuDown(value)) && all.length) {
-      index = (index + (isMenuDown(value) ? 1 : -1) + all.length) % all.length;
-      focusFromMenu(all[index]);
+    if ((isMenuUp(value) || isMenuDown(value)) && enabled.length) {
+      const index = cursor ? all.indexOf(cursor) : -1;
+      const next = isMenuDown(value)
+        ? enabled.find(field => all.indexOf(field) > index) ?? enabled[0]
+        : enabled.findLast(field => all.indexOf(field) < index) ?? enabled[enabled.length - 1];
+      focusFromMenu(next);
       return true;
     }
-    const field = all[index];
-    if (!field) return false;
+    const field = cursor && all.includes(cursor) ? cursor : enabled[0];
+    if (!field || !enabled.includes(field)) return false;
     if (value === "a") {
       focusFromMenu(field);
       if (field instanceof HTMLInputElement && field.type === "text") { typing = true; field.select(); }
@@ -89,7 +95,14 @@ export function useMenuForm(root: Ref<HTMLElement | null>, back: () => void): vo
     const left = value === "left" || value === "stickLeft";
     const right = value === "right" || value === "stickRight";
     if ((left || right) && field instanceof HTMLSelectElement) {
-      field.selectedIndex = Math.max(0, Math.min(field.options.length - 1, field.selectedIndex + (right ? 1 : -1)));
+      const options = Array.from(field.options);
+      const selected = field.selectedIndex;
+      const available = (option: HTMLOptionElement) => !option.disabled && !option.closest("optgroup:disabled");
+      const next = right || selected === -1
+        ? options.findIndex((option, index) => index > selected && available(option))
+        : options.findLastIndex((option, index) => index < selected && available(option));
+      if (next >= 0) field.selectedIndex = next;
+      else if (!options[selected] || !available(options[selected])) return true;
       field.dispatchEvent(new Event("change", { bubbles: true }));
       return true;
     }
@@ -99,7 +112,7 @@ export function useMenuForm(root: Ref<HTMLElement | null>, back: () => void): vo
     root.value?.addEventListener("focusin", focus);
     root.value?.addEventListener("pointerdown", pointer);
     stop = inputRouter.openMenu(input);
-    focusFromMenu(fields()[0]);
+    focusFromMenu(fields().find(field => !field.matches(":disabled")));
   });
   onBeforeUnmount(() => {
     root.value?.removeEventListener("focusin", focus);

@@ -11,14 +11,19 @@ import { availableAttack } from "@/game/combat/attackSelection";
 import type { AttackMove } from "@/game/combat/attackSelection";
 import type { BodySetup } from "@/game/combat/body";
 import { buildCapabilityCertificate, ELEVATED_CORNER_SLOTS } from "@/game/combat/cpu/actions";
-import type { RuntimePerceptionPorts } from "@/game/combat/cpu/perception";
-import type { CapabilityCertificate, CertifiedGroundOpener, CertifiedStrike } from "@/game/combat/cpu/types";
+import { CpuController } from "@/game/combat/cpu/controller";
+import { PerceptionAdapter, type RuntimePerceptionPorts } from "@/game/combat/cpu/perception";
+import type { CapabilityCertificate, CertifiedGroundOpener, CertifiedStrike, CpuDifficulty } from "@/game/combat/cpu/types";
+import { WriterCoordinator, type RouterSessionPort } from "@/game/combat/cpu/writers";
 import { MatchDirector } from "@/game/combat/director/MatchDirector";
 import { DEFAULT_START, STANDARD_SINGLES } from "@/game/combat/director/rules";
 import type { MatchRules, MatchStartOptions } from "@/game/combat/director/types";
 import { DIRECT_CHAIN_SLOTS } from "@/game/combat/grappleRules";
 import type { LockupHold } from "@/game/combat/grappleRules";
 import type { ControlHooks } from "@/game/combat/hooks";
+import { BUTTON } from "@/game/combat/input/buttons";
+import { EMPTY_PAD } from "@/game/combat/input/inputWords";
+import type { Wrestler } from "@/game/combat/Wrestler";
 import type { PadSource } from "@/game/combat/input/inputWords";
 import { Match } from "@/game/combat/Match";
 import { groundGrappleBaseSlot, groundGrappleSpecialSlot } from "@/game/combat/matRules";
@@ -49,6 +54,7 @@ export interface DirectedMatchConfig {
 
 export interface CreateMatchOptions {
   readonly director?: DirectedMatchConfig;
+  readonly loadMoveClips?: StrikeClipLibrary["load"];
 }
 
 /** Frozen normalized hit-radius vectors keyed by repository model path. */
@@ -190,10 +196,11 @@ export function createMatch(
   options?: CreateMatchOptions,
 ) {
   const models = new MatchModels(prepared, participants.map(row => row.modelPath));
+  const loadMoveClips = options?.loadMoveClips ?? (files => prepared.clips.load(files));
 
   if (!options?.director) {
     const runtime = new StrikePreview(prepared.clips, w => models.radii(w.index), prepared.placement,
-      files => prepared.clips.load(files), hooks);
+      loadMoveClips, hooks);
     const match = new Match({ seed, states: runtime.motion.states, animation: runtime.motion });
     for (const { profile, moveset, source, control, setup } of participants) {
       match.addWrestler({ profile, moveset, source, control, body: setup, state: STATE.STANDING, regions: runtime.regions });
@@ -228,7 +235,7 @@ export function createMatch(
     },
   };
   runtime = new StrikePreview(prepared.clips, w => models.radii(w.index), prepared.placement,
-    files => prepared.clips.load(files), directedHooks);
+    loadMoveClips, directedHooks);
   const match = new Match({ seed, states: runtime.motion.states, animation: runtime.motion, director: director.hooks });
   for (const { profile, moveset, source, control, setup } of participants) {
     match.addWrestler({ profile, moveset, source, control, body: setup, state: STATE.PRE_BELL, regions: runtime.regions });
@@ -240,6 +247,103 @@ export function createMatch(
 }
 
 export type MatchRun = ReturnType<typeof createMatch>;
+
+export type SinglesPlayerSlot = 0 | 1;
+export type SinglesMatchWriter =
+  | { readonly kind: "human"; readonly slot: SinglesPlayerSlot }
+  | { readonly kind: "cpu"; readonly difficulty: CpuDifficulty }
+  | { readonly kind: "idle" };
+export type SinglesWriterLayout = readonly [Exclude<SinglesMatchWriter, { kind: "idle" }>, SinglesMatchWriter];
+export type SinglesParticipantSetup = Omit<MatchParticipantSetup, "source" | "control">;
+export type SinglesParticipants = readonly [SinglesParticipantSetup, SinglesParticipantSetup];
+
+export interface CreateSinglesMatchOptions extends CreateMatchOptions {
+  /** The host opens the route with the matching human slots and idle for each CPU. */
+  readonly router: Pick<RouterSessionPort, "sourceFor" | "prepareUpdate">;
+  readonly hooks?: StrikePreviewHooks;
+}
+
+/** Start belongs to the P1 menu route and never becomes a wrestler input. */
+export function matchPadSource(source: PadSource): PadSource {
+  return {
+    sample() {
+      const pad = source.sample();
+      return { ...pad, down: pad.down & ~BUTTON.START, pressed: pad.pressed & ~BUTTON.START };
+    },
+  };
+}
+
+export function prepareMatchWriters({ match, runtime }: MatchRun, writers: WriterCoordinator): readonly number[] {
+  return writers.prepareUpdate(match, (wrestler, activeMatch) => runtime.cancelPendingDecision(wrestler, activeMatch));
+}
+
+/** Create an independent controller and certify its moves against its actual opponent. */
+export function createHostCpuWriter(
+  run: MatchRun, clips: ClipLibrary, index: SinglesPlayerSlot, seed: bigint, difficulty: CpuDifficulty,
+) {
+  const actor = run.match.wrestlers[index];
+  const opponent = run.match.wrestlers[1 - index];
+  const controller = new CpuController({ wrestlerIndex: index, matchSeed: seed, difficulty });
+  const perception = new PerceptionAdapter();
+  const ports = createRuntimePerceptionPorts(run.runtime, run.director);
+  const geometry = run.runtime.motion.navigationGeometry();
+  const certificate = buildHostCapabilityCertificate(
+    { profile: actor.profile!, moveset: actor.moveset! },
+    [{ profile: opponent.profile!, moveset: opponent.moveset! }],
+    {
+      clips,
+      directed: Boolean(run.director),
+      pinSupported: run.director?.rules.pinfall ?? true,
+      pinHoldReleaseSupported: Boolean(run.director),
+      submissionCrawlSupported: true,
+    },
+  );
+  return {
+    controller, certificate,
+    step(wrestler: Wrestler, match: Match, preset: CpuDifficulty) {
+      controller.setDifficulty(preset);
+      return controller.step(perception.snapshotFacts(wrestler, match, ports), certificate, geometry);
+    },
+  };
+}
+
+/** A directed two-slot run with one fixed writer per wrestler and fresh CPU state. */
+export function createSinglesMatch(
+  prepared: PreparedMatch, participants: SinglesParticipants, layout: SinglesWriterLayout, seed: bigint,
+  options: CreateSinglesMatchOptions,
+) {
+  const cpuWriters: [ReturnType<typeof createHostCpuWriter> | null, ReturnType<typeof createHostCpuWriter> | null] = [null, null];
+  const writers = new WriterCoordinator(layout, {
+    router: { sourceFor: index => options.router.sourceFor(index),
+      prepareUpdate: () => options.router.prepareUpdate(), setWriters() {} },
+    validHumanSlots: [0, 1],
+    onCpuTurn: (wrestler, match, difficulty) => cpuWriters[wrestler.index]?.step(wrestler, match, difficulty) ?? EMPTY_PAD,
+    onInvalidate: (index, newlyAcquiredCpu) => cpuWriters[index]?.controller.invalidate(newlyAcquiredCpu),
+  });
+  const rows = participants.map((row, index) => ({
+    ...row, source: matchPadSource(writers.sourceFor(index)), control: writers.controlFor(index),
+  }));
+  const run = createMatch(prepared, rows, seed, options.hooks, {
+    director: options.director ?? {},
+    loadMoveClips: options.loadMoveClips,
+  });
+  for (const index of [0, 1] as const) {
+    const writer = layout[index];
+    if (writer.kind === "cpu") cpuWriters[index] = createHostCpuWriter(run, prepared.clips, index, seed, writer.difficulty);
+  }
+  return {
+    ...run,
+    director: run.director!,
+    cpuWriters: Object.freeze(cpuWriters),
+    input: {
+      prepareUpdate: () => prepareMatchWriters(run, writers),
+      setUpdating: (updating: boolean) => writers.setUpdating(updating),
+      invalidate: () => writers.invalidate(),
+    },
+  };
+}
+
+export type SinglesMatchRun = ReturnType<typeof createSinglesMatch>;
 
 // ---- Host-side CPU perception ports & capability certificates (M10-03) ----
 

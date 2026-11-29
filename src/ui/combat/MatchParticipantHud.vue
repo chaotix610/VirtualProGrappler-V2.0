@@ -10,11 +10,12 @@
       </span>
       <span v-if="director.countOut.enabled && director.countOut.count > 0" class="official-callout official-callout--outside" role="status" data-callout="count-out">
         Count-out · <strong>{{ director.countOut.count }}</strong> / {{ director.countOut.limit }}
+        <span>{{ director.countOut.outside.map((outside, index) => outside ? `P${index + 1}` : '').filter(Boolean).join(' & ') }}</span>
       </span>
     </div>
     <article v-for="participant in participants" :key="participant.index" :data-mode="participant.attitude.mode">
       <div class="participant-heading">
-        <h2>{{ participant.name }}</h2>
+        <h2><span class="slot-badge">P{{ participant.index + 1 }}<span v-if="participant.writer === 'cpu'"> · CPU</span></span>{{ participant.name }}</h2>
         <span v-if="participant.attitude.mode !== 'normal'" class="mode">{{ modes[participant.attitude.mode] }}</span>
       </div>
       <meter :value="participant.attitude.spirit" min="0" max="100"
@@ -25,11 +26,13 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import type { DirectorSnapshot } from "@/game/combat/director/types";
-import type { ParticipantSnapshot } from "./matchDevSnapshots";
+<script lang="ts">
+export type { HudDirectorSnapshot, HudParticipantSnapshot } from "./matchSession";
+</script>
 
-defineProps<{ participants: readonly ParticipantSnapshot[]; director?: DirectorSnapshot | null }>();
+<script setup lang="ts">
+import type { HudDirectorSnapshot, HudParticipantSnapshot } from "./matchSession";
+defineProps<{ participants: readonly HudParticipantSnapshot[]; director?: HudDirectorSnapshot | null }>();
 const modes = { normal: "Normal", empty: "Empty", full: "Full", special: "Special!" } as const;
 </script>
 
@@ -46,6 +49,7 @@ article[data-mode="full"] { --meter: #ffe197; }
 article[data-mode="special"] { --meter: #ff8070; }
 .participant-heading, .meter-caption { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
 h2 { margin: 0; font-size: 1.1rem; letter-spacing: .07em; }
+.slot-badge { display: inline-block; margin-inline-end: .45rem; font-size: .7rem; color: #c4c9d3; }
 .mode { color: var(--meter); font-weight: bold; }
 meter { width: 100%; height: .7rem; display: block; margin: .4rem 0; }
 meter::-webkit-meter-bar { background: #343944; border: none; border-radius: 0; }
