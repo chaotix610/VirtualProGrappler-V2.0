@@ -24,6 +24,7 @@ import { Wrestler } from "@/game/combat/Wrestler";
 import { loadCharacterContainer } from "@/renderer/CombatCharacterRig";
 import { CombatCharacterViews } from "@/renderer/CombatCharacterViews";
 import { MatchArenaScene, type MatchArenaSceneInput, type MatchArenaSceneOptions } from "@/renderer/MatchArenaScene";
+import { createRosterPreviewScene } from "@/ui/combat/rosterPreviewScene";
 import {
   MATCH_CEILING, MATCH_STAGE_ENVIRONMENTS, MATCH_STAGE_IDS, matchArenaPresetFor, matchArenaPresetForStage,
   matchArenaUnsupportedReason, RAW_MATCH_ARENA_PRESET, supportsMatchArena,
@@ -79,6 +80,22 @@ const piecesOf = (stage: string) => {
 };
 const userArena = (id: string, stage: string, extra: Partial<ArenaData> = {}): ArenaData =>
   ({ id, displayName: id, stage, ...extra });
+
+it("keeps the BRDF texture conversion disabled only on the roster preview engine", () => {
+  const preview = makeEngine(), match = makeEngine();
+  const floatRenderTargets = { textureHalfFloatRender: true, textureFloatRender: true };
+  Object.assign(preview.getCaps(), floatRenderTargets);
+  Object.assign(match.getCaps(), floatRenderTargets);
+  try {
+    const scene = createRosterPreviewScene(preview);
+    expect(scene.useRightHandedSystem).toBe(true);
+    expect(scene.getEngine().getCaps()).toMatchObject({ textureHalfFloatRender: false, textureFloatRender: false });
+    expect(match.getCaps()).toMatchObject(floatRenderTargets);
+  } finally {
+    preview.dispose();
+    match.dispose();
+  }
+});
 
 describe("stage-keyed presets", () => {
   it("matches the approved packet: shared ring groups, stage environments, the ceiling group and orbit caps", () => {

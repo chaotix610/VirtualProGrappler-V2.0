@@ -264,6 +264,9 @@
           <button class="btn" :disabled="loading" @click="refreshPreview">
             Refresh
           </button>
+          <button v-if="canDelete" class="btn" :disabled="saving || importing" @click="confirmDelete = true">
+            Delete Arena…
+          </button>
           <button
             class="btn btn--primary"
             :disabled="!canSave || !!idError || saving"
@@ -272,6 +275,12 @@
             {{ saving ? "Saving…" : "Save" }}
           </button>
         </footer>
+
+        <div v-if="confirmDelete" class="panel__status" role="group" aria-label="Confirm arena deletion">
+          <p>Delete the saved arena “{{ savedArenaName }}”?</p>
+          <button class="btn" :disabled="saving" @click="deleteArena">Delete Arena</button>
+          <button class="btn" :disabled="saving" @click="confirmDelete = false">Cancel</button>
+        </div>
 
         <p v-if="status" class="panel__status" :class="{ 'panel__status--bad': statusBad }">
           {{ status }}
@@ -413,6 +422,7 @@ export default defineComponent({
       textureOptions: slotTextureOptions() as Record<string, string[]>,
       canSave: false,
       saving: false,
+      confirmDelete: false,
       importing: false,
       /** The slot an import in progress will dress. */
       importSlot: null as TextureSlot | null,
@@ -441,6 +451,14 @@ export default defineComponent({
 
     creating(): boolean {
       return this.editingId === null;
+    },
+
+    savedArenaName(): string | undefined {
+      return saves.activeSave.arenas.find(arena => arena.id === this.editingId)?.displayName;
+    },
+
+    canDelete(): boolean {
+      return this.savedArenaName !== undefined;
     },
 
     /** The Back row sits after the arenas. */
@@ -565,7 +583,10 @@ export default defineComponent({
 
     /** The D-pad drives the panel and the control stick drives the camera. */
     onEditKey(input: VirtualInput): boolean {
-      if (input === "b") this.closeDraft();
+      if (input === "b") {
+        if (this.confirmDelete && !this.saving) this.confirmDelete = false;
+        else this.closeDraft();
+      }
       else if (CAMERA_INPUTS.includes(input)) this.scene?.moveCamera(input);
       else if (input === "up") this.moveFocus(-1);
       else if (input === "down") this.moveFocus(1);
@@ -799,6 +820,7 @@ export default defineComponent({
     },
 
     closeDraft() {
+      if (this.saving) return;
       playMenuCue("back");
       this.clearPersistedDraft();
       window.clearTimeout(this.previewTimer);
@@ -807,6 +829,7 @@ export default defineComponent({
       this.scene = null;
       this.draft = null;
       this.editingId = null;
+      this.confirmDelete = false;
       this.previewReady = false;
       this.loading = false;
       this.status = "";
@@ -997,6 +1020,22 @@ export default defineComponent({
       } finally {
         this.saving = false;
       }
+    },
+
+    async deleteArena() {
+      const id = this.editingId;
+      if (!id || !this.canDelete || !this.confirmDelete || this.saving || this.importing) return;
+      this.saving = true;
+      try {
+        await saves.deleteArena(id);
+      } catch (error) {
+        this.setStatus(error instanceof Error ? error.message : String(error), true);
+        playMenuCue("deny");
+        return;
+      } finally {
+        this.saving = false;
+      }
+      this.closeDraft();
     },
 
     setStatus(message: string, bad: boolean) {

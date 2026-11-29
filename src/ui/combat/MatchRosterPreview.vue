@@ -36,7 +36,7 @@ export type RosterPreviewState = "idle" | "loading" | "ready" | "unavailable";
  * so Setup can unmount the preview before a match loads.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import type { AbstractEngine, AssetContainer, Scene } from "@babylonjs/core";
+import type { AssetContainer } from "@babylonjs/core";
 import { resolveAsset as bundledResolveAsset } from "@/data/assets";
 import type { SinglesRosterSummary } from "@/data/combat/singlesRoster";
 import type { AnimationClip } from "@/game/combat/animation";
@@ -94,29 +94,14 @@ async function readBytes(path: string, signal: AbortSignal): Promise<ArrayBuffer
 
 /** Creates the shared engine and scene, or resolves null when WebGL is unavailable. */
 async function createRuntime(target: HTMLCanvasElement): Promise<PreviewRuntime | null> {
-  const [core, rigModule, animations, wrestlerModule, animationModule] = await Promise.all([
-    import("@babylonjs/core"), import("@/renderer/CombatCharacterRig"), import("@/data/combat/animations"),
+  const [{ openRosterPreviewScene }, rigModule, animations, wrestlerModule, animationModule] = await Promise.all([
+    import("./rosterPreviewScene"), import("@/renderer/CombatCharacterRig"), import("@/data/combat/animations"),
     import("@/game/combat/Wrestler"), import("@/game/combat/animation"),
   ]);
   if (disposed) return null;
-  let engine: AbstractEngine;
-  try {
-    engine = new core.Engine(target, true, { preserveDrawingBuffer: false, stencil: false }, true);
-  } catch {
-    return null;
-  }
-  const scene: Scene = new core.Scene(engine);
-  scene.useRightHandedSystem = true;
-  scene.clearColor = new core.Color4(0.06, 0.065, 0.08, 1);
-  // The wrestler faces +Z (simulation yaw 0); the camera looks back at them from +Z.
-  const camera = new core.ArcRotateCamera("roster-preview-camera", Math.PI / 2, 1.38, 3.6, new core.Vector3(0, 0.95, 0), scene);
-  camera.minZ = 0.05;
-  camera.fov = 0.7;
-  const fill = new core.HemisphericLight("roster-preview-fill", core.Vector3.Up(), scene);
-  fill.intensity = 0.75;
-  fill.groundColor = new core.Color3(0.3, 0.3, 0.32);
-  const key = new core.DirectionalLight("roster-preview-key", new core.Vector3(-0.35, -0.8, -0.6), scene);
-  key.intensity = 1.4;
+  const scene = openRosterPreviewScene(target);
+  if (!scene) return null;
+  const engine = scene.getEngine();
 
   const containers = new Map<string, Promise<AssetContainer>>();
   let rig: CombatCharacterRig | undefined;
@@ -138,7 +123,10 @@ async function createRuntime(target: HTMLCanvasElement): Promise<PreviewRuntime 
   const container = (path: string, signal: AbortSignal): Promise<AssetContainer> => {
     let pending = containers.get(path);
     if (!pending) {
-      pending = readBytes(path, signal).then(buffer => rigModule.loadCharacterContainer(scene, new Uint8Array(buffer)));
+      pending = readBytes(path, signal).then(buffer => {
+        signal.throwIfAborted();
+        return rigModule.loadCharacterContainer(scene, new Uint8Array(buffer));
+      });
       pending.catch(() => { if (containers.get(path) === pending) containers.delete(path); });
       containers.set(path, pending);
     }

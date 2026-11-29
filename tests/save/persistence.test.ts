@@ -202,12 +202,24 @@ describe("ordered save coordinator", () => {
     expect(c.activeSave.arenas).toHaveLength(0);
   });
 
-  it("publishes user arenas reactively and leaves bundled content intact after deletion", async () => {
-    const { c } = coordinator(); await c.start(); await c.putArena(custom());
+  it("deletes a custom arena and its recovery draft atomically while leaving bundled content intact", async () => {
+    const { c, repository } = coordinator(); await c.start(); await c.putArena(custom());
     publishUserArenas(c.activeSave.arenas);
     expect(availableArenas().some((arena) => arena.id === "my_arena")).toBe(true);
     expect(arenaById("raw")).not.toBeNull();
+
+    const editing = draft();
+    c.draftChanged(c.activeSave.id, { ...editing, editingId: "my_arena", draft: { ...editing.draft, id: "my_arena" } });
+    await c.flush();
+    const before = copy(c.activeSave);
+    expect(before.drafts).toHaveLength(1);
+    repository.fail = true;
+    await expect(c.deleteArena("my_arena")).rejects.toThrow("Quota");
+    expect(c.activeSave).toEqual(before);
+
+    repository.fail = false;
     await c.deleteArena("my_arena"); publishUserArenas(c.activeSave.arenas);
+    expect(c.activeSave.drafts).toEqual([]);
     expect(arenaById("my_arena")).toBeNull(); expect(arenaById("raw")).not.toBeNull();
   });
 

@@ -218,6 +218,7 @@ export default defineComponent({
 .screen-failure p { margin: 0; max-width: 32rem; }
 .screen-failure__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
 .storage-status { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: .35rem .75rem; background: #503421; color: #fff1dd; text-align: center; font-size: .85rem; pointer-events: none; }
+.production-match ~ .storage-status { top: auto; bottom: 0; }
 .combat-shortcut {
   position: fixed;
   right: 1rem;
