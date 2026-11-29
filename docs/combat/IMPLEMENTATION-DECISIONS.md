@@ -1808,5 +1808,14 @@ Typecheck, the temporary production build, 1,094 unit tests in 66 files
 and 23 production Chromium tests passed. The wrestler browser test verified
 that reloading and exporting a populated save makes no combat catalog request.
 
+Claude’s follow-up confirmed those fixes and reproduced a draft race at the
+backup limit. Commits `d2c6a4ab` and `e47e8083` keep a late arena draft pending
+while other writes proceed. The draft retries once a file is freed. Deleting
+or replacing its save discards that save’s pending draft. The regression test
+covers all three paths as well as exporting the save while recovery is pending.
+Claude checked the three cases and found no release blocker. Typecheck, the
+temporary production build, 1,097 unit tests and 23 production Chromium tests
+passed on the final candidate.
+
 Stage 2 still needs to decide whether to expose the creator’s `default`
 template as an edit target. The creator inventory includes it today.

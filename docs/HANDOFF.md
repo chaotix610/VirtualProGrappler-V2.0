@@ -554,8 +554,8 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
 
 ## Validation and session notes
 
-**Wave 4 Stage 1 review fixes, 2026-11-29**, at `fd7fc086`.
-Typecheck, the temporary Vite build, 1,094 Vitest tests and 23 production
+**Wave 4 Stage 1 review fixes, 2026-11-29**, at `e47e8083`.
+Typecheck, the temporary Vite build, 1,097 Vitest tests and 23 production
 Chromium tests passed. [Review and validation](combat/IMPLEMENTATION-DECISIONS.md#39-wave-4-stage-1-independent-review--2026-11-29)
 
 **Wave 4 Stage 1C, 2026-11-29**, at `d2c43455`.
