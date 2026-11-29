@@ -51,7 +51,7 @@
         </template>
       </p>
 
-      <p v-if="status" class="menu__status">{{ status }}</p>
+      <p v-if="status" class="menu__status" role="status">{{ status }}</p>
 
       <!-- Instructions panel, toggled with Z. -->
       <div v-if="showInstructions && active" class="modal" @click="showInstructions = false">
@@ -81,7 +81,7 @@
 </template>
 
 <script lang="ts">
-import { defineAsyncComponent, defineComponent, h, markRaw } from "vue";
+import { defineAsyncComponent, defineComponent, h, markRaw, type PropType } from "vue";
 import {
   MenuItem,
   MenuPage,
@@ -130,6 +130,19 @@ const ArenaEditor = defineAsyncComponent({
 const ROUTE_CONTROLS = "commissioner.controls";
 const ROUTE_ARENA_VIEWER = "commissioner.arena_viewer";
 const ROUTE_ARENA_EDITOR = "commissioner.arena_editor";
+/** Production Singles entries (MODE-D1): the App opens Match Setup with the origin. */
+const SINGLES_ROUTES = new Map<string, "exhibition" | "single_play">([
+  ["match_setup.exhibition", "exhibition"],
+  ["match_setup.singles", "single_play"],
+]);
+/** Listed modes that have no contract yet; activating one explains that it is planned. */
+const PLANNED_ROUTES = new Set(["single_play.championship", "single_play.survival"]);
+
+/** Where to reopen the menu, e.g. Back from Match Setup: a page key and the item to focus. */
+export interface MenuReturnRoute {
+  readonly page: string;
+  readonly itemId?: string;
+}
 const SaveData = defineAsyncComponent(() => import("./SaveData.vue"));
 const matchDevItem: MenuItem = {
   id: "match-dev-tool", displayName: "Match Dev Tool", target: "",
@@ -142,13 +155,24 @@ export default defineComponent({
   name: "MainMenu",
 
   components: { ControlMapper, ArenaViewer, ArenaEditor, SaveData },
-  emits: ["exit", "open-match-dev-tool"],
+  props: {
+    /** Reopen this submenu with the item focused (keyboard focus included), as when returning from Match Setup. */
+    initialRoute: { type: Object as PropType<MenuReturnRoute | null>, default: null },
+  },
+  emits: {
+    exit: () => true,
+    "open-match-dev-tool": () => true,
+    "open-singles": (origin: "exhibition" | "single_play") => origin === "exhibition" || origin === "single_play",
+  },
 
   data() {
+    const route = this.initialRoute;
+    const page = route && route.page !== ROOT_PAGE ? pageByKey(route.page) : null;
+    const index = page && route?.itemId ? page.menuItems.findIndex((item) => item.id === route.itemId) : -1;
     return {
       /** Page history; the last entry is what is on screen. */
-      stack: [ROOT_PAGE] as string[],
-      cursor: 0,
+      stack: (page ? [ROOT_PAGE, route!.page] : [ROOT_PAGE]) as string[],
+      cursor: Math.max(0, index),
       showInstructions: false,
       mapperOpen: false,
       arenaViewerOpen: false,
@@ -210,6 +234,12 @@ export default defineComponent({
     window.addEventListener("keydown", this.unlockMusic);
     window.addEventListener("pointerdown", this.unlockMusic);
     this.stopMenuInput = inputRouter.openMenu(({ input }) => this.onMappedInput(input));
+    if (this.initialRoute) {
+      void this.$nextTick(() => {
+        const items = (this.$el as HTMLElement | null)?.querySelectorAll<HTMLElement>(".items .item");
+        items?.[this.cursor]?.focus();
+      });
+    }
   },
 
   beforeUnmount() {
@@ -301,6 +331,19 @@ export default defineComponent({
       if (target.id === ROUTE_ARENA_EDITOR) {
         this.arenaEditorOpen = true;
         this.audioLease?.playMenuCue("select");
+        return;
+      }
+
+      const singles = SINGLES_ROUTES.get(target.id);
+      if (singles) {
+        this.audioLease?.playMenuCue("select");
+        this.$emit("open-singles", singles);
+        return;
+      }
+
+      if (PLANNED_ROUTES.has(target.id)) {
+        this.status = `${item.displayName} is planned and not available yet. Choose Single Match to play now.`;
+        this.audioLease?.playMenuCue("deny");
         return;
       }
 

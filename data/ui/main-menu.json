@@ -73,27 +73,31 @@
             "title": "<< Exhibition Mode >>",
             "blocks": [
               {
+                "type": "paragraph",
+                "text": "Set up a local exhibition. Single Match is available now; the other match types are planned."
+              },
+              {
                 "type": "definitionList",
                 "items": [
                   {
                     "term": "Single Match",
-                    "definition": "1 vs. 1"
+                    "definition": "1 vs. 1 (available)"
                   },
                   {
                     "term": "Tag Match",
-                    "definition": "2 vs. 2"
+                    "definition": "2 vs. 2 (Planned)"
                   },
                   {
                     "term": "Triple Threat Match",
-                    "definition": "1 vs. 1 vs. 1"
+                    "definition": "1 vs. 1 vs. 1 (Planned)"
                   },
                   {
                     "term": "Handicap Match",
-                    "definition": "2 vs. 1"
+                    "definition": "2 vs. 1 (Planned)"
                   },
                   {
                     "term": "Cage Match",
-                    "definition": "1 vs. 1"
+                    "definition": "1 vs. 1 (Planned)"
                   }
                 ]
               }
@@ -212,6 +216,24 @@
       "headingImage": "assets/ui/textures/heading_singleplay.png",
       "menuItems": [
         {
+          "id": "single_match",
+          "displayName": "Single Match",
+          "target": "match_setup.singles",
+          "instructions": {
+            "title": "<< Single Match >>",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Face a CPU opponent 1 vs. 1. Choose both wrestlers, the arena and the rules, then start the match."
+              },
+              {
+                "type": "paragraph",
+                "text": "Assign a second gamepad to play against a friend, or set both sides to CPU to watch."
+              }
+            ]
+          }
+        },
+        {
           "id": "championship",
           "displayName": "Championship",
           "target": "single_play.championship",
@@ -225,6 +247,10 @@
               {
                 "type": "paragraph",
                 "text": "Difficulty setting of Superstars, scenarios, and events are different depending on the World Wrestling Federation title. Choose a belt and see if you can walk the long road to a World Wrestling Federation title."
+              },
+              {
+                "type": "paragraph",
+                "text": "Planned: Championship Mode is not available yet."
               }
             ]
           }
@@ -243,6 +269,10 @@
               {
                 "type": "paragraph",
                 "text": "How many Superstars can you defeat, and how much money can you earn?"
+              },
+              {
+                "type": "paragraph",
+                "text": "Planned: Survival Mode is not available yet."
               }
             ]
           }

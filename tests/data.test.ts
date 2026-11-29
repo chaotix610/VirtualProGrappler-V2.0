@@ -36,6 +36,43 @@ describe("authored project data", () => {
     expect(validate(readJson(file)), JSON.stringify(validate.errors)).toBe(true);
   });
 
+  it("routes Exhibition and Single Match to Production Singles Setup without disturbing existing entries", () => {
+    const menu = readJson("ui/main-menu.json") as {
+      pages: Record<string, { menuItems: { id: string; displayName: string; target: string;
+        instructions: { blocks: { type: string; text?: string; items?: { term: string; definition: string }[] }[] } }[] }>;
+    };
+    const items = (page: string) => menu.pages[page].menuItems;
+    const exhibition = items("multiPlay").find((item) => item.id === "exhibition");
+    expect(exhibition?.target).toBe("match_setup.exhibition");
+    const matchTypes = exhibition!.instructions.blocks.flatMap((block) => block.items ?? []);
+    expect(Object.fromEntries(matchTypes.map(({ term, definition }) => [term, definition]))).toEqual({
+      "Single Match": "1 vs. 1 (available)",
+      "Tag Match": "2 vs. 2 (Planned)",
+      "Triple Threat Match": "1 vs. 1 vs. 1 (Planned)",
+      "Handicap Match": "2 vs. 1 (Planned)",
+      "Cage Match": "1 vs. 1 (Planned)",
+    });
+
+    expect(items("singlePlay").map(({ id, displayName, target }) => [id, displayName, target])).toEqual([
+      ["single_match", "Single Match", "match_setup.singles"],
+      ["championship", "Championship", "single_play.championship"],
+      ["survival", "Survival", "single_play.survival"],
+    ]);
+    for (const planned of items("singlePlay").slice(1)) {
+      expect(planned.instructions.blocks.some((block) => /^Planned:/.test(block.text ?? ""))).toBe(true);
+    }
+
+    // The production browser suite walks these labels, order and targets.
+    expect(items("mainMenu").map(({ displayName, target }) => [displayName, target])).toEqual([
+      ["Multi Play", "multiPlay"], ["Single Play", "singlePlay"], ["Commissioner", "commissioner"], ["Exit", "session.exit"],
+    ]);
+    expect(items("commissioner").map(({ displayName, target }) => [displayName, target])).toEqual([
+      ["Options", "options"], ["Arena Viewer", "commissioner.arena_viewer"],
+      ["Arena Editor", "commissioner.arena_editor"], ["Controls", "commissioner.controls"],
+    ]);
+    expect(items("options").map(({ displayName, target }) => [displayName, target])).toEqual([["Save Data", "commissioner.save_data"]]);
+  });
+
   const validateArena = ajv.compile(readJson("schemas/arenas.schema.json"));
   it.each(arenas)("validates arena %s and its stage compatibility", (file) => {
     const arena = readJson(`environments/arenas/${file}`) as ArenaData;
