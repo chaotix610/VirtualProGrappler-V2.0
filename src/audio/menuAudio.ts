@@ -16,6 +16,8 @@
  * nothing. A menu must never break because a sound could not play.
  */
 
+import type { DirectorCue } from "@/game/combat/director/types";
+
 /** The cues the screens ask for, by what the player just did. */
 export type MenuCue =
   /** Cursor moved to another row. */
@@ -321,6 +323,49 @@ const impacts: Record<MatchImpactCue, readonly Tone[]> = {
   wrench: [{ at: 0, freq: 110, to: 54, dur: 0.13, type: "triangle", gain: 0.25 }],
 };
 
+const BELL_TONES: readonly Tone[] = [
+  { at: 0, freq: 880, dur: 0.26, type: "triangle", gain: 0.26 },
+  { at: 0, freq: 1320, dur: 0.22, type: "sine", gain: 0.16 },
+  { at: 0.14, freq: 880, dur: 0.24, type: "triangle", gain: 0.22 },
+];
+
+const PIN_COUNT_TONES: Readonly<Record<1 | 2 | 3, readonly Tone[]>> = {
+  1: [{ at: 0, freq: 330, to: 220, dur: 0.09, type: "triangle", gain: 0.26 }],
+  2: [{ at: 0, freq: 392, to: 260, dur: 0.1, type: "triangle", gain: 0.28 }],
+  3: [
+    { at: 0, freq: 494, to: 330, dur: 0.12, type: "triangle", gain: 0.3 },
+    { at: 0.05, freq: 659, dur: 0.14, type: "sine", gain: 0.18 },
+  ],
+};
+
+const DECISIVE_RESULT_TONES: readonly Tone[] = [
+  { at: 0, freq: 880, dur: 0.2, type: "triangle", gain: 0.24 },
+  { at: 0.15, freq: 880, dur: 0.2, type: "triangle", gain: 0.24 },
+  { at: 0.3, freq: 880, dur: 0.28, type: "triangle", gain: 0.26 },
+  { at: 0.3, freq: 1320, dur: 0.24, type: "sine", gain: 0.16 },
+];
+
+const DRAW_RESULT_TONES: readonly Tone[] = [
+  { at: 0, freq: 660, dur: 0.2, type: "triangle", gain: 0.22 },
+  { at: 0.18, freq: 587, dur: 0.26, type: "triangle", gain: 0.22 },
+];
+
+/** MATCH-DIRECTOR-SPEC §6: map each typed official cue to non-blocking SFX tones. */
+export function directorCueTones(cue: DirectorCue): readonly Tone[] {
+  switch (cue.kind) {
+    case "bell":
+      return BELL_TONES;
+    case "pin_count":
+      return PIN_COUNT_TONES[cue.count];
+    case "outside_count": {
+      const high = cue.count >= 8;
+      return [{ at: 0, freq: high ? 620 : 520, to: high ? 580 : 480, dur: 0.08, type: "square", gain: 0.14 }];
+    }
+    case "result":
+      return cue.result.winner === null ? DRAW_RESULT_TONES : DECISIVE_RESULT_TONES;
+  }
+}
+
 export interface AudioLeaseOptions {
   readonly sfx?: boolean;
   readonly bgm?: boolean;
@@ -336,7 +381,9 @@ export interface AudioLease {
   setBgmEnabled(enabled: boolean): void;
   playMenuCue(cue: MenuCue): void;
   playImpact(cue: MatchImpactCue): void;
+  playDirectorCue?(cue: DirectorCue): void;
   clearImpacts(): void;
+  clearMatchCues?(): void;
   release(): void;
 }
 
@@ -400,6 +447,7 @@ class ScreenAudio implements AudioLease {
   private readonly stems: { source: AudioBufferSourceNode; gain?: GainNode }[] = [];
   private readonly cueTails = new Set<() => void>();
   private readonly impactTails = new Set<() => void>();
+  private readonly directorTails = new Set<() => void>();
   private readonly lastCue = new Map<MenuCue, number>();
 
   constructor(readonly kind: "menu" | "match", options: AudioLeaseOptions) {
@@ -468,8 +516,17 @@ class ScreenAudio implements AudioLease {
     if (this.kind === "match" && this.canPlayCue) this.playTones(impacts[cue], this.impactTails);
   }
 
+  playDirectorCue(cue: DirectorCue): void {
+    if (this.kind === "match" && this.canPlayCue) this.playTones(directorCueTones(cue), this.directorTails);
+  }
+
   clearImpacts(): void {
     for (const cancel of this.impactTails) cancel();
+    for (const cancel of this.directorTails) cancel();
+  }
+
+  clearMatchCues(): void {
+    this.clearImpacts();
   }
 
   release(): void {

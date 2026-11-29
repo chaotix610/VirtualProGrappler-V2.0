@@ -18,16 +18,42 @@ const visible = computed(() => OUTPUT_PANELS.filter(panel => props.view.presenta
 const details = computed<Partial<Record<OutputPanel, unknown>>>(() => {
   const game = props.view.gameplay;
   if (!game) return {};
+  const director = props.view.director;
   const forPlayers = <T,>(read: (player: ParticipantSnapshot) => T) =>
     Object.fromEntries(game.participants.map(player => [player.index, read(player)]));
   const selected = new Set(visible.value);
   const outputs: Partial<Record<OutputPanel, unknown>> = {};
-  if (selected.has("Clock")) outputs.Clock = { ...game.clock, block: props.view.blockReason };
+  if (selected.has("Clock")) outputs.Clock = {
+    ...game.clock,
+    phase: director?.phase ?? null,
+    elapsedActiveTicks: director?.elapsedActiveTicks ?? null,
+    clock: director?.clock ?? null,
+    remainingActiveTicks: director?.remainingActiveTicks ?? null,
+    block: props.view.blockReason,
+  };
   if (selected.has("Input")) outputs.Input = forPlayers(player => {
+    const isP2 = player.index === 1;
     const slot = player.index === 0 ? 0 : props.view.opponent === "controller2" ? 1 : null;
     const device = slot === null ? null : props.devices.slots[slot];
-    const mode = slot === null ? "Idle" : slot === 0 ? "Player 1" : "Controller 2";
-    return { slot, device: device?.label ?? null, status: device?.state ?? null, mode, ...player.input };
+    const mode = player.index === 0
+      ? "Player 1"
+      : props.view.opponent === "controller2"
+        ? "Controller 2"
+        : props.view.opponent === "cpu"
+          ? "CPU"
+          : "Idle";
+    const cpu = isP2 ? {
+      writer: props.view.cpu.writer,
+      preset: props.view.cpu.preset,
+      gesture: props.view.cpu.gesture,
+      decisionTick: props.view.cpu.decisionTick,
+      withheld: props.view.cpu.withheld,
+    } : undefined;
+    return {
+      slot, device: device?.label ?? null, status: device?.state ?? null, mode,
+      ...(cpu ? { cpu } : {}),
+      ...player.input,
+    };
   });
   if (selected.has("State & Move")) outputs["State & Move"] = forPlayers(player => player.state);
   if (selected.has("Position & Focus")) outputs["Position & Focus"] = forPlayers(({ spatial: { pose: _pose, ...position } }) => position);
@@ -36,7 +62,20 @@ const details = computed<Partial<Record<OutputPanel, unknown>>>(() => {
   }));
   if (selected.has("Damage & Effects")) outputs["Damage & Effects"] = props.view.effects;
   if (selected.has("Timers & Referee")) outputs["Timers & Referee"] = {
-    referee: "Development-only", participants: forPlayers(player => player.timers),
+    referee: director
+      ? {
+        phase: director.phase,
+        elapsedActiveTicks: director.elapsedActiveTicks,
+        clock: director.clock,
+        rules: director.rules,
+        pin: director.referee,
+        countOut: director.countOut,
+        result: director.result,
+        halt: director.halt,
+        cues: props.view.directorCues.slice(-12),
+      }
+      : "Undirected",
+    participants: forPlayers(player => player.timers),
   };
   if (selected.has("Rule & Asset Gaps")) outputs["Rule & Asset Gaps"] = props.view.diagnostic ?? [];
   if (selected.has("Fixture & Movesets")) outputs["Fixture & Movesets"] = props.fixture;

@@ -45,8 +45,58 @@ it("uses the same 79 leaves and clip selection as the preview with separate muta
   })), 42n);
   expect(four.match.wrestlers.map(w => w.profile)).toEqual(referenceRows.map(row => row.profile));
   expect(fixture.startupClipFiles).toEqual(strikeClipFiles(rows.map(row => row.moveset), combatCatalog));
-  expect(fixture.startupClipFiles).toHaveLength(367);
-  expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(412);
+  expect(fixture.startupClipFiles).toHaveLength(391);
+  expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(436);
+  expect(first.director).toBeNull();
+  expect(four.director).toBeNull();
+});
+
+it("wires opt-in MatchDirector with pre-bell holds, directed 74/75 release, and MATREC-D7 no-gap submission crawl", async () => {
+  const { fixture, prepared } = loaded;
+  const rows = fixture.participants.map(row => ({ ...row, source: UNCONNECTED_PAD }));
+
+  const immediate = createMatch(prepared, rows, 42n, undefined, { director: { start: { preBellUpdates: 0, winnerTaunt: false }, generation: 1 } });
+  expect(immediate.director).not.toBeNull();
+  expect(immediate.director!.phase).toBe("active");
+  expect(immediate.match.wrestlers.map(w => w.state)).toEqual([1, 1]);
+  immediate.match.update();
+  const immPub = immediate.director!.commit();
+  expect(immPub.snapshot.elapsedActiveTicks).toBe(1);
+  expect(immPub.cues).toEqual([expect.objectContaining({ kind: "bell", generation: 1, tick: 0 })]);
+
+  const delayed = createMatch(prepared, rows, 42n, undefined, { director: { start: { preBellUpdates: 30, winnerTaunt: false }, generation: 2 } });
+  expect(delayed.director!.phase).toBe("pre_bell");
+  expect(delayed.match.wrestlers.map(w => w.state)).toEqual([0, 0]);
+  for (let i = 0; i < 30; i++) {
+    expect(delayed.director!.willRingBell()).toBe(false);
+    delayed.match.update();
+    const pub = delayed.director!.commit();
+    expect(pub.snapshot.phase).toBe("pre_bell");
+    expect(pub.snapshot.elapsedActiveTicks).toBe(0);
+    expect(pub.cues).toEqual([]);
+  }
+  expect(delayed.director!.willRingBell()).toBe(true);
+  delayed.match.update();
+  const bellPub = delayed.director!.commit();
+  expect(bellPub.snapshot.phase).toBe("active");
+  expect(bellPub.snapshot.elapsedActiveTicks).toBe(1);
+  expect(bellPub.cues).toEqual([expect.objectContaining({ kind: "bell", generation: 2, tick: 30 })]);
+  expect(delayed.match.wrestlers.map(w => w.state)).toEqual([1, 1]);
+
+  // Directed rules-disabled pin-type hold (74/75) releases cleanly via directedMatReleasePlayback -> 48/49.
+  const noPin = createMatch(prepared, rows, 42n, undefined, { director: { rules: { pinfall: false }, generation: 3 } });
+  const [actor, receiver] = noPin.match.wrestlers;
+  const contSlot = actor.moveset!.continuations.get(191)!;
+  const pinCont = availableAttack(actor.moveset!, contSlot, combatCatalog)!;
+  await prepared.clips.load([pinCont.master.actorFile, pinCont.master.receiverFile]);
+  expect(noPin.runtime.mat.startPinHold(actor, pinCont, actor, receiver, noPin.match)).toBeTruthy();
+  expect([actor.state, receiver.state]).toEqual([74, 75]);
+  noPin.match.update();
+  const relPub = noPin.director!.commit();
+  expect(noPin.runtime.namedGap()).toBeNull();
+  expect(relPub.snapshot.halt).toBeNull();
+  expect(relPub.snapshot.result).toBeNull();
+  expect([actor.state, receiver.state]).toEqual([48, 49]);
 });
 
 it("looks up each slot's own cached vector and keeps live commits inside one run (CHAR-D2)", () => {

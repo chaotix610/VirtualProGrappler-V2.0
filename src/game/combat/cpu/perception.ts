@@ -218,8 +218,8 @@ export class PerceptionAdapter {
   private pelvisOf(w: Wrestler): Point3 {
     const b = w.body;
     if (!b) return ZERO_POINT;
-    if (b.pose.length > 0) return copyPoint(b.pose[0]);
     if (b.animation) return copyPoint(b.pelvis);
+    if (b.pose.length > 0) return copyPoint(b.pose[0]);
     return copyPoint(b.position);
   }
 
@@ -236,7 +236,7 @@ export class PerceptionAdapter {
         visible: Object.freeze({ actionId: w.state, phase: "other" as VisiblePhase, approaching: false, running: null, key: `${w.state}:other` }),
       });
     }
-    const joints = b.pose.length >= 15 ? b.pose : b.animation ? b.joints : null;
+    const joints = b.animation ? b.joints : b.pose.length >= 15 ? b.pose : null;
     const pelvis = joints ? copyPoint(joints[0]) : copyPoint(b.position);
     const head = joints ? copyPoint(joints[4]) : null;
     const feet = joints ? Object.freeze({
@@ -284,7 +284,7 @@ export class PerceptionAdapter {
       touchedWalls: Object.freeze([...b.loc.touched]),
       leaf: publicLeaf,
       posture: Object.freeze({ lying: w.posture.lying, faceDown: w.posture.faceDown, sitting: w.posture.sitting }),
-      cornerPose: publicLeaf === STATE.CORNER_STUCK || Boolean(w.engagement?.hold.turnbuckle),
+      cornerPose: publicLeaf === STATE.CORNER_STUCK || publicLeaf === STATE.ROPE_LEAN || Boolean(w.engagement?.hold.turnbuckle),
       health: cond.health,
       maxHealth: cond.maxHealth,
       bleeding: cond.bleeding,

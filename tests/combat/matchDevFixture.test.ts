@@ -35,7 +35,7 @@ beforeAll(async () => {
   resources = await loadMatchDevResources(fixture, { bytes });
 }, 30_000);
 
-it("resolves the authored players, their shared donor, and exactly 367 distinct Form L clips", () => {
+it("resolves the authored players, their shared donor, and exactly 391 distinct Form L clips (367 base + 24 groundDrag)", () => {
   const [a, b] = fixture.participants;
   expect(fixture.seed).toBe(42n);
   expect(fixture.participants.map(row => [row.id, row.index, row.profile.rosterIndex, row.costume, row.setup])).toEqual([
@@ -57,9 +57,9 @@ it("resolves the authored players, their shared donor, and exactly 367 distinct 
   expect(a.moveset).toBe(combatCatalog.wrestlers.find(row => row.profile.id === "steve-austin")?.moveset);
   expect(b.moveset).toBe(a.moveset);
   expect(a.moveset.continuations.get(191)).toBe(310);
-  expect(strikeClipFiles([], combatCatalog)).toHaveLength(320);
-  expect(new Set(fixture.startupClipFiles).size).toBe(367);
-  expect(fixture.startupClipFiles).toHaveLength(367);
+  expect(strikeClipFiles([], combatCatalog)).toHaveLength(344);
+  expect(new Set(fixture.startupClipFiles).size).toBe(391);
+  expect(fixture.startupClipFiles).toHaveLength(391);
   expect(fixture.startupClipFiles.every(file => resources.clips.get(file).localChannels?.length)).toBe(true);
 });
 

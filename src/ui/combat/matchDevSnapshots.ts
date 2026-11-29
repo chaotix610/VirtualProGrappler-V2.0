@@ -76,7 +76,7 @@ export function readFixture(fixture: MatchDevFixture, alignment: string, lightin
       sources: Object.freeze(fixture.participants.map(row => Object.freeze({ index: row.index, model: row.modelPath }))),
     }),
     alignment, lighting,
-    referee: "Development-only · counts 1 / 2 / 3 on eligible pin-hold updates 30 / 60 / 90",
+    referee: "Official singles Match Director · 12-update approach, counts 1 / 2 / 3 on eligible pin-hold updates 30 / 60 / 90; shared ringside count-out 10",
     participants: Object.freeze(fixture.participants.map(row => Object.freeze({
       index: row.index, id: row.id, name: participantLabel(row.profile), costume: row.costume,
       rosterIndex: row.profile.rosterIndex, profile: row.profilePath, model: row.modelPath, hitRadii: row.modelPath,

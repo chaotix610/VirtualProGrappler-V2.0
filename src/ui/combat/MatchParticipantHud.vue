@@ -1,5 +1,17 @@
 <template>
   <div class="match-hud" aria-label="Participant HUD">
+    <div v-if="director" class="match-official" aria-label="Match officiating">
+      <span class="official-clock" aria-label="Match clock">
+        <span class="official-label">{{ director.phase === 'pre_bell' ? 'Pre-bell' : 'Time' }}</span>
+        <strong>{{ director.clock }}</strong>
+      </span>
+      <span v-if="director.referee.count > 0" class="official-callout official-callout--pin" role="status" data-callout="pin">
+        Pin count · <strong>{{ director.referee.count }}</strong>
+      </span>
+      <span v-if="director.countOut.enabled && director.countOut.count > 0" class="official-callout official-callout--outside" role="status" data-callout="count-out">
+        Count-out · <strong>{{ director.countOut.count }}</strong> / {{ director.countOut.limit }}
+      </span>
+    </div>
     <article v-for="participant in participants" :key="participant.index" :data-mode="participant.attitude.mode">
       <div class="participant-heading">
         <h2>{{ participant.name }}</h2>
@@ -14,14 +26,20 @@
 </template>
 
 <script setup lang="ts">
+import type { DirectorSnapshot } from "@/game/combat/director/types";
 import type { ParticipantSnapshot } from "./matchDevSnapshots";
 
-defineProps<{ participants: readonly ParticipantSnapshot[] }>();
+defineProps<{ participants: readonly ParticipantSnapshot[]; director?: DirectorSnapshot | null }>();
 const modes = { normal: "Normal", empty: "Empty", full: "Full", special: "Special!" } as const;
 </script>
 
 <style scoped>
 .match-hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: .65rem; }
+.match-official { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.official-clock, .official-callout { display: inline-flex; align-items: baseline; gap: .4rem; background: #101217eb; border-top: 2px solid #d09662; padding: .3rem .65rem; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.official-label { color: #c4c9d3; text-transform: uppercase; letter-spacing: .06em; font-size: .72rem; }
+.official-callout--pin { border-top-color: #ffe197; color: #ffe197; }
+.official-callout--outside { border-top-color: #ff8070; color: #ffd4aa; }
 article { --meter: #f6b36e; min-width: 0; border-top: 2px solid var(--meter); background: #101217eb; padding: .65rem .85rem; }
 article[data-mode="empty"] { --meter: #a0a9b7; }
 article[data-mode="full"] { --meter: #ffe197; }

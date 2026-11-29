@@ -16,6 +16,12 @@ import type { MatchArenaGroup, MatchArenaTransform, MatchCameraMode } from "./ma
 
 export interface MatchArenaOverlays extends CombatOverlays { floorWalls: boolean }
 
+/** Optional per-slot pose override (e.g. detached slot-235 winner presentation during `ending`). */
+export interface MatchPoseOverride {
+  readonly wrestler: Wrestler;
+  readonly alpha?: number;
+}
+
 export interface MatchArenaSceneOptions {
   readonly signal?: AbortSignal;
   readonly onStatus?: (index: number, status: CharacterStatus) => void;
@@ -125,19 +131,34 @@ export class MatchArenaScene {
     }
   }
 
-  render(wrestlers: readonly Wrestler[], alpha: number): void {
+  render(wrestlers: readonly Wrestler[], alpha: number, poseOverrides?: ReadonlyMap<number, MatchPoseOverride>): void {
     if (!this.ready || this.disposed) return;
     this.characters.overlays = this.overlays;
-    this.characters.applyPoses(wrestlers, alpha);
+    const effective = poseOverrides && poseOverrides.size > 0
+      ? wrestlers.map(w => {
+        const override = poseOverrides.get(w.index);
+        return override ? { wrestler: override.wrestler, alpha: override.alpha ?? alpha } : { wrestler: w, alpha };
+      })
+      : null;
+    if (!effective) {
+      this.characters.applyPoses(wrestlers, alpha);
+    } else {
+      const base = effective.filter(entry => entry.alpha === alpha).map(entry => entry.wrestler);
+      if (base.length) this.characters.applyPoses(base, alpha);
+      for (const entry of effective) {
+        if (entry.alpha !== alpha) this.characters.applyPoses([entry.wrestler], entry.alpha);
+      }
+    }
     if (!this.orbitEnabled) {
       const base = this.preset.camera[this.cameraMode].radius;
       const ringEdge = ringGeometry.ringside!.apron.radial * METRES_PER_GAME_UNIT;
-      const reach = Math.max(ringEdge, ...wrestlers.map(({ body }) => {
+      const reachList = effective ?? wrestlers.map(wrestler => ({ wrestler, alpha }));
+      const reach = Math.max(ringEdge, ...reachList.map(({ wrestler: { body }, alpha: a }) => {
         const current = body?.pose[0];
         if (!current) return 0;
         const previous = body.previousPose[0] ?? current;
-        const x = previous.x + (current.x - previous.x) * alpha;
-        const z = previous.z + (current.z - previous.z) * alpha;
+        const x = previous.x + (current.x - previous.x) * a;
+        const z = previous.z + (current.z - previous.z) * a;
         return Math.max(Math.abs(x), Math.abs(z)) * METRES_PER_GAME_UNIT;
       }));
       this.camera.radius = Math.min(this.preset.orbit.radius[1], base + (reach - ringEdge) * 1.75);

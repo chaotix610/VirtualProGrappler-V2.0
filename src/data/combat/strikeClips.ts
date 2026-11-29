@@ -5,7 +5,7 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import { clipLoader, locomotionFiles, sharedMatFiles } from "./animations";
+import { clipLoader, groundDragFiles, locomotionFiles, sharedMatFiles } from "./animations";
 import type { ClipBytes } from "./animations";
 import type { AnimationClip, ClipLibrary } from "@/game/combat/animation";
 import type { AttackCatalog } from "@/game/combat/attackSelection";
@@ -27,7 +27,7 @@ const sharedFiles=[...locomotionFiles,11858,11859,11877,11878,11879,11880,11881,
   11746,11747,11748,11749,...Array.from({length:24},(_,i)=>11797+i),
   ...Array.from({length:6},(_,i)=>11863+i),...Array.from({length:6},(_,i)=>11870+i),
   ...Array.from({length:10},(_,i)=>12531+i),12575,12576,12543,12544,
-  ...Array.from({length:10},(_,i)=>12565+i),...Array.from({length:10},(_,i)=>12579+i),12603,12168,...recoveryFiles,...sharedMatFiles];
+  ...Array.from({length:10},(_,i)=>12565+i),...Array.from({length:10},(_,i)=>12579+i),12603,12168,...recoveryFiles,...sharedMatFiles,...groundDragFiles];
 
 export function strikeClipFiles(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog):readonly number[] {
   const files=new Set(sharedFiles);

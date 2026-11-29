@@ -2,10 +2,12 @@ import { readFile } from "node:fs/promises";
 import { FreeCamera, NullEngine, Scene, Vector3 } from "@babylonjs/core";
 import { expect, it, vi } from "vitest";
 import analysis from "../../docs/animations/raw-arena-alignment-packet/analysis.json";
+import { combatCatalog } from "@/data/combat/catalog";
 import { clipDefinition } from "@/data/combat/animations";
 import { numericClip } from "@/data/combat/clips";
 import { resolveMatchDevFixture } from "@/data/combat/matchDevFixture";
 import { jointNames, jointParents } from "@/data/combat/skeleton";
+import { availableAttack } from "@/game/combat/attackSelection";
 import { AnimationPlayer } from "@/game/combat/animation";
 import { Wrestler } from "@/game/combat/Wrestler";
 import { disposeArena, loadArena } from "@/renderer/ArenaLoader";
@@ -13,6 +15,7 @@ import { loadCharacterContainer } from "@/renderer/CombatCharacterRig";
 import { CombatCharacterViews } from "@/renderer/CombatCharacterViews";
 import { MatchArenaScene } from "@/renderer/MatchArenaScene";
 import { MATCH_STEPS, RAW_MATCH_ARENA_PRESET } from "@/renderer/matchArenaPresets";
+import { createWinnerPresentation, WINNER_TAUNT_SLOT } from "@/ui/combat/matchWinnerPresentation";
 
 const assets = (path: string) => readFile(new URL(`../../${path}`, import.meta.url));
 const resolver = (path: string) => `https://arena.test/${path}`;
@@ -297,3 +300,50 @@ it("keeps per-slot hit radii independent of an instantiated rig and converts fal
     engine.dispose();
   }
 });
+
+it("renders a detached slot-235 winner pose override without mutating simulation wrestler bodies", async () => {
+  serveGlbs();
+  const fixture = { ...resolveMatchDevFixture(), resolveAsset: resolver };
+  const arena = new MatchArenaScene(null, fixture, { engine: makeEngine() });
+  try {
+    const idleDef = clipDefinition(11737);
+    const idleClip = numericClip(Uint8Array.from(await assets(idleDef.path)).buffer, idleDef, jointNames);
+    const tauntMove = availableAttack(fixture.participants[0].moveset, WINNER_TAUNT_SLOT, combatCatalog)!;
+    const tauntDef = clipDefinition(tauntMove.master.actorFile);
+    const tauntClip = numericClip(Uint8Array.from(await assets(tauntDef.path)).buffer, tauntDef, jointNames);
+    const clipMap = new Map([[idleClip.file, idleClip], [tauntClip.file, tauntClip]]);
+    const clips = { get: (file: number) => { const c = clipMap.get(file); if (!c) throw new Error(`missing ${file}`); return c; } };
+
+    const wrestlers = fixture.participants.map(({ index, setup, profile, moveset }) => {
+      const w = new Wrestler(index, { body: setup, profile, moveset, state: 1 });
+      w.body!.animation = new AnimationPlayer(idleClip, true, true);
+      w.body!.commitPose(true);
+      return w;
+    });
+    wrestlers[0].body!.focus = wrestlers[1];
+    wrestlers[1].body!.focus = wrestlers[0];
+    const simPosBefore = { ...wrestlers[0].body!.position };
+    const simYawBefore = wrestlers[0].body!.yaw;
+    const simFrameBefore = wrestlers[0].frame;
+    const simPoseBefore = wrestlers[0].body!.pose.map(p => ({ ...p }));
+
+    const presentation = createWinnerPresentation(wrestlers[0], clips, combatCatalog);
+    expect(presentation).not.toBeNull();
+    for (let i = 0; i < Math.min(12, presentation!.duration); i++) presentation!.step();
+
+    await arena.load();
+    arena.render(wrestlers, 1, presentation!.overrideMap(1));
+    const views = arena.developmentReadback()!.inspect();
+    const detachedHead = presentation!.detached.body!.pose[4];
+    const renderedHead = views[0].joints[4];
+    expect(Math.hypot(renderedHead[0] * 100 - detachedHead.x, renderedHead[1] * 100 - detachedHead.y, renderedHead[2] * 100 - detachedHead.z)).toBeLessThan(0.01);
+
+    // Simulation body remained 100% untouched.
+    expect(wrestlers[0].body!.position).toEqual(simPosBefore);
+    expect(wrestlers[0].body!.yaw).toBe(simYawBefore);
+    expect(wrestlers[0].frame).toBe(simFrameBefore);
+    expect(wrestlers[0].body!.pose).toEqual(simPoseBefore);
+  } finally {
+    arena.dispose();
+  }
+}, 20_000);

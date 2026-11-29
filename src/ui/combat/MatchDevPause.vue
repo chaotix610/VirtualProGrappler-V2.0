@@ -12,7 +12,7 @@
     <button :aria-pressed="view.presentation.hud" @click="session.setSwitch('hud', !view.presentation.hud)">
       HUD <span>{{ view.presentation.hud ? 'On' : 'Off' }}</span>
     </button>
-    <button data-open-deck="opponent" @click="session.setDeck('opponent')">Opponent Control <span>{{ view.opponent === 'idle' ? 'Idle' : 'Controller 2' }}</span></button>
+    <button data-open-deck="opponent" @click="session.setDeck('opponent')">Opponent Control <span>{{ opponentSummary }}</span></button>
     <button data-open-deck="outputs" @click="session.setDeck('outputs')">Dev Outputs <span>{{ view.presentation.outputs.length ? `${view.presentation.outputs.length} on` : 'Off' }}</span></button>
     <button data-open-deck="camera" @click="session.setDeck('camera')">Camera &amp; Overlays</button>
     <button @click="session.reset()">Reset match</button>
@@ -22,7 +22,8 @@
   <div v-else-if="view.deck === 'opponent'" class="choices">
     <button data-initial :aria-pressed="view.opponent === 'idle'" @click="session.setOpponent('idle')">Idle</button>
     <button :aria-pressed="view.opponent === 'controller2'" @click="session.setOpponent('controller2')">Controller 2</button>
-    <button disabled aria-disabled="true">CPU</button>
+    <button :disabled="!view.cpuEnabled" :aria-disabled="!view.cpuEnabled ? 'true' : undefined"
+      :aria-pressed="view.opponent === 'cpu'" @click="session.setOpponent('cpu')">CPU</button>
     <template v-if="view.opponent === 'controller2'">
       <p class="device-status" role="status">{{ slotStatus }}</p>
       <label class="device-select">P2 device
@@ -32,6 +33,16 @@
         </select>
       </label>
       <p v-if="deviceNotice" class="device-status" role="status">{{ deviceNotice }}</p>
+    </template>
+    <template v-else-if="view.opponent === 'cpu'">
+      <label class="device-select">CPU difficulty
+        <select :value="view.difficulty" @change="chooseDifficulty">
+          <option value="easy">Easy</option>
+          <option value="normal">Normal</option>
+          <option value="hard">Hard</option>
+        </select>
+      </label>
+      <p class="device-status" role="status">Session-only · Reset match restores Idle and Normal</p>
     </template>
     <button @click="session.setDeck('main')">Back</button>
   </div>
@@ -67,6 +78,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import type { DeviceSnapshot } from "@/game/InputRouter";
+import type { CpuDifficulty } from "@/game/combat/cpu/types";
 import type { MatchCameraMode } from "@/renderer/matchArenaPresets";
 import { assignedDeviceValue, deviceOptions, selectDevice } from "../menuForm";
 import { OUTPUT_PANELS } from "./matchDevSnapshots";
@@ -76,11 +88,21 @@ import type { MatchDevSession, MatchDevView } from "./matchDevSession";
 const props = defineProps<{ view: MatchDevView; session: MatchDevSession; devices: DeviceSnapshot }>();
 const titles = { main: "Match paused", opponent: "Opponent Control", outputs: "Dev Outputs", camera: "Camera & Overlays" };
 const overlayLabels = { skeleton: "Debug skeleton", hitBounds: "Hit bounds", focus: "Focus lines", floorWalls: "Floor walls" };
+const difficultyLabels: Record<CpuDifficulty, string> = { easy: "Easy", normal: "Normal", hard: "Hard" };
 const deviceNotice = ref("");
 const slotStatus = computed(() => describeDevice(props.devices.slots[1]));
+const opponentSummary = computed(() => {
+  if (props.view.opponent === "idle") return "Idle";
+  if (props.view.opponent === "controller2") return "Controller 2";
+  return `CPU · ${difficultyLabels[props.view.difficulty]}`;
+});
 
 function chooseDevice(event: Event) {
   deviceNotice.value = selectDevice(props.devices, 1, event.target as HTMLSelectElement);
+}
+
+function chooseDifficulty(event: Event) {
+  props.session.setDifficulty((event.target as HTMLSelectElement).value);
 }
 
 function chooseCamera(event: Event) {

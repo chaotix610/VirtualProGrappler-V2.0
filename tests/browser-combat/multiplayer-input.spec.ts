@@ -215,5 +215,24 @@ test("a rendered mode rebuilds for participant changes and a disconnect cancels 
   expect(twoRebuilt).toHaveLength(2);
   expect(twoRebuilt[0].hitCircles![4]).toBeCloseTo(0.1875, 4);
   expect(twoRebuilt[1].hitCircles![0]).toBeCloseTo(0.325, 4);
+
+  // Post-gate 2P strike-preview Sandbox P2 CPU control, difficulty, Step handoff, and retirement on 4P switch.
+  const p2Control = page.getByRole("combobox", { name: "P2 control", exact: true });
+  await expect(p2Control).toHaveValue("controller2");
+  await p2Control.selectOption("cpu");
+  const p2Difficulty = page.getByRole("combobox", { name: "P2 difficulty", exact: true });
+  await expect(p2Difficulty).toHaveValue("normal");
+  await p2Difficulty.selectOption("hard");
+  await expect(page.getByLabel("P2 CPU diagnostic")).toContainText("preset hard");
+  // First Step after acquiring CPU emits neutral while observing, then subsequent steps navigate/act.
+  await stepButton(page).click();
+  await expect(down(page, 2)).toHaveText("0000");
+  await expect(page.getByLabel("P2 CPU diagnostic")).toContainText("acquired-neutral");
+  for (let i = 0; i < 6; i++) await stepButton(page).click();
+  await expect(page.getByLabel("P2 CPU diagnostic")).not.toContainText("acquired-neutral");
+  // Switching to 4P retires Sandbox P2 CPU cleanly.
+  await changeMode(page, "four");
+  await expect(page.getByRole("combobox", { name: "P2 control", exact: true })).toHaveCount(0);
+  await expect(preview.getByRole("combobox")).toHaveCount(4);
   expect(errors).toEqual([]);
 });

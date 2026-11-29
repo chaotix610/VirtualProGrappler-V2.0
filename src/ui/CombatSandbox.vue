@@ -42,6 +42,25 @@
       <button :disabled="phase !== 'stepping' || handoff !== null || loadingMove || simulationFailed || swapping || !rows[selected]?.canCover" @click="sandboxPin">Sandbox cover focused opponent</button>
       <button :disabled="phase !== 'stepping' || handoff !== null || loadingMove || simulationFailed || swapping || !rows[selected]?.canReleaseCover" @click="sandboxRelease">Sandbox release cover</button>
     </section>
+    <section v-if="mode === 'two' && strikePreview" class="toolbar" aria-label="Sandbox P2 control">
+      <label>P2 Control
+        <select aria-label="P2 control" :value="p2Control" :disabled="swapping" @change="changeP2Control">
+          <option value="controller2">Controller 2</option>
+          <option value="idle">Idle</option>
+          <option value="cpu" :disabled="!cpuGateEnabled">CPU</option>
+        </select>
+      </label>
+      <label v-if="p2Control === 'cpu'">P2 Difficulty
+        <select aria-label="P2 difficulty" :value="p2Difficulty" :disabled="swapping" @change="changeP2Difficulty">
+          <option value="easy">Easy</option>
+          <option value="normal">Normal</option>
+          <option value="hard">Hard</option>
+        </select>
+      </label>
+      <span v-if="p2CpuDiag" class="motion" role="status" aria-label="P2 CPU diagnostic">
+        CPU · writer {{ p2CpuDiag.writer }} · preset {{ p2CpuDiag.preset ?? '—' }} · gesture {{ p2CpuDiag.gesture ?? '—' }} · decision {{ p2CpuDiag.decisionTick ?? '—' }} · withheld {{ p2CpuDiag.withheld ?? '—' }}
+      </span>
+    </section>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-if="handoff !== null" role="status">Player {{ handoff + 1 }} reached state {{ strikePreview?.handoffState }}<template v-if="strikePreview?.nextSlot">, next slot {{ strikePreview.nextSlot }}</template>. Preview paused: {{ strikePreview?.handoffReason ?? 'hold or positional gameplay is not implemented yet' }}. Reset to restart.</p>
     <p v-else-if="loadingMove" role="status">Loading selected grapple animations…</p>
@@ -144,20 +163,31 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowR
 import type { ComponentPublicInstance } from "vue";
 import { knownAssetPaths } from "@/data/assets";
 import { PLAYER_SLOTS, type PlayerSlot } from "@/data/controls";
-import { inputRouter, type MatchInputPhase, type MatchInputSession, type RoutedMenuInput, type WrestlerIndex, type WriterLayout } from "@/game/InputRouter";
+import { inputRouter, type MatchInputPhase, type MatchInputSession, type RoutedMenuInput, type WrestlerIndex, type WrestlerWriter, type WriterLayout } from "@/game/InputRouter";
 import { assignedDeviceValue, deviceOptions, selectDevice } from "./menuForm";
 import type { VirtualInput } from "@/game/VirtualController";
 import { Match } from "@/game/combat/Match";
 import { FixedTick } from "@/game/combat/fixedTick";
 import { BUTTON } from "@/game/combat/input/buttons";
 import { SeededRng } from "@/game/combat/rng";
-import type { Locomotion } from "@/game/combat/locomotion";
+import type { Locomotion, NavigationGeometry } from "@/game/combat/locomotion";
+import { CpuController } from "@/game/combat/cpu/controller";
+import { PerceptionAdapter, type RuntimePerceptionPorts } from "@/game/combat/cpu/perception";
+import { DEFAULT_CPU_DIFFICULTY, isCpuDifficulty } from "@/game/combat/cpu/policy";
+import type { CapabilityCertificate, CpuDifficulty } from "@/game/combat/cpu/types";
+import { toRouterLayout, WriterCoordinator, type EffectiveWriter } from "@/game/combat/cpu/writers";
+import { EMPTY_PAD } from "@/game/combat/input/inputWords";
 import type { CharacterStatus, CombatDebugScene, CombatOverlays } from "@/renderer/CombatDebugScene";
 import type { AnimationClip } from "@/game/combat/animation";
 import type { RingGeometry } from "@/game/combat/geometry";
 import type { combatCatalog as CombatCatalog } from "@/data/combat/catalog";
 import type { StrikePreview } from "./combat/strikePreview";
-import type { createMatch, MatchModels, ModelSwap, PreparedMatch } from "./combat/matchBootstrap";
+import {
+  buildHostCapabilityCertificate, createRuntimePerceptionPorts,
+  type createMatch, type MatchModels, type ModelSwap, type PreparedMatch,
+} from "./combat/matchBootstrap";
+import { MATCH_DEV_CPU_ENABLED, type HostCpuDiagnostic } from "./combat/matchDevSession";
+import type { OpponentControl } from "./combat/matchDevInput";
 import type { CombatModelResources } from "@/data/combat/hitRadii";
 import { MAT_HEIGHT } from "@/game/combat/location";
 
@@ -188,6 +218,16 @@ const simulationFailed = ref(false);
 const loadingMove = ref(false);
 const sandboxCount = ref(false);
 const effects = shallowRef({strikes:0,counters:0,blocks:0,cuts:0});
+const cpuGateEnabled = computed(() => MATCH_DEV_CPU_ENABLED);
+const p2Control = ref<OpponentControl>("controller2");
+const p2Difficulty = ref<CpuDifficulty>(DEFAULT_CPU_DIFFICULTY);
+const p2CpuDiag = shallowRef<HostCpuDiagnostic | null>(null);
+let cpuCoordinator: WriterCoordinator | undefined;
+let cpuController: CpuController | undefined;
+let cpuPerception: PerceptionAdapter | undefined;
+let cpuPorts: RuntimePerceptionPorts | undefined;
+let cpuCertificate: CapabilityCertificate | undefined;
+let cpuGeometry: NavigationGeometry | undefined;
 let debugScene: CombatDebugScene | undefined;
 let rendererSetup: [typeof CombatDebugScene, RingGeometry, readonly number[]] | undefined;
 const rendererError = ref("");
@@ -309,6 +349,9 @@ defineExpose(import.meta.env.DEV ? {
     radii: match.wrestlers.map(w => runModels?.radii(w.index) ?? null),
     counts: resources ? { ...resources.counts } : null,
   }),
+  getCpuDiagnostic: () => p2CpuDiag.value,
+  setP2Control: (value: string) => applyP2Control(value),
+  setP2Difficulty: (value: string) => applyP2Difficulty(value),
 } : {});
 
 function setBadge(index: number, element: Element | ComponentPublicInstance | null) {
@@ -418,9 +461,116 @@ function refresh() {
   turnOrder.value = match.lastTurnOrder.map(index => index + 1).join(" → ") || "—";
   alpha.value = clock.alpha.toFixed(2);
   rows.value = snapshot();
+  refreshP2CpuDiag();
+}
+
+function effectiveTwoLayout(): readonly [EffectiveWriter, EffectiveWriter] {
+  const second: EffectiveWriter = p2Control.value === "cpu" && cpuGateEnabled.value
+    ? Object.freeze({ kind: "cpu", difficulty: p2Difficulty.value })
+    : p2Control.value === "idle"
+      ? Object.freeze({ kind: "idle" })
+      : Object.freeze({ kind: "human", slot: 1 });
+  return [Object.freeze({ kind: "human", slot: 0 }), second];
+}
+
+function refreshP2CpuDiag() {
+  if (mode.value !== "two" || !strikePreview.value || !cpuCoordinator) {
+    p2CpuDiag.value = null;
+    return;
+  }
+  if (p2Control.value === "cpu" && cpuController) {
+    p2CpuDiag.value = cpuController.diagnostic();
+  } else {
+    p2CpuDiag.value = Object.freeze({
+      writer: p2Control.value === "idle" ? "idle" : "human",
+      preset: null, gesture: null, decisionTick: null, withheld: null, lastPad: EMPTY_PAD,
+    });
+  }
+}
+
+function retireCpu(resetSelection = true) {
+  cpuCoordinator = undefined;
+  cpuController = undefined;
+  cpuPerception = undefined;
+  cpuPorts = undefined;
+  cpuCertificate = undefined;
+  cpuGeometry = undefined;
+  if (resetSelection) {
+    p2Control.value = "controller2";
+    p2Difficulty.value = DEFAULT_CPU_DIFFICULTY;
+  }
+  p2CpuDiag.value = null;
+}
+
+function rebuildCpuCertificate() {
+  const probe = strikePreview.value;
+  if (!probe || !strikeSetup || !catalog.value || match.wrestlers.length !== 2) {
+    cpuCertificate = undefined;
+    return;
+  }
+  const [p1, p2] = match.wrestlers;
+  cpuCertificate = buildHostCapabilityCertificate(
+    { profile: p2.profile!, moveset: p2.moveset! },
+    [{ profile: p1.profile!, moveset: p1.moveset! }],
+    {
+      clips: strikeSetup.prepared.clips,
+      directed: false,
+      pinSupported: sandboxCount.value,
+      pinHoldReleaseSupported: false,
+      submissionCrawlSupported: true,
+    },
+  );
+}
+
+function applyP2Control(value: string): boolean {
+  if (mode.value !== "two" || !strikePreview.value || !cpuCoordinator || swapping.value) return false;
+  if (value !== "controller2" && value !== "idle" && value !== "cpu") return false;
+  if (value === "cpu" && !cpuGateEnabled.value) return false;
+  const previous = p2Control.value;
+  p2Control.value = value;
+  try {
+    cpuCoordinator.setWriters(effectiveTwoLayout());
+  } catch {
+    p2Control.value = previous;
+    return false;
+  }
+  refreshP2CpuDiag();
+  return true;
+}
+
+function applyP2Difficulty(value: string): boolean {
+  if (mode.value !== "two" || !strikePreview.value || !cpuCoordinator || swapping.value) return false;
+  if (!isCpuDifficulty(value)) return false;
+  const previous = p2Difficulty.value;
+  p2Difficulty.value = value;
+  if (p2Control.value === "cpu") {
+    try {
+      cpuCoordinator.setWriters(effectiveTwoLayout());
+    } catch {
+      p2Difficulty.value = previous;
+      return false;
+    }
+    cpuController?.setDifficulty(value);
+  }
+  refreshP2CpuDiag();
+  return true;
+}
+
+function changeP2Control(event: Event) {
+  const select = event.target as HTMLSelectElement;
+  if (!applyP2Control(select.value)) select.value = p2Control.value;
+}
+
+function changeP2Difficulty(event: Event) {
+  const select = event.target as HTMLSelectElement;
+  if (!applyP2Difficulty(select.value)) select.value = p2Difficulty.value;
 }
 
 function layout(): WriterLayout {
+  if (mode.value === "two" && movement.value && strikeSetup) {
+    const mapped = toRouterLayout(effectiveTwoLayout());
+    return [mapped[0] as WrestlerWriter, mapped[1] as WrestlerWriter];
+  }
   const writer = (slot: PlayerSlot) => mode.value === "single" && slot !== selected.value
     ? { kind: "idle" as const }
     : { kind: "human" as const, slot: mode.value === "single" ? 0 as const : slot };
@@ -442,6 +592,7 @@ async function changeMode(event: Event) {
   mode.value = next;
   select.blur();
   deviceNotice.value = "";
+  if (next !== "two") retireCpu(true);
   if (layout().length === participantCount) {
     inputSession.setWriters(layout());
     return;
@@ -478,6 +629,9 @@ function reset(): boolean {
     const probe = new SeededRng(matchSeed); // Validate before changing the current input route.
     const activeMotion = movement.value ? motion : undefined;
     const positions = [{ x:-110,z:110 },{ x:110,z:110 },{ x:-110,z:-110 },{ x:110,z:-110 }];
+    const useTwoCpu = mode.value === "two" && movement.value && Boolean(strikeSetup);
+    if (!useTwoCpu) retireCpu(true);
+    else if (p2Control.value === "cpu" && !cpuGateEnabled.value) p2Control.value = "controller2";
     const writers = layout();
     if (participantCount !== writers.length) {
       inputSession?.dispose();
@@ -488,11 +642,41 @@ function reset(): boolean {
     }
     inputSession.setPhase(phase.value);
     inputSession.reset();
+    let coordinator: WriterCoordinator | undefined;
+    if (useTwoCpu) {
+      cpuController = new CpuController({
+        wrestlerIndex: 1,
+        matchSeed,
+        difficulty: p2Difficulty.value,
+      });
+      coordinator = new WriterCoordinator(effectiveTwoLayout(), {
+        router: inputSession,
+        validHumanSlots: [0, 1],
+        cpuSupported: index => cpuGateEnabled.value && index === 1,
+        onInvalidate: (index, newlyAcquiredCpu, next) => {
+          if (index !== 1 || !cpuController) return;
+          if (next.kind === "cpu") {
+            cpuController.setDifficulty(next.difficulty);
+            cpuController.invalidate(newlyAcquiredCpu);
+          } else {
+            cpuController.invalidate(false);
+          }
+        },
+        onCpuTurn: (wrestler, activeMatch, difficulty) => {
+          if (!cpuController || !cpuPerception || !cpuPorts || !cpuCertificate || !cpuGeometry) return EMPTY_PAD;
+          cpuController.setDifficulty(difficulty);
+          const facts = cpuPerception.snapshotFacts(wrestler, activeMatch, cpuPorts);
+          return cpuController.step(facts, cpuCertificate, cpuGeometry);
+        },
+      });
+      cpuCoordinator = coordinator;
+    }
     const rows = writers.map((_, index) => {
       const data = catalog.value?.wrestlers[index];
       return {
         profile: data?.profile, moveset: data?.moveset, modelPath: committedModels.value[index],
-        source: inputSession.sourceFor(index as WrestlerIndex),
+        source: coordinator ? coordinator.sourceFor(index) : inputSession.sourceFor(index as WrestlerIndex),
+        control: coordinator ? coordinator.controlFor(index) : undefined,
         setup: { position: { ...positions[index], y: MAT_HEIGHT }, yaw: 0,
           speed: (data?.profile.parameters[0] ?? 2) as 1 | 2 | 3, movementStyle: 0 },
       };
@@ -505,6 +689,12 @@ function reset(): boolean {
       strikePreview.value = run.runtime;
       runModels = run.models;
       match = run.match;
+      if (useTwoCpu) {
+        cpuPerception = new PerceptionAdapter();
+        cpuPorts = createRuntimePerceptionPorts(run.runtime, null);
+        cpuGeometry = run.runtime.motion.navigationGeometry();
+        rebuildCpuCertificate();
+      }
     } else {
       const next = new Match({ seed: matchSeed, states: activeMotion?.states, animation: activeMotion });
       for (const { setup, ...row } of rows) {
@@ -611,6 +801,7 @@ watch([inspectRoster,inspectSlot],()=>{ previewRequest++; previewLoading.value=f
 function setPhase(next: MatchInputPhase) {
   phase.value = next;
   inputSession.setPhase(next);
+  if (next === "paused") cpuCoordinator?.invalidate();
   clock.reset();
   lastTime = null;
 }
@@ -629,10 +820,22 @@ function updateSimulation() {
   if (phase.value === "paused" || swapping.value || !focused || document.hidden ||
     strikePreview.value?.loadingMove || (strikePreview.value && strikePreview.value.handoff !== null) || simulationFailed.value) return;
   try {
-    const invalidated = inputSession.prepareUpdate();
-    for (const index of invalidated) match.wrestlers[index].resetInput();
-    for (const index of invalidated) strikePreview.value?.cancelPendingDecision(match.wrestlers[index], match);
-    match.update();
+    if (cpuCoordinator) {
+      cpuCoordinator.setUpdating(true);
+      try {
+        cpuCoordinator.prepareUpdate(match, (wrestler, activeMatch) => {
+          strikePreview.value?.cancelPendingDecision(wrestler, activeMatch);
+        });
+        match.update();
+      } finally {
+        cpuCoordinator.setUpdating(false);
+      }
+    } else {
+      const invalidated = inputSession.prepareUpdate();
+      for (const index of invalidated) match.wrestlers[index].resetInput();
+      for (const index of invalidated) strikePreview.value?.cancelPendingDecision(match.wrestlers[index], match);
+      match.update();
+    }
     if (strikePreview.value?.loadingMove) clock.reset();
     if (strikePreview.value && strikePreview.value.handoff !== null) setPhase("stepping");
   } catch (reason) {
@@ -645,6 +848,7 @@ function updateSimulation() {
 function step() { if (phase.value === "stepping" && !swapping.value) { updateSimulation(); refresh(); } }
 function setSandboxCount() {
   if (strikePreview.value) strikePreview.value.sandboxRefereeCount = sandboxCount.value ? 0 : null;
+  rebuildCpuCertificate();
 }
 function sandboxPin() {
   strikePreview.value?.startSandboxPin(match.wrestlers[selected.value], match);

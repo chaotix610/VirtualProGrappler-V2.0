@@ -281,9 +281,34 @@ test("runs real P1 combat, preserves neutral Idle turns and gates Controller 2 t
   await start(page);
   await button(page, /^Opponent Control/).click();
   const cpu = button(page, "CPU");
-  await expect(cpu).toBeDisabled();
-  await expect(cpu).toHaveAttribute("aria-disabled", "true");
-  expect(await page.evaluate(() => window.__matchDevTool!.setOpponent("cpu"))).toBe(false);
+  await expect(cpu).toBeEnabled();
+  await cpu.click();
+  await expect(cpu).toHaveAttribute("aria-pressed", "true");
+  const difficulty = page.getByLabel("CPU difficulty");
+  await expect(difficulty).toHaveValue("normal");
+  await difficulty.selectOption("hard");
+  await expect(difficulty).toHaveValue("hard");
+  await button(page, "Back").click();
+  await expect(button(page, /^Opponent Control/)).toContainText("CPU · Hard");
+  await start(page);
+  await expect(page.getByText("P2 · CPU · Hard")).toBeVisible();
+  const p2StartX = (await snapshots(page))!.gameplay!.participants[1].spatial.x;
+  await expect.poll(async () => {
+    const view = (await snapshots(page))!;
+    return Math.abs(view.gameplay!.participants[1].spatial.x - p2StartX) > 10 || view.gameplay!.participants[1].state.leaf !== 1;
+  }).toBe(true);
+  expect((await snapshots(page))?.cpu).toMatchObject({ writer: "cpu", preset: "hard" });
+  expect((await snapshots(page))?.screen).toBe("running");
+
+  // Reset match restores P2 to Idle and Normal difficulty.
+  await start(page);
+  await button(page, "Reset match").click();
+  expect((await snapshots(page))?.opponent).toBe("idle");
+  expect((await snapshots(page))?.difficulty).toBe("normal");
+  expect(await tick(page)).toBe(0);
+
+  await start(page);
+  await button(page, /^Opponent Control/).click();
   await button(page, "Controller 2").click();
   await expect(page.getByRole("status").filter({ hasText: "Unassigned" })).toBeVisible();
   const select = page.getByLabel("P2 device");
@@ -330,6 +355,7 @@ test("freezes gameplay at Start and keeps HUD, all developer panels and both aud
   await launch(page);
   await expect(page.getByRole("meter", { name: "AUSTIN Spirit / Attitude" })).toHaveAttribute("value", "50");
   await expect(page.getByRole("meter", { name: "AKI MAN Spirit / Attitude" })).toHaveAttribute("value", "50");
+  await expect(page.getByLabel("Match clock")).toContainText(/\d{2}:\d{2}/);
   await page.keyboard.down("Escape");
   await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[0].state.leaf,
     { intervals: [5, 10, 20] }).toBe(34);
@@ -364,11 +390,14 @@ test("freezes gameplay at Start and keeps HUD, all developer panels and both aud
   await expect(fixture).toContainText("raw_is_war");
   await expect(fixture).toContainText("steve-austin");
   await expect(fixture).toContainText("157");
-  await expect(fixture).toContainText("367");
+  await expect(fixture).toContainText("391");
   await expect(fixture).toContainText("Normalized per model · 0.01 m/unit");
   await expect(fixture).toContainText(austinModelPath);
   await expect(fixture).toContainText(akiModelPath);
   await expect(fixture).not.toContainText("aki_man_2x");
+  const refereePanel = page.getByRole("region", { name: "Timers & Referee" });
+  await expect(refereePanel).toContainText('"phase": "active"');
+  await expect(refereePanel).toContainText('"elapsedActiveTicks"');
   checkErrors();
 });
 
@@ -416,6 +445,7 @@ test("commits authored pinfall and submission results, prefers named gaps and re
   expect((await snapshots(page))?.presentation).toMatchObject({ hud: false, outputs: ["Clock"] });
 
   await start(page);
+  await button(page, /^HUD/).click();
   await button(page, "Reset match").click();
   await root(page).evaluate(element => {
     const { match, runtime } = (element as MatchElement).__vueParentComponent.setupState.session.run;
@@ -451,6 +481,9 @@ test("commits authored pinfall and submission results, prefers named gaps and re
   for (const [ordinal, count] of [[29, 0], [30, 1], [59, 1], [60, 2], [89, 2]]) {
     await advance(page, ordinal - (await pin())!.holdOrdinal);
     expect(await pin()).toMatchObject({ holdOrdinal: ordinal, lastRefereeCount: count });
+    if (count > 0) {
+      await expect(page.locator("[data-callout='pin']")).toContainText(`Pin count · ${count}`);
+    }
     if (ordinal === 30) {
       await start(page);
       const frozen = await snapshots(page);
@@ -489,12 +522,14 @@ test("commits authored pinfall and submission results, prefers named gaps and re
       runtime.condition.set(receiver, { health: 20, joints: [0, 0, 0, 0, 0] });
       if (!runtime.mat.startSubmission(actor, continuation, actor, receiver, match)) throw new Error("Submission setup failed");
       if (competingGap) {
-        const { director } = match as unknown as { director: { afterWrestlers?(match: Match): void } };
-        director.afterWrestlers = () => {
-          if (runtime.mat.submissionSnapshot(receiver)?.phase !== "defeat") return;
-          // Simulate an unreviewed continuation reported during the same source tick.
-          const unresolved = { ...continuation, master: { ...continuation.master, receiverFile: -1 } };
-          runtime.mat.startSubmission(actor, unresolved, actor, receiver, match);
+        const readGap = runtime.namedGap.bind(runtime);
+        runtime.namedGap = () => {
+          if (!readGap() && runtime.mat.submissionSnapshot(receiver)?.phase === "defeat") {
+            // Simulate an unreviewed continuation reported during the same source tick.
+            const unresolved = { ...continuation, master: { ...continuation.master, receiverFile: -1 } };
+            runtime.mat.startSubmission(actor, unresolved, actor, receiver, match);
+          }
+          return readGap();
         };
       }
     }, gap);

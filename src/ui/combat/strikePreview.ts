@@ -13,7 +13,7 @@ import { CombatCondition, type ConfirmedHitEvent } from "@/game/combat/condition
 import { CombatTimers } from "@/game/combat/combatTimers";
 import type { Engagement } from "@/game/combat/Engagement";
 import { apronHold, apronLockupPosition, clampLockupTravel, cornerLockupPosition, frontLockupPosition, grabContacts, inRingHold } from "@/game/combat/frontLockup";
-import { angleDifference, bearing, distance } from "@/game/combat/geometry";
+import { angleDifference, bearing, distance, heading } from "@/game/combat/geometry";
 import { Grapples } from "@/game/combat/grapples";
 import type { HoldBits } from "@/game/combat/grapples";
 import { lockupPick } from "@/game/combat/grappleRules";
@@ -41,7 +41,7 @@ import { clipDefinition, clipGap } from "@/data/combat/animations";
 import { frontGrappleClips } from "@/data/combat/frontGrappleClips";
 import type { FrontClipGap } from "@/data/combat/frontGrappleClips";
 import { groundGrappleClips } from "@/data/combat/groundGrappleClips";
-import { groundSetupPlayback, matReleasePlayback, pinCoverPlayback, rolloverPlayback } from "@/data/combat/matPlayback";
+import { directedMatReleasePlayback, groundDragPlayback, groundSetupPlayback, matReleasePlayback, pinCoverPlayback, rolloverPlayback } from "@/data/combat/matPlayback";
 import type { ActiveMoveIdentity } from "@/data/combat/types";
 import { movementData, ringGeometry } from "@/data/combat/movement";
 
@@ -70,6 +70,15 @@ export interface StrikePreviewHooks {
   readonly onEffect?: (effect: CombatEffect) => void;
   readonly refereeCount?: MatOptions["refereeCount"];
   readonly onDefeat?: MatOptions["onDefeat"];
+  readonly pinAllowed?: MatOptions["pinAllowed"];
+  readonly submissionAllowed?: MatOptions["submissionAllowed"];
+  readonly ropeBreakEnabled?: MatOptions["ropeBreakEnabled"];
+  readonly releasePlayback?: MatOptions["releasePlayback"];
+  /** DIR-D1: use directedMatReleasePlayback when releasePlayback is omitted. */
+  readonly directed?: boolean;
+  readonly groundDrag?: MatOptions["groundDrag"];
+  readonly submissionCrawl?: MatOptions["submissionCrawl"];
+  readonly onGap?: (gap: CombatGap) => void;
 }
 
 interface ClipFailure {
@@ -95,6 +104,19 @@ function clipPath(file: number): string | null {
   return clipGap(file) ? null : clipDefinition(file).path;
 }
 
+function atHead(actor: Wrestler, target: Wrestler): boolean {
+  const actorPelvis = actor.body!.pelvis;
+  const joints = target.body!.joints;
+  const head = joints[4];
+  const feet = { x: (joints[7].x + joints[14].x) / 2, z: (joints[7].z + joints[14].z) / 2 };
+  const dHead = distance(actorPelvis, head);
+  const dFeet = distance(actorPelvis, feet);
+  if (Math.abs(dHead - dFeet) > 1e-6) return dHead < dFeet;
+  const forward = heading(target.body!.yaw);
+  const targetPelvis = target.body!.pelvis;
+  return (actorPelvis.x - targetPelvis.x) * forward.x + (actorPelvis.z - targetPelvis.z) * forward.z >= 0;
+}
+
 /** Development probe for live combat; pauses at missing move and state selectors. */
 export class StrikePreview {
   readonly spirit:CombatSpirit;
@@ -110,6 +132,7 @@ export class StrikePreview {
   readonly mat:Mat;
   readonly positionPairs: PositionPairs;
   readonly turnbuckle: Turnbuckle;
+  readonly directed: boolean;
   handoff:number|null=null;
   handoffState:number|null=null;
   nextSlot:number|null=null;
@@ -120,6 +143,7 @@ export class StrikePreview {
   blockEffects=0;
   freshCuts=0;
   sandboxRefereeCount:RefereeCount|null=null;
+  private readonly onGap?: (gap: CombatGap) => void;
   private hitKind: HitKind = "wrench";
   private gap: CombatGap | null = null;
   private readonly clipFailures = new WeakMap<object, ClipFailure>();
@@ -141,6 +165,8 @@ export class StrikePreview {
     },
     hooks: StrikePreviewHooks = {},
   ) {
+    this.directed = Boolean(hooks.directed);
+    this.onGap = hooks.onGap;
     this.spirit=new CombatSpirit();
     this.condition=new CombatCondition({
       spirit:this.spirit,
@@ -262,12 +288,19 @@ export class StrikePreview {
       walls:ringGeometry.walls,
       refereeCount:hooks.refereeCount ?? (()=>this.sandboxRefereeCount),
       onDefeat:hooks.onDefeat,
+      pinAllowed:hooks.pinAllowed,
+      submissionAllowed:hooks.submissionAllowed,
+      ropeBreakEnabled:hooks.ropeBreakEnabled,
       pinPlayback:(actor,receiver,_match,manual)=>pinCoverPlayback(actor,receiver,manual),
-      releasePlayback:matReleasePlayback,
-      submissionCrawl:()=>null,
+      releasePlayback:hooks.releasePlayback ?? (hooks.directed ? directedMatReleasePlayback : matReleasePlayback),
+      // UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D7
+      submissionCrawl:hooks.submissionCrawl ?? (()=>false),
       groundSetup:(_actor,receiver)=>groundSetupPlayback(receiver),
       groundMoveResources:(pair,owner,attack)=>this.preflightGroundMove(pair,owner,attack),
-      groundDrag:()=>null,
+      // UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1
+      groundDrag:hooks.groundDrag ?? (pair=>groundDragPlayback(
+        pair.actor,pair.receiver,this.mat.groundSnapshot(pair.actor)?.atHead ?? atHead(pair.actor,pair.receiver),
+      )),
       rollover:rolloverPlayback,
       onHoldDamage:()=>{this.wrenchEffects++;},
       onNextSlot:slot=>{this.nextSlot=slot;},
@@ -476,9 +509,18 @@ export class StrikePreview {
     return false;
   }
 
+  selectionPending(w: Wrestler): boolean {
+    return (w.state === STATE.WEAK_STRIKE && this.combat.strikes.isPending(w))
+      || (w.state === STATE.GRAPPLE_ATTEMPT && this.grapples.grabAttempt(w)?.strong === null);
+  }
+
+  submissionNoCrawl(pair: Engagement): boolean | null {
+    const move = this.mat.activeMove(pair.actor);
+    return move && move.record !== null ? (combatCatalog.records.get(move.record)?.noCrawlToTheRopes ?? false) : null;
+  }
+
   cancelPendingDecision(w: Wrestler, match: Match): void {
-    if ((w.state === STATE.WEAK_STRIKE && this.combat.strikes.isPending(w)) ||
-      (w.state === STATE.GRAPPLE_ATTEMPT && this.grapples.grabAttempt(w)?.strong === null)) {
+    if (this.selectionPending(w)) {
       match.setState(w, STATE.STANDING);
     }
   }
@@ -584,6 +626,7 @@ export class StrikePreview {
       dependency: failure?.dependency ?? reason?.replace(/^Missing /, "") ?? null,
       error: failure?.error ?? null,
     });
+    this.onGap?.(this.gap);
   }
   private matGap(w:Wrestler,match:Match,gap:string):void {
     // Let an already-armed automatic strike resolve before pausing its target's missing selector.

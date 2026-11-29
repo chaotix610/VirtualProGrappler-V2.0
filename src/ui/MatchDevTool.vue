@@ -3,11 +3,12 @@
     <canvas ref="canvas" class="match-canvas" aria-label="RAW is WAR match" />
 
     <div v-if="view.gameplay" class="match-interface" :inert="view.screen !== 'running'">
-      <MatchParticipantHud v-if="view.presentation.hud" :participants="view.gameplay.participants" />
+      <MatchParticipantHud v-if="view.presentation.hud" :participants="view.gameplay.participants" :director="view.director" />
       <div class="match-tools">
         <button v-if="view.screen === 'running'" ref="pauseButton" @click="session.pause()">Pause</button>
         <p v-if="view.blockReason === 'Loading selected animation'" role="status">Loading selected animation…</p>
         <p v-if="view.opponent === 'controller2'" class="controller-status">P2 · {{ describeDevice(devices.slots[1]) }}</p>
+        <p v-else-if="view.opponent === 'cpu'" class="controller-status">P2 · CPU · {{ difficultyLabel(view.difficulty) }}</p>
       </div>
     </div>
     <div v-if="view.gameplay && view.presentation.outputs.length" class="outputs-position" :inert="view.screen !== 'running'">
@@ -22,9 +23,15 @@
           <h1 id="match-dialog-title" :role="view.screen === 'loading' ? 'status' : undefined">{{ screenTitle }}</h1>
           <p v-if="view.screen === 'error'" role="alert" class="diagnostic">{{ view.error }}</p>
           <dl v-if="view.result">
-            <dt>Kind</dt><dd>{{ view.result.kind === 'pinfall' ? 'Pinfall' : 'Submission' }}</dd>
-            <dt>Winner</dt><dd>{{ view.result.winnerName }}</dd>
-            <dt>Loser</dt><dd>{{ view.result.loserName }}</dd>
+            <dt>Kind</dt><dd>{{ finishKindLabel(view.result.kind) }}</dd>
+            <template v-if="view.result.winnerName !== null && view.result.loserName !== null">
+              <dt>Winner</dt><dd>{{ view.result.winnerName }}</dd>
+              <dt>Loser</dt><dd>{{ view.result.loserName }}</dd>
+            </template>
+            <template v-else>
+              <dt>Draw</dt><dd>{{ drawReasonLabel(view.result.drawReason) }}</dd>
+            </template>
+            <dt>Time</dt><dd>{{ view.result.clock }}</dd>
             <dt>Tick</dt><dd>{{ view.result.tick }}</dd>
           </dl>
           <template v-if="view.diagnostic">
@@ -65,6 +72,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch 
 import { acquireAudioLease } from "@/audio/menuAudio";
 import { inputRouter, type RoutedMenuInput } from "@/game/InputRouter";
 import { isMenuDown, isMenuUp } from "@/game/VirtualController";
+import type { CpuDifficulty } from "@/game/combat/cpu/types";
+import type { DrawReason, MatchFinish } from "@/game/combat/director/types";
 import type { CombatModelResources } from "@/data/combat/hitRadii";
 import type { MatchArenaScene } from "@/renderer/MatchArenaScene";
 import MatchDevPause from "./combat/MatchDevPause.vue";
@@ -82,6 +91,7 @@ declare global {
       fixture: () => FixtureSnapshot | null;
       renderer: () => RendererReadback;
       setOpponent: (mode: string) => boolean;
+      setDifficulty: (difficulty: string) => boolean;
     };
   }
 }
@@ -107,10 +117,27 @@ let focused = true;
 
 const session = new MatchDevSession({
   router: inputRouter, audio, changed: () => { view.value = session.snapshot(); },
-  render: ({ match }, alpha) => renderer?.render(match.wrestlers, alpha),
+  render: ({ match }, alpha, poseOverrides) => renderer?.render(match.wrestlers, alpha, poseOverrides),
   menuInput: onMenuInput,
 });
 const view = shallowRef(session.snapshot());
+
+const finishLabels: Record<MatchFinish, string> = {
+  pinfall: "Pinfall",
+  submission: "Submission",
+  ko: "KO",
+  count_out: "Count-out",
+  time_limit: "Time limit",
+};
+const drawLabels: Record<DrawReason, string> = {
+  double_ko: "Double KO",
+  double_count_out: "Double count-out",
+  time_limit: "Time limit draw",
+};
+const difficultyLabels: Record<CpuDifficulty, string> = { easy: "Easy", normal: "Normal", hard: "Hard" };
+const finishKindLabel = (kind: MatchFinish) => finishLabels[kind];
+const drawReasonLabel = (reason: DrawReason | null) => (reason ? drawLabels[reason] : "Draw");
+const difficultyLabel = (difficulty: CpuDifficulty) => difficultyLabels[difficulty];
 
 const screenTitle = computed(() => ({
   loading: "Loading match…", error: "Match unavailable", result: "Development result", gap: "Named gap",
@@ -278,6 +305,7 @@ const readback = {
   snapshot: () => session.snapshot(), fixture: () => fixtureDetails.value,
   renderer: () => renderer?.developmentReadback(),
   setOpponent: (mode: string) => session.setOpponent(mode),
+  setDifficulty: (difficulty: string) => session.setDifficulty(difficulty),
 };
 
 onMounted(() => {

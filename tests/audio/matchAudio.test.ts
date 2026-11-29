@@ -198,3 +198,53 @@ it("can retry a failed decode without stacking loops", async () => {
   expect(context.loops).toHaveLength(1);
   match.release();
 });
+
+it("plays typed Director bell, pin_count, outside_count, and result cues under SFX/mute controls without affecting BGM or menu cues", async () => {
+  const lease = audio.acquireAudioLease("match", { sfx: true, bgm: true });
+  await lease.start();
+  expect(context.loops).toHaveLength(1);
+
+  // Bell, pin counts 1/2/3, outside counts, decisive result, and draw result each emit distinct tone sequences.
+  lease.playDirectorCue?.({ kind: "bell", generation: 1, tick: 0 });
+  const afterBell = context.tones.length;
+  expect(afterBell).toBeGreaterThan(0);
+
+  lease.playDirectorCue?.({ kind: "pin_count", generation: 1, tick: 30, count: 1, sequence: 1, actorIndex: 0, targetIndex: 1 });
+  lease.playDirectorCue?.({ kind: "pin_count", generation: 1, tick: 60, count: 2, sequence: 1, actorIndex: 0, targetIndex: 1 });
+  lease.playDirectorCue?.({ kind: "pin_count", generation: 1, tick: 90, count: 3, sequence: 1, actorIndex: 0, targetIndex: 1 });
+  const afterPins = context.tones.length;
+  expect(afterPins).toBeGreaterThan(afterBell);
+
+  lease.playDirectorCue?.({ kind: "outside_count", generation: 1, tick: 120, count: 5, sequence: 1 });
+  lease.playDirectorCue?.({ kind: "outside_count", generation: 1, tick: 300, count: 10, sequence: 1 });
+  lease.playDirectorCue?.({
+    kind: "result", generation: 1, tick: 300,
+    result: { kind: "count_out", winner: 0, loser: 1, drawReason: null, tick: 300, elapsedActiveTicks: 301 },
+  });
+  lease.playDirectorCue?.({
+    kind: "result", generation: 1, tick: 1800,
+    result: { kind: "time_limit", winner: null, loser: null, drawReason: "time_limit", tick: 1800, elapsedActiveTicks: 1800 },
+  });
+  const afterOfficial = context.tones.length;
+  expect(afterOfficial).toBeGreaterThan(afterPins);
+
+  // Menu cue lives in its own bucket and survives clearMatchCues().
+  lease.playMenuCue("select");
+  const menuTone = context.tones[context.tones.length - 1];
+  lease.clearMatchCues?.();
+  expect(context.tones.slice(0, afterOfficial).every(tone => tone.disconnect.mock.calls.length === 1)).toBe(true);
+  expect(menuTone.disconnect).not.toHaveBeenCalled();
+  expect(context.loops[0].stop).not.toHaveBeenCalled();
+
+  // SFX toggle off and master mute silence Director cues while leaving BGM loop intact.
+  const beforeMuted = context.tones.length;
+  lease.setSfxEnabled(false);
+  lease.playDirectorCue?.({ kind: "bell", generation: 2, tick: 0 });
+  expect(context.tones.length).toBe(beforeMuted);
+  lease.setSfxEnabled(true);
+  audio.setMenuAudioMuted(true);
+  lease.playDirectorCue?.({ kind: "bell", generation: 2, tick: 1 });
+  expect(context.tones.length).toBe(beforeMuted);
+  audio.setMenuAudioMuted(false);
+  lease.release();
+});

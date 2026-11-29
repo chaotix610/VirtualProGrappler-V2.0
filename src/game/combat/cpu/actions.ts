@@ -425,16 +425,29 @@ export function legalActions(facts: PerceptionFacts, certificate: CapabilityCert
       const atHead = resolveAtHead(self, focus);
       const opener = certificate.groundOpeners.find(entry => entry.atHead === atHead
         && entry.faceDown === focus.posture.faceDown && entry.sitting === focus.posture.sitting);
-      if (opener) actions.push(action(`ground:${opener.slot}`, "ground", gesture("tap", BUTTON.A), [opener.slot], "ground:opener", [1, 70]));
+      const otherEndCertified = certificate.groundOpeners.some(entry => entry.atHead === !atHead
+        && entry.faceDown === focus.posture.faceDown && entry.sitting === focus.posture.sitting);
+      // Same-tick faceFocus rotates self.pelvis slightly before Mat.resolveAtHead runs; when only
+      // one end is certified for this posture, require a clear head/feet margin so it cannot flip.
+      const clearEndMargin = otherEndCertified || !focus.head || !focus.feet || Math.abs(
+        Math.hypot(self.pelvis.x - focus.head.x, self.pelvis.z - focus.head.z)
+        - Math.hypot(self.pelvis.x - focus.feet.x, self.pelvis.z - focus.feet.z),
+      ) > 12;
+      if (opener && clearEndMargin) {
+        actions.push(action(`ground:${opener.slot}`, "ground", gesture("tap", BUTTON.A), [opener.slot], "ground:opener", [1, 70]));
+      }
       if (certificate.rollover && !focus.posture.sitting) {
         actions.push(action("rollover", "rollover", gesture("tap", BUTTON.C_LEFT), [54], "ground:rollover", [1, 54]));
       }
     } else if (!focus.posture.lying && !targetBlocked) {
       if (spacing.distance <= GRAB_REACH && Math.abs(spacing.facingError) <= GRAB_AIM_DEGREES) {
         if (self.surface === "ring" && focus.surface === "ring") {
-          const variant: LockupVariant = focus.leaf === 24 ? (spacing.facingSide === "back" ? "backCorner" : "corner")
-            : spacing.facingSide === "back" ? "back" : "front";
-          if (certificate.grabs[variant]) {
+          // frontLockup.ts enters front corner lock-up (11913/11914) for both ROPE_LEAN (23)
+          // and front CORNER_STUCK (24); STAGGERING (53) can also land in 23/24 during state 80.
+          const variant: LockupVariant = focus.leaf === 23 ? "corner"
+            : focus.leaf === 24 ? (spacing.facingSide === "back" ? "backCorner" : "corner")
+              : spacing.facingSide === "back" ? "back" : "front";
+          if (certificate.grabs[variant] && (focus.leaf !== 53 || certificate.grabs.corner)) {
             actions.push(action(`grab:${variant}:weak`, "grapple", gesture("tap", BUTTON.A), [80], `grab:${variant}`, GRAB_PROGRESS, "weak"));
             actions.push(action(`grab:${variant}:strong`, "grapple", gesture("hold", BUTTON.A), [80], `grab:${variant}`, GRAB_PROGRESS, "strong"));
           }
