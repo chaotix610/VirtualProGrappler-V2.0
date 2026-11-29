@@ -191,6 +191,7 @@ export class SaveCoordinator {
       if (!this.workspace.value) throw new Error("Saves have not loaded yet.");
       const current = this.workspace.value;
       const next = copy(current);
+      const originalSaves = new Set(next.saves);
       const settings = this.pendingSettings;
       const drafts = new Map(this.pendingDrafts);
       const deferred = this.applyPending(next, settings, drafts);
@@ -215,12 +216,18 @@ export class SaveCoordinator {
         for (const id of this.memoryImages.keys()) if (!kept.has(id)) this.memoryImages.delete(id);
       }
       if (this.pendingSettings === settings) this.pendingSettings = null;
-      for (const [id, value] of drafts) {
-        if (!deferred.has(id) && this.pendingDrafts.get(id)?.sequence === value.sequence) this.pendingDrafts.delete(id);
+      const retainedSaveIds = new Set(next.saves.filter(save => originalSaves.has(save)).map(save => save.id));
+      for (const [id, pending] of this.pendingDrafts) {
+        // Delete and Replace Save explicitly discard drafts owned by the prior record.
+        if (!retainedSaveIds.has(id) || (!deferred.has(id) && drafts.get(id)?.sequence === pending.sequence)) {
+          this.pendingDrafts.delete(id);
+        }
       }
       this.status.unsaved = !!this.pendingSettings || !!this.pendingDrafts.size;
-      this.status.error = this.hasDraftWaitingForSpace(next) ? DRAFT_CAPACITY_NOTICE : "";
+      const waitingForSpace = this.hasDraftWaitingForSpace(next);
+      this.status.error = waitingForSpace ? DRAFT_CAPACITY_NOTICE : "";
       this.publish(next);
+      if (deferred.size && this.pendingDrafts.size && !waitingForSpace) this.schedule();
     }).catch((error) => { this.status.error = message(error); throw error; }).finally(() => { this.status.pending--; });
     this.tail = operation.catch(() => {});
     return operation;

@@ -127,7 +127,7 @@ describe("settings migration and save validation", () => {
 });
 
 describe("ordered save coordinator", () => {
-  it("keeps a late recovery draft pending at capacity while committing other writes", async () => {
+  it.each(["free space", "delete the save", "replace the save"] as const)("handles a late recovery draft at capacity when you %s", async action => {
     const { c, repository } = coordinator();
     const { workspace } = firstWorkspace();
     const save = workspace.saves[0];
@@ -167,10 +167,20 @@ describe("ordered save coordinator", () => {
     expect(backupFileCount(snapshot.save)).toBe(LIMITS.entries);
     expect(snapshot.save.drafts).toEqual([]);
 
-    await c.deleteArena(save.arenas[0].id);
+    if (action === "free space") {
+      await c.deleteArena(save.arenas[0].id);
+    } else if (action === "delete the save") {
+      await c.createSave("Another save");
+      await c.deleteSave(save.id);
+    } else {
+      const spare = firstWorkspace().workspace;
+      await c.restore({ save: spare.saves[0], settings: spare.settings, settingsRevision: 0, images: new Map() }, {
+        replace: true, settings: false, exportedAt: spare.saves[0].updatedAt,
+      });
+    }
     await c.flush();
-    expect(c.activeSave.drafts).toEqual([late]);
-    expect(backupFileCount(c.activeSave)).toBe(LIMITS.entries);
+    expect(c.activeSave.drafts).toEqual(action === "free space" ? [late] : []);
+    expect(backupFileCount(c.activeSave)).toBe(action === "free space" ? LIMITS.entries : 10);
     expect(c.status.unsaved).toBe(false);
   });
 
