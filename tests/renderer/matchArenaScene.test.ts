@@ -332,11 +332,19 @@ it("renders a detached slot-235 winner pose override without mutating simulation
     for (let i = 0; i < Math.min(12, presentation!.duration); i++) presentation!.step();
 
     await arena.load();
-    arena.render(wrestlers, 1, presentation!.overrideMap(1));
-    const views = arena.developmentReadback()!.inspect();
+    const dev = arena.developmentReadback()!;
+    expect(dev.blendTicks()).toBe(3);
+    arena.render(wrestlers, 1, undefined, 10);
+    // Switching into a detached slot-235 pose override resets blend on the overridden slot so it renders exact.
+    arena.render(wrestlers, 1, presentation!.overrideMap(1), 11);
+    const views = dev.inspect();
     const detachedHead = presentation!.detached.body!.pose[4];
     const renderedHead = views[0].joints[4];
     expect(Math.hypot(renderedHead[0] * 100 - detachedHead.x, renderedHead[1] * 100 - detachedHead.y, renderedHead[2] * 100 - detachedHead.z)).toBeLessThan(0.01);
+    expect(views[0].blending).toBe(false);
+    dev.setBlendTicks(0);
+    expect(arena.blendTicks).toBe(0);
+    dev.resetBlend();
 
     // Simulation body remained 100% untouched.
     expect(wrestlers[0].body!.position).toEqual(simPosBefore);

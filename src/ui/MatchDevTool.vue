@@ -107,6 +107,7 @@ const signalController = new AbortController();
 const assetController = new AbortController();
 const audio = acquireAudioLease("match", { sfx: true, bgm: true });
 let renderer: MatchArenaScene | undefined;
+let renderedMatch: object | undefined;
 /** Tool-session GLB bytes and normalized radii, shared by the numeric reader and the scene (CHAR-D2). */
 let models: CombatModelResources | undefined;
 let appliedPresentation: ReturnType<MatchDevSession["snapshot"]>["presentation"] | undefined;
@@ -117,7 +118,11 @@ let focused = true;
 
 const session = new MatchDevSession({
   router: inputRouter, audio, changed: () => { view.value = session.snapshot(); },
-  render: ({ match }, alpha, poseOverrides) => renderer?.render(match.wrestlers, alpha, poseOverrides),
+  render: ({ match }, alpha, poseOverrides) => {
+    if (renderedMatch && renderedMatch !== match) renderer?.resetBlend();
+    renderedMatch = match;
+    renderer?.render(match.wrestlers, alpha, poseOverrides, match.tick);
+  },
   menuInput: onMenuInput,
 });
 const view = shallowRef(session.snapshot());

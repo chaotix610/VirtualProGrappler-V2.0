@@ -50,6 +50,8 @@ export class MatchArenaScene {
   private orbitEnabled = false;
   private ready = false;
   private disposed = false;
+  private lastTick?: number;
+  private readonly overrideSlots = new Set<number>();
   overlays: MatchArenaOverlays = { skeleton: false, hitBounds: false, focus: false, floorWalls: false };
 
   constructor(
@@ -108,6 +110,18 @@ export class MatchArenaScene {
 
   setHitRadii(index: number, radii: readonly number[] | undefined): void { this.characters.setHitRadii(index, radii); }
 
+  get blendTicks(): number { return this.characters.blendTicks; }
+  setBlendTicks(ticks: number): void { this.characters.setBlendTicks(ticks); }
+  resetBlend(index?: number): void {
+    this.characters.resetBlend(index);
+    if (index === undefined) {
+      this.lastTick = undefined;
+      this.overrideSlots.clear();
+    } else {
+      this.overrideSlots.delete(index);
+    }
+  }
+
   setCameraPreset(mode: MatchCameraMode): void {
     this.cameraMode = mode;
     const { target, alpha, beta, radius } = this.preset.camera[mode];
@@ -131,22 +145,46 @@ export class MatchArenaScene {
     }
   }
 
-  render(wrestlers: readonly Wrestler[], alpha: number, poseOverrides?: ReadonlyMap<number, MatchPoseOverride>): void {
+  render(
+    wrestlers: readonly Wrestler[],
+    alpha: number,
+    poseOverrides?: ReadonlyMap<number, MatchPoseOverride>,
+    tick?: number,
+  ): void {
     if (!this.ready || this.disposed) return;
+    if (tick !== undefined && this.lastTick !== undefined && tick < this.lastTick) {
+      this.characters.resetBlend();
+      this.overrideSlots.clear();
+    }
+    this.lastTick = tick;
     this.characters.overlays = this.overlays;
-    const effective = poseOverrides && poseOverrides.size > 0
+    const hasOverrides = Boolean(poseOverrides && poseOverrides.size > 0);
+    for (const previousIndex of [...this.overrideSlots]) {
+      if (!poseOverrides?.has(previousIndex)) {
+        this.characters.resetBlend(previousIndex);
+        this.overrideSlots.delete(previousIndex);
+      }
+    }
+    const effective = hasOverrides
       ? wrestlers.map(w => {
-        const override = poseOverrides.get(w.index);
-        return override ? { wrestler: override.wrestler, alpha: override.alpha ?? alpha } : { wrestler: w, alpha };
+        const override = poseOverrides!.get(w.index);
+        if (override) {
+          if (!this.overrideSlots.has(w.index)) {
+            this.characters.resetBlend(w.index);
+            this.overrideSlots.add(w.index);
+          }
+          return { wrestler: override.wrestler, alpha: override.alpha ?? alpha, overridden: true };
+        }
+        return { wrestler: w, alpha, overridden: false };
       })
       : null;
     if (!effective) {
-      this.characters.applyPoses(wrestlers, alpha);
+      this.characters.applyPoses(wrestlers, alpha, tick);
     } else {
-      const base = effective.filter(entry => entry.alpha === alpha).map(entry => entry.wrestler);
-      if (base.length) this.characters.applyPoses(base, alpha);
+      const regular = effective.filter(entry => !entry.overridden).map(entry => entry.wrestler);
+      if (regular.length) this.characters.applyPoses(regular, alpha, tick);
       for (const entry of effective) {
-        if (entry.alpha !== alpha) this.characters.applyPoses([entry.wrestler], entry.alpha);
+        if (entry.overridden) this.characters.applyPoses([entry.wrestler], entry.alpha);
       }
     }
     if (!this.orbitEnabled) {
@@ -182,6 +220,9 @@ export class MatchArenaScene {
     return {
       whenReadyAsync: () => this.load(),
       inspect: (includeBounds = false) => this.characters.inspect(includeBounds),
+      blendTicks: () => this.characters.blendTicks,
+      setBlendTicks: (ticks: number) => this.setBlendTicks(ticks),
+      resetBlend: (index?: number) => this.resetBlend(index),
       inspectArena: () => ({
         ready: this.ready, rightHanded: this.scene.useRightHandedSystem,
         preset: this.preset.id, lightingPreset: this.preset.lighting.id,
