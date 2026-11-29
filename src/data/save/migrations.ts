@@ -7,8 +7,9 @@
  */
 import { AUDIO_STORAGE_KEY } from "../../audio/menuAudio";
 import { PAD_CONTROLS, STORAGE_KEY, defaultMapping, defaultPlayerMappings, type ControlMapping } from "../controls";
+import { emptyProgress } from "./progress";
 import { WORKSPACE_VERSION, copy, newSave, type GlobalSettings, type Workspace } from "./types";
-import { validateSettings, validateWorkspace, validateWorkspaceV1, validateWorkspaceV2 } from "./validation";
+import { validateSettings, validateWorkspace, validateWorkspaceV1, validateWorkspaceV2, validateWorkspaceV3 } from "./validation";
 
 export function defaultSettings(): GlobalSettings {
   return { controls: defaultPlayerMappings(), audio: { muted: false, volume: 0.5 }, preferences: { remindOnExit: true } };
@@ -52,26 +53,38 @@ export function firstWorkspace(storage?: Pick<Storage, "getItem"> | null): { wor
   return { workspace: { schemaVersion: WORKSPACE_VERSION, revision: 0, activeSaveId: save.id, settingsRevision: 0, settings, legacyMigrated: true, saves: [save] }, warnings };
 }
 
-/** Migrate the frozen single-profile workspaces in order. */
+/** Migrate frozen historical workspaces step by step to the current version. */
 export function migrateWorkspace(value: unknown): Workspace {
   const version = value && typeof value === "object" ? (value as { schemaVersion?: unknown }).schemaVersion : undefined;
   if (version === WORKSPACE_VERSION) return copy(value as Workspace);
-  if (version !== 1 && version !== 2) throw new Error("Unsupported local save version.");
-  if (version === 1) validateWorkspaceV1(value);
-
-  const previous = copy(value) as Omit<Workspace, "schemaVersion" | "settings"> & {
-    schemaVersion: number;
-    settings: Omit<GlobalSettings, "controls"> & { controls: ControlMapping };
-  };
-  if (version === 1) {
-    previous.schemaVersion = 2;
-    for (const save of previous.saves) save.images = [];
+  if (version !== 1 && version !== 2 && version !== 3) {
+    throw new Error(`Unsupported local save version (${String(version)}). Update the application before opening this local save.`);
   }
-  validateWorkspaceV2(previous);
-  const workspace: Workspace = {
-    ...previous, schemaVersion: WORKSPACE_VERSION,
-    settings: { ...previous.settings, controls: defaultPlayerMappings(previous.settings.controls) },
-  };
+
+  let current = copy(value) as Record<string, unknown>;
+  if (current.schemaVersion === 1) {
+    validateWorkspaceV1(current);
+    const saves = current.saves as Array<Record<string, unknown>>;
+    for (const save of saves) save.images = [];
+    current.schemaVersion = 2;
+  }
+  if (current.schemaVersion === 2) {
+    validateWorkspaceV2(current);
+    const settings = current.settings as Omit<GlobalSettings, "controls"> & { controls: ControlMapping };
+    current = {
+      ...current,
+      schemaVersion: 3,
+      settings: { ...settings, controls: defaultPlayerMappings(settings.controls) },
+    };
+  }
+  if (current.schemaVersion === 3) {
+    validateWorkspaceV3(current);
+    const saves = current.saves as Array<Record<string, unknown>>;
+    for (const save of saves) save.progress = emptyProgress();
+    current.schemaVersion = WORKSPACE_VERSION;
+  }
+
+  const workspace = current as unknown as Workspace;
   validateWorkspace(workspace);
   return workspace;
 }

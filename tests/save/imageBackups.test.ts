@@ -10,6 +10,7 @@ import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { encodeBackup, decodeBackup } from "../../src/data/save/archive";
 import { firstWorkspace } from "../../src/data/save/migrations";
+import { emptyProgress } from "../../src/data/save/progress";
 import { LIMITS, type BackupSnapshot, type LibraryImage } from "../../src/data/save/types";
 import { sha256Hex, userImageRef } from "../../src/data/save/images";
 import { arenaById } from "../../src/data/arenas";
@@ -61,7 +62,7 @@ describe("backups with imported images", () => {
     const source = await snapshot();
     const restored = await decodeBackup(await encodeBackup(source));
     expect(restored.snapshot.save).toEqual(source.save);
-    expect(restored.manifest.formatVersion).toBe(2);
+    expect(restored.manifest.formatVersion).toBe(3);
     for (const entry of source.save.images) {
       expect(new Uint8Array(await restored.snapshot.images.get(entry.id)!.arrayBuffer())).toEqual(new Uint8Array(await source.images.get(entry.id)!.arrayBuffer()));
     }
@@ -107,6 +108,7 @@ describe("backups with imported images", () => {
     }), { createFolders: false });
     const restored = await decodeBackup(await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" }));
     expect(restored.snapshot.save.images).toEqual([]);
+    expect(restored.snapshot.save.progress).toEqual(emptyProgress());
     expect(restored.snapshot.save.arenas.map((entry) => entry.id)).toEqual(["old_arena"]);
     expect(restored.snapshot.images.size).toBe(0);
     expect(restored.snapshot.save.drafts).toHaveLength(1);
@@ -124,9 +126,11 @@ describe("backups with imported images", () => {
     p1.bindings.a = ["gamepad:button:0", "KeyX", "Enter"];
     const zip = await JSZip.loadAsync(await encodeBackup(source));
     const manifest = JSON.parse(await zip.file("save.json")!.async("string"));
+    manifest.formatVersion = 2;
     manifest.components.controls = 1;
+    delete manifest.components.progress;
     manifest.entries = manifest.entries.filter((entry: { component: string; path: string }) => {
-      if (entry.component !== "controls") return true;
+      if (entry.component !== "controls" && entry.component !== "progress") return true;
       zip.remove(entry.path);
       return false;
     });
@@ -138,15 +142,44 @@ describe("backups with imported images", () => {
     zip.file("save.json", JSON.stringify(manifest), { createFolders: false });
 
     const restored = await decodeBackup(await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" }));
+    expect(restored.manifest.formatVersion).toBe(2);
     expect(restored.manifest.components.controls).toBe(1);
     expect(restored.snapshot.settings.controls).toEqual(defaultPlayerMappings(p1));
     expect(restored.snapshot.save).toEqual(source.save);
+    expect(restored.snapshot.save.progress).toEqual(emptyProgress());
     for (const [id, blob] of source.images) {
       expect(await restored.snapshot.images.get(id)?.arrayBuffer()).toEqual(await blob.arrayBuffer());
     }
     const upgraded = await decodeBackup(await encodeBackup(restored.snapshot));
+    expect(upgraded.manifest.formatVersion).toBe(3);
     expect(upgraded.manifest.components.controls).toBe(2);
+    expect("progress" in upgraded.manifest.components && upgraded.manifest.components.progress).toBe(1);
     expect(upgraded.snapshot.settings.controls[0]).toEqual(p1);
+  });
+
+  it("still restores frozen format 2 controls 2 backups with empty progress", async () => {
+    const source = await snapshot();
+    source.settings.controls[1].bindings.a = ["gamepad:button:3"];
+    const zip = await JSZip.loadAsync(await encodeBackup(source));
+    const manifest = JSON.parse(await zip.file("save.json")!.async("string"));
+    manifest.formatVersion = 2;
+    delete manifest.components.progress;
+    manifest.entries = manifest.entries.filter((entry: { component: string; path: string }) => {
+      if (entry.component !== "progress") return true;
+      zip.remove(entry.path);
+      return false;
+    });
+    zip.file("save.json", JSON.stringify(manifest), { createFolders: false });
+
+    const restored = await decodeBackup(await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" }));
+    expect(restored.manifest.formatVersion).toBe(2);
+    expect(restored.manifest.components.controls).toBe(2);
+    expect(restored.snapshot.settings.controls).toEqual(source.settings.controls);
+    expect(restored.snapshot.save).toEqual(source.save);
+    expect(restored.snapshot.save.progress).toEqual(emptyProgress());
+    for (const [id, blob] of source.images) {
+      expect(await restored.snapshot.images.get(id)?.arrayBuffer()).toEqual(await blob.arrayBuffer());
+    }
   });
 
   it("rejects bytes that do not match their content name", async () => {

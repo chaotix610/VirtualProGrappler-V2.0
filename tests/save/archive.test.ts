@@ -9,6 +9,7 @@ import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { encodeBackup, decodeBackup } from "../../src/data/save/archive";
 import { firstWorkspace } from "../../src/data/save/migrations";
+import { applyMatchResult } from "../../src/data/save/progress";
 import { LIMITS, type BackupSnapshot } from "../../src/data/save/types";
 import { arenaById } from "../../src/data/arenas";
 import { cloneArena, draftToJson } from "../../src/data/arenaDraft";
@@ -18,6 +19,19 @@ function snapshot(): BackupSnapshot {
   const draft = cloneArena(arenaById("raw")!, "my_arena", "My Arena");
   workspace.saves[0].arenas.push(draftToJson(draft));
   workspace.saves[0].drafts.push({ id: "editor", editingId: "my_arena", draft });
+  workspace.saves[0].progress = applyMatchResult(workspace.saves[0].progress, {
+    runId: "11111111-1111-4111-8111-111111111111",
+    mode: "exhibition_singles",
+    completedAt: "2026-11-28T12:00:00.000Z",
+    arenaId: "my_arena",
+    arenaDisplayName: "My Arena",
+    participants: [
+      { slot: 0, wrestlerId: "steve-austin", wrestlerSource: "bundled", displayName: "STEVE AUSTIN", control: "human", cpuDifficulty: null },
+      { slot: 1, wrestlerId: "aki-man", wrestlerSource: "bundled", displayName: "AKI MAN", control: "cpu", cpuDifficulty: "normal" },
+    ],
+    rules: { pinfall: true, submission: true, countOut: { enabled: true, limit: 10 }, ko: false, timeLimitMinutes: null, ropeBreak: true },
+    result: { kind: "pinfall", winner: 0, loser: 1, drawReason: null, tick: 360, elapsedActiveTicks: 330 },
+  }).progress;
   return { save: workspace.saves[0], settings: workspace.settings, settingsRevision: 0, images: new Map() };
 }
 
@@ -30,31 +44,60 @@ async function alter(change: (zip: JSZip, manifest: Record<string, any>) => void
 }
 
 describe("portable .vpg backups", () => {
-  it("round-trips settings, a custom arena and its recovery draft without bundled assets", async () => {
+  it("round-trips settings, a custom arena, recovery draft and progress without bundled assets", async () => {
     const source = snapshot();
     const bytes = await encodeBackup(source);
     const restored = await decodeBackup(bytes);
     expect(restored.snapshot).toEqual(source);
+    expect(restored.manifest.formatVersion).toBe(3);
     expect(restored.manifest.gameVersion).toBe("0.1.0");
     expect(restored.manifest.components.controls).toBe(2);
+    expect("progress" in restored.manifest.components && restored.manifest.components.progress).toBe(1);
     expect(restored.manifest.entries.filter(entry => entry.component === "controls")).toMatchObject(
       [1, 2, 3, 4].map(slot => ({ path: `data/settings/controls/p${slot}.json`, schemaVersion: 2 })),
     );
+    expect(restored.manifest.entries.filter(entry => entry.component === "progress")).toMatchObject([
+      { path: "state/progress.json", schemaVersion: 1 },
+      { path: "state/unlockables.json", schemaVersion: 1 },
+    ]);
     expect(restored.manifest.entries.some((entry) => entry.path.startsWith("assets/"))).toBe(false);
     expect(bytes.length).toBeLessThan(10_000);
   });
 
-  it.each(["formatVersion", "components"])("rejects unsupported %s before application", async (field) => {
+  it.each(["formatVersion", "components", "progressVersion"] as const)("rejects unsupported %s before application", async (field) => {
     const bytes = await alter((_zip, manifest) => {
-      if (field === "formatVersion") manifest.formatVersion = 3;
+      if (field === "formatVersion") manifest.formatVersion = 4;
+      else if (field === "progressVersion") manifest.components.progress = 2;
       else manifest.components.wrestlers = 1;
     });
-    await expect(decodeBackup(bytes)).rejects.toThrow("manifest");
+    const expected = field === "formatVersion" ? /manifest.*formatVersion 4/ : field === "progressVersion" ? /manifest.*progress@2/ : /manifest.*wrestlers@1/;
+    await expect(decodeBackup(bytes)).rejects.toThrow(expected);
   });
 
-  it("rejects missing entries and unlisted future records", async () => {
+  it("rejects missing entries, extra state files, and tampered progress counters", async () => {
     await expect(decodeBackup(await alter((zip) => { zip.remove("data/settings/audio.json"); }))).rejects.toThrow();
-    await expect(decodeBackup(await alter((zip) => { zip.file("state/progress.json", "{}", { createFolders: false }); }))).rejects.toThrow("Unexpected");
+    await expect(decodeBackup(await alter((zip) => { zip.file("state/championship.json", "{}", { createFolders: false }); }))).rejects.toThrow("Unexpected");
+    await expect(decodeBackup(await alter((zip, manifest) => {
+      zip.remove("state/progress.json");
+      manifest.entries = manifest.entries.filter((entry: { path: string }) => entry.path !== "state/progress.json");
+    }))).rejects.toThrow("manifest");
+    await expect(decodeBackup(await alter((zip, manifest) => {
+      zip.remove("state/unlockables.json");
+      manifest.entries = manifest.entries.filter((entry: { path: string }) => entry.path !== "state/unlockables.json");
+    }))).rejects.toThrow("manifest");
+    await expect(decodeBackup(await alter((zip, manifest) => {
+      const extra = JSON.stringify({ extra: true });
+      zip.file("state/extra.json", extra, { createFolders: false });
+      manifest.entries.push({ path: "state/extra.json", component: "progress", schemaVersion: 1, byteLength: new TextEncoder().encode(extra).length });
+    }))).rejects.toThrow("manifest");
+    await expect(decodeBackup(await alter(async (zip, manifest) => {
+      const path = "state/progress.json";
+      const data = JSON.parse(await zip.file(path)!.async("string"));
+      data.exhibition.summary.totalMatches = 99;
+      const json = JSON.stringify(data);
+      zip.file(path, json, { createFolders: false });
+      manifest.entries.find((entry: { path: string }) => entry.path === path).byteLength = new TextEncoder().encode(json).length;
+    }))).rejects.toThrow(/decisiveMatches \+ draws/);
   });
 
   it("rejects inventory duplicates and mismatched record filenames", async () => {

@@ -15,6 +15,8 @@ import { libraryName, prepareImport, verifyDecodes } from "./images";
 import { browserCodec } from "./imageCodec";
 import type { decodeBackup } from "./archive";
 
+export { emptyProgress, isMatchCommitEligible, type MatchCommitResult, type MatchCompletionCommitRequest, type ProgressRecord } from "./progress";
+
 export const saves = new SaveCoordinator({
   onPublish(workspace) {
     publishUserArenas(workspace.saves.find((save) => save.id === workspace.activeSaveId)!.arenas);

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vpg-engine.local/schemas/unlockables-v1.schema.json",
+  "title": "VPG unlockables payload v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "unlockedIds",
+    "grants"
+  ],
+  "properties": {
+    "unlockedIds": {
+      "type": "array",
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/unlockId"
+      }
+    },
+    "grants": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/$defs/grant"
+      }
+    }
+  },
+  "$defs": {
+    "unlockId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120,
+      "pattern": "^[a-z][a-z0-9_]*:[a-z0-9_-]+$"
+    },
+    "uuid": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+    },
+    "grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "unlockedAt",
+        "sourceMode",
+        "sourceRunId"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/unlockId"
+        },
+        "unlockedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sourceMode": {
+          "enum": [
+            "exhibition_singles",
+            "championship",
+            "survival",
+            "manual"
+          ]
+        },
+        "sourceRunId": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

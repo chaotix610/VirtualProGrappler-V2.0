@@ -10,6 +10,7 @@ import type { ArenaData } from "../arenas";
 import { firstWorkspace } from "./migrations";
 import { IndexedDbRepository, type SaveRepository } from "./repository";
 import { LIMITS, copy, newSave, type ArenaRecovery, type BackupSnapshot, type GlobalSettings, type LibraryImage, type SaveRecord, type StoredImage, type Workspace } from "./types";
+import { applyMatchResult, validateMatchCompletionRequest, type MatchCommitResult, type MatchCompletionCommitRequest } from "./progress";
 import { libraryIds, validateRecovery, validateSave, validateSettings, validateWorkspace } from "./validation";
 import { imageUsage, type PreparedImage } from "./images";
 
@@ -156,8 +157,8 @@ export class SaveCoordinator {
     }
   }
 
-  /** `images` supplies bytes for library entries the mutation adds. */
-  private change(mutate: (workspace: Workspace) => void, images: readonly StoredImage[] = []): Promise<void> {
+  /** `images` supplies bytes for library entries the mutation adds. Returning `false` skips commit as a no-op. */
+  private change(mutate: (workspace: Workspace) => void | boolean, images: readonly StoredImage[] = []): Promise<void> {
     this.status.pending++;
     // All writes join one promise tail. IndexedDB transactions are ordered,
     // but callers can still request changes concurrently; serializing here
@@ -170,7 +171,7 @@ export class SaveCoordinator {
       const settings = this.pendingSettings;
       const drafts = new Map(this.pendingDrafts);
       this.applyPending(next, settings, drafts);
-      mutate(next);
+      if (mutate(next) === false) return;
       next.revision++;
       // Validation happens before the repository sees the new workspace. This
       // keeps invalid application state out of both persistent IndexedDB and
@@ -221,6 +222,30 @@ export class SaveCoordinator {
       save.drafts = save.drafts.filter((draft) => draft.editingId !== id);
       touch(save);
     });
+  }
+
+  /**
+   * Commits one authoritative completed match result to the captured `request.saveId`.
+   * Idempotent by `request.runId` inside the serialized transaction: duplicate runs return
+   * `{ committed: false, duplicate: true }` without mutating counters or revisions.
+   */
+  async recordMatchResult(request: MatchCompletionCommitRequest): Promise<MatchCommitResult> {
+    const captured = copy(request);
+    validateMatchCompletionRequest(captured);
+    let result: MatchCommitResult = { committed: false, duplicate: false };
+    await this.change((next) => {
+      const save = next.saves.find((candidate) => candidate.id === captured.saveId);
+      if (!save) throw new Error("The save selected for this match no longer exists.");
+      const outcome = applyMatchResult(save.progress, captured);
+      if (outcome.duplicate) {
+        result = { committed: false, duplicate: true };
+        return false;
+      }
+      save.progress = outcome.progress;
+      touch(save);
+      result = { committed: true, duplicate: false };
+    });
+    return result;
   }
 
   /** The committed workspace with pending edits applied, for checks made before queueing a change. */
@@ -374,6 +399,7 @@ export class SaveCoordinator {
       restored.arenas = prepared.save.arenas;
       restored.drafts = prepared.save.drafts;
       restored.images = prepared.save.images;
+      restored.progress = prepared.save.progress;
       restored.source = { id: prepared.save.id, createdAt: prepared.save.createdAt, exportedAt: options.exportedAt };
       if (options.replace) {
         restored.id = current.id;

@@ -211,8 +211,22 @@ describe("ordered save coordinator", () => {
     expect(arenaById("my_arena")).toBeNull(); expect(arenaById("raw")).not.toBeNull();
   });
 
-  it("restores atomically with optional settings and preserves replacement creation time", async () => {
+  it("restores atomically with optional settings and preserves replacement creation time and progress", async () => {
     const { c, repository } = coordinator(); await c.start(); await c.putArena(custom());
+    await c.recordMatchResult({
+      saveId: c.activeSave.id,
+      runId: "22222222-2222-4222-8222-222222222222",
+      mode: "exhibition_singles",
+      completedAt: "2026-11-28T12:00:00.000Z",
+      arenaId: "my_arena",
+      arenaDisplayName: "My Arena",
+      participants: [
+        { slot: 0, wrestlerId: "steve-austin", wrestlerSource: "bundled", displayName: "STEVE AUSTIN", control: "human", cpuDifficulty: null },
+        { slot: 1, wrestlerId: "aki-man", wrestlerSource: "bundled", displayName: "AKI MAN", control: "cpu", cpuDifficulty: "normal" },
+      ],
+      rules: { pinfall: true, submission: true, countOut: { enabled: true, limit: 10 }, ko: false, timeLimitMinutes: null, ropeBreak: true },
+      result: { kind: "pinfall", winner: 0, loser: 1, drawReason: null, tick: 420, elapsedActiveTicks: 390 },
+    });
     const snapshot = await c.snapshot();
     const created = c.activeSave.createdAt;
     await c.createSave("Destination"); const destination = c.activeSave.id;
@@ -221,17 +235,18 @@ describe("ordered save coordinator", () => {
     c.settingsChanged({ ...c.effectiveSettings, controls: localControls, audio: { muted: true, volume: .6 } }); await c.flush();
     repository.fail = true;
     await expect(c.restore(snapshot, { replace: true, settings: true, exportedAt: created })).rejects.toThrow();
-    expect(c.activeSave.id).toBe(destination); expect(c.activeSave.arenas).toHaveLength(0); expect(c.effectiveSettings.audio.muted).toBe(true);
+    expect(c.activeSave.id).toBe(destination); expect(c.activeSave.arenas).toHaveLength(0); expect(c.activeSave.progress.exhibition.summary.totalMatches).toBe(0); expect(c.effectiveSettings.audio.muted).toBe(true);
     repository.fail = false;
     await c.restore(snapshot, { replace: true, settings: false, exportedAt: created });
-    expect(c.activeSave.id).toBe(destination); expect(c.activeSave.arenas).toHaveLength(1); expect(c.effectiveSettings.audio.muted).toBe(true);
+    expect(c.activeSave.id).toBe(destination); expect(c.activeSave.arenas).toHaveLength(1); expect(c.activeSave.progress.exhibition.summary.totalMatches).toBe(1); expect(c.effectiveSettings.audio.muted).toBe(true);
     expect(c.effectiveSettings.controls).toEqual(localControls);
     const replacementCreated = c.activeSave.createdAt;
     await c.restore(snapshot, { replace: true, settings: true, exportedAt: created });
-    expect(c.activeSave.createdAt).toBe(replacementCreated); expect(c.effectiveSettings.audio.muted).toBe(false);
+    expect(c.activeSave.createdAt).toBe(replacementCreated); expect(c.activeSave.progress.exhibition.summary.totalMatches).toBe(1); expect(c.effectiveSettings.audio.muted).toBe(false);
     expect(c.effectiveSettings.controls).toEqual(snapshot.settings.controls);
     await c.restore(snapshot, { replace: false, settings: false, exportedAt: created });
     expect(c.activeSave.id).not.toBe(snapshot.save.id); expect(c.activeSave.source?.id).toBe(snapshot.save.id);
+    expect(c.activeSave.progress).toEqual(snapshot.save.progress);
   });
 
   it("records export attempts without changing content revisions and tracks global changes", async () => {

@@ -16,8 +16,9 @@
         <button :disabled="busy || !saveName.trim() || workspace.saves.length >= LIMITS.saves" @click="create">Create New Save</button>
         <button :disabled="busy || workspace.saves.length < 2" @click="confirmDelete = true">Delete Selected Save…</button>
       </div>
+      <p>Exhibition progress: {{ formatProgressSummary(active.progress) }}.</p>
       <div v-if="confirmDelete" class="confirmation" role="group" aria-label="Confirm save deletion">
-        <p>Delete “{{ active.name }}” and its custom arenas, imported images and recovery draft? Images another save also uses stay with that save.</p>
+        <p>Delete “{{ active.name }}” and its custom arenas, imported images, recovery draft, exhibition progress and unlockables? Images another save also uses stay with that save.</p>
         <button :disabled="busy" @click="deleteSave">Delete Save</button>
         <button @click="confirmDelete = false">Cancel</button>
       </div>
@@ -25,7 +26,7 @@
 
     <section>
       <h2>Portable backup</h2>
-      <p>Downloads one complete selected save: custom arenas, every imported image (including unused ones), its recovery draft and a copy of global controls/audio preferences. Bundled game assets stay with the game.</p>
+      <p>Downloads one complete selected save: custom arenas, every imported image (including unused ones), its recovery draft, exhibition progress and unlockables, and a copy of global controls/audio preferences. Bundled game assets stay with the game.</p>
       <p>{{ saves.needsBackup ? 'Changes since the last backup download request.' : 'No changes since the last backup download request.' }}</p>
       <p v-if="active.lastBackup">Last download requested: {{ new Date(active.lastBackup.attemptedAt).toLocaleString() }}. Check that you retained the file.</p>
       <div class="actions">
@@ -36,11 +37,11 @@
       <p>Restore accepts backups up to 80 MiB with at most 192 files: JSON entries up to 64 KiB each (8 MiB in total) and up to 64 images of 4 MiB each (64 MiB in total).</p>
       <div v-if="staged" class="confirmation" role="group" aria-label="Restore backup">
         <h3>Restore “{{ staged.snapshot.save.name }}”</h3>
-        <p>{{ staged.snapshot.save.arenas.length }} custom arenas, {{ staged.snapshot.save.images.length }} imported images ({{ formatBytes(libraryBytes(staged.snapshot.save.images)) }}) and {{ staged.snapshot.save.drafts.length }} recovery drafts. Exported {{ new Date(staged.manifest.exportedAt).toLocaleString() }}.</p>
+        <p>{{ staged.snapshot.save.arenas.length }} custom arenas, {{ staged.snapshot.save.images.length }} imported images ({{ formatBytes(libraryBytes(staged.snapshot.save.images)) }}) and {{ staged.snapshot.save.drafts.length }} recovery drafts. Exhibition: {{ formatProgressSummary(staged.snapshot.save.progress) }}. Exported {{ new Date(staged.manifest.exportedAt).toLocaleString() }}.</p>
         <label>Destination <select v-model="replace"><option :value="false">New local save (recommended)</option><option :value="true">Replace “{{ active.name }}”</option></select></label>
         <label><input v-model="restoreSettings" type="checkbox" /> Also restore global controls, audio and backup reminders</label>
         <p v-if="staged.manifest.components.controls === 1">This backup has P1 controls. Restoring global settings also resets P2–P4 to the Standard Gamepad defaults.</p>
-        <p v-if="replace" class="warning">Replacing removes this save’s current custom arenas, imported images and recovery draft.</p>
+        <p v-if="replace" class="warning">Replacing removes this save’s current custom arenas, imported images, recovery draft, exhibition progress and unlockables.</p>
         <button :disabled="busy" @click="run(restore)">Restore Backup</button>
         <button :disabled="busy" @click="staged = null">Cancel Restore</button>
       </div>
@@ -88,7 +89,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { saves, downloadBackup, importImageFile, stageBackup as readBackup, type StagedBackup } from "@/data/save/runtime";
+import { saves, downloadBackup, importImageFile, stageBackup as readBackup, type ProgressRecord, type StagedBackup } from "@/data/save/runtime";
 import { LIMITS, type LibraryImage } from "@/data/save/types";
 import { describeImage, formatBytes, imageUsage, userImageRef } from "@/data/save/images";
 import { acquireImageUrls, type ImageUrls } from "@/data/userImages";
@@ -121,6 +122,17 @@ watch(() => active.value.images.map((image) => image.id).join(","), async () => 
 }, { immediate: true });
 onBeforeUnmount(() => { thumbToken++; thumbLease?.release(); });
 const libraryBytes = (images: LibraryImage[]) => images.reduce((sum, image) => sum + image.byteLength, 0);
+function formatProgressSummary(progress: ProgressRecord): string {
+  const { totalMatches, vsCpu, vsHuman } = progress.exhibition.summary;
+  const matchLabel = totalMatches === 1 ? "1 match" : `${totalMatches} matches`;
+  const parts = [matchLabel, `vs CPU ${vsCpu.wins}W-${vsCpu.losses}L-${vsCpu.draws}D`];
+  if (vsHuman.matches > 0) parts.push(`vs Human ${vsHuman.p1Wins}P1-${vsHuman.p2Wins}P2-${vsHuman.draws}D`);
+  if (progress.unlockables.unlockedIds.length > 0) {
+    const count = progress.unlockables.unlockedIds.length;
+    parts.push(count === 1 ? "1 unlockable" : `${count} unlockables`);
+  }
+  return parts.join(" · ");
+}
 function usageText(id: string) { const uses = imageUsage(active.value, id); return uses.length ? `Used by ${uses.join(", ")}` : "Unused"; }
 function back() { if (busy.value) return; if (staged.value) staged.value = null; else emit("back"); }
 useMenuForm(root, back);
