@@ -125,25 +125,31 @@ What runs today:
 - Vite build/dev tooling and Vitest test setup.
 - A development **Match Dev Tool** (root Main Menu action or `?match=1` in dev)
   running **Steve Austin (P1) vs. AKI Man (P2)** inside the B2-aligned bundled
-  **RAW is WAR** arena with skinned 3D meshes, split character/arena lighting,
-  elevated hard-cam presets + dev orbit toggle, P1 Start pause freeze, Opponent
-  Control (`Idle` / `Controller 2` / disabled `CPU`), independent Sound Effects
-  & Background Music controls with token-scoped audio ownership, Participant HUD
-  (name fallback + live Spirit / Special! meter), 9 selectable read-only Dev
-  Outputs panels, development 30/60/90 pinfall/submission result & named-gap
-  diagnostics, deterministic Reset, and confirmed Exit.
+  **RAW is WAR** arena with skinned 3D meshes, render-only N=3 cross-clip pose
+  blending, `0.01`-normalized per-model hit radii, split character/arena
+  lighting, elevated hard-cam presets + dev orbit toggle, P1 Start pause freeze,
+  Opponent Control (`Idle` / `Controller 2` / enabled `CPU` with session-only
+  `Easy / Normal / Hard` difficulty), authoritative **Match Director** singles
+  officiating (match clock, 12-update referee approach + `1/2/3` pin counts,
+  AKI shared 10/20 count-out warnings, KO/time-limit/draw arbitration, official
+  bell/count/result audio cues, and optional detached slot-`235` winner
+  presentation), independent Sound Effects & Background Music controls with
+  token-scoped audio ownership, Participant HUD, 9 selectable read-only Dev
+  Outputs panels, named-gap diagnostics, deterministic Reset, and confirmed Exit.
 - A development combat sandbox (`?combat=1` in dev) with a fixed 30 Hz tick,
-  seeded PCG32, four virtual pads, Single-pad plus **Local multiplayer (2)** and
-  **Local multiplayer (4)** modes, input histories, HFSM transitions (**79
+  seeded PCG32, four virtual pads, Single-pad plus **Local multiplayer (2)**
+  (with P2 `Idle / Controller 2 / CPU` + `Difficulty` in full strike preview)
+  and **Local multiplayer (4)** modes, input histories, HFSM transitions (**79
   registered leaves**), controllable ring/apron/floor locomotion, and a
   **Babylon.js skinned-mesh combat renderer** driving all 23 Austin-rig
   character GLBs (including rebuilt `aki_man.glb`) via skeleton-exact
-  `0.01 m/unit` Form L local-channel retargeting, key+fill PBR lighting, P1–P4
-  badges, live roster model selection, per-player skeleton fallback, and
-  `Debug skeleton` / `Hit bounds` / `Focus lines` overlay toggles (verified to
-  **0.562 µm** max joint error in Chromium/WebGL across **40/40** combat WebGL
-  tests, **15/15** production Chromium persistence/multiplayer tests, and
-  **794/794** unit tests across 50 files).
+  `0.01 m/unit` Form L local-channel retargeting, render-only N=3 cross-clip
+  pose blending, normalized per-model hit radii with deterministic pause-and-commit
+  live model swaps, key+fill PBR lighting, P1–P4 badges, per-player skeleton
+  fallback, and `Body.pose`-truth `Debug skeleton` / `Hit bounds` / `Focus lines`
+  overlay toggles (verified to **0.562 µm** max joint error in Chromium/WebGL
+  across **43/43** combat WebGL tests, **15/15** production Chromium
+  persistence/multiplayer tests, and **902/902** unit tests across 55 files).
 - A combat data inspector for resolved numeric slots, masters, records, timing
   and GLB joint samples, including explicit reports of source-data gaps.
 - A strike/combat preview supporting weak/strong/running strikes, guard,
@@ -159,11 +165,14 @@ What runs today:
   recovery (`49` lying table, `50/51/52` stun chains, two-phase `79` get-up).
 - Integrated mat gameplay: `12168` ground setup (`70/71`) into 4 Blender-verified
   Austin/Rock ground moves on-demand (`236`, `238+319`, `240`, `246+322`),
-  4-approach rollovers (`54/55`), 4-approach manual pins (`68/69` with
-  `entry → hold → kick-out/release`), immediate submission release (`72/73`),
-  and approved M8 conflict rules C1–C4. `groundDrag`, `submissionCrawl`,
-  director-owned `refereeCount`, and unreviewed ground moves stay explicitly
-  gated.
+  4-approach `groundDrag` (`12326–12355`, `C-Left` entry → `continueWith` loop →
+  look-ahead rope stop & let-go returning to `70/71` kneel), 4-approach rollovers
+  (`54/55`), 4-approach manual pins (`68/69` with `entry → hold → kick-out/release`),
+  authoritative `MatchDirector` pin/submission officiating (including directed
+  immediate `74/75 → 48/49` release), immediate submission release (`72/73`),
+  `UNVERIFIED` `submissionCrawl = () => false` escape-mash stand-in, and approved
+  M8 conflict rules C1–C4. State `153` roll-away and unreviewed ground moves stay
+  explicitly gated.
 - Integrated ring-position gameplay (Milestone 9 Increments 1–3): six `C-Up`
   ring/apron/floor transits (`110/111`, re-based via `AnimationPlayer.continueWith`),
   inward-facing `11745` 1D apron track with L-path corner continuation and
@@ -177,7 +186,7 @@ What runs today:
   `145–152` & immediate `148/152` counters), and shared apron grapples
   (`134/135`, `156/157` slot `154`).
 
-Multi Play and Single Play submenus are navigable, but their game modes are not implemented yet. Options currently contains Save Data. There are no complete playable wrestling matches yet (director/referee and CPU specifications remain future work).
+Multi Play and Single Play submenus are navigable, but their production game-mode launchers are not wired yet (singles matches run via the development Match Dev Tool). Options currently contains Save Data.
 
 The save foundation, arena/backup and imported-texture milestones **S1–S3 are
 implemented**. Startup creates a local save and migrates legacy controls/audio
@@ -192,31 +201,30 @@ progress are integrated with their future features (S4–S5).
 Combat implementation follows [HFSM-BLUEPRINT.md](docs/combat/HFSM-BLUEPRINT.md)
 (§10 build order) and the
 [implementation decisions](docs/combat/IMPLEMENTATION-DECISIONS.md) (§1 settled
-rules, §4 open gaps, §§5–32 dated checkpoints). Blender 5.0.1 source-evidence
-packets under `docs/animations/` document the reviewed placements, timing
-stand-ins and continuity measurements for strike counters, ordinary front
-lock-ups, recovery, mat combat, ring positions (Increments 1 & 2), back/corner
-lock-ups + `108/109` grab counters, and apron lock-ups (`145–152`) + states
-`21`/`112` + apron corners.
+rules, §4 open gaps, §§5–35 dated checkpoints). Blender 5.0.1 source-evidence
+packets under `docs/animations/` and `docs/characters/` document the reviewed
+placements, timing stand-ins, RAW is WAR arena alignment, Austin-rig retargeting,
+cross-clip blending, and ground-drag/mat-gap continuity measurements.
 
-Open **Combat sandbox** from its development shortcut or append `?combat=1` to
-the development URL. Its seed reset, pause and single-update controls expose
-the tick order and virtual pad words. Choose **Load ring locomotion** to test
-ring/apron/floor movement, transits, focus and rebounds, **Inspect combat data**
-to inspect resolved slots and sample clips, or **Load strike preview** to drive
-the full 79-leaf combat sandbox (The Rock, Steve Austin, Undertaker, Kane).
-Unsupported variants and unreviewed placements stop with an explicit named gap
-instead of guessing; Reset restarts the probe.
+Open **Match Dev Tool** (`?match=1` in dev) or **Combat sandbox** (`?combat=1`
+in dev) from the development root menu shortcuts. The sandbox's seed reset,
+pause, and single-update controls expose the tick order and virtual pad words.
+Choose **Load ring locomotion** to test ring/apron/floor movement, transits,
+focus and rebounds, **Inspect combat data** to inspect resolved slots and sample
+clips, or **Load strike preview** to drive the full 79-leaf combat sandbox
+(The Rock, Steve Austin, Undertaker, Kane). Unsupported variants and unreviewed
+placements stop with an explicit named gap instead of guessing; Reset restarts
+the probe.
 
-Current integrated baseline, **2026-11-28** (`chaotix610/continue-project-implementation`):
-**687** passing unit tests in **41 files**, `npm run typecheck`, a temporary
-production Vite build outside tracked `dist/`, and **25/25** passing real-input
-development Chromium/WebGL combat tests (`npm run test:browser:combat`).
-Production persistence/arena Chromium checks (**13/13**) remain recorded in the
-[handoff](docs/HANDOFF.md#validation-and-session-notes). The combat renderer
-validates debug-skeleton playback and transforms, not skinned-mesh alignment.
-Director/referee, CPU (Milestone 10), skinned character rendering, and
-persistence S4–S5 remain future work.
+Current integrated baseline, **2026-11-28** (`chaotix610/coordinate-project-implementation`):
+**902** passing unit tests in **55 files**, `npm run typecheck`, a temporary
+production Vite build outside tracked `dist/`, **43/43** passing real-input
+development Chromium/WebGL combat tests (`npm run test:browser:combat`), and
+**15/15** passing production Chromium persistence/multiplayer tests (recorded in
+the [handoff](docs/HANDOFF.md#validation-and-session-notes)). Production Single
+Play / Multi Play mode launchers, Persistence S4–S5, `BLEND-D9` posture-flip /
+paired push-out triage, and remaining source-evidence combat slices remain future
+work.
 
 ## Menus and Tools
 

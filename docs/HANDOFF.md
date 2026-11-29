@@ -5,16 +5,21 @@ integration status and the test baseline updated **2026-11-28**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. The last full baseline is **794 passing unit tests in
-50 files** (2026-11-28): **Packages A, B, C, D, E, G, H (Increments 1 & 2), I
+review, with their dates. The last full baseline is **902 passing unit tests in
+55 files** (2026-11-28): **Packages A, B, C, D, E, G, H (Increments 1 & 2), I
 and J**, the **Skinned-Mesh Combat Renderer & AKI Man Austin-rig rebuild**,
-**Local Multiplayer (P1–P4 Controllers, Workspace v3 / Controls v2)**, and the
-**Match Dev Tool (Austin vs. AKI Man in RAW is WAR)** are complete. The
-**Package F** development-Chromium target passes **40 real-input combat & WebGL
-tests** (25 Packages A–J gameplay + 6 skinned-renderer alignment, hot-swap,
-overlay & fallback + 3 local multiplayer input + 6 Match Dev Tool acceptance),
-and the production Chromium persistence/multiplayer suite passes **15/15 tests**
-(13 S1–S3 save/arena/image + 2 multiplayer ControlMapper/migration/backup tests).
+**Local Multiplayer (P1–P4 Controllers, Workspace v3 / Controls v2)**, the
+**Match Dev Tool (Austin vs. AKI Man in RAW is WAR)**, **CHAR-02 Normalized
+Per-Model Hit Radii**, **Milestone 10 (CPU AI + M10-08 gate)**, **Match Director
+(initial 1v1 singles rules)**, **DEV-06 render-only cross-clip pose blending**,
+and **Mat `groundDrag` (`12326–12355`) + `MATREC-D7` `submissionCrawl`** are
+complete. The **Package F** development-Chromium target passes **43 real-input
+combat & WebGL tests** (25 Packages A–J gameplay + 2 CHAR-02 reach/dive + 7
+skinned-renderer alignment, hot-swap, overlay, fallback & asymmetric 204 cm
+reach + 3 local multiplayer input + 6 Match Dev Tool / Director / CPU
+acceptance), and the production Chromium persistence/multiplayer suite passes
+**15/15 tests** (13 S1–S3 save/arena/image + 2 multiplayer ControlMapper/
+migration/backup tests).
 Covered combat flows include both reviewed
 strike counters, front/back/mat-side-corner/apron lock-ups (`11905–11914`,
 `11917–11928`), apron attempts (`11902/11903`), moves, defender-owned back &
@@ -22,20 +27,26 @@ apron reversals (`84/85`, `148/152`), `t9` front & corner reversals (`131/133 �
 re-based break-offs (`11927 → 12559 → 11745`), front-only standing grab counters
 (`107 → 108/109`, `11858/11859 → 48/51`) + rear-grab bypass, repeatable
 recovery/two-phase `79` get-up, rollover `54/55`, ground setup `12168` +
-verified ground moves/submission escape, 4-approach manual pin cover/kick-out/
-release, `C-Up` ring/apron/floor transits, apron `11745` 1D track + L-path
-corner continuation, floor slide-in `11853`, whipped floor wall crash `21`
-(`12005 → 12004/12003` + type-4 stun), over-the-top falls `112` (`12143/12144`),
-running-`L` `11850 → 11851` duck-around, Irish whip `11/12 → 3 → 4` rebounds/
-counters (`25/26`), turnbuckle climbs `10` / perch `12092` / top-rope & apron
-taunts (`233/234`) / dives (`256/271`), tree of woe `62/63 → 52`, ringside/
-apron grapple `156/157` (slot `154`), skinned-mesh WebGL alignment
-(`0.562 µm` max joint error, `0.394 µm` across `15020/15021 → 15022/15023`,
-`0.143 µm` midpoint bone-length error), P1–P4 independent device routing, and
-Austin vs. AKI Man in the B2-aligned RAW is WAR arena with pause/HUD/audio/Dev
-Outputs/deterministic reset.
+4-approach `groundDrag` (`12326–12355` with `continueWith` loop & look-ahead
+rope stop) + verified ground moves/submission escape, 4-approach manual pin
+cover/kick-out/release, `C-Up` ring/apron/floor transits, apron `11745` 1D track
++ L-path corner continuation, floor slide-in `11853`, whipped floor wall crash
+`21` (`12005 → 12004/12003` + type-4 stun), over-the-top falls `112`
+(`12143/12144`), running-`L` `11850 → 11851` duck-around, Irish whip
+`11/12 → 3 → 4` rebounds/counters (`25/26`), turnbuckle climbs `10` / perch
+`12092` / top-rope & apron taunts (`233/234`) / dives (`256/271`), tree of woe
+`62/63 → 52`, ringside/apron grapple `156/157` (slot `154`), skinned-mesh WebGL
+alignment (`0.562 µm` max joint error, `0.394 µm` across `15020/15021 → 15022/15023`,
+`0.143 µm` midpoint bone-length error) with render-only N=3 offset-decay
+cross-clip pose blending (`Body.pose` gameplay-truth overlays), `0.01`-normalized
+per-model hit radii across all 23 roster rigs, P1–P4 independent device routing,
+pad-only M10 CPU AI (`Easy / Normal / Hard`, 110 passing 3600-update M10-08
+replays), and authoritative 1v1 Match Director officiating (clock, 12-update
+approach + `30/60/90` pin counts, shared 10/20 count-out, KO/time-limit/draw
+arbitration, typed audio cues, and optional detached slot-`235` winner
+presentation) in the B2-aligned RAW is WAR arena.
 See [current work](#current-work-and-delegation) and
-[decision log §34](combat/IMPLEMENTATION-DECISIONS.md#34-match-dev-tool-austin-vs-aki-man-in-raw-is-war-and-local-multiplayer-p1p4--2026-11-28).
+[decision log §35](combat/IMPLEMENTATION-DECISIONS.md#35-wave-2-char-02-normalized-hit-radii-m10-cpu-ai-match-director-dev-06-blending-and-ground-drag--2026-11-28).
 The [persistence roadmap](#persistence-roadmap) now has **S1–S3 implemented**
 (upgraded to **Workspace v3 / Controls component v2** with full v1/v2 backward
 compatibility): IndexedDB P1–P4 controls/audio/user arenas, recovery drafts,
@@ -49,23 +60,28 @@ explicit Exit reminders.
    build order**; then all five companion specs linked there.
 3. [Settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions)
    and [open questions](combat/IMPLEMENTATION-DECISIONS.md#4-questions-still-open).
-   §§5–34 of that log are dated implementation/review checkpoints.
+   §§5–35 of that log are dated implementation/review checkpoints.
 4. [Resource layout](resource-layout.md), [animation guide](animations/README.md)
    and [counter placement review](animations/strike-counter-placement-review.md).
 5. [Save-system plan](settings/save-file-plan.md): agreed storage/backup
    behavior, application tasks S1–S5 and feature release gates.
    The [storage contract](settings/save-storage.md) records the implemented
    database v2 / workspace v3 / backup format v2 (controls v2) details and v1/v2
-   compatibility. See also [MULTIPLAYER-CONTROLS-CONTRACT.md](settings/MULTIPLAYER-CONTROLS-CONTRACT.md)
-   and [MATCH-DEV-TOOL-CONTRACT.md](combat/MATCH-DEV-TOOL-CONTRACT.md).
+   compatibility. See also [MULTIPLAYER-CONTROLS-CONTRACT.md](settings/MULTIPLAYER-CONTROLS-CONTRACT.md),
+   [MATCH-DEV-TOOL-CONTRACT.md](combat/MATCH-DEV-TOOL-CONTRACT.md),
+   [CHAR02-HIT-RADII-AUDIT.md](combat/CHAR02-HIT-RADII-AUDIT.md),
+   [CPU-SPEC.md](combat/CPU-SPEC.md), [MATCH-DIRECTOR-SPEC.md](combat/MATCH-DIRECTOR-SPEC.md),
+   and [continuity-and-mat-gaps-packet.md](animations/continuity-and-mat-gaps-packet.md).
 6. [Agent implementation plan](IMPLEMENTATION-PLAN.md): work packages,
    Sol/Blender-enabled Opus assignments, dependencies and evidence gates.
 
 Use the agreed VPG rules in the specs/decision log over the unchanged No Mercy
 input prose in reference data. Ask about behavior that has no source or approved
 stand-in. Keep `// UNVERIFIED: <owning spec section>` on approved stand-ins.
-The director and CPU specs have not been written; leave their interfaces in
-place and do not implement them from research filenames alone.
+Authoritative initial 1v1 singles rules ([MATCH-DIRECTOR-SPEC.md](combat/MATCH-DIRECTOR-SPEC.md))
+and Milestone 10 CPU AI ([CPU-SPEC.md](combat/CPU-SPEC.md)) are implemented and
+gated on M10-08; multi-man/tag/DQ/weapon rules and production Single Play /
+Multi Play mode launchers remain future specs.
 
 ## What runs
 
@@ -76,37 +92,40 @@ recovery drafts remain separate from playable records. Texture slots accept
 imported PNG/JPEG images, re-encoded into the selected save's library; Save Data
 lists, imports and deletes unused images. Settings hydrate before
 menus open. A second tab or unavailable storage uses labeled temporary mode
-with export access. Multi Play/Single Play do not launch matches. There are
-**no complete playable wrestling matches**.
+with export access. Multi Play/Single Play do not launch production matches yet
+(complete 1v1 singles officiating and CPU play run in the development Match Dev
+Tool).
 
 |Blueprint milestone|Current implementation|Remaining work|
 |---|---|---|
-|1 — Tick/input|Complete: fixed 30 Hz, PCG32, rotating/pairs-first turns, virtual input and HFSM ownership|Preserve determinism and the approved rerun stand-in|
+|1 — Tick/input|Complete: fixed 30 Hz, PCG32 (with optional 63-bit stream selector), rotating/pairs-first turns, virtual input and HFSM ownership|Preserve determinism and the approved rerun stand-in|
 |2 — Locomotion|Complete for ring states 1/2/48/3/4/5, focus, walls and push-out|Full outside/apron geometry, transits, climbing and dives belong to 9; style decoding remains a source gap|
 |3 — Data|Complete reference adapters, moveset construction, numeric clip join and inspector|Known source holes remain explicit; migration off research exports is future work|
-|4 — Strikes|Handlers, hit/reaction tables, guard, counter/kick-catch playback and automatic links implemented; parry 180 plays into Austin Punch; approved 15021 and derived 15023 placements are in the catalog, and their real-clip 100/101 → 72/73 handoff passes headlessly and through automated real input in development Chromium/WebGL with skinned-mesh alignment verified (`0.394 µm` max joint error on `steve_austin.glb`, exact 36/23 core series match)|**Not complete:** other placeholders and the restricted target filter remain. The 15023 overlap is an accepted documented limitation, not an open approval|
+|4 — Strikes|Handlers, hit/reaction tables, guard, counter/kick-catch playback, automatic links and `0.01`-normalized per-model hit radii (`CHAR-02`) implemented; parry 180 plays into Austin Punch; approved 15021 and derived 15023 placements are in the catalog, and their real-clip 100/101 → 72/73 handoff passes headlessly and through automated real input in development Chromium/WebGL with skinned-mesh alignment verified (`0.394 µm` max joint error on `steve_austin.glb`, exact 36/23 core series match)|**Not complete:** other placeholders and the restricted target filter remain. The 15023 overlap is an accepted documented limitation, not an open approval|
 |5 — Grappling/timers|80 → 81/82 → 85/86, numeric chooser, positioning/pick clocks, move endings, stun/get-up timers, front (`11905–11908`), back (`11909–11912`, 76 back moves at `[0,0,0.39]`), mat-side corner (`11913/11914` front, `11917–11920` back, 29 front flurry moves + `15706/15707`), and apron (`11921–11928`, attempts `11902/11903`, slots `145–152`) lock-ups, and Package E recovery (`49` lying table, `50/51/52` stun chains, two-phase `79` get-up, `end_turn` sign fix) integrated and verified in Chromium|**Not complete:** front-corner release, elevated corner moves (`123/128/134/136/138`), lock-up spins (`kinds 5/6/13`), unsupported back/corner/apron options, `153` roll entry and remaining positional variants stay explicit hooks|
-|6 — Damage/Spirit|Health/max health/joints, damage log/formula, regeneration, bleeding/KO, Spirit/Special!, hurt locomotion/guard and ring/apron/top-rope taunts (27/28, kneel 12168, mock taunt, 233/234)|Winner taunt trigger (`235`) follows with the director; field-5 bleed Spirit bonus uses an approved UNVERIFIED stand-in|
+|6 — Damage/Spirit|Health/max health/joints, damage log/formula, regeneration, bleeding/KO, Spirit/Special!, hurt locomotion/guard, ring/apron/top-rope taunts (27/28, kneel 12168, mock taunt, 233/234), and optional detached slot-`235` winner presentation in `MatchDirector`|Field-5 bleed Spirit bonus uses an approved UNVERIFIED stand-in; detached `235` is off by default in the Match Dev fixture|
 |7 — Reversals|Lock-up rolls/probability (`type 1`/`8`), `nm-reversal-variants.csv` loader, `t9` front/corner swaps (including `131/133 →` new actor's slot `85`), immediate back (`84/85/162`) and apron (`148/152`) reversals, chained grapple links (`73–80`, `108–123`) with automatic giant rolls, standing `L` (`107`) → front-only paired grab counter (`108/109`, `11858/11859 → 48/51`), simultaneous-grab swap, running `R` (`6`, slot `208`), running `L` (`11850 → 11851`), Irish whip/corner counters (`11/12`, `25/26`), and state `21` type-3 wall-crash counter (`12004`); ground Spirit-only reversals live in the mat module|Carries (`89/90`), `dazedCounter` (`50/51/53`), elevated corner reversals and alternate block clips (`11879/11880`) remain explicit hooks|
-|8 — Mat|Ground grapples `70/71` (`12168` setup + 4 Blender-verified Austin/Rock ground moves on-demand), 4-approach rollover `54/55` (`12358–12373`), 4-approach pinning `68/69` (`12256–12293` with `entry → hold → kick-out/release`), immediate submission release `72/73`, and approved M8 resolutions C1–C4 integrated and verified in Chromium|**Not complete:** `groundDrag`, `submissionCrawl`, director-owned `refereeCount`, and 142 unreviewed ground-grapple targets stay explicit hooks/gaps|
+|8 — Mat|Ground grapples `70/71` (`12168` setup + 4 Blender-verified Austin/Rock ground moves on-demand), 4-approach `groundDrag` (`12326–12355`, `C-Left` entry → `continueWith` loop → look-ahead rope stop & let-go returning to `70/71` kneel), 4-approach rollover `54/55` (`12358–12373`), 4-approach pinning `68/69` (`12256–12293` with `entry → hold → kick-out/release`), authoritative `MatchDirector` `refereeCount` + directed `74/75 → 48/49` release, immediate submission release `72/73`, `UNVERIFIED` `submissionCrawl = () => false` escape-mash stand-in, and approved M8 resolutions C1–C4 integrated and verified|**Not complete:** 142 unreviewed ground-grapple targets and `submissionCrawl` source movement (confirmed source gap) remain explicit hooks/stand-ins|
 |9 — Ring positions|Increments 1–3 (H1, H2 & J) integrated and verified in Chromium: 6 `C-Up` ring/apron/floor transits (`110/111`, re-based via `AnimationPlayer.continueWith`), inward-facing `11745` 1D apron track (`265`, `±178`) + L-path corner continuation + floor walls, running slide-in (`155` → `11853`), whipped floor wall crashes (`21`, `12005 → 12004/12003` + type-4 stun), over-the-top falls (`112`, `12143/12144` ring → floor), running-`L` `11850 → 11851`, corners `23/24`, Irish whips `11/12 → 3 → 4` rebounds & first-rope/corner counters (`25/26`), turnbuckle climbs `10` / perch `12092` / climb-downs / dives / taunts (`233/234`), tree of woe `62/63 → 52`, apron lock-ups (`145–152`), and apron grapples `134/135` & `156/157` (slot `154`)|**Explicit remaining gaps:** apron grapple kinds `2/4/6` (and selectors for `3/5`), alternate whip clips and `11957`, states `22`, `58/59`, `60/61` and `89/90`, elevated corner climbs `12099–12102` & corner whips `11991–11994`, broader dive-hit reactions/auto-pins, and skirt corner pieces/step heights|
-|10 — CPU|Virtual-pad writer interface only|Await the CPU specification; director implementation is also out of scope|
+|10 — CPU|Complete (M10-01..M10-08): pad-only `ControlHooks`/`PadSource` multiplexer (`WriterCoordinator`), domain-separated per-index PCG32 streams, public `CpuPerception` & legality certificates, Easy/Normal/Hard policy table, all 110 full 3600-update M10-08 replays passing, enabled in Match Dev Tool and 2P full Sandbox preview|Multi-man/4P CPU targeting and roster-specific AI tendencies remain future scope|
 
 The preview runs milestone 6's live condition and Spirit/Special! models (health
 **255**, max health **255**, five joints at **50.0**, Spirit **50**, movement
 style **0**), updating hurt locomotion/guard, KO/bleeding and ring taunts.
-The combat sandbox now renders **skinned 3D character meshes** in Babylon.js
+The combat sandbox renders **skinned 3D character meshes** in Babylon.js
 (defaulting P1–P4 to `steve_austin.glb` with P1–P4 badges and a live 23-model
 roster selector, including rebuilt Austin-rig `aki_man.glb`), driven by plain-TS
-Form L local channels with skeleton-exact `0.01 m/unit` normalization, key+fill
-PBR lighting, `Debug skeleton` (off by default once loaded) / `Hit bounds` /
-`Focus lines` toggles, and per-player skeleton fallback. Gameplay hit bounds
-deliberately retain the legacy `assets/characters/models/legacy/aki_man_2x.glb`
-fixture (D2/D3) so combat reach is unchanged; switching to normalized per-model
-hit radii remains a separate future gameplay decision. Real input, skinned-mesh
-alignment (`≤ 0.562 µm` in Chromium), hot-swap and fallback all pass in
-automated headless Chromium/WebGL (**31/31** tests); animation blending between
-different clips remains future work.
+Form L local channels with skeleton-exact `0.01 m/unit` normalization,
+render-only N=3 offset-decay cross-clip pose blending (`DEV-06`, with `0 µm`
+root / `0°` yaw accuracy and snap/flip/override exemptions), key+fill PBR
+lighting, `Body.pose`-truth `Debug skeleton` (off by default once loaded) /
+`Hit bounds` / `Focus lines` toggles, and per-player skeleton fallback.
+Gameplay hit bounds now use **`0.01`-normalized per-model hit radii**
+(`CHAR-02`: `41.60 cm` pelvis, `5.00 cm` Neck, `17.25 cm` Austin vs. `18.75 cm`
+AKI Man head; deterministic pause-and-commit live swaps in Sandbox; `legacy/
+aki_man_2x.glb` excluded from runtime globs and kept test-only). Real input,
+skinned-mesh alignment (`≤ 0.562 µm` in Chromium), hot-swap, reach calibration,
+and fallback all pass in automated headless Chromium/WebGL (**43/43** tests).
 
 ## Run and inspect
 
@@ -124,14 +143,18 @@ npm run test:browser:combat
 The dev server defaults to `http://localhost:8080`.
 - Open the **Match Dev Tool** from the development root Main Menu or
   `http://localhost:8080/?match=1` (Austin vs. initially Idle AKI Man in
-  B2-aligned RAW is WAR; P1 Start opens pause with Opponent Control
-  `Idle / Controller 2 / CPU (disabled)`, independent `Sound Effects` &
-  `Background Music`, `HUD`, camera presets & dev orbit, 4 debug overlays,
-  9 read-only `Dev Outputs` panels, `Reset match`, and confirmed `Exit`).
+  B2-aligned RAW is WAR with authoritative `MatchDirector` singles officiating,
+  HUD clock + `1/2/3` pin & count-out warnings, official bell/count/result audio
+  cues, P1 Start pause with Opponent Control `Idle / Controller 2 / CPU` +
+  `Easy / Normal / Hard` difficulty, independent `Sound Effects` & `Background
+  Music`, `HUD`, camera presets & dev orbit, 4 debug overlays, 9 read-only `Dev
+  Outputs` panels including Director & CPU diagnostics, `Reset match`, and
+  confirmed `Exit`).
 - Open the **Combat sandbox** development shortcut or
   `http://localhost:8080/?combat=1` (`?combat=1` takes precedence if both query
   flags are set; production builds ignore both). The sandbox defaults to
-  4-wrestler Single-pad mode and also offers **Local multiplayer (2)** and
+  4-wrestler Single-pad mode and also offers **Local multiplayer (2)** (with P2
+  `Idle / Controller 2 / CPU` + `Difficulty` in full strike preview) and
   **Local multiplayer (4)** routed through `InputRouter`.
 - **Commissioner → Controls** maps **P1–P4** independently with per-slot device
   assignment (P1 Keyboard & Mouse default; P2–P4 gamepad-only), isolated device
@@ -169,16 +192,17 @@ The dev server defaults to `http://localhost:8080`.
     (`50/51/52`), lying (`49`), and two-phase `79` get-up. Near a lying opponent
     in state `49` (`<100` units, same area), A plays `12168` ground setup into
     verified Austin/Rock ground moves or 4-approach pins (`68/69` `entry → hold
-    → kick-out/release`) and submissions (`72/73` with immediate release);
+    → kick-out/release`) and submissions (`72/73` with immediate release and
+    `UNVERIFIED` `submissionCrawl = () => false` escape-mash stand-in); holding
+    C-Left inside `70/71` runs 4-approach `groundDrag` (`12326–12355`, `continueWith`
+    loop + look-ahead rope stop & let-go returning to `70/71` kneel); standing
     C-Left plays 4-approach rollovers (`54/55`).
 - **Expected strict gaps:** front-corner break-off release (no shared clip),
   elevated corner moves/reversals (`123/128/134/136/138`), lock-up spins
-  (`kinds 5/6/13`), apron lock-ups (`kinds 8/4`), `dazedCounter` (`50/51/53`),
-  unreviewed ground/dive targets, `groundDrag`, `submissionCrawl`,
-  director-owned `refereeCount`, apron grapple kinds `2/4/6`, states `58/59`,
-  `60/61`, `89/90`, `112`, and `153` roll entry still report explicit named
-  gaps and pause the preview. Reset restarts the probe. Fixture alignment/
-  playback in tests is never a production fallback.
+  (`kinds 5/6/13`), `dazedCounter` (`50/51/53`), unreviewed ground/dive targets,
+  apron grapple kinds `2/4/6`, states `58/59`, `60/61`, `89/90`, and `153` roll
+  entry still report explicit named gaps and pause the preview. Reset restarts
+  the probe. Fixture alignment/playback in tests is never a production fallback.
 
 The strike preview registers these **79 leaves**, verified by constructing its registry:
 
@@ -190,10 +214,12 @@ The strike preview registers these **79 leaves**, verified by constructing its r
 122, 123, 134, 135, 153, 155, 156, 157
 ```
 
-Registration does not imply every branch is complete: `StrikePreview` supplies
-`null` for `refereeCount`, `submissionCrawl`, and `groundDrag`, and leaves
-unverified positional/grapple variants behind explicit gap reports. Unregistered
-leaves fail explicitly; the blueprint's full state tree is a spec.
+Registration does not imply every branch is complete: undirected `StrikePreview`
+defaults to `null` for `refereeCount` (overridden by `MatchDirector` in directed
+sessions), uses the approved `MATREC-D7` `submissionCrawl = () => false` stand-in,
+wires `groundDragPlayback`, and leaves unverified positional/grapple variants
+behind explicit gap reports. Unregistered leaves fail explicitly; the blueprint's
+full state tree is a spec.
 
 Ordinary strike eligibility remains the explicitly restricted set in
 `strikeGeometry.ts`; newly registered recovery/grapple/positional states are not
@@ -214,12 +240,14 @@ posture rules.
 |Timers/recovery|`src/game/combat/{timerRules,countdown,combatTimers,recovery}.ts`|
 |Damage, condition, Spirit and taunts|`src/game/combat/{damageRules,condition,spirit,taunts}.ts`|
 |Reversals and running/grapple defenses|`src/game/combat/{reversalRules,reversals}.ts`, `src/data/combat/reversalVariants.ts`|
-|Ground grapples, pins, submissions and rollover|`src/game/combat/{matRules,mat,matSelectors,matPlayback}.ts`, `tests/combat/mat.test.ts`; on-demand ground clips in `src/data/combat/groundGrappleClips.ts`|
+|Ground grapples, ground drag, pins, submissions and rollover|`src/game/combat/{matRules,mat,matSelectors}.ts`, `src/data/combat/matPlayback.ts` (`groundDragPlayback`, `directedMatReleasePlayback`), `tests/combat/{mat,groundDragData}.test.ts`; on-demand ground clips in `src/data/combat/groundGrappleClips.ts`|
 |Ring transits, apron/floor, whips, climbs/dives, apron grapples|`src/game/combat/{positionPairs,turnbuckle}.ts`, `src/game/combat/{locomotion,location,geometry,taunts}.ts`; tests in `tests/combat/{ringTransit,ringPositions}.test.ts`|
-|Reference loading/normalization & Match Dev fixture|`src/data/combat/`; `matchDevFixture.ts` (Austin + `data/characters/aki_man.json`); `referenceExpectations.ts` is a test oracle only; preview preload list in `src/data/combat/strikeClips.ts`|
-|Shared match bootstrap, Sandbox and Match Dev Tool UI|`src/ui/combat/{matchBootstrap,strikePreview,matchDevSession,matchDevInput,matchDevSnapshots}.ts`, `src/ui/combat/{MatchDevPause,MatchParticipantHud,MatchDevOutputs}.vue`, `src/ui/{CombatSandbox,MatchDevTool}.vue`|
-|Babylon visualization|`src/renderer/{CombatDebugScene,CombatCharacterViews,CombatCharacterRig,MatchArenaScene,matchArenaPresets}.ts`, `src/data/combat/skeleton.ts`; character rig rebuild tool `tools/rebuild-character-on-austin-rig.mjs`|
-|Audio ownership & cues|`src/audio/menuAudio.ts` (token-scoped menu/match leases, independent SFX/BGM gains, placeholder impact cues)|
+|Milestone 10 CPU AI|`src/game/combat/cpu/{types,perception,actions,navigation,policy,controller,writers}.ts`, `src/game/combat/rng.ts`; tests in `tests/combat/{cpuPolicy,cpuIntegration}.test.ts`|
+|Match Director (initial singles rules)|`src/game/combat/director/{types,rules,referee,countOut,MatchDirector}.ts`, `src/ui/combat/matchWinnerPresentation.ts`; tests in `tests/combat/matchDirector.test.ts`|
+|Reference loading/normalization & Match Dev fixture|`src/data/combat/`; `hitRadii.ts` (`CombatModelResources` `0.01`-normalized cache), `matchDevFixture.ts` (Austin + `data/characters/aki_man.json`, `391` startup clips); `referenceExpectations.ts` is a test oracle only; preview preload list in `src/data/combat/strikeClips.ts`|
+|Shared match bootstrap, Sandbox and Match Dev Tool UI|`src/ui/combat/{matchBootstrap,strikePreview,matchDevSession,matchDevInput,matchDevSnapshots,matchWinnerPresentation}.ts`, `src/ui/combat/{MatchDevPause,MatchParticipantHud,MatchDevOutputs}.vue`, `src/ui/{CombatSandbox,MatchDevTool}.vue`|
+|Babylon visualization & DEV-06 blending|`src/renderer/{CombatDebugScene,CombatCharacterViews,CombatCharacterRig,MatchArenaScene,matchArenaPresets}.ts`, `src/data/combat/skeleton.ts`; `tests/renderer/{matchArenaScene,renderBlend}.test.ts`; character rig rebuild tool `tools/rebuild-character-on-austin-rig.mjs`|
+|Audio ownership & official cues|`src/audio/menuAudio.ts` (token-scoped menu/match leases, independent SFX/BGM gains, impact cues & typed Director bell/count/result cues)|
 |Arena persistence|`src/data/{arenas,arenaDraft,arenaStore}.ts`; Vite endpoint retained for explicit developer authoring only|
 |Player saves and backups|`src/data/save/` types, schemas/validation, migrations, repository, coordinator, archive and runtime adapters; `src/ui/{SaveData,ExitSession}.vue`; [storage contract](settings/save-storage.md)|
 |Imported texture images|`src/data/save/{images,imageCodec}.ts` (references, header checks, import processing, browser codec), `src/data/userImages.ts` (object URL leases), `src/renderer/{ArenaScene,ArenaLoader}.ts` texture resolver; editor slot import in `src/ui/ArenaEditor.vue`|
@@ -233,43 +261,40 @@ per-member tick guards; completion and linked-phase effects apply once.
 
 ## Next work, in order
 
-All ten work packages in the [implementation plan](IMPLEMENTATION-PLAN.md)
-(**A–J**), the **Skinned-Mesh Combat Renderer**, **Local Multiplayer (P1–P4)**,
-and the **Match Dev Tool (Austin vs. AKI Man in RAW is WAR)** are complete and
-verified on branch `chaotix610/coordinate-project-implementation`. See
-[decision log §§25–34](combat/IMPLEMENTATION-DECISIONS.md#25-package-c-closure-and-package-b-evidence-packet--2026-11-27)
+Wave 1 and Wave 2 packages in the [implementation plan](IMPLEMENTATION-PLAN.md)
+(**A–J**, **Skinned-Mesh Combat Renderer**, **Local Multiplayer P1–P4**,
+**Match Dev Tool**, **CHAR-02 Normalized Hit Radii**, **M10 CPU AI**,
+**Match Director**, **DEV-06 Render Blending**, and **Mat `groundDrag`**) are
+complete and verified on branch `chaotix610/coordinate-project-implementation`.
+See [decision log §§25–35](combat/IMPLEMENTATION-DECISIONS.md#25-package-c-closure-and-package-b-evidence-packet--2026-11-27)
 and the [follow-up backlog](IMPLEMENTATION-PLAN.md#follow-up-backlog-post-aj-skinned-renderer-mp--match-dev-tool)
 for the exact remaining scope.
 
 1. **Keep the full regression gate green.** Every change must preserve the
-   **794 unit tests** (50 files), `npm run typecheck`, temporary-dir Vite build,
-   **40/40 Package F Chromium/WebGL combat tests** (25 gameplay + 6
-   skinned-renderer + 3 multiplayer input + 6 Match Dev Tool), and **15/15
-   production Chromium persistence/multiplayer tests**, plus zero production
-   callers of `grappleResources.ts` and strict missing-placement checks (never
-   promote fixture plans or catalog sample counts into source rules).
-2. **Normalized per-model hit radii (gameplay balance package):** moving
-   `StrikePreview` and Match Dev Tool off the legacy `2x` hit-size fixture
-   (`assets/characters/models/legacy/aki_man_2x.glb`, ~2.10× native body) onto
-   `0.01`-normalized per-model hit radii (including rebuilt `aki_man.glb`'s
-   5 cm Neck quad) is a separate gameplay-affecting decision requiring approval
-   and strike-reach test updates.
-3. **Director, CPU, and Persistence S4–S5:** await the Match Director
-   (`refereeCount`, match victory/winner taunt `235`) and CPU specifications
-   before implementing Milestone 10 or replacing the Match Dev Tool's
-   development-only `30/60/90` referee cadence and disabled `CPU` choice.
-   Persistence **S1–S3 is complete** (Workspace v3 / Controls v2); S4 (created
-   wrestlers) waits for an approved Create-a-Wrestler schema/UI and S5 waits
-   for playable modes and director rules. Extend the existing repository,
-   workspace schema and backup format explicitly when they land.
-4. **Remaining source-evidence slices, RAW far-side asset & animation blending:**
+   **902 unit tests** (55 files, including all 110 full 3600-update M10-08
+   replays), `npm run typecheck`, temporary-dir Vite build, **43/43 Package F
+   Chromium/WebGL combat tests**, and **15/15 production Chromium persistence/
+   multiplayer tests**, plus zero production callers of `grappleResources.ts`,
+   zero `legacy/aki_man_2x.glb` runtime references, and strict missing-placement
+   checks (never promote fixture plans or catalog sample counts into source
+   rules).
+2. **Production singles launcher, pre-match rules UI & Persistence S4–S5:**
+   wire Single Play / Multi Play match-setup screens (roster/arena selection,
+   `MatchRules` toggles including count-out 10/20/off, KO, time limit, pre-bell
+   hold, and winner taunt `235`) on top of the implemented `MatchDirector` and
+   `CpuController`; add Persistence S4 (Create-a-Wrestler schema/UI) and S5
+   (match progress/unlockables) extending the existing Workspace v3 repository.
+3. **Non-render continuity triage (`BLEND-D9`):** investigate and resolve the
+   two non-upright lying posture flips (`13540 → 12877` 165°, `15023 → 12520`
+   178°) and per-member paired rope push-out (`46.9 cm` T5 receiver drift).
+4. **Remaining source-evidence slices & RAW far-side asset:**
    elevated corner climbs (`12099–12102`) into Superplex/Super Back Drop
    (`123/128/134/136/138`), corner whip starts (`11991–11994`), handling states
    (`58/59`, `60/61`, `89/90`), apron grapple kinds `2/4/6`, post crash `22`,
    front-corner break-off, lock-up spins (`kinds 5/6/13`), `dazedCounter`
-   (`50/51/53`), `groundDrag`, `submissionCrawl`, `153` roll-away entry, broader
-   ground/dive targets, kick-catch clip reconciliation, RAW far-barricade /
-   announce-table asset follow-up (`ARENA-D7`), and cross-clip animation blending.
+   (`50/51/53`), `153` roll-away exit/travel design (`MATREC-D8`), broader
+   ground/dive targets, kick-catch clip reconciliation, and RAW far-barricade /
+   announce-table asset follow-up (`ARENA-D7`).
 
 Do not re-ask settled decisions: front diagonals use Up/Down priority; finisher
 steal precedes **Run → L → C-Up → C-Right → A → B**; positioning gets six full
@@ -336,7 +361,7 @@ on restore. Keep persistence APIs outside the deterministic combat engine.
 |`data/reference/no-mercy/_all-wrestlers.json`|64 profiles × 49 fields and 157 stored slots; costume indices cover 256 reference entries; replaces the missing minimized roster|
 |Normalized reference tables|2,136 records; 2,875 masters; 3,145 move timing files|
 |`data/combat/reference-setup.json`|13 fixed masters, 273 filled continuation-parent lookups, 8 empty continuation families and 53 explicit Chop 01 repairs; reference inputs unchanged|
-|`data/animations/animations.json` plus `animation-file-map.json`|**3,960** total catalog entries (**834** `group: "shared"`, including `front-turnbuckle-lock-up-actor-11913`), **431** explicit map entries, **3,544** total resolved numeric animation files; **129** files in `locomotionFiles` (covering locomotion, front/back/corner/apron lock-ups, apron attempts `11902/11903`, recovery, mat, ring transits, wall crashes `12003–12005`, over-the-top falls `12143/12144`, whips, climbs/perch/dives and apron grapples)|
+|`data/animations/animations.json` plus `animation-file-map.json`|**3,984** total catalog entries (**858** `group: "shared"`, including `front-turnbuckle-lock-up-actor-11913` and 24 `groundDrag` clips `12326–12355`), **455** explicit map entries, **3,568** total resolved numeric animation files; **129** files in `locomotionFiles` and **391** Match Dev startup clips (`+24` `groundDragFiles`)|
 |11892/11893, 11902/11903|Embedded GLB IDs verified; ring attempts `11892/11893` (22/34, windows 13–14/20–21) and apron zero-lunge attempts `11902/11903` (26/34, windows 8–10/17–19); approved miss-to-48 fallback, marked UNVERIFIED|
 |11905–11914, 11917–11928|Embedded GLB IDs verified (`shared_front_lockup`, `shared_package_i_pair`, `shared_package_j_pair`): front `11905–11908` `[0,0,0.74]/180°`, back `11909–11912` `[0,0,0.70]/0°` (re-based `+180°` release), front corner `11913/11914` `[0,0,0.70]/180°`, back corner `11917–11920` `[0,0,0.38]/0°` (`+180°` release), kind-8 apron `11921–11924` `[0,0,0.73]/180°`, kind-4 apron `11925–11928` `[0,0,0.85]/180°` (`11927` via `12559` → `11745`); all `likely` with `UNVERIFIED` timing|
 |12168|Embedded GLB IDs verified (`going-down-on-one-knee-12168`); `nm-engine-animations.csv` `length_updates = 10` → 48 (used for kneel taunt and state `70` ground setup)|
@@ -454,10 +479,48 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   referee/result/gap handling, deterministic Reset, confirmed Exit), and
   **40/40 combat WebGL + 15/15 production Chromium gates**
   ([§34](combat/IMPLEMENTATION-DECISIONS.md#34-match-dev-tool-austin-vs-aki-man-in-raw-is-war-and-local-multiplayer-p1p4--2026-11-28)).
+- **Wave 2: CHAR-02, M10 CPU AI, Match Director, DEV-06 Render Blending & Ground Drag (2026-11-28, `bbf1b9bd` / `1360584e` / `ecabe340` / `8e27c2cd` / `ff836048` / `768f4447` / `2a6d9701` / `e8f3412d` / `86b24b57`):**
+  [CHAR02-HIT-RADII-AUDIT.md](combat/CHAR02-HIT-RADII-AUDIT.md),
+  [CPU-SPEC.md](combat/CPU-SPEC.md),
+  [MATCH-DIRECTOR-SPEC.md](combat/MATCH-DIRECTOR-SPEC.md),
+  [continuity-and-mat-gaps-packet.md](animations/continuity-and-mat-gaps-packet.md),
+  `0.01`-normalized per-model hit radii across all 23 roster rigs with shared
+  `CombatModelResources` cache & deterministic live swaps (`legacy/aki_man_2x.glb`
+  excluded from runtime globs), pure plain-TS `src/game/combat/cpu/*` &
+  `src/game/combat/director/*` modules, 24 `groundDrag` catalog/file-map entries
+  (`12326–12355`, narrow `shared_ground_drag_pair` schema exception, `391`
+  startup clips) + `MATREC-D7` `submissionCrawl = () => false`, render-only N=3
+  offset-decay cross-clip pose blending (`Body.pose` gameplay-truth overlays &
+  `MatchArenaScene` tick/override isolation), official HUD clock/counts +
+  `AudioLease` Director cues + detached slot-`235` winner presentation, all 110
+  full 3600-update M10-08 replays passing, enabled `CPU` + `Difficulty` in Match
+  Dev Tool & 2P Sandbox preview, and **902/902 Vitest + 43/43 combat WebGL +
+  15/15 production Chromium gates**
+  ([§35](combat/IMPLEMENTATION-DECISIONS.md#35-wave-2-char-02-normalized-hit-radii-m10-cpu-ai-match-director-dev-06-blending-and-ground-drag--2026-11-28)).
 
 ## Validation and session notes
 
-**Current baseline, 2026-11-28**, at `086b892f` (plus docs-only sync commit):
+**Current baseline, 2026-11-28**, at `86b24b57` (plus docs-only sync commit):
+- Static invariants: passed (zero `@babylonjs/*`, Vue, DOM, `.csv`, or `#data`
+  imports in `src/game/`; zero production callers of `grappleResources.ts`; zero
+  `legacy/aki_man_2x.glb` refs in `src/` or build; zero edits to `data/reference/*`,
+  `assets/*`, `dist/`, or `node_modules/`).
+- `npm run typecheck`: passed (`vue-tsc --noEmit`, 0 errors).
+- `npm test -- --maxWorkers=2`: **902 tests passed across 55 files** (adding
+  `cpuPolicy.test.ts`, `cpuIntegration.test.ts` with all 110 full 3600-update
+  M10-08 replays, `matchDirector.test.ts`, `groundDragData.test.ts`, and
+  `renderBlend.test.ts` with 11 headless Babylon real-clip blending tests), with
+  tracked Vitest caches restored clean.
+- Temporary-output production build (`npx vite build --outDir /tmp/vpg-wave2-final-build --emptyOutDir`):
+  passed (`3.86s`), leaving tracked `dist/` untouched.
+- `npm run test:browser:combat`: **43/43 Playwright Chromium/WebGL combat tests
+  passed** in one uninterrupted run (`8.4m`, Playwright 1.64.1, Chromium 1254;
+  Form L alignment `1.86e-7 m` – `5.62e-7 m`; zero page/console/WebGL errors).
+- Production Chromium persistence & multiplayer suite (`tests/browser/*.spec.ts`
+  served from `/tmp/vpg-wave2-final-build`): **15/15 passed** (`1.2m`, tracked
+  `dist/` untouched). Physical gamepad hardware smoke testing remains manual.
+
+**Historical baseline, 2026-11-28 (Wave 1 — Match Dev Tool & Local Multiplayer)**, at `086b892f` (`9c299baa`):
 - `npm test -- --maxWorkers=2`: **794 tests passed across 50 files** (adding
   `inputRouter.test.ts`, `matchDevFixture.test.ts`, `matchArenaScene.test.ts`,
   `matchAudio.test.ts`, `matchBootstrap.test.ts`, `matchDevSession.test.ts`,

@@ -1469,3 +1469,125 @@ interactively.
     zero production callers of `grappleResources.ts`, zero edits to
     `data/reference/*`, `assets/environments/*`, `assets/animations/*`, `dist/`,
     or `node_modules/`. Physical-controller hardware smoke testing remains manual.
+
+## 35. Wave 2: CHAR-02 normalized hit radii, M10 CPU AI, Match Director, DEV-06 blending, and ground drag — 2026-11-28
+
+- **Delegated execution:** under Orca run `run_da755dfe1e65` on branch
+  `chaotix610/coordinate-project-implementation`, three parallel Stage 1
+  research/contract passes delivered:
+  - [CPU-SPEC.md](CPU-SPEC.md) and [MATCH-DIRECTOR-SPEC.md](MATCH-DIRECTOR-SPEC.md)
+    (`bbf1b9bd`, from `f16aefb3`)
+  - [CHAR02-HIT-RADII-AUDIT.md](CHAR02-HIT-RADII-AUDIT.md) (`1360584e`, from `8a4ffd37`)
+  - [continuity-and-mat-gaps-packet.md](../animations/continuity-and-mat-gaps-packet.md)
+    with `analysis.json`, `proposed-catalog-manifest.json`, reproducible
+    Blender 5.0.1 scripts, and 3 contact sheets (`ecabe340`, from `2730cb25`).
+- **Approved user decisions (2026-11-28):** the user approved all recommended
+  Stage 1 defaults (**CHAR-D1–D7**, **CPU-D1–D8**, **DIR-D1–D8**,
+  **BLEND-D1–D9**, **MATREC-D1–D9**):
+  - **CHAR-D1–D7:** explicit `{ rootScale: 0.01 }` (`COMBAT_MODEL_ROOT_SCALE`
+    from `skeleton.ts`) normalizing all 23 roster rigs (`41.60 cm` pelvis, `5.00 cm`
+    Neck, `17.25 cm` Austin vs. `18.75 cm` AKI Man head; Chyna `32.50 cm` to
+    Cactus Jack `66.30 cm` pelvis) while preserving raw reads; shared
+    `CombatModelResources` byte & normalized radius cache; per-wrestler
+    `radii(w)` for strikes and all dives + per-slot `setHitRadii(index, radii)`;
+    4 Austin Sandbox defaults (all 23 selectable) and strict Austin/AKI Man in
+    Match Dev; deterministic pause-and-commit live model swaps (`stageModel` +
+    synchronous `commitStagedModel`); `legacy/aki_man_2x.glb` excluded from
+    runtime URL globs and kept strictly as test-only regression evidence;
+    Front Kick `142/148 cm`, running `196`, forced `190` asymmetric Austin vs.
+    AKI Man at `204 cm`, forced `188`, and dive `256/261/264` calibration tests;
+    unchanged `96 cm` grab contact and `BODY_RADIUS`.
+  - **CPU-D1–D8:** pad-only `ControlHooks` / `PadSource` multiplexer
+    (`human(slot) | idle | cpu`) with frozen per-update writer layout, neutral
+    first CPU sample, human release/center return, and unresolved `34`/`80`
+    cancellation; domain-separated per-index PCG32 streams (`0x43505500n + index`)
+    isolated from `match.rng` with opaque roster AI params untouched; public
+    per-turn `CpuPerception` and complete capability certificates; Easy/Normal/Hard
+    policy table (default **Normal**, session-only) enabled in Match Dev Tool and
+    2-wrestler full Sandbox preview only after passing the full **M10-08**
+    acceptance gate.
+  - **DIR-D1–D8:** standard 1v1 singles ruleset (pinfall, submission, rope break,
+    count-out enabled; KO off; unlimited time; in-ring falls required; directed
+    immediate `74/75 → 48/49` release on kick-out, rope break, or rules-disabled
+    release); `pre_bell` (`0` default in Match Dev, `30` optional) → `active` →
+    `ending` → `finished`; 12-update referee approach + counts at eligible
+    ordinals `30 / 60 / 90`; AKI-style shared count-out (`10` default, `20`
+    optional, apron outside, double count-out draw); arbitration order: Named gap
+    → Pinfall → Submission → KO → Count-out → Time limit; optional detached
+    slot-`235` winner presentation (off by default in Match Dev); typed official
+    HUD & audio lease cues.
+  - **BLEND-D1–D9:** render-only offset decay over **N = 3 ticks (100 ms)**,
+    linear, tick-clocked (`-65%` visible-seam median reduction from `13.46` to
+    `4.13 cm` per 120 Hz sample); exact `0 µm` pelvis position and `0°` yaw with
+    `pelvis: auto` upright tilt; triggers only on new `AnimationPlayer` (loop
+    wraps excluded); every `commitPose(true)` snap and `> 90°` non-upright lying
+    flip (`13540 → 12877`, `15023 → 12520`) drawn unchanged; hard resets on match
+    reset, rig instantiation/hot-swap, or fallback; debug skeleton, hit bounds,
+    and focus overlays drawn from gameplay truth `Body.pose`; lying posture flips
+    and per-member paired rope push-out (`46.9 cm` T5 drift) routed as separate
+    non-render investigations (`BLEND-D9`).
+  - **MATREC-D1–D9:** adopt `groundDrag` (`12326–12355`, 24 entry/loop/let-go
+    files at existing unidentified paths with narrow `shared_ground_drag_pair`
+    schema exception and zero `raw` fields; 8 short variants unused), 4
+    BVH-verified `hypothesis` placements (`27/27` grip, `0` core overlap),
+    `UNVERIFIED` `mat-fallback` clocks `22 / 26 / 10`, one-shot loop chained via
+    `AnimationPlayer.continueWith`, look-ahead rope stop & let-go-only-at-wrap
+    returning to the `70/71` post-setup kneel; `submissionCrawl = () => false`
+    (`UNVERIFIED` stand-in: escape mash advances timer without moving pair or
+    raising a named gap); keep `selectGetUp = 79` with state `153` roll-away as
+    an explicit gap; record `mat-source-packet.md` §7 errata (`MATREC-D9`).
+- **Stage 2 implementation commits (disjoint parallel Batch 1 + Batch 2 + hookup):**
+  - **Stage 2A CHAR-02 (`8e27c2cd`, from `ee36e12b`):** `skeleton.ts`,
+    `hitRadii.ts` (`CombatModelResources`), `matchDevFixture.ts`, `assets.ts`,
+    `turnbuckle.ts`, `CombatCharacterRig/Views`, `CombatDebugScene`,
+    `MatchArenaScene`, `strikePreview`, `matchBootstrap`, `matchDevSnapshots`,
+    `CombatSandbox.vue`, `MatchDevTool.vue`, and 16 unit/Chromium test files.
+  - **Stage 2B Pure Engine Core (`ff836048`, from `e5a1aa1a`):**
+    `src/game/combat/cpu/*` (7 modules), `src/game/combat/director/*` (5 modules),
+    `rng.ts` (optional 63-bit stream selector), `Match.ts` (directed pre-bell &
+    lifecycle hooks), `locomotion.ts` (`initializeStance`, navigation affordances),
+    `grapples.ts`/`grappleRules.ts` (non-mutating lock-up projections), `mat.ts`
+    (`GroundDragPlan` state machine, `groundSnapshot`, directed `pinAllowed` /
+    `submissionAllowed` hooks), and `tests/combat/{cpuPolicy,matchDirector,mat}.test.ts`.
+  - **Stage 2C Ground Drag Data (`768f4447`, from `2b5123f0`):** 24 entries in
+    `data/animations/{animation-file-map,animations}.json` (`431 → 455` explicit
+    map entries; `3,960 → 3,984` catalog entries), `shared_ground_drag_pair` in
+    `animations.schema.json`, `groundDragFiles` + `matFallbacks` in
+    `src/data/combat/animations.ts`, `groundDragPlayback` +
+    `directedMatReleasePlayback` in `matPlayback.ts`, `mat-source-packet.md` §7
+    errata, and catalog/animation/ground-drag data tests.
+  - **Stage 2D Render Blending (`2a6d9701`, from `c0789da1`):** `BLEND-D1–D8`
+    offset decay in `CombatCharacterRig.ts`, `CombatCharacterViews.ts`
+    (gameplay-truth `Body.pose` overlays), `CombatDebugScene.ts`, and 11
+    real-clip headless Babylon tests in `tests/renderer/renderBlend.test.ts`.
+  - **Stage 2E Host/UI/Audio Integration & M10-08 Gate (`e8f3412d`, from `9025ac07`):**
+    `strikeClips.ts` (`367 → 391` startup clips with `groundDragFiles`),
+    `strikePreview.ts` (`groundDragPlayback`, `submissionCrawl = () => false`,
+    Director Mat hooks), `matchBootstrap.ts` (opt-in `MatchDirector`),
+    `matchWinnerPresentation.ts` (detached slot-`235`), `menuAudio.ts`
+    (official Director bell/count/result cues on `AudioLease`), `MatchDevSession` /
+    `MatchDevInput` / `MatchDevPause` / `MatchDevOutputs` / `MatchParticipantHud` /
+    `MatchDevTool.vue` / `CombatSandbox.vue`, and `tests/combat/cpuIntegration.test.ts`
+    (all **110** full 3600-update M10-08 replays + 240-update scenarios + 120-update
+    6-way handoffs + real-clip `groundDrag` integration). The 3600-update soak
+    surfaced and fixed two Batch 1 CPU-core edge cases in `cpu/{actions,perception}.ts`
+    (`STATE.ROPE_LEAN` `23` / `STAGGERING` `53` corner-grab guard and live
+    `b.joints` ground-opener margin guard).
+  - **Post-Batch 2 Hookup (`86b24b57`):** wired `match.tick` forwarding,
+    `blendTicks`/`setBlendTicks`/`resetBlend`, and detached `poseOverrides`
+    blend isolation across `MatchArenaScene.ts`, `MatchDevTool.vue`, and
+    `tests/renderer/matchArenaScene.test.ts`.
+- **Integrated Validation on `gramma` (`86b24b57`):**
+  - Static invariants: **passed** (zero `@babylonjs/*`, Vue, DOM, `.csv`, or
+    `#data` imports in `src/game/`; zero production callers of
+    `grappleResources.ts`; zero `legacy/aki_man_2x.glb` refs in `src/` or build;
+    zero edits to `data/reference/*`, `assets/*`, `dist/`, or `node_modules/`).
+  - `npm run typecheck`: **passed** (`vue-tsc --noEmit`, 0 errors)
+  - `npm test -- --maxWorkers=2`: **902 passed (55 files)**
+  - Temporary Vite production build (`/tmp/vpg-wave2-final-build`): **passed**
+    (`3.86s`, tracked `dist/` untouched)
+  - `npm run test:browser:combat` (Chromium 1254, single uninterrupted run):
+    **43/43 passed** (`8.4m`, zero page/console/WebGL errors; Form L alignment
+    `1.86e-7 m` – `5.62e-7 m`)
+  - Production Chromium suite (`tests/browser/*.spec.ts` served from
+    `/tmp/vpg-wave2-final-build`): **15/15 passed** (`1.2m`, `dist/` untouched).
