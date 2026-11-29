@@ -168,11 +168,15 @@ hit radii are derived at runtime. [Wave 4 checkpoint](../combat/IMPLEMENTATION-D
 Wrestler writes use the same serialized coordinator as arenas. The coordinator
 keeps creation identity stable, increments the record revision with each
 committed edit and publishes only the active save’s records. Deletion leaves
-Exhibition history intact. The combat catalog loads when records need
-validation. Checks cover reference profile IDs, bundled edit IDs, the 30-point
-attribute budget and slot eligibility for assigned moves. A `null` override
-clears the slot. Donor assignments retain reference repairs, and the resolver
-rebuilds fixed, derived and continuation slots after applying the overrides.
+Exhibition history intact. Active created wrestlers retain their individual
+records ahead of deleted wrestlers when the history index reaches its limit.
+Startup, unrelated edits and backup export validate the stored record shape.
+Wrestler edits and restores also load the combat catalog to check profile IDs,
+bundled edit IDs and slot eligibility. If a catalog update invalidates a stored
+override, the save and its records remain accessible. The override needs to be
+repaired before it can be committed, restored or used in a match. A `null`
+override clears the slot. Donor assignments retain reference repairs, and the
+resolver rebuilds fixed, derived and continuation slots after applying overrides.
 
 ## Portable format
 
@@ -199,7 +203,10 @@ also record ID, MIME type and dimensions. Only the selected save is exported.
 Bundled assets are referenced by their stable resource paths, never copied.
 
 Limits are **80 MiB archive** and **256 files**, including the manifest. The
-file count applies across all components. JSON entries are at most **128 KiB**
+file count applies across all components. The coordinator checks the combined
+count before adding content, including a new recovery draft. Deleting content
+or editing existing entries can bring an oversized local save back within the
+limit. JSON entries are at most **128 KiB**
 each and **8 MiB** together. Historical formats retain their 192-file and
 64 KiB JSON entry limits. Current and historical formats allow
 image entries at most **4 MiB** each and **64 MiB** together (**72 MiB**

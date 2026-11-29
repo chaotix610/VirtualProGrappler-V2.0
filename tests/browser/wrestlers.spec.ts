@@ -42,6 +42,11 @@ test("restores both wrestler record types in Chromium, reloads and exports them 
   await staged.getByRole("button", { name: "Restore Backup", exact: true }).click();
   await expect(page.getByText("Backup restored and saved in this browser.", { exact: true })).toBeVisible();
 
+  const catalogRequests: string[] = [];
+  page.on("request", request => {
+    const path = new URL(request.url()).pathname;
+    if (/\/(?:wrestlers|catalog)-[^/]+\.js$/.test(path)) catalogRequests.push(path);
+  });
   await page.reload();
   await saveData(page);
   const workspace = await stored(page);
@@ -52,5 +57,6 @@ test("restores both wrestler record types in Chromium, reloads and exports them 
   const restored = await download(page);
   expect(JSON.parse(await restored.file(createdPath)!.async("string"))).toEqual(createdRecord);
   expect(JSON.parse(await restored.file(editPath)!.async("string"))).toEqual(bundledEdit);
+  expect(catalogRequests).toEqual([]);
   expect(errors).toEqual([]);
 });

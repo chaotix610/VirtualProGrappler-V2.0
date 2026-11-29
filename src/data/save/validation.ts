@@ -195,14 +195,12 @@ export function validateWrestlerMovesetShape(value: unknown): asserts value is C
   schema(wrestlerMovesetValidator, value, "Wrestler moveset");
 }
 
-/** The storage boundary checks both structure and, for populated saves, the lazy combat catalog. */
-export async function validateSavedWrestlers(saves: readonly SaveRecord[]): Promise<void> {
-  if (!saves.some(save => save.wrestlers.length || save.bundledWrestlerEdits.length)) return;
+/** Check a restored save against the current combat catalog before accepting it. */
+export async function validateRestoredWrestlers(save: SaveRecord): Promise<void> {
+  if (!save.wrestlers.length && !save.bundledWrestlerEdits.length) return;
   const { validateWrestlerCatalog } = await import("./wrestlers");
-  for (const save of saves) {
-    for (const record of save.wrestlers) validateWrestlerCatalog(record);
-    for (const record of save.bundledWrestlerEdits) validateWrestlerCatalog(record);
-  }
+  for (const record of save.wrestlers) validateWrestlerCatalog(record);
+  for (const record of save.bundledWrestlerEdits) validateWrestlerCatalog(record);
 }
 
 export function validateSave(value: unknown): asserts value is SaveRecord {

@@ -9,9 +9,9 @@ import { reactive, shallowRef } from "vue";
 import type { ArenaData } from "../arenas";
 import { firstWorkspace } from "./migrations";
 import { IndexedDbRepository, type SaveRepository } from "./repository";
-import { LIMITS, copy, newSave, type ArenaRecovery, type BackupSnapshot, type BundledWrestlerEditRecord, type CreatedWrestlerRecord, type GlobalSettings, type LibraryImage, type SaveRecord, type StoredImage, type Workspace } from "./types";
+import { LIMITS, backupFileCount, copy, newSave, type ArenaRecovery, type BackupSnapshot, type BundledWrestlerEditRecord, type CreatedWrestlerRecord, type GlobalSettings, type LibraryImage, type SaveRecord, type StoredImage, type Workspace } from "./types";
 import { applyMatchResult, validateMatchCompletionRequest, type MatchCommitResult, type MatchCompletionCommitRequest } from "./progress";
-import { libraryIds, validateRecovery, validateSave, validateSavedWrestlers, validateSettings, validateWorkspace } from "./validation";
+import { libraryIds, validateRecovery, validateRestoredWrestlers, validateSave, validateSettings, validateWorkspace, validateWrestlerShape } from "./validation";
 import { imageUsage, type PreparedImage } from "./images";
 
 export interface WriterLease { release(): void }
@@ -38,6 +38,12 @@ interface Options {
 
 /** Headroom an import or restore leaves for the records written beside its bytes. */
 const STORAGE_MARGIN = 1024 * 1024;
+
+function requireBackupCapacity(fileCount: number): void {
+  if (fileCount > LIMITS.entries) {
+    throw new Error(`This save would exceed the ${LIMITS.entries}-file backup limit. Remove an unused arena, image or wrestler record before adding another.`);
+  }
+}
 
 async function browserEstimate(): Promise<StorageEstimate | null> {
   try { return await globalThis.navigator?.storage?.estimate?.() ?? null; }
@@ -133,7 +139,10 @@ export class SaveCoordinator {
 
   draftChanged(saveId: string, value: ArenaRecovery | null): void {
     const save = this.workspace.value?.saves.find((candidate) => candidate.id === saveId);
-    if (value) validateRecovery(value, save ? libraryIds(save) : new Set());
+    if (value) {
+      validateRecovery(value, save ? libraryIds(save) : new Set());
+      if (save && !save.drafts.length) requireBackupCapacity(backupFileCount(save) + 1);
+    }
     this.pendingDrafts.set(saveId, { value: copy(value), sequence: ++this.sequence });
     this.schedule();
   }
@@ -158,7 +167,7 @@ export class SaveCoordinator {
   }
 
   /** `images` supplies bytes for library entries the mutation adds. Returning `false` skips commit as a no-op. */
-  private change(mutate: (workspace: Workspace) => void | boolean, images: readonly StoredImage[] = []): Promise<void> {
+  private change(mutate: (workspace: Workspace) => void | boolean | Promise<void | boolean>, images: readonly StoredImage[] = []): Promise<void> {
     this.status.pending++;
     // All writes join one promise tail. IndexedDB transactions are ordered,
     // but callers can still request changes concurrently; serializing here
@@ -171,13 +180,18 @@ export class SaveCoordinator {
       const settings = this.pendingSettings;
       const drafts = new Map(this.pendingDrafts);
       this.applyPending(next, settings, drafts);
-      if (mutate(next) === false) return;
+      if (await mutate(next) === false) return;
       next.revision++;
       // Validation happens before the repository sees the new workspace. This
       // keeps invalid application state out of both persistent IndexedDB and
       // the temporary in-memory session.
       validateWorkspace(next);
-      await validateSavedWrestlers(next.saves);
+      const priorFileCounts = new Map(current.saves.map(save => [save.id, backupFileCount(save)]));
+      for (const save of next.saves) {
+        const fileCount = backupFileCount(save);
+        // An older oversized workspace can still be edited or reduced.
+        if (fileCount > (priorFileCounts.get(save.id) ?? 0)) requireBackupCapacity(fileCount);
+      }
       if (this.status.mode === "persistent") {
         if (!this.repository) throw new Error("Local storage is disconnected. Reload or export your changes.");
         await this.repository.commit(next, current.revision, images);
@@ -239,7 +253,7 @@ export class SaveCoordinator {
     const saveId = this.activeSave.id;
     const captured = copy(record);
     let committed: T = captured;
-    await this.change(next => {
+    await this.change(async next => {
       const save = next.saves.find(candidate => candidate.id === saveId);
       if (!save) throw new Error("The selected save was removed before the wrestler was saved.");
       const records = recordsFor(save);
@@ -253,6 +267,9 @@ export class SaveCoordinator {
         updatedAt: new Date().toISOString(),
         revision: (previous?.revision ?? 0) + 1,
       };
+      validateWrestlerShape(committed);
+      const { validateWrestlerCatalog } = await import("./wrestlers");
+      validateWrestlerCatalog(committed);
       if (previous) records[index] = committed;
       else records.push(committed);
       touch(save);
@@ -293,7 +310,9 @@ export class SaveCoordinator {
     await this.change((next) => {
       const save = next.saves.find((candidate) => candidate.id === captured.saveId);
       if (!save) throw new Error("The save selected for this match no longer exists.");
-      const outcome = applyMatchResult(save.progress, captured);
+      const outcome = applyMatchResult(save.progress, captured, {
+        activeUserWrestlerIds: new Set(save.wrestlers.map(record => record.id)),
+      });
       if (outcome.duplicate) {
         result = { committed: false, duplicate: true };
         return false;
@@ -440,18 +459,20 @@ export class SaveCoordinator {
   }
 
   async restore(snapshot: BackupSnapshot, options: { replace: boolean; settings: boolean; exportedAt: string }): Promise<void> {
+    const replaceId = options.replace ? this.activeSave.id : null;
     const prepared = { save: copy(snapshot.save), settings: copy(snapshot.settings) };
     validateSave(prepared.save);
     validateSettings(prepared.settings);
+    requireBackupCapacity(backupFileCount(prepared.save));
     const images: StoredImage[] = prepared.save.images.map(({ name, importedAt: _importedAt, ...info }) => {
       const blob = snapshot.images.get(info.id);
       if (!blob || blob.size !== info.byteLength) throw new Error(`Backup image “${name}” is missing or incomplete.`);
       return { ...info, blob };
     });
+    await validateRestoredWrestlers(prepared.save);
     await this.ensureSpace(images.reduce((sum, image) => sum + image.byteLength, 0));
     await this.change((next) => {
       const now = new Date().toISOString();
-      const current = next.saves.find((save) => save.id === next.activeSaveId)!;
       const restored = newSave(prepared.save.name, now);
       restored.arenas = prepared.save.arenas;
       restored.drafts = prepared.save.drafts;
@@ -460,7 +481,9 @@ export class SaveCoordinator {
       restored.wrestlers = prepared.save.wrestlers;
       restored.bundledWrestlerEdits = prepared.save.bundledWrestlerEdits;
       restored.source = { id: prepared.save.id, createdAt: prepared.save.createdAt, exportedAt: options.exportedAt };
-      if (options.replace) {
+      if (replaceId) {
+        const current = next.saves.find(save => save.id === replaceId);
+        if (!current) throw new Error("The selected save was removed before the backup was restored.");
         restored.id = current.id;
         restored.createdAt = current.createdAt;
         restored.revision = current.revision + 1;

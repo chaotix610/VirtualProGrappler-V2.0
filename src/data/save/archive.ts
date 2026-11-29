@@ -9,8 +9,8 @@ import JSZip from "jszip";
 import { PLAYER_SLOTS, defaultPlayerMappings, type PlayerControlMappings, type PlayerSlot } from "../controls";
 import packageInfo from "../../../package.json";
 import { emptyProgress } from "./progress";
-import { COMPONENTS, FORMAT_VERSION, LIMITS, copy, type BackupImageEntry, type BackupManifest, type ReadableBackupManifest, type BackupSnapshot, type Component, type ImageInfo, type LibraryImage } from "./types";
-import { validateControls, validateManifest, validateManifestV1, validateManifestV2ControlsV1, validateManifestV2ControlsV2, validateManifestV3, validateProgressPayload, validateSave, validateSavedWrestlers, validateSettings, validateUnlockablesPayload } from "./validation";
+import { COMPONENTS, FORMAT_VERSION, LIMITS, backupFileCount, copy, type BackupImageEntry, type BackupManifest, type ReadableBackupManifest, type BackupSnapshot, type Component, type ImageInfo, type LibraryImage } from "./types";
+import { validateControls, validateManifest, validateManifestV1, validateManifestV2ControlsV1, validateManifestV2ControlsV2, validateManifestV3, validateProgressPayload, validateRestoredWrestlers, validateSave, validateSettings, validateUnlockablesPayload } from "./validation";
 import { sha256Hex, sniffImage } from "./images";
 
 const encoder = new TextEncoder();
@@ -32,7 +32,7 @@ const wrestlerEditPath = (id: string) => `data/characters/edits/${id}.json`;
 export async function encodeBackup(snapshot: BackupSnapshot): Promise<Uint8Array> {
   validateSave(snapshot.save);
   validateSettings(snapshot.settings);
-  await validateSavedWrestlers([snapshot.save]);
+  if (backupFileCount(snapshot.save) > LIMITS.entries) throw new Error("Save exceeds backup entry limits.");
   const zip = new JSZip();
   const entries: BackupManifest["entries"] = [];
   let total = 0;
@@ -55,7 +55,6 @@ export async function encodeBackup(snapshot: BackupSnapshot): Promise<Uint8Array
   add(UNLOCKABLES_PATH, "progress", unlockables);
   for (const record of snapshot.save.wrestlers) add(wrestlerPath(record.id), "wrestlers", record);
   for (const record of snapshot.save.bundledWrestlerEdits) add(wrestlerEditPath(record.id), "wrestlers", record);
-  if (entries.length + snapshot.save.images.length + 1 > LIMITS.entries) throw new Error("Save exceeds backup entry limits.");
   for (const image of snapshot.save.images) {
     const blob = snapshot.images.get(image.id);
     if (!blob) throw new Error(`Imported image “${image.name}” has no bytes to back up.`);
@@ -317,7 +316,7 @@ export async function decodeBackup(bytes: Uint8Array): Promise<{ snapshot: Backu
     if (correctPath !== entry.path) throw new Error("Backup component path/record id mismatch.");
   }
   validateSave(save);
-  await validateSavedWrestlers([save]);
+  await validateRestoredWrestlers(save);
   // The library and the image inventory must describe the same bytes, one for one.
   if (save.images.length !== inventory.size) throw new Error("Backup image library and files differ.");
   for (const image of save.images) {

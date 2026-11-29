@@ -14,7 +14,7 @@ import { SaveCoordinator } from "@/data/save/coordinator";
 import { sha256Hex } from "@/data/save/images";
 import { firstWorkspace, migrateWorkspace } from "@/data/save/migrations";
 import { IndexedDbRepository } from "@/data/save/repository";
-import { DATABASE_VERSION, LIMITS, type BackupSnapshot, type CreatedWrestlerCombatProfile } from "@/data/save/types";
+import { DATABASE_VERSION, LIMITS, backupFileCount, newSave, type BackupSnapshot, type CreatedWrestlerCombatProfile } from "@/data/save/types";
 import { validateSave } from "@/data/save/validation";
 import { createdWrestlerToProfile, newWrestlerId, resolveCreatedWrestlerMoveset, validateBundledWrestlerEdit, validateCreatedWrestler } from "@/data/save/wrestlers";
 import { bundledWrestlerEditById, publishUserWrestlers, userWrestlerById, userWrestlers } from "@/data/wrestlers";
@@ -227,6 +227,37 @@ describe("wrestler storage and archives", () => {
     expect(() => migrateWorkspace({ ...v4, saves: workspace.saves })).toThrow("v4");
   });
 
+  it("keeps a workspace usable when a persisted override no longer fits the catalog", async () => {
+    const factory = new IDBFactory();
+    const { workspace } = firstWorkspace();
+    const affected = newSave("Older wrestler catalog");
+    const record = createdWrestler();
+    const obsolete = { ...record, moveset: { ...record.moveset, slotOverrides: { 65: null } } };
+    affected.wrestlers.push(obsolete);
+    workspace.saves.push(affected);
+    const repository = await IndexedDbRepository.open({ factory });
+    try { await repository.commit(workspace, null); } finally { repository.close(); }
+
+    const saves = localSaves(factory);
+    await saves.start();
+    expect(saves.status.mode).toBe("persistent");
+    expect(saves.activeSave.id).toBe(workspace.activeSaveId);
+    expect(saves.workspace.value!.saves).toHaveLength(2);
+    expect(saves.workspace.value!.saves).toEqual(expect.arrayContaining(workspace.saves));
+    await saves.renameSave("Healthy save");
+    await saves.switchSave(affected.id);
+    await saves.renameSave("Recovered wrestler save");
+    const snapshot = await saves.snapshot();
+    const archive = await encodeBackup(snapshot);
+    await expect(decodeBackup(archive)).rejects.toThrow("Ineligible move");
+    await expect(saves.saveWrestler(obsolete)).rejects.toThrow("Ineligible move");
+    await expect(saves.restore(snapshot, { replace: true, settings: true, exportedAt: affected.updatedAt })).rejects.toThrow("Ineligible move");
+    expect(saves.activeSave.wrestlers).toEqual([obsolete]);
+    const repaired = await saves.saveWrestler(record);
+    const exported = await encodeBackup(await saves.snapshot());
+    expect((await decodeBackup(exported)).snapshot.save.wrestlers).toEqual([repaired]);
+  });
+
   it("round-trips both wrestler lists and images at the Format v4 entry cap, and enforces the creation limit", async () => {
     const source = backupSnapshot();
     source.save.wrestlers = Array.from({ length: LIMITS.wrestlers }, () => createdWrestler());
@@ -238,7 +269,7 @@ describe("wrestler storage and archives", () => {
       source.save.images.push({ id, mime, name: `Image ${i}`, width: 64, height: 32, byteLength: png.length, importedAt: source.save.createdAt });
       source.images.set(id, new Blob([png], { type: mime }));
     }
-    const arenaCount = LIMITS.entries - 10 - source.save.images.length - source.save.wrestlers.length - source.save.bundledWrestlerEdits.length;
+    const arenaCount = LIMITS.entries - backupFileCount(source.save);
     const arena = arenaById("raw")!;
     for (let i = 0; i <= arenaCount; i++) source.save.arenas.push(draftToJson(cloneArena(arena, `arena_${i}`, `Arena ${i}`)));
     await expect(encodeBackup(source)).rejects.toThrow("backup entry limits");
@@ -256,6 +287,22 @@ describe("wrestler storage and archives", () => {
     await expect(saves.saveWrestler(createdWrestler())).rejects.toThrow("40 wrestler records");
     expect(saves.activeSave.wrestlers).toHaveLength(40);
     expect(saves.activeSave.bundledWrestlerEdits).toHaveLength(65);
+
+    const extra = draftToJson(cloneArena(arena, "extra_arena", "Extra arena"));
+    const cap = /256-file backup limit/;
+    await expect(saves.putArena(extra)).rejects.toThrow(cap);
+    expect(() => saves.draftChanged(saves.activeSave.id, {
+      id: "editor", editingId: null, draft: cloneArena(extra, extra.id, extra.displayName),
+    })).toThrow(cap);
+    await saves.deleteWrestler(source.save.wrestlers[0].id);
+    await saves.putArena(extra);
+    await expect(saves.saveWrestler(createdWrestler())).rejects.toThrow(cap);
+    const { name: imageName, importedAt: _importedAt, ...info } = source.save.images[0];
+    await saves.deleteImage(info.id);
+    await saves.putArena({ ...extra, id: "another_arena", displayName: "Another arena" });
+    await expect(saves.importImage({ info, blob: source.images.get(info.id)! }, imageName)).rejects.toThrow(cap);
+    expect(backupFileCount(saves.activeSave)).toBe(LIMITS.entries);
+    expect((await decodeBackup(await encodeBackup(await saves.snapshot()))).manifest.entries).toHaveLength(LIMITS.entries - 1);
   });
 
   it.each(["id", "donor", "directory", "overrides"] as const)("rejects a backup with invalid wrestler %s before applying it", async change => {

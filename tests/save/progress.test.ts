@@ -39,6 +39,7 @@ import { SaveCoordinator } from "../../src/data/save/coordinator";
 import { firstWorkspace } from "../../src/data/save/migrations";
 import { IndexedDbRepository, type SaveRepository } from "../../src/data/save/repository";
 import { COMPONENTS, FORMAT_VERSION, LIMITS, WORKSPACE_VERSION, copy, type StoredImage, type Workspace } from "../../src/data/save/types";
+import { createdWrestler } from "../wrestlerFixture";
 
 const BASE_RULES: MatchRules = {
   pinfall: true,
@@ -587,6 +588,30 @@ describe("S5-alpha semantic validation & rejection rules", () => {
 });
 
 describe("SaveCoordinator.recordMatchResult lifecycle (SAVE-D8)", () => {
+  it("prunes deleted wrestler records before an older record for a wrestler still in the save", async () => {
+    const repository = new MemoryRepository();
+    const { workspace } = firstWorkspace();
+    const save = workspace.saves[0];
+    const activeId = cawId(1);
+    save.wrestlers.push(createdWrestler(activeId));
+    const participants = (id: number) => [
+      participant(0, { wrestlerId: cawId(id), wrestlerSource: "user" }),
+      participant(1, { wrestlerId: cawId(id + 1), wrestlerSource: "user" }),
+    ] as const;
+    for (let i = 1; i < 200; i += 2) {
+      save.progress = applyMatchResult(save.progress, makeMatch({ participants: participants(i), completedAt: isoAtSecond(i) })).progress;
+    }
+    repository.value = workspace;
+    const c = createCoordinator(repository);
+    await c.start();
+    await c.recordMatchResult(makeRequest(save.id, { participants: participants(201), completedAt: isoAtSecond(201) }));
+    const records = c.activeSave.progress.exhibition.wrestlerRecords;
+    expect(Object.keys(records)).toHaveLength(PROGRESS_LIMITS.wrestlerRecordKeys);
+    expect(records[activeId]).toBeDefined();
+    expect(records[cawId(2)]).toBeUndefined();
+    expect(records[cawId(3)]).toBeUndefined();
+  });
+
   it("commits once, deduplicates repeated or concurrent runId submissions, and survives IndexedDB reload", async () => {
     const factory = new IDBFactory();
     const repo1 = await IndexedDbRepository.open({ factory });

@@ -6,7 +6,7 @@
  * module participates in the larger data → rules → presentation pipeline.
  */
 import { DATABASE_VERSION, copy, type StoredImage, type Workspace } from "./types";
-import { validateSavedWrestlers, validateWorkspace } from "./validation";
+import { validateWorkspace } from "./validation";
 import { migrateWorkspace } from "./migrations";
 
 export interface SaveRepository {
@@ -95,7 +95,6 @@ export class IndexedDbRepository implements SaveRepository {
     }
     const workspace = migrateWorkspace({ ...metadata, saves });
     validateWorkspace(workspace);
-    await validateSavedWrestlers(workspace.saves);
     const stored = new Set(keys);
     if ([...referenced(workspace.saves)].some((id) => !stored.has(id))) throw new Error("Imported image data is missing from local storage. Existing records were preserved.");
     return workspace;
@@ -105,7 +104,6 @@ export class IndexedDbRepository implements SaveRepository {
     validateWorkspace(workspace);
     if (workspace.revision !== (expectedRevision ?? -1) + 1) throw new Error("Invalid local save revision.");
     const snapshot = copy(workspace);
-    await validateSavedWrestlers(snapshot.saves);
     const { saves, ...metadata } = snapshot;
     const tx = this.database.transaction(["metadata", "saves", "images"], "readwrite");
     const done = completion(tx);
