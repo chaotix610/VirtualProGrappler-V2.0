@@ -54,6 +54,7 @@ interface TurnbuckleOptions {
   readonly geometry: RingGeometry;
   readonly focus: (w: Wrestler, m: Match, cycle: boolean) => void;
   readonly extendGetUp: (w: Wrestler, length: number) => void;
+  readonly synthesizeLying?: (w: Wrestler) => boolean;
   readonly resource: (w: Wrestler, file: number) => boolean;
   readonly startSpecial: (w: Wrestler) => void;
   readonly completeTaunt: (w: Wrestler, move: AttackMove) => void;
@@ -285,8 +286,9 @@ export class Turnbuckle {
     if (!player.done || !dive.landed) return;
     // UNVERIFIED: Package H inc 2 D11, hold an open-ended clip's last pose
     // until code-driven descent reaches the landing surface.
-    const endCode = dive.flightEnd === 255 ? 20 : player.clip.endCode;
-    b.yaw += player.clip.endTurn;
+    const open = dive.flightEnd === 255;
+    const endCode = open ? 20 : player.clip.endCode;
+    if (!open || !this.options.synthesizeLying?.(w)) b.yaw += player.clip.endTurn;
     w.setEndPosture(endCode);
     if (!dive.hit) this.options.diveMiss(w, dive.move, w.posture.lying);
     match.setState(w, endState(endCode));

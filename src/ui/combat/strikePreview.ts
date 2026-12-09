@@ -41,7 +41,7 @@ import { clipDefinition, clipGap } from "@/data/combat/animations";
 import { frontGrappleClips } from "@/data/combat/frontGrappleClips";
 import type { FrontClipGap } from "@/data/combat/frontGrappleClips";
 import { groundGrappleClips } from "@/data/combat/groundGrappleClips";
-import { directedMatReleasePlayback, groundDragPlayback, groundSetupPlayback, matReleasePlayback, pinCoverPlayback, rolloverPlayback } from "@/data/combat/matPlayback";
+import { canonicalLyingCandidates, directedMatReleasePlayback, groundDragPlayback, groundSetupPlayback, matReleasePlayback, pinCoverPlayback, rolloverPlayback } from "@/data/combat/matPlayback";
 import type { ActiveMoveIdentity } from "@/data/combat/types";
 import { movementData, ringGeometry } from "@/data/combat/movement";
 
@@ -213,6 +213,7 @@ export class StrikePreview {
         const file=code>=20 && code<=43 ? 12877+(code-20) : [12202,12227,12520,12521][code-44] ?? fallback;
         return {file,loop:true,rootMotion:false};
       },
+      syntheticLyingCandidates:()=>canonicalLyingCandidates,
       recoveryPlayback:(w,state)=>{
         if(state===153)return null; // Roll-away travel and exit are unresolved.
         // UNVERIFIED: HFSM-BLUEPRINT §7.2: posture-to-kneel clip, then kneel-to-stand.
@@ -293,6 +294,7 @@ export class StrikePreview {
       ropeBreakEnabled:hooks.ropeBreakEnabled,
       pinPlayback:(actor,receiver,_match,manual)=>pinCoverPlayback(actor,receiver,manual),
       releasePlayback:hooks.releasePlayback ?? (hooks.directed ? directedMatReleasePlayback : matReleasePlayback),
+      synthesizeLying:w=>this.recovery.prepareSyntheticLying(w),
       // UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D7
       submissionCrawl:hooks.submissionCrawl ?? (()=>false),
       groundSetup:(_actor,receiver)=>groundSetupPlayback(receiver),
@@ -305,7 +307,7 @@ export class StrikePreview {
       onHoldDamage:()=>{this.wrenchEffects++;},
       onNextSlot:slot=>{this.nextSlot=slot;},
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
-      afterUpdate:(w,m)=>{if(!this.mat.pending(w))this.motion.physics(w,m);},
+      afterUpdate:(w,m,boundary)=>{if(!this.mat.pending(w))this.motion.physics(w,m,boundary);},
     });
     this.reversals=new Reversals({
       states:this.motion.states,
@@ -338,7 +340,7 @@ export class StrikePreview {
       evadeComplete:(w,record)=>this.condition.completeEvade(w,record),
       runningEvadeL:(w,m)=>this.motion.prepareRunningDuck(w,m),
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
-      afterUpdate:(w,m)=>{if(!this.reversals.pending(w))this.motion.physics(w,m);},
+      afterUpdate:(w,m,boundary)=>{if(!this.reversals.pending(w))this.motion.physics(w,m,boundary);},
     });
     this.grapples=new Grapples({states:this.motion.states,clips,catalog:combatCatalog,moves:this.combat.counters.moves,
       special:w=>this.spirit.snapshot(w).special,
@@ -394,13 +396,7 @@ export class StrikePreview {
       divertToStrike:(w,m)=>{m.setState(w,1);this.combat.strikes.requestStanding(w,m);},
       groundGrapple:(actor,target,m)=>this.mat.requestGroundGrapple(actor,target,m),
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
-      afterUpdate:(w,m)=>{
-        if(this.grapples.pending(w))return;
-        const body=w.body!;
-        const lockup=w.state===STATE.LOCKUP_ACTOR || w.state===STATE.LOCKUP_RECEIVER;
-        if(lockup && (body.animation?.loop || apronHold(w.engagement!.hold)))body.loc.updateSides(body.position,body.pelvis);
-        else this.motion.physics(w,m);
-      }});
+      afterUpdate:(w,m,boundary)=>{if(!this.grapples.pending(w))this.motion.physics(w,m,boundary);}});
     this.positionPairs = new PositionPairs({ motion:this.motion, geometry:ringGeometry, clips, catalog:combatCatalog, placement,
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
       treeOfWoe:(w,strong)=>this.treeStrength.set(w,strong),
@@ -416,6 +412,7 @@ export class StrikePreview {
       timings:combatCatalog.timings, geometry:ringGeometry, radii,
       focus:(w,m,cycle)=>this.motion.selectFocus(w,m,cycle),
       extendGetUp:(w,length)=>this.timers.extendGetUp(w,length),
+      synthesizeLying:w=>this.recovery.prepareSyntheticLying(w),
       resource:(w,file)=>this.positionalResource(w,file),
       startSpecial:w=>{ if(this.spirit.snapshot(w).mode==="full")this.spirit.startSpecial(w); },
       completeTaunt:(w,move)=>this.condition.completeTaunt(w,w.body!.focus,move.record),

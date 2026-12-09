@@ -33,7 +33,11 @@ export class StrikeCounters {
       options.states.define({id,name,parent:"Engaged.Counters",paired:true,
         // UNVERIFIED: REVERSALS §6: approved frozen contact poses; no guessed catch files.
         enter:w=>{if(!w.body?.animation)throw new Error("Kick catch requires a contact pose");w.frame=w.body.animation.frame;},
-        update:(w,m)=>{this.waiting(w,m);options.afterUpdate(w,m);}});
+        update:(w,m)=>{
+          const state=w.state;
+          this.waiting(w,m);
+          if(w.state===state)options.afterUpdate(w,m,"shared");
+        }});
     }
   }
 
@@ -52,6 +56,8 @@ export class StrikeCounters {
 
   private waiting(w:Wrestler,match:Match):void {
     const pair=w.engagement!,caught=this.catch(pair);
+    w.body!.previousPosition={...w.body!.position};
+    w.body!.previousYaw=w.body!.yaw;
     // The catcher's input was sampled in this turn; never read the partner's future pad.
     if(w!==caught.catcher || caught.lastTick===match.tick)return;
     caught.lastTick=match.tick;

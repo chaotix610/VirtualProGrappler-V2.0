@@ -8,7 +8,8 @@
 import type { Body, BodySetup } from "./body";
 import { AnimationPlayer } from "./animation";
 import type { ClipLibrary } from "./animation";
-import { bodyPush, floorWallPush, wallPush, wallSphere } from "./collision";
+import { bodyPush, floorWallPush, solvePairBoundary, wallPush, wallSphere } from "./collision";
+import type { PairBoundaryMode } from "./Engagement";
 import { angleDifference, bearing, cornerApproach, distance, heading, length, rotate, sideOf, turnToward, unit } from "./geometry";
 import type { RingGeometry, Vec2, Wall } from "./geometry";
 import { BUTTON, DPAD } from "./input/buttons";
@@ -21,6 +22,10 @@ import { StateRegistry } from "./stateRegistry";
 import { CORNER_STAGGER_STEP, STATE } from "./types";
 import type { StateDef } from "./types";
 import type { Wrestler } from "./Wrestler";
+
+// A solo handler can create one of these phases mid-turn. Only its new
+// paired handler can submit a sample for the shared boundary transaction.
+const SHARED_BOUNDARY_STATES = new Set([54, 55, 68, 69, 70, 71, 72, 73, 74, 75, 81, 82, 85, 86, 100, 101, 105, 106, 108, 109]);
 
 export interface MovementData {
   readonly toward: readonly number[];
@@ -176,6 +181,8 @@ export class Locomotion {
   readonly states = new StateRegistry();
   private readonly data: MovementData;
   private readonly geometry: RingGeometry;
+  private readonly orderedRingWalls: readonly Wall[];
+  private readonly orderedFloorWalls: readonly Wall[];
   private readonly clips: ClipLibrary;
   private readonly opponents: (wrestler: Wrestler, candidate: Wrestler) => boolean;
   private readonly injury: (wrestler: Wrestler) => { readonly limb: number | null; readonly stamina: number };
@@ -194,6 +201,8 @@ export class Locomotion {
   constructor(private readonly options: LocomotionOptions) {
     this.data = options.data;
     this.geometry = options.geometry;
+    this.orderedRingWalls = options.geometry.walls.filter(wall => wall.location & LOCATION.RING).sort((a,b) => a.id-b.id);
+    this.orderedFloorWalls = (options.geometry.ringside?.walls ?? []).filter(wall => wall.location & LOCATION.FLOOR).sort((a,b) => a.id-b.id);
     this.clips = options.clips;
     this.opponents = options.opponents ?? ((w, candidate) => w !== candidate);
     this.injury = options.injury ?? (() => ({ limb: null, stamina: 50 }));
@@ -968,9 +977,47 @@ export class Locomotion {
     match.setState(w, STATE.OVER_TOP_ROPE);
   }
 
-  physics(w: Wrestler, match: Match): void {
+  private pairedBoundary(w: Wrestler, match: Match, mode: PairBoundaryMode): void {
+    const body = this.body(w), pair = w.engagement;
+    const other = pair && (pair.actor === w ? pair.receiver : pair.actor);
+    const surface = body.loc.bits, floor = surface === LOCATION.FLOOR;
+    const valid = (b: Body) => b.available && b.animation && b.loc.bits === surface &&
+      [0, floor ? 2 : 1].includes(b.animation.clip.locationCode ?? 0);
+    if (body.animation) body.loc.updateSides(body.position, body.pelvis);
+    if (mode === "sides" || !match.gate.regions || !pair || !other?.body || (!floor && surface !== LOCATION.RING)
+      || !valid(body) || !valid(other.body) || !pair.boundaryReady(w, match.tick)) return;
+
+    const members = w.index < other.index ? [body, other.body] as const : [other.body, body] as const;
+    const sample = (b: Body) => ({
+      sphere: wallSphere(b.position, b.joints, 0),
+      motion: { x: b.position.x - b.previousPosition.x, z: b.position.z - b.previousPosition.z },
+      postRadius: this.minimumWallRadius,
+    });
+    const samples = [sample(members[0]), sample(members[1])] as const;
+    if (samples.some(({ sphere: { center, radius } }) => ![center.x, center.y, center.z, radius].every(Number.isFinite))) return;
+    const walls = floor ? this.orderedFloorWalls : this.orderedRingWalls;
+    const posts = floor ? this.geometry.ringside?.posts ?? [] : [];
+    const { delta, remaining, contacts } = solvePairBoundary(samples, walls, floor, posts, mode === "observe" ? 0 : 4);
+    pair.boundaryResidual = remaining;
+    if (mode === "observe") return;
+    members.forEach((member, index) => {
+      member.position.x += delta.x;
+      member.position.z += delta.z;
+      member.previousPosition.x += delta.x;
+      member.previousPosition.z += delta.z;
+      for (const id of contacts[index]) member.loc.touch(id);
+      member.loc.updateSides(member.position, member.pelvis);
+    });
+  }
+
+  physics(w: Wrestler, match: Match, boundary?: PairBoundaryMode): void {
     const b = this.body(w);
     b.loc.touched=[];
+    if (!boundary && w.engagement && SHARED_BOUNDARY_STATES.has(w.state)) boundary = "sides";
+    if (boundary) {
+      this.pairedBoundary(w, match, boundary);
+      return;
+    }
     if (this.apronCorners.has(w)) {
       b.loc.pelvisSide = sideOf(b.pelvis);
       return;

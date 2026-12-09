@@ -446,6 +446,8 @@ describe("normalized per-model positional dive calibration (CHAR-D2/D6/D7)", () 
       dispatches: s.preview.strikeEffects,
       health: s.preview.condition.snapshot(target).health,
       endState: actor.state,
+      endCode: actor.lastEndCode,
+      endFile: file(actor),
       endPosition: { ...actor.body!.position },
       endLoc: actor.body!.loc.bits,
       callers: new Set(radiiFor.mock.calls.map(([w]) => w.index)),
@@ -486,6 +488,9 @@ describe("normalized per-model positional dive calibration (CHAR-D2/D6/D7)", () 
     const miss261 = await dive(384, [austinRadii, austinRadii], { downed: true });
     const legacy261 = await dive(384, [legacyRadii, legacyRadii], { downed: true });
     expect(hit261).toMatchObject({ launchState: 123, launchSlot: 261, clip: 16643, dispatches: 1, endState: 49, endLoc: LOCATION.RING });
+    expect([44, 45, 46, 47]).toContain(hit261.endCode);
+    expect([12202, 12227, 12520, 12521]).toContain(hit261.endFile);
+    expect(hit261.endPosition.y).toBe(MAT_HEIGHT);
     expect(hit261.health).toBeLessThan(255);
     expect(hit261.callers).toEqual(new Set([0, 1]));
     expect(miss261).toMatchObject({ launchSlot: 261, contactFrame: null, dispatches: 0, health: 255, endState: 49 });
@@ -496,6 +501,9 @@ describe("normalized per-model positional dive calibration (CHAR-D2/D6/D7)", () 
     const pocketLegacy = await dive(125, [legacyRadii, legacyRadii], { reverseRoster: true, outside: true, downed: true });
     const pocketHit = await dive(134, [austinRadii, austinRadii], { reverseRoster: true, outside: true, downed: true });
     expect(pocketMiss).toMatchObject({ launchState: 122, launchSlot: 264, clip: 16602, contactFrame: null, dispatches: 0, health: 255, endLoc: LOCATION.FLOOR });
+    expect([44, 45, 46, 47]).toContain(pocketMiss.endCode);
+    expect([12202, 12227, 12520, 12521]).toContain(pocketMiss.endFile);
+    expect(pocketMiss.endPosition.y).toBe(0);
     expect(pocketLegacy).toMatchObject({ launchSlot: 264, dispatches: 1, endLoc: LOCATION.FLOOR });
     expect(pocketMiss.endPosition).toEqual(pocketLegacy.endPosition);
     expect(pocketHit).toMatchObject({ launchSlot: 264, dispatches: 1, endLoc: LOCATION.FLOOR });

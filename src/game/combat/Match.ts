@@ -113,6 +113,7 @@ export class Match {
     engagement.kind = kind;
     engagement.attacker = a;
     engagement.defender = b;
+    engagement.resetBoundary(this.inPlayerPass ? this.tick : -1);
     a.engagement = b.engagement = engagement;
     a.commitState(stateA, 0);
     b.commitState(stateB, 0);
@@ -129,6 +130,7 @@ export class Match {
     const states = [actorNext, receiverNext];
     const transitions = members.map((member, index) => this.states.prepare(member, states[index]));
     for (const transition of transitions) transition.exit(this);
+    engagement.resetBoundary();
     this.pairs = this.pairs.filter(pair => pair !== engagement);
     members.forEach((member, index) => {
       member.engagement = null;

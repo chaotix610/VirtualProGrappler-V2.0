@@ -267,7 +267,9 @@ it("checks a rope break before an eligible referee update", () => {
   h.mat.startPin(actor, receiver, h.match);
   for (let i = 0; i < 200 && h.mat.pinSnapshot(receiver)?.phase === "entry"; i++) h.match.update();
   expect(h.mat.pinSnapshot(receiver)?.phase).toBe("hold");
-  receiver.body!.loc.touch(ringGeometry.walls[0].id);
+  const shift = ringGeometry.walls[0].a.z - receiver.body!.position.z;
+  actor.body!.position.z += shift;
+  receiver.body!.position.z += shift;
   h.match.update();
   expect(referee).not.toHaveBeenCalled();
   expect(h.mat.pinSnapshot(receiver)).toBeNull();

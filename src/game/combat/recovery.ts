@@ -9,6 +9,9 @@ import { AnimationPlayer } from "./animation";
 import type { ClipLibrary } from "./animation";
 import type { CombatTimers } from "./combatTimers";
 import { rotate } from "./geometry";
+import type { Vec2 } from "./geometry";
+import { fitLyingPose } from "./lyingFit";
+import type { LyingCandidate, LyingFit } from "./lyingFit";
 import type { Match } from "./Match";
 import { endState } from "./reactionRules";
 import type { StateRegistry } from "./stateRegistry";
@@ -54,6 +57,7 @@ export interface RecoveryOptions {
   /** Null explicitly reports unavailable source/configuration; it never selects a fallback. */
   readonly stunPlayback: (w: Wrestler, match: Match) => StunPlayback | null;
   readonly lyingPlayback: (w: Wrestler, match: Match) => RecoveryPlayback | null;
+  readonly syntheticLyingCandidates?: () => readonly LyingCandidate[];
   readonly recoveryPlayback: (w: Wrestler, state: 79 | 153, match: Match) => RecoveryPlayback | RecoverySequence | null;
   readonly lyingContext: (w: Wrestler, match: Match) => LyingContext | null;
   readonly treeOfWoeStrong: (w: Wrestler, match: Match) => boolean | null;
@@ -76,6 +80,15 @@ interface RecoveryInstance {
   entrySuccessPending: boolean;
   knockedFlat: boolean;
   remainingPhases: AnimationPlayer[];
+  syntheticLying: SyntheticLying | null;
+}
+
+interface SyntheticLying {
+  readonly outgoing: AnimationPlayer;
+  readonly player: AnimationPlayer;
+  readonly endCode: number;
+  readonly yaw: number;
+  readonly endpoint: Vec2;
 }
 
 /** Blueprint §7: states own transitions; clocks tick later in the wrestler's timer region. */
@@ -83,6 +96,8 @@ export class Recovery {
   private readonly active = new WeakMap<Wrestler, RecoveryInstance>();
   private readonly processedAt = new WeakMap<Wrestler, number>();
   private readonly prepared = new WeakMap<Wrestler, { state: 79 | 153; players: AnimationPlayer[] }>();
+  private readonly syntheticLying = new WeakMap<Wrestler, SyntheticLying>();
+  private readonly syntheticFallback = new WeakMap<Wrestler, Extract<LyingFit, { fallback: string }>["fallback"]>();
 
   constructor(private readonly options: RecoveryOptions) {
     for (const [id, name] of [[50, "dazed"], [51, "doubled over"], [52, "tree of woe"]] as const) {
@@ -99,11 +114,46 @@ export class Recovery {
 
   pending(w: Wrestler): RecoveryGap | null { return this.active.get(w)?.gap ?? null; }
 
+  syntheticLyingFallback(w: Wrestler) { return this.syntheticFallback.get(w) ?? null; }
+
+  /** Sample the outgoing player once. The next actual lying entry owns the correction. */
+  prepareSyntheticLying(w: Wrestler): boolean {
+    this.syntheticLying.delete(w);
+    this.syntheticFallback.delete(w);
+    const body = w.body, outgoing = body?.animation;
+    const definitions = this.options.syntheticLyingCandidates?.();
+    if (!definitions) return false;
+    const pelvis = outgoing?.localChannels()?.rotations[0];
+    if (!body || !outgoing || !pelvis) {
+      this.syntheticFallback.set(w, "source channels");
+      return false;
+    }
+    const candidates = definitions.flatMap(candidate => {
+      try {
+        const clip = this.options.clips.get(candidate.file);
+        return [{ ...candidate, pelvis: clip.localChannels?.[0]?.rotations[0] }];
+      } catch {
+        return [];
+      }
+    });
+    const fit = fitLyingPose(pelvis, candidates, w.posture);
+    if ("fallback" in fit) {
+      this.syntheticFallback.set(w, fit.fallback);
+      return false;
+    }
+    const player = this.player({ file: fit.candidate.file, loop: true, rootMotion: false });
+    this.syntheticLying.set(w, { outgoing, player, endCode: fit.candidate.endCode, yaw: fit.yaw, endpoint: body.pelvis });
+    return true;
+  }
+
   private enter(w: Wrestler, match: Match): void {
     if (!w.body) throw new Error("Recovery states require a body");
+    const synthetic = this.syntheticLying.get(w);
+    this.syntheticLying.delete(w);
     const instance: RecoveryInstance = {
       gap: null, stun: null, animationReady: false, timerReady: false,
       entrySuccessPending: false, knockedFlat: w.prevState === 46 || w.prevState === 47, remainingPhases: [],
+      syntheticLying: w.state === 49 && synthetic?.outgoing === w.body.animation ? synthetic : null,
     };
     this.active.set(w, instance);
     if (w.state === 49) {
@@ -151,9 +201,18 @@ export class Recovery {
       instance.timerReady = true;
     }
     if (!instance.animationReady) {
-      const playback = this.options.lyingPlayback(w, match);
-      if (!playback) return this.missing(w, instance, "lying animation", match);
-      this.play(w, this.player(playback));
+      const synthetic = instance.syntheticLying;
+      if (synthetic) {
+        w.body!.yaw += synthetic.yaw;
+        w.setEndPosture(synthetic.endCode);
+        this.play(w, synthetic.player);
+        w.body!.rebasePelvis(synthetic.endpoint);
+        instance.syntheticLying = null;
+      } else {
+        const playback = this.options.lyingPlayback(w, match);
+        if (!playback) return this.missing(w, instance, "lying animation", match);
+        this.play(w, this.player(playback));
+      }
       instance.animationReady = true;
     }
     if (instance.entrySuccessPending) {

@@ -9,8 +9,7 @@ import { AnimationPlayer } from "./animation";
 import type { AnimationClip, ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
-import type { Engagement } from "./Engagement";
-import type { EngagementKind } from "./Engagement";
+import type { Engagement, EngagementKind, MotionUpdate } from "./Engagement";
 import { rotate } from "./geometry";
 import type { Vec3 } from "./geometry";
 import { LOCATION } from "./location";
@@ -33,10 +32,12 @@ export interface PairedMove {
   readonly receiverClip:AnimationClip;
   readonly swap:PendingMoveSwap|null;
   readonly crossRope?:boolean;
+  readonly anchored?:boolean;
   readonly lastTick:[number,number];
   readonly complete:[boolean,boolean];
   frame:number;
   finished:boolean;
+  endingBlocked?:boolean;
 }
 export interface PairedMoveOptions {
   readonly catalog:AttackCatalog;
@@ -47,7 +48,7 @@ export interface PairedMoveOptions {
   readonly receiverEnd:(move:PairedMove,next:number,match:Match)=>void;
   /** Validate destination/resources before effects; the returned operation owns the atomic handoff. */
   readonly prepareEnd:(move:PairedMove,end:MoveEnding,match:Match)=>(()=>void)|null;
-  readonly afterUpdate:(w:Wrestler,match:Match)=>void;
+  readonly afterUpdate:MotionUpdate;
 }
 
 /** Blueprint §§2,5.4: each half advances in its own turn; completion is atomic. */
@@ -85,9 +86,13 @@ export class PairedMoves {
     const actorClip=this.options.clips.get(move.master.actorFile),receiverClip=this.options.clips.get(move.master.receiverFile);
     const placement=this.options.placement(move.master.receiverFile);
     if(![placement.translation.x,placement.translation.y,placement.translation.z,placement.yaw].every(Number.isFinite))throw new Error("Invalid paired placement");
-    const crossRope=slot>=145 && slot<=152 && (actor.body.loc.bits|receiver.body.loc.bits)===(LOCATION.RING|LOCATION.APRON);
-    const instance:PairedMove={owner,move,actor,receiver,actorClip,receiverClip,swap,crossRope,lastTick:[-1,-1],complete:[false,false],frame:0,finished:false};
+    let started=false;
     return ()=>{
+      if(started)throw new Error("A prepared paired move can only start once");
+      started=true;
+      const crossRope=slot>=145 && slot<=152 && (actor.body!.loc.bits|receiver.body!.loc.bits)===(LOCATION.RING|LOCATION.APRON);
+      const anchored=Boolean(existing?.hold.turnbuckle || existing?.hold.attackerOnApron || existing?.hold.defenderOnApron);
+      const instance:PairedMove={owner,move,actor,receiver,actorClip,receiverClip,swap,crossRope,anchored,lastTick:[-1,-1],complete:[false,false],frame:0,finished:false};
       instance.lastTick[0]=this.processedAt.get(actor)??-1;
       instance.lastTick[1]=this.processedAt.get(receiver)??-1;
       const offset=rotate(placement.translation,actor.body!.yaw);
@@ -115,9 +120,10 @@ export class PairedMoves {
     if(move.finished || move.lastTick[index]===match.tick)return;
     move.lastTick[index]=match.tick;
     this.processedAt.set(w,match.tick);
+    const b=w.body!;
+    b.previousPosition={...b.position};b.previousYaw=b.yaw;
     if(!move.complete[index]) {
-      const b=w.body!,animation=b.animation!;
-      b.previousPosition={...b.position};b.previousYaw=b.yaw;
+      const animation=b.animation!;
       const delta=rotate(animation.advance(),b.yaw);
       b.position.x+=delta.x;b.position.z+=delta.z;w.frame=animation.frame;
       if(index===0 && move.swap && w.frame>=move.swap.swapFrame) {
@@ -128,19 +134,19 @@ export class PairedMoves {
         swapped.reversal.frontPending=false;
         swapped.reversal.swapDone=true;
         swapped.hold.swapped=!swapped.hold.swapped;
-        this.options.afterUpdate(w,match);
+        this.options.afterUpdate(w,match,"sides");
         return;
       }
       // The ordinary move clock uses the penultimate update. Cross-rope
       // landings need the terminal authored sample before changing floors.
       if(move.crossRope ? animation.done : animation.clip.length-animation.frame<2) {
         move.complete[index]=true;
-        if(!move.crossRope)this.applyEnding(w,animation.clip);
       }
     }
     move.frame=Math.min(move.actor.frame,move.receiver.frame);
-    this.options.afterUpdate(w,match);
-    if(move.complete[0] && move.complete[1] && (!move.crossRope || index===1))this.finish(move,match);
+    this.options.afterUpdate(w,match,move.crossRope || move.anchored || move.endingBlocked ? "sides" : "shared");
+    if(move.complete[0] && move.complete[1] && move.lastTick.every(tick=>tick===match.tick)
+      && (!move.crossRope || index===1))this.finish(move,match);
   }
 
   instance(w:Wrestler):PairedMove {
@@ -151,14 +157,15 @@ export class PairedMoves {
     const pair=move.actor.engagement;
     if(!pair || pair!==move.receiver.engagement || pair.move!==move)throw new Error("Paired move ownership changed during playback");
     const end=moveEnding(move,this.options.catalog),transition=this.options.prepareEnd(move,end,match);
-    if(!transition)return;
-    // A finished half holds its last pose on its original surface until
-    // the pair can enter both destinations. This applies the descent once.
-    if(move.crossRope) {
-      this.applyEnding(move.actor,move.actorClip);
-      this.applyEnding(move.receiver,move.receiverClip);
+    if(!transition) {
+      move.endingBlocked=true;
+      return;
     }
+    // Both authored endpoints still use their original frames of reference.
+    // Consume the endings once, before effects and the incoming players.
     move.finished=true;
+    this.applyEnding(move.actor,move.actorClip);
+    this.applyEnding(move.receiver,move.receiverClip);
     this.options.damage(move,match);
     if(end.kind==="release" || end.kind==="strike")this.options.receiverEnd(move,end.receiverState,match);
     if(move.actor.engagement!==pair || move.receiver.engagement!==pair)throw new Error("Move effect hooks must preserve engagement ownership");

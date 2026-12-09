@@ -928,7 +928,11 @@ describe("M10-08 CPU Enablement Gate", () => {
         let presses = 0, escaped = false;
         for (let u = 0; u < 240; u++) {
           await rig.stepOne();
-          if (cpu.state === STATE.SUBMISSION_RECEIVER && cpu.pad.pressed !== 0) presses++;
+          if (cpu.state === STATE.SUBMISSION_RECEIVER) {
+            if (cpu.pad.pressed !== 0) presses++;
+            expect(cpu.body!.position.x).toBeCloseTo(startPos.x, 4);
+            expect(cpu.body!.position.z).toBeCloseTo(startPos.z, 4);
+          }
           if (cpu.state === STATE.LYING && !cpu.engagement) { escaped = true; break; }
           expect(rig.run.runtime.namedGap()).toBeNull();
         }
@@ -937,8 +941,6 @@ describe("M10-08 CPU Enablement Gate", () => {
           expect(presses).toBe(0);
         } else {
           expect(presses).toBeGreaterThan(0);
-          expect(cpu.body!.position.x).toBeCloseTo(startPos.x, 4);
-          expect(cpu.body!.position.z).toBeCloseTo(startPos.z, 4);
         }
       }
 

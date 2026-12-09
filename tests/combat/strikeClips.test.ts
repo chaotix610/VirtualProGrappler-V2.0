@@ -144,7 +144,13 @@ describe("reviewed mat playback",()=>{
         updates(h,initial-1);
         expect(h.preview.mat.pinSnapshot(target)?.remaining).toBe(0);
       }else{
-        target.body!.loc.touch(1); // Ring rope contact as reported by physics on the preceding update.
+        // Wall history from entry or another phase cannot break the cover.
+        target.body!.loc.touch(1);
+        updates(h,1);
+        expect(h.preview.mat.pinSnapshot(target)?.phase).toBe("hold");
+        const shift = 240 - target.body!.position.x;
+        actor.body!.position.x += shift;
+        target.body!.position.x += shift;
       }
       updates(h,1);
       expect(h.preview.mat.pinSnapshot(target)?.phase).toBe("release");

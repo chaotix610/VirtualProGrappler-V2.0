@@ -8,6 +8,13 @@ import { clipDefinition } from "./animations";
 
 const pinEntries = [12256, 12266, 12276, 12286] as const;
 
+export const canonicalLyingCandidates = [
+  { file: 12520, endCode: 46 },
+  { file: 12521, endCode: 47 },
+  { file: 12202, endCode: 44 },
+  { file: 12227, endCode: 45 },
+] as const;
+
 function approach(actor: Wrestler, receiver: Wrestler, faceDown = receiver.posture.faceDown) {
   return matApproach(actor.body!.position, receiver.body!.position, receiver.body!.yaw, faceDown);
 }
