@@ -8,7 +8,8 @@ allocation plan; future tasks and proposed rules below are not implemented or
 approved merely by appearing here.
 
 **Status 2026-12-09 (Wave 4 + Wave 5 Release Integration Verified).**
-Two-parent merge `95fe2acb` on `chaotix610/w5-project-integration` combines the
+`chaotix610/coordinate-project-implementation` fast-forwarded to checkpoint
+`6c8484e5` after verification. Two-parent merge `95fe2acb` combines the
 Wave 4 Stage 2 Character Editor and playable custom-wrestler candidate
 (`36cb30a9`) with the Wave 5 Package K + BLEND-D9 combat candidate (`e52fcdac`,
 inheriting `main` `6d934a0f` and reviewed Stage 1C save safeguards `fd7fc086`,
@@ -212,8 +213,8 @@ The repeatable combat sandbox, P1–P4 local multiplayer, **Match Dev Tool (Aust
 
 1. Preserve the combined Wave 4 + Wave 5 regression gate (**1,199** Vitest /
    **24** production Chromium / **49** development combat Chromium, verified on
-   `chaotix610/w5-project-integration` at `95fe2acb` and ready for fast-forward
-   onto `chaotix610/coordinate-project-implementation`).
+   merge `95fe2acb` and integrated through checkpoint `6c8484e5` on
+   `chaotix610/coordinate-project-implementation`).
    [Current gate](HANDOFF.md#validation-and-session-notes)
 2. Specify Championship, Survival, full S5 progression/unlockables and
    multi-man/tag/triple-threat/handicap/cage/DQ/weapon rules before implementation.

@@ -8,10 +8,11 @@ intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
 review, with their dates.
 
-**Combined Wave 4 + Wave 5 release-integration candidate,
-`chaotix610/w5-project-integration` (merge `95fe2acb`, parents `36cb30a9` and
-`e52fcdac`).** Combines the Wave 4 Stage 2 19-bone AKI Character Editor,
-Configuration Menus, and playable custom/edited wrestlers (`36cb30a9`) with the
+**Wave 4 + Wave 5 are integrated on
+`chaotix610/coordinate-project-implementation`.** The branch fast-forwarded to
+checkpoint `6c8484e5` after verification of merge `95fe2acb` (parents
+`36cb30a9` and `e52fcdac`). The merge combines the Wave 4 Stage 2 19-bone AKI
+Character Editor, Configuration Menus, and playable custom/edited wrestlers with the
 Wave 5 Package K + BLEND-D9 combat runtime (`e52fcdac`, inheriting `main`
 `6d934a0f` and reviewed Stage 1C save safeguards `fd7fc086`, `d2c6a4ab`,
 `e47e8083`). Verified at **1,199/1,199 Vitest tests in 70 files**, **24/24
@@ -108,7 +109,8 @@ Milestone 10 CPU AI ([CPU-SPEC.md](combat/CPU-SPEC.md)), Production Singles Mode
 ([PRODUCTION-SINGLES-CONTRACT.md](combat/PRODUCTION-SINGLES-CONTRACT.md)),
 Persistence S4 + S5-alpha ([PERSISTENCE-S4-S5-SPEC.md](settings/PERSISTENCE-S4-S5-SPEC.md)),
 the 19-bone AKI Character Editor + playable custom wrestlers, and Wave 5
-Package K + BLEND-D9 are integrated on `chaotix610/w5-project-integration`.
+Package K + BLEND-D9 are integrated on
+`chaotix610/coordinate-project-implementation`.
 Championship/Survival, full S5, and multi-man/tag/DQ/weapon rules remain future
 specs.
 
@@ -311,8 +313,8 @@ Radii**, **M10 CPU AI**, **Match Director**, **DEV-06 Render Blending**,
 **Mat `groundDrag`**, **Production Singles Mode**, **Multi-Stage Arena
 Alignment**, **Persistence S4 + S5-alpha**, **Configuration Menus**, and the
 **19-bone AKI Character Editor + playable custom wrestlers**) are combined and
-verified on `chaotix610/w5-project-integration` (`95fe2acb`, parents `36cb30a9`
-and `e52fcdac`), ready for local fast-forward onto
+verified at merge `95fe2acb` (parents `36cb30a9` and `e52fcdac`). The verified
+checkpoint `6c8484e5` was fast-forwarded onto
 `chaotix610/coordinate-project-implementation`. See
 [decision log §§25–41](combat/IMPLEMENTATION-DECISIONS.md#41-wave-4--wave-5-release-integration--2026-12-09)
 and the [follow-up backlog](IMPLEMENTATION-PLAN.md#follow-up-backlog-post-aj-skinned-renderer-mp--match-dev-tool)

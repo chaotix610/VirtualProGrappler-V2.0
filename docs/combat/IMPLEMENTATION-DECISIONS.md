@@ -1992,8 +1992,10 @@ merge commit `95fe2acb` on `chaotix610/w5-project-integration` (merge base
   Packages A–J, Skinned-Mesh Renderer, Match Dev Tool and Local Multiplayer
   real-input checks.
 
-**Next.** Fast-forward `chaotix610/coordinate-project-implementation` to the
-verified candidate, keep the combined 1,199-unit / 24-production / 49-combat
-gate green, and proceed to Championship / Survival Modes, Full S5 & Multi-Man
-Rules, followed by the remaining source-evidence slices and stage assets.
+`chaotix610/coordinate-project-implementation` fast-forwarded to verified
+checkpoint `6c8484e5` on 2026-12-09.
+
+**Next.** Keep the combined 1,199-unit / 24-production / 49-combat gate green,
+and specify Championship / Survival Modes, Full S5 & Multi-Man Rules. The
+remaining source-evidence slices and stage assets follow.
 [Next work in order](../HANDOFF.md#next-work-in-order)
