@@ -52,7 +52,9 @@ describe("IndexedDB save transactions", () => {
     const { workspace } = firstWorkspace();
     await repository.commit(workspace, null);
     const other = await IndexedDbRepository.open({ factory }); repositories.push(other);
-    expect(await other.load()).toEqual(workspace);
+    const loaded = await other.load();
+    expect(loaded).toEqual(workspace);
+    expect(loaded).toMatchObject({ schemaVersion: 5, saves: [{ wrestlers: [], bundledWrestlerEdits: [] }] });
     const updated = copy(workspace); updated.revision++;
     await repository.commit(updated, workspace.revision);
     await expect(other.commit(updated, workspace.revision)).rejects.toThrow("Another tab");

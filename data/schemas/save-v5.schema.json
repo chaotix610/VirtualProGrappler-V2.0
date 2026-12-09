@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vpg-engine.local/schemas/save-v5.schema.json",
+  "title": "VPG local workspace v5",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "revision",
+    "activeSaveId",
+    "settingsRevision",
+    "settings",
+    "legacyMigrated",
+    "saves"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 5
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "activeSaveId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+    },
+    "settingsRevision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "settings": {
+      "$ref": "https://vpg-engine.local/schemas/save-v3.schema.json#/$defs/settings"
+    },
+    "legacyMigrated": {
+      "const": true
+    },
+    "saves": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/save"
+      }
+    }
+  },
+  "$defs": {
+    "progress": {
+      "$ref": "https://vpg-engine.local/schemas/save-v4.schema.json#/$defs/progress"
+    },
+    "save": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "createdAt",
+        "updatedAt",
+        "revision",
+        "arenas",
+        "drafts",
+        "images",
+        "progress",
+        "wrestlers",
+        "bundledWrestlerEdits"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "arenas": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "https://vpg-engine.local/schemas/arenas.schema.json"
+          }
+        },
+        "drafts": {
+          "type": "array",
+          "maxItems": 1,
+          "items": {
+            "$ref": "https://vpg-engine.local/schemas/save-v2.schema.json#/$defs/recovery"
+          }
+        },
+        "images": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "https://vpg-engine.local/schemas/save-v2.schema.json#/$defs/libraryImage"
+          }
+        },
+        "progress": {
+          "$ref": "#/$defs/progress"
+        },
+        "source": {
+          "$ref": "https://vpg-engine.local/schemas/save-v2.schema.json#/$defs/save/properties/source"
+        },
+        "lastBackup": {
+          "$ref": "https://vpg-engine.local/schemas/save-v2.schema.json#/$defs/save/properties/lastBackup"
+        },
+        "wrestlers": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "https://vpg-engine.local/schemas/wrestler-v1.schema.json#/$defs/createdWrestler"
+          }
+        },
+        "bundledWrestlerEdits": {
+          "type": "array",
+          "maxItems": 65,
+          "items": {
+            "$ref": "https://vpg-engine.local/schemas/wrestler-v1.schema.json#/$defs/bundledWrestlerEdit"
+          }
+        }
+      }
+    }
+  }
+}

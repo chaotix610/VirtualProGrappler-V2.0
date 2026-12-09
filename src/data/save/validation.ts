@@ -13,12 +13,15 @@ import unlockablesV1Schema from "#data/schemas/unlockables-v1.schema.json";
 import workspaceV1Schema from "#data/schemas/save-v1.schema.json";
 import workspaceV2Schema from "#data/schemas/save-v2.schema.json";
 import workspaceV3Schema from "#data/schemas/save-v3.schema.json";
-import workspaceSchema from "#data/schemas/save-v4.schema.json";
+import workspaceV4Schema from "#data/schemas/save-v4.schema.json";
+import workspaceSchema from "#data/schemas/save-v5.schema.json";
+import wrestlerSchema from "#data/schemas/wrestler-v1.schema.json";
 import playerControlsSchema from "#data/schemas/player-control-mappings.schema.json";
 import manifestV1Schema from "#data/schemas/backup-v1.schema.json";
 import manifestV2Schema from "#data/schemas/backup-v2.schema.json";
 import manifestV2ControlsV2Schema from "#data/schemas/backup-v2-controls-v2.schema.json";
-import manifestSchema from "#data/schemas/backup-v3.schema.json";
+import manifestV3Schema from "#data/schemas/backup-v3.schema.json";
+import manifestSchema from "#data/schemas/backup-v4.schema.json";
 import { bundledArenaIds, type ArenaData } from "../arenas";
 import { resolveAsset } from "../assets";
 import { stageById, pieceFitsStage } from "../stages";
@@ -26,7 +29,8 @@ import { TEXTURE_SLOTS, pathBelongsToSlot, LEGACY_COLOR_TARGETS } from "../textu
 import { PAD_CONTROLS, PLAYER_SLOTS, type ControlMapping } from "../controls";
 import { isUserImageRef, userImageId } from "./images";
 import { validateProgress, validateUnlockables, type ProgressPayloadV1, type UnlockablesState } from "./progress";
-import { LIMITS, copy, type Workspace, type GlobalSettings, type ArenaRecovery, type BackupManifest, type BackupManifestV1, type BackupManifestV2ControlsV1, type BackupManifestV2ControlsV2, type SaveRecord, type ImageInfo } from "./types";
+import { LIMITS, copy, type Workspace, type GlobalSettings, type ArenaRecovery, type BackupManifest, type BackupManifestV1, type BackupManifestV2ControlsV1, type BackupManifestV2ControlsV2, type BackupManifestV3, type SaveRecord, type ImageInfo } from "./types";
+import { validateBundledWrestlerEditStructure, validateCreatedWrestlerStructure } from "./wrestlerSchema";
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 ajv.addFormat("date-time", { type: "string", validate: (v: string) => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString() === v });
@@ -39,12 +43,16 @@ ajv
   .addSchema(workspaceV1Schema)
   .addSchema(workspaceV2Schema)
   .addSchema(workspaceV3Schema)
+  .addSchema(workspaceV4Schema)
+  .addSchema(wrestlerSchema)
   .addSchema(workspaceSchema)
   .addSchema(manifestV2Schema)
-  .addSchema(manifestV2ControlsV2Schema);
+  .addSchema(manifestV2ControlsV2Schema)
+  .addSchema(manifestV3Schema);
 const workspaceV1Validator = ajv.getSchema(workspaceV1Schema.$id)!;
 const workspaceV2Validator = ajv.getSchema(workspaceV2Schema.$id)!;
 const workspaceV3Validator = ajv.getSchema(workspaceV3Schema.$id)!;
+const workspaceV4Validator = ajv.getSchema(workspaceV4Schema.$id)!;
 const workspaceValidator = ajv.getSchema(workspaceSchema.$id)!;
 const settingsValidator = ajv.compile({ $ref: `${workspaceV3Schema.$id}#/$defs/settings` });
 const saveValidator = ajv.compile({ $ref: `${workspaceSchema.$id}#/$defs/save` });
@@ -55,6 +63,7 @@ const arenaValidator = ajv.getSchema(arenaSchema.$id)!;
 const manifestV1Validator = ajv.compile(manifestV1Schema);
 const manifestV2Validator = ajv.getSchema(manifestV2Schema.$id)!;
 const manifestV2ControlsV2Validator = ajv.getSchema(manifestV2ControlsV2Schema.$id)!;
+const manifestV3Validator = ajv.getSchema(manifestV3Schema.$id)!;
 const manifestValidator = ajv.compile(manifestSchema);
 
 function schema(check: ValidateFunction, value: unknown, label: string): void {
@@ -169,6 +178,17 @@ export function validateSave(value: unknown): asserts value is SaveRecord {
     if (recovery.editingId && !save.arenas.some((arena) => arena.id === recovery.editingId)) throw new Error("Recovery references an arena outside this save.");
   }
   validateProgress(save.progress, "Save progress");
+  const wrestlerIds = new Set<string>();
+  for (const wrestler of save.wrestlers) {
+    validateCreatedWrestlerStructure(wrestler);
+    if (wrestlerIds.has(wrestler.id)) throw new Error(`Duplicate created wrestler id: ${wrestler.id}`);
+    wrestlerIds.add(wrestler.id);
+  }
+  for (const edit of save.bundledWrestlerEdits) {
+    validateBundledWrestlerEditStructure(edit);
+    if (wrestlerIds.has(edit.id)) throw new Error(`Duplicate bundled wrestler edit id: ${edit.id}`);
+    wrestlerIds.add(edit.id);
+  }
 }
 
 export function validateWorkspace(value: unknown): asserts value is Workspace {
@@ -209,6 +229,11 @@ export function validateWorkspaceV3(value: unknown): void {
   validateSettings((value as { settings: unknown }).settings);
 }
 
+export function validateWorkspaceV4(value: unknown): void {
+  schema(workspaceV4Validator, value, "Local save data (v4)");
+  validateSettings((value as { settings: unknown }).settings);
+}
+
 export function validateProgressPayload(value: unknown): asserts value is ProgressPayloadV1 {
   schema(progressPayloadValidator, value, "Progress payload");
 }
@@ -224,6 +249,10 @@ export function validateManifestV2ControlsV1(value: unknown): asserts value is B
 
 export function validateManifestV2ControlsV2(value: unknown): asserts value is BackupManifestV2ControlsV2 {
   schema(manifestV2ControlsV2Validator, value, "Unsupported or invalid backup manifest");
+}
+
+export function validateManifestV3(value: unknown): asserts value is BackupManifestV3 {
+  schema(manifestV3Validator, value, "Unsupported or invalid backup manifest");
 }
 
 export function validateManifest(value: unknown): asserts value is BackupManifest {

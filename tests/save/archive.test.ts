@@ -49,7 +49,7 @@ describe("portable .vpg backups", () => {
     const bytes = await encodeBackup(source);
     const restored = await decodeBackup(bytes);
     expect(restored.snapshot).toEqual(source);
-    expect(restored.manifest.formatVersion).toBe(3);
+    expect(restored.manifest.formatVersion).toBe(4);
     expect(restored.manifest.gameVersion).toBe("0.1.0");
     expect(restored.manifest.components.controls).toBe(2);
     expect("progress" in restored.manifest.components && restored.manifest.components.progress).toBe(1);
@@ -66,11 +66,11 @@ describe("portable .vpg backups", () => {
 
   it.each(["formatVersion", "components", "progressVersion"] as const)("rejects unsupported %s before application", async (field) => {
     const bytes = await alter((_zip, manifest) => {
-      if (field === "formatVersion") manifest.formatVersion = 4;
+      if (field === "formatVersion") manifest.formatVersion = 5;
       else if (field === "progressVersion") manifest.components.progress = 2;
-      else manifest.components.wrestlers = 1;
+      else manifest.components.wrestlers = 2;
     });
-    const expected = field === "formatVersion" ? /manifest.*formatVersion 4/ : field === "progressVersion" ? /manifest.*progress@2/ : /manifest.*wrestlers@1/;
+    const expected = field === "formatVersion" ? /manifest.*formatVersion 5/ : field === "progressVersion" ? /manifest.*progress@2/ : /manifest.*wrestlers@2/;
     await expect(decodeBackup(bytes)).rejects.toThrow(expected);
   });
 

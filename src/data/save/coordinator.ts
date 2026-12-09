@@ -13,6 +13,9 @@ import { LIMITS, copy, newSave, type ArenaRecovery, type BackupSnapshot, type Gl
 import { applyMatchResult, validateMatchCompletionRequest, type MatchCommitResult, type MatchCompletionCommitRequest } from "./progress";
 import { libraryIds, validateRecovery, validateSave, validateSettings, validateWorkspace } from "./validation";
 import { imageUsage, type PreparedImage } from "./images";
+import type { BundledWrestlerEditRecord, CreatedWrestlerRecord } from "./wrestlerSchema";
+
+type WrestlerCollection = "wrestlers" | "bundledWrestlerEdits";
 
 export interface WriterLease { release(): void }
 
@@ -224,6 +227,63 @@ export class SaveCoordinator {
     });
   }
 
+  async saveWrestler(record: CreatedWrestlerRecord): Promise<CreatedWrestlerRecord> {
+    const { checkCreatedWrestler } = await import("./wrestlers");
+    checkCreatedWrestler(record);
+    return this.upsertWrestler(record, save => save.wrestlers, LIMITS.wrestlers, "created wrestlers");
+  }
+
+  async deleteWrestler(id: string): Promise<void> {
+    // Match history and per-wrestler stats retain their recorded names and IDs.
+    await this.removeWrestler("wrestlers", id);
+  }
+
+  async saveBundledWrestlerEdit(record: BundledWrestlerEditRecord): Promise<BundledWrestlerEditRecord> {
+    const { checkBundledWrestlerEdit } = await import("./wrestlers");
+    checkBundledWrestlerEdit(record);
+    return this.upsertWrestler(record, save => save.bundledWrestlerEdits, LIMITS.bundledWrestlerEdits, "bundled wrestler edits");
+  }
+
+  async revertBundledWrestlerEdit(id: string): Promise<void> {
+    await this.removeWrestler("bundledWrestlerEdits", id);
+  }
+
+  private async upsertWrestler<T extends CreatedWrestlerRecord | BundledWrestlerEditRecord>(
+    record: T, collection: (save: SaveRecord) => T[], limit: number, label: string,
+  ): Promise<T> {
+    const saveId = this.activeSave.id;
+    const captured = copy(record);
+    let committed = captured;
+    await this.change(next => {
+      const save = next.saves.find(candidate => candidate.id === saveId);
+      if (!save) throw new Error("The selected save was removed before the wrestler could be saved.");
+      const records = collection(save);
+      const index = records.findIndex(candidate => candidate.id === captured.id);
+      const previous = records[index];
+      if (!previous && records.length >= limit) throw new Error(`This save can hold at most ${limit} ${label}.`);
+      committed = {
+        ...captured,
+        ...(previous?.source === "user" ? { createdAt: previous.createdAt } : {}),
+        revision: (previous?.revision ?? captured.revision) + 1,
+        updatedAt: new Date().toISOString(),
+      };
+      if (previous) records[index] = committed; else records.push(committed);
+      touch(save, committed.updatedAt);
+    });
+    return copy(committed);
+  }
+
+  private removeWrestler(collection: WrestlerCollection, id: string): Promise<void> {
+    const saveId = this.activeSave.id;
+    return this.change(next => {
+      const save = next.saves.find(candidate => candidate.id === saveId);
+      const index = save?.[collection].findIndex(candidate => candidate.id === id) ?? -1;
+      if (!save || index === -1) return false;
+      save[collection].splice(index, 1);
+      touch(save);
+    });
+  }
+
   /**
    * Commits one authoritative completed match result to the captured `request.saveId`.
    * Idempotent by `request.runId` inside the serialized transaction: duplicate runs return
@@ -236,7 +296,9 @@ export class SaveCoordinator {
     await this.change((next) => {
       const save = next.saves.find((candidate) => candidate.id === captured.saveId);
       if (!save) throw new Error("The save selected for this match no longer exists.");
-      const outcome = applyMatchResult(save.progress, captured);
+      const outcome = applyMatchResult(save.progress, captured, {
+        activeUserWrestlerIds: new Set(save.wrestlers.map(wrestler => wrestler.id)),
+      });
       if (outcome.duplicate) {
         result = { committed: false, duplicate: true };
         return false;
@@ -385,6 +447,10 @@ export class SaveCoordinator {
   async restore(snapshot: BackupSnapshot, options: { replace: boolean; settings: boolean; exportedAt: string }): Promise<void> {
     const prepared = { save: copy(snapshot.save), settings: copy(snapshot.settings) };
     validateSave(prepared.save);
+    if (prepared.save.wrestlers.length || prepared.save.bundledWrestlerEdits.length) {
+      const { checkSaveWrestlers } = await import("./wrestlers");
+      checkSaveWrestlers(prepared.save);
+    }
     validateSettings(prepared.settings);
     const images: StoredImage[] = prepared.save.images.map(({ name, importedAt: _importedAt, ...info }) => {
       const blob = snapshot.images.get(info.id);
@@ -400,6 +466,8 @@ export class SaveCoordinator {
       restored.drafts = prepared.save.drafts;
       restored.images = prepared.save.images;
       restored.progress = prepared.save.progress;
+      restored.wrestlers = prepared.save.wrestlers;
+      restored.bundledWrestlerEdits = prepared.save.bundledWrestlerEdits;
       restored.source = { id: prepared.save.id, createdAt: prepared.save.createdAt, exportedAt: options.exportedAt };
       if (options.replace) {
         restored.id = current.id;
@@ -424,5 +492,5 @@ export class SaveCoordinator {
   }
 }
 
-function touch(save: SaveRecord): void { save.revision++; save.updatedAt = new Date().toISOString(); }
+function touch(save: SaveRecord, updatedAt = new Date().toISOString()): void { save.revision++; save.updatedAt = updatedAt; }
 function message(error: unknown): string { return error instanceof Error ? error.message : String(error); }
