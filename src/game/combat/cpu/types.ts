@@ -97,6 +97,8 @@ export interface EngagementFacts {
   readonly actorIndex: number;
   readonly receiverIndex: number;
   readonly phase: EngagementPhase;
+  /** Visible anchored ring corner c0..c3 during a corner lock-up; null for non-corner / rope-lean holds. */
+  readonly corner?: number | null;
   readonly variant: {
     readonly front: boolean;
     readonly back: boolean;
@@ -251,8 +253,10 @@ export interface CertifiedLockupPick {
   readonly direction: Exclude<CardinalDirection, "right">;
   /** Resolved move slot, or null for an option (front whip). */
   readonly slot: number | null;
-  /** Option destination states (front whip 11/12). */
+  /** Option destination states (front or front-corner whip 11/12). */
   readonly option: readonly [number, number] | null;
+  /** True for elevated corner moves and front-corner whip that require a true corner anchor c0..c3. */
+  readonly cornerAnchorOnly?: boolean;
 }
 
 export interface CertifiedGroundOpener {

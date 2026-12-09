@@ -315,6 +315,7 @@ export class PerceptionAdapter {
       actorIndex: pair.actor.index,
       receiverIndex: pair.receiver.index,
       phase: engagementPhaseOf(pair, ports),
+      corner: lock?.corner ?? pair.corner ?? null,
       variant: Object.freeze({ front, back, corner, apron, strong: Boolean(v.strong) }),
       // M10-03: own actor pairs may use recorded public Special! at grab entry.
       specialAtGrab: pair.actor === self ? Boolean(pair.hold.specialAtGrab) : null,
@@ -390,6 +391,7 @@ export class PerceptionObserver {
         receiverIndex: e.receiverIndex,
         role,
         phase: e.phase,
+        corner: e.corner ?? null,
         variant: Object.freeze({ ...e.variant }),
         specialAtGrab: role === "actor" ? e.specialAtGrab : null,
         holdKind: e.holdKind,

@@ -10,6 +10,12 @@ import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
 import type { PairedMove } from "./pairedMoves";
 import { endState } from "./reactionRules";
+import { STATE } from "./types";
+
+// PK-D7: elevated corner clips whose actor finishes lying on the mat (endCode 20/47)
+// or perched on the top turnbuckle (endCode 9, locationCode 4).
+const ELEVATED_ACTOR_LYING_FILES: ReadonlySet<number> = new Set([15598, 15600, 15678, 15606]);
+const ELEVATED_ACTOR_PERCH_FILES: ReadonlySet<number> = new Set([15718, 15704]);
 
 export class ContinuationResolutionError extends Error {
   constructor(message:string) {
@@ -63,9 +69,12 @@ export function attackEnding(moveset:ResolvedMoveset,attack:AttackMove,actorEndC
     return {kind:"pin",actorState:68,receiverState:69,continuation};
   }
   if(receiverEndCode===6)return {kind:"lockup",actorState:81,receiverState:82};
-  // The two apron suplexes finish with the actor lying on the mat too.
-  // Honor the authored lying end code to preserve their landing pose.
-  const actorState=endState(actorEndCode);
-  const landsLying=(slot===146 || slot===152) && actorState===49;
-  return {kind:"release",actorState:record.noReturnToStance || landsLying?actorState:48,receiverState:endState(receiverEndCode)};
+  // Apron suplexes (146/152) and audited elevated corner moves/reversals finish with
+  // the actor lying on the mat or perched on the top turnbuckle.
+  if (ELEVATED_ACTOR_PERCH_FILES.has(attack.master.actorFile) && actorEndCode === 9) {
+    return { kind: "release", actorState: STATE.TURNBUCKLE_CLIMB, receiverState: endState(receiverEndCode) };
+  }
+  const actorState = endState(actorEndCode);
+  const landsLying = (slot === 146 || slot === 152 || ELEVATED_ACTOR_LYING_FILES.has(attack.master.actorFile)) && actorState === 49;
+  return { kind: "release", actorState: record.noReturnToStance || landsLying ? actorState : 48, receiverState: endState(receiverEndCode) };
 }

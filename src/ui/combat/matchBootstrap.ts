@@ -1,5 +1,9 @@
 import { clipDefinition, clipGap } from "@/data/combat/animations";
 import { combatCatalog } from "@/data/combat/catalog";
+import {
+  elevatedCornerActorLocationOverrides, elevatedCornerActorPerchEndings,
+  elevatedCornerStart, elevatedCornerStarts,
+} from "@/data/combat/cornerRoutes";
 import { frontGrappleClips } from "@/data/combat/frontGrappleClips";
 import { groundGrappleClips } from "@/data/combat/groundGrappleClips";
 import type { CombatModelResources } from "@/data/combat/hitRadii";
@@ -10,7 +14,7 @@ import type { ClipLibrary } from "@/game/combat/animation";
 import { availableAttack } from "@/game/combat/attackSelection";
 import type { AttackMove } from "@/game/combat/attackSelection";
 import type { BodySetup } from "@/game/combat/body";
-import { buildCapabilityCertificate, ELEVATED_CORNER_SLOTS } from "@/game/combat/cpu/actions";
+import { buildCapabilityCertificate } from "@/game/combat/cpu/actions";
 import { CpuController } from "@/game/combat/cpu/controller";
 import { PerceptionAdapter, type RuntimePerceptionPorts } from "@/game/combat/cpu/perception";
 import type { CapabilityCertificate, CertifiedGroundOpener, CertifiedStrike, CpuDifficulty } from "@/game/combat/cpu/types";
@@ -407,7 +411,7 @@ const GROUND_COMBINATIONS: readonly { readonly atHead: boolean; readonly faceDow
     Object.freeze({ atHead, faceDown, sitting })))));
 
 function isSupportedUnpairedEnd(state: number): boolean {
-  return state === 1 || state === 24 || state === 48 || state === 49 || state === 50 || state === 51;
+  return state === 1 || state === STATE.TURNBUCKLE_CLIMB || state === 24 || state === 48 || state === 49 || state === 50 || state === 51;
 }
 
 function isSafeLocationCode(code: number | null): boolean {
@@ -432,8 +436,10 @@ function holdForLockupSlot(slot: number): LockupHold | null {
   if (slot === 81) return { ...base, strong: true, back: true, specialAtGrab: true, specialRequested: true };
   if (slot >= 108 && slot <= 117) return { ...base, turnbuckle: true };
   if (slot >= 118 && slot <= 127) return { ...base, strong: true, turnbuckle: true };
+  if (slot === 128) return { ...base, strong: true, turnbuckle: true, specialAtGrab: true, specialRequested: true };
   if (slot >= 130 && slot <= 133) return { ...base, back: true, turnbuckle: true };
   if (slot >= 134 && slot <= 137) return { ...base, strong: true, back: true, turnbuckle: true };
+  if (slot === 138) return { ...base, strong: true, back: true, turnbuckle: true, specialAtGrab: true, specialRequested: true };
   if (slot === 145) return { ...base, defenderOnApron: true };
   if (slot === 146) return { ...base, strong: true, defenderOnApron: true };
   if (slot === 147) return { ...base, strong: true, defenderOnApron: true, specialAtGrab: true, specialRequested: true };
@@ -464,11 +470,12 @@ export function buildHostCapabilityCertificate(
 
   const validatePairedEnding = (
     ownerMoveset: ResolvedMoveset,
+    playbackActorMoveset: ResolvedMoveset,
     attack: AttackMove,
     receiverIsGiant: boolean,
     seen: Set<string>,
   ): boolean => {
-    const key = `${ownerMoveset === actor.moveset ? "a" : "d"}:${attack.slot}`;
+    const key = `${ownerMoveset === actor.moveset ? "a" : "d"}:${playbackActorMoveset === actor.moveset ? "a" : "d"}:${attack.slot}`;
     if (seen.has(key)) return true;
     seen.add(key);
     if (attack.record.flags & 0x1800) return false;
@@ -477,7 +484,8 @@ export function buildHostCapabilityCertificate(
     const actDef = clipDefinition(actorFile);
     const recDef = clipDefinition(receiverFile);
     if (!recDef.placement) return false;
-    if (!isSafeLocationCode(actDef.locationCode) || !isSafeLocationCode(recDef.locationCode)) return false;
+    const effectiveActorLoc = elevatedCornerActorLocationOverrides.get(actorFile) ?? actDef.locationCode;
+    if (!isSafeLocationCode(effectiveActorLoc) || !isSafeLocationCode(recDef.locationCode)) return false;
 
     let end;
     try {
@@ -488,38 +496,48 @@ export function buildHostCapabilityCertificate(
     }
 
     switch (end.kind) {
-      case "release":
-        return isSupportedUnpairedEnd(end.actorState) && isSupportedUnpairedEnd(end.receiverState);
+      case "release": {
+        if (recDef.locationCode === 4 || end.receiverState === STATE.TURNBUCKLE_CLIMB || !isSupportedUnpairedEnd(end.receiverState)) {
+          return false;
+        }
+        if (end.actorState === STATE.TURNBUCKLE_CLIMB) {
+          return elevatedCornerActorPerchEndings.has(actorFile) && effectiveActorLoc === 4 && allLoaded([12089, 12092]);
+        }
+        return effectiveActorLoc !== 4 && isSupportedUnpairedEnd(end.actorState);
+      }
       case "lockup":
-        return true;
+        return effectiveActorLoc !== 4 && recDef.locationCode !== 4;
       case "pin": {
-        if (!options.pinSupported) return false;
+        if (!options.pinSupported || effectiveActorLoc === 4 || recDef.locationCode === 4) return false;
         if (!end.continuation) return allLoaded([12258, 12259, 12260, 12261, 12262, 12263]);
         const c = end.continuation.master;
         return !clipGap(c.actorFile) && !clipGap(c.receiverFile) && Boolean(clipDefinition(c.receiverFile).placement);
       }
       case "hold": {
+        if (effectiveActorLoc === 4 || recDef.locationCode === 4) return false;
         const c = end.continuation.master;
         if (clipGap(c.actorFile) || clipGap(c.receiverFile) || !clipDefinition(c.receiverFile).placement) return false;
         if (end.actorState === STATE.PIN_HOLD_ACTOR) return options.pinSupported && pinHoldRelease;
         return end.actorState === STATE.SUBMISSION_ACTOR;
       }
       case "strike": {
-        if (!isSupportedUnpairedEnd(end.receiverState)) return false;
+        if (effectiveActorLoc === 4 || recDef.locationCode === 4 || !isSupportedUnpairedEnd(end.receiverState)) return false;
         const linked = availableAttack(ownerMoveset, end.slot, combatCatalog);
         return Boolean(linked && !clipGap(linked.master.actorFile) && combatCatalog.timings.has(linked.master.actorFile));
       }
       case "counter": {
+        if (effectiveActorLoc === 4 || recDef.locationCode === 4) return false;
         const linked = availableAttack(ownerMoveset, end.slot, combatCatalog);
-        return Boolean(linked && validatePairedEnding(ownerMoveset, linked, receiverIsGiant, seen));
+        return Boolean(linked && validatePairedEnding(ownerMoveset, playbackActorMoveset, linked, receiverIsGiant, seen));
       }
       case "link": {
-        if (!DIRECT_CHAIN_SLOTS.has(end.slot) || !ownerMoveset.capabilities.has(end.slot)) return false;
-        let linked = availableAttack(ownerMoveset, end.slot, combatCatalog);
+        if (effectiveActorLoc === 4 || recDef.locationCode === 4) return false;
+        if (!DIRECT_CHAIN_SLOTS.has(end.slot) || !playbackActorMoveset.capabilities.has(end.slot)) return false;
+        let linked = availableAttack(playbackActorMoveset, end.slot, combatCatalog);
         if (receiverIsGiant && linked && !linked.record.worksOnGiant) {
-          linked = ownerMoveset.capabilities.has(159) ? availableAttack(ownerMoveset, 159, combatCatalog) : null;
+          linked = playbackActorMoveset.capabilities.has(159) ? availableAttack(playbackActorMoveset, 159, combatCatalog) : null;
         }
-        return Boolean(linked && validatePairedEnding(ownerMoveset, linked, receiverIsGiant, seen));
+        return Boolean(linked && validatePairedEnding(playbackActorMoveset, playbackActorMoveset, linked, receiverIsGiant, seen));
       }
     }
   };
@@ -536,7 +554,6 @@ export function buildHostCapabilityCertificate(
   };
 
   const certifyLockupSlot = (slot: number): boolean => {
-    if (ELEVATED_CORNER_SLOTS.has(slot)) return false;
     const hold = holdForLockupSlot(slot);
     if (!hold) return false;
     const move = availableAttack(actor.moveset, slot, combatCatalog);
@@ -549,12 +566,18 @@ export function buildHostCapabilityCertificate(
         ? availableAttack(actor.moveset, hold.back ? 161 : 159, combatCatalog)
         : move;
       if (!effectiveMove) return false;
+      if (elevatedCornerStarts.has(effectiveMove.master.actorFile)) {
+        const route = elevatedCornerStart(effectiveMove.master.actorFile, effectiveMove.record.flags);
+        if (!route || !hold.turnbuckle || route.side !== (hold.back ? "back" : "front") || !allLoaded(route.climbFiles)) {
+          return false;
+        }
+      }
 
       const forward = frontGrappleClips(actor.moveset, effectiveMove, combatCatalog, "lock-up move", {
         actorMoveset: actor.moveset, receiverIsGiant,
       });
       if ("gap" in forward) return false;
-      if (!validatePairedEnding(actor.moveset, effectiveMove, receiverIsGiant, new Set())) return false;
+      if (!validatePairedEnding(actor.moveset, actor.moveset, effectiveMove, receiverIsGiant, new Set())) return false;
 
       const reversal = resolveLockupReversal({
         reversed: true,
@@ -581,7 +604,7 @@ export function buildHostCapabilityCertificate(
           actorMoveset: opponent.moveset, receiverIsGiant: actorIsGiant,
         });
         if ("gap" in revClips) return false;
-        if (!validatePairedEnding(revOwner, variant, actorIsGiant, new Set())) return false;
+        if (!validatePairedEnding(revOwner, opponent.moveset, variant, actorIsGiant, new Set())) return false;
       }
     }
     return true;
@@ -669,7 +692,7 @@ export function buildHostCapabilityCertificate(
         const clips = frontGrappleClips(actor.moveset, move, combatCatalog, "lock-up reversal", {
           actorMoveset: actor.moveset, receiverIsGiant: opponent.profile.weightClass === GIANT_WEIGHT_CLASS,
         });
-        return !("gap" in clips) && validatePairedEnding(actor.moveset, move, opponent.profile.weightClass === GIANT_WEIGHT_CLASS, new Set());
+        return !("gap" in clips) && validatePairedEnding(actor.moveset, actor.moveset, move, opponent.profile.weightClass === GIANT_WEIGHT_CLASS, new Set());
       });
     });
   })();
@@ -710,11 +733,16 @@ export function buildHostCapabilityCertificate(
     lockupRelease: {
       front: allLoaded([11905, 11906, 11907, 11908]),
       back: allLoaded([11909, 11910, 11911, 11912]),
-      corner: false,
+      corner: allLoaded([11913, 11914, 12519]),
       backCorner: allLoaded([11917, 11918, 11919, 11920]),
       apron: allLoaded([11921, 11922, 11923, 11924, 11925, 11926, 11927, 11928, 12559]),
     },
     frontWhip: allLoaded([11981, 11982, 11983, 11984, 11953, 11954]),
+    cornerWhip: allLoaded([11991, 11992, 11993, 11994, 11983, 11984, 11953, 11954]),
+    requiresCornerAnchor: slot => {
+      const move = availableAttack(actor.moveset, slot, combatCatalog);
+      return Boolean(move && elevatedCornerStart(move.master.actorFile, move.record.flags));
+    },
     groundOpeners,
     rollover: allLoaded([12358, 12359, 12360, 12361, 12362, 12363, 12364, 12365, 12366, 12367, 12368, 12369, 12370, 12371, 12372, 12373]),
     taunts: {

@@ -48,6 +48,10 @@ export interface PairedMoveOptions {
   readonly receiverEnd:(move:PairedMove,next:number,match:Match)=>void;
   /** Validate destination/resources before effects; the returned operation owns the atomic handoff. */
   readonly prepareEnd:(move:PairedMove,end:MoveEnding,match:Match)=>(()=>void)|null;
+  /** Route-local location-code override (e.g. PK-D7 mat-standing 15602/15616). */
+  readonly locationCode?:(clip:AnimationClip)=>number;
+  /** Horizontally re-base the reversing actor's world pelvis before placing receiver (PK-D5 User A4). */
+  readonly rebaseActorRoot?:(actorFile:number)=>boolean;
   readonly afterUpdate:MotionUpdate;
 }
 
@@ -95,6 +99,14 @@ export class PairedMoves {
       const instance:PairedMove={owner,move,actor,receiver,actorClip,receiverClip,swap,crossRope,anchored,lastTick:[-1,-1],complete:[false,false],frame:0,finished:false};
       instance.lastTick[0]=this.processedAt.get(actor)??-1;
       instance.lastTick[1]=this.processedAt.get(receiver)??-1;
+      // PK-D5 (User A4): horizontally re-base reversing defender pelvis before placing attacker.
+      if(existing && actor.body!.animation && this.options.rebaseActorRoot?.(actorClip.file)) {
+        const preSwapPelvis=actor.body!.pelvis;
+        const incomingFirst=rotate(actorClip.frames[0][0],actor.body!.yaw);
+        actor.body!.position.x=preSwapPelvis.x-incomingFirst.x;
+        actor.body!.position.z=preSwapPelvis.z-incomingFirst.z;
+        actor.body!.previousPosition={...actor.body!.position};
+      }
       const offset=rotate(placement.translation,actor.body!.yaw);
       const actorWasSame=actor.state===actorState,receiverWasSame=receiver.state===receiverState;
       this.active.set(actor,instance);this.active.set(receiver,instance);
@@ -176,7 +188,7 @@ export class PairedMoves {
   private applyEnding(w: Wrestler, clip: AnimationClip): void {
     const body=w.body!;
     body.yaw+=clip.endTurn;
-    body.loc.applyCode(clip.locationCode??0,body.position);
+    body.loc.applyCode(this.options.locationCode?.(clip) ?? clip.locationCode ?? 0,body.position);
     w.setEndPosture(clip.endCode);
   }
 }

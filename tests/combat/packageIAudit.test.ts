@@ -64,18 +64,16 @@ describe("Package I grapple resource audit", () => {
       return counts;
     }, {});
     expect(counts(back)).toEqual({ hypothesis: 52 });
-    expect(counts(frontCorner)).toEqual({ hypothesis: 72, none: 10, "no animation": 2 });
-    expect(counts(backCorner)).toEqual({ hypothesis: 16, none: 20 });
+    expect(counts(frontCorner)).toEqual({ hypothesis: 82, "no animation": 2 });
+    expect(counts(backCorner)).toEqual({ hypothesis: 36 });
     expect(counts(continuations)).toEqual({
       "inferred from category (back grapple)": 9, "inferred from category (front grapple)": 14, none: 11,
     });
     const missingFiles = (rows: typeof audit) => [...new Set(rows.filter(row => row.gaps.includes("receiver placement"))
       .map(row => row.receiverFile!))].sort((a,b) => a-b);
     expect(missingFiles(back)).toEqual([]);
-    expect(missingFiles(frontCorner)).toEqual([
-      15599,15601,15603,15605,15607,15631,
-    ]);
-    expect(missingFiles(backCorner)).toEqual([15699,15705]);
+    expect(missingFiles(frontCorner)).toEqual([]);
+    expect(missingFiles(backCorner)).toEqual([]);
     expect(missingFiles(continuations)).toEqual([15513,15523,15565,15575]);
   });
 
@@ -110,7 +108,7 @@ describe("Package I grapple resource audit", () => {
           })).toEqual({ kind: "frontSwap", owner: "choice", slot: expected, swapFrame: 1 });
           expect(availableAttack(owner.moveset, expected, combatCatalog)).not.toBeNull();
           const variant = auditRow(index, expected);
-          expect(variant.gaps).toEqual([15603,15605,15607,15705].includes(variant.receiverFile!) ? ["receiver placement"] : []);
+          expect(variant.gaps).toEqual([]);
         }
       }
       for (const slot of [128,138]) {
@@ -188,7 +186,7 @@ describe("Package I grapple resource audit", () => {
     ]) matches(entry.id, entry.proposed);
     for (const entry of manifest.shared_pair_placements.entries) matches(entry.id, entry.placement);
     for (const file of [15599,15601,15603,15605,15607,15631,15699,15705]) {
-      expect(combatCatalog.clip(file).placement, String(file)).toBeNull();
+      expect(combatCatalog.clip(file).placement?.status, String(file)).toBe("hypothesis");
     }
   });
 

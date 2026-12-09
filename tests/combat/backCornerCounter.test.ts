@@ -267,9 +267,14 @@ describe("Package I corner lock-ups", () => {
       h.tick();
       if (code===8) assertRelease(h,[11919,11920]);
       else {
+        const actorYaw = h.actor.body!.yaw, targetYaw = h.target.body!.yaw;
         h.tap(0,"r");
-        expect(h.preview.handoffReason).toBe("Missing lock-up release");
-        assertPair(h,[81,82],loop);
+        assertPair(h,[48,48],[12519,12519]);
+        expect(h.preview.handoff).toBeNull();
+        expect(h.match.engagements).toHaveLength(0);
+        expect([h.actor.body!.yaw, h.target.body!.yaw]).toEqual([actorYaw, targetYaw]);
+        h.tick();
+        expect([h.actor.state, h.target.state]).toEqual([1, 1]);
       }
     });
 

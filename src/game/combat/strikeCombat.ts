@@ -23,9 +23,11 @@ import type { Wrestler } from "./Wrestler";
 import type { PairedMove } from "./pairedMoves";
 import type { MoveEnding } from "./moveEndings";
 import type { Match } from "./Match";
+import { STATE } from "./types";
 
 export type HoldEnding=Extract<MoveEnding,{kind:"hold"|"pin"}>;
 export type DeferredEnding=Extract<MoveEnding,{kind:"lockup"|"link"}>;
+export type ReleaseEnding=Extract<MoveEnding,{kind:"release"}>;
 
 export interface StrikeCombatOptions {
   readonly motion:Locomotion;
@@ -54,6 +56,10 @@ export interface StrikeCombatOptions {
   readonly prepareHold:(move:PairedMove,end:HoldEnding,match:Match)=>(()=>void)|null;
   /** Milestones 5/9 own lock-ups and positional links outside strike counters. */
   readonly prepareOtherLink:(move:PairedMove,end:DeferredEnding,match:Match)=>(()=>void)|null;
+  /** Package K: adopt a live top-rope perch when an elevated move finishes with endCode 9 / loc 4. */
+  readonly preparePerchRelease?:(move:PairedMove,end:ReleaseEnding,match:Match)=>(()=>void)|null;
+  readonly locationCode?:PairedMoveOptions["locationCode"];
+  readonly rebaseActorRoot?:PairedMoveOptions["rebaseActorRoot"];
 }
 
 /** Composes milestone 4 without implementing the later damage, Spirit or mat regions. */
@@ -70,9 +76,11 @@ export class StrikeCombat {
       positionalHit:(w,stagger,applyDamage)=>options.motion.queuePositionalHit(w,stagger,applyDamage)});
     this.counters=new StrikeCounters({states,clips:options.clips,catalog:options.catalog,placement:options.placement,damage:options.pairedDamage,
       receiverEnd:options.receiverEnd,afterUpdate,special:w=>options.condition(w).special,
+      locationCode:options.locationCode,rebaseActorRoot:options.rebaseActorRoot,
       prepareEnd:(move,end,match)=>{
         const pair=move.actor.engagement!;
         if(end.kind==="release") {
+          if(end.actorState===STATE.TURNBUCKLE_CLIMB)return options.preparePerchRelease?.(move,end,match) ?? null;
           if(match.states.get(end.actorState).paired || match.states.get(end.receiverState).paired)throw new Error("Move release requires unpaired destinations");
           return ()=>match.release(pair,end.actorState,end.receiverState);
         }

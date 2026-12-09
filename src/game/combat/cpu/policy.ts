@@ -188,9 +188,10 @@ interface DetectedThreat {
 function detectThreat(perception: CpuPerception, preset: CpuPreset): DetectedThreat | null {
   const { self, focus, spacing, engagement, visibleAction, actions } = perception;
 
-  // Paired receiver counter windows (82 lock-up, 71 ground setup).
+  // Paired receiver counter windows (82 positioning/picking, 71 ground setup).
   if (engagement && engagement.role === "receiver") {
-    if (self.leaf === 82 || (self.leaf === 71 && engagement.phase === "setup")) {
+    if ((self.leaf === 82 && (engagement.phase === "positioning" || engagement.phase === "picking"))
+      || (self.leaf === 71 && engagement.phase === "setup")) {
       const counter = actions.find(a => a.cls === "counter") ?? null;
       return {
         key: `pair:${engagement.id}:${engagement.phase}:${self.leaf}`,
@@ -373,7 +374,8 @@ export function decidePolicy(
   // 5. Lock-up actor pick (81, picking phase): skips free decision cadence.
   if (engagement && engagement.role === "actor" && self.leaf === 81) {
     if (engagement.phase !== "picking") {
-      return make({ threat: nextThreat }, null, EMPTY_PAD, state.lastDecisionTick, "lockup-positioning");
+      return make({ threat: nextThreat }, null, EMPTY_PAD, state.lastDecisionTick,
+        engagement.phase === "setup" ? "lockup-setup" : "lockup-positioning");
     }
     const specials = sortFreeActions(actions.filter(a => a.cls === "special"));
     if (specials.length > 0 && policyChance(rng, preset.specialPreference)) {

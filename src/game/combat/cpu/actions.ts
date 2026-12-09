@@ -30,8 +30,6 @@ export const RUN_AIM_DEGREES = 20;
 export const RUN_CORRIDOR = 40;
 /** M10-04: a guard holds R for at most five samples. */
 export const GUARD_SAMPLES = 5;
-/** Never pick elevated corner moves. */
-export const ELEVATED_CORNER_SLOTS: ReadonlySet<number> = new Set([123, 128, 134, 136, 138]);
 
 const NEUTRAL: PadSnapshot = EMPTY_PAD;
 const CENTER = Object.freeze({ x: 0, y: 0 });
@@ -102,6 +100,10 @@ export interface CertificateInput {
   readonly lockupRelease?: Partial<Record<LockupVariant, boolean>>;
   /** Standard front lock-up C-Down Irish whip (11/12) verified. */
   readonly frontWhip?: boolean;
+  /** Front-corner lock-up C-Down Irish whip (11991/11992 + 11993/11994) verified. */
+  readonly cornerWhip?: boolean;
+  /** True when a corner move slot requires a true corner anchor c0..c3 (elevated climbs). */
+  readonly requiresCornerAnchor?: (slot: number) => boolean;
   readonly groundOpeners?: readonly CertifiedGroundOpener[];
   readonly rollover?: boolean;
   readonly taunts?: Partial<CapabilityCertificate["taunts"]>;
@@ -128,13 +130,13 @@ const RAW_SPECIAL: Readonly<Record<LockupVariant, readonly number[]>> = Object.f
 
 /**
  * Build the frozen certificate. Lock-up picks are resolved through the same
- * pure table projection as the live chooser. Elevated corner slots, an
- * unassigned apron Special! fallback, back whip and front-corner release are
- * never advertised. A grab is offered only when each lock it can create has a
- * certified pick for that strength or a verified release.
+ * pure table projection as the live chooser. Uncertified routes, an unassigned
+ * apron Special! fallback and back-corner whip are never advertised. A grab is
+ * offered only when each lock it can create has a certified pick for that
+ * strength or a verified release.
  */
 export function buildCapabilityCertificate(input: CertificateInput): CapabilityCertificate {
-  const ok = (slot: number): boolean => !ELEVATED_CORNER_SLOTS.has(slot) && input.capabilities.has(slot) && input.slotCertified(slot);
+  const ok = (slot: number): boolean => input.capabilities.has(slot) && input.slotCertified(slot);
   const strikes = (input.strikes ?? [])
     .filter(strike => strike.branches.length > 0 && strike.branches.every(ok))
     .map(strike => Object.freeze({ ...strike, branches: Object.freeze([...strike.branches]) }));
@@ -151,12 +153,21 @@ export function buildCapabilityCertificate(input: CertificateInput): CapabilityC
             });
             if (projection.kind !== "move" || projection.owner !== "actor" || seen.has(projection.slot) || !ok(projection.slot)) continue;
             seen.add(projection.slot);
-            picks.push(Object.freeze({ variant, strong, special: false, apronActor, button, direction, slot: projection.slot, option: null }));
+            const cornerAnchorOnly = (variant === "corner" || variant === "backCorner")
+              && Boolean(input.requiresCornerAnchor?.(projection.slot));
+            picks.push(Object.freeze({
+              variant, strong, special: false, apronActor, button, direction,
+              slot: projection.slot, option: null, ...(cornerAnchorOnly ? { cornerAnchorOnly: true } : {}),
+            }));
           }
         }
         if (variant === "front" && input.frontWhip) {
           picks.push(Object.freeze({ variant, strong, special: false, apronActor, button: BUTTON.C_DOWN, direction: "none" as const,
             slot: null, option: Object.freeze([11, 12] as const) }));
+        }
+        if (variant === "corner" && input.cornerWhip) {
+          picks.push(Object.freeze({ variant, strong, special: false, apronActor, button: BUTTON.C_DOWN, direction: "none" as const,
+            slot: null, option: Object.freeze([11, 12] as const), cornerAnchorOnly: true }));
         }
         if (!strong) continue;
         const special = projectLockupPick({
@@ -164,14 +175,18 @@ export function buildCapabilityCertificate(input: CertificateInput): CapabilityC
           defenderCompanion: false, actorCapabilities: input.capabilities,
         });
         if (special.kind === "move" && special.owner === "actor" && RAW_SPECIAL[variant].includes(special.slot) && ok(special.slot)) {
-          picks.push(Object.freeze({ variant, strong, special: true, apronActor, button: BUTTON.A, direction: "none" as const,
-            slot: special.slot, option: null }));
+          const cornerAnchorOnly = (variant === "corner" || variant === "backCorner")
+            && Boolean(input.requiresCornerAnchor?.(special.slot));
+          picks.push(Object.freeze({
+            variant, strong, special: true, apronActor, button: BUTTON.A, direction: "none" as const,
+            slot: special.slot, option: null, ...(cornerAnchorOnly ? { cornerAnchorOnly: true } : {}),
+          }));
         }
       }
     }
   }
   const release = Object.fromEntries(VARIANTS.map(variant =>
-    [variant, variant !== "corner" && Boolean(input.lockupRelease?.[variant])])) as Record<LockupVariant, boolean>;
+    [variant, Boolean(input.lockupRelease?.[variant])])) as Record<LockupVariant, boolean>;
   const grabs = Object.fromEntries(VARIANTS.map(variant => {
     const covered = [false, true].every(strong => release[variant]
       || picks.some(pick => pick.variant === variant && pick.strong === strong && !pick.special));
@@ -322,8 +337,10 @@ export function legalActions(facts: PerceptionFacts, certificate: CapabilityCert
       const variant = lockupVariantOf(engagement.variant);
       const strong = engagement.variant.strong;
       const apronActor = variant === "apron" && self.surface === "apron";
+      const hasCornerAnchor = engagement.corner !== null && engagement.corner !== undefined;
       for (const pick of certificate.lockupPicks) {
         if (pick.variant !== variant || pick.strong !== strong || pick.apronActor !== apronActor) continue;
+        if (pick.cornerAnchorOnly && !hasCornerAnchor) continue;
         if (pick.special) {
           if (!engagement.specialAtGrab) continue;
           actions.push(action(`special:${variant}:${pick.slot}`, "special",
@@ -337,7 +354,9 @@ export function legalActions(facts: PerceptionFacts, certificate: CapabilityCert
       if (certificate.lockupRelease[variant]) {
         actions.push(action(`release:${variant}`, "release", gesture("rTap", BUTTON.R), [48], `lockup:${variant}:release`, [81]));
       }
-    } else if (role === "receiver" && leaf === 82 && certificate.defense.lockupRoll) {
+    } else if (role === "receiver" && leaf === 82
+      && (engagement.phase === "positioning" || engagement.phase === "picking")
+      && certificate.defense.lockupRoll) {
       actions.push(action("counter:lockup", "counter", gesture("tap", BUTTON.L), [82], "defense:lockupRoll", [82]));
     } else if (role === "receiver" && leaf === 71 && engagement.phase === "setup" && certificate.defense.groundRoll) {
       actions.push(action("counter:ground", "counter", gesture("tap", BUTTON.L), [71], "defense:groundRoll", [71]));

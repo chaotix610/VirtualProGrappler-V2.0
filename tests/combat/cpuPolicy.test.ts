@@ -438,22 +438,38 @@ describe("M10-03 — Perception freezing, hidden-field exclusion & capability ce
     expect(actorPerc.engagement?.specialAtGrab).toBe(true);
   });
 
-  it("enforces certificate exclusions: elevated corner slots, front-corner R release, floor-to-floor grabs, drag and crawl-capable mash (both modes)", () => {
-    // Include elevated corner slots and omit apron special 147/151: must never advertise them!
+  it("enforces certificate exclusions: uncertified corner slots, grab coverage, unassigned apron Special!, floor-to-floor grabs, drag and crawl-capable mash (both modes)", () => {
+    // Uncertified corner slots and no corner release keep corner grab ineligible; unassigned apron special 147/151 is never advertised.
     const caps = new Set<number>([123, 128, 134, 136, 138, 146, 150, 56, 70]);
-    const cert = buildCapabilityCertificate({
+    const restricted = buildCapabilityCertificate({
       key: "restricted",
       capabilities: caps,
-      slotCertified: () => true,
+      slotCertified: slot => ![123, 128, 134, 136, 138].includes(slot),
       grabs: { front: true, corner: true, apron: true },
-      lockupRelease: { front: true, corner: true, apron: true },
+      lockupRelease: { front: true, corner: false, apron: true },
       mash: { stun: true, pin: true, pinHold: true, submissionNoCrawl: true, submissionCrawlSupported: false },
     });
-    // Elevated corner slots excluded, front-corner release excluded, corner grab ineligible without non-special weak+strong picks!
-    expect(cert.lockupPicks.some(p => [123, 128, 134, 136, 138].includes(p.slot ?? -1))).toBe(false);
-    expect(cert.lockupRelease.corner).toBe(false);
-    expect(cert.grabs.corner).toBe(false);
-    expect(cert.lockupPicks.some(p => p.variant === "apron" && p.special)).toBe(false);
+    expect(restricted.lockupPicks.some(p => [123, 128, 134, 136, 138].includes(p.slot ?? -1))).toBe(false);
+    expect(restricted.lockupRelease.corner).toBe(false);
+    expect(restricted.grabs.corner).toBe(false);
+    expect(restricted.lockupPicks.some(p => p.variant === "apron" && p.special)).toBe(false);
+
+    // Certified corner routes + front-corner release + cornerWhip are admitted via per-route certification.
+    const cornerCertified = buildCapabilityCertificate({
+      key: "corner-certified",
+      capabilities: caps,
+      slotCertified: () => true,
+      requiresCornerAnchor: slot => [123, 128, 134, 136, 138].includes(slot),
+      grabs: { front: true, corner: true, apron: true },
+      lockupRelease: { front: true, corner: true, apron: true },
+      cornerWhip: true,
+      mash: { stun: true, pin: true, pinHold: true, submissionNoCrawl: true, submissionCrawlSupported: false },
+    });
+    expect(cornerCertified.lockupRelease.corner).toBe(true);
+    expect(cornerCertified.grabs.corner).toBe(true);
+    expect(cornerCertified.lockupPicks.some(p => p.slot === 123 && p.cornerAnchorOnly)).toBe(true);
+    expect(cornerCertified.lockupPicks.some(p => p.variant === "corner" && p.option !== null && p.cornerAnchorOnly)).toBe(true);
+    expect(cornerCertified.lockupPicks.some(p => p.variant === "apron" && p.special)).toBe(false);
 
     // Floor-to-floor standing grab is forbidden even with a full certificate!
     const full = fullCertificate();

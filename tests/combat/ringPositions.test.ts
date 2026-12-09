@@ -361,7 +361,7 @@ it("sets a tree of woe from front lock-up L and hands off to loop, drop and lyin
 });
 
 it("leaves unplaced apron kinds, whip variants and rebound 11957 out of the clip map", () => {
-  for (const file of [13070, 13071, 13074, 13075, 12914, 12915, 11957, 11985, 11989, 11992, 11995, 12823]) {
+  for (const file of [13070, 13071, 13074, 13075, 12914, 12915, 11957, 11985, 11989, 11995, 12823]) {
     expect(clipGap(file)).not.toBeNull();
   }
   for (const kind of [2, 4, 6]) {

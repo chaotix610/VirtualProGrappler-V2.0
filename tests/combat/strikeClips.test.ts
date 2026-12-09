@@ -164,7 +164,7 @@ describe("reviewed mat playback",()=>{
       expect(target.lastEndCode).toBe(46);
       expect(animationFile(target)).toBe(12520);
       if(kickOut)expect(actor.lastEndCode).toBe(entry===12276 ? 47 : 46);
-      const endTurn=release===12260 ? 180 : release===12282 ? -90 : 0;
+      const endTurn=release===12260 ? 180 : release===12270 ? 139.92188 : release===12282 ? -90 : release===12290 ? -137.64157 : 0;
       expect(actor.body!.yaw-actorYaw).toBeCloseTo(endTurn);
     }
   });

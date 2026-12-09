@@ -27,6 +27,7 @@ interface PositionPair {
   readonly complete: [boolean, boolean];
   readonly move: AttackMove | null;
   readonly origin: [number, number];
+  readonly blocked?: boolean;
   phase: "start" | "release";
 }
 
@@ -67,6 +68,19 @@ export class PositionPairs {
   lockupOption(pair: Engagement, button: number, match: Match): (() => void) | null {
     const { actor, receiver } = pair;
     if (pair.hold.back) return null;
+    if (pair.hold.turnbuckle) {
+      if (button !== BUTTON.C_DOWN || pair.corner === null) return null;
+      if (pair.reversal.reversed) {
+        // UNVERIFIED: elevated-corner-whip-packet.md §6 PK-D9. Resisted/blocked corner whip 11993/11994 -> 48/48.
+        return () => {
+          pair.reversal.reversed = false;
+          this.start(actor, receiver, match, [11, 12], [11993, 11994], pair, null, null, null, true);
+        };
+      }
+      // UNVERIFIED: elevated-corner-whip-packet.md §6 PK-D8. Front-corner whip 11991/11992 -> 11983/11984 -> 11839.
+      const oppositeCorner = (pair.corner + 2) % 4;
+      return () => this.start(actor, receiver, match, [11, 12], [11991, 11992], pair, oppositeCorner, null);
+    }
     if (button === BUTTON.C_DOWN) {
       const corner = diagonalCorner(dpadDirection(actor.pad.down));
       // UNVERIFIED: Package H inc 2 D5, the start pair has no traced t9.
@@ -126,6 +140,7 @@ export class PositionPairs {
   private start(actor: Wrestler, receiver: Wrestler, match: Match,
     [actorState, receiverState]: readonly [number, number], [actorFile, receiverFile]: readonly [number, number],
     existing?: Engagement, corner: number | null = null, reversalFrame: number | null = null, move: AttackMove | null = null,
+    blocked = false,
   ): void {
     const a = actor.body!, b = receiver.body!;
     const aPlayer = new AnimationPlayer(this.options.clips.get(actorFile), false, true);
@@ -155,7 +170,7 @@ export class PositionPairs {
     pair.move = null;
     pair.hold.whipMode = actorState === 11;
     this.active.set(pair, { startedAt: match.tick, corner, reversalFrame, origin: [a.yaw, b.yaw],
-      complete: [false, false], phase: "start", move });
+      complete: [false, false], phase: "start", move, blocked });
   }
 
   private update(w: Wrestler, match: Match): void {
@@ -188,6 +203,26 @@ export class PositionPairs {
 
   private updateWhip(pair: Engagement, action: PositionPair, match: Match): void {
     const { actor, receiver } = pair;
+    if (action.blocked) {
+      if (!action.complete.every(Boolean)) return;
+      const bodies = [actor.body!, receiver.body!];
+      const endpoints = bodies.map(body => body.pelvis);
+      for (const [index, w] of [actor, receiver].entries()) {
+        const b = w.body!, { clip } = b.animation!;
+        b.yaw = action.origin[index] + clip.endTurn;
+        b.loc.applyCode(clip.locationCode ?? 0, b.position);
+        w.setEndPosture(1);
+      }
+      this.active.delete(pair);
+      match.release(pair, 48, 48);
+      bodies.forEach((body, index) => {
+        body.rebasePelvis(endpoints[index]);
+        body.previousPosition = { ...body.position };
+        body.previousYaw = body.yaw;
+        body.commitPose(true);
+      });
+      return;
+    }
     if (action.reversalFrame !== null && receiver.frame >= action.reversalFrame) {
       pair.reversal.reversed = false;
       pair.reversal.swapDone = true;
@@ -197,8 +232,22 @@ export class PositionPairs {
     }
     if (action.phase === "start") {
       if (!action.complete.every(Boolean)) return;
+      const cornerWhip = pair.hold.turnbuckle;
       for (const [w, file] of [[actor, 11983], [receiver, 11984]] as const) {
-        w.body!.animation = w.body!.animation!.continueWith(this.options.clips.get(file));
+        const b = w.body!;
+        const nextClip = this.options.clips.get(file);
+        if (cornerWhip) {
+          // PK-D8: 11991/11992 end ~90 cm deeper into the ring than 11981/11982.
+          // Zero local root offset and rebase pelvis so 11991/11992 -> 11983/11984 -> 11839/12519 are all seamless.
+          const endpoint = b.pelvis;
+          const origin = nextClip.frames[0][0];
+          b.animation = new AnimationPlayer(nextClip, false, true, { x: origin.x, z: origin.z });
+          b.rebasePelvis(endpoint);
+          b.previousPosition = { ...b.position };
+          b.commitPose(true);
+        } else {
+          b.animation = b.animation!.continueWith(nextClip);
+        }
         w.frame = 0;
         match.setState(w, w.state, 1);
       }

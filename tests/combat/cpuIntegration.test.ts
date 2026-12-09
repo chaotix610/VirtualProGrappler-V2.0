@@ -9,7 +9,7 @@ import { clipDefinition, groundDragFiles } from "@/data/combat/animations";
 import { combatCatalog } from "@/data/combat/catalog";
 import { InputRouter, type InputRouterEnvironment } from "@/game/InputRouter";
 import { availableAttack } from "@/game/combat/attackSelection";
-import { buildCapabilityCertificate, ELEVATED_CORNER_SLOTS, legalActions } from "@/game/combat/cpu/actions";
+import { buildCapabilityCertificate, legalActions } from "@/game/combat/cpu/actions";
 import { CpuController } from "@/game/combat/cpu/controller";
 import { PerceptionAdapter } from "@/game/combat/cpu/perception";
 import { CPU_PRESETS } from "@/game/combat/cpu/policy";
@@ -264,7 +264,7 @@ async function runAuditedSingles(
         expect(FORBIDDEN_LEAVES.has(w.state), `CPU ${i} entered forbidden state ${w.state} at tick ${match.tick}`).toBe(false);
         const activeMove = runtime.activeMove(w);
         if (activeMove && activeMove.owner === i && activeMove.slot !== null) {
-          expect(ELEVATED_CORNER_SLOTS.has(activeMove.slot), `CPU ${i} picked elevated corner slot ${activeMove.slot}`).toBe(false);
+          expect(activeMove.slot !== 129 && activeMove.slot !== 139, `CPU ${i} picked unplayed corner slot ${activeMove.slot}`).toBe(true);
         }
         if (w.state === STATE.GROUND_GRAPPLE_ACTOR) {
           expect(w.pad.down & BUTTON.C_LEFT, `CPU ${i} sent C-Left in state 70`).toBe(0);
@@ -360,13 +360,17 @@ describe("M10-08 CPU Enablement Gate", () => {
     expect(directedCert.runningEvade).toEqual({ r: true, l: true });
     expect(directedCert.grabs.front).toBe(true);
     expect(directedCert.grabs.back).toBe(true);
-    expect(directedCert.lockupRelease.corner).toBe(false);
+    expect(directedCert.grabs.corner).toBe(true);
+    expect(directedCert.lockupRelease.corner).toBe(true);
     expect(directedCert.lockupRelease.front).toBe(true);
     expect(directedCert.lockupRelease.back).toBe(true);
     expect(directedCert.lockupRelease.backCorner).toBe(true);
     expect(directedCert.lockupRelease.apron).toBe(true);
-    expect(directedCert.lockupPicks.every(p => p.slot === null || !ELEVATED_CORNER_SLOTS.has(p.slot))).toBe(true);
-    expect(directedCert.lockupPicks.some(p => p.option !== null)).toBe(true); // front whip
+    expect(directedCert.lockupPicks.some(p => p.variant === "corner" && p.slot === 123)).toBe(true);
+    expect(directedCert.lockupPicks.some(p => p.variant === "corner" && p.special && p.slot === 128)).toBe(true);
+    expect(directedCert.lockupPicks.some(p => p.variant === "backCorner" && p.slot === 134 && p.cornerAnchorOnly)).toBe(true);
+    expect(directedCert.lockupPicks.some(p => p.variant === "corner" && p.option !== null && p.cornerAnchorOnly)).toBe(true);
+    expect(directedCert.lockupPicks.some(p => p.variant === "front" && p.option !== null)).toBe(true); // front whip
     expect(directedCert.lockupPicks.some(p => p.special && p.slot === 70)).toBe(true);
     expect(directedCert.rollover).toBe(true);
     expect(directedCert.taunts).toMatchObject({ standing: true, corner: true, apron: true, perch: true });
@@ -1132,21 +1136,31 @@ describe("M10-08 CPU Enablement Gate", () => {
       });
       expect(legalActions(groundActorFacts, cert)).toEqual([]);
 
-      // 4. Front-corner release & elevated corner slots rejected in state 81 picking.
-      const cornerPickFacts: PerceptionFacts = Object.freeze({
+      // 4. Front-corner release is certified in state 81 picking; corner-anchored whip and elevated
+      // picks require a true corner anchor (omitted when engagement.corner is null, e.g. mid-rope lean).
+      const ropeLeanPickFacts: PerceptionFacts = Object.freeze({
         ...faceUpFacts,
         self: Object.freeze({ ...baseSelf, leaf: 81 }),
         engagement: Object.freeze({
-          id: 2, kind: "lockup", actorIndex: 0, receiverIndex: 1, phase: "picking" as const,
+          id: 2, kind: "lockup", actorIndex: 0, receiverIndex: 1, phase: "picking" as const, corner: null,
           variant: { front: false, back: false, corner: true, apron: false, strong: true },
           specialAtGrab: true, holdKind: null, noCrawl: null,
         }),
       });
-      const cornerActions = legalActions(cornerPickFacts, cert);
-      expect(cornerActions.some(a => a.cls === "release")).toBe(false);
-      for (const act of cornerActions) {
-        for (const branch of act.branches) expect(ELEVATED_CORNER_SLOTS.has(branch)).toBe(false);
-      }
+      const ropeLeanActions = legalActions(ropeLeanPickFacts, cert);
+      expect(ropeLeanActions.some(a => a.cls === "release")).toBe(true);
+      expect(ropeLeanActions.some(a => a.id === "pick:corner:whip")).toBe(false);
+      // With a true corner anchor, front-corner whip becomes legal; during climb setup, no picks/releases/rolls fire.
+      const anchoredCornerActions = legalActions(Object.freeze({
+        ...ropeLeanPickFacts,
+        engagement: Object.freeze({ ...ropeLeanPickFacts.engagement!, corner: 0 }),
+      }), cert);
+      expect(anchoredCornerActions.some(a => a.id === "pick:corner:whip")).toBe(true);
+      const climbSetupFacts: PerceptionFacts = Object.freeze({
+        ...ropeLeanPickFacts,
+        engagement: Object.freeze({ ...ropeLeanPickFacts.engagement!, phase: "setup" as const, corner: 0 }),
+      });
+      expect(legalActions(climbSetupFacts, cert)).toEqual([]);
 
       // 5. Unsafe apron near-step transit rejected before pad attempt.
       const nearStepFacts: PerceptionFacts = Object.freeze({
@@ -1160,8 +1174,10 @@ describe("M10-08 CPU Enablement Gate", () => {
       });
       expect(legalActions(nearStepFacts, cert).some(a => a.cls === "transit")).toBe(false);
 
-      // 6. Rope-lean (23) and staggering (53) targets must never be grabbed when front-corner lock-up is uncertified.
-      expect(cert.grabs.corner).toBe(false);
+      // 6. Front-corner lock-up is now certified for Austin/AKI Man (mat moves + immediate 48/48 release),
+      // so rope-lean (23) and staggering (53) grabs are legal when grabs.corner is certified, and withheld if disabled.
+      expect(cert.grabs.corner).toBe(true);
+      const uncertifiedCorner = Object.freeze({ ...cert, grabs: Object.freeze({ ...cert.grabs, corner: false }) });
       for (const unsafeLeaf of [STATE.ROPE_LEAN, STATE.STAGGERING] as const) {
         const unsafeGrabFacts: PerceptionFacts = Object.freeze({
           tick: 1, selfIndex: 0, focusIndex: 1,
@@ -1174,7 +1190,7 @@ describe("M10-08 CPU Enablement Gate", () => {
           engagement: null, director: null,
           affordances: { contacts: [], corner: null, apron: null, committed: false },
         });
-        expect(legalActions(unsafeGrabFacts, cert).some(a => a.cls === "grapple")).toBe(false);
+        expect(legalActions(unsafeGrabFacts, uncertifiedCorner).some(a => a.cls === "grapple")).toBe(false);
       }
 
       // 7. Equidistant face-up lying target (where only feet is certified, head=236 unreviewed) withholds ground opener.
