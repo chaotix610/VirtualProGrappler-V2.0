@@ -1205,17 +1205,16 @@ function persistCurrent(): void {
   const record = buildPersistableRecord(currentState.value, lookBook.value);
   const stateId = currentState.value.id;
   persistTail = persistTail.then(async () => {
-    if (disposed) return;
     try {
       const committed = record.source === "user"
         ? await saves.saveWrestler(record)
         : await saves.saveBundledWrestlerEdit(record);
-      if (currentState.value?.id === stateId) {
+      if (!disposed && currentState.value?.id === stateId) {
         currentState.value.revision = committed.revision;
         currentState.value.updatedAt = committed.updatedAt;
       }
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Could not save wrestler", true);
+      if (!disposed) showToast(err instanceof Error ? err.message : "Could not save wrestler", true);
     }
   });
 }
@@ -1313,7 +1312,9 @@ function handleBackAction(): void {
 
 function exitEditor(): void {
   cue("back");
-  window.setTimeout(() => emit("back"));
+  void persistTail.finally(() => {
+    window.setTimeout(() => emit("back"));
+  });
 }
 
 // ------------------------------------------------------------------ screen actions: roster & options
@@ -1998,22 +1999,25 @@ function hoverParam(zone: "offense" | "defense", index: number): void {
 function setParamValue(group: "attack" | "defence", part: ParameterPart, value: number): void {
   const state = currentState.value;
   if (!state) return;
-  const clamped = Math.min(5, Math.max(1, Math.round(value)));
   const current = state.combatProfile[group][part];
+  const requested = Math.min(5, Math.max(1, Math.round(value)));
+  const currentTotal = statBudgetTotal(state.combatProfile);
+  const maxAllowed = Math.min(5, current + Math.max(0, WRESTLER_LIMITS.maxStatBudget - currentTotal));
+  const clamped = Math.min(requested, maxAllowed);
   if (clamped === current) {
     cue("deny");
+    if (requested > maxAllowed) {
+      showToast(`30-POINT BUDGET CAP REACHED (${WRESTLER_LIMITS.maxStatBudget}/${WRESTLER_LIMITS.maxStatBudget})`, true);
+    }
     return;
   }
   const nextGroup = { ...state.combatProfile[group], [part]: clamped };
-  const candidate = { ...state.combatProfile, [group]: nextGroup };
-  if (statBudgetTotal(candidate) > WRESTLER_LIMITS.maxStatBudget) {
-    cue("deny");
-    showToast(`30-POINT BUDGET CAP REACHED (${WRESTLER_LIMITS.maxStatBudget}/${WRESTLER_LIMITS.maxStatBudget})`, true);
-    return;
-  }
-  state.combatProfile = candidate;
+  state.combatProfile = { ...state.combatProfile, [group]: nextGroup };
   persistCurrent();
   cue("move");
+  if (requested > maxAllowed) {
+    showToast(`30-POINT BUDGET CAP REACHED (${WRESTLER_LIMITS.maxStatBudget}/${WRESTLER_LIMITS.maxStatBudget})`, true);
+  }
 }
 
 function stepParam(group: "attack" | "defence", part: ParameterPart, delta: number, wrap = false): void {

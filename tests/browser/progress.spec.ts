@@ -29,7 +29,7 @@ async function completeCountOut(page: Page) {
 
 async function exhibition(page: Page) {
   const workspace = await stored(page);
-  expect(workspace.schemaVersion).toBe(4);
+  expect(workspace.schemaVersion).toBe(5);
   const active = workspace.saves.find(save => save.id === workspace.activeSaveId);
   expect(active).toBeDefined();
   return active!.progress.exhibition;

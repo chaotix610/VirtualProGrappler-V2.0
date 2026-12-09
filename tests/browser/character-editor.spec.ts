@@ -89,12 +89,12 @@ test("creates a 19-bone AKI wrestler with custom moveset, exports GLB, plays Sin
   await page.locator('[data-option-id="parameter"]').click();
   const budgetPill = page.locator("[data-stat-budget]");
   await expect(budgetPill).toContainText("/ 30 PTS");
-  for (const key of ["attack.head", "attack.body", "attack.arms", "attack.legs", "defence.head"]) {
+  for (const [key, target] of [["attack.head", "5"], ["attack.body", "5"], ["attack.arms", "4"]] as const) {
     const slider = page.locator(`[data-param-row="${key}"] input[type="range"]`);
-    await slider.evaluate((el: HTMLInputElement) => {
-      el.value = "5";
+    await slider.evaluate((el: HTMLInputElement, val: string) => {
+      el.value = val;
       el.dispatchEvent(new Event("input", { bubbles: true }));
-    });
+    }, target);
   }
   await expect(budgetPill).toHaveText("STAT BUDGET: 30 / 30 PTS");
   // Attempting one more increase beyond 30 must stay capped at 30.
@@ -114,11 +114,12 @@ test("creates a 19-bone AKI wrestler with custom moveset, exports GLB, plays Sin
   // Step to a different move on slot 1 and verify EDITED badge appears.
   await firstSlot.locator('button[aria-label^="Next move for"]').click();
   await expect(firstSlot.getByText("EDITED", { exact: true })).toBeVisible();
-  // Open Quick Picker and close cleanly.
+  // Open Quick Picker, pick a distinct non-donor move candidate, and confirm EDITED stays set.
   await firstSlot.click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await page.locator(".picker-cell").nth(2).click();
+  await page.locator(".picker-cell:not(.picker-cell--current)").nth(4).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(firstSlot.getByText("EDITED", { exact: true })).toBeVisible();
 
   // Back out of Character Editor to Main Menu and wait for IndexedDB commit.
   await page.locator("[data-nav-back]").click(); // movesDetail -> moves
