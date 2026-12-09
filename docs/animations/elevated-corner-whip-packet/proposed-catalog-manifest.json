@@ -1,0 +1,646 @@
+{
+  "packet": "Package K",
+  "applied": false,
+  "contains_raw_fields": false,
+  "schema_exception": {
+    "name": "shared_package_k_pair",
+    "forbids_raw": true,
+    "files": [
+      12100,
+      12102,
+      11992,
+      11994
+    ],
+    "note": "Narrow schema exception covering the 4 Package K shared paired receiver clips (front/back elevated corner climbs and corner whip starts); zero `raw` fields allowed."
+  },
+  "new_catalog_entries": [
+    {
+      "file": 12100,
+      "id": "elevated-corner-climb-front-target-12100",
+      "path": "unidentified/unnamed/unnamed-12100.glb",
+      "samples": 81,
+      "played_half_frames": 80,
+      "description": "Front elevated corner climb receiver (paired with 12099)",
+      "decision": "PK-D1"
+    },
+    {
+      "file": 12102,
+      "id": "elevated-corner-climb-back-target-12102",
+      "path": "unidentified/unnamed/unnamed-12102.glb",
+      "samples": 113,
+      "played_half_frames": 112,
+      "description": "Back elevated corner climb receiver (paired with 12101)",
+      "decision": "PK-D2"
+    }
+  ],
+  "file_map_additions": [
+    {
+      "file": 12099,
+      "clipId": "leaping-onto-the-target-from-the-lock-up-kind-1",
+      "already_in_file_map": false,
+      "decision": "PK-D1"
+    },
+    {
+      "file": 12100,
+      "clipId": "elevated-corner-climb-front-target-12100",
+      "already_in_file_map": false,
+      "decision": "PK-D1"
+    },
+    {
+      "file": 12101,
+      "clipId": "leaping-onto-the-target-from-the-lock-up-kind-2",
+      "already_in_file_map": false,
+      "decision": "PK-D2"
+    },
+    {
+      "file": 12102,
+      "clipId": "elevated-corner-climb-back-target-12102",
+      "already_in_file_map": false,
+      "decision": "PK-D2"
+    },
+    {
+      "file": 11991,
+      "clipId": "irish-whip-actor-start-kind-2",
+      "already_in_file_map": false,
+      "decision": "PK-D8"
+    },
+    {
+      "file": 11992,
+      "clipId": "irish-whip-target-11992",
+      "already_in_file_map": false,
+      "decision": "PK-D8"
+    },
+    {
+      "file": 11993,
+      "clipId": "irish-whip-actor-start-kind-4",
+      "already_in_file_map": false,
+      "decision": "PK-D9"
+    },
+    {
+      "file": 11994,
+      "clipId": "irish-whip-target-11994",
+      "already_in_file_map": false,
+      "decision": "PK-D9"
+    }
+  ],
+  "proposed_placements": [
+    {
+      "file": 12100,
+      "clipId": "elevated-corner-climb-front-target-12100",
+      "role": "front_elevated_climb_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "likely"
+      },
+      "decision": "PK-D1",
+      "basis": "Inherits approved front corner lock-up [0, 0, 0.70] / 180 (f0 continuity 5.2/1.8 cm, Blender BVH verified)"
+    },
+    {
+      "file": 12102,
+      "clipId": "elevated-corner-climb-back-target-12102",
+      "role": "back_elevated_climb_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.38
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "likely"
+      },
+      "decision": "PK-D2",
+      "basis": "Inherits approved back corner lock-up [0, 0, 0.38] / 0 (exact 0.0/0.0 cm f0 match, Blender BVH verified)"
+    },
+    {
+      "file": 11992,
+      "clipId": "irish-whip-target-11992",
+      "role": "corner_whip_start_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "likely"
+      },
+      "decision": "PK-D8",
+      "basis": "Inherits approved front corner lock-up [0, 0, 0.70] / 180 (f0 continuity 3.0/3.4 cm, chains via continueWith into 11983/11984)"
+    },
+    {
+      "file": 11994,
+      "clipId": "irish-whip-target-11994",
+      "role": "corner_whip_struggle_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D9",
+      "basis": "Same f0 origin as 11991/11992 (0.0/0.0 cm); diverges at f25 into resistance/break-off to 12519"
+    },
+    {
+      "file": 15599,
+      "actor_file": 15598,
+      "clipId": "super-ddt-target",
+      "move": "Super DDT",
+      "role": "elevated_front_move_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D3"
+    },
+    {
+      "file": 15601,
+      "actor_file": 15600,
+      "clipId": "superplex-target",
+      "move": "Superplex",
+      "role": "elevated_front_move_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D3"
+    },
+    {
+      "file": 15615,
+      "actor_file": 15614,
+      "clipId": "frankensteiner-target",
+      "move": "Frankensteiner",
+      "role": "elevated_front_move_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D3"
+    },
+    {
+      "file": 15621,
+      "actor_file": 15620,
+      "clipId": "frankensteiner-with-kiss-target",
+      "move": "Frankensteiner with Kiss",
+      "role": "elevated_front_move_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D3"
+    },
+    {
+      "file": 15627,
+      "actor_file": 15626,
+      "clipId": "double-underhook-suplex-turnbuckle-front-strong-target",
+      "move": "Double Underhook Suplex",
+      "role": "elevated_front_move_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D3"
+    },
+    {
+      "file": 15629,
+      "actor_file": 15628,
+      "clipId": "samoan-drop-turnbuckle-front-strong-target",
+      "move": "Samoan Drop",
+      "role": "elevated_front_move_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D3"
+    },
+    {
+      "file": 15631,
+      "actor_file": 15630,
+      "clipId": "super-rb-turnbuckle-front-strong-target",
+      "move": "Super RB",
+      "role": "elevated_front_move_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D3"
+    },
+    {
+      "file": 15633,
+      "actor_file": 15632,
+      "clipId": "super-belly-to-belly-target",
+      "move": "Super Belly to Belly",
+      "role": "elevated_front_move_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D3"
+    },
+    {
+      "file": 15679,
+      "actor_file": 15678,
+      "clipId": "super-powerbomb-target",
+      "move": "Super Powerbomb",
+      "role": "elevated_front_move_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D3"
+    },
+    {
+      "file": 15699,
+      "actor_file": 15698,
+      "clipId": "super-back-drop-turnbuckle-back-target",
+      "move": "Super Back Drop",
+      "role": "elevated_back_move_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.38
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D4"
+    },
+    {
+      "file": 15703,
+      "actor_file": 15702,
+      "clipId": "reverse-frankensteiner-target",
+      "move": "Reverse Frankensteiner",
+      "role": "elevated_back_move_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.38
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D4"
+    },
+    {
+      "file": 15719,
+      "actor_file": 15718,
+      "clipId": "super-german-suplex-target",
+      "move": "Super German Suplex",
+      "role": "elevated_back_move_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.38
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D4"
+    },
+    {
+      "file": 15603,
+      "actor_file": 15602,
+      "clipId": "superplex-reversal-1-of-3-target",
+      "move": "Superplex rev 1/3",
+      "base_move": "Superplex",
+      "role": "elevated_reversal_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          1.15
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D5"
+    },
+    {
+      "file": 15605,
+      "actor_file": 15604,
+      "clipId": "superplex-reversal-2-of-3-target",
+      "move": "Superplex rev 2/3",
+      "base_move": "Superplex",
+      "role": "elevated_reversal_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.74
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D5"
+    },
+    {
+      "file": 15607,
+      "actor_file": 15606,
+      "clipId": "superplex-reversal-3-of-3-target",
+      "move": "Superplex rev 3/3",
+      "base_move": "Superplex",
+      "role": "elevated_reversal_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D5"
+    },
+    {
+      "file": 15617,
+      "actor_file": 15616,
+      "clipId": "frankensteiner-reversal-target",
+      "move": "Frankensteiner rev 1/1",
+      "base_move": "Frankensteiner",
+      "role": "elevated_reversal_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          1.15
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D5"
+    },
+    {
+      "file": 15705,
+      "actor_file": 15704,
+      "clipId": "reverse-frankensteiner-reversal-target",
+      "move": "Turnbuckle back rev 1/1 (135/137)",
+      "base_move": "Super Back Drop",
+      "role": "elevated_reversal_receiver",
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          -0.32
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "hypothesis"
+      },
+      "decision": "PK-D5"
+    }
+  ],
+  "unverified_timing_standins": [
+    {
+      "file": 12099,
+      "length": 80,
+      "endCode": 0,
+      "endTurn": 0,
+      "status": "UNVERIFIED",
+      "decision": "PK-D1",
+      "note": "GLB played_half_frames=80 (81 samples); absent from CSVs; chains into elevated front move"
+    },
+    {
+      "file": 12100,
+      "length": 80,
+      "endCode": 0,
+      "endTurn": 0,
+      "status": "UNVERIFIED",
+      "decision": "PK-D1",
+      "note": "GLB played_half_frames=80 (81 samples); absent from CSVs; chains into elevated front move"
+    },
+    {
+      "file": 12101,
+      "length": 112,
+      "endCode": 0,
+      "endTurn": 0,
+      "status": "UNVERIFIED",
+      "decision": "PK-D2",
+      "note": "GLB played_half_frames=112 (113 samples); absent from CSVs; shared-origin climb into elevated back move"
+    },
+    {
+      "file": 12102,
+      "length": 112,
+      "endCode": 0,
+      "endTurn": 0,
+      "status": "UNVERIFIED",
+      "decision": "PK-D2",
+      "note": "GLB played_half_frames=112 (113 samples); absent from CSVs; shared-origin climb into elevated back move"
+    },
+    {
+      "file": 11991,
+      "length": 34,
+      "endCode": 0,
+      "endTurn": 0,
+      "status": "UNVERIFIED",
+      "decision": "PK-D8",
+      "note": "GLB played_half_frames=34 (35 samples); absent from CSVs; chains via continueWith into 11983"
+    },
+    {
+      "file": 11992,
+      "length": 34,
+      "endCode": 0,
+      "endTurn": 0,
+      "status": "UNVERIFIED",
+      "decision": "PK-D8",
+      "note": "GLB played_half_frames=34 (35 samples); absent from CSVs; chains via continueWith into 11984"
+    },
+    {
+      "file": 11993,
+      "length": 98,
+      "endCode": 1,
+      "endTurn": 0,
+      "status": "UNVERIFIED",
+      "decision": "PK-D9",
+      "note": "GLB played_half_frames=98 (99 samples); absent from CSVs; blocked/resisted corner whip ending in 12519"
+    },
+    {
+      "file": 11994,
+      "length": 98,
+      "endCode": 1,
+      "endTurn": 0,
+      "status": "UNVERIFIED",
+      "decision": "PK-D9",
+      "note": "GLB played_half_frames=98 (99 samples); absent from CSVs; blocked/resisted corner whip ending in 12519"
+    }
+  ]
+}
