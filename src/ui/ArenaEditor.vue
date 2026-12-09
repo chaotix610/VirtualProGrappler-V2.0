@@ -1,85 +1,140 @@
 <!-- Vue presentation module. Teaching focus: how reactive screen state calls domain stores and presents results without owning gameplay rules. File: src/ui/ArenaEditor.vue -->
 <template>
   <div class="editor">
-    <!-- Pick what to work on. -->
-    <div v-if="!draft" class="start" :style="backgroundStyle">
-      <h1 class="start__title">Arena Editor</h1>
+    <!-- Pick what to work on (Configuration Menus design language). -->
+    <ConfigScreenShell
+      v-if="!draft"
+      aria-label="Arena Editor"
+      screen-class="start"
+      @pointermove="ignoreHover = false"
+    >
+      <ConfigPreviewBooth class="arena-booth" layout="framed-rail" :center-x="680">
+        <div class="stage-canvas preview-stage">
+          <div class="preview">
+            <img
+              v-if="startPreviewUrl"
+              class="preview__image"
+              :src="startPreviewUrl"
+              :alt="`${startSelected?.displayName} preview`"
+            />
+            <div v-else class="preview__empty">No preview</div>
+          </div>
+        </div>
 
-      <div class="start__layout">
+        <template v-if="startSelected" #hud-bottom>
+          <span class="booth-pill booth-pill--name">{{ startSelected.displayName }}</span>
+          <span class="booth-pill">{{ startSelected.id }}</span>
+          <span class="booth-pill booth-pill--dim">
+            {{ isBundledArena(startSelected.id) ? "Bundled · clones on edit" : "Custom" }}
+          </span>
+        </template>
+      </ConfigPreviewBooth>
+
+      <ConfigBreadcrumbHeader
+        top="COMMISSIONER"
+        second="Arena Editor"
+        back-label="Back to Commissioner"
+        @back="chooseStart(backIndex)"
+      />
+
+      <aside class="arena-rail" aria-label="Arenas">
+        <p class="rail-meta start__warning">
+          Selecting a bundled arena creates a custom copy in the selected save.
+        </p>
+
         <ul class="rows">
           <li
             v-for="(arena, index) in arenas"
             :key="arena.id"
-            class="row"
-            :class="{ 'row--active': index === startCursor }"
-            @click="chooseStart(index)"
-            @mouseenter="startCursor = index"
+            class="arena-entry"
+            @mouseenter="!ignoreHover && (startCursor = index)"
           >
-            <span class="row__name">{{ arena.displayName }}</span>
-            <button
+            <ConfigMenuBar
+              variant="clip"
+              class="row"
+              :class="{ 'row--active': index === startCursor }"
+              :active="index === startCursor"
+              @click="chooseStart(index)"
+              @focus="startCursor = index"
+            >
+              <span class="row__name">{{ arena.displayName }}</span>
+            </ConfigMenuBar>
+            <ConfigMenuBar
               v-if="index === startCursor"
+              variant="clip"
               class="row__clone"
-              @click.stop="startClone(arena.id)"
+              @click="startClone(arena.id)"
             >
               Clone
-            </button>
+            </ConfigMenuBar>
           </li>
-          <li
-            class="row row--back"
-            :class="{ 'row--active': startCursor === backIndex }"
-            @click="chooseStart(backIndex)"
-            @mouseenter="startCursor = backIndex"
-          >
-            <span class="row__name">Back</span>
+          <li>
+            <ConfigMenuBar
+              variant="clip"
+              class="row row--back"
+              :class="{ 'row--active': startCursor === backIndex }"
+              :active="startCursor === backIndex"
+              @click="chooseStart(backIndex)"
+              @focus="startCursor = backIndex"
+              @mouseenter="!ignoreHover && (startCursor = backIndex)"
+            >
+              <span class="row__name">Back</span>
+            </ConfigMenuBar>
           </li>
         </ul>
+      </aside>
 
-        <div class="preview">
-          <img
-            v-if="startPreviewUrl"
-            class="preview__image"
-            :src="startPreviewUrl"
-            :alt="`${startSelected?.displayName} preview`"
-          />
-          <div v-else class="preview__empty">No preview</div>
-        </div>
-      </div>
+      <ConfigControllerBar :hints="startControllerHints" />
+    </ConfigScreenShell>
 
-      <p class="start__hint">
-        <kbd>&uarr;</kbd><kbd>&darr;</kbd> move &middot;
-        <kbd>{{ keyFor("a") }}</kbd> edit &middot;
-        <kbd>{{ keyFor("z") }}</kbd> clone &middot;
-        <kbd>{{ keyFor("b") }}</kbd> back
-      </p>
+    <!-- Editing (Configuration Menus design language: docs/ui/configuration-menus.md). -->
+    <ConfigScreenShell
+      v-else
+      aria-label="Arena Editor"
+      screen-class="work"
+      @focusin="onPanelFocusIn"
+    >
+      <ConfigPreviewBooth
+        class="arena-booth"
+        layout="framed-rail"
+        :center-x="360"
+      >
+        <canvas ref="canvas" class="stage-canvas work__canvas" :data-active="previewReady" />
 
-      <p class="start__warning">Selecting a bundled arena creates a custom copy in the selected save.</p>
-    </div>
+        <template v-if="loading" #hud-top-left>
+          <span class="booth-pill work__loading">Rendering&hellip;</span>
+        </template>
 
-    <!-- Editing. -->
-    <div v-else class="work">
-      <canvas ref="canvas" class="work__canvas" :data-active="previewReady" />
+        <template #hud-bottom>
+          <span class="booth-pill booth-pill--name">{{ draft.displayName || draft.id }}</span>
+          <span class="booth-pill">{{ draft.id }}</span>
+          <span class="booth-pill booth-pill--dim">STAGE: {{ stageDisplayName }}</span>
+          <span class="booth-pill booth-pill--dim">{{ autoPreview ? "LIVE PREVIEW" : "MANUAL PREVIEW" }}</span>
+        </template>
+      </ConfigPreviewBooth>
 
-      <div v-if="loading" class="work__loading">Rendering&hellip;</div>
+      <ConfigBreadcrumbHeader
+        top="ARENA OPTIONS"
+        :back-active="focusIndex === 0 && !fieldEditing"
+        :second="creating ? 'New arena' : draft.displayName || draft.id"
+        second-class="panel__title"
+        back-label="Discard draft"
+        :back-disabled="saving"
+        @back="closeDraft"
+      />
 
       <aside
         ref="panel"
         class="panel"
-        @focusin="onPanelFocusIn"
+        :class="{ 'panel--typing': fieldEditing }"
         @pointerdown="onPanelPointerDown"
       >
-        <header class="panel__head">
-          <h2 class="panel__title">
-            {{ creating ? "New arena" : draft.displayName }}
-          </h2>
-          <button class="btn btn--ghost" :disabled="saving" @click="closeDraft">Discard draft</button>
-        </header>
-
         <fieldset class="panel__body" :disabled="saving">
           <!-- Identity -->
           <section class="group">
             <h3 class="group__title">Identity</h3>
 
-            <label class="field">
+            <label class="field cfg-field">
               <span class="field__label">Arena ID</span>
               <input
                 v-model.trim="draft.id"
@@ -93,12 +148,12 @@
               Clone this arena to create one with a different ID.
             </p>
 
-            <label class="field">
+            <label class="field cfg-field">
               <span class="field__label">Display name</span>
               <input v-model="draft.displayName" class="field__input" />
             </label>
 
-            <label class="field">
+            <label class="field cfg-field">
               <span class="field__label">Preview image</span>
               <select v-model="draft.previewImage" class="field__input">
                 <option value="">(none)</option>
@@ -113,7 +168,7 @@
           <section class="group">
             <h3 class="group__title">Stage</h3>
 
-            <label class="field">
+            <label class="field cfg-field">
               <span class="field__label">Stage</span>
               <select
                 class="field__input"
@@ -126,7 +181,7 @@
               </select>
             </label>
 
-            <label v-for="piece in pieceFields" :key="piece.kind" class="field">
+            <label v-for="piece in pieceFields" :key="piece.kind" class="field cfg-field">
               <span class="field__label">{{ piece.label }}</span>
               <select
                 v-model="draft[piece.kind]"
@@ -155,7 +210,7 @@
             <h3 class="group__title">{{ section.title }}</h3>
 
             <div v-for="slot in section.slots" :key="slot.id" class="slot">
-              <label v-if="slot.folders.length" class="field">
+              <label v-if="slot.folders.length" class="field cfg-field">
                 <span class="field__label">{{ slot.label }}</span>
                 <select
                   :value="textureValue(slot)"
@@ -239,47 +294,44 @@
           </p>
         </fieldset>
 
-        <p class="panel__hint">
-          <template v-if="fieldEditing">
-            Typing &mdash; <kbd>{{ keyFor("b") }}</kbd> to stop
-          </template>
-          <template v-else>
-            <kbd>&uarr;</kbd><kbd>&darr;</kbd> field &middot;
-            <kbd>&larr;</kbd><kbd>&rarr;</kbd> change &middot;
-            <kbd>{{ keyFor("a") }}</kbd> use &middot;
-            <kbd>{{ keyFor("z") }}</kbd> save &middot;
-            <kbd>{{ keyFor("controlStickUp") }}</kbd
-            ><kbd>{{ keyFor("controlStickLeft") }}</kbd
-            ><kbd>{{ keyFor("controlStickDown") }}</kbd
-            ><kbd>{{ keyFor("controlStickRight") }}</kbd> camera &middot;
-            <kbd>{{ keyFor("b") }}</kbd> close
-          </template>
-        </p>
+        <p v-if="fieldEditing" class="field__note">Typing · {{ keyFor("b") }} to stop</p>
 
         <footer class="panel__foot">
-          <label class="toggle">
+          <label class="toggle cfg-field">
             <input v-model="autoPreview" type="checkbox" />
-            Live preview
+            <span>Live preview</span>
           </label>
-          <button class="btn" :disabled="loading" @click="refreshPreview">
-            Refresh
-          </button>
-          <button v-if="canDelete" class="btn" :disabled="saving || importing" @click="confirmDelete = true">
-            Delete Arena…
-          </button>
-          <button
-            class="btn btn--primary"
-            :disabled="!canSave || !!idError || saving"
-            @click="save"
-          >
-            {{ saving ? "Saving…" : "Save" }}
-          </button>
+          <div class="panel__actions">
+            <ConfigMenuBar variant="category" :disabled="loading" @click="refreshPreview">Refresh</ConfigMenuBar>
+            <ConfigMenuBar v-if="canDelete" variant="category" danger :disabled="saving || importing" @click="confirmDelete = true">
+              Delete Arena…
+            </ConfigMenuBar>
+            <ConfigMenuBar
+              variant="category"
+              accent-left
+              title="Save to browser"
+              :disabled="!canSave || !!idError || saving"
+              @click="save"
+            >
+              {{ saving ? "Saving…" : "Save" }}
+            </ConfigMenuBar>
+            <ConfigMenuBar
+              v-if="repositoryWritable"
+              variant="category"
+              :disabled="!!idError || saving"
+              @click="saveToRepository"
+            >
+              Save to repository
+            </ConfigMenuBar>
+          </div>
         </footer>
 
-        <div v-if="confirmDelete" class="panel__status" role="group" aria-label="Confirm arena deletion">
+        <div v-if="confirmDelete" class="panel__status panel__confirm" role="group" aria-label="Confirm arena deletion">
           <p>Delete the saved arena “{{ savedArenaName }}”?</p>
-          <button class="btn" :disabled="saving" @click="deleteArena">Delete Arena</button>
-          <button class="btn" :disabled="saving" @click="confirmDelete = false">Cancel</button>
+          <div class="panel__actions">
+            <ConfigMenuBar variant="category" danger :disabled="saving" @click="deleteArena">Delete Arena</ConfigMenuBar>
+            <ConfigMenuBar variant="category" :disabled="saving" @click="confirmDelete = false">Cancel</ConfigMenuBar>
+          </div>
         </div>
 
         <p v-if="status" class="panel__status" :class="{ 'panel__status--bad': statusBad }">
@@ -289,7 +341,9 @@
           {{ warnings.join(" / ") }}
         </p>
       </aside>
-    </div>
+
+      <ConfigControllerBar :hints="editControllerHints" />
+    </ConfigScreenShell>
   </div>
 </template>
 
@@ -314,16 +368,34 @@ import {
 } from "@/data/arenaDraft";
 import { slotSections } from "@/data/textureSlots";
 import { PieceKind, availableStages } from "@/data/stages";
-import { saveArena, saveAvailable } from "@/data/arenaStore";
+import { repositorySaveAvailable, saveArena, saveAvailable, saveRepositoryArena } from "@/data/arenaStore";
 import { importImageFile, saves } from "@/data/save/runtime";
 import { copy, type LibraryImage } from "@/data/save/types";
 import { describeImage, userImageRef } from "@/data/save/images";
-import { resolveAsset } from "@/data/assets";
 import { ArenaScene } from "@/renderer/ArenaScene";
 import { isMenuDown, isMenuUp, type VirtualInput } from "@/game/VirtualController";
 import { inputRouter } from "@/game/InputRouter";
 import { PadControl, describeBinding, keysForControl } from "@/data/controls";
 import { playMenuCue } from "@/audio/menuAudio";
+import type { ControllerHintItem } from "./controllerIcons";
+import {
+  ConfigBreadcrumbHeader, ConfigControllerBar, ConfigMenuBar, ConfigPreviewBooth, ConfigScreenShell,
+} from "./configuration-menus";
+
+const START_HINTS: readonly ControllerHintItem[] = [
+  { icons: ["dPad"], label: "Move" },
+  { icons: ["a"], label: "Edit" },
+  { icons: ["z"], label: "Clone" },
+  { icons: ["b"], label: "Back" },
+];
+
+const EDIT_HINTS: readonly ControllerHintItem[] = [
+  { icons: ["dPad"], label: "Move / change" },
+  { icons: ["a"], label: "Use" },
+  { icons: ["stick", "c"], label: "Camera" },
+  { icons: ["z"], label: "Save" },
+  { icons: ["b"], label: "Discard draft" },
+];
 
 /** Inputs the camera responds to while the preview is up. */
 const CAMERA_INPUTS = [
@@ -408,6 +480,7 @@ function formatTint(tint: Tint): string {
 
 export default defineComponent({
   name: "ArenaEditor",
+  components: { ConfigBreadcrumbHeader, ConfigControllerBar, ConfigMenuBar, ConfigPreviewBooth, ConfigScreenShell },
 
   emits: ["back"],
 
@@ -421,6 +494,9 @@ export default defineComponent({
       slotSections: slotSections(),
       textureOptions: slotTextureOptions() as Record<string, string[]>,
       canSave: false,
+      repositoryWritable: false,
+      startControllerHints: START_HINTS,
+      editControllerHints: EDIT_HINTS,
       saving: false,
       confirmDelete: false,
       importing: false,
@@ -437,6 +513,7 @@ export default defineComponent({
       previewTimer: 0,
       /** Cursor on the arena list. */
       startCursor: 0,
+      ignoreHover: false,
       /** Which of the panel's controls the d-pad is on. */
       focusIndex: 0,
       /** True while a text field has the keyboard to itself. */
@@ -474,20 +551,8 @@ export default defineComponent({
       return this.startSelected?.previewUrl ?? null;
     },
 
-    /**
-     * The crowd art behind the arena list, matching the viewer's.
-     *
-     * The scrim rides on top of the photo in the same property, so the menu
-     * text keeps its contrast over the bright spots in the crowd.
-     */
-    backgroundStyle(): Record<string, string> {
-      const url = resolveAsset("assets/ui/textures/artwork/crowd-1.png");
-      if (!url) return {};
-      return {
-        backgroundImage:
-          `linear-gradient(rgba(11, 14, 20, 0.66), rgba(11, 14, 20, 0.66)), ` +
-          `url(${url})`,
-      };
+    stageDisplayName(): string {
+      return this.stages.find(stage => stage.id === this.draft?.stage)?.displayName ?? this.draft?.stage ?? "";
     },
 
     /** Ids that would collide with this draft's. */
@@ -547,16 +612,20 @@ export default defineComponent({
     this.stopMenuInput = inputRouter.openMenu(({ input }) => this.onMappedInput(input));
     this.restoreDraft();
     this.canSave = await saveAvailable();
+    if (import.meta.env.DEV) this.repositoryWritable = await repositorySaveAvailable();
   },
 
   beforeUnmount() {
     this.stopMenuInput?.();
     window.clearTimeout(this.previewTimer);
+    this.loadToken++;
     this.scene?.dispose();
     this.scene = null;
   },
 
   methods: {
+    isBundledArena,
+
     onMappedInput(input: VirtualInput): boolean {
       // While editing a field, let it receive native characters and use B to leave it.
       if (this.fieldEditing) {
@@ -625,6 +694,7 @@ export default defineComponent({
     moveStartCursor(delta: number) {
       // The arenas plus the Back row.
       const count = this.arenas.length + 1;
+      this.ignoreHover = true;
       this.startCursor = (this.startCursor + delta + count) % count;
       playMenuCue("move");
     },
@@ -649,9 +719,10 @@ export default defineComponent({
     panelFocusables(): HTMLElement[] {
       const panel = this.$refs.panel as HTMLElement | undefined;
       if (!panel) return [];
-      return [
-        ...panel.querySelectorAll<HTMLElement>("input, select, button"),
-      ].filter((el) => !(el as HTMLInputElement).disabled && el.offsetParent);
+      const back = this.$el.querySelector("[data-nav-back]") as HTMLElement | null;
+      const controls = [...panel.querySelectorAll<HTMLElement>("input, select, button")];
+      if (back) controls.unshift(back);
+      return controls.filter(el => !el.matches(":disabled") && el.offsetParent !== null);
     },
 
     moveFocus(delta: number) {
@@ -830,6 +901,8 @@ export default defineComponent({
       this.draft = null;
       this.editingId = null;
       this.confirmDelete = false;
+      this.ignoreHover = true;
+      this.fieldEditing = false;
       this.previewReady = false;
       this.loading = false;
       this.status = "";
@@ -980,6 +1053,7 @@ export default defineComponent({
       this.loading = true;
       this.warnings = [];
       await this.$nextTick();
+      if (token !== this.loadToken) return;
 
       try {
         if (!this.scene) {
@@ -1019,6 +1093,24 @@ export default defineComponent({
         playMenuCue("deny");
       } finally {
         this.saving = false;
+      }
+    },
+
+    async saveToRepository() {
+      if (import.meta.env.DEV) {
+        const draft = this.draft;
+        if (!draft || !this.repositoryWritable || this.idError || this.saving) return playMenuCue("deny");
+        this.saving = true;
+        try {
+          const result = await saveRepositoryArena(draftToJson(draft));
+          this.setStatus(`${result.created ? "Created" : "Saved"} ${result.path}`, false);
+          playMenuCue("confirm");
+        } catch (error) {
+          this.setStatus(error instanceof Error ? error.message : String(error), true);
+          playMenuCue("deny");
+        } finally {
+          this.saving = false;
+        }
       }
     },
 
@@ -1077,436 +1169,328 @@ fieldset.panel__body { border: 0; margin: 0; min-width: 0; }
   inset: 0;
   background: #0b0e14;
   color: #f2f5f8;
-  font-family: var(--vpg-font-body);
   overflow: hidden;
 }
 
-/* --- start screen --------------------------------------------------------- */
 
-.start {
-  position: absolute;
-  inset: 0;
-  background-color: #0b0e14;
-  background-size: cover;
-  background-position: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.25rem;
-  padding: 2rem 1rem;
-  box-sizing: border-box;
-  overflow-y: auto;
-}
-
-.start__title {
-  margin: 0;
-  font-family: var(--vpg-font-display);
-  font-size: clamp(1.6rem, 4vw, 2.4rem);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.start__layout {
+.arena-entry {
   display: grid;
-  grid-template-columns: minmax(220px, 26vw) minmax(280px, 30rem);
-  gap: clamp(24px, 5vw, 64px);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.55rem;
 }
 
-.rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 4px 12px;
-  color: var(--vpg-item-color-idle);
-  font-family: var(--vpg-font-menu-item);
-  font-size: clamp(18px, 1.8vw, 24px);
-  font-weight: 700;
-  letter-spacing: -1px;
-  -webkit-text-stroke-width: 0.5px;
-  -webkit-text-stroke-color: var(--vpg-item-stroke);
-  cursor: pointer;
-  transition: -webkit-text-fill-color var(--vpg-state-transition),
-    -webkit-text-stroke-width var(--vpg-state-transition);
-}
-
-.row--back {
-  margin-top: 0.5rem;
-}
-
-.row--active {
-  -webkit-text-fill-color: var(--vpg-item-color-active);
-  -webkit-text-stroke-width: 1.5px;
-  animation: glowPulse 1s ease-in-out infinite;
-}
-
-.row__name {
-  flex: 1;
-}
-
-.preview__image {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  display: block;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-}
-
-.preview__empty {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  display: grid;
-  place-items: center;
-  border: 1px dashed rgba(255, 255, 255, 0.25);
-  opacity: 0.5;
-  font-size: 0.85rem;
-}
-
-.start__hint,
-.start__warning {
-  margin: 0;
-  font-size: 14px;
-  opacity: 0.75;
-  text-align: center;
-  max-width: 60ch;
+.row__clone {
+  min-height: 0;
+  padding-inline: 0.65rem;
+  border: 1px solid var(--vpg-cfg-frame-border);
 }
 
 .start__warning {
-  color: #f6b26b;
-  opacity: 1;
+  border-color: var(--vpg-cfg-accent-amber);
+  color: var(--vpg-cfg-accent-amber);
 }
 
-/* --- editing -------------------------------------------------------------- */
-
-.work {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: 1fr minmax(320px, 30vw);
+.work__canvas:not([data-active="true"]) {
+  opacity: 0;
+  pointer-events: none;
 }
-
-.work__canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  outline: none;
-  background: #0d0d14;
-}
-
-.work__loading {
-  position: absolute;
-  top: 12px;
-  left: 16px;
-  padding: 4px 10px;
-  border-radius: 3px;
-  background: rgba(0, 0, 0, 0.6);
-  font-size: 13px;
-}
-
 .panel {
+  position: absolute;
+  top: max(var(--vpg-cfg-header-height), 20.5%);
+  bottom: calc(var(--vpg-cfg-footer-height) + 1rem);
+  left: 3.4%;
+  width: clamp(19rem, 35vw, 29.5rem);
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-left: var(--vpg-frame-width) solid var(--vpg-frame-color);
-  background: #11151f;
-}
-
-.panel__head,
-.panel__foot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.panel__foot {
-  border-bottom: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.panel__title {
-  flex: 1;
-  margin: 0;
-  font-size: 16px;
-  font-family: var(--vpg-font-display);
-  letter-spacing: 0.03em;
+  gap: 0.38rem;
+  z-index: 8;
+  font-family: var(--vpg-font-pixel);
 }
 
 .panel__body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 12px;
+  padding: 0.25rem 0.55rem 0.35rem 0.2rem;
+  scrollbar-color: var(--vpg-cfg-frame-border) rgba(15, 22, 46, 0.55);
+}
+
+.panel__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem 0 0.2rem;
+}
+
+.panel__actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.2rem, 1fr));
+  gap: 0.38rem;
 }
 
 .panel__status {
-  padding: 8px 12px;
-  font-size: 13px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  color: #9fd8a3;
+  margin: 0 0.55rem 0 0.2rem;
+  padding: 0.36rem 0.65rem;
+  background: rgba(12, 18, 40, 0.92);
+  border-left: 3px solid var(--vpg-cfg-accent-lime);
+  color: #d7f8b8;
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
 }
 
 .panel__status--bad {
-  color: #f18a8a;
+  border-left-color: var(--vpg-cfg-accent-danger);
+  color: #ffb4be;
 }
 
 .group {
-  margin-bottom: 18px;
+  margin-bottom: 0.9rem;
 }
 
 .group__title {
-  margin: 0 0 8px;
-  font-size: 13px;
+  margin: 0 0 0.35rem;
+  padding: 0.2rem 0.55rem;
+  background: var(--vpg-cfg-panel-bg);
+  border-left: 3px solid var(--vpg-cfg-accent-lime);
+  color: var(--vpg-cfg-accent-lime);
+  font-family: var(--vpg-font-cfg-display);
+  font-size: 0.85rem;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  opacity: 0.7;
-}
-
-.group__count {
-  opacity: 0.6;
+  letter-spacing: 0.12em;
 }
 
 .field {
-  display: block;
-  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  margin-bottom: 0.32rem;
+}
+
+.cfg-field {
+  min-height: 2.35rem;
+  padding: 0.26rem 0.72rem;
+  background: var(--vpg-cfg-bar-idle);
+  color: var(--vpg-cfg-text);
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.88rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 rgba(7, 14, 34, 0.85);
+  transition: transform 90ms ease, background 90ms ease, color 90ms ease;
+}
+
+.cfg-field:focus-within {
+  background: var(--vpg-cfg-bar-active);
+  color: var(--vpg-cfg-text-active);
+  text-shadow: none;
+  transform: scaleX(1.025);
+  box-shadow: 0 0 16px rgba(204, 168, 255, 0.5);
+  position: relative;
+  z-index: 4;
+}
+
+.panel--typing .cfg-field:focus-within {
+  background: var(--vpg-cfg-bar-typing);
+  color: #071324;
+}
+
+.cfg-field--disabled {
+  opacity: 0.58;
 }
 
 .field__label {
-  display: block;
-  font-size: 12px;
-  opacity: 0.7;
-  margin-bottom: 3px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  word-break: break-all;
+  flex: 0 0 auto;
+  max-width: 44%;
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.86rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .field__input {
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 58%;
   box-sizing: border-box;
-  padding: 5px 7px;
-  font: inherit;
-  font-size: 13px;
-  color: inherit;
-  background: #070a10;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 3px;
+  padding: 0.22rem 0.45rem;
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
+  color: var(--vpg-cfg-text);
+  background: rgba(8, 12, 30, 0.86);
+  border: 1px solid rgba(204, 168, 255, 0.42);
+  border-radius: 0;
+  outline: none;
+}
+
+.cfg-field:focus-within .field__input {
+  background: #ffffff;
+  color: var(--vpg-cfg-text-active);
+  border-color: var(--vpg-cfg-text-active);
+}
+
+.field__input option,
+.field__input optgroup {
+  background: #101634;
+  color: #f4f8ff;
 }
 
 .field__input:disabled {
-  opacity: 0.5;
-}
-
-/* The d-pad moves focus through the panel, so where it currently sits has to
-   be obvious - the browser default outline is too quiet against this panel. */
-.panel :focus-visible,
-.panel input:focus,
-.panel select:focus,
-.panel button:focus {
-  outline: 2px solid var(--vpg-panel-glow);
-  outline-offset: 1px;
-}
-
-.panel__hint {
-  margin: 0;
-  padding: 6px 12px;
-  font-size: 12px;
-  opacity: 0.7;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .field__error {
-  margin: 2px 0 8px;
-  font-size: 12px;
-  color: #f18a8a;
+  margin: 0.15rem 0 0.4rem;
+  padding: 0.28rem 0.55rem;
+  background: rgba(42, 10, 20, 0.88);
+  border-left: 3px solid var(--vpg-cfg-accent-danger);
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.8rem;
+  color: #ffb4be;
 }
 
 .field__note {
-  margin: 2px 0 8px;
-  font-size: 12px;
-  opacity: 0.6;
-}
-
-.part {
-  padding: 8px;
-  margin-bottom: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 4px;
-}
-
-.part__row {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-}
-
-.part__vectors {
-  display: flex;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.vec {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.vec__label {
-  font-size: 11px;
-  opacity: 0.6;
-  width: 22px;
-}
-
-.vec__input {
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  padding: 3px 4px;
-  font: inherit;
-  font-size: 12px;
-  color: inherit;
-  background: #070a10;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 3px;
+  margin: 0.15rem 0 0.45rem;
+  padding: 0.28rem 0.55rem;
+  background: rgba(11, 16, 36, 0.78);
+  border-left: 2px solid rgba(204, 168, 255, 0.45);
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.78rem;
+  color: #c2d4f6;
 }
 
 .btn {
-  padding: 5px 10px;
-  font: inherit;
-  font-size: 13px;
-  color: inherit;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 3px;
+  padding: 0.22rem 0.5rem;
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.82rem;
+  color: var(--vpg-cfg-text);
+  background: rgba(34, 76, 150, 0.88);
+  border: 1px solid rgba(204, 168, 255, 0.45);
+  border-radius: 0;
   cursor: pointer;
-  transition: background var(--vpg-state-transition);
 }
 
-.btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.16);
+.btn:hover:not(:disabled),
+.btn:focus-visible:not(:disabled) {
+  outline: none;
+  background: var(--vpg-cfg-frame-border);
+  color: var(--vpg-cfg-text-active);
+  border-color: #ffffff;
 }
 
 .btn:disabled {
-  opacity: 0.4;
+  opacity: 0.38;
   cursor: default;
 }
 
-.btn--primary {
-  background: var(--vpg-heading-bg);
-  border-color: var(--vpg-panel-glow);
-}
-
-.btn--ghost {
-  background: transparent;
-}
-
 .btn--icon {
-  padding: 4px 7px;
+  padding: 0.16rem 0.45rem;
   line-height: 1;
 }
 
-.btn--danger:hover:not(:disabled) {
-  background: rgba(200, 60, 60, 0.35);
-}
-
-.row__clone {
-  padding: 3px 9px;
-  font-family: var(--vpg-font-body);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: #f2f5f8;
-  -webkit-text-fill-color: #f2f5f8;
-  -webkit-text-stroke-width: 0;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 3px;
-  cursor: pointer;
-}
-
 .slot {
-  padding: 5px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  margin-bottom: 0.4rem;
 }
 
 .slot__import {
-  margin: 0 0 6px;
-  padding: 3px 9px;
-  font-size: 12px;
-}
-
-.slot:last-child {
-  border-bottom: 0;
+  min-height: 1.95rem;
+  margin: 0 0 0.28rem;
+  padding: 0.18rem 0.72rem;
+  font-size: 0.82rem;
 }
 
 .slot__label {
   display: block;
-  padding: 3px 0;
+  max-width: none;
+  padding: 0.25rem 0.6rem;
+  margin-bottom: 0.2rem;
+  background: rgba(22, 42, 88, 0.85);
+  color: var(--vpg-cfg-text);
 }
 
-/* The tints sit under the texture they modify, indented to read as its own. */
+/* The tints sit under the texture they modify in a dark translucent retro strip. */
 .tints {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 3px 0 4px 10px;
+  gap: 0.45rem 0.7rem;
+  padding: 0.3rem 0.65rem;
+  background: var(--vpg-cfg-panel-bg);
+  border-left: 2px solid rgba(204, 168, 255, 0.45);
 }
 
 .tint {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.35rem;
 }
 
 .tint__label {
-  font-size: 12px;
-  opacity: 0.7;
-  min-width: 42px;
+  font-family: var(--vpg-font-pixel);
+  font-size: 0.78rem;
+  color: #c8d8f8;
+  min-width: 2.8rem;
+  text-transform: uppercase;
 }
 
 .tint__swatch {
-  width: 28px;
-  height: 22px;
+  width: 1.75rem;
+  height: 1.3rem;
   padding: 0;
   background: none;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 3px;
+  border: 1px solid rgba(204, 168, 255, 0.65);
+  border-radius: 0;
   cursor: pointer;
 }
 
+.tint__swatch:focus-visible {
+  outline: 2px solid var(--vpg-cfg-accent-lime);
+  outline-offset: 1px;
+}
+
 .tint__alpha {
-  width: 70px;
-  accent-color: var(--vpg-panel-glow);
+  width: 4.4rem;
+  accent-color: var(--vpg-cfg-frame-border);
+}
+
+.tint__alpha:focus-visible {
+  outline: 2px solid var(--vpg-cfg-accent-lime);
+  outline-offset: 2px;
 }
 
 .toggle {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  opacity: 0.8;
+  justify-content: flex-start;
+  gap: 0.55rem;
+  min-height: 2.05rem;
+  cursor: pointer;
 }
 
-kbd {
-  padding: 1px 5px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 3px;
-  font-size: 12px;
+.toggle input[type="checkbox"] {
+  accent-color: var(--vpg-cfg-accent-lime);
+  width: 0.95rem;
+  height: 0.95rem;
 }
 
-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  background: rgba(255, 255, 255, 0.1);
-  padding: 1px 4px;
-  border-radius: 3px;
+
+.panel__confirm {
+  border: 2px solid var(--vpg-cfg-frame-border);
+  background: var(--vpg-cfg-modal-bg);
+}
+
+.panel__confirm p { margin-bottom: 0.45rem; }
+
+@media (max-width: 760px) {
+  .panel {
+    top: 47%;
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+  }
 }
 </style>
