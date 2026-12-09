@@ -29,7 +29,7 @@
               <ConfigMenuBar variant="category" danger :disabled="busy || workspace.saves.length < 2" @click="confirmDelete = true">Delete Selected Save…</ConfigMenuBar>
             </div>
             <div v-if="confirmDelete" class="confirmation" role="group" aria-label="Confirm save deletion">
-              <p>Delete “{{ active.name }}” and its custom arenas, created wrestlers, imported images, recovery draft, exhibition progress and unlockables? Images another save also uses stay with that save.</p>
+              <p>Delete “{{ active.name }}” and its custom arenas, created and edited wrestlers, imported images, recovery draft, exhibition progress and unlockables? Images another save also uses stay with that save.</p>
               <ConfigMenuBar variant="category" danger :disabled="busy" @click="deleteSave">Delete Save</ConfigMenuBar>
               <ConfigMenuBar variant="category" @click="confirmDelete = false">Cancel</ConfigMenuBar>
             </div>
@@ -50,14 +50,14 @@
               <ConfigMenuBar variant="category" :disabled="busy" @click="picker?.click()">Restore Backup…</ConfigMenuBar>
               <input ref="picker" type="file" accept=".vpg,application/zip" hidden @change="stageBackup" />
             </div>
-            <p>Restore accepts backups up to 80 MiB with at most {{ LIMITS.entries }} files: JSON entries up to 128 KiB each (8 MiB in total) and up to 64 images of 4 MiB each (64 MiB in total).</p>
+            <p>Restore accepts backups up to {{ formatBytes(LIMITS.archiveBytes) }} and {{ LIMITS.entries }} files. JSON entries can be up to {{ formatBytes(LIMITS.entryBytes) }} each ({{ formatBytes(LIMITS.jsonBytes) }} total). Up to {{ LIMITS.images }} images can be {{ formatBytes(LIMITS.imageBytes) }} each ({{ formatBytes(LIMITS.libraryBytes) }} total).</p>
             <div v-if="staged" class="confirmation" role="group" aria-label="Restore backup">
               <h3>Restore “{{ staged.snapshot.save.name }}”</h3>
-              <p>{{ staged.snapshot.save.arenas.length }} custom arenas, {{ staged.snapshot.save.images.length }} imported images ({{ formatBytes(libraryBytes(staged.snapshot.save.images)) }}), {{ staged.snapshot.save.drafts.length }} recovery drafts, {{ staged.snapshot.save.wrestlers.length }} created wrestlers and {{ staged.snapshot.save.bundledWrestlerEdits.length }} roster edits. Exhibition: {{ formatProgressSummary(staged.snapshot.save.progress) }}. Exported {{ new Date(staged.manifest.exportedAt).toLocaleString() }}.</p>
+              <p>{{ staged.snapshot.save.arenas.length }} custom arenas, {{ staged.snapshot.save.images.length }} imported images ({{ formatBytes(libraryBytes(staged.snapshot.save.images)) }}), {{ staged.snapshot.save.drafts.length }} recovery drafts, {{ staged.snapshot.save.wrestlers.length }} created wrestlers and {{ staged.snapshot.save.bundledWrestlerEdits.length }} bundled wrestler edits. Exhibition: {{ formatProgressSummary(staged.snapshot.save.progress) }}. Exported {{ new Date(staged.manifest.exportedAt).toLocaleString() }}.</p>
               <label class="save-data__field"><span>Destination</span><select v-model="replace"><option :value="false">New local save (recommended)</option><option :value="true">Replace “{{ active.name }}”</option></select></label>
               <label><input v-model="restoreSettings" type="checkbox" /> Also restore global controls, audio and backup reminders</label>
               <p v-if="staged.manifest.components.controls === 1">This backup has P1 controls. Restoring global settings also resets P2–P4 to the Standard Gamepad defaults.</p>
-              <p v-if="replace" class="warning">Replacing removes this save’s current custom arenas, created wrestlers, imported images, recovery draft, exhibition progress and unlockables.</p>
+              <p v-if="replace" class="warning">Replacing removes this save’s current custom arenas, created and edited wrestlers, imported images, recovery draft, exhibition progress and unlockables.</p>
               <ConfigMenuBar variant="category" :disabled="busy" @click="run(restore)">Restore Backup</ConfigMenuBar>
               <ConfigMenuBar variant="category" :disabled="busy" @click="staged = null">Cancel Restore</ConfigMenuBar>
             </div>

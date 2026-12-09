@@ -1,0 +1,4858 @@
+{
+ "generated_by": "docs/animations/ground-placement-review/scripts/inventory.check.test.ts",
+ "records": [
+  {
+   "slot": 236,
+   "record": 1491,
+   "name": "Armbar 02",
+   "master": 11510,
+   "users": [
+    "the-rock:236"
+   ],
+   "ending": "hold",
+   "submission": true,
+   "noCrawl": false,
+   "actor": {
+    "file": 15747,
+    "id": "armbar-02",
+    "path": "assets/animations/moves/ground/upper-body/facing-up/armbar-02.glb",
+    "directory": "moves/ground/upper-body/facing-up",
+    "length": 75,
+    "played": 74,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 15748,
+    "id": "armbar-02-target",
+    "path": "assets/animations/moves/ground/upper-body/facing-up/armbar-02-target.glb",
+    "directory": "moves/ground/upper-body/facing-up",
+    "length": 75,
+    "played": 74,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": {
+    "slot": 318,
+    "record": 68,
+    "name": "Unnamed N27012A",
+    "actor": {
+     "file": 15739,
+     "id": "armbar-01-part-2",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/armbar-01-part-2.glb",
+     "directory": "moves/ground/upper-body/facing-up",
+     "length": 23,
+     "played": 22,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 15740,
+     "id": "armbar-01-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/armbar-01-part-2-target.glb",
+     "directory": "moves/ground/upper-body/facing-up",
+     "length": 23,
+     "played": 22,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 237,
+   "record": 1528,
+   "name": "頂点キックして起き上がり",
+   "master": 11720,
+   "users": [
+    "the-rock:237",
+    "steve-austin:237",
+    "undertaker:237",
+    "kane:237"
+   ],
+   "ending": "release",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 16037,
+    "id": "upkick-and-get-up",
+    "path": "assets/animations/moves/ground/reversals/upkick-and-get-up.glb",
+    "directory": "moves/ground/reversals",
+    "length": 42,
+    "played": 42,
+    "endCode": 2,
+    "endTurn": -180,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16038,
+    "id": "upkick-and-get-up-target",
+    "path": "assets/animations/moves/ground/reversals/upkick-and-get-up-target.glb",
+    "directory": "moves/ground/reversals",
+    "length": 42,
+    "played": 42,
+    "endCode": 20,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": null
+  },
+  {
+   "slot": 238,
+   "record": 1526,
+   "name": "Sitting Reverse Armbar",
+   "master": 11710,
+   "users": [
+    "the-rock:238",
+    "steve-austin:238",
+    "undertaker:238"
+   ],
+   "ending": "hold",
+   "submission": true,
+   "noCrawl": false,
+   "actor": {
+    "file": 15975,
+    "id": "sitting-reverse-armbar",
+    "path": "assets/animations/moves/ground/upper-body/facing-down/sitting-reverse-armbar.glb",
+    "directory": "moves/ground/upper-body/facing-down",
+    "length": 54,
+    "played": 54,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 15976,
+    "id": "sitting-reverse-armbar-target",
+    "path": "assets/animations/moves/ground/upper-body/facing-down/sitting-reverse-armbar-target.glb",
+    "directory": "moves/ground/upper-body/facing-down",
+    "length": 54,
+    "played": 54,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": {
+    "slot": 319,
+    "record": 1527,
+    "name": "Unnamed N27642A",
+    "actor": {
+     "file": 15977,
+     "id": "sitting-reverse-armbar-part-2",
+     "path": "assets/animations/moves/ground/upper-body/facing-down/sitting-reverse-armbar-part-2.glb",
+     "directory": "moves/ground/upper-body/facing-down",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 15978,
+     "id": "sitting-reverse-armbar-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-down/sitting-reverse-armbar-part-2-target.glb",
+     "directory": "moves/ground/upper-body/facing-down",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 239,
+   "record": 1529,
+   "name": "足払い倒し",
+   "master": 11730,
+   "users": [
+    "the-rock:239",
+    "steve-austin:239",
+    "undertaker:239",
+    "kane:239"
+   ],
+   "ending": "release",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 16039,
+    "id": "leg-sweep-takedown",
+    "path": "assets/animations/moves/ground/reversals/leg-sweep-takedown.glb",
+    "directory": "moves/ground/reversals",
+    "length": 47,
+    "played": 46,
+    "endCode": 2,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16040,
+    "id": "leg-sweep-takedown-target",
+    "path": "assets/animations/moves/ground/reversals/leg-sweep-takedown-target.glb",
+    "directory": "moves/ground/reversals",
+    "length": 35,
+    "played": 34,
+    "endCode": 20,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": null
+  },
+  {
+   "slot": 240,
+   "record": 1536,
+   "name": "Groin Knee Drop",
+   "master": 11770,
+   "users": [
+    "the-rock:240",
+    "steve-austin:240"
+   ],
+   "ending": "release",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 16422,
+    "id": "groin-knee-drop",
+    "path": "assets/animations/moves/ground/lower-body/facing-up/groin-knee-drop.glb",
+    "directory": "moves/ground/lower-body/facing-up",
+    "length": 83,
+    "played": 82,
+    "endCode": 1,
+    "endTurn": -329.8,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16423,
+    "id": "groin-knee-drop-target",
+    "path": "assets/animations/moves/ground/lower-body/facing-up/groin-knee-drop-target.glb",
+    "directory": "moves/ground/lower-body/facing-up",
+    "length": 89,
+    "played": 88,
+    "endCode": 36,
+    "endTurn": -20,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": null
+  },
+  {
+   "slot": 241,
+   "record": 1566,
+   "name": "(( no name OK ))",
+   "master": 11950,
+   "users": [
+    "the-rock:241",
+    "steve-austin:241",
+    "undertaker:241",
+    "kane:241"
+   ],
+   "ending": "release",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 16514,
+    "id": "kick-down",
+    "path": "assets/animations/moves/ground/reversals/kick-down.glb",
+    "directory": "moves/ground/reversals",
+    "length": 70,
+    "played": 70,
+    "endCode": 2,
+    "endTurn": -330.5,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16515,
+    "id": "kick-down-target",
+    "path": "assets/animations/moves/ground/reversals/kick-down-target.glb",
+    "directory": "moves/ground/reversals",
+    "length": 65,
+    "played": 64,
+    "endCode": 20,
+    "endTurn": -269.6,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": null
+  },
+  {
+   "slot": 242,
+   "record": 1564,
+   "name": "Single Crab",
+   "master": 11940,
+   "users": [
+    "the-rock:242",
+    "undertaker:242"
+   ],
+   "ending": "hold",
+   "submission": true,
+   "noCrawl": false,
+   "actor": {
+    "file": 16460,
+    "id": "single-crab",
+    "path": "assets/animations/moves/ground/lower-body/facing-down/single-crab.glb",
+    "directory": "moves/ground/lower-body/facing-down",
+    "length": 59,
+    "played": 59,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16461,
+    "id": "single-crab-target",
+    "path": "assets/animations/moves/ground/lower-body/facing-down/single-crab-target.glb",
+    "directory": "moves/ground/lower-body/facing-down",
+    "length": 59,
+    "played": 58,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": {
+    "slot": 320,
+    "record": 1565,
+    "name": "Unnamed N33652A",
+    "actor": {
+     "file": 16462,
+     "id": "single-crab-part-2",
+     "path": "assets/animations/moves/ground/lower-body/facing-down/single-crab-part-2.glb",
+     "directory": "moves/ground/lower-body/facing-down",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 16463,
+     "id": "single-crab-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-down/single-crab-part-2-target.glb",
+     "directory": "moves/ground/lower-body/facing-down",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 243,
+   "record": 1567,
+   "name": "(( no name OK ))",
+   "master": 11960,
+   "users": [
+    "the-rock:243",
+    "steve-austin:243",
+    "undertaker:243",
+    "kane:243"
+   ],
+   "ending": "release",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 16516,
+    "id": "boston-crab-sit-up-reversal",
+    "path": "assets/animations/moves/ground/reversals/boston-crab-sit-up-reversal.glb",
+    "directory": "moves/ground/reversals",
+    "length": 134,
+    "played": 134,
+    "endCode": 2,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16517,
+    "id": "boston-crab-sit-up-reversal-target",
+    "path": "assets/animations/moves/ground/reversals/boston-crab-sit-up-reversal-target.glb",
+    "directory": "moves/ground/reversals",
+    "length": 130,
+    "played": 130,
+    "endCode": 20,
+    "endTurn": -179.6,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": null
+  },
+  {
+   "slot": 244,
+   "record": 1580,
+   "name": "Sleeper Hold",
+   "master": 12030,
+   "users": [
+    "the-rock:244",
+    "steve-austin:244",
+    "undertaker:244",
+    "kane:244"
+   ],
+   "ending": "hold",
+   "submission": true,
+   "noCrawl": false,
+   "actor": {
+    "file": 16053,
+    "id": "sleeper-hold-upper-body-sitting-up",
+    "path": "assets/animations/moves/ground/upper-body/sitting-up/sleeper-hold-upper-body-sitting-up.glb",
+    "directory": "moves/ground/upper-body/sitting-up",
+    "length": 17,
+    "played": 16,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16054,
+    "id": "sleeper-hold-upper-body-sitting-up-target",
+    "path": "assets/animations/moves/ground/upper-body/sitting-up/sleeper-hold-upper-body-sitting-up-target.glb",
+    "directory": "moves/ground/upper-body/sitting-up",
+    "length": 17,
+    "played": 16,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": {
+    "slot": 321,
+    "record": 1581,
+    "name": "Unnamed N30012A",
+    "actor": {
+     "file": 16055,
+     "id": "sleeper-hold-upper-body-sitting-up-part-2",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/sleeper-hold-upper-body-sitting-up-part-2.glb",
+     "directory": "moves/ground/upper-body/sitting-up",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 16056,
+     "id": "sleeper-hold-upper-body-sitting-up-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/sleeper-hold-upper-body-sitting-up-part-2-target.glb",
+     "directory": "moves/ground/upper-body/sitting-up",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 245,
+   "record": 1590,
+   "name": "返し",
+   "master": 12080,
+   "users": [
+    "the-rock:245",
+    "steve-austin:245",
+    "undertaker:245",
+    "kane:245"
+   ],
+   "ending": "release",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 16163,
+    "id": "sitting-up-grapple-head-reversal",
+    "path": "assets/animations/moves/ground/reversals/sitting-up-grapple-head-reversal.glb",
+    "directory": "moves/ground/reversals",
+    "length": 41,
+    "played": 40,
+    "endCode": 2,
+    "endTurn": -162.4,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16164,
+    "id": "sitting-up-grapple-head-reversal-target",
+    "path": "assets/animations/moves/ground/reversals/sitting-up-grapple-head-reversal-target.glb",
+    "directory": "moves/ground/reversals",
+    "length": 41,
+    "played": 40,
+    "endCode": 20,
+    "endTurn": -345.9,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": null
+  },
+  {
+   "slot": 246,
+   "record": 1586,
+   "name": "Mahistrol Cradle",
+   "master": 12060,
+   "users": [
+    "the-rock:246"
+   ],
+   "ending": "pin",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 16133,
+    "id": "mahistrol-cradle-upper-body-kneeling",
+    "path": "assets/animations/moves/ground/upper-body/kneeling-all-fours/mahistrol-cradle-upper-body-kneeling.glb",
+    "directory": "moves/ground/upper-body/kneeling-all-fours",
+    "length": 59,
+    "played": 58,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16134,
+    "id": "mahistrol-cradle-upper-body-kneeling-target",
+    "path": "assets/animations/moves/ground/upper-body/kneeling-all-fours/mahistrol-cradle-upper-body-kneeling-target.glb",
+    "directory": "moves/ground/upper-body/kneeling-all-fours",
+    "length": 59,
+    "played": 58,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": {
+    "slot": 322,
+    "record": 1587,
+    "name": "Unnamed N30212A",
+    "actor": {
+     "file": 16135,
+     "id": "mahistrol-cradle-upper-body-kneeling-part-2",
+     "path": "assets/animations/moves/ground/upper-body/kneeling-all-fours/mahistrol-cradle-upper-body-kneeling-part-2.glb",
+     "directory": "moves/ground/upper-body/kneeling-all-fours",
+     "length": 12,
+     "played": 12,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 16136,
+     "id": "mahistrol-cradle-upper-body-kneeling-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/kneeling-all-fours/mahistrol-cradle-upper-body-kneeling-part-2-target.glb",
+     "directory": "moves/ground/upper-body/kneeling-all-fours",
+     "length": 12,
+     "played": 12,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 247,
+   "record": 1591,
+   "name": "返し",
+   "master": 12090,
+   "users": [
+    "the-rock:247",
+    "steve-austin:247",
+    "undertaker:247",
+    "kane:247"
+   ],
+   "ending": "release",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 16165,
+    "id": "sitting-down-grapple-head-reversal-leg-takedown",
+    "path": "assets/animations/moves/ground/reversals/sitting-down-grapple-head-reversal-leg-takedown.glb",
+    "directory": "moves/ground/reversals",
+    "length": 30,
+    "played": 30,
+    "endCode": 2,
+    "endTurn": -12.7,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16166,
+    "id": "sitting-down-grapple-head-reversal-leg-takedown-target",
+    "path": "assets/animations/moves/ground/reversals/sitting-down-grapple-head-reversal-leg-takedown-target.glb",
+    "directory": "moves/ground/reversals",
+    "length": 30,
+    "played": 30,
+    "endCode": 20,
+    "endTurn": -64.7,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": null
+  },
+  {
+   "slot": 248,
+   "record": 2006,
+   "name": "(( no name OK ))",
+   "master": 16160,
+   "users": [
+    "the-rock:248",
+    "steve-austin:248",
+    "undertaker:248",
+    "kane:248"
+   ],
+   "ending": "release",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 17314,
+    "id": "elbow-crush",
+    "path": "assets/animations/moves/ground/lower-body/sitting-up/elbow-crush.glb",
+    "directory": "moves/ground/lower-body/sitting-up",
+    "length": 84,
+    "played": 84,
+    "endCode": 2,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 17315,
+    "id": "elbow-crush-target",
+    "path": "assets/animations/moves/ground/lower-body/sitting-up/elbow-crush-target.glb",
+    "directory": "moves/ground/lower-body/sitting-up",
+    "length": 79,
+    "played": 79,
+    "endCode": 32,
+    "endTurn": -359.6,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": null
+  },
+  {
+   "slot": 249,
+   "record": 2007,
+   "name": "(( no name OK ))",
+   "master": 16170,
+   "users": [
+    "the-rock:249",
+    "steve-austin:249",
+    "undertaker:249",
+    "kane:249"
+   ],
+   "ending": "release",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 17316,
+    "id": "kick-back-sitting-up-reversal-kick",
+    "path": "assets/animations/moves/ground/reversals/kick-back-sitting-up-reversal-kick.glb",
+    "directory": "moves/ground/reversals",
+    "length": 59,
+    "played": 59,
+    "endCode": 2,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 17317,
+    "id": "kick-back-sitting-up-reversal-kick-target",
+    "path": "assets/animations/moves/ground/reversals/kick-back-sitting-up-reversal-kick-target.glb",
+    "directory": "moves/ground/reversals",
+    "length": 67,
+    "played": 67,
+    "endCode": 20,
+    "endTurn": -59.8,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": null
+  },
+  {
+   "slot": 250,
+   "record": 2008,
+   "name": "(( no name OK ))",
+   "master": 16180,
+   "users": [
+    "the-rock:250",
+    "steve-austin:250",
+    "undertaker:250",
+    "kane:250"
+   ],
+   "ending": "release",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 17318,
+    "id": "knee-stomp-lower-body-kneeling",
+    "path": "assets/animations/moves/ground/lower-body/kneeling-all-fours/knee-stomp-lower-body-kneeling.glb",
+    "directory": "moves/ground/lower-body/kneeling-all-fours",
+    "length": 89,
+    "played": 88,
+    "endCode": 1,
+    "endTurn": -70,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 17319,
+    "id": "knee-stomp-lower-body-kneeling-target",
+    "path": "assets/animations/moves/ground/lower-body/kneeling-all-fours/knee-stomp-lower-body-kneeling-target.glb",
+    "directory": "moves/ground/lower-body/kneeling-all-fours",
+    "length": 103,
+    "played": 102,
+    "endCode": 34,
+    "endTurn": -179.6,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": null
+  },
+  {
+   "slot": 251,
+   "record": 2009,
+   "name": "(( no name OK ))",
+   "master": 16190,
+   "users": [
+    "the-rock:251",
+    "steve-austin:251",
+    "undertaker:251",
+    "kane:251"
+   ],
+   "ending": "release",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 17320,
+    "id": "kick-back-kneeling-feet-reversal",
+    "path": "assets/animations/moves/ground/reversals/kick-back-kneeling-feet-reversal.glb",
+    "directory": "moves/ground/reversals",
+    "length": 81,
+    "played": 80,
+    "endCode": 2,
+    "endTurn": -169.8,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 17321,
+    "id": "kick-back-kneeling-feet-reversal-target",
+    "path": "assets/animations/moves/ground/reversals/kick-back-kneeling-feet-reversal-target.glb",
+    "directory": "moves/ground/reversals",
+    "length": 75,
+    "played": 74,
+    "endCode": 20,
+    "endTurn": -340,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": null
+  },
+  {
+   "slot": 155,
+   "record": 2112,
+   "name": "People's Elbow",
+   "master": 16690,
+   "users": [
+    "the-rock:155"
+   ],
+   "ending": "release",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 15933,
+    "id": "peoples-elbow-special-upper-body-facing-up",
+    "path": "assets/animations/moves/ground/upper-body/facing-up/peoples-elbow-special-upper-body-facing-up.glb",
+    "directory": "moves/ground/upper-body/facing-up",
+    "length": 223,
+    "played": 222,
+    "endCode": 12,
+    "endTurn": -269.6,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 15934,
+    "id": "peoples-elbow-special-upper-body-facing-up-target",
+    "path": "assets/animations/moves/ground/upper-body/facing-up/peoples-elbow-special-upper-body-facing-up-target.glb",
+    "directory": "moves/ground/upper-body/facing-up",
+    "length": 225,
+    "played": 224,
+    "endCode": 20,
+    "endTurn": -359.6,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": null
+  },
+  {
+   "slot": 157,
+   "record": 1534,
+   "name": "Figure 4 Leg Lock",
+   "master": 11760,
+   "users": [
+    "the-rock:157"
+   ],
+   "ending": "hold",
+   "submission": true,
+   "noCrawl": false,
+   "actor": {
+    "file": 16380,
+    "id": "figure-4-leg-lock",
+    "path": "assets/animations/moves/ground/lower-body/facing-up/figure-4-leg-lock.glb",
+    "directory": "moves/ground/lower-body/facing-up",
+    "length": 117,
+    "played": 116,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16381,
+    "id": "figure-4-leg-lock-target",
+    "path": "assets/animations/moves/ground/lower-body/facing-up/figure-4-leg-lock-target.glb",
+    "directory": "moves/ground/lower-body/facing-up",
+    "length": 117,
+    "played": 116,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": {
+    "slot": 311,
+    "record": 1535,
+    "name": "Unnamed N33152A",
+    "actor": {
+     "file": 16382,
+     "id": "figure-4-leg-lock-part-2",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/figure-4-leg-lock-part-2.glb",
+     "directory": "moves/ground/lower-body/facing-up",
+     "length": 29,
+     "played": 28,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 16383,
+     "id": "figure-4-leg-lock-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/figure-4-leg-lock-part-2-target.glb",
+     "directory": "moves/ground/lower-body/facing-up",
+     "length": 29,
+     "played": 28,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 236,
+   "record": 1504,
+   "name": "Head Pound",
+   "master": 11590,
+   "users": [
+    "steve-austin:236"
+   ],
+   "ending": "hold",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 15909,
+    "id": "head-pound",
+    "path": "assets/animations/moves/ground/upper-body/facing-up/head-pound.glb",
+    "directory": "moves/ground/upper-body/facing-up",
+    "length": 27,
+    "played": 26,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 15910,
+    "id": "head-pound-target",
+    "path": "assets/animations/moves/ground/upper-body/facing-up/head-pound-target.glb",
+    "directory": "moves/ground/upper-body/facing-up",
+    "length": 27,
+    "played": 26,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": {
+    "slot": 316,
+    "record": 1505,
+    "name": "Unnamed N27332A",
+    "actor": {
+     "file": 15911,
+     "id": "head-pound-part-2",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/head-pound-part-2.glb",
+     "directory": "moves/ground/upper-body/facing-up",
+     "length": 13,
+     "played": 12,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 15912,
+     "id": "head-pound-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/head-pound-part-2-target.glb",
+     "directory": "moves/ground/upper-body/facing-up",
+     "length": 13,
+     "played": 12,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 242,
+   "record": 1558,
+   "name": "Knee Stomp",
+   "master": 11900,
+   "users": [
+    "steve-austin:242",
+    "kane:242"
+   ],
+   "ending": "release",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 16502,
+    "id": "knee-stomp-lower-body-facing-down",
+    "path": "assets/animations/moves/ground/lower-body/facing-down/knee-stomp-lower-body-facing-down.glb",
+    "directory": "moves/ground/lower-body/facing-down",
+    "length": 87,
+    "played": 86,
+    "endCode": 1,
+    "endTurn": -180,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16503,
+    "id": "knee-stomp-lower-body-facing-down-target",
+    "path": "assets/animations/moves/ground/lower-body/facing-down/knee-stomp-lower-body-facing-down-target.glb",
+    "directory": "moves/ground/lower-body/facing-down",
+    "length": 85,
+    "played": 84,
+    "endCode": 35,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": null
+  },
+  {
+   "slot": 246,
+   "record": 1584,
+   "name": "Camel Clutch",
+   "master": 12050,
+   "users": [
+    "steve-austin:246",
+    "undertaker:246",
+    "kane:246"
+   ],
+   "ending": "hold",
+   "submission": true,
+   "noCrawl": false,
+   "actor": {
+    "file": 16143,
+    "id": "camel-clutch-upper-body-kneeling",
+    "path": "assets/animations/moves/ground/upper-body/kneeling-all-fours/camel-clutch-upper-body-kneeling.glb",
+    "directory": "moves/ground/upper-body/kneeling-all-fours",
+    "length": 61,
+    "played": 60,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16144,
+    "id": "camel-clutch-upper-body-kneeling-target",
+    "path": "assets/animations/moves/ground/upper-body/kneeling-all-fours/camel-clutch-upper-body-kneeling-target.glb",
+    "directory": "moves/ground/upper-body/kneeling-all-fours",
+    "length": 61,
+    "played": 60,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": {
+    "slot": 319,
+    "record": 1585,
+    "name": "Unnamed N30222A",
+    "actor": {
+     "file": 16145,
+     "id": "camel-clutch-upper-body-kneeling-part-2",
+     "path": "assets/animations/moves/ground/upper-body/kneeling-all-fours/camel-clutch-upper-body-kneeling-part-2.glb",
+     "directory": "moves/ground/upper-body/kneeling-all-fours",
+     "length": 33,
+     "played": 32,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 16146,
+     "id": "camel-clutch-upper-body-kneeling-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/kneeling-all-fours/camel-clutch-upper-body-kneeling-part-2-target.glb",
+     "directory": "moves/ground/upper-body/kneeling-all-fours",
+     "length": 33,
+     "played": 32,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 236,
+   "record": 1492,
+   "name": "Choke Hold",
+   "master": 11520,
+   "users": [
+    "undertaker:236",
+    "kane:236"
+   ],
+   "ending": "hold",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 15859,
+    "id": "choke-hold",
+    "path": "assets/animations/moves/ground/upper-body/facing-up/choke-hold.glb",
+    "directory": "moves/ground/upper-body/facing-up",
+    "length": 28,
+    "played": 28,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 15860,
+    "id": "choke-hold-target",
+    "path": "assets/animations/moves/ground/upper-body/facing-up/choke-hold-target.glb",
+    "directory": "moves/ground/upper-body/facing-up",
+    "length": 28,
+    "played": 28,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": {
+    "slot": 316,
+    "record": 1493,
+    "name": "Unnamed N27282A",
+    "actor": {
+     "file": 15861,
+     "id": "choke-hold-part-2",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/choke-hold-part-2.glb",
+     "directory": "moves/ground/upper-body/facing-up",
+     "length": 22,
+     "played": 22,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 15862,
+     "id": "choke-hold-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/choke-hold-part-2-target.glb",
+     "directory": "moves/ground/upper-body/facing-up",
+     "length": 22,
+     "played": 22,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 240,
+   "record": 1543,
+   "name": "Side Leg Lock",
+   "master": 11820,
+   "users": [
+    "undertaker:240"
+   ],
+   "ending": "hold",
+   "submission": true,
+   "noCrawl": false,
+   "actor": {
+    "file": 16290,
+    "id": "side-leg-lock",
+    "path": "assets/animations/moves/ground/lower-body/facing-up/side-leg-lock.glb",
+    "directory": "moves/ground/lower-body/facing-up",
+    "length": 45,
+    "played": 44,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16291,
+    "id": "side-leg-lock-target",
+    "path": "assets/animations/moves/ground/lower-body/facing-up/side-leg-lock-target.glb",
+    "directory": "moves/ground/lower-body/facing-up",
+    "length": 45,
+    "played": 44,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": {
+    "slot": 318,
+    "record": 1544,
+    "name": "Unnamed N33012A",
+    "actor": {
+     "file": 16292,
+     "id": "side-leg-lock-part-2",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/side-leg-lock-part-2.glb",
+     "directory": "moves/ground/lower-body/facing-up",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 16293,
+     "id": "side-leg-lock-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/side-leg-lock-part-2-target.glb",
+     "directory": "moves/ground/lower-body/facing-up",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 155,
+   "record": 2115,
+   "name": "Undertaker's Pin",
+   "master": 16710,
+   "users": [
+    "undertaker:155",
+    "kane:155"
+   ],
+   "ending": "pin",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 15945,
+    "id": "undertakers-pin",
+    "path": "assets/animations/moves/ground/upper-body/facing-up/undertakers-pin.glb",
+    "directory": "moves/ground/upper-body/facing-up",
+    "length": 57,
+    "played": 57,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 15946,
+    "id": "undertakers-pin-target",
+    "path": "assets/animations/moves/ground/upper-body/facing-up/undertakers-pin-target.glb",
+    "directory": "moves/ground/upper-body/facing-up",
+    "length": 57,
+    "played": 57,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": {
+    "slot": 313,
+    "record": 2116,
+    "name": "Unnamed N27462A",
+    "actor": {
+     "file": 15947,
+     "id": "undertakers-pin-part-2",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/undertakers-pin-part-2.glb",
+     "directory": "moves/ground/upper-body/facing-up",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 15948,
+     "id": "undertakers-pin-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/undertakers-pin-part-2-target.glb",
+     "directory": "moves/ground/upper-body/facing-up",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 238,
+   "record": 1519,
+   "name": "Camel Clutch",
+   "master": 11670,
+   "users": [
+    "kane:238"
+   ],
+   "ending": "hold",
+   "submission": true,
+   "noCrawl": false,
+   "actor": {
+    "file": 15965,
+    "id": "camel-clutch-upper-body-facing-down",
+    "path": "assets/animations/moves/ground/upper-body/facing-down/camel-clutch-upper-body-facing-down.glb",
+    "directory": "moves/ground/upper-body/facing-down",
+    "length": 54,
+    "played": 54,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 15966,
+    "id": "camel-clutch-upper-body-facing-down-target",
+    "path": "assets/animations/moves/ground/upper-body/facing-down/camel-clutch-upper-body-facing-down-target.glb",
+    "directory": "moves/ground/upper-body/facing-down",
+    "length": 54,
+    "played": 54,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": {
+    "slot": 329,
+    "record": 1520,
+    "name": "Unnamed N27622A",
+    "actor": {
+     "file": 15967,
+     "id": "camel-clutch-upper-body-facing-down-part-2",
+     "path": "assets/animations/moves/ground/upper-body/facing-down/camel-clutch-upper-body-facing-down-part-2.glb",
+     "directory": "moves/ground/upper-body/facing-down",
+     "length": 37,
+     "played": 36,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 15968,
+     "id": "camel-clutch-upper-body-facing-down-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-down/camel-clutch-upper-body-facing-down-part-2-target.glb",
+     "directory": "moves/ground/upper-body/facing-down",
+     "length": 37,
+     "played": 36,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 240,
+   "record": 1538,
+   "name": "Knee Smash",
+   "master": 11790,
+   "users": [
+    "kane:240"
+   ],
+   "ending": "release",
+   "submission": false,
+   "noCrawl": false,
+   "actor": {
+    "file": 16426,
+    "id": "knee-smash-lower-body-facing-up",
+    "path": "assets/animations/moves/ground/lower-body/facing-up/knee-smash-lower-body-facing-up.glb",
+    "directory": "moves/ground/lower-body/facing-up",
+    "length": 108,
+    "played": 108,
+    "endCode": 1,
+    "endTurn": -270,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16427,
+    "id": "knee-smash-lower-body-facing-up-target",
+    "path": "assets/animations/moves/ground/lower-body/facing-up/knee-smash-lower-body-facing-up-target.glb",
+    "directory": "moves/ground/lower-body/facing-up",
+    "length": 97,
+    "played": 96,
+    "endCode": 34,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": null
+  }
+ ],
+ "otherContinuations": [
+  {
+   "slot": 19,
+   "record": 2092,
+   "name": "rev 4/4 GG",
+   "user": "the-rock:19",
+   "actor": {
+    "file": 13243,
+    "id": "suplex-front-weak-b-reversal-4-of-4-gg",
+    "path": "assets/animations/moves/grappling/front-grapple/suplex-front-weak-b-reversal-4-of-4-gg.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 65,
+    "played": 64,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 13244,
+    "id": "suplex-front-weak-b-reversal-4-of-4-gg-target",
+    "path": "assets/animations/moves/grappling/front-grapple/suplex-front-weak-b-reversal-4-of-4-gg-target.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 65,
+    "played": 64,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     },
+     "status": "inferred from category (front grapple)"
+    }
+   },
+   "continuation": {
+    "slot": 292,
+    "record": 48,
+    "name": "Unnamed N05302-A",
+    "actor": {
+     "file": 13769,
+     "id": "reverse-armbar-front-strong-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/reverse-armbar-front-strong-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13770,
+     "id": "reverse-armbar-front-strong-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/reverse-armbar-front-strong-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 21,
+   "record": 47,
+   "name": "rev 1/2 GG",
+   "user": "the-rock:21",
+   "actor": {
+    "file": 13293,
+    "id": "scoop-piledriver-reversal-1-of-2-gg",
+    "path": "assets/animations/moves/grappling/front-grapple/scoop-piledriver-reversal-1-of-2-gg.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 35,
+    "played": 34,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 13294,
+    "id": "scoop-piledriver-reversal-1-of-2-gg-target",
+    "path": "assets/animations/moves/grappling/front-grapple/scoop-piledriver-reversal-1-of-2-gg-target.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 35,
+    "played": 34,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     },
+     "status": "inferred from category (front grapple)"
+    }
+   },
+   "continuation": {
+    "slot": 293,
+    "record": 48,
+    "name": "Unnamed N05302-A",
+    "actor": {
+     "file": 13769,
+     "id": "reverse-armbar-front-strong-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/reverse-armbar-front-strong-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13770,
+     "id": "reverse-armbar-front-strong-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/reverse-armbar-front-strong-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 22,
+   "record": 49,
+   "name": "rev 2/2 HH",
+   "user": "the-rock:22",
+   "actor": {
+    "file": 13295,
+    "id": "scoop-piledriver-reversal-2-of-2-hh",
+    "path": "assets/animations/moves/grappling/front-grapple/scoop-piledriver-reversal-2-of-2-hh.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 36,
+    "played": 36,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 13296,
+    "id": "scoop-piledriver-reversal-2-of-2-hh-target",
+    "path": "assets/animations/moves/grappling/front-grapple/scoop-piledriver-reversal-2-of-2-hh-target.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 36,
+    "played": 36,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     },
+     "status": "inferred from category (front grapple)"
+    }
+   },
+   "continuation": {
+    "slot": 294,
+    "record": 50,
+    "name": "Unnamed N05152-A",
+    "actor": {
+     "file": 13661,
+     "id": "small-package-front-strong-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/small-package-front-strong-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13662,
+     "id": "small-package-front-strong-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/small-package-front-strong-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 25,
+   "record": 129,
+   "name": "Headlock",
+   "user": "the-rock:25",
+   "actor": {
+    "file": 13779,
+    "id": "headlock",
+    "path": "assets/animations/moves/grappling/front-grapple/headlock.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 22,
+    "played": 22,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 13780,
+    "id": "headlock-target",
+    "path": "assets/animations/moves/grappling/front-grapple/headlock-target.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 22,
+    "played": 22,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     },
+     "status": "likely"
+    }
+   },
+   "continuation": {
+    "slot": 296,
+    "record": 130,
+    "name": "Unnamed N05312-A",
+    "actor": {
+     "file": 13781,
+     "id": "headlock-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/headlock-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 25,
+     "played": 24,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13782,
+     "id": "headlock-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/headlock-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 25,
+     "played": 24,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 40,
+   "record": 201,
+   "name": "Small Package",
+   "user": "the-rock:40",
+   "actor": {
+    "file": 13659,
+    "id": "small-package-front-strong",
+    "path": "assets/animations/moves/grappling/front-grapple/small-package-front-strong.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 35,
+    "played": 34,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 13660,
+    "id": "small-package-front-strong-target",
+    "path": "assets/animations/moves/grappling/front-grapple/small-package-front-strong-target.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 35,
+    "played": 34,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     },
+     "status": "likely"
+    }
+   },
+   "continuation": {
+    "slot": 297,
+    "record": 50,
+    "name": "Unnamed N05152-A",
+    "actor": {
+     "file": 13661,
+     "id": "small-package-front-strong-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/small-package-front-strong-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13662,
+     "id": "small-package-front-strong-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/small-package-front-strong-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 51,
+   "record": 88,
+   "name": "rev 1/2 GG",
+   "user": "the-rock:51",
+   "actor": {
+    "file": 13881,
+    "id": "ddt-01-reversal-1-of-2-gg",
+    "path": "assets/animations/moves/grappling/front-grapple/ddt-01-reversal-1-of-2-gg.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 46,
+    "played": 46,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 13882,
+    "id": "ddt-01-reversal-1-of-2-gg-target",
+    "path": "assets/animations/moves/grappling/front-grapple/ddt-01-reversal-1-of-2-gg-target.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 46,
+    "played": 46,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     },
+     "status": "inferred from category (front grapple)"
+    }
+   },
+   "continuation": {
+    "slot": 298,
+    "record": 48,
+    "name": "Unnamed N05302-A",
+    "actor": {
+     "file": 13769,
+     "id": "reverse-armbar-front-strong-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/reverse-armbar-front-strong-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13770,
+     "id": "reverse-armbar-front-strong-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/reverse-armbar-front-strong-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 55,
+   "record": 214,
+   "name": "Stalling Brainbuster",
+   "user": "the-rock:55",
+   "actor": {
+    "file": 13867,
+    "id": "stalling-brainbuster",
+    "path": "assets/animations/moves/grappling/front-grapple/stalling-brainbuster.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 85,
+    "played": 84,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 13868,
+    "id": "stalling-brainbuster-target",
+    "path": "assets/animations/moves/grappling/front-grapple/stalling-brainbuster-target.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 85,
+    "played": 84,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     },
+     "status": "likely"
+    }
+   },
+   "continuation": {
+    "slot": 299,
+    "record": 215,
+    "name": "Unnamed N05562-A",
+    "actor": {
+     "file": 13869,
+     "id": "stalling-brainbuster-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/stalling-brainbuster-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13870,
+     "id": "stalling-brainbuster-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/stalling-brainbuster-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 59,
+   "record": 58,
+   "name": "rev 4/4 GG",
+   "user": "the-rock:59",
+   "actor": {
+    "file": 13257,
+    "id": "drop-suplex-01-reversal-4-of-4-gg",
+    "path": "assets/animations/moves/grappling/front-grapple/drop-suplex-01-reversal-4-of-4-gg.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 66,
+    "played": 66,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 13258,
+    "id": "drop-suplex-01-reversal-4-of-4-gg-target",
+    "path": "assets/animations/moves/grappling/front-grapple/drop-suplex-01-reversal-4-of-4-gg-target.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 66,
+    "played": 66,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     },
+     "status": "inferred from category (front grapple)"
+    }
+   },
+   "continuation": {
+    "slot": 300,
+    "record": 48,
+    "name": "Unnamed N05302-A",
+    "actor": {
+     "file": 13769,
+     "id": "reverse-armbar-front-strong-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/reverse-armbar-front-strong-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13770,
+     "id": "reverse-armbar-front-strong-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/reverse-armbar-front-strong-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 77,
+   "record": 406,
+   "name": "Surfboard Stretch",
+   "user": "the-rock:77",
+   "actor": {
+    "file": 14404,
+    "id": "surfboard-stretch-back-weak",
+    "path": "assets/animations/moves/grappling/back-grapple/surfboard-stretch-back-weak.glb",
+    "directory": "moves/grappling/back-grapple",
+    "length": 29,
+    "played": 29,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 14405,
+    "id": "surfboard-stretch-back-weak-target",
+    "path": "assets/animations/moves/grappling/back-grapple/surfboard-stretch-back-weak-target.glb",
+    "directory": "moves/grappling/back-grapple",
+    "length": 29,
+    "played": 29,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 16
+     },
+     "status": "hypothesis"
+    }
+   },
+   "continuation": {
+    "slot": 301,
+    "record": 407,
+    "name": "Unnamed N07152A",
+    "actor": {
+     "file": 14406,
+     "id": "surfboard-stretch-back-weak-part-2",
+     "path": "assets/animations/moves/grappling/back-grapple/surfboard-stretch-back-weak-part-2.glb",
+     "directory": "moves/grappling/back-grapple",
+     "length": 29,
+     "played": 29,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 14407,
+     "id": "surfboard-stretch-back-weak-part-2-target",
+     "path": "assets/animations/moves/grappling/back-grapple/surfboard-stretch-back-weak-part-2-target.glb",
+     "directory": "moves/grappling/back-grapple",
+     "length": 29,
+     "played": 29,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.16
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 16
+      },
+      "status": "inferred from category (back grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 93,
+   "record": 552,
+   "name": "Tilt A Whirl Driver",
+   "user": "the-rock:93",
+   "actor": {
+    "file": 14908,
+    "id": "tilt-a-whirl-driver",
+    "path": "assets/animations/moves/irish-whip/grapples/tilt-a-whirl-driver.glb",
+    "directory": "moves/irish-whip/grapples",
+    "length": 61,
+    "played": 60,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 14909,
+    "id": "tilt-a-whirl-driver-target",
+    "path": "assets/animations/moves/irish-whip/grapples/tilt-a-whirl-driver-target.glb",
+    "directory": "moves/irish-whip/grapples",
+    "length": 61,
+    "played": 60,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "continuation": {
+    "slot": 303,
+    "record": 553,
+    "name": "Unnamed N10212-A",
+    "actor": {
+     "file": 14910,
+     "id": "tilt-a-whirl-driver-part-2",
+     "path": "assets/animations/moves/irish-whip/grapples/tilt-a-whirl-driver-part-2.glb",
+     "directory": "moves/irish-whip/grapples",
+     "length": 31,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 14911,
+     "id": "tilt-a-whirl-driver-part-2-target",
+     "path": "assets/animations/moves/irish-whip/grapples/tilt-a-whirl-driver-part-2-target.glb",
+     "directory": "moves/irish-whip/grapples",
+     "length": 31,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    }
+   }
+  },
+  {
+   "slot": 108,
+   "record": 654,
+   "name": "Shoulder Thrusts",
+   "user": "the-rock:108",
+   "actor": {
+    "file": 15572,
+    "id": "shoulder-thrusts-turnbuckle-front-weak",
+    "path": "assets/animations/moves/turnbuckle/front-grapple/shoulder-thrusts-turnbuckle-front-weak.glb",
+    "directory": "moves/turnbuckle/front-grapple",
+    "length": 36,
+    "played": 36,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 15573,
+    "id": "shoulder-thrusts-turnbuckle-front-weak-target",
+    "path": "assets/animations/moves/turnbuckle/front-grapple/shoulder-thrusts-turnbuckle-front-weak-target.glb",
+    "directory": "moves/turnbuckle/front-grapple",
+    "length": 36,
+    "played": 36,
+    "endCode": 7,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "continuation": {
+    "slot": 304,
+    "record": 655,
+    "name": "Unnamed N20302-A",
+    "actor": {
+     "file": 15574,
+     "id": "shoulder-thrusts-turnbuckle-front-weak-part-2",
+     "path": "assets/animations/moves/turnbuckle/front-grapple/shoulder-thrusts-turnbuckle-front-weak-part-2.glb",
+     "directory": "moves/turnbuckle/front-grapple",
+     "length": 23,
+     "played": 22,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 15575,
+     "id": "shoulder-thrusts-turnbuckle-front-weak-part-2-target",
+     "path": "assets/animations/moves/turnbuckle/front-grapple/shoulder-thrusts-turnbuckle-front-weak-part-2-target.glb",
+     "directory": "moves/turnbuckle/front-grapple",
+     "length": 23,
+     "played": 22,
+     "endCode": 7,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    }
+   }
+  },
+  {
+   "slot": 109,
+   "record": 638,
+   "name": "rev 1/4 HH",
+   "user": "the-rock:109",
+   "actor": {
+    "file": 15468,
+    "id": "flury-reversal-1-of-4-hh",
+    "path": "assets/animations/moves/turnbuckle/front-grapple/flury-reversal-1-of-4-hh.glb",
+    "directory": "moves/turnbuckle/front-grapple",
+    "length": 66,
+    "played": 66,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 15469,
+    "id": "flury-reversal-1-of-4-hh-target",
+    "path": "assets/animations/moves/turnbuckle/front-grapple/flury-reversal-1-of-4-hh-target.glb",
+    "directory": "moves/turnbuckle/front-grapple",
+    "length": 66,
+    "played": 66,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "continuation": {
+    "slot": 305,
+    "record": 165,
+    "name": "Unnamed N05062-A",
+    "actor": {
+     "file": 13599,
+     "id": "powerbomb-pin-04-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/powerbomb-pin-04-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13600,
+     "id": "powerbomb-pin-04-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/powerbomb-pin-04-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 113,
+   "record": 648,
+   "name": "Knee Strikes",
+   "user": "the-rock:113",
+   "actor": {
+    "file": 15562,
+    "id": "knee-strikes",
+    "path": "assets/animations/moves/turnbuckle/front-grapple/knee-strikes.glb",
+    "directory": "moves/turnbuckle/front-grapple",
+    "length": 51,
+    "played": 50,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 15563,
+    "id": "knee-strikes-target",
+    "path": "assets/animations/moves/turnbuckle/front-grapple/knee-strikes-target.glb",
+    "directory": "moves/turnbuckle/front-grapple",
+    "length": 51,
+    "played": 50,
+    "endCode": 7,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "continuation": {
+    "slot": 306,
+    "record": 649,
+    "name": "Unnamed N20292-A",
+    "actor": {
+     "file": 15564,
+     "id": "knee-strikes-part-2",
+     "path": "assets/animations/moves/turnbuckle/front-grapple/knee-strikes-part-2.glb",
+     "directory": "moves/turnbuckle/front-grapple",
+     "length": 42,
+     "played": 42,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 15565,
+     "id": "knee-strikes-part-2-target",
+     "path": "assets/animations/moves/turnbuckle/front-grapple/knee-strikes-part-2-target.glb",
+     "directory": "moves/turnbuckle/front-grapple",
+     "length": 42,
+     "played": 42,
+     "endCode": 7,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    }
+   }
+  },
+  {
+   "slot": 118,
+   "record": 645,
+   "name": "Foot Choke",
+   "user": "the-rock:118",
+   "actor": {
+    "file": 15510,
+    "id": "foot-choke",
+    "path": "assets/animations/moves/turnbuckle/front-grapple/foot-choke.glb",
+    "directory": "moves/turnbuckle/front-grapple",
+    "length": 45,
+    "played": 44,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 15511,
+    "id": "foot-choke-target",
+    "path": "assets/animations/moves/turnbuckle/front-grapple/foot-choke-target.glb",
+    "directory": "moves/turnbuckle/front-grapple",
+    "length": 45,
+    "played": 44,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "continuation": {
+    "slot": 308,
+    "record": 646,
+    "name": "Unnamed N20072-A",
+    "actor": {
+     "file": 15512,
+     "id": "foot-choke-part-2",
+     "path": "assets/animations/moves/turnbuckle/front-grapple/foot-choke-part-2.glb",
+     "directory": "moves/turnbuckle/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 15513,
+     "id": "foot-choke-part-2-target",
+     "path": "assets/animations/moves/turnbuckle/front-grapple/foot-choke-part-2-target.glb",
+     "directory": "moves/turnbuckle/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    }
+   }
+  },
+  {
+   "slot": 191,
+   "record": 886,
+   "name": "Unnamed N11011AC",
+   "user": "the-rock:191",
+   "actor": {
+    "file": 15020,
+    "id": "standing-clothesline-01-strong-strike-counter-part-1",
+    "path": "assets/animations/moves/standing/strikes/standing-clothesline-01-strong-strike-counter-part-1.glb",
+    "directory": "moves/standing/strikes",
+    "length": 35,
+    "played": 34,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 15021,
+    "id": "standing-clothesline-01-strong-strike-counter-part-1-target",
+    "path": "assets/animations/moves/standing/strikes/standing-clothesline-01-strong-strike-counter-part-1-target.glb",
+    "directory": "moves/standing/strikes",
+    "length": 35,
+    "played": 34,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      -0.1,
+      0,
+      0.8
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "status": "hypothesis"
+    }
+   },
+   "continuation": {
+    "slot": 312,
+    "record": 887,
+    "name": "Unnamed N11012AC",
+    "actor": {
+     "file": 15022,
+     "id": "standing-clothesline-01-strong-strike-counter-part-2",
+     "path": "assets/animations/moves/standing/strikes/standing-clothesline-01-strong-strike-counter-part-2.glb",
+     "directory": "moves/standing/strikes",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 15023,
+     "id": "standing-clothesline-01-strong-strike-counter-part-2-target",
+     "path": "assets/animations/moves/standing/strikes/standing-clothesline-01-strong-strike-counter-part-2-target.glb",
+     "directory": "moves/standing/strikes",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0.28,
+       0,
+       -0.55
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "status": "hypothesis"
+     }
+    }
+   }
+  },
+  {
+   "slot": 253,
+   "record": 1594,
+   "name": "(( no name OK ))Triangle Hold",
+   "user": "the-rock:253",
+   "actor": {
+    "file": 16268,
+    "id": "triangle-hold-armbar-double-reversal",
+    "path": "assets/animations/moves/ground/reversals/triangle-hold-armbar-double-reversal.glb",
+    "directory": "moves/ground/reversals",
+    "length": 63,
+    "played": 62,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 16269,
+    "id": "triangle-hold-armbar-double-reversal-target",
+    "path": "assets/animations/moves/ground/reversals/triangle-hold-armbar-double-reversal-target.glb",
+    "directory": "moves/ground/reversals",
+    "length": 63,
+    "played": 62,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 0
+     },
+     "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+    }
+   },
+   "continuation": {
+    "slot": 323,
+    "record": 1595,
+    "name": "Unnamed N32112A",
+    "actor": {
+     "file": 16270,
+     "id": "triangle-hold-armbar-double-reversal-part-2",
+     "path": "assets/animations/moves/ground/reversals/triangle-hold-armbar-double-reversal-part-2.glb",
+     "directory": "moves/ground/reversals",
+     "length": 31,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 16271,
+     "id": "triangle-hold-armbar-double-reversal-part-2-target",
+     "path": "assets/animations/moves/ground/reversals/triangle-hold-armbar-double-reversal-part-2-target.glb",
+     "directory": "moves/ground/reversals",
+     "length": 31,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 10,
+   "record": 2081,
+   "name": "Shoulder Thrusts",
+   "user": "steve-austin:10",
+   "actor": {
+    "file": 13965,
+    "id": "shoulder-thrusts-front-weak-b",
+    "path": "assets/animations/moves/grappling/front-grapple/shoulder-thrusts-front-weak-b.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 66,
+    "played": 66,
+    "endCode": 1,
+    "endTurn": -356.8,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 13966,
+    "id": "shoulder-thrusts-front-weak-b-target",
+    "path": "assets/animations/moves/grappling/front-grapple/shoulder-thrusts-front-weak-b-target.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 66,
+    "played": 66,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     },
+     "status": "likely"
+    }
+   },
+   "continuation": {
+    "slot": 292,
+    "record": 2082,
+    "name": "Unnamed N05872-A",
+    "actor": {
+     "file": 13967,
+     "id": "shoulder-thrusts-front-weak-b-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/shoulder-thrusts-front-weak-b-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 43,
+     "played": 42,
+     "endCode": 1,
+     "endTurn": -356.8,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13968,
+     "id": "shoulder-thrusts-front-weak-b-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/shoulder-thrusts-front-weak-b-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 43,
+     "played": 42,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 45,
+   "record": 2059,
+   "name": "Knee Strikes 01",
+   "user": "steve-austin:45",
+   "actor": {
+    "file": 13333,
+    "id": "knee-strikes-01",
+    "path": "assets/animations/moves/grappling/front-grapple/knee-strikes-01.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 12,
+    "played": 12,
+    "endCode": 1,
+    "endTurn": -270.7,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 13334,
+    "id": "knee-strikes-01-target",
+    "path": "assets/animations/moves/grappling/front-grapple/knee-strikes-01-target.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 12,
+    "played": 12,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     },
+     "status": "likely"
+    }
+   },
+   "continuation": {
+    "slot": 296,
+    "record": 2060,
+    "name": "Unnamed N04272-A",
+    "actor": {
+     "file": 13335,
+     "id": "knee-strikes-01-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/knee-strikes-01-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 18,
+     "played": 18,
+     "endCode": 1,
+     "endTurn": -270.7,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13336,
+     "id": "knee-strikes-01-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/knee-strikes-01-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 18,
+     "played": 18,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 77,
+   "record": 397,
+   "name": "School Boy",
+   "user": "steve-austin:77",
+   "actor": {
+    "file": 14414,
+    "id": "school-boy",
+    "path": "assets/animations/moves/grappling/back-grapple/school-boy.glb",
+    "directory": "moves/grappling/back-grapple",
+    "length": 43,
+    "played": 43,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 14415,
+    "id": "school-boy-target",
+    "path": "assets/animations/moves/grappling/back-grapple/school-boy-target.glb",
+    "directory": "moves/grappling/back-grapple",
+    "length": 43,
+    "played": 43,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 16
+     },
+     "status": "hypothesis"
+    }
+   },
+   "continuation": {
+    "slot": 297,
+    "record": 398,
+    "name": "Unnamed N07162A",
+    "actor": {
+     "file": 14416,
+     "id": "school-boy-part-2",
+     "path": "assets/animations/moves/grappling/back-grapple/school-boy-part-2.glb",
+     "directory": "moves/grappling/back-grapple",
+     "length": 15,
+     "played": 15,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 14417,
+     "id": "school-boy-part-2-target",
+     "path": "assets/animations/moves/grappling/back-grapple/school-boy-part-2-target.glb",
+     "directory": "moves/grappling/back-grapple",
+     "length": 15,
+     "played": 15,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.16
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 16
+      },
+      "status": "inferred from category (back grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 81,
+   "record": 449,
+   "name": "Rear Naked Choke",
+   "user": "steve-austin:81",
+   "actor": {
+    "file": 14618,
+    "id": "rear-naked-choke-back-strong",
+    "path": "assets/animations/moves/grappling/back-grapple/rear-naked-choke-back-strong.glb",
+    "directory": "moves/grappling/back-grapple",
+    "length": 66,
+    "played": 66,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 14619,
+    "id": "rear-naked-choke-back-strong-target",
+    "path": "assets/animations/moves/grappling/back-grapple/rear-naked-choke-back-strong-target.glb",
+    "directory": "moves/grappling/back-grapple",
+    "length": 66,
+    "played": 66,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 16
+     },
+     "status": "hypothesis"
+    }
+   },
+   "continuation": {
+    "slot": 299,
+    "record": 450,
+    "name": "Unnamed N08232A",
+    "actor": {
+     "file": 14620,
+     "id": "rear-naked-choke-back-strong-part-2",
+     "path": "assets/animations/moves/grappling/back-grapple/rear-naked-choke-back-strong-part-2.glb",
+     "directory": "moves/grappling/back-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 14621,
+     "id": "rear-naked-choke-back-strong-part-2-target",
+     "path": "assets/animations/moves/grappling/back-grapple/rear-naked-choke-back-strong-part-2-target.glb",
+     "directory": "moves/grappling/back-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.16
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 16
+      },
+      "status": "inferred from category (back grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 91,
+   "record": 535,
+   "name": "Sleeper Hold",
+   "user": "steve-austin:91",
+   "actor": {
+    "file": 14853,
+    "id": "sleeper-hold-irish-whip",
+    "path": "assets/animations/moves/irish-whip/grapples/sleeper-hold-irish-whip.glb",
+    "directory": "moves/irish-whip/grapples",
+    "length": 19,
+    "played": 18,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 14854,
+    "id": "sleeper-hold-irish-whip-target",
+    "path": "assets/animations/moves/irish-whip/grapples/sleeper-hold-irish-whip-target.glb",
+    "directory": "moves/irish-whip/grapples",
+    "length": 19,
+    "played": 18,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "continuation": {
+    "slot": 301,
+    "record": 536,
+    "name": "Unnamed N10102-A",
+    "actor": {
+     "file": 14855,
+     "id": "sleeper-hold-irish-whip-part-2",
+     "path": "assets/animations/moves/irish-whip/grapples/sleeper-hold-irish-whip-part-2.glb",
+     "directory": "moves/irish-whip/grapples",
+     "length": 31,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 14856,
+     "id": "sleeper-hold-irish-whip-part-2-target",
+     "path": "assets/animations/moves/irish-whip/grapples/sleeper-hold-irish-whip-part-2-target.glb",
+     "directory": "moves/irish-whip/grapples",
+     "length": 31,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    }
+   }
+  },
+  {
+   "slot": 93,
+   "record": 504,
+   "name": "Lou Thesz Press Knuckle",
+   "user": "steve-austin:93",
+   "actor": {
+    "file": 14983,
+    "id": "lou-thesz-press-knuckle",
+    "path": "assets/animations/moves/irish-whip/grapples/lou-thesz-press-knuckle.glb",
+    "directory": "moves/irish-whip/grapples",
+    "length": 40,
+    "played": 40,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 14984,
+    "id": "lou-thesz-press-knuckle-target",
+    "path": "assets/animations/moves/irish-whip/grapples/lou-thesz-press-knuckle-target.glb",
+    "directory": "moves/irish-whip/grapples",
+    "length": 40,
+    "played": 40,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "continuation": {
+    "slot": 302,
+    "record": 505,
+    "name": "Unnamed N10472-A",
+    "actor": {
+     "file": 14985,
+     "id": "lou-thesz-press-knuckle-part-2",
+     "path": "assets/animations/moves/irish-whip/grapples/lou-thesz-press-knuckle-part-2.glb",
+     "directory": "moves/irish-whip/grapples",
+     "length": 20,
+     "played": 20,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 14986,
+     "id": "lou-thesz-press-knuckle-part-2-target",
+     "path": "assets/animations/moves/irish-whip/grapples/lou-thesz-press-knuckle-part-2-target.glb",
+     "directory": "moves/irish-whip/grapples",
+     "length": 20,
+     "played": 20,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    }
+   }
+  },
+  {
+   "slot": 113,
+   "record": 660,
+   "name": "10 Punch",
+   "user": "steve-austin:113",
+   "actor": {
+    "file": 15520,
+    "id": "10-punch",
+    "path": "assets/animations/moves/turnbuckle/front-grapple/10-punch.glb",
+    "directory": "moves/turnbuckle/front-grapple",
+    "length": 60,
+    "played": 60,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 15521,
+    "id": "10-punch-target",
+    "path": "assets/animations/moves/turnbuckle/front-grapple/10-punch-target.glb",
+    "directory": "moves/turnbuckle/front-grapple",
+    "length": 60,
+    "played": 60,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "continuation": {
+    "slot": 305,
+    "record": 661,
+    "name": "Unnamed N20082-A",
+    "actor": {
+     "file": 15522,
+     "id": "10-punch-part-2",
+     "path": "assets/animations/moves/turnbuckle/front-grapple/10-punch-part-2.glb",
+     "directory": "moves/turnbuckle/front-grapple",
+     "length": 20,
+     "played": 20,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 15523,
+     "id": "10-punch-part-2-target",
+     "path": "assets/animations/moves/turnbuckle/front-grapple/10-punch-part-2-target.glb",
+     "directory": "moves/turnbuckle/front-grapple",
+     "length": 20,
+     "played": 20,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    }
+   }
+  },
+  {
+   "slot": 199,
+   "record": 869,
+   "name": "Unnamed N11531AC",
+   "user": "steve-austin:199",
+   "actor": {
+    "file": 15121,
+    "id": "roundhouse-middle-kick-01-counter-part-1",
+    "path": "assets/animations/moves/standing/strikes/roundhouse-middle-kick-01-counter-part-1.glb",
+    "directory": "moves/standing/strikes",
+    "length": 33,
+    "played": 32,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 15122,
+    "id": "roundhouse-middle-kick-01-counter-part-1-target",
+    "path": "assets/animations/moves/standing/strikes/roundhouse-middle-kick-01-counter-part-1-target.glb",
+    "directory": "moves/standing/strikes",
+    "length": 33,
+    "played": 32,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      1.2
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "status": "likely"
+    }
+   },
+   "continuation": {
+    "slot": 313,
+    "record": 870,
+    "name": "Unnamed N020424A",
+    "actor": {
+     "file": 13165,
+     "id": "move-n0204-reversal-variant-4",
+     "path": "assets/animations/moves/uncategorized/move-n0204-reversal-variant-4.glb",
+     "directory": "moves/uncategorized",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13166,
+     "id": "move-n0204-reversal-variant-4-target",
+     "path": "assets/animations/moves/uncategorized/move-n0204-reversal-variant-4-target.glb",
+     "directory": "moves/uncategorized",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    }
+   }
+  },
+  {
+   "slot": 35,
+   "record": 188,
+   "name": "Rope Drop Clothesline",
+   "user": "undertaker:35",
+   "actor": {
+    "file": 13475,
+    "id": "rope-drop-clothesline",
+    "path": "assets/animations/moves/grappling/front-grapple/rope-drop-clothesline.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 48,
+    "played": 48,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 13476,
+    "id": "rope-drop-clothesline-target",
+    "path": "assets/animations/moves/grappling/front-grapple/rope-drop-clothesline-target.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 48,
+    "played": 48,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     },
+     "status": "likely"
+    }
+   },
+   "continuation": {
+    "slot": 297,
+    "record": 189,
+    "name": "Unnamed N04552-A",
+    "actor": {
+     "file": 13477,
+     "id": "rope-drop-clothesline-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/rope-drop-clothesline-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13478,
+     "id": "rope-drop-clothesline-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/rope-drop-clothesline-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 40,
+   "record": 80,
+   "name": "Choke Takedown",
+   "user": "undertaker:40",
+   "actor": {
+    "file": 13817,
+    "id": "choke-takedown",
+    "path": "assets/animations/moves/grappling/front-grapple/choke-takedown.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 89,
+    "played": 88,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 13818,
+    "id": "choke-takedown-target",
+    "path": "assets/animations/moves/grappling/front-grapple/choke-takedown-target.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 89,
+    "played": 88,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     },
+     "status": "likely"
+    }
+   },
+   "continuation": {
+    "slot": 301,
+    "record": 81,
+    "name": "Unnamed N05362-A",
+    "actor": {
+     "file": 13819,
+     "id": "choke-takedown-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/choke-takedown-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 22,
+     "played": 22,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13820,
+     "id": "choke-takedown-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/choke-takedown-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 22,
+     "played": 22,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 62,
+   "record": 62,
+   "name": "rev 2/4 Rana",
+   "user": "undertaker:62",
+   "actor": {
+    "file": 13565,
+    "id": "powerbomb-pin-01-reversal-2-of-4-rana",
+    "path": "assets/animations/moves/grappling/front-grapple/powerbomb-pin-01-reversal-2-of-4-rana.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 76,
+    "played": 76,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 13566,
+    "id": "powerbomb-pin-01-reversal-2-of-4-rana-target",
+    "path": "assets/animations/moves/grappling/front-grapple/powerbomb-pin-01-reversal-2-of-4-rana-target.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 76,
+    "played": 76,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     },
+     "status": "inferred from category (front grapple)"
+    }
+   },
+   "continuation": {
+    "slot": 303,
+    "record": 63,
+    "name": "Unnamed N05182LA",
+    "actor": {
+     "file": 13687,
+     "id": "hurracanrana-pin-front-strong-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/hurracanrana-pin-front-strong-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 24,
+     "played": 24,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13688,
+     "id": "hurracanrana-pin-front-strong-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/hurracanrana-pin-front-strong-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 24,
+     "played": 24,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 77,
+   "record": 385,
+   "name": "Abdominal Stretch",
+   "user": "undertaker:77",
+   "actor": {
+    "file": 14394,
+    "id": "abdominal-stretch-back-weak",
+    "path": "assets/animations/moves/grappling/back-grapple/abdominal-stretch-back-weak.glb",
+    "directory": "moves/grappling/back-grapple",
+    "length": 44,
+    "played": 44,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 14395,
+    "id": "abdominal-stretch-back-weak-target",
+    "path": "assets/animations/moves/grappling/back-grapple/abdominal-stretch-back-weak-target.glb",
+    "directory": "moves/grappling/back-grapple",
+    "length": 44,
+    "played": 44,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 16
+     },
+     "status": "hypothesis"
+    }
+   },
+   "continuation": {
+    "slot": 304,
+    "record": 386,
+    "name": "Unnamed N07142A",
+    "actor": {
+     "file": 14396,
+     "id": "abdominal-stretch-back-weak-part-2",
+     "path": "assets/animations/moves/grappling/back-grapple/abdominal-stretch-back-weak-part-2.glb",
+     "directory": "moves/grappling/back-grapple",
+     "length": 29,
+     "played": 29,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 14397,
+     "id": "abdominal-stretch-back-weak-part-2-target",
+     "path": "assets/animations/moves/grappling/back-grapple/abdominal-stretch-back-weak-part-2-target.glb",
+     "directory": "moves/grappling/back-grapple",
+     "length": 29,
+     "played": 29,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.16
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 16
+      },
+      "status": "inferred from category (back grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 91,
+   "record": 493,
+   "name": "Double Handed Choke Lift",
+   "user": "undertaker:91",
+   "actor": {
+    "file": 14869,
+    "id": "double-handed-choke-lift",
+    "path": "assets/animations/moves/irish-whip/grapples/double-handed-choke-lift.glb",
+    "directory": "moves/irish-whip/grapples",
+    "length": 21,
+    "played": 20,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 14870,
+    "id": "double-handed-choke-lift-target",
+    "path": "assets/animations/moves/irish-whip/grapples/double-handed-choke-lift-target.glb",
+    "directory": "moves/irish-whip/grapples",
+    "length": 21,
+    "played": 20,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "continuation": {
+    "slot": 306,
+    "record": 235,
+    "name": "Unnamed N05352-A",
+    "actor": {
+     "file": 13807,
+     "id": "two-handed-choke-lift-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/two-handed-choke-lift-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13808,
+     "id": "two-handed-choke-lift-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/two-handed-choke-lift-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 45,
+   "record": 234,
+   "name": "Two Handed Choke Lift",
+   "user": "kane:45",
+   "actor": {
+    "file": 13805,
+    "id": "two-handed-choke-lift",
+    "path": "assets/animations/moves/grappling/front-grapple/two-handed-choke-lift.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 43,
+    "played": 42,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 13806,
+    "id": "two-handed-choke-lift-target",
+    "path": "assets/animations/moves/grappling/front-grapple/two-handed-choke-lift-target.glb",
+    "directory": "moves/grappling/front-grapple",
+    "length": 43,
+    "played": 42,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw_degrees": 180,
+     "rotation_xyzw": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     },
+     "status": "likely"
+    }
+   },
+   "continuation": {
+    "slot": 309,
+    "record": 235,
+    "name": "Unnamed N05352-A",
+    "actor": {
+     "file": 13807,
+     "id": "two-handed-choke-lift-part-2",
+     "path": "assets/animations/moves/grappling/front-grapple/two-handed-choke-lift-part-2.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 13808,
+     "id": "two-handed-choke-lift-part-2-target",
+     "path": "assets/animations/moves/grappling/front-grapple/two-handed-choke-lift-part-2-target.glb",
+     "directory": "moves/grappling/front-grapple",
+     "length": 30,
+     "played": 30,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.63
+      ],
+      "yaw_degrees": 180,
+      "rotation_xyzw": [
+       0,
+       1,
+       0,
+       0
+      ],
+      "raw": {
+       "turn_units": 512,
+       "distance_units": 63
+      },
+      "status": "inferred from category (front grapple)"
+     }
+    }
+   }
+  },
+  {
+   "slot": 77,
+   "record": 403,
+   "name": "Sleeper Hold",
+   "user": "kane:77",
+   "actor": {
+    "file": 14384,
+    "id": "sleeper-hold-back-weak",
+    "path": "assets/animations/moves/grappling/back-grapple/sleeper-hold-back-weak.glb",
+    "directory": "moves/grappling/back-grapple",
+    "length": 26,
+    "played": 26,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": null
+   },
+   "receiver": {
+    "file": 14385,
+    "id": "sleeper-hold-back-weak-target",
+    "path": "assets/animations/moves/grappling/back-grapple/sleeper-hold-back-weak-target.glb",
+    "directory": "moves/grappling/back-grapple",
+    "length": 26,
+    "played": 26,
+    "endCode": 0,
+    "endTurn": 0,
+    "locationCode": 0,
+    "timing": "move-csv",
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.16
+     ],
+     "yaw_degrees": 0,
+     "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "raw": {
+      "turn_units": 0,
+      "distance_units": 16
+     },
+     "status": "hypothesis"
+    }
+   },
+   "continuation": {
+    "slot": 312,
+    "record": 404,
+    "name": "Unnamed N07132A",
+    "actor": {
+     "file": 14386,
+     "id": "sleeper-hold-back-weak-part-2",
+     "path": "assets/animations/moves/grappling/back-grapple/sleeper-hold-back-weak-part-2.glb",
+     "directory": "moves/grappling/back-grapple",
+     "length": 29,
+     "played": 29,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": null
+    },
+    "receiver": {
+     "file": 14387,
+     "id": "sleeper-hold-back-weak-part-2-target",
+     "path": "assets/animations/moves/grappling/back-grapple/sleeper-hold-back-weak-part-2-target.glb",
+     "directory": "moves/grappling/back-grapple",
+     "length": 29,
+     "played": 29,
+     "endCode": 0,
+     "endTurn": 0,
+     "locationCode": 0,
+     "timing": "move-csv",
+     "placement": {
+      "translation_m": [
+       0,
+       0,
+       0.16
+      ],
+      "yaw_degrees": 0,
+      "rotation_xyzw": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 16
+      },
+      "status": "inferred from category (back grapple)"
+     }
+    }
+   }
+  }
+ ]
+}

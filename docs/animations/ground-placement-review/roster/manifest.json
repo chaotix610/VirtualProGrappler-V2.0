@@ -1,0 +1,4081 @@
+{
+ "packet": "ground placement review: roster spot check",
+ "reviewed": "2026-11-24",
+ "previous_from": "data/animations/animations.json at 95b3ae3b",
+ "status": "decision 1 approved the category placements roster-wide after a spot check and decision 2 the derived continuation placements (decision log §32); the spot check passed (§35); the end-turn rule (§36) released Ultimate Punching's continuation. VPG stand-ins (UNVERIFIED in code), status hypothesis.",
+ "evidence": "docs/animations/ground-placement-review.md#roster-spot-check",
+ "entries": [
+  {
+   "id": "roster-category-placements",
+   "approved": true,
+   "decision": 1,
+   "kind": "placement",
+   "change": "Set each listed ground-move receiver's catalog placement to its category placement (status hypothesis, no raw).",
+   "files": [
+    {
+     "file": 16501,
+     "id": "release-german-suplex-lower-body-facing-down-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-down/release-german-suplex-lower-body-facing-down-target.glb",
+     "record": 1561,
+     "name": "Release German Suplex",
+     "slots": [
+      158
+     ],
+     "category": "down_feet",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.4
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16505,
+     "id": "ankle-lock-special-lower-body-facing-down-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-down/ankle-lock-special-lower-body-facing-down-target.glb",
+     "record": 2134,
+     "name": "Ankle Lock",
+     "slots": [
+      158
+     ],
+     "category": "down_feet",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.4
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16451,
+     "id": "boston-crab-lower-body-facing-down-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-down/boston-crab-lower-body-facing-down-target.glb",
+     "record": 1552,
+     "name": "Boston Crab",
+     "slots": [
+      242
+     ],
+     "category": "down_feet",
+     "users": 2,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.4
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16481,
+     "id": "bow-and-arrow-lock-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-down/bow-and-arrow-lock-target.glb",
+     "record": 1554,
+     "name": "Bow and Arrow Lock",
+     "slots": [
+      242
+     ],
+     "category": "down_feet",
+     "users": 6,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.4
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16471,
+     "id": "indian-deathlock-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-down/indian-deathlock-target.glb",
+     "record": 1556,
+     "name": "Indian Deathlock",
+     "slots": [
+      242
+     ],
+     "category": "down_feet",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.4
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16491,
+     "id": "mexican-surfboard-stretch-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-down/mexican-surfboard-stretch-target.glb",
+     "record": 1559,
+     "name": "Mexican Surfboard Stretch",
+     "slots": [
+      242
+     ],
+     "category": "down_feet",
+     "users": 2,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.4
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16441,
+     "id": "reverse-achilles-lock-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-down/reverse-achilles-lock-target.glb",
+     "record": 1562,
+     "name": "Reverse Achilles Lock",
+     "slots": [
+      242
+     ],
+     "category": "down_feet",
+     "users": 6,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.4
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16006,
+     "id": "crippler-crossface-special-upper-body-facing-down-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-down/crippler-crossface-special-upper-body-facing-down-target.glb",
+     "record": 2117,
+     "name": "Crippler Crossface",
+     "slots": [
+      156
+     ],
+     "category": "down_head",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.3
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16026,
+     "id": "recliner-pin-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-down/recliner-pin-target.glb",
+     "record": 2119,
+     "name": "Recliner Pin",
+     "slots": [
+      156
+     ],
+     "category": "down_head",
+     "users": 2,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.3
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16016,
+     "id": "rings-of-saturn-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-down/rings-of-saturn-target.glb",
+     "record": 2121,
+     "name": "Rings of Saturn",
+     "slots": [
+      156
+     ],
+     "category": "down_head",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.3
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16036,
+     "id": "russian-neck-drop-special-upper-body-facing-down-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-down/russian-neck-drop-special-upper-body-facing-down-target.glb",
+     "record": 2123,
+     "name": "Russian Neck Drop",
+     "slots": [
+      156
+     ],
+     "category": "down_head",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.3
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 15956,
+     "id": "mahistrol-cradle-upper-body-facing-down-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-down/mahistrol-cradle-upper-body-facing-down-target.glb",
+     "record": 1521,
+     "name": "Mahistrol Cradle",
+     "slots": [
+      238
+     ],
+     "category": "down_head",
+     "users": 14,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.3
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 15986,
+     "id": "rear-naked-choke-upper-body-facing-down-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-down/rear-naked-choke-upper-body-facing-down-target.glb",
+     "record": 1523,
+     "name": "Rear Naked Choke",
+     "slots": [
+      238,
+      156
+     ],
+     "category": "down_head",
+     "users": 10,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.3
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16154,
+     "id": "rear-naked-choke-upper-body-kneeling-target",
+     "path": "assets/animations/moves/ground/upper-body/kneeling-all-fours/rear-naked-choke-upper-body-kneeling-target.glb",
+     "record": 1588,
+     "name": "Rear Naked Choke",
+     "slots": [
+      246
+     ],
+     "category": "kneel_head",
+     "users": 7,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       -0.2,
+       0.0,
+       1.2
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16084,
+     "id": "buffalo-sleeper-hold-target",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/buffalo-sleeper-hold-target.glb",
+     "record": 1568,
+     "name": "Buffalo Sleeper Hold",
+     "slots": [
+      244
+     ],
+     "category": "sit_head",
+     "users": 2,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.9
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16094,
+     "id": "dragon-sleeper-hold-target",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/dragon-sleeper-hold-target.glb",
+     "record": 1570,
+     "name": "Dragon Sleeper Hold",
+     "slots": [
+      244
+     ],
+     "category": "sit_head",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.9
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16074,
+     "id": "eastern-stretch-upper-body-sitting-up-target",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/eastern-stretch-upper-body-sitting-up-target.glb",
+     "record": 1572,
+     "name": "Eastern Stretch",
+     "slots": [
+      244
+     ],
+     "category": "sit_head",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.9
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16064,
+     "id": "front-headlock-upper-body-sitting-up-target",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/front-headlock-upper-body-sitting-up-target.glb",
+     "record": 1574,
+     "name": "Front Headlock",
+     "slots": [
+      244
+     ],
+     "category": "sit_head",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.9
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16104,
+     "id": "neck-wrench-upper-body-sitting-up-target",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/neck-wrench-upper-body-sitting-up-target.glb",
+     "record": 1576,
+     "name": "Neck Wrench",
+     "slots": [
+      244
+     ],
+     "category": "sit_head",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.9
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16124,
+     "id": "ne-han-target",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/ne-han-target.glb",
+     "record": 1578,
+     "name": "Ne-han",
+     "slots": [
+      244
+     ],
+     "category": "sit_head",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.9
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16114,
+     "id": "surfboard-stretch-upper-body-sitting-up-target",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/surfboard-stretch-upper-body-sitting-up-target.glb",
+     "record": 1582,
+     "name": "Surfboard Stretch",
+     "slots": [
+      244
+     ],
+     "category": "sit_head",
+     "users": 2,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.9
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16361,
+     "id": "figure-4-pin-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/figure-4-pin-target.glb",
+     "record": 2124,
+     "name": "Figure 4 Pin",
+     "slots": [
+      157
+     ],
+     "category": "up_feet",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16351,
+     "id": "sharpshooter-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/sharpshooter-target.glb",
+     "record": 2126,
+     "name": "Sharpshooter",
+     "slots": [
+      157
+     ],
+     "category": "up_feet",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16393,
+     "id": "spinning-toe-hold-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/spinning-toe-hold-target.glb",
+     "record": 2128,
+     "name": "Spinning Toe Hold",
+     "slots": [
+      157
+     ],
+     "category": "up_feet",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16403,
+     "id": "texas-cloverleaf-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/texas-cloverleaf-target.glb",
+     "record": 2130,
+     "name": "Texas Cloverleaf",
+     "slots": [
+      157
+     ],
+     "category": "up_feet",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16429,
+     "id": "walls-of-jericho-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/walls-of-jericho-target.glb",
+     "record": 2132,
+     "name": "Walls of Jericho",
+     "slots": [
+      157
+     ],
+     "category": "up_feet",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16425,
+     "id": "headbutt-to-groin-lower-body-facing-up-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/headbutt-to-groin-lower-body-facing-up-target.glb",
+     "record": 1537,
+     "name": "Headbutt to Groin",
+     "slots": [
+      240
+     ],
+     "category": "up_feet",
+     "users": 4,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16311,
+     "id": "leg-lock-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/leg-lock-target.glb",
+     "record": 1539,
+     "name": "Leg Lock",
+     "slots": [
+      240
+     ],
+     "category": "up_feet",
+     "users": 3,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16321,
+     "id": "reverse-figure-4-leg-lock-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/reverse-figure-4-leg-lock-target.glb",
+     "record": 1541,
+     "name": "Reverse Figure 4 Leg Lock",
+     "slots": [
+      240
+     ],
+     "category": "up_feet",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16341,
+     "id": "single-leg-crab-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/single-leg-crab-target.glb",
+     "record": 1545,
+     "name": "Single Leg Crab",
+     "slots": [
+      240
+     ],
+     "category": "up_feet",
+     "users": 7,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16391,
+     "id": "spinning-leg-crush-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/spinning-leg-crush-target.glb",
+     "record": 1547,
+     "name": "Spinning Leg Crush",
+     "slots": [
+      240
+     ],
+     "category": "up_feet",
+     "users": 3,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16371,
+     "id": "stf-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/stf-target.glb",
+     "record": 1548,
+     "name": "STF",
+     "slots": [
+      240
+     ],
+     "category": "up_feet",
+     "users": 3,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 16413,
+     "id": "wishbone-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/wishbone-target.glb",
+     "record": 1550,
+     "name": "Wishbone",
+     "slots": [
+      240
+     ],
+     "category": "up_feet",
+     "users": 2,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 15738,
+     "id": "armbar-01-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/armbar-01-target.glb",
+     "record": 1490,
+     "name": "Armbar 01",
+     "slots": [
+      155,
+      236
+     ],
+     "category": "up_head",
+     "users": 5,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 15800,
+     "id": "strangle-hold-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/strangle-hold-target.glb",
+     "record": 1512,
+     "name": "Strangle Hold",
+     "slots": [
+      155
+     ],
+     "category": "up_head",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 15830,
+     "id": "bow-pin-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/bow-pin-target.glb",
+     "record": 2102,
+     "name": "Bow Pin",
+     "slots": [
+      155
+     ],
+     "category": "up_head",
+     "users": 2,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 15840,
+     "id": "cocky-pin-special-upper-body-facing-up-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/cocky-pin-special-upper-body-facing-up-target.glb",
+     "record": 2104,
+     "name": "Cocky Pin",
+     "slots": [
+      155
+     ],
+     "category": "up_head",
+     "users": 3,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 15850,
+     "id": "goku-raku-stretch-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/goku-raku-stretch-target.glb",
+     "record": 2110,
+     "name": "Goku-Raku Stretch",
+     "slots": [
+      155
+     ],
+     "category": "up_head",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 15880,
+     "id": "ultimate-punching-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/ultimate-punching-target.glb",
+     "record": 2113,
+     "name": "Ultimate Punching",
+     "slots": [
+      155
+     ],
+     "category": "up_head",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 15890,
+     "id": "clutching-punch-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/clutching-punch-target.glb",
+     "record": 1494,
+     "name": "Clutching Punch",
+     "slots": [
+      236
+     ],
+     "category": "up_head",
+     "users": 30,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 15900,
+     "id": "eye-gouge-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/eye-gouge-target.glb",
+     "record": 1500,
+     "name": "Eye Gouge",
+     "slots": [
+      236
+     ],
+     "category": "up_head",
+     "users": 3,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 15920,
+     "id": "face-stretch-upper-body-facing-up-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/face-stretch-upper-body-facing-up-target.glb",
+     "record": 1502,
+     "name": "Face Stretch",
+     "slots": [
+      236
+     ],
+     "category": "up_head",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 15922,
+     "id": "face-twist-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/face-twist-target.glb",
+     "record": 1503,
+     "name": "Face Twist",
+     "slots": [
+      236
+     ],
+     "category": "up_head",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 15870,
+     "id": "mounted-position-punching-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/mounted-position-punching-target.glb",
+     "record": 1506,
+     "name": "Mounted Position Punching",
+     "slots": [
+      236
+     ],
+     "category": "up_head",
+     "users": 5,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    },
+    {
+     "file": 15936,
+     "id": "venis-grind-and-punch-upper-body-facing-up-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/venis-grind-and-punch-upper-body-facing-up-target.glb",
+     "record": 1518,
+     "name": "Venis Grind and Punch",
+     "slots": [
+      236
+     ],
+     "category": "up_head",
+     "users": 1,
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     }
+    }
+   ]
+  },
+  {
+   "id": "roster-continuation-placements",
+   "approved": true,
+   "decision": 2,
+   "kind": "placement",
+   "change": "Set each listed continuation receiver's catalog placement to the value decision 2's rule derives from its part 1's category placement (no part-1 end turn at the handoff, decision log §36).",
+   "files": [
+    {
+     "file": 15892,
+     "id": "clutching-punch-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/clutching-punch-part-2-target.glb",
+     "record": 1495,
+     "continues": 1494,
+     "name": "Clutching Punch",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 3.2,
+       "maxCm": 8.9
+      },
+      "receiver": {
+       "meanCm": 1.9,
+       "maxCm": 4.9
+      }
+     }
+    },
+    {
+     "file": 15902,
+     "id": "eye-gouge-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/eye-gouge-part-2-target.glb",
+     "record": 1501,
+     "continues": 1500,
+     "name": "Eye Gouge",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 0.5,
+       "maxCm": 1.4
+      },
+      "receiver": {
+       "meanCm": 2,
+       "maxCm": 6.5
+      }
+     }
+    },
+    {
+     "file": 15872,
+     "id": "mounted-position-punching-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/mounted-position-punching-part-2-target.glb",
+     "record": 1507,
+     "continues": 1506,
+     "name": "Mounted Position Punching",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 5.3,
+       "maxCm": 13.8
+      },
+      "receiver": {
+       "meanCm": 1.4,
+       "maxCm": 2.8
+      }
+     }
+    },
+    {
+     "file": 15802,
+     "id": "strangle-hold-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/strangle-hold-part-2-target.glb",
+     "record": 1513,
+     "continues": 1512,
+     "name": "Strangle Hold",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 0.7,
+       "maxCm": 1.5
+      },
+      "receiver": {
+       "meanCm": 0.9,
+       "maxCm": 6.1
+      }
+     }
+    },
+    {
+     "file": 15872,
+     "id": "mounted-position-punching-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/mounted-position-punching-part-2-target.glb",
+     "record": 1507,
+     "continues": 1518,
+     "name": "Venis Grind and Punch",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 5.3,
+       "maxCm": 13.8
+      },
+      "receiver": {
+       "meanCm": 1.9,
+       "maxCm": 4.2
+      }
+     }
+    },
+    {
+     "file": 15958,
+     "id": "mahistrol-cradle-upper-body-facing-down-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-down/mahistrol-cradle-upper-body-facing-down-part-2-target.glb",
+     "record": 1522,
+     "continues": 1521,
+     "name": "Mahistrol Cradle",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.3
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.1,
+       "maxCm": 2.7
+      },
+      "receiver": {
+       "meanCm": 1.4,
+       "maxCm": 4.5
+      }
+     }
+    },
+    {
+     "file": 15988,
+     "id": "rear-naked-choke-upper-body-facing-down-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-down/rear-naked-choke-upper-body-facing-down-part-2-target.glb",
+     "record": 1524,
+     "continues": 1523,
+     "name": "Rear Naked Choke",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.3
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 2,
+       "maxCm": 6.1
+      },
+      "receiver": {
+       "meanCm": 0.5,
+       "maxCm": 1
+      }
+     }
+    },
+    {
+     "file": 16313,
+     "id": "leg-lock-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/leg-lock-part-2-target.glb",
+     "record": 1540,
+     "continues": 1539,
+     "name": "Leg Lock",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 0.9,
+       "maxCm": 2
+      },
+      "receiver": {
+       "meanCm": 1.6,
+       "maxCm": 4.9
+      }
+     }
+    },
+    {
+     "file": 16323,
+     "id": "reverse-figure-4-leg-lock-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/reverse-figure-4-leg-lock-part-2-target.glb",
+     "record": 1542,
+     "continues": 1541,
+     "name": "Reverse Figure 4 Leg Lock",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.49
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1,
+       "maxCm": 2.1
+      },
+      "receiver": {
+       "meanCm": 1.9,
+       "maxCm": 5.6
+      }
+     }
+    },
+    {
+     "file": 16343,
+     "id": "single-leg-crab-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/single-leg-crab-part-2-target.glb",
+     "record": 1546,
+     "continues": 1545,
+     "name": "Single Leg Crab",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.52
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 2.8,
+       "maxCm": 5.8
+      },
+      "receiver": {
+       "meanCm": 1.1,
+       "maxCm": 5.8
+      }
+     }
+    },
+    {
+     "file": 16373,
+     "id": "stf-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/stf-part-2-target.glb",
+     "record": 1549,
+     "continues": 1548,
+     "name": "STF",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.7,
+       "maxCm": 6.9
+      },
+      "receiver": {
+       "meanCm": 0.9,
+       "maxCm": 1.9
+      }
+     }
+    },
+    {
+     "file": 16415,
+     "id": "wishbone-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/wishbone-part-2-target.glb",
+     "record": 1551,
+     "continues": 1550,
+     "name": "Wishbone",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 0,
+       "maxCm": 0
+      },
+      "receiver": {
+       "meanCm": 0,
+       "maxCm": 0
+      }
+     }
+    },
+    {
+     "file": 16453,
+     "id": "boston-crab-lower-body-facing-down-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-down/boston-crab-lower-body-facing-down-part-2-target.glb",
+     "record": 1553,
+     "continues": 1552,
+     "name": "Boston Crab",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.4
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.1,
+       "maxCm": 2.2
+      },
+      "receiver": {
+       "meanCm": 0.7,
+       "maxCm": 1.8
+      }
+     }
+    },
+    {
+     "file": 16483,
+     "id": "bow-and-arrow-lock-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-down/bow-and-arrow-lock-part-2-target.glb",
+     "record": 1555,
+     "continues": 1554,
+     "name": "Bow and Arrow Lock",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       -0.02,
+       0.0,
+       1.4
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.8,
+       "maxCm": 3
+      },
+      "receiver": {
+       "meanCm": 3.4,
+       "maxCm": 13.7
+      }
+     }
+    },
+    {
+     "file": 16473,
+     "id": "indian-deathlock-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-down/indian-deathlock-part-2-target.glb",
+     "record": 1557,
+     "continues": 1556,
+     "name": "Indian Deathlock",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       -0.01,
+       0.0,
+       1.38
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 3.3,
+       "maxCm": 6.7
+      },
+      "receiver": {
+       "meanCm": 0.5,
+       "maxCm": 1.1
+      }
+     }
+    },
+    {
+     "file": 16493,
+     "id": "mexican-surfboard-stretch-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-down/mexican-surfboard-stretch-part-2-target.glb",
+     "record": 1560,
+     "continues": 1559,
+     "name": "Mexican Surfboard Stretch",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.42
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.8,
+       "maxCm": 5.4
+      },
+      "receiver": {
+       "meanCm": 2,
+       "maxCm": 3.7
+      }
+     }
+    },
+    {
+     "file": 16443,
+     "id": "reverse-achilles-lock-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-down/reverse-achilles-lock-part-2-target.glb",
+     "record": 1563,
+     "continues": 1562,
+     "name": "Reverse Achilles Lock",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.39
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 2.4,
+       "maxCm": 3.4
+      },
+      "receiver": {
+       "meanCm": 1.6,
+       "maxCm": 5.1
+      }
+     }
+    },
+    {
+     "file": 16086,
+     "id": "buffalo-sleeper-hold-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/buffalo-sleeper-hold-part-2-target.glb",
+     "record": 1569,
+     "continues": 1568,
+     "name": "Buffalo Sleeper Hold",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.91
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.3,
+       "maxCm": 2.8
+      },
+      "receiver": {
+       "meanCm": 1.2,
+       "maxCm": 2.9
+      }
+     }
+    },
+    {
+     "file": 16096,
+     "id": "dragon-sleeper-hold-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/dragon-sleeper-hold-part-2-target.glb",
+     "record": 1571,
+     "continues": 1570,
+     "name": "Dragon Sleeper Hold",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.91
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1,
+       "maxCm": 1.6
+      },
+      "receiver": {
+       "meanCm": 0.5,
+       "maxCm": 1.5
+      }
+     }
+    },
+    {
+     "file": 16076,
+     "id": "eastern-stretch-upper-body-sitting-up-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/eastern-stretch-upper-body-sitting-up-part-2-target.glb",
+     "record": 1573,
+     "continues": 1572,
+     "name": "Eastern Stretch",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.01,
+       0.0,
+       0.88
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 4.9,
+       "maxCm": 20.7
+      },
+      "receiver": {
+       "meanCm": 3.6,
+       "maxCm": 8.8
+      }
+     }
+    },
+    {
+     "file": 16066,
+     "id": "front-headlock-upper-body-sitting-up-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/front-headlock-upper-body-sitting-up-part-2-target.glb",
+     "record": 1575,
+     "continues": 1574,
+     "name": "Front Headlock",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.9
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.6,
+       "maxCm": 2.8
+      },
+      "receiver": {
+       "meanCm": 1.4,
+       "maxCm": 4.5
+      }
+     }
+    },
+    {
+     "file": 16106,
+     "id": "neck-wrench-upper-body-sitting-up-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/neck-wrench-upper-body-sitting-up-part-2-target.glb",
+     "record": 1577,
+     "continues": 1576,
+     "name": "Neck Wrench",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.9
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.1,
+       "maxCm": 2
+      },
+      "receiver": {
+       "meanCm": 1.1,
+       "maxCm": 4.5
+      }
+     }
+    },
+    {
+     "file": 16126,
+     "id": "ne-han-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/ne-han-part-2-target.glb",
+     "record": 1579,
+     "continues": 1578,
+     "name": "Ne-han",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.89
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.5,
+       "maxCm": 2.3
+      },
+      "receiver": {
+       "meanCm": 1.6,
+       "maxCm": 7.2
+      }
+     }
+    },
+    {
+     "file": 16116,
+     "id": "surfboard-stretch-upper-body-sitting-up-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/sitting-up/surfboard-stretch-upper-body-sitting-up-part-2-target.glb",
+     "record": 1583,
+     "continues": 1582,
+     "name": "Surfboard Stretch",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.9
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 2.4,
+       "maxCm": 6.4
+      },
+      "receiver": {
+       "meanCm": 1.3,
+       "maxCm": 3.2
+      }
+     }
+    },
+    {
+     "file": 16156,
+     "id": "rear-naked-choke-upper-body-kneeling-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/kneeling-all-fours/rear-naked-choke-upper-body-kneeling-part-2-target.glb",
+     "record": 1589,
+     "continues": 1588,
+     "name": "Rear Naked Choke",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       -0.2,
+       0.0,
+       1.2
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.1,
+       "maxCm": 2.7
+      },
+      "receiver": {
+       "meanCm": 1.1,
+       "maxCm": 4.6
+      }
+     }
+    },
+    {
+     "file": 15832,
+     "id": "bow-pin-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/bow-pin-part-2-target.glb",
+     "record": 2103,
+     "continues": 2102,
+     "name": "Bow Pin",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.3
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.9,
+       "maxCm": 9.4
+      },
+      "receiver": {
+       "meanCm": 0,
+       "maxCm": 0.2
+      }
+     }
+    },
+    {
+     "file": 15842,
+     "id": "cocky-pin-special-upper-body-facing-up-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/cocky-pin-special-upper-body-facing-up-part-2-target.glb",
+     "record": 2105,
+     "continues": 2104,
+     "name": "Cocky Pin",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       0.99
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 0.9,
+       "maxCm": 1.5
+      },
+      "receiver": {
+       "meanCm": 0,
+       "maxCm": 0
+      }
+     }
+    },
+    {
+     "file": 15852,
+     "id": "goku-raku-stretch-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/goku-raku-stretch-part-2-target.glb",
+     "record": 2111,
+     "continues": 2110,
+     "name": "Goku-Raku Stretch",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.5,
+       "maxCm": 2.2
+      },
+      "receiver": {
+       "meanCm": 1.2,
+       "maxCm": 3.6
+      }
+     }
+    },
+    {
+     "file": 15882,
+     "id": "ultimate-punching-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-up/ultimate-punching-part-2-target.glb",
+     "record": 2114,
+     "continues": 2113,
+     "name": "Ultimate Punching",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.01,
+       0.0,
+       1.01
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 3.6,
+       "maxCm": 9.9
+      },
+      "receiver": {
+       "meanCm": 1.8,
+       "maxCm": 4.2
+      }
+     }
+    },
+    {
+     "file": 16008,
+     "id": "crippler-crossface-special-upper-body-facing-down-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-down/crippler-crossface-special-upper-body-facing-down-part-2-target.glb",
+     "record": 2118,
+     "continues": 2117,
+     "name": "Crippler Crossface",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.3
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.9,
+       "maxCm": 3.6
+      },
+      "receiver": {
+       "meanCm": 1.5,
+       "maxCm": 6.5
+      }
+     }
+    },
+    {
+     "file": 16028,
+     "id": "recliner-pin-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-down/recliner-pin-part-2-target.glb",
+     "record": 2120,
+     "continues": 2119,
+     "name": "Recliner Pin",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.3
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 0.7,
+       "maxCm": 1.1
+      },
+      "receiver": {
+       "meanCm": 1.2,
+       "maxCm": 2.9
+      }
+     }
+    },
+    {
+     "file": 16018,
+     "id": "rings-of-saturn-part-2-target",
+     "path": "assets/animations/moves/ground/upper-body/facing-down/rings-of-saturn-part-2-target.glb",
+     "record": 2122,
+     "continues": 2121,
+     "name": "Rings of Saturn",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.01,
+       0.0,
+       1.3
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.5,
+       "maxCm": 3.4
+      },
+      "receiver": {
+       "meanCm": 1.3,
+       "maxCm": 5.3
+      }
+     }
+    },
+    {
+     "file": 16363,
+     "id": "figure-4-pin-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/figure-4-pin-part-2-target.glb",
+     "record": 2125,
+     "continues": 2124,
+     "name": "Figure 4 Pin",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.7,
+       "maxCm": 2.8
+      },
+      "receiver": {
+       "meanCm": 1,
+       "maxCm": 2
+      }
+     }
+    },
+    {
+     "file": 16353,
+     "id": "sharpshooter-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/sharpshooter-part-2-target.glb",
+     "record": 2127,
+     "continues": 2126,
+     "name": "Sharpshooter",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 0.8,
+       "maxCm": 2.1
+      },
+      "receiver": {
+       "meanCm": 0.6,
+       "maxCm": 1.6
+      }
+     }
+    },
+    {
+     "file": 16395,
+     "id": "spinning-toe-hold-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/spinning-toe-hold-part-2-target.glb",
+     "record": 2129,
+     "continues": 2128,
+     "name": "Spinning Toe Hold",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.5,
+       "maxCm": 6.5
+      },
+      "receiver": {
+       "meanCm": 1.5,
+       "maxCm": 2.8
+      }
+     }
+    },
+    {
+     "file": 16405,
+     "id": "texas-cloverleaf-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/texas-cloverleaf-part-2-target.glb",
+     "record": 2131,
+     "continues": 2130,
+     "name": "Texas Cloverleaf",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 1.2,
+       "maxCm": 2.2
+      },
+      "receiver": {
+       "meanCm": 1.1,
+       "maxCm": 2.1
+      }
+     }
+    },
+    {
+     "file": 16431,
+     "id": "walls-of-jericho-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-up/walls-of-jericho-part-2-target.glb",
+     "record": 2133,
+     "continues": 2132,
+     "name": "Walls of Jericho",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.5
+      ],
+      "yaw_degrees": 180.0,
+      "rotation_xyzw": [
+       0,
+       1.0,
+       0,
+       0.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 0.7,
+       "maxCm": 1.3
+      },
+      "receiver": {
+       "meanCm": 0.1,
+       "maxCm": 0.5
+      }
+     }
+    },
+    {
+     "file": 16507,
+     "id": "ankle-lock-special-lower-body-facing-down-part-2-target",
+     "path": "assets/animations/moves/ground/lower-body/facing-down/ankle-lock-special-lower-body-facing-down-part-2-target.glb",
+     "record": 2135,
+     "continues": 2134,
+     "name": "Ankle Lock",
+     "previous": {
+      "translation_m": [
+       0,
+       0,
+       0.0
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "raw": {
+       "turn_units": 0,
+       "distance_units": 0
+      },
+      "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+     },
+     "proposed": {
+      "translation_m": [
+       0.0,
+       0.0,
+       1.4
+      ],
+      "yaw_degrees": 0.0,
+      "rotation_xyzw": [
+       0,
+       0.0,
+       0,
+       1.0
+      ],
+      "status": "hypothesis"
+     },
+     "pose_jump_with_rule_cm": {
+      "actor": {
+       "meanCm": 0.5,
+       "maxCm": 1.2
+      },
+      "receiver": {
+       "meanCm": 0.5,
+       "maxCm": 1.9
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "roster-open",
+   "approved": false,
+   "kind": "unchanged",
+   "files": []
+  }
+ ]
+}

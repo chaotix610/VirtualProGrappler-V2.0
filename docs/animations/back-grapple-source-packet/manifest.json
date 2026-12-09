@@ -1,0 +1,109 @@
+{
+ "packet": "back-grapple source packet (the back-hold slice and its chained links)",
+ "reviewed": "2026-11-24",
+ "status": "approved 2026-11-24: the user chose every recommended option, integrated the same day (decision log \u00a730); entries are approved VPG stand-ins (marked UNVERIFIED in code), not recovered source rules",
+ "evidence": "docs/animations/back-grapple-source-packet.md",
+ "entries": [
+  {
+   "id": "file-map-11909-11912",
+   "approval_required": false,
+   "kind": "identity",
+   "change": "Add {file: 11909, clipId: 'lock-up-actor-kind-3'}, {file: 11910, clipId: 'lock-up-target-kind-3'}, {file: 11911, clipId: 'lock-up-actor-kind-9'}, {file: 11912, clipId: 'lock-up-target-kind-9'} to data/animations/animation-file-map.json.",
+   "evidence": "asset.extras.animation_file and the animation's extras.file both equal the file number (analysis_results.json identities). Neither research timing table has a row for any of the four.",
+   "rule_status": "recovered source fact (embedded GLB metadata)"
+  },
+  {
+   "id": "back-hold-placement",
+   "approval_required": true,
+   "kind": "placement",
+   "change": "Back-hold receiver 11910 relative to actor 11909: translation_m [0, 0, 0.47], yaw_degrees 0, rotation_xyzw [0, 0, 0, 1], status 'likely', no raw. Held in src/data/combat/lockup.ts beside the front placement.",
+   "evidence": "53 of the 103 source-placed back moves (all raw 16 units / turn 0) start in the 11909/11910 loop pose. Fitting the loop's receiver so its first pose continues each move's first pose gives x 0 (\u00b11), z 45-53 (median 47), yaw 0 (\u00b12.5), residual 1.9 cm median. The lock-up clips are exported with the receiver's pelvis at z -29, the move clips near +3, so the loop cannot reuse 16/0: at 16/0 every move start moves the receiver 33 cm (median), at 0.47 m 3.6 cm.",
+   "rule_status": "inferred from recovered move placements; the hold's own placement is not recorded in source",
+   "alternative": "raw 16/0 for the loop too: 30.6-40.8 cm receiver jump at every back-move start",
+   "approved": "2026-11-24",
+   "chosen": "recommended option"
+  },
+  {
+   "id": "back-hold-playback",
+   "approval_required": true,
+   "kind": "timing",
+   "change": "11909 and 11910: loop true, rootMotion false, loop period 30 (lockup-fallback timing length 30, end code 1, end turn 0), as for 11905/11906.",
+   "evidence": "Frame 30 matches frame 0 within 1.5 / 2.2 cm (mean 0.9 / 1.4); pelvis wander 3 / 2.2 cm; largest in-clip step 4.2 / 3.9 cm.",
+   "rule_status": "GLB-derived stand-in; no source timing row",
+   "approved": "2026-11-24",
+   "chosen": "recommended option"
+  },
+  {
+   "id": "back-release",
+   "approval_required": true,
+   "kind": "timing+placement",
+   "change": "Back-hold timer expiry or R break-off plays 11911/11912 immediately from the current loop phase, receiver at the hold placement [0, 0, 0.47] m / 0. Timing stand-in (lockup-fallback): length 38, end code 1, rootMotion true, end turns in the research-CSV convention actor +9, receiver -167 (engineYaw gives -9 / +167). Both then go to 48.",
+   "evidence": "Both halves start in the hold pose (0.8 / 2.3 cm mean); the fitted start placement is 0.46 m / 0 (start jumps 1.6 / 3.9 cm). Both end upright (pelvis 89 / 90), 1.50 m apart, the receiver turned to face the grabber. End turns from fitting each final pose to the standing stance 11737 (14 cm mean residual, so about \u00b15 deg).",
+   "rule_status": "evidence-based stand-in; release selection not traced",
+   "alternatives": "11935/11936 (unnamed, 26 updates, ends 62 cm apart, receiver turned about 170 deg; fitted start placement 0.13 m / 7.5 deg); 11933/11934 (kind 13, start jumps 10.3 / 5.2 cm)",
+   "approved": "2026-11-24",
+   "chosen": "recommended option"
+  },
+  {
+   "id": "back-positioning-and-contact",
+   "approval_required": true,
+   "kind": "VPG design",
+   "change": "A grab whose target is outside the front half-plane (the existing back bit) forms the back hold. Contacts reuse the approved band (candidate pelvis 0.56-0.94 m ahead, within 0.3 m of the facing line, ascending player index). Over the six positioning updates the grabber turns to face the receiver and the receiver slides along the line between them to 0.47 m and turns to the grabber's yaw, each member in his own turn.",
+   "evidence": "The grabber's hands reach 63-69 cm ahead of his pelvis on window frames 13-14 / 20-21 (joint-based). No mesh contact test was run for a target with his back turned.",
+   "rule_status": "VPG design stand-in; Blueprint \u00a75.2's radius/reach formula stays untraced",
+   "approved": "2026-11-24",
+   "chosen": "recommended option"
+  },
+  {
+   "id": "back-counter-placements",
+   "approval_required": true,
+   "kind": "placement",
+   "change": "Receiver placement (the grabber, behind) relative to the counter actor (the defender), yaw 0, status 'hypothesis', no raw: 14764 [0, 0, -0.61]; 14768 [0, 0, -0.55]; 14762 [0.01, 0, -0.63]; 14770 [0, 0, -0.62]; 14752 [0, 0, -0.49]; 14766 [0, 0, -0.61]; 14772 [0, 0, -0.53]; 14774 [0, 0, -0.53]. The first four are the preview roster's 84/85.",
+   "evidence": "All eight back counters start in the hold pose with roles swapped (actor vs the hold's front member 0.6-5.5 cm, receiver vs the member behind 0.7-4.5 cm). With the defender keeping his base, each fit yields start jumps of 1.2-7.5 cm (defender) and 1.5-11.1 cm (grabber).",
+   "rule_status": "inferred fit; no source placement for the counters directory",
+   "approved": "2026-11-24",
+   "chosen": "recommended option"
+  },
+  {
+   "id": "back-preload",
+   "approval_required": false,
+   "kind": "loading",
+   "change": "Preload back slots 73-81, 84 and 85 with their hold/pin continuations for the preview roster, plus 11909-11912. Giant 161/162 (17162-17165) stay unloaded and unplaced: no preview wrestler is a giant.",
+   "evidence": "inventory.json: all 59 roster receivers for 73-81 carry raw 16/0 placement; 84/85 need back-counter-placements.",
+   "rule_status": "loading boundary only"
+  },
+  {
+   "id": "chained-back-handoff",
+   "approval_required": true,
+   "kind": "known limitation",
+   "change": "Enable links into 73-80 once the clips are preloaded, with the engine's current handoff. Record the measured pops as a known limitation with the existing t9 swap pops, for renderer blending or a later engine-wide continuity rule.",
+   "evidence": "The six linking reversals end in the hold pose (actor 2.5-4.2 cm, receiver about 10 cm mean, pose only), but the export offsets of their first frames (15-35 cm) are never absorbed into the base, so the link moves the actor 20-48 cm and the receiver 30-70 cm. Keeping the actor's pelvis continuous still leaves the receiver 42-58 cm. The approved t9 swap into the same reversals already moves both members 22-36 cm (choke takedown 6 cm).",
+   "rule_status": "engine behaviour under the approved model; no source for the original's handling",
+   "alternative": "keep slot-77 links stopped with nextSlot until a continuity rule is chosen",
+   "approved": "2026-11-24",
+   "chosen": "recommended option"
+  },
+  {
+   "id": "chained-back-moveset",
+   "approval_required": true,
+   "kind": "rule",
+   "change": "Read the chained back grapple from the moveset owner (the attacker whose derived reversal slot played), performed by the actor (the defender who reversed), as in Blueprint \u00a78's queueLink(mv.actor, mv.owner, link). Reversals.prepareChainedLink currently reads actor.moveset.",
+   "evidence": "Blueprint \u00a78 and MOVE-SYSTEM \u00a76.4 ('retaining the moveset owner'); every preview link into 77 comes from a derived front-reversal slot, whose owner is the attacker.",
+   "rule_status": "spec wording; the original's runtime choice is untraced",
+   "alternative": "keep the performer's own moveset (current code)",
+   "approved": "2026-11-24",
+   "chosen": "recommended option"
+  },
+  {
+   "id": "chained-back-states",
+   "approval_required": true,
+   "kind": "rule",
+   "change": "Play chained back grapples in 95/96 (registered with 85/86's playback and endings) instead of 85/86.",
+   "evidence": "nm-player-states.csv: 95/96 'chained back grapple', entered from the link chain (73-80, random within 4); separate handlers 0x800e9680/0x800e9724 whose differences from 85/86 are not traced. Blueprint \u00a74 lists 95/96 under Engaged.Chained.",
+   "rule_status": "recovered state identities; handler differences untraced",
+   "alternative": "keep 85/86 (current code)",
+   "approved": "2026-11-24",
+   "chosen": "recommended option"
+  }
+ ]
+}

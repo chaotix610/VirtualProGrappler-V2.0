@@ -2,9 +2,10 @@
 
 Implemented for [save-plan](save-file-plan.md) stages S1–S4 and S5-alpha
 ([PERSISTENCE-S4-S5-SPEC.md](PERSISTENCE-S4-S5-SPEC.md)): settings, custom
-arenas, arena recovery drafts, imported texture images, created wrestler
-records and bundled wrestler edits (`wrestlers: 1`), Exhibition Singles match
-progress/unlockables (`progress: 1`) and `.vpg` backups.
+arenas, recovery drafts, imported texture images, Exhibition Singles match
+progress and unlockables (`progress: 1`), created wrestlers and bundled wrestler
+edits (`wrestlers: 1`), and `.vpg` backups. Championship, Survival and live
+mid-match storage are later features.
 
 ## Local database and ownership
 
@@ -13,18 +14,17 @@ Database `vpg-player-data`, IndexedDB upgrade version **2**, has three stores:
 |Store|Key|Contents|
 |---|---|---|
 |`metadata`|`workspace`|Workspace schema version, global revision, active save ID, controls/audio/reminder settings, settings revision and legacy-migration marker|
-|`saves`|Inline `id`|UUID, name, creation/update times, content revision, custom arenas, one arena recovery draft, imported-image library, created wrestlers, bundled wrestler edits, Exhibition progress and unlockables, restore provenance and last backup download request|
+|`saves`|Inline `id`|UUID, name, timestamps, content revision, custom arenas, arena editor recovery draft, imported-image library, Exhibition progress and unlockables, created wrestlers, bundled wrestler edits, restore provenance and last backup download request|
 |`images`|Inline `id`|Image bytes as a `Blob` plus MIME type, dimensions and byte length; added by upgrade version 2|
 
 Records group content by save. There are no secondary indexes; at most 20
-saves with up to 100 custom arenas, 64 imported images, 40 created wrestlers,
-65 bundled wrestler edits, 50 recent Exhibition matches, 200 wrestler record
-keys and 128 unlockables each are supported.
+saves, 100 custom arenas, 64 imported images, 40 created wrestlers, 65 bundled
+wrestler edits, 50 recent Exhibition matches, 200 Exhibition wrestler record
+keys and 128 unlockables per save are supported.
 Upgrading from version 1 creates only the `images` store and keeps existing
-records. Workspace schema version **5** stores progress and wrestler data
-inline on each `SaveRecord` with IndexedDB database version **2**. Loading a
-legacy v1–v4 workspace produces a migrated view. The next successful commit
-writes version 5.
+records. Workspace schema **5** stores progress and both wrestler lists inline
+on each `SaveRecord` in database version **2**. Loading a legacy v1–v4
+workspace produces a migrated view. The next successful commit writes version 5.
 
 Startup obtains the origin's `vpg-player-data-writer` Web Lock for the page's
 lifetime, opens/validates the database and creates the first save if needed.
@@ -37,7 +37,7 @@ The coordinator serializes operations and coalesces settings/draft edits over
 check inside that transaction. Stale writers fail before mutation. The workspace
 is published only after transaction completion. Settings apply immediately in
 memory; failed settings/draft writes stay pending for Retry Saving or export.
-An explicit arena or wrestler save or image import publishes only on commit. Failed/blocked
+An explicit arena Save or image import publishes only on commit. Failed/blocked
 startup never overwrites an existing database; connection invalidation requires
 reload.
 
@@ -95,25 +95,6 @@ committing, an import or restore whose bytes would not fit the browser's
 reported free quota (with 1 MiB headroom) is refused; a quota failure during
 the transaction leaves the library unchanged.
 
-### Created and edited wrestlers (S4)
-
-Each save has a `wrestlers` collection keyed by `caw_<uuid>` and a
-`bundledWrestlerEdits` collection keyed by bundled roster ID. Both use schema
-version 1 and store billing names, up to four compact creator costumes, a
-reference-based combat profile and a moveset donor with sparse overrides.
-The combat profile limits attack and defence to a shared 30-point budget.
-Moveset overrides can clear assignable stored slots or assign an eligible
-base master with actor and receiver animation data. Resolution starts with
-the repaired donor assignments and recomputes fixed, derived and continuation
-slots and capabilities.
-
-`saves.saveWrestler` and `saves.saveBundledWrestlerEdit` upsert records for the
-save selected when the call began. Successful writes advance wrestler and
-save revisions and publish the selected save's roster. `saves.deleteWrestler`
-removes a creation. `saves.revertBundledWrestlerEdit` removes an override so
-the bundled entry can supply its original values. Match history retains the
-recorded IDs and billing names.
-
 ### Exhibition progress and unlockables (S5-alpha)
 
 Authoritative completed production Exhibition Singles results commit through
@@ -144,25 +125,21 @@ provenance grants. `championship` (`null`), `survival` (`null`) and `currency`
 ## Migration and validation
 
 `save-v5.schema.json`, `backup-v4.schema.json`, `wrestler-v1.schema.json`,
-`progress-v1.schema.json`, `unlockables-v1.schema.json`, and arena/control schemas are enforced
-with runtime Ajv 2020. Frozen `save-v1.schema.json`, `save-v2.schema.json`,
-`save-v3.schema.json`, `save-v4.schema.json`, `backup-v1.schema.json`,
-`backup-v2.schema.json`, `backup-v2-controls-v2.schema.json` and
-`backup-v3.schema.json` validate historical data before ordered
+`progress-v1.schema.json`, `unlockables-v1.schema.json`, and arena/control
+schemas are enforced with runtime Ajv 2020. Frozen `save-v1` through `save-v4`,
+`backup-v1` through `backup-v3`, and `backup-v2-controls-v2` validate historical data before ordered
 migration. Semantic validation checks control ownership, stage/piece
 compatibility, texture-slot membership, asset existence, save/arena IDs,
 recovery references, library limits, imported-image references, Exhibition
 progress counter consistency, match rule/result invariants and unlockable
-provenance, wrestler IDs, combat bounds and moveset eligibility. Unsupported
-fields, future workspace versions (`> 5`) and future
+provenance. Unsupported fields, future workspace versions (`> 5`) and future
 backup/component versions fail without mutating local data.
 
 Workspace version 1 migrates to version 2 by adding an empty image library to
 each save. Version 2 migrates to version 3 by preserving the saved control
 profile as P1 and initializing P2–P4 with Standard Gamepad bindings. Version 3
 migrates to version 4 by adding `emptyProgress()` to each save. Version 4
-migrates to version 5 by adding empty created wrestler and bundled edit
-collections. Fresh workspaces
+migrates to version 5 by adding empty `wrestlers` and `bundledWrestlerEdits` lists. Fresh workspaces
 give P1 both Keyboard & Mouse and Standard Gamepad bindings. Device assignments
 belong to the current session and are absent from IndexedDB and portable
 backups.
@@ -178,6 +155,28 @@ A validated `vpg.arenaEditor.draft` session record migrates separately. Bundled
 editing IDs become new copies. The original key is removed only after its
 recovery record commits. Recovery allows incomplete names/IDs while validating
 all renderable resources. It never registers the draft as a playable arena.
+
+### Wrestlers
+
+Stage 1C stores one compact modular AKI look per wrestler with up to four
+costumes. Created records use a `caw_<uuid>` ID. Bundled edits use the creator
+roster slug and can be reverted to the bundled definition. Both record types
+carry an editable combat profile and a donor moveset with sparse overrides.
+Costume fields hold numeric creator selections, and the compiled model and
+hit radii are derived at runtime. [Wave 4 checkpoint](../combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
+
+Wrestler writes use the same serialized coordinator as arenas. The coordinator
+keeps creation identity stable, increments the record revision with each
+committed edit and publishes only the active save’s records. Deletion leaves
+Exhibition history intact. Active created wrestlers retain their individual
+records ahead of deleted wrestlers when the history index reaches its limit.
+Startup, unrelated edits and backup export validate the stored record shape.
+Wrestler edits and restores also load the combat catalog to check profile IDs,
+bundled edit IDs and slot eligibility. If a catalog update invalidates a stored
+override, the save and its records remain accessible. The override needs to be
+repaired before it can be committed, restored or used in a match. A `null`
+override clears the slot. Donor assignments retain reference repairs, and the
+resolver rebuilds fixed, derived and continuation slots after applying overrides.
 
 ## Portable format
 
@@ -197,17 +196,21 @@ use `data/environments/arenas/<id>.json`; the optional recovery record uses
 `assets/images/<sha256>.<png|jpg>`, stored uncompressed. Exhibition progress and
 reserved mode fields live in `state/progress.json` (`progress-v1.schema.json`),
 and unlockables live in `state/unlockables.json` (`unlockables-v1.schema.json`),
-both under `component: "progress"`, `schemaVersion: 1`. Created wrestlers use
-`data/characters/wrestlers/<id>.json` and bundled edits use
-`data/characters/edits/<id>.json`, both under `component: "wrestlers"`,
-`schemaVersion: 1`. Image inventory entries also record ID, MIME type and
-dimensions. Only the selected save is exported.
+both under `component: "progress"`, `schemaVersion: 1`. The `wrestlers` component
+stores created records under `data/characters/wrestlers/<id>.json` and bundled
+edits under `data/characters/edits/<id>.json`. Image inventory entries
+also record ID, MIME type and dimensions. Only the selected save is exported.
 Bundled assets are referenced by their stable resource paths, never copied.
 
-Limits are **80 MiB archive** and **256 files** including the manifest.
-Each arena, image, created wrestler and bundled edit uses a separate entry,
-so export checks the combined file count against 256. JSON entries are at
-most **128 KiB** each in format 4 and **8 MiB** together;
+Limits are **80 MiB archive** and **256 files**, including the manifest. The
+file count applies across all components. The coordinator checks the combined
+count before adding content, including a new recovery draft. If an arena
+commit takes the last file while a draft update is queued, the draft stays
+pending and other writes can proceed. Free a file to save the pending draft.
+Deleting content or editing existing entries can bring an oversized local
+save back within the limit. JSON entries are at most **128 KiB**
+each and **8 MiB** together. Historical formats retain their 192-file and
+64 KiB JSON entry limits. Current and historical formats allow
 image entries at most **4 MiB** each and **64 MiB** together (**72 MiB**
 extracted in all). The format accepts single-disk STORE/DEFLATE ZIPs with ASCII
 JSON paths or content-named image paths, and matching local/central headers.
@@ -223,15 +226,15 @@ Entries extract sequentially. Each image's SHA-256 must equal its name and
 inventory ID, and its header must match the recorded format and dimensions; the
 library and the image files must describe the same bytes one for one. Staging
 then decodes every image in the browser and compares its decoded size before
-offering the restore. Historical format 1, format 2 (`controls: 1` or
-`controls: 2`) and format 3 backups use their frozen manifest schemas and
-64 KiB JSON entry limit. All restore with empty wrestler collections. Format 3
-preserves its progress and unlockables. Format 1 restores with an empty library
-and `emptyProgress()`; format 2 restores with `emptyProgress()`. An opt-in
+offering the restore. Historical format 1, format 2 (`controls: 1`) and format 2
+(`controls: 2`) backups use their frozen manifest schemas (`backup-v1`,
+`backup-v2`, `backup-v2-controls-v2`). Format 3 uses its frozen `backup-v3`
+manifest. All three restore with empty wrestler lists. Format 1 restores with
+an empty image library, and formats 1 and 2 restore with `emptyProgress()`. An opt-in
 global settings restore from format 1 or format 2 (`controls: 1`) keeps the
 archived P1 profile and sets P2–P4 to the Standard Gamepad defaults. Unknown
-format versions (e.g. `formatVersion: 5`) and future/unknown component versions
-(e.g. `progress: 2`, `wrestlers: 2`) are rejected before staging completes.
+format versions such as `formatVersion: 5` and unsupported component versions
+such as `progress: 2` or `wrestlers: 2` fail during staging.
 
 Restore stages all extraction, hashing, decoding, schemas and references before
 opening a write transaction. The default creates and activates a new UUID with
@@ -274,8 +277,7 @@ order, ownership, failed writes/restores, temporary sessions, hostile/corrupt
 archives, image headers, import processing, library rules,
 sharing/deduplication, deletion, quota failure, database upgrade, image backups,
 and S5-alpha Exhibition progress/unlockables validation, idempotent commits,
-ring-buffer/key pruning, wrestler combat conversion, and format v4 round trips.
-`tests/browser/` uses a
+ring-buffer/key pruning and format v3 round trips. `tests/browser/` uses a
 production build and real Chromium IndexedDB/Web Locks/WebGL. Run
 `npm run test:browser` after installing Chromium with
 `npx playwright install chromium`; an existing browser can be selected with

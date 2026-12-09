@@ -101,13 +101,6 @@ export const wrestlerSchemaErrorsText = (errors: typeof createdWrestlerSchema.er
 
 const parts: readonly Part[] = ["head", "body", "arms", "legs", "flying"];
 
-let registeredMovesetValidator: ((moveset: CreatedWrestlerMoveset) => void) | null = null;
-
-/** Registered by `./wrestlers` once combat catalog data is loaded on demand. */
-export function registerWrestlerCombatValidator(validator: (moveset: CreatedWrestlerMoveset) => void): void {
-  registeredMovesetValidator = validator;
-}
-
 export function newWrestlerId(): string {
   return `caw_${crypto.randomUUID()}`;
 }
@@ -125,9 +118,6 @@ function validateUtcDateTime(value: string): void {
 }
 
 export function validateCombatProfileStructure(profile: CreatedWrestlerCombatProfile): void {
-  if (!REFERENCE_PROFILE_IDS.has(profile.baseProfileId)) {
-    throw new Error(`Unknown reference combat profile: ${profile.baseProfileId}`);
-  }
   if (statBudgetTotal(profile) > WRESTLER_LIMITS.maxStatBudget) {
     throw new Error("Wrestler attack and defence exceed the 30-point budget.");
   }
@@ -139,18 +129,11 @@ function validateRecordStructure(record: WrestlerRecordFields): void {
     throw new Error("The active wrestler costume does not exist.");
   }
   validateCombatProfileStructure(record.combatProfile);
-  if (!REFERENCE_PROFILE_IDS.has(record.moveset.donorId)) {
-    throw new Error(`Unknown reference moveset donor: ${record.moveset.donorId}`);
-  }
-  registeredMovesetValidator?.(record.moveset);
 }
 
 export function validateCreatedWrestlerStructure(record: unknown): asserts record is CreatedWrestlerRecord {
   if (!createdWrestlerSchema(record)) {
     throw new Error(`Created wrestler: ${wrestlerSchemaErrorsText(createdWrestlerSchema.errors)}`);
-  }
-  if (BUNDLED_WRESTLER_IDS.has(record.id)) {
-    throw new Error(`Created wrestler id collides with a bundled wrestler: ${record.id}`);
   }
   validateUtcDateTime(record.createdAt);
   validateRecordStructure(record);
@@ -159,9 +142,6 @@ export function validateCreatedWrestlerStructure(record: unknown): asserts recor
 export function validateBundledWrestlerEditStructure(record: unknown): asserts record is BundledWrestlerEditRecord {
   if (!bundledWrestlerEditSchema(record)) {
     throw new Error(`Bundled wrestler edit: ${wrestlerSchemaErrorsText(bundledWrestlerEditSchema.errors)}`);
-  }
-  if (!BUNDLED_WRESTLER_IDS.has(record.id)) {
-    throw new Error(`Unknown bundled wrestler: ${record.id}`);
   }
   validateRecordStructure(record);
 }

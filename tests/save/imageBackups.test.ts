@@ -150,6 +150,8 @@ describe("backups with imported images", () => {
     expect(restored.snapshot.settings.controls).toEqual(defaultPlayerMappings(p1));
     expect(restored.snapshot.save).toEqual(source.save);
     expect(restored.snapshot.save.progress).toEqual(emptyProgress());
+    expect(restored.snapshot.save.wrestlers).toEqual([]);
+    expect(restored.snapshot.save.bundledWrestlerEdits).toEqual([]);
     for (const [id, blob] of source.images) {
       expect(await restored.snapshot.images.get(id)?.arrayBuffer()).toEqual(await blob.arrayBuffer());
     }
@@ -181,6 +183,8 @@ describe("backups with imported images", () => {
     expect(restored.snapshot.settings.controls).toEqual(source.settings.controls);
     expect(restored.snapshot.save).toEqual(source.save);
     expect(restored.snapshot.save.progress).toEqual(emptyProgress());
+    expect(restored.snapshot.save.wrestlers).toEqual([]);
+    expect(restored.snapshot.save.bundledWrestlerEdits).toEqual([]);
     for (const [id, blob] of source.images) {
       expect(await restored.snapshot.images.get(id)?.arrayBuffer()).toEqual(await blob.arrayBuffer());
     }

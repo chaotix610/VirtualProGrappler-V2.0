@@ -266,9 +266,13 @@ describe("combat and animation catalog integrity", () => {
 
   it("has consistent animation paths and existing GLB files", () => {
     const errors: string[] = [];
+    const aliases: Readonly<Record<string, string>> = {
+      "front-turnbuckle-lock-up-actor-11913": "front-special-grapple-11913.glb",
+      "elevated-corner-climb-front-target-12100": "unnamed-12100.glb",
+      "elevated-corner-climb-back-target-12102": "unnamed-12102.glb",
+    };
     for (const animation of animations) {
-      const filename = animation.id === "front-turnbuckle-lock-up-actor-11913"
-        ? "front-special-grapple-11913.glb" : `${animation.id}.glb`;
+      const filename = aliases[animation.id] ?? `${animation.id}.glb`;
       if (animation.filename !== filename) errors.push(`${animation.id}: filename mismatch`);
       if (animation.path !== `${animation.directory}/${animation.filename}`) errors.push(`${animation.id}: path mismatch`);
       if (!animation.directory.startsWith(`${animation.group}/`) &&

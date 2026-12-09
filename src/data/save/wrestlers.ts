@@ -1,12 +1,11 @@
 import moveSlots from "#data/combat/move-slots.json";
-import moves from "#data/combat/moves.json";
-import animations from "#data/animations/animations.json";
+import { isEligibleMasterForSlot } from "../characters/movesetEditor";
 import { combatCatalog } from "../combat/catalog";
 import { resolveMoveset } from "../combat/movesets";
-import { applyWeight, authoredRanges, profiles } from "../combat/profiles";
+import { applyWeight, authoredRanges, profiles, validatedValue } from "../combat/profiles";
 import type { Part, ResolvedMoveset } from "../combat/types";
 import {
-  registerWrestlerCombatValidator,
+  BUNDLED_WRESTLER_IDS,
   validateBundledWrestlerEditStructure,
   validateCombatProfileStructure,
   validateCreatedWrestlerStructure,
@@ -39,20 +38,6 @@ const donorMovesets = new Map(combatCatalog.wrestlers.map(({ profile, moveset })
 const storedSlots = new Map(moveSlots.slots.filter(slot => slot.fill === "stored" && slot.assignable).map(slot => [slot.slot, slot]));
 const parts: readonly Part[] = ["head", "body", "arms", "legs", "flying"];
 
-const slotIdsByMove = new Map(moves.moves.map(move => [move.move_id, move.slot_ids.split(",")]));
-const eligibility = new Map<number, { categories: Set<number>; slotIds: Set<string> }>();
-for (const clip of animations.animations) for (const use of clip.moves ?? []) {
-  let allowed = eligibility.get(use.record);
-  if (!allowed) {
-    allowed = { categories: new Set(), slotIds: new Set() };
-    eligibility.set(use.record, allowed);
-  }
-  allowed.categories.add(use.category_id);
-  for (const id of use.move_ids ?? []) {
-    for (const slotId of slotIdsByMove.get(id) ?? []) allowed.slotIds.add(slotId);
-  }
-}
-
 function validateCombatProfile(profile: CreatedWrestlerCombatProfile) {
   validateCombatProfileStructure(profile);
   const base = referenceProfiles.get(profile.baseProfileId);
@@ -73,42 +58,30 @@ function validateMoveset(moveset: CreatedWrestlerMoveset): ResolvedMoveset {
       !combatCatalog.animationFiles.has(file) || !combatCatalog.timings.has(file))) {
       throw new Error(`Wrestler master ${masterId} is missing usable animation data.`);
     }
-    const allowed = eligibility.get(master.record);
-    if (!allowed || (!slot.nm_categories?.some(category => allowed.categories.has(category)) && !allowed.slotIds.has(slot.slot_id))) {
+    if (!isEligibleMasterForSlot(slot.slot, masterId)) {
       throw new Error(`Wrestler master ${masterId} is ineligible for slot ${slotNumber}.`);
     }
   }
   return donor;
 }
 
-registerWrestlerCombatValidator(validateMoveset);
+/** Check structural records against the current catalog when committing, restoring or selecting for play. */
+export function validateWrestlerCatalog(record: CreatedWrestlerRecord | BundledWrestlerEditRecord): void {
+  if (record.source === "bundled_edit" && !BUNDLED_WRESTLER_IDS.has(record.id)) {
+    throw new Error(`Unknown bundled wrestler: ${record.id}`);
+  }
+  validateCombatProfile(record.combatProfile);
+  validateMoveset(record.moveset);
+}
 
 export function validateCreatedWrestler(record: unknown): asserts record is CreatedWrestlerRecord {
   validateCreatedWrestlerStructure(record);
-  validateCombatProfile(record.combatProfile);
-  validateMoveset(record.moveset);
+  validateWrestlerCatalog(record);
 }
 
 export function validateBundledWrestlerEdit(record: unknown): asserts record is BundledWrestlerEditRecord {
   validateBundledWrestlerEditStructure(record);
-  validateCombatProfile(record.combatProfile);
-  validateMoveset(record.moveset);
-}
-
-export function checkCreatedWrestler(record: unknown): void {
-  validateCreatedWrestler(record);
-}
-
-export function checkBundledWrestlerEdit(record: unknown): void {
-  validateBundledWrestlerEdit(record);
-}
-
-export function checkSaveWrestlers(save: {
-  readonly wrestlers: readonly unknown[];
-  readonly bundledWrestlerEdits: readonly unknown[];
-}): void {
-  for (const wrestler of save.wrestlers) validateCreatedWrestler(wrestler);
-  for (const edit of save.bundledWrestlerEdits) validateBundledWrestlerEdit(edit);
+  validateWrestlerCatalog(record);
 }
 
 /** Both creations and bundled edits can supply the same combat inputs. */
@@ -140,10 +113,7 @@ export function createdWrestlerToProfile(
     (profile.combatFlags.counterCapable ? 0x2000 : 0) |
     (profile.combatFlags.comboStyle ? 0x2 : 0)) >>> 0;
   const weight = applyWeight(parameters, profile.weightLb);
-  authoredRanges.forEach(({ min, max }, index) => {
-    const value = parameters[index];
-    if (!Number.isInteger(value) || value < min || value > max) throw new Error(`Invalid wrestler parameter ${id}/${index}.`);
-  });
+  parameters.forEach((value, index) => validatedValue(value, authoredRanges[index], `${id}/${index}`));
   return Object.freeze({
     id, name: displayName, displayName, shortName,
     rosterIndex: base.rosterIndex, costumeIndices: Object.freeze([0]), movementStyle: profile.movementStyle,

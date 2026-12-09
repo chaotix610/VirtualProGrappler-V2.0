@@ -8,6 +8,18 @@
 import type { Match } from "./Match";
 import type { Wrestler } from "./Wrestler";
 import type { PairedMove } from "./pairedMoves";
+import type { AnimationPlayer } from "./animation";
+
+export type PairBoundaryMode = "shared" | "sides" | "observe";
+export type MotionUpdate = (w: Wrestler, match: Match, boundary?: PairBoundaryMode) => void;
+
+interface BoundarySample {
+  readonly tick: number;
+  readonly actor: AnimationPlayer;
+  readonly receiver: AnimationPlayer;
+  readonly member: Wrestler;
+  readonly solved: boolean;
+}
 
 export type EngagementKind = "grab" | "lockup" | "move" | "whip" | "whipCatch" |
   "pin" | "submission" | "carry" | "counter" | "ground" | "handling" | "apron" |
@@ -22,7 +34,12 @@ export class Engagement {
   };
   readonly reversal = { rolled: false, reversed: false, frontPending: false, swapDone: false };
   pickTimer = 0;
+  corner: number | null = null;
   move:PairedMove|null=null;
+  private boundarySample: BoundarySample | null = null;
+  private boundaryStartTick = -1;
+  /** Diagnostic only. Remaining penetration when a common translation could not fit. */
+  boundaryResidual = 0;
   attacker: Wrestler;
   defender: Wrestler;
 
@@ -33,6 +50,27 @@ export class Engagement {
 
   get actor(): Wrestler { return this.attacker; }
   get receiver(): Wrestler { return this.defender; }
+
+  resetBoundary(startTick = -1): void {
+    this.boundarySample = null;
+    this.boundaryStartTick = startTick;
+    this.boundaryResidual = 0;
+  }
+
+  /** Both players identify the playback revision, even for changes within the same leaves. */
+  boundaryReady(w: Wrestler, tick: number): boolean {
+    const actor = this.actor.body?.animation, receiver = this.receiver.body?.animation;
+    if (!actor || !receiver || tick === this.boundaryStartTick) return false;
+    const first = this.boundarySample;
+    if (first?.tick === tick && first.actor === actor && first.receiver === receiver) {
+      if (first.solved || first.member === w) return false;
+      this.boundarySample = { ...first, solved: true };
+      return true;
+    }
+    this.boundarySample = { tick, actor, receiver, member: w, solved: false };
+    this.boundaryResidual = 0;
+    return false;
+  }
 
   /** Follows Blueprint §2's member turn order. Does not pre-sample the partner's pad. */
   updateMember(wrestler: Wrestler, match: Match): void {

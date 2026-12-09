@@ -7,7 +7,7 @@
  */
 import type { ArenaData } from "../arenas";
 import type { ArenaDraft } from "../arenaDraft";
-import type { PlayerControlMappings } from "../controls";
+import { PLAYER_SLOTS, type PlayerControlMappings } from "../controls";
 import type { AudioSettings } from "../../audio/menuAudio";
 import { PROGRESS_LIMITS, emptyProgress, type ProgressRecord } from "./progress";
 import { WRESTLER_LIMITS, type BundledWrestlerEditRecord, type CreatedWrestlerRecord } from "./wrestlerSchema";
@@ -140,6 +140,13 @@ export const LIMITS = {
   extractedBytes: 72 * MiB,
   ...PROGRESS_LIMITS,
 } as const;
+
+export function backupFileCount(save: SaveRecord): number {
+  // Manifest, audio, preferences, image library, progress and unlockables.
+  const fixedFiles = 6 + PLAYER_SLOTS.length;
+  return fixedFiles + save.arenas.length + save.drafts.length + save.images.length +
+    save.wrestlers.length + save.bundledWrestlerEdits.length;
+}
 
 export function copy<T>(value: T): T { return JSON.parse(JSON.stringify(value)) as T; }
 

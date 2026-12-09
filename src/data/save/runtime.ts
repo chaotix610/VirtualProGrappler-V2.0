@@ -24,6 +24,9 @@ export {
 } from "./wrestlerSchema";
 export { bundledWrestlerEditById, bundledWrestlerEdits, userWrestlerById, userWrestlers } from "../wrestlers";
 
+/** Load profile and moveset tools on demand. */
+export function loadWrestlerTools() { return import("./wrestlers"); }
+
 export const saves = new SaveCoordinator({
   onPublish(workspace) {
     const save = workspace.saves.find((candidate) => candidate.id === workspace.activeSaveId)!;

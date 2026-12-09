@@ -646,6 +646,9 @@ export default defineComponent({
   font-size: 0.84rem;
   letter-spacing: 0.06em;
   line-height: 1.4;
+}
+
+.mapper__banner .mapper__hint {
   flex: 1 1 16rem;
 }
 
@@ -980,9 +983,16 @@ export default defineComponent({
 }
 
 @media (max-width: 440px) {
-  .row { padding-inline: 0.32rem; gap: 0.3rem; overflow-wrap: anywhere; }
+  .row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.12rem 0.32rem;
+    padding-inline: 0.48rem;
+    overflow-wrap: anywhere;
+  }
   .row__icon { width: 1rem; height: 1rem; }
-  .row__key { max-width: 50%; }
+  .row__key { grid-column: 2; max-width: none; text-align: left; font-size: 0.78rem; }
+  .row-item--action .row__label { grid-column: 1 / -1; }
   .slot-controls { grid-template-columns: 1fr; }
 }
 </style>

@@ -23,6 +23,8 @@ interface Climb {
   readonly corner: number;
   readonly apronSide: number | undefined;
   readonly facesIn: boolean;
+  readonly adopted?: boolean;
+  holdSeen?: boolean;
   cancelled: boolean;
   jump: boolean;
   taunt: AttackMove | null;
@@ -54,6 +56,7 @@ interface TurnbuckleOptions {
   readonly geometry: RingGeometry;
   readonly focus: (w: Wrestler, m: Match, cycle: boolean) => void;
   readonly extendGetUp: (w: Wrestler, length: number) => void;
+  readonly synthesizeLying?: (w: Wrestler) => boolean;
   readonly resource: (w: Wrestler, file: number) => boolean;
   readonly startSpecial: (w: Wrestler) => void;
   readonly completeTaunt: (w: Wrestler, move: AttackMove) => void;
@@ -117,6 +120,31 @@ export class Turnbuckle {
     match.setState(w, 10);
     if (b.focus?.posture.lying) this.options.extendGetUp(b.focus, clip.length);
     return true;
+  }
+
+  /**
+   * Package K (PK-C4 / PK-D7): adopt a live top-turnbuckle perch (state 10, step 3,
+   * clip 12092) directly after an elevated corner move/reversal that finishes perched.
+   */
+  adoptPerch(w: Wrestler, match: Match, corner: number, endpoint?: Vec2): void {
+    const b = w.body!, point = this.options.geometry.corners[corner];
+    if (!point) throw new RangeError(`Invalid turnbuckle corner ${corner}`);
+    const outward = unit(point);
+    const anchor = endpoint ?? b.pelvis;
+    b.position.y = MAT_HEIGHT;
+    b.loc.applyCode(4, b.position);
+    b.yaw = bearing(outward) + 180;
+    this.climbs.set(w, {
+      corner, apronSide: undefined, facesIn: true, adopted: true, holdSeen: false,
+      cancelled: false, jump: false, taunt: null, stickLatched: false, perchAge: 0,
+    });
+    this.play(w, PERCH_FILE, true);
+    b.rebasePelvis(anchor);
+    b.previousPosition = { ...b.position };
+    b.previousYaw = b.yaw;
+    b.commitPose(true);
+    w.setEndPosture(9);
+    match.setState(w, 10, 3);
   }
 
   apron(w: Wrestler, match: Match): boolean {
@@ -195,7 +223,11 @@ export class Turnbuckle {
       match.setState(w, 10, 5);
       return;
     }
-    if (climb.jump || !(w.pad.down & HOLD_PERCH) || climb.perchAge >= 150) {
+    if (climb.adopted && (w.pad.down & BUTTON.C_DOWN)) climb.holdSeen = true;
+    const diveTriggered = climb.adopted
+      ? Boolean(w.pad.pressed & (BUTTON.A | BUTTON.B)) || Boolean(climb.holdSeen && !(w.pad.down & HOLD_PERCH))
+      : !(w.pad.down & HOLD_PERCH);
+    if (climb.jump || diveTriggered || climb.perchAge >= 150) {
       climb.jump = true;
       const target = b.focus, move = this.flyingMove(w, target);
       if (!target || !move) { this.climbDown(w, match, climb); return; }
@@ -285,8 +317,9 @@ export class Turnbuckle {
     if (!player.done || !dive.landed) return;
     // UNVERIFIED: Package H inc 2 D11, hold an open-ended clip's last pose
     // until code-driven descent reaches the landing surface.
-    const endCode = dive.flightEnd === 255 ? 20 : player.clip.endCode;
-    b.yaw += player.clip.endTurn;
+    const open = dive.flightEnd === 255;
+    const endCode = open ? 20 : player.clip.endCode;
+    if (!open || !this.options.synthesizeLying?.(w)) b.yaw += player.clip.endTurn;
     w.setEndPosture(endCode);
     if (!dive.hit) this.options.diveMiss(w, dive.move, w.posture.lying);
     match.setState(w, endState(endCode));

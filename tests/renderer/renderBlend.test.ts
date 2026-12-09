@@ -2,11 +2,15 @@ import { readFile } from "node:fs/promises";
 import { FreeCamera, NullEngine, Quaternion, Scene, Vector3, VertexBuffer } from "@babylonjs/core";
 import { beforeAll, describe, expect, it } from "vitest";
 import { clipDefinition } from "@/data/combat/animations";
+import { combatCatalog } from "@/data/combat/catalog";
 import { numericClip } from "@/data/combat/clips";
 import { jointNames, jointParents } from "@/data/combat/skeleton";
+import { loadStrikeClips } from "@/data/combat/strikeClips";
 import { AnimationPlayer, type AnimationClip } from "@/game/combat/animation";
+import { availableAttack } from "@/game/combat/attackSelection";
 import { Body } from "@/game/combat/body";
 import { angleDifference, heading } from "@/game/combat/geometry";
+import { Match } from "@/game/combat/Match";
 import { Wrestler } from "@/game/combat/Wrestler";
 import {
   CombatCharacterRig,
@@ -20,6 +24,7 @@ import {
   swingTwistY,
 } from "@/renderer/CombatCharacterRig";
 import { CombatCharacterViews } from "@/renderer/CombatCharacterViews";
+import { StrikePreview } from "@/ui/combat/strikePreview";
 
 const readAsset = (path: string) => readFile(new URL(`../../${path}`, import.meta.url));
 
@@ -561,6 +566,71 @@ describe("DEV-06 render-only cross-clip pose blending", () => {
       engine.dispose();
     }
   });
+
+  it.each([[13540, 12877, 1], [15023, 12521, 8]])(
+    "blends the engine's resolved %i -> %i switch", async (outgoing, incoming, maxPelvisAngle) => {
+      const roster = combatCatalog.wrestlers.slice(0, 2);
+      const clips = await loadStrikeClips(roster.map(w => w.moveset), combatCatalog,
+        async path => Uint8Array.from(await readAsset(path)).buffer);
+      if (outgoing === 13540) await clips.load([13539, 13540]);
+      const preview = new StrikePreview(clips, () => Array(19).fill(15), file => combatCatalog.clip(file).placement!);
+      const match = new Match({ seed: 42n, states: preview.motion.states, animation: preview.motion });
+      const [rock, austin] = roster.map((w, index) => match.addWrestler({
+        ...w, regions: preview.regions,
+        body: {
+          position: { x: index ? 69.35645 : 0, y: 90, z: index ? 110.77122 : 0 },
+          yaw: index ? -116.41728 : 90, speed: 2, movementStyle: 0,
+        },
+      }));
+      preview.motion.initializeFocus(match);
+      const body = (outgoing === 13540 ? austin : rock).body!;
+      if (outgoing === 13540) {
+        preview.combat.counters.moves.start(rock, 60, rock, austin, match, 85, 86, undefined, "move");
+        while (austin.frame < 72 && match.tick < 75) match.update();
+        expect(austin.frame).toBe(72);
+      } else {
+        const hold = availableAttack(rock.moveset!, 312, combatCatalog)!;
+        expect(preview.mat.startSubmission(rock, hold, austin, rock, match)).not.toBeNull();
+      }
+      expect(body.animation!.clip.file).toBe(outgoing);
+
+      const { engine, scene } = makeScene();
+      const container = await loadCharacterContainer(scene, await readAsset("assets/characters/models/steve_austin.glb"), true);
+      const blended = CombatCharacterRig.instantiate(container, 0);
+      const reference = CombatCharacterRig.instantiate(container, 1);
+      reference.setBlendTicks(0);
+      try {
+        while (body.animation!.clip.file === outgoing && match.tick < 77) {
+          blended.applyPose(body, 1, match.tick);
+          reference.applyPose(body, 1, match.tick);
+          match.update();
+        }
+        expect(body.animation!.clip.file).toBe(incoming);
+        const from = Quaternion.FromArray([...body.previousPoseChannels!.pelvisRotation]);
+        const to = Quaternion.FromArray([...body.poseChannels!.pelvisRotation]);
+        expect(quaternionAngleDeg(to.multiply(from.conjugate()))).toBeLessThan(maxPelvisAngle);
+        blended.applyPose(body, 0.5, match.tick);
+        reference.applyPose(body, 0.5, match.tick);
+        expect(blended.isBlending).toBe(true);
+        const blendJoints = worldJoints(blended), referenceJoints = worldJoints(reference);
+        expect(Vector3.Distance(blendJoints[0], referenceJoints[0])).toBeLessThan(1e-6);
+        expect(maxJointDist(blendJoints, referenceJoints)).toBeGreaterThan(0.001);
+        for (let update = 0; update < 2; update++) {
+          match.update();
+          blended.applyPose(body, 1, match.tick);
+          reference.applyPose(body, 1, match.tick);
+        }
+        expect(blended.isBlending).toBe(false);
+        expect(maxJointDist(worldJoints(blended), worldJoints(reference))).toBeLessThan(1e-6);
+      } finally {
+        blended.dispose();
+        reference.dispose();
+        container.dispose();
+        scene.dispose();
+        engine.dispose();
+      }
+    },
+  );
 
   it("composes chained switches smoothly with zero pop at re-entry (13093 -> 12519 -> 11737, BLEND-D8)", async () => {
     const { engine, scene } = makeScene();

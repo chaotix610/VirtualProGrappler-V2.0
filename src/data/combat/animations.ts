@@ -74,6 +74,15 @@ const recoveryFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn
   [12520,{length:30,endCode:46,endTurn:0}],[12521,{length:30,endCode:47,endTurn:0}],
   [12220,{length:30,endCode:2,endTurn:-110}],[12245,{length:24,endCode:2,endTurn:0}],
 ]);
+// UNVERIFIED: elevated-corner-whip-packet §6 PK-D1/D2/D8/D9, baked half-frame
+// clocks for the paired climbs, corner whip start and approved block outcome.
+const packageKFallbacks = new Map<number, {length:number;endCode:number}>([
+  [11991,{length:34,endCode:0}],[11992,{length:34,endCode:0}],
+  [11993,{length:98,endCode:1}],[11994,{length:98,endCode:1}],
+  [12099,{length:80,endCode:0}],[12100,{length:80,endCode:0}],
+  [12101,{length:112,endCode:0}],[12102,{length:112,endCode:0}],
+]);
+export const packageKFiles:readonly number[]=Object.freeze([...packageKFallbacks.keys()]);
 // UNVERIFIED: Package H inc 2. GLB played half-frames, with kind 5's endings
 // from its sample-identical records 717/718. Turns below use engine yaw.
 const ringPositionFallbacks = new Map<number, {length:number;endCode:number;endTurn?:number}>([
@@ -84,6 +93,7 @@ const ringPositionFallbacks = new Map<number, {length:number;endCode:number;endT
   [11983,{length:25,endCode:1,endTurn:180}],[11984,{length:17,endCode:12}],
   [12074,{length:64,endCode:1}],[12075,{length:64,endCode:10}],
   [12076,{length:44,endCode:10}],[12081,{length:28,endCode:21,endTurn:-155}],
+  ...packageKFallbacks,
 ]);
 // UNVERIFIED: Package H inc 1 inferred surface transition.
 const engineLocationCodes: ReadonlyMap<number, number> = new Map([
@@ -111,7 +121,8 @@ const packageGMatFallbacks:ReadonlyMap<number,MatFallback>=new Map([
   [12262,{length:36,endCode:2}],[12263,{length:13,endCode:46}],
   [12266,{length:14,endCode:0}],[12267,{length:14,endCode:0}],
   [12268,{length:30,endCode:0}],[12269,{length:30,endCode:0}],
-  [12270,{length:30,endCode:46}],[12271,{length:30,endCode:46}],
+  // UNVERIFIED: BLEND-D9-CONTINUITY-TRIAGE.md §2.2 D9-D3, engine yaw in radians.
+  [12270,{length:30,endCode:46,endTurn:139.92188*DEGREES}],[12271,{length:30,endCode:46}],
   [12272,{length:58,endCode:2}],[12273,{length:58,endCode:46}],
   [12276,{length:18,endCode:0}],[12277,{length:18,endCode:0}],
   [12278,{length:30,endCode:0}],[12279,{length:30,endCode:0}],
@@ -119,7 +130,8 @@ const packageGMatFallbacks:ReadonlyMap<number,MatFallback>=new Map([
   [12282,{length:45,endCode:2,endTurn:-Math.PI/2}],[12283,{length:26,endCode:46}],
   [12286,{length:20,endCode:0}],[12287,{length:20,endCode:0}],
   [12288,{length:30,endCode:0}],[12289,{length:30,endCode:0}],
-  [12290,{length:27,endCode:46}],[12291,{length:27,endCode:46}],
+  // UNVERIFIED: BLEND-D9-CONTINUITY-TRIAGE.md §2.2 D9-D3.
+  [12290,{length:27,endCode:46,endTurn:-137.64157*DEGREES}],[12291,{length:27,endCode:46}],
   [12292,{length:58,endCode:2}],[12293,{length:36,endCode:46}],
 ]);
 // UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1 (identified by motion). Ground drag

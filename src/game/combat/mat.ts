@@ -12,7 +12,7 @@ import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
 import { wallPush, wallSphere } from "./collision";
 import type { CombatCondition } from "./condition";
-import type { Engagement, EngagementKind } from "./Engagement";
+import type { Engagement, EngagementKind, MotionUpdate } from "./Engagement";
 import { distance, heading, rotate } from "./geometry";
 import type { Vec2, Vec3, Wall } from "./geometry";
 import { BUTTON } from "./input/buttons";
@@ -218,7 +218,8 @@ export interface MatOptions {
   readonly onNextSlot?: (slot: number | null) => void;
   readonly onDefeat?: (outcome: MatDefeat, match: Match) => void;
   readonly missing?: (w: Wrestler, gap: MatGap, match: Match) => void;
-  readonly afterUpdate?: (w: Wrestler, match: Match) => void;
+  readonly afterUpdate?: MotionUpdate;
+  readonly synthesizeLying?: (w: Wrestler) => boolean;
 }
 
 interface ActiveRelease {
@@ -1046,7 +1047,8 @@ export class Mat {
 
     if (active.entering) {
       if (!active.entryComplete[index]) active.entryComplete[index] = this.advanceOnce(w);
-      this.options.afterUpdate?.(w, match);
+      else this.snapshotMotion(w);
+      this.options.afterUpdate?.(w, match, "shared");
       if (active.entryComplete[0] && active.entryComplete[1] && active.lastTick.every(tick => tick === match.tick)) {
         active.entering = false;
         this.play(active.actor, active.actorPlayback);
@@ -1073,7 +1075,7 @@ export class Mat {
 
     if (active.defeated) {
       this.advanceLoop(w);
-      this.options.afterUpdate?.(w, match);
+      this.options.afterUpdate?.(w, match, "sides");
       return;
     }
 
@@ -1096,7 +1098,7 @@ export class Mat {
           this.options.onHoldDamage?.(active.actor, active.receiver, record, match);
         }
       }
-      this.options.afterUpdate?.(w, match);
+      this.options.afterUpdate?.(w, match, "shared");
       return;
     }
 
@@ -1109,6 +1111,7 @@ export class Mat {
       return;
     }
 
+    this.options.afterUpdate?.(w, match, "shared");
     if (this.options.pinAllowed && !this.options.pinAllowed(active.actor, active.receiver, match)) {
       active.pendingRelease = "release";
       this.tryBeginRelease(pair, "release", false, match, r => { active.releasing = r; }, () => { active.finished = true; });
@@ -1125,7 +1128,6 @@ export class Mat {
 
     if (count === 3) {
       this.recordDefeat("pinfall", active.actor, active.receiver, pair, match, () => { active.defeated = true; });
-      this.options.afterUpdate?.(w, match);
       return;
     }
 
@@ -1141,7 +1143,6 @@ export class Mat {
       this.tryBeginRelease(pair, "kickOut", false, match, r => { active.releasing = r; }, () => { active.finished = true; });
       return;
     }
-    this.options.afterUpdate?.(w, match);
   }
 
   private updateSubmission(w: Wrestler, match: Match): void {
@@ -1183,7 +1184,7 @@ export class Mat {
 
     if (active.defeated) {
       this.advanceLoop(w);
-      this.options.afterUpdate?.(w, match);
+      this.options.afterUpdate?.(w, match, "sides");
       return;
     }
 
@@ -1217,7 +1218,7 @@ export class Mat {
           }
         }
       }
-      this.options.afterUpdate?.(w, match);
+      this.options.afterUpdate?.(w, match, active.defeated || active.pendingRelease ? "sides" : "shared");
       return;
     }
 
@@ -1249,6 +1250,7 @@ export class Mat {
       return;
     }
 
+    this.options.afterUpdate?.(w, match, "shared");
     const stepped = stepSubmissionTimer(active.timer, {
       tick: match.tick,
       pressed: w.pad.pressed,
@@ -1266,7 +1268,6 @@ export class Mat {
       );
       return;
     }
-    this.options.afterUpdate?.(w, match);
   }
 
   private updateGround(w: Wrestler, match: Match): void {
@@ -1327,8 +1328,8 @@ export class Mat {
       active.complete[index] = true;
     } else if (!active.complete[index]) {
       if (this.advanceOnce(w)) active.complete[index] = true;
-    }
-    this.options.afterUpdate?.(w, match);
+    } else this.snapshotMotion(w);
+    this.options.afterUpdate?.(w, match, "shared");
 
     // The receiver's pose may loop, but their final reversal input still
     // belongs to the kneeling window before the move is selected.
@@ -1375,8 +1376,9 @@ export class Mat {
 
   private updateDrag(w: Wrestler, index: 0 | 1, active: ActiveGroundGrapple, match: Match): void {
     const drag = active.drag!;
-    if (!drag.complete[index] && this.advanceOnce(w)) drag.complete[index] = true;
-    this.options.afterUpdate?.(w, match);
+    if (!drag.complete[index]) drag.complete[index] = this.advanceOnce(w);
+    else this.snapshotMotion(w);
+    this.options.afterUpdate?.(w, match, "observe");
     // Phase changes happen only when both clips have ended on the same update:
     // the entry end or a loop wrap. A let-go never starts mid-cycle.
     if (!drag.complete[0] || !drag.complete[1] || !active.lastTick.every(tick => tick === match.tick)) return;
@@ -1623,24 +1625,13 @@ export class Mat {
     active.lastTick[index] = match.tick;
     this.processedAt.set(w, match.tick);
 
-    if (!active.complete[index]) {
-      const b = w.body!, animation = b.animation!;
-      b.previousPosition = { ...b.position };
-      b.previousYaw = b.yaw;
-      const delta = rotate(animation.advance(), b.yaw);
-      b.position.x += delta.x;
-      b.position.z += delta.z;
-      w.frame = animation.frame;
-      if (animation.done) {
-        active.complete[index] = true;
-        b.yaw += animation.clip.endTurn;
-        b.loc.applyCode(animation.clip.locationCode ?? 0, b.position);
-        w.setEndPosture(animation.clip.endCode);
-      }
-    }
-    this.options.afterUpdate?.(w, match);
-    if (active.complete[0] && active.complete[1]) {
+    if (!active.complete[index]) active.complete[index] = this.advanceOnce(w);
+    else this.snapshotMotion(w);
+    this.options.afterUpdate?.(w, match, "shared");
+    if (active.complete[0] && active.complete[1] && active.lastTick.every(tick => tick === match.tick)) {
       active.finished = true;
+      this.applyEnding(active.actor);
+      this.applyEnding(active.receiver);
       normalizeUnpairedPosture(active.actor, STATE.BACK_TO_STANCE);
       const faceDown = !active.initialPosture.faceDown;
       const posture = active.receiver.posture;
@@ -1659,6 +1650,7 @@ export class Mat {
     setReleasing: (release: ActiveRelease) => void,
     markFinished: () => void,
   ): boolean {
+    pair.resetBoundary();
     const plan = this.options.releasePlayback(pair, reason, match);
     if (!plan) {
       this.reportGap(pair.receiver, releaseGap(reason), match);
@@ -1670,6 +1662,9 @@ export class Mat {
       if (afterSubmission) this.options.condition.markAfterSubmission(pair.receiver);
       normalizeUnpairedPosture(pair.actor, plan.actorState);
       normalizeUnpairedPosture(pair.receiver, plan.receiverState);
+      if (plan.receiverState === STATE.LYING && (pair.kind === "submission" || pair.receiver.state === STATE.PIN_HOLD_RECEIVER)) {
+        this.options.synthesizeLying?.(pair.receiver);
+      }
       match.release(pair, plan.actorState, plan.receiverState);
       return true;
     }
@@ -1706,18 +1701,15 @@ export class Mat {
   ): void {
     if (release.lastTick[index] === match.tick) return;
     release.lastTick[index] = match.tick;
-    if (!release.complete[index] && this.advanceOnce(w)) {
-      release.complete[index] = true;
-      const clip = w.body!.animation!.clip;
-      w.body!.yaw += clip.endTurn;
-      w.body!.loc.applyCode(clip.locationCode ?? 0, w.body!.position);
-      w.setEndPosture(clip.endCode);
-    }
-    this.options.afterUpdate?.(w, match);
+    if (!release.complete[index]) release.complete[index] = this.advanceOnce(w);
+    else this.snapshotMotion(w);
+    this.options.afterUpdate?.(w, match, "shared");
     // The shorter clip can finish earlier. Both wrestlers must consume their
     // paired turn before entering recovery so neither can skip state 49.
     if (release.complete[0] && release.complete[1] && release.lastTick.every(tick => tick === match.tick)) {
       markFinished();
+      this.applyEnding(pair.actor);
+      this.applyEnding(pair.receiver);
       const actorState = release.plan.actorState ?? endState(pair.actor.body!.animation!.clip.endCode);
       const receiverState = release.plan.receiverState ?? endState(pair.receiver.body!.animation!.clip.endCode);
       if (afterSubmission) this.options.condition.markAfterSubmission(pair.receiver);
@@ -1751,11 +1743,11 @@ export class Mat {
 
   private touchesRingRopes(w: Wrestler): boolean {
     const b = w.body, walls = this.options.walls;
-    if (!b || !walls || !(b.loc.bits & LOCATION.RING)) return false;
+    if (!b || !walls || b.loc.bits !== LOCATION.RING) return false;
     const sphere = wallSphere(b.position, b.joints, 0);
     return walls.some(wall =>
       Boolean(wall.location & LOCATION.RING)
-      && (b.loc.touched.includes(wall.id) || wallPush(sphere, wall) !== null),
+      && wallPush(sphere, wall) !== null,
     );
   }
 
@@ -1860,8 +1852,7 @@ export class Mat {
 
   private advanceLoop(w: Wrestler): void {
     const b = w.body!, player = b.animation!;
-    b.previousPosition = { ...b.position };
-    b.previousYaw = b.yaw;
+    this.snapshotMotion(w);
     const delta = rotate(player.advance(), b.yaw);
     b.position.x += delta.x;
     b.position.z += delta.z;
@@ -1871,13 +1862,25 @@ export class Mat {
 
   private advanceOnce(w: Wrestler): boolean {
     const b = w.body!, player = b.animation!;
-    b.previousPosition = { ...b.position };
-    b.previousYaw = b.yaw;
+    this.snapshotMotion(w);
     const delta = rotate(player.advance(), b.yaw);
     b.position.x += delta.x;
     b.position.z += delta.z;
     w.frame = player.frame;
     return player.done;
+  }
+
+  private snapshotMotion(w: Wrestler): void {
+    const b = w.body!;
+    b.previousPosition = { ...b.position };
+    b.previousYaw = b.yaw;
+  }
+
+  private applyEnding(w: Wrestler): void {
+    const b = w.body!, clip = b.animation!.clip;
+    b.yaw += clip.endTurn;
+    b.loc.applyCode(clip.locationCode ?? 0, b.position);
+    w.setEndPosture(clip.endCode);
   }
 
   private clearPairGaps(a: Wrestler, b: Wrestler): void {

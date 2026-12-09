@@ -13,15 +13,15 @@ import schema from "../../data/schemas/animation-file-map.schema.json";
 import catalog from "../../data/animations/animations.json";
 import { clipDefinition, clipGap, clipLoader, loadLocomotionClips, locomotionFiles } from "../../src/data/combat/animations";
 import { researchCsv } from "../../src/data/combat/researchCsv";
-import { AnimationPlayer } from "../../src/game/combat/animation";
-import type { ClipLibrary } from "../../src/game/combat/animation";
+import { AnimationPlayer, multiplyQuaternion } from "../../src/game/combat/animation";
+import type { ClipLibrary, PoseQuaternion } from "../../src/game/combat/animation";
 import { numericClip } from "../../src/data/combat/clips";
 import { Locomotion } from "../../src/game/combat/locomotion";
 import { Match } from "../../src/game/combat/Match";
 import { movementData, ringGeometry } from "../../src/data/combat/movement";
 import { VirtualPad } from "../../src/game/VirtualController";
 import { wallSphere } from "../../src/game/combat/collision";
-import { angleDifference, bearing, rotate, type Vec3 } from "../../src/game/combat/geometry";
+import { angleDifference, bearing, DEGREES, rotate, type Vec3 } from "../../src/game/combat/geometry";
 
 let clips: ClipLibrary;
 const readClip = async (path: string): Promise<ArrayBuffer> => {
@@ -42,6 +42,28 @@ function facing(joints: readonly Vec3[], yaw = 0): number {
 }
 
 describe("locomotion animation data boundary", () => {
+  it.each([
+    [12270, 139.92188, 139.92, 0],
+    [12290, -137.64157, 137.64, 1.18],
+  ])("uses the audited engine turn for pin kick-out %i into face-up recovery", async (file, turn, before, after) => {
+    const definition = clipDefinition(file);
+    expect(definition).toMatchObject({ endCode: 46, timingSource: "mat-fallback" });
+    expect(definition.endTurn).toBeCloseTo(turn, 8);
+
+    const [pin, recovery] = await Promise.all([loadClip(file), loadClip(12520)]);
+    const endpoint = pin.localChannels![Math.min(pin.length, pin.playedHalfFrames)].rotations[0];
+    const lying = recovery.localChannels![0].rotations[0];
+    const distanceToEndpoint = (rotation: PoseQuaternion) => {
+      const dot = endpoint.reduce((sum, value, index) => sum + value * rotation[index], 0);
+      const normalizedDot = Math.abs(dot) / (Math.hypot(...endpoint) * Math.hypot(...rotation));
+      return 2 * Math.acos(Math.min(1, normalizedDot)) / DEGREES;
+    };
+    const halfYaw = pin.endTurn * DEGREES / 2;
+    const turned = multiplyQuaternion([0, Math.sin(halfYaw), 0, Math.cos(halfYaw)], lying);
+    expect(distanceToEndpoint(lying)).toBeCloseTo(before, 2);
+    expect(distanceToEndpoint(turned)).toBeCloseTo(after, 2);
+  });
+
   it("verifies the grab/lock-up, grapple-defense and kneel file identities against both embedded GLB source fields",async()=>{
     for(const [file,id] of [
       [11858,"countering-a-grapple-attempt-11858"],

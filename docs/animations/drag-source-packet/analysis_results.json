@@ -1,0 +1,2584 @@
+{
+ "generated": "2026-11-25",
+ "pool": [
+  "assets/animations/unidentified",
+  "assets/animations/shared/ground/dragging"
+ ],
+ "scannedFiles": 1835,
+ "lyingTravellers": [
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-12142.glb",
+   "samples": 45,
+   "lyingShare": 0.76,
+   "travelCm": {
+    "net": 196,
+    "max": 196
+   },
+   "poseSeamCm": 105.9,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 20
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 101.1
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-12141.glb",
+   "samples": 45,
+   "lyingShare": 0.73,
+   "travelCm": {
+    "net": 188,
+    "max": 188
+   },
+   "poseSeamCm": 105.1,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 19.3
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 101.9
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-14657.glb",
+   "samples": 25,
+   "lyingShare": 0.84,
+   "travelCm": {
+    "net": 109,
+    "max": 109
+   },
+   "poseSeamCm": 53,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 52.7
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 1
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-14146.glb",
+   "samples": 29,
+   "lyingShare": 0.83,
+   "travelCm": {
+    "net": 103.7,
+    "max": 103.7
+   },
+   "poseSeamCm": 75.4,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 61.3
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 55.1
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-14118.glb",
+   "samples": 31,
+   "lyingShare": 0.84,
+   "travelCm": {
+    "net": 102,
+    "max": 102
+   },
+   "poseSeamCm": 45.1,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 44.3
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 52.8
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-12630.glb",
+   "samples": 31,
+   "lyingShare": 0.71,
+   "travelCm": {
+    "net": 93,
+    "max": 98
+   },
+   "poseSeamCm": 101.3,
+   "first": {
+    "pose": "stance",
+    "meanCm": 15.1
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 0.2
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-13602.glb",
+   "samples": 31,
+   "lyingShare": 0.81,
+   "travelCm": {
+    "net": 96,
+    "max": 96
+   },
+   "poseSeamCm": 66.6,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 39.1
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 52.5
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-13606.glb",
+   "samples": 31,
+   "lyingShare": 0.81,
+   "travelCm": {
+    "net": 96,
+    "max": 96
+   },
+   "poseSeamCm": 66.6,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 39.1
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 52.5
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-14593.glb",
+   "samples": 31,
+   "lyingShare": 0.81,
+   "travelCm": {
+    "net": 96,
+    "max": 96
+   },
+   "poseSeamCm": 66.6,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 60.6
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 52.4
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-14597.glb",
+   "samples": 31,
+   "lyingShare": 0.81,
+   "travelCm": {
+    "net": 96,
+    "max": 96
+   },
+   "poseSeamCm": 66.6,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 60.6
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 52.4
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-15807.glb",
+   "samples": 27,
+   "lyingShare": 0.85,
+   "travelCm": {
+    "net": 95.1,
+    "max": 95.1
+   },
+   "poseSeamCm": 64.5,
+   "first": {
+    "pose": "stance",
+    "meanCm": 61.5
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 38.5
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-12264.glb",
+   "samples": 30,
+   "lyingShare": 0.77,
+   "travelCm": {
+    "net": 92,
+    "max": 92
+   },
+   "poseSeamCm": 56.5,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 38.5
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 38.6
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-14150.glb",
+   "samples": 41,
+   "lyingShare": 0.88,
+   "travelCm": {
+    "net": 90.6,
+    "max": 90.6
+   },
+   "poseSeamCm": 76,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 61.3
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 52.7
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-14238.glb",
+   "samples": 25,
+   "lyingShare": 0.8,
+   "travelCm": {
+    "net": 87,
+    "max": 87
+   },
+   "poseSeamCm": 41.7,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 41.1
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 26.1
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-14242.glb",
+   "samples": 19,
+   "lyingShare": 0.74,
+   "travelCm": {
+    "net": 87,
+    "max": 87
+   },
+   "poseSeamCm": 41.7,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 41.4
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 26.1
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-13591.glb",
+   "samples": 31,
+   "lyingShare": 0.71,
+   "travelCm": {
+    "net": 76,
+    "max": 76
+   },
+   "poseSeamCm": 61,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 50
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 35
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-13595.glb",
+   "samples": 31,
+   "lyingShare": 0.71,
+   "travelCm": {
+    "net": 76,
+    "max": 76
+   },
+   "poseSeamCm": 61,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 50
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 35
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-14343.glb",
+   "samples": 25,
+   "lyingShare": 0.88,
+   "travelCm": {
+    "net": 72.8,
+    "max": 72.8
+   },
+   "poseSeamCm": 56.9,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 60.9
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 30.3
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-14347.glb",
+   "samples": 31,
+   "lyingShare": 0.9,
+   "travelCm": {
+    "net": 72.8,
+    "max": 72.8
+   },
+   "poseSeamCm": 56.8,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 60.9
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 30.2
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-13822.glb",
+   "samples": 59,
+   "lyingShare": 0.95,
+   "travelCm": {
+    "net": 72,
+    "max": 72
+   },
+   "poseSeamCm": 44.5,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 21.9
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 37.8
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-13826.glb",
+   "samples": 59,
+   "lyingShare": 0.95,
+   "travelCm": {
+    "net": 72,
+    "max": 72
+   },
+   "poseSeamCm": 44.5,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 21.9
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 37.8
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-15864.glb",
+   "samples": 59,
+   "lyingShare": 0.95,
+   "travelCm": {
+    "net": 72,
+    "max": 72
+   },
+   "poseSeamCm": 44.5,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 21.9
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 37.8
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-15868.glb",
+   "samples": 59,
+   "lyingShare": 0.95,
+   "travelCm": {
+    "net": 72,
+    "max": 72
+   },
+   "poseSeamCm": 44.5,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 21.9
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 37.8
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-12284.glb",
+   "samples": 29,
+   "lyingShare": 0.83,
+   "travelCm": {
+    "net": 70.1,
+    "max": 70.1
+   },
+   "poseSeamCm": 54.4,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 49.8
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 14
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-14265.glb",
+   "samples": 31,
+   "lyingShare": 0.74,
+   "travelCm": {
+    "net": 67.1,
+    "max": 67.1
+   },
+   "poseSeamCm": 54.8,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 54.5
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 0.5
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-14261.glb",
+   "samples": 27,
+   "lyingShare": 0.74,
+   "travelCm": {
+    "net": 66.2,
+    "max": 66.2
+   },
+   "poseSeamCm": 53.5,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 53.2
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 0.5
+   }
+  },
+  {
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-2-step-2.glb",
+   "samples": 27,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 63,
+    "max": 63
+   },
+   "poseSeamCm": 1,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 27.7
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 26.9
+   }
+  },
+  {
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-4-step-2.glb",
+   "samples": 27,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 63,
+    "max": 63
+   },
+   "poseSeamCm": 1,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 25.3
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 25
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-16051.glb",
+   "samples": 21,
+   "lyingShare": 0.9,
+   "travelCm": {
+    "net": 62.8,
+    "max": 62.8
+   },
+   "poseSeamCm": 43.8,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 40.8
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 47.8
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-16388.glb",
+   "samples": 21,
+   "lyingShare": 0.9,
+   "travelCm": {
+    "net": 62.8,
+    "max": 62.8
+   },
+   "poseSeamCm": 43.8,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 40.8
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 47.8
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-13932.glb",
+   "samples": 55,
+   "lyingShare": 0.78,
+   "travelCm": {
+    "net": 61.1,
+    "max": 62.1
+   },
+   "poseSeamCm": 51,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 53
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 49
+   }
+  },
+  {
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-3-step-2.glb",
+   "samples": 27,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 62,
+    "max": 62
+   },
+   "poseSeamCm": 0.4,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 25.2
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 25.2
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-16314.glb",
+   "samples": 19,
+   "lyingShare": 0.79,
+   "travelCm": {
+    "net": 60.4,
+    "max": 60.4
+   },
+   "poseSeamCm": 41.7,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 47.3
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 14.8
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-15763.glb",
+   "samples": 25,
+   "lyingShare": 0.88,
+   "travelCm": {
+    "net": 58.1,
+    "max": 58.1
+   },
+   "poseSeamCm": 37.3,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 41.6
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 52.6
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-16328.glb",
+   "samples": 35,
+   "lyingShare": 0.89,
+   "travelCm": {
+    "net": 56.5,
+    "max": 56.5
+   },
+   "poseSeamCm": 50.6,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 45.9
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 50.5
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-16023.glb",
+   "samples": 21,
+   "lyingShare": 0.81,
+   "travelCm": {
+    "net": 56.3,
+    "max": 56.3
+   },
+   "poseSeamCm": 50.1,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 51.1
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 2
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-16308.glb",
+   "samples": 21,
+   "lyingShare": 0.86,
+   "travelCm": {
+    "net": 54,
+    "max": 54
+   },
+   "poseSeamCm": 40,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 19.5
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 37.9
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-16347.glb",
+   "samples": 89,
+   "lyingShare": 0.89,
+   "travelCm": {
+    "net": 53,
+    "max": 53
+   },
+   "poseSeamCm": 46,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 53.3
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 26
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-16467.glb",
+   "samples": 87,
+   "lyingShare": 0.89,
+   "travelCm": {
+    "net": 53,
+    "max": 53
+   },
+   "poseSeamCm": 48.1,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 26.6
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 44.4
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/identical-to-known/ducking-dodge-15335-target.glb",
+   "samples": 23,
+   "lyingShare": 0.74,
+   "travelCm": {
+    "net": 48.3,
+    "max": 48.7
+   },
+   "poseSeamCm": 81,
+   "first": {
+    "pose": "stance",
+    "meanCm": 63.6
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 40.5
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-14262.glb",
+   "samples": 27,
+   "lyingShare": 0.96,
+   "travelCm": {
+    "net": 45,
+    "max": 45
+   },
+   "poseSeamCm": 28.1,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 52.9
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 51.9
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/identical-to-known/ducking-dodge-15097-target.glb",
+   "samples": 17,
+   "lyingShare": 0.88,
+   "travelCm": {
+    "net": 41.2,
+    "max": 44.4
+   },
+   "poseSeamCm": 54.5,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 53.9
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 4.5
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-12986.glb",
+   "samples": 19,
+   "lyingShare": 0.74,
+   "travelCm": {
+    "net": 43.3,
+    "max": 43.3
+   },
+   "poseSeamCm": 61.3,
+   "first": {
+    "pose": "stance",
+    "meanCm": 53
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 38.6
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-12945.glb",
+   "samples": 21,
+   "lyingShare": 0.76,
+   "travelCm": {
+    "net": 43.2,
+    "max": 43.2
+   },
+   "poseSeamCm": 68.8,
+   "first": {
+    "pose": "bent",
+    "meanCm": 18
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 20.6
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-12692.glb",
+   "samples": 59,
+   "lyingShare": 0.93,
+   "travelCm": {
+    "net": 43,
+    "max": 43
+   },
+   "poseSeamCm": 33.4,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 29.3
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 43.1
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-13699.glb",
+   "samples": 31,
+   "lyingShare": 0.87,
+   "travelCm": {
+    "net": 40.6,
+    "max": 40.6
+   },
+   "poseSeamCm": 51,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 58.7
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 29.4
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-13703.glb",
+   "samples": 31,
+   "lyingShare": 0.87,
+   "travelCm": {
+    "net": 40.6,
+    "max": 40.6
+   },
+   "poseSeamCm": 51,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 58.7
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 29.4
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-13709.glb",
+   "samples": 31,
+   "lyingShare": 0.87,
+   "travelCm": {
+    "net": 40.6,
+    "max": 40.6
+   },
+   "poseSeamCm": 51,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 47.1
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 29.7
+   }
+  },
+  {
+   "path": "assets/animations/unidentified/unnamed/unnamed-13713.glb",
+   "samples": 31,
+   "lyingShare": 0.87,
+   "travelCm": {
+    "net": 40.6,
+    "max": 40.6
+   },
+   "poseSeamCm": 51,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 47.1
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 29.7
+   }
+  }
+ ],
+ "draggedLoops": [
+  {
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-2-step-2.glb",
+   "samples": 27,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 63,
+    "max": 63
+   },
+   "poseSeamCm": 1,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 27.7
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 26.9
+   }
+  },
+  {
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-4-step-2.glb",
+   "samples": 27,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 63,
+    "max": 63
+   },
+   "poseSeamCm": 1,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 25.3
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 25
+   }
+  },
+  {
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-3-step-2.glb",
+   "samples": 27,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 62,
+    "max": 62
+   },
+   "poseSeamCm": 0.4,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 25.2
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 25.2
+   }
+  }
+ ],
+ "block": [
+  {
+   "file": 12326,
+   "path": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-1-step-1.glb",
+   "samples": 23,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 0,
+    "max": 18
+   },
+   "poseSeamCm": 12.1,
+   "first": {
+    "pose": "bent",
+    "meanCm": 1.6
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 12.6
+   }
+  },
+  {
+   "file": 12327,
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-1-step-1.glb",
+   "samples": 23,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 0,
+    "max": 0
+   },
+   "poseSeamCm": 25.2,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 0.2
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 25.3
+   }
+  },
+  {
+   "file": 12328,
+   "path": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-1-step-2.glb",
+   "samples": 27,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 62,
+    "max": 62
+   },
+   "poseSeamCm": 1.1,
+   "first": {
+    "pose": "bent",
+    "meanCm": 12.5
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 12.1
+   }
+  },
+  {
+   "file": 12329,
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-1-step-2.glb",
+   "samples": 27,
+   "lyingShare": 0.67,
+   "travelCm": {
+    "net": 63,
+    "max": 63
+   },
+   "poseSeamCm": 0.8,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 26.4
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 26.4
+   }
+  },
+  {
+   "file": 12330,
+   "path": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-1-step-3.glb",
+   "samples": 11,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 0,
+    "max": 3
+   },
+   "poseSeamCm": 12.4,
+   "first": {
+    "pose": "bent",
+    "meanCm": 12.6
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 2.1
+   }
+  },
+  {
+   "file": 12331,
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-1-step-3.glb",
+   "samples": 11,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 0,
+    "max": 0
+   },
+   "poseSeamCm": 26.1,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 26.2
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 0.2
+   }
+  },
+  {
+   "file": 12332,
+   "path": "assets/animations/unidentified/unnamed/unnamed-12332.glb",
+   "samples": 11,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 0,
+    "max": 3
+   },
+   "poseSeamCm": 12.4,
+   "first": {
+    "pose": "bent",
+    "meanCm": 12.6
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 2.1
+   }
+  },
+  {
+   "file": 12333,
+   "path": "assets/animations/unidentified/unnamed/unnamed-12333.glb",
+   "samples": 9,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 0,
+    "max": 0
+   },
+   "poseSeamCm": 26.1,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 26.2
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 0.2
+   }
+  },
+  {
+   "file": 12334,
+   "path": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-2-step-1.glb",
+   "samples": 23,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 9,
+    "max": 13
+   },
+   "poseSeamCm": 15.4,
+   "first": {
+    "pose": "bent",
+    "meanCm": 1.5
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 15.6
+   }
+  },
+  {
+   "file": 12335,
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-2-step-1.glb",
+   "samples": 23,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 0,
+    "max": 0
+   },
+   "poseSeamCm": 26.4,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 0.2
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 26.5
+   }
+  },
+  {
+   "file": 12336,
+   "path": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-2-step-2.glb",
+   "samples": 27,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 62,
+    "max": 62
+   },
+   "poseSeamCm": 1.3,
+   "first": {
+    "pose": "bent",
+    "meanCm": 15
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 14.7
+   }
+  },
+  {
+   "file": 12337,
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-2-step-2.glb",
+   "samples": 27,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 63,
+    "max": 63
+   },
+   "poseSeamCm": 1,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 27.7
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 26.9
+   }
+  },
+  {
+   "file": 12338,
+   "path": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-2-step-3.glb",
+   "samples": 11,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 6,
+    "max": 6
+   },
+   "poseSeamCm": 16.1,
+   "first": {
+    "pose": "bent",
+    "meanCm": 15.5
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 1.9
+   }
+  },
+  {
+   "file": 12339,
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-2-step-3.glb",
+   "samples": 11,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 7,
+    "max": 7
+   },
+   "poseSeamCm": 27.8,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 27.9
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 0.2
+   }
+  },
+  {
+   "file": 12340,
+   "path": "assets/animations/unidentified/unnamed/unnamed-12340.glb",
+   "samples": 11,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 6,
+    "max": 6
+   },
+   "poseSeamCm": 16.1,
+   "first": {
+    "pose": "bent",
+    "meanCm": 15.5
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 1.9
+   }
+  },
+  {
+   "file": 12341,
+   "path": "assets/animations/unidentified/unnamed/unnamed-12341.glb",
+   "samples": 9,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 7,
+    "max": 7
+   },
+   "poseSeamCm": 26.7,
+   "first": {
+    "pose": "lyingFaceUp",
+    "meanCm": 26.8
+   },
+   "last": {
+    "pose": "lyingFaceUp",
+    "meanCm": 0.2
+   }
+  },
+  {
+   "file": 12342,
+   "path": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-3-step-1.glb",
+   "samples": 23,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 0,
+    "max": 18
+   },
+   "poseSeamCm": 12.6,
+   "first": {
+    "pose": "bent",
+    "meanCm": 1.6
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 13.1
+   }
+  },
+  {
+   "file": 12343,
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-3-step-1.glb",
+   "samples": 23,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 0,
+    "max": 0
+   },
+   "poseSeamCm": 25.1,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 0.8
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 24.6
+   }
+  },
+  {
+   "file": 12344,
+   "path": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-3-step-2.glb",
+   "samples": 27,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 63,
+    "max": 63
+   },
+   "poseSeamCm": 0.8,
+   "first": {
+    "pose": "bent",
+    "meanCm": 12.7
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 12.9
+   }
+  },
+  {
+   "file": 12345,
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-3-step-2.glb",
+   "samples": 27,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 62,
+    "max": 62
+   },
+   "poseSeamCm": 0.4,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 25.2
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 25.2
+   }
+  },
+  {
+   "file": 12346,
+   "path": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-3-step-3.glb",
+   "samples": 11,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 0,
+    "max": 2
+   },
+   "poseSeamCm": 12.8,
+   "first": {
+    "pose": "bent",
+    "meanCm": 13
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 2.1
+   }
+  },
+  {
+   "file": 12347,
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-3-step-3.glb",
+   "samples": 11,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 0,
+    "max": 0
+   },
+   "poseSeamCm": 25.8,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 25.3
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 0.8
+   }
+  },
+  {
+   "file": 12348,
+   "path": "assets/animations/unidentified/unnamed/unnamed-12348.glb",
+   "samples": 11,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 0,
+    "max": 2
+   },
+   "poseSeamCm": 12.8,
+   "first": {
+    "pose": "bent",
+    "meanCm": 13
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 2.1
+   }
+  },
+  {
+   "file": 12349,
+   "path": "assets/animations/unidentified/unnamed/unnamed-12349.glb",
+   "samples": 9,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 0,
+    "max": 0
+   },
+   "poseSeamCm": 25.8,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 25.3
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 0.8
+   }
+  },
+  {
+   "file": 12350,
+   "path": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-4-step-1.glb",
+   "samples": 23,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 9,
+    "max": 13
+   },
+   "poseSeamCm": 15.4,
+   "first": {
+    "pose": "bent",
+    "meanCm": 1.5
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 15.6
+   }
+  },
+  {
+   "file": 12351,
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-4-step-1.glb",
+   "samples": 23,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 0,
+    "max": 0
+   },
+   "poseSeamCm": 24.8,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 1.1
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 24.4
+   }
+  },
+  {
+   "file": 12352,
+   "path": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-4-step-2.glb",
+   "samples": 27,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 62,
+    "max": 62
+   },
+   "poseSeamCm": 1.2,
+   "first": {
+    "pose": "bent",
+    "meanCm": 15
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 14.8
+   }
+  },
+  {
+   "file": 12353,
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-4-step-2.glb",
+   "samples": 27,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 63,
+    "max": 63
+   },
+   "poseSeamCm": 1,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 25.3
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 25
+   }
+  },
+  {
+   "file": 12354,
+   "path": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-4-step-3.glb",
+   "samples": 11,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 5,
+    "max": 5
+   },
+   "poseSeamCm": 16.1,
+   "first": {
+    "pose": "bent",
+    "meanCm": 15.5
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 2.1
+   }
+  },
+  {
+   "file": 12355,
+   "path": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-4-step-3.glb",
+   "samples": 11,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 5,
+    "max": 5
+   },
+   "poseSeamCm": 25.2,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 24.7
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 0.8
+   }
+  },
+  {
+   "file": 12356,
+   "path": "assets/animations/unidentified/unnamed/unnamed-12356.glb",
+   "samples": 11,
+   "lyingShare": 0,
+   "travelCm": {
+    "net": 5,
+    "max": 5
+   },
+   "poseSeamCm": 16.1,
+   "first": {
+    "pose": "bent",
+    "meanCm": 15.5
+   },
+   "last": {
+    "pose": "bent",
+    "meanCm": 2.1
+   }
+  },
+  {
+   "file": 12357,
+   "path": "assets/animations/unidentified/unnamed/unnamed-12357.glb",
+   "samples": 9,
+   "lyingShare": 1,
+   "travelCm": {
+    "net": 5,
+    "max": 5
+   },
+   "poseSeamCm": 25.2,
+   "first": {
+    "pose": "lyingFaceDown",
+    "meanCm": 24.7
+   },
+   "last": {
+    "pose": "lyingFaceDown",
+    "meanCm": 0.8
+   }
+  }
+ ],
+ "groups": {
+  "faceUpHead": {
+   "files": {
+    "entry": {
+     "actor": 12326,
+     "receiver": 12327,
+     "actorPath": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-1-step-1.glb",
+     "receiverPath": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-1-step-1.glb"
+    },
+    "loop": {
+     "actor": 12328,
+     "receiver": 12329,
+     "actorPath": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-1-step-2.glb",
+     "receiverPath": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-1-step-2.glb"
+    },
+    "letGo": {
+     "actor": 12330,
+     "receiver": 12331,
+     "actorPath": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-1-step-3.glb",
+     "receiverPath": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-1-step-3.glb"
+    },
+    "shortVariant": {
+     "actor": 12332,
+     "receiver": 12333,
+     "actorPath": "assets/animations/unidentified/unnamed/unnamed-12332.glb",
+     "receiverPath": "assets/animations/unidentified/unnamed/unnamed-12333.glb"
+    }
+   },
+   "gripFitFreeYaw": [
+    {
+     "hand": "left-hand",
+     "joint": "left-hand",
+     "yaw": 355,
+     "translationCm": [
+      2,
+      -5,
+      133
+     ],
+     "residualCm": 3.2
+    },
+    {
+     "hand": "right-hand",
+     "joint": "left-hand",
+     "yaw": 355,
+     "translationCm": [
+      -13,
+      -6,
+      131
+     ],
+     "residualCm": 3.2
+    },
+    {
+     "hand": "right-hand",
+     "joint": "left-hand",
+     "yaw": 350,
+     "translationCm": [
+      -22,
+      -6,
+      131
+     ],
+     "residualCm": 3.3
+    },
+    {
+     "hand": "left-hand",
+     "joint": "left-forearm",
+     "yaw": 355,
+     "translationCm": [
+      -4,
+      5,
+      115
+     ],
+     "residualCm": 3.4
+    },
+    {
+     "hand": "left-hand",
+     "joint": "left-hand",
+     "yaw": 0,
+     "translationCm": [
+      11,
+      -5,
+      133
+     ],
+     "residualCm": 3.5
+    }
+   ],
+   "gripFitAlignedYaw": [
+    {
+     "hand": "left-hand",
+     "joint": "left-hand",
+     "yaw": 0,
+     "translationCm": [
+      11,
+      -5,
+      133
+     ],
+     "residualCm": 3.5
+    },
+    {
+     "hand": "left-hand",
+     "joint": "left-forearm",
+     "yaw": 0,
+     "translationCm": [
+      4,
+      5,
+      115
+     ],
+     "residualCm": 3.5
+    },
+    {
+     "hand": "left-hand",
+     "joint": "neck",
+     "yaw": 0,
+     "translationCm": [
+      6,
+      45,
+      114
+     ],
+     "residualCm": 3.6
+    },
+    {
+     "hand": "right-hand",
+     "joint": "left-hand",
+     "yaw": 0,
+     "translationCm": [
+      -4,
+      -6,
+      131
+     ],
+     "residualCm": 3.8
+    },
+    {
+     "hand": "left-hand",
+     "joint": "right-upper-arm",
+     "yaw": 0,
+     "translationCm": [
+      20,
+      61,
+      119
+     ],
+     "residualCm": 4.2
+    }
+   ],
+   "chain": {
+    "actor": {
+     "samples": {
+      "entry": 23,
+      "loop": 27,
+      "letGo": 11,
+      "shortVariant": 11
+     },
+     "freeToEntryStartPoseCm": 3.2,
+     "entryEndToLoopStartCm": {
+      "pose": 2.4,
+      "absolute": 2.7
+     },
+     "loopTravelCm": [
+      0,
+      -62
+     ],
+     "loopWrapWithTravelCm": 1.1,
+     "letGoAuthoredAt": "loop start",
+     "letGoPopFromLoopFramePoseCm": {
+      "atWrap": 1.2,
+      "worst": 20.1,
+      "perFrame": [
+       1.2,
+       3.3,
+       5.4,
+       7.7,
+       9.9,
+       12.3,
+       14.8,
+       15.8,
+       16.8,
+       17.2,
+       17.6,
+       18,
+       18.5,
+       18.9,
+       19.3,
+       19.7,
+       20.1,
+       18.1,
+       16.2,
+       14.5,
+       13,
+       11.1,
+       9.2,
+       7.2,
+       5.2,
+       3.3
+      ]
+     },
+     "letGoEndToFreePoseCm": 1.9,
+     "shortVariantVsLetGo": {
+      "sameSamples": true,
+      "meanAbsoluteCm": 0
+     }
+    },
+    "receiver": {
+     "samples": {
+      "entry": 23,
+      "loop": 27,
+      "letGo": 11,
+      "shortVariant": 9
+     },
+     "freeToEntryStartPoseCm": 0.2,
+     "entryEndToLoopStartCm": {
+      "pose": 1.4,
+      "absolute": 2.2
+     },
+     "loopTravelCm": [
+      0,
+      -63
+     ],
+     "loopWrapWithTravelCm": 0.8,
+     "letGoAuthoredAt": "loop start",
+     "letGoPopFromLoopFramePoseCm": {
+      "atWrap": 0.6,
+      "worst": 11.8,
+      "perFrame": [
+       0.6,
+       1.4,
+       2.4,
+       3.2,
+       4,
+       4.9,
+       5.8,
+       6.5,
+       7.2,
+       7.8,
+       8.3,
+       8.9,
+       9.5,
+       10.1,
+       10.7,
+       11.3,
+       11.8,
+       10.8,
+       9.8,
+       8.5,
+       7.3,
+       6.3,
+       5.2,
+       4,
+       2.9,
+       1.8
+      ]
+     },
+     "letGoEndToFreePoseCm": 0.2,
+     "shortVariantVsLetGo": {
+      "sameSamples": false,
+      "meanAbsoluteCm": 64.1
+     }
+    }
+   }
+  },
+  "faceUpFeet": {
+   "files": {
+    "entry": {
+     "actor": 12334,
+     "receiver": 12335,
+     "actorPath": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-2-step-1.glb",
+     "receiverPath": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-2-step-1.glb"
+    },
+    "loop": {
+     "actor": 12336,
+     "receiver": 12337,
+     "actorPath": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-2-step-2.glb",
+     "receiverPath": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-2-step-2.glb"
+    },
+    "letGo": {
+     "actor": 12338,
+     "receiver": 12339,
+     "actorPath": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-2-step-3.glb",
+     "receiverPath": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-2-step-3.glb"
+    },
+    "shortVariant": {
+     "actor": 12340,
+     "receiver": 12341,
+     "actorPath": "assets/animations/unidentified/unnamed/unnamed-12340.glb",
+     "receiverPath": "assets/animations/unidentified/unnamed/unnamed-12341.glb"
+    }
+   },
+   "gripFitFreeYaw": [
+    {
+     "hand": "left-hand",
+     "joint": "right-foot",
+     "yaw": 175,
+     "translationCm": [
+      -4,
+      9,
+      135
+     ],
+     "residualCm": 2.7
+    },
+    {
+     "hand": "right-hand",
+     "joint": "right-foot",
+     "yaw": 175,
+     "translationCm": [
+      -19,
+      10,
+      134
+     ],
+     "residualCm": 2.7
+    },
+    {
+     "hand": "right-hand",
+     "joint": "right-foot",
+     "yaw": 180,
+     "translationCm": [
+      -11,
+      10,
+      135
+     ],
+     "residualCm": 2.7
+    },
+    {
+     "hand": "left-hand",
+     "joint": "right-foot",
+     "yaw": 180,
+     "translationCm": [
+      5,
+      9,
+      136
+     ],
+     "residualCm": 2.8
+    },
+    {
+     "hand": "left-hand",
+     "joint": "right-foot",
+     "yaw": 170,
+     "translationCm": [
+      -13,
+      9,
+      134
+     ],
+     "residualCm": 3.5
+    }
+   ],
+   "gripFitAlignedYaw": [
+    {
+     "hand": "right-hand",
+     "joint": "right-foot",
+     "yaw": 180,
+     "translationCm": [
+      -11,
+      10,
+      135
+     ],
+     "residualCm": 2.7
+    },
+    {
+     "hand": "left-hand",
+     "joint": "right-foot",
+     "yaw": 180,
+     "translationCm": [
+      5,
+      9,
+      136
+     ],
+     "residualCm": 2.8
+    },
+    {
+     "hand": "right-hand",
+     "joint": "right-lower-leg",
+     "yaw": 180,
+     "translationCm": [
+      -14,
+      29,
+      97
+     ],
+     "residualCm": 5.5
+    },
+    {
+     "hand": "left-hand",
+     "joint": "right-lower-leg",
+     "yaw": 180,
+     "translationCm": [
+      2,
+      29,
+      98
+     ],
+     "residualCm": 5.9
+    },
+    {
+     "hand": "left-hand",
+     "joint": "left-lower-leg",
+     "yaw": 180,
+     "translationCm": [
+      25,
+      18,
+      76
+     ],
+     "residualCm": 8.2
+    }
+   ],
+   "chain": {
+    "actor": {
+     "samples": {
+      "entry": 23,
+      "loop": 27,
+      "letGo": 11,
+      "shortVariant": 11
+     },
+     "freeToEntryStartPoseCm": 2.9,
+     "entryEndToLoopStartCm": {
+      "pose": 1.8,
+      "absolute": 1.8
+     },
+     "loopTravelCm": [
+      0,
+      -62
+     ],
+     "loopWrapWithTravelCm": 1.3,
+     "letGoAuthoredAt": "loop end",
+     "letGoPopFromLoopFramePoseCm": {
+      "atWrap": 1.4,
+      "worst": 23,
+      "perFrame": [
+       1.4,
+       3.5,
+       5.8,
+       8.1,
+       10.4,
+       12.9,
+       15.4,
+       17.6,
+       19.7,
+       20.1,
+       20.6,
+       21,
+       21.4,
+       21.6,
+       21.8,
+       22.3,
+       23,
+       21.4,
+       19.9,
+       17.1,
+       14.3,
+       12,
+       10,
+       8,
+       5.9,
+       3.8
+      ]
+     },
+     "letGoEndToFreePoseCm": 2,
+     "shortVariantVsLetGo": {
+      "sameSamples": true,
+      "meanAbsoluteCm": 0
+     }
+    },
+    "receiver": {
+     "samples": {
+      "entry": 23,
+      "loop": 27,
+      "letGo": 11,
+      "shortVariant": 9
+     },
+     "freeToEntryStartPoseCm": 0.2,
+     "entryEndToLoopStartCm": {
+      "pose": 2,
+      "absolute": 2.4
+     },
+     "loopTravelCm": [
+      0,
+      63
+     ],
+     "loopWrapWithTravelCm": 1,
+     "letGoAuthoredAt": "loop end",
+     "letGoPopFromLoopFramePoseCm": {
+      "atWrap": 1.6,
+      "worst": 30.7,
+      "perFrame": [
+       1.6,
+       3.6,
+       5.8,
+       8.2,
+       10.6,
+       12.9,
+       15.2,
+       17.4,
+       19.7,
+       20.8,
+       22.1,
+       22.8,
+       24.1,
+       25.5,
+       27.2,
+       28.8,
+       30.7,
+       28.8,
+       26.9,
+       23.6,
+       20.3,
+       16.7,
+       13.2,
+       10.2,
+       7.3,
+       4.5
+      ]
+     },
+     "letGoEndToFreePoseCm": 0.2,
+     "shortVariantVsLetGo": {
+      "sameSamples": false,
+      "meanAbsoluteCm": 4.4
+     }
+    }
+   }
+  },
+  "faceDownHead": {
+   "files": {
+    "entry": {
+     "actor": 12342,
+     "receiver": 12343,
+     "actorPath": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-3-step-1.glb",
+     "receiverPath": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-3-step-1.glb"
+    },
+    "loop": {
+     "actor": 12344,
+     "receiver": 12345,
+     "actorPath": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-3-step-2.glb",
+     "receiverPath": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-3-step-2.glb"
+    },
+    "letGo": {
+     "actor": 12346,
+     "receiver": 12347,
+     "actorPath": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-3-step-3.glb",
+     "receiverPath": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-3-step-3.glb"
+    },
+    "shortVariant": {
+     "actor": 12348,
+     "receiver": 12349,
+     "actorPath": "assets/animations/unidentified/unnamed/unnamed-12348.glb",
+     "receiverPath": "assets/animations/unidentified/unnamed/unnamed-12349.glb"
+    }
+   },
+   "gripFitFreeYaw": [
+    {
+     "hand": "left-hand",
+     "joint": "right-forearm",
+     "yaw": 180,
+     "translationCm": [
+      4,
+      2,
+      126
+     ],
+     "residualCm": 2
+    },
+    {
+     "hand": "left-hand",
+     "joint": "right-forearm",
+     "yaw": 185,
+     "translationCm": [
+      13,
+      2,
+      126
+     ],
+     "residualCm": 2.2
+    },
+    {
+     "hand": "left-hand",
+     "joint": "upper-body",
+     "yaw": 180,
+     "translationCm": [
+      9,
+      38,
+      99
+     ],
+     "residualCm": 2.9
+    },
+    {
+     "hand": "left-hand",
+     "joint": "right-forearm",
+     "yaw": 175,
+     "translationCm": [
+      -4,
+      2,
+      126
+     ],
+     "residualCm": 2.9
+    },
+    {
+     "hand": "left-hand",
+     "joint": "right-hand",
+     "yaw": 180,
+     "translationCm": [
+      10,
+      -19,
+      124
+     ],
+     "residualCm": 2.9
+    }
+   ],
+   "gripFitAlignedYaw": [
+    {
+     "hand": "left-hand",
+     "joint": "right-forearm",
+     "yaw": 180,
+     "translationCm": [
+      4,
+      2,
+      126
+     ],
+     "residualCm": 2
+    },
+    {
+     "hand": "left-hand",
+     "joint": "upper-body",
+     "yaw": 180,
+     "translationCm": [
+      9,
+      38,
+      99
+     ],
+     "residualCm": 2.9
+    },
+    {
+     "hand": "left-hand",
+     "joint": "right-hand",
+     "yaw": 180,
+     "translationCm": [
+      10,
+      -19,
+      124
+     ],
+     "residualCm": 2.9
+    },
+    {
+     "hand": "left-hand",
+     "joint": "right-upper-arm",
+     "yaw": 180,
+     "translationCm": [
+      -4,
+      27,
+      121
+     ],
+     "residualCm": 2.9
+    },
+    {
+     "hand": "left-hand",
+     "joint": "lower-abdomen",
+     "yaw": 180,
+     "translationCm": [
+      6,
+      43,
+      88
+     ],
+     "residualCm": 3
+    }
+   ],
+   "chain": {
+    "actor": {
+     "samples": {
+      "entry": 23,
+      "loop": 27,
+      "letGo": 11,
+      "shortVariant": 11
+     },
+     "freeToEntryStartPoseCm": 3.2,
+     "entryEndToLoopStartCm": {
+      "pose": 1.7,
+      "absolute": 2.1
+     },
+     "loopTravelCm": [
+      0,
+      -63
+     ],
+     "loopWrapWithTravelCm": 0.8,
+     "letGoAuthoredAt": "loop start",
+     "letGoPopFromLoopFramePoseCm": {
+      "atWrap": 0.6,
+      "worst": 18.6,
+      "perFrame": [
+       0.6,
+       2.2,
+       3.9,
+       5.4,
+       7,
+       8.5,
+       10.1,
+       11.7,
+       13.5,
+       15.3,
+       17.2,
+       17.7,
+       18.3,
+       18.5,
+       18.6,
+       17.4,
+       16.2,
+       15,
+       13.9,
+       12.7,
+       11.6,
+       9.8,
+       8.1,
+       6.2,
+       4.4,
+       2.6
+      ]
+     },
+     "letGoEndToFreePoseCm": 1.9,
+     "shortVariantVsLetGo": {
+      "sameSamples": true,
+      "meanAbsoluteCm": 0
+     }
+    },
+    "receiver": {
+     "samples": {
+      "entry": 23,
+      "loop": 27,
+      "letGo": 11,
+      "shortVariant": 9
+     },
+     "freeToEntryStartPoseCm": 0.8,
+     "entryEndToLoopStartCm": {
+      "pose": 1.8,
+      "absolute": 2.9
+     },
+     "loopTravelCm": [
+      0,
+      62
+     ],
+     "loopWrapWithTravelCm": 0.4,
+     "letGoAuthoredAt": "loop start",
+     "letGoPopFromLoopFramePoseCm": {
+      "atWrap": 1.2,
+      "worst": 15.3,
+      "perFrame": [
+       1.2,
+       2.2,
+       3.5,
+       4.3,
+       5.3,
+       6.3,
+       7.4,
+       8.5,
+       9.5,
+       10.4,
+       11.2,
+       12.1,
+       13,
+       14.2,
+       15.3,
+       14.2,
+       13.2,
+       12,
+       11,
+       9.6,
+       8.2,
+       7,
+       5.9,
+       4.7,
+       3.6,
+       2.3
+      ]
+     },
+     "letGoEndToFreePoseCm": 0.8,
+     "shortVariantVsLetGo": {
+      "sameSamples": false,
+      "meanAbsoluteCm": 64.8
+     }
+    }
+   }
+  },
+  "faceDownFeet": {
+   "files": {
+    "entry": {
+     "actor": 12350,
+     "receiver": 12351,
+     "actorPath": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-4-step-1.glb",
+     "receiverPath": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-4-step-1.glb"
+    },
+    "loop": {
+     "actor": 12352,
+     "receiver": 12353,
+     "actorPath": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-4-step-2.glb",
+     "receiverPath": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-4-step-2.glb"
+    },
+    "letGo": {
+     "actor": 12354,
+     "receiver": 12355,
+     "actorPath": "assets/animations/shared/ground/dragging/dragging-a-downed-target-approach-4-step-3.glb",
+     "receiverPath": "assets/animations/shared/ground/dragging/being-dragged-on-the-mat-approach-4-step-3.glb"
+    },
+    "shortVariant": {
+     "actor": 12356,
+     "receiver": 12357,
+     "actorPath": "assets/animations/unidentified/unnamed/unnamed-12356.glb",
+     "receiverPath": "assets/animations/unidentified/unnamed/unnamed-12357.glb"
+    }
+   },
+   "gripFitFreeYaw": [
+    {
+     "hand": "left-hand",
+     "joint": "left-foot",
+     "yaw": 0,
+     "translationCm": [
+      6,
+      6,
+      135
+     ],
+     "residualCm": 2.6
+    },
+    {
+     "hand": "left-hand",
+     "joint": "left-foot",
+     "yaw": 355,
+     "translationCm": [
+      -3,
+      6,
+      135
+     ],
+     "residualCm": 3
+    },
+    {
+     "hand": "left-hand",
+     "joint": "left-foot",
+     "yaw": 5,
+     "translationCm": [
+      15,
+      6,
+      135
+     ],
+     "residualCm": 3.3
+    },
+    {
+     "hand": "right-hand",
+     "joint": "left-foot",
+     "yaw": 0,
+     "translationCm": [
+      -9,
+      7,
+      135
+     ],
+     "residualCm": 3.4
+    },
+    {
+     "hand": "right-hand",
+     "joint": "left-foot",
+     "yaw": 5,
+     "translationCm": [
+      -1,
+      7,
+      134
+     ],
+     "residualCm": 3.8
+    }
+   ],
+   "gripFitAlignedYaw": [
+    {
+     "hand": "left-hand",
+     "joint": "left-foot",
+     "yaw": 0,
+     "translationCm": [
+      6,
+      6,
+      135
+     ],
+     "residualCm": 2.6
+    },
+    {
+     "hand": "right-hand",
+     "joint": "left-foot",
+     "yaw": 0,
+     "translationCm": [
+      -9,
+      7,
+      135
+     ],
+     "residualCm": 3.4
+    },
+    {
+     "hand": "right-hand",
+     "joint": "left-lower-leg",
+     "yaw": 0,
+     "translationCm": [
+      -14,
+      34,
+      102
+     ],
+     "residualCm": 5.3
+    },
+    {
+     "hand": "left-hand",
+     "joint": "left-lower-leg",
+     "yaw": 0,
+     "translationCm": [
+      1,
+      34,
+      103
+     ],
+     "residualCm": 6.1
+    },
+    {
+     "hand": "right-hand",
+     "joint": "left-upper-leg",
+     "yaw": 0,
+     "translationCm": [
+      -15,
+      42,
+      66
+     ],
+     "residualCm": 7.2
+    }
+   ],
+   "chain": {
+    "actor": {
+     "samples": {
+      "entry": 23,
+      "loop": 27,
+      "letGo": 11,
+      "shortVariant": 11
+     },
+     "freeToEntryStartPoseCm": 2.9,
+     "entryEndToLoopStartCm": {
+      "pose": 1.8,
+      "absolute": 1.8
+     },
+     "loopTravelCm": [
+      0,
+      -62
+     ],
+     "loopWrapWithTravelCm": 1.2,
+     "letGoAuthoredAt": "loop end",
+     "letGoPopFromLoopFramePoseCm": {
+      "atWrap": 1.4,
+      "worst": 23.1,
+      "perFrame": [
+       1.4,
+       3.5,
+       5.8,
+       8.1,
+       10.4,
+       12.9,
+       15.4,
+       17.6,
+       19.7,
+       20.1,
+       20.6,
+       21,
+       21.4,
+       21.6,
+       21.9,
+       22.5,
+       23.1,
+       20.9,
+       18.8,
+       16.6,
+       14.4,
+       12.1,
+       10,
+       8,
+       5.9,
+       3.8
+      ]
+     },
+     "letGoEndToFreePoseCm": 1.9,
+     "shortVariantVsLetGo": {
+      "sameSamples": true,
+      "meanAbsoluteCm": 0
+     }
+    },
+    "receiver": {
+     "samples": {
+      "entry": 23,
+      "loop": 27,
+      "letGo": 11,
+      "shortVariant": 9
+     },
+     "freeToEntryStartPoseCm": 1.1,
+     "entryEndToLoopStartCm": {
+      "pose": 1.4,
+      "absolute": 1.7
+     },
+     "loopTravelCm": [
+      0,
+      -63
+     ],
+     "loopWrapWithTravelCm": 1,
+     "letGoAuthoredAt": "loop end",
+     "letGoPopFromLoopFramePoseCm": {
+      "atWrap": 0.9,
+      "worst": 12.5,
+      "perFrame": [
+       0.9,
+       1.9,
+       3,
+       4.2,
+       5.4,
+       6.5,
+       7.6,
+       8.7,
+       9.7,
+       9.7,
+       9.9,
+       10.1,
+       10.4,
+       10.7,
+       11.3,
+       11.8,
+       12.5,
+       11.3,
+       10.2,
+       9,
+       7.8,
+       6.9,
+       6.1,
+       4.9,
+       3.7,
+       2
+      ]
+     },
+     "letGoEndToFreePoseCm": 0.8,
+     "shortVariantVsLetGo": {
+      "sameSamples": false,
+      "meanAbsoluteCm": 3.6
+     }
+    }
+   }
+  }
+ }
+}

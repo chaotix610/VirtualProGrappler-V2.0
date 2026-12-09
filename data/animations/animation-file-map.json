@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905\u201311908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata. Package G adds reviewed shared mat clips and the visually reviewed ground move pairs. Package I adds the verified in-ring rear and mat-side corner lock-up identities. Package J adds the cross-rope lock-ups and apron grab attempts. The continuity-and-mat-gaps packet (MATREC-D1/D6) adds the 24 ground-drag entry, loop and let-go clips 12326\u201312331, 12334\u201312339, 12342\u201312347 and 12350\u201312355, identified by motion and verified from both embedded GLB file fields; the short variants 12332/12333, 12340/12341, 12348/12349 and 12356/12357 stay unmapped.",
+  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905\u201311908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata. Package G adds reviewed shared mat clips and the visually reviewed ground move pairs. Package I adds the verified in-ring rear and mat-side corner lock-up identities. Package J adds the cross-rope lock-ups and apron grab attempts. The continuity-and-mat-gaps packet (MATREC-D1/D6) adds the 24 ground-drag entry, loop and let-go clips 12326\u201312331, 12334\u201312339, 12342\u201312347 and 12350\u201312355, identified by motion and verified from both embedded GLB file fields; the short variants 12332/12333, 12340/12341, 12348/12349 and 12356/12357 stay unmapped. Package K adds the elevated corner climb pairs and corner whip start and block pairs.",
   "animations": [
     {
       "file": 11737,
@@ -659,6 +659,22 @@
       "clipId": "irish-whip-target-release"
     },
     {
+      "file": 11991,
+      "clipId": "irish-whip-actor-start-kind-2"
+    },
+    {
+      "file": 11992,
+      "clipId": "irish-whip-target-11992"
+    },
+    {
+      "file": 11993,
+      "clipId": "irish-whip-actor-start-kind-4"
+    },
+    {
+      "file": 11994,
+      "clipId": "irish-whip-target-11994"
+    },
+    {
       "file": 12003,
       "clipId": "running-into-the-ring-steps-kind-3"
     },
@@ -789,6 +805,22 @@
     {
       "file": 12098,
       "clipId": "springing-onto-the-turnbuckle-getting-down-from-outside-the-ring-kind-1"
+    },
+    {
+      "file": 12099,
+      "clipId": "leaping-onto-the-target-from-the-lock-up-kind-1"
+    },
+    {
+      "file": 12100,
+      "clipId": "elevated-corner-climb-front-target-12100"
+    },
+    {
+      "file": 12101,
+      "clipId": "leaping-onto-the-target-from-the-lock-up-kind-2"
+    },
+    {
+      "file": 12102,
+      "clipId": "elevated-corner-climb-back-target-12102"
     },
     {
       "file": 12103,

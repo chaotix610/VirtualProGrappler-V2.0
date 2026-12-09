@@ -88,6 +88,27 @@ export function apronHold(hold: Readonly<ContactHold>): boolean {
   return hold.attackerOnApron !== hold.defenderOnApron;
 }
 
+/** Return the anchored corner index c0..c3 when the body is positioned and aligned at a ring corner. */
+export function cornerAnchor(
+  body: { readonly position: Vec2; readonly yaw: number },
+  back: boolean,
+  geometry: RingGeometry,
+  radius: number,
+): number | null {
+  let best: number | null = null;
+  let bestDist = Infinity;
+  for (let index = 0; index < geometry.corners.length; index++) {
+    const corner = geometry.corners[index];
+    const dist = distance(corner, body.position);
+    if (dist > radius || dist >= bestDist) continue;
+    // True corner anchors align along the corner diagonal (0° error); side rope leans sit 45° off.
+    if (Math.abs(angleDifference(body.yaw + (back ? 0 : 180), bearing(corner))) > 35) continue;
+    best = index;
+    bestDist = dist;
+  }
+  return best;
+}
+
 // UNVERIFIED: apron-lockup-m9-packet §8.4. The apron track determines
 // the pairing origin and the ring member closes the gap over six updates.
 export function apronLockupPosition(

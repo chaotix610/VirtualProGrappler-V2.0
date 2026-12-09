@@ -12,7 +12,7 @@ import { BODY_RADIUS } from "@/game/combat/collision";
 import { CombatCondition, type ConfirmedHitEvent } from "@/game/combat/condition";
 import { CombatTimers } from "@/game/combat/combatTimers";
 import type { Engagement } from "@/game/combat/Engagement";
-import { apronHold, apronLockupPosition, clampLockupTravel, cornerLockupPosition, frontLockupPosition, grabContacts, inRingHold } from "@/game/combat/frontLockup";
+import { apronHold, apronLockupPosition, clampLockupTravel, cornerAnchor, cornerLockupPosition, frontLockupPosition, grabContacts, inRingHold } from "@/game/combat/frontLockup";
 import { angleDifference, bearing, distance, heading } from "@/game/combat/geometry";
 import { Grapples } from "@/game/combat/grapples";
 import type { HoldBits } from "@/game/combat/grapples";
@@ -38,10 +38,14 @@ import { STATE } from "@/game/combat/types";
 import type { Wrestler } from "@/game/combat/Wrestler";
 import { combatCatalog } from "@/data/combat/catalog";
 import { clipDefinition, clipGap } from "@/data/combat/animations";
+import {
+  elevatedCornerActorLocationOverrides, elevatedCornerDefenderRootRebaseFiles,
+  elevatedCornerStart, elevatedCornerStarts,
+} from "@/data/combat/cornerRoutes";
 import { frontGrappleClips } from "@/data/combat/frontGrappleClips";
 import type { FrontClipGap } from "@/data/combat/frontGrappleClips";
 import { groundGrappleClips } from "@/data/combat/groundGrappleClips";
-import { directedMatReleasePlayback, groundDragPlayback, groundSetupPlayback, matReleasePlayback, pinCoverPlayback, rolloverPlayback } from "@/data/combat/matPlayback";
+import { canonicalLyingCandidates, directedMatReleasePlayback, groundDragPlayback, groundSetupPlayback, matReleasePlayback, pinCoverPlayback, rolloverPlayback } from "@/data/combat/matPlayback";
 import type { ActiveMoveIdentity } from "@/data/combat/types";
 import { movementData, ringGeometry } from "@/data/combat/movement";
 
@@ -213,6 +217,7 @@ export class StrikePreview {
         const file=code>=20 && code<=43 ? 12877+(code-20) : [12202,12227,12520,12521][code-44] ?? fallback;
         return {file,loop:true,rootMotion:false};
       },
+      syntheticLyingCandidates:()=>canonicalLyingCandidates,
       recoveryPlayback:(w,state)=>{
         if(state===153)return null; // Roll-away travel and exit are unresolved.
         // UNVERIFIED: HFSM-BLUEPRINT §7.2: posture-to-kneel clip, then kneel-to-stand.
@@ -270,7 +275,21 @@ export class StrikePreview {
         const chained=this.reversals.prepareChainedLink(move,end.slot,match);
         if(chained)return chained;
         return ()=>{this.nextSlot=end.slot;this.stop(move.actor);move.actor.engagement!.move=null;};
-      }});
+      },
+      preparePerchRelease:(move,end,match)=>{
+        const pair=move.actor.engagement!;
+        const corner=pair.corner;
+        if(corner===null)return null;
+        try { clips.get(12092); } catch { return null; }
+        return ()=>{
+          const endpoint=move.actor.body!.pelvis;
+          match.release(pair,STATE.TURNBUCKLE_CLIMB,end.receiverState);
+          this.turnbuckle.adoptPerch(move.actor,match,corner,endpoint);
+        };
+      },
+      // UNVERIFIED: elevated-corner-whip-packet.md §6 PK-D7. 15602/15616 end standing at mat height (y = 0.85 m).
+      locationCode:clip=>elevatedCornerActorLocationOverrides.get(clip.file) ?? clip.locationCode ?? 0,
+      rebaseActorRoot:actorFile=>elevatedCornerDefenderRootRebaseFiles.has(actorFile)});
     this.mat=new Mat({
       states:this.motion.states,
       clips,
@@ -293,6 +312,7 @@ export class StrikePreview {
       ropeBreakEnabled:hooks.ropeBreakEnabled,
       pinPlayback:(actor,receiver,_match,manual)=>pinCoverPlayback(actor,receiver,manual),
       releasePlayback:hooks.releasePlayback ?? (hooks.directed ? directedMatReleasePlayback : matReleasePlayback),
+      synthesizeLying:w=>this.recovery.prepareSyntheticLying(w),
       // UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D7
       submissionCrawl:hooks.submissionCrawl ?? (()=>false),
       groundSetup:(_actor,receiver)=>groundSetupPlayback(receiver),
@@ -305,7 +325,7 @@ export class StrikePreview {
       onHoldDamage:()=>{this.wrenchEffects++;},
       onNextSlot:slot=>{this.nextSlot=slot;},
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
-      afterUpdate:(w,m)=>{if(!this.mat.pending(w))this.motion.physics(w,m);},
+      afterUpdate:(w,m,boundary)=>{if(!this.mat.pending(w))this.motion.physics(w,m,boundary);},
     });
     this.reversals=new Reversals({
       states:this.motion.states,
@@ -338,7 +358,7 @@ export class StrikePreview {
       evadeComplete:(w,record)=>this.condition.completeEvade(w,record),
       runningEvadeL:(w,m)=>this.motion.prepareRunningDuck(w,m),
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
-      afterUpdate:(w,m)=>{if(!this.reversals.pending(w))this.motion.physics(w,m);},
+      afterUpdate:(w,m,boundary)=>{if(!this.reversals.pending(w))this.motion.physics(w,m,boundary);},
     });
     this.grapples=new Grapples({states:this.motion.states,clips,catalog:combatCatalog,moves:this.combat.counters.moves,
       special:w=>this.spirit.snapshot(w).special,
@@ -362,13 +382,19 @@ export class StrikePreview {
           : (hold.turnbuckle?cornerLockupPosition:frontLockupPosition)(actor,receiver,placement,ringGeometry);
         if (!position) return null;
         const wasStunned=receiver.state===STATE.CORNER_STUCK || receiver.state===STATE.ROPE_LEAN;
+        const corner=hold.turnbuckle ? cornerAnchor(receiver.body!,hold.back,ringGeometry,movementData.cornerRadii[2]) : null;
         return {
           actor:{file:actorFile,loop:true,rootMotion:false},receiver:{file:receiverFile,loop:true,rootMotion:false},
           position,
+          corner,
           onEnter:wasStunned?()=>this.timers.clearStun(receiver):undefined,
         };
       },
       release:pair=>{
+        if(pair.hold.turnbuckle && !pair.hold.back && inRingHold(pair.actor,pair.receiver,pair.hold)) {
+          // UNVERIFIED: PACKAGE-K-CONTRACT-AUDIT.md §3 PK-C5. Immediate 48/48 front-corner break-off.
+          return { immediate:true, actorState:48, receiverState:48, rebaseStance:true };
+        }
         const plan=lockupFiles(pair.hold), files=plan.release;
         const apron=apronHold(pair.hold);
         if(!files || !apron && !inRingHold(pair.actor,pair.receiver,pair.hold))return null;
@@ -383,9 +409,16 @@ export class StrikePreview {
       checkReversal:(defender,pair,m)=>this.reversals.checkLockupReversal(defender,pair,m),
       reversedMove:(pair,choice,m)=>this.reversals.reversedMove(pair,choice,m),
       moveResources:(pair,choice,attack)=>this.preflightMove(pair,choice,attack),
-      // UNVERIFIED: back-corner-counter-packet §7.7. Corner options stay gated
-      // until they have their own selectors and playback.
-      option:(pair,pick,match)=>pair.hold.turnbuckle?null:this.positionPairs.lockupOption(pair,pick.button,match),outsideSlot:()=>null,
+      moveSetup:(pair,_choice,attack)=>{
+        const route=elevatedCornerStart(attack.master.actorFile,attack.record.flags);
+        if(!route || !pair.hold.turnbuckle || pair.corner===null || route.side!==(pair.hold.back?"back":"front"))return null;
+        const [actorFile,receiverFile]=route.climbFiles;
+        return {
+          actor:{file:actorFile,loop:false,rootMotion:route.climbRootMotion},
+          receiver:{file:receiverFile,loop:false,rootMotion:route.climbRootMotion},
+        };
+      },
+      option:(pair,pick,match)=>this.positionPairs.lockupOption(pair,pick.button,match),outsideSlot:()=>null,
       carry:(pair,move,match)=>move.record.flags&0x1800 ? ()=>{match.pair("carry",pair.actor,89,pair.receiver,90,pair);} : null,
       ringsideGrab:(actor,contact,match)=>this.positionPairs.ringsideGrab(actor,contact,match),
       // UNVERIFIED: back-corner-counter-packet §7.7. Preserve the corner anchor while picking.
@@ -394,13 +427,7 @@ export class StrikePreview {
       divertToStrike:(w,m)=>{m.setState(w,1);this.combat.strikes.requestStanding(w,m);},
       groundGrapple:(actor,target,m)=>this.mat.requestGroundGrapple(actor,target,m),
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
-      afterUpdate:(w,m)=>{
-        if(this.grapples.pending(w))return;
-        const body=w.body!;
-        const lockup=w.state===STATE.LOCKUP_ACTOR || w.state===STATE.LOCKUP_RECEIVER;
-        if(lockup && (body.animation?.loop || apronHold(w.engagement!.hold)))body.loc.updateSides(body.position,body.pelvis);
-        else this.motion.physics(w,m);
-      }});
+      afterUpdate:(w,m,boundary)=>{if(!this.grapples.pending(w))this.motion.physics(w,m,boundary);}});
     this.positionPairs = new PositionPairs({ motion:this.motion, geometry:ringGeometry, clips, catalog:combatCatalog, placement,
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
       treeOfWoe:(w,strong)=>this.treeStrength.set(w,strong),
@@ -416,6 +443,7 @@ export class StrikePreview {
       timings:combatCatalog.timings, geometry:ringGeometry, radii,
       focus:(w,m,cycle)=>this.motion.selectFocus(w,m,cycle),
       extendGetUp:(w,length)=>this.timers.extendGetUp(w,length),
+      synthesizeLying:w=>this.recovery.prepareSyntheticLying(w),
       resource:(w,file)=>this.positionalResource(w,file),
       startSpecial:w=>{ if(this.spirit.snapshot(w).mode==="full")this.spirit.startSpecial(w); },
       completeTaunt:(w,move)=>this.condition.completeTaunt(w,w.body!.focus,move.record),
@@ -554,6 +582,12 @@ export class StrikePreview {
     if(current?.slot===choice.slot) {
       if(current.result!=="loading")this.moveLoads.delete(pair);
       return current.result;
+    }
+    if(elevatedCornerStarts.has(attack.master.actorFile)) {
+      const route=elevatedCornerStart(attack.master.actorFile,attack.record.flags);
+      if(!route || !pair.hold.turnbuckle || pair.corner===null || route.side!==(pair.hold.back?"back":"front")) {
+        return "lock-up move";
+      }
     }
     const reversal=this.reversals.lockupReversal(pair,choice,attack);
     const ending=(actor:Wrestler,receiver:Wrestler)=>({

@@ -40,6 +40,7 @@ import { SaveCoordinator } from "../../src/data/save/coordinator";
 import { firstWorkspace } from "../../src/data/save/migrations";
 import { IndexedDbRepository, type SaveRepository } from "../../src/data/save/repository";
 import { COMPONENTS, FORMAT_VERSION, LIMITS, WORKSPACE_VERSION, copy, type StoredImage, type Workspace } from "../../src/data/save/types";
+import { createdWrestler } from "../wrestlerFixture";
 
 const BASE_RULES: MatchRules = {
   pinfall: true,
@@ -165,7 +166,7 @@ describe("S5-alpha JSON schemas (Ajv 2020)", () => {
     .addSchema(backupV2ControlsV2Schema)
     .addSchema(backupV4Schema);
 
-  it("validates progress and unlockables in workspace v5 and format v4", async () => {
+  it("compiles and validates progress-v1, unlockables-v1, save-v5, and backup-v4 schemas", async () => {
     const checkProgress = ajv.getSchema(progressV1Schema.$id)!;
     const checkUnlockables = ajv.getSchema(unlockablesV1Schema.$id)!;
     const checkSaveV5 = ajv.getSchema(saveV5Schema.$id)!;
@@ -202,6 +203,7 @@ describe("S5-alpha JSON schemas (Ajv 2020)", () => {
     expect(checkProgress({ ...progressPayload, currency: 5 })).toBe(false);
     expect(checkProgress({ ...progressPayload, extra: true })).toBe(false);
     expect(checkUnlockables({ ...populatedUnlockables, unlockedIds: ["bad-no-namespace"] })).toBe(false);
+    expect(checkSaveV5({ ...workspace, schemaVersion: 3 })).toBe(false);
     expect(checkSaveV5({ ...workspace, schemaVersion: 6 })).toBe(false);
     expect(checkBackupV4({ ...manifest, formatVersion: 5 })).toBe(false);
     expect(checkBackupV4({ ...manifest, components: { ...manifest.components, progress: 2 } })).toBe(false);
@@ -428,16 +430,16 @@ describe("Exhibition progress accounting (applyMatchResult)", () => {
     validateProgress(progress);
   });
 
-  it("round-trips 50 CAW matches, 200 CAW records and 128 unlockables under the 128 KiB entry limit", async () => {
+  it("keeps bounded 50-match / 200-wrestler / 128-unlockable backup entries under 128 KiB each", async () => {
     let progress = emptyProgress();
     for (let i = 0; i < 100; i++) {
       progress = applyMatchResult(progress, makeMatch({
         completedAt: isoAtSecond(i),
-        arenaId: `arena_${"x".repeat(74)}`,
+        arenaId: "a".repeat(80),
         arenaDisplayName: "場".repeat(160),
         participants: [
-          participant(0, { wrestlerId: cawId(2 * i), wrestlerSource: "user", displayName: "選".repeat(40) }),
-          participant(1, { wrestlerId: cawId(2 * i + 1), wrestlerSource: "user", displayName: "手".repeat(40), control: "cpu", cpuDifficulty: "hard" }),
+          participant(0, { wrestlerId: cawId(i * 2), wrestlerSource: "user", displayName: "龍".repeat(40) }),
+          participant(1, { wrestlerId: cawId(i * 2 + 1), wrestlerSource: "user", displayName: "虎".repeat(40), control: "cpu", cpuDifficulty: "hard" }),
         ],
       })).progress;
     }
@@ -589,6 +591,30 @@ describe("S5-alpha semantic validation & rejection rules", () => {
 });
 
 describe("SaveCoordinator.recordMatchResult lifecycle (SAVE-D8)", () => {
+  it("prunes deleted wrestler records before an older record for a wrestler still in the save", async () => {
+    const repository = new MemoryRepository();
+    const { workspace } = firstWorkspace();
+    const save = workspace.saves[0];
+    const activeId = cawId(1);
+    save.wrestlers.push(createdWrestler(activeId));
+    const participants = (id: number) => [
+      participant(0, { wrestlerId: cawId(id), wrestlerSource: "user" }),
+      participant(1, { wrestlerId: cawId(id + 1), wrestlerSource: "user" }),
+    ] as const;
+    for (let i = 1; i < 200; i += 2) {
+      save.progress = applyMatchResult(save.progress, makeMatch({ participants: participants(i), completedAt: isoAtSecond(i) })).progress;
+    }
+    repository.value = workspace;
+    const c = createCoordinator(repository);
+    await c.start();
+    await c.recordMatchResult(makeRequest(save.id, { participants: participants(201), completedAt: isoAtSecond(201) }));
+    const records = c.activeSave.progress.exhibition.wrestlerRecords;
+    expect(Object.keys(records)).toHaveLength(PROGRESS_LIMITS.wrestlerRecordKeys);
+    expect(records[activeId]).toBeDefined();
+    expect(records[cawId(2)]).toBeUndefined();
+    expect(records[cawId(3)]).toBeUndefined();
+  });
+
   it("commits once, deduplicates repeated or concurrent runId submissions, and survives IndexedDB reload", async () => {
     const factory = new IDBFactory();
     const repo1 = await IndexedDbRepository.open({ factory });

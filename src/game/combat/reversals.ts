@@ -36,6 +36,7 @@ import {
 import type { StateRegistry } from "./stateRegistry";
 import { STATE } from "./types";
 import type { Wrestler } from "./Wrestler";
+import type { MotionUpdate } from "./Engagement";
 
 export type ReversalGap =
   | "grapple block"
@@ -77,7 +78,7 @@ export interface ReversalsOptions {
   readonly runningEvadeL?: (w: Wrestler, match: Match) => (() => void) | null;
   readonly evadeComplete?: (w: Wrestler, record: MoveRecord, match: Match) => void;
   readonly missing?: (w: Wrestler, gap: ReversalGap, match: Match) => void;
-  readonly afterUpdate?: (w: Wrestler, match: Match) => void;
+  readonly afterUpdate?: MotionUpdate;
 }
 
 interface GrappleBlockState {
@@ -634,26 +635,29 @@ export class Reversals {
     active.lastTick[index] = match.tick;
     this.processedAt.set(w, match.tick);
 
+    const b = w.body!, animation = b.animation!;
+    b.previousPosition = { ...b.position };
+    b.previousYaw = b.yaw;
     if (!active.complete[index]) {
-      const b = w.body!, animation = b.animation!;
-      b.previousPosition = { ...b.position };
-      b.previousYaw = b.yaw;
       const delta = rotate(animation.advance(), b.yaw);
       b.position.x += delta.x;
       b.position.z += delta.z;
       w.frame = animation.frame;
       if (animation.clip.length - animation.frame < 2) {
         active.complete[index] = true;
-        b.yaw += animation.clip.endTurn;
-        b.loc.applyCode(animation.clip.locationCode ?? 0, b.position);
-        w.setEndPosture(animation.clip.endCode);
       }
     }
-    this.options.afterUpdate?.(w, match);
-    if (active.complete[0] && active.complete[1]) {
+    this.options.afterUpdate?.(w, match, "shared");
+    if (active.complete[0] && active.complete[1] && active.lastTick.every(tick => tick === match.tick)) {
       const pair = active.actor.engagement;
       if (!pair || pair !== active.receiver.engagement) throw new Error("Grab counter ownership changed during playback");
       active.finished = true;
+      for (const [member, clip] of [[active.actor, active.actorClip], [active.receiver, active.receiverClip]] as const) {
+        const body = member.body!;
+        body.yaw += clip.endTurn;
+        body.loc.applyCode(clip.locationCode ?? 0, body.position);
+        member.setEndPosture(clip.endCode);
+      }
       const actorNext = endState(active.actorClip.endCode);
       const receiverNext = endState(active.receiverClip.endCode);
       this.options.grabCounterEnd?.(active.actor, active.receiver, receiverNext, match);

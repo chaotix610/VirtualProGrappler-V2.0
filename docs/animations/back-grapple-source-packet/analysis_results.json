@@ -1,0 +1,4802 @@
+{
+ "generated_by": "docs/animations/back-grapple-source-packet/scripts/analyze.mjs",
+ "units": "game units (cm) unless named _m; yaw in degrees, engine sign",
+ "identities": [
+  {
+   "file": 11905,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-actor.glb",
+   "asset_file": 11905,
+   "animation_file": 11905,
+   "name": "Lock-up, actor",
+   "played": 30
+  },
+  {
+   "file": 11906,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-target.glb",
+   "asset_file": 11906,
+   "animation_file": 11906,
+   "name": "Lock-up, target",
+   "played": 30
+  },
+  {
+   "file": 11907,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-2.glb",
+   "asset_file": 11907,
+   "animation_file": 11907,
+   "name": "Lock-up, actor, kind 2",
+   "played": 26
+  },
+  {
+   "file": 11908,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-2.glb",
+   "asset_file": 11908,
+   "animation_file": 11908,
+   "name": "Lock-up, target, kind 2",
+   "played": 26
+  },
+  {
+   "file": 11909,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-3.glb",
+   "asset_file": 11909,
+   "animation_file": 11909,
+   "name": "Lock-up, actor, kind 3",
+   "played": 30
+  },
+  {
+   "file": 11910,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-3.glb",
+   "asset_file": 11910,
+   "animation_file": 11910,
+   "name": "Lock-up, target, kind 3",
+   "played": 30
+  },
+  {
+   "file": 11911,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-9.glb",
+   "asset_file": 11911,
+   "animation_file": 11911,
+   "name": "Lock-up, actor, kind 9",
+   "played": 38
+  },
+  {
+   "file": 11912,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-9.glb",
+   "asset_file": 11912,
+   "animation_file": 11912,
+   "name": "Lock-up, target, kind 9",
+   "played": 38
+  },
+  {
+   "file": 11913,
+   "path": "assets/animations/unidentified/named-by-similarity/front-special-grapple-11913.glb",
+   "asset_file": 11913,
+   "animation_file": 11913,
+   "name": "Front Special Grapple",
+   "played": 30
+  },
+  {
+   "file": 11914,
+   "path": "assets/animations/shared/turnbuckle/corner/stuck-in-the-corner-11914.glb",
+   "asset_file": 11914,
+   "animation_file": 11914,
+   "name": "Stuck in the corner",
+   "played": 30
+  },
+  {
+   "file": 11915,
+   "path": "assets/animations/unidentified/named-by-similarity/reversal-11915-target.glb",
+   "asset_file": 11915,
+   "animation_file": 11915,
+   "name": "Reversal (target)",
+   "played": 52
+  },
+  {
+   "file": 11916,
+   "path": "assets/animations/unidentified/identical-to-known/reversal-11916.glb",
+   "asset_file": 11916,
+   "animation_file": 11916,
+   "name": "Reversal",
+   "played": 52
+  },
+  {
+   "file": 11917,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-7.glb",
+   "asset_file": 11917,
+   "animation_file": 11917,
+   "name": "Lock-up, actor, kind 7",
+   "played": 24
+  },
+  {
+   "file": 11918,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-7.glb",
+   "asset_file": 11918,
+   "animation_file": 11918,
+   "name": "Lock-up, target, kind 7",
+   "played": 24
+  },
+  {
+   "file": 11919,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-10.glb",
+   "asset_file": 11919,
+   "animation_file": 11919,
+   "name": "Lock-up, actor, kind 10",
+   "played": 42
+  },
+  {
+   "file": 11920,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-10.glb",
+   "asset_file": 11920,
+   "animation_file": 11920,
+   "name": "Lock-up, target, kind 10",
+   "played": 42
+  },
+  {
+   "file": 11921,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-8.glb",
+   "asset_file": 11921,
+   "animation_file": 11921,
+   "name": "Lock-up, actor, kind 8",
+   "played": 30
+  },
+  {
+   "file": 11922,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-8.glb",
+   "asset_file": 11922,
+   "animation_file": 11922,
+   "name": "Lock-up, target, kind 8",
+   "played": 30
+  },
+  {
+   "file": 11923,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-11.glb",
+   "asset_file": 11923,
+   "animation_file": 11923,
+   "name": "Lock-up, actor, kind 11",
+   "played": 16
+  },
+  {
+   "file": 11924,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-11.glb",
+   "asset_file": 11924,
+   "animation_file": 11924,
+   "name": "Lock-up, target, kind 11",
+   "played": 33
+  },
+  {
+   "file": 11925,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-4.glb",
+   "asset_file": 11925,
+   "animation_file": 11925,
+   "name": "Lock-up, actor, kind 4",
+   "played": 30
+  },
+  {
+   "file": 11926,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-4.glb",
+   "asset_file": 11926,
+   "animation_file": 11926,
+   "name": "Lock-up, target, kind 4",
+   "played": 30
+  },
+  {
+   "file": 11927,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-12.glb",
+   "asset_file": 11927,
+   "animation_file": 11927,
+   "name": "Lock-up, actor, kind 12",
+   "played": 40
+  },
+  {
+   "file": 11928,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-12.glb",
+   "asset_file": 11928,
+   "animation_file": 11928,
+   "name": "Lock-up, target, kind 12",
+   "played": 34
+  },
+  {
+   "file": 11929,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-5.glb",
+   "asset_file": 11929,
+   "animation_file": 11929,
+   "name": "Lock-up, actor, kind 5",
+   "played": 20
+  },
+  {
+   "file": 11930,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-5.glb",
+   "asset_file": 11930,
+   "animation_file": 11930,
+   "name": "Lock-up, target, kind 5",
+   "played": 20
+  },
+  {
+   "file": 11931,
+   "path": "assets/animations/shared/ground/getting-up/getting-up-11931.glb",
+   "asset_file": 11931,
+   "animation_file": 11931,
+   "name": "Getting up",
+   "played": 80
+  },
+  {
+   "file": 11932,
+   "path": "assets/animations/shared/ground/getting-up/getting-up-11932.glb",
+   "asset_file": 11932,
+   "animation_file": 11932,
+   "name": "Getting up",
+   "played": 10
+  },
+  {
+   "file": 11933,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-13.glb",
+   "asset_file": 11933,
+   "animation_file": 11933,
+   "name": "Lock-up, actor, kind 13",
+   "played": 30
+  },
+  {
+   "file": 11934,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-13.glb",
+   "asset_file": 11934,
+   "animation_file": 11934,
+   "name": "Lock-up, target, kind 13",
+   "played": 30
+  },
+  {
+   "file": 11935,
+   "path": "assets/animations/unidentified/unnamed/unnamed-11935.glb",
+   "asset_file": 11935,
+   "animation_file": 11935,
+   "name": "Unnamed 11935",
+   "played": 26
+  },
+  {
+   "file": 11936,
+   "path": "assets/animations/unidentified/unnamed/unnamed-11936.glb",
+   "asset_file": 11936,
+   "animation_file": 11936,
+   "name": "Unnamed 11936",
+   "played": 26
+  },
+  {
+   "file": 11937,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-actor-kind-6.glb",
+   "asset_file": 11937,
+   "animation_file": 11937,
+   "name": "Lock-up, actor, kind 6",
+   "played": 20
+  },
+  {
+   "file": 11938,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-target-kind-6.glb",
+   "asset_file": 11938,
+   "animation_file": 11938,
+   "name": "Lock-up, target, kind 6",
+   "played": 20
+  },
+  {
+   "file": 11939,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-11939.glb",
+   "asset_file": 11939,
+   "animation_file": 11939,
+   "name": "Lock-up",
+   "played": 20
+  },
+  {
+   "file": 11940,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-11940.glb",
+   "asset_file": 11940,
+   "animation_file": 11940,
+   "name": "Lock-up",
+   "played": 20
+  },
+  {
+   "file": 12438,
+   "path": "assets/animations/shared/grappling/lock-up/lock-up-12438.glb",
+   "asset_file": 12438,
+   "animation_file": 12438,
+   "name": "Lock-up",
+   "played": 30
+  },
+  {
+   "file": 14751,
+   "path": "assets/animations/moves/grappling/counters/counter-armbar.glb",
+   "asset_file": 14751,
+   "animation_file": 14751,
+   "name": "Counter Armbar",
+   "played": 34
+  },
+  {
+   "file": 14752,
+   "path": "assets/animations/moves/grappling/counters/counter-armbar-target.glb",
+   "asset_file": 14752,
+   "animation_file": 14752,
+   "name": "Counter Armbar (target)",
+   "played": 34
+  },
+  {
+   "file": 14753,
+   "path": "assets/animations/moves/grappling/counters/counter-armbar-part-2.glb",
+   "asset_file": 14753,
+   "animation_file": 14753,
+   "name": "Counter Armbar, part 2",
+   "played": 30
+  },
+  {
+   "file": 14754,
+   "path": "assets/animations/moves/grappling/counters/counter-armbar-part-2-target.glb",
+   "asset_file": 14754,
+   "animation_file": 14754,
+   "name": "Counter Armbar, part 2 (target)",
+   "played": 30
+  },
+  {
+   "file": 14761,
+   "path": "assets/animations/moves/grappling/counters/counter-groin-kick.glb",
+   "asset_file": 14761,
+   "animation_file": 14761,
+   "name": "Counter Groin Kick",
+   "played": 54
+  },
+  {
+   "file": 14762,
+   "path": "assets/animations/moves/grappling/counters/counter-groin-kick-target.glb",
+   "asset_file": 14762,
+   "animation_file": 14762,
+   "name": "Counter Groin Kick (target)",
+   "played": 48
+  },
+  {
+   "file": 14763,
+   "path": "assets/animations/moves/grappling/counters/counter-elbow-strike.glb",
+   "asset_file": 14763,
+   "animation_file": 14763,
+   "name": "Counter Elbow Strike",
+   "played": 40
+  },
+  {
+   "file": 14764,
+   "path": "assets/animations/moves/grappling/counters/counter-elbow-strike-target.glb",
+   "asset_file": 14764,
+   "animation_file": 14764,
+   "name": "Counter Elbow Strike (target)",
+   "played": 44
+  },
+  {
+   "file": 14765,
+   "path": "assets/animations/moves/grappling/counters/counter-snapmare.glb",
+   "asset_file": 14765,
+   "animation_file": 14765,
+   "name": "Counter Snapmare",
+   "played": 36
+  },
+  {
+   "file": 14766,
+   "path": "assets/animations/moves/grappling/counters/counter-snapmare-target.glb",
+   "asset_file": 14766,
+   "animation_file": 14766,
+   "name": "Counter Snapmare (target)",
+   "played": 38
+  },
+  {
+   "file": 14767,
+   "path": "assets/animations/moves/grappling/counters/counter-grapple.glb",
+   "asset_file": 14767,
+   "animation_file": 14767,
+   "name": "Counter Grapple",
+   "played": 34
+  },
+  {
+   "file": 14768,
+   "path": "assets/animations/moves/grappling/counters/counter-grapple-target.glb",
+   "asset_file": 14768,
+   "animation_file": 14768,
+   "name": "Counter Grapple (target)",
+   "played": 34
+  },
+  {
+   "file": 14769,
+   "path": "assets/animations/moves/grappling/counters/counter-russian-leg-sweep.glb",
+   "asset_file": 14769,
+   "animation_file": 14769,
+   "name": "Counter Russian Leg Sweep",
+   "played": 66
+  },
+  {
+   "file": 14770,
+   "path": "assets/animations/moves/grappling/counters/counter-russian-leg-sweep-target.glb",
+   "asset_file": 14770,
+   "animation_file": 14770,
+   "name": "Counter Russian Leg Sweep (target)",
+   "played": 66
+  },
+  {
+   "file": 14771,
+   "path": "assets/animations/moves/grappling/counters/counter-back-flip.glb",
+   "asset_file": 14771,
+   "animation_file": 14771,
+   "name": "Counter Back Flip",
+   "played": 48
+  },
+  {
+   "file": 14772,
+   "path": "assets/animations/moves/grappling/counters/counter-back-flip-target.glb",
+   "asset_file": 14772,
+   "animation_file": 14772,
+   "name": "Counter Back Flip (target)",
+   "played": 60
+  },
+  {
+   "file": 14773,
+   "path": "assets/animations/moves/grappling/counters/counter-rin-ne.glb",
+   "asset_file": 14773,
+   "animation_file": 14773,
+   "name": "Counter Rin-Ne",
+   "played": 98
+  },
+  {
+   "file": 14774,
+   "path": "assets/animations/moves/grappling/counters/counter-rin-ne-target.glb",
+   "asset_file": 14774,
+   "animation_file": 14774,
+   "name": "Counter Rin-Ne (target)",
+   "played": 76
+  }
+ ],
+ "back_placement_survey": {
+  "pairs": 103,
+  "raw_constants": [
+   "{\"turn_units\":0,\"distance_units\":16}"
+  ],
+  "pelvis_separation": {
+   "min": 15,
+   "median": 19,
+   "max": 122
+  },
+  "receiver_ahead": {
+   "min": -84,
+   "median": 18,
+   "max": 122
+  },
+  "receiver_facing_vs_actor": {
+   "min": -91.6,
+   "median": 16.9,
+   "max": 172.1
+  }
+ },
+ "back_hold_candidates": [
+  {
+   "actor": 11933,
+   "receiver": 11934,
+   "name": "Lock-up, actor, kind 13",
+   "played": [
+    30,
+    30
+   ],
+   "best_start_frame": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 60,
+    "median_worse_half": 4.3
+   },
+   "frame0": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 60,
+    "median_worse_half": 4.3
+   }
+  },
+  {
+   "actor": 11909,
+   "receiver": 11910,
+   "name": "Lock-up, actor, kind 3",
+   "played": [
+    30,
+    30
+   ],
+   "best_start_frame": {
+    "frame": 30,
+    "within3": 33,
+    "within5": 58,
+    "median_worse_half": 4.6
+   },
+   "frame0": {
+    "frame": 0,
+    "within3": 32,
+    "within5": 53,
+    "median_worse_half": 4.6
+   }
+  },
+  {
+   "actor": 11935,
+   "receiver": 11936,
+   "name": "Unnamed 11935/11936",
+   "played": [
+    26,
+    26
+   ],
+   "best_start_frame": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 57,
+    "median_worse_half": 4.7
+   },
+   "frame0": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 57,
+    "median_worse_half": 4.7
+   }
+  },
+  {
+   "actor": 11911,
+   "receiver": 11912,
+   "name": "Lock-up, actor, kind 9",
+   "played": [
+    38,
+    38
+   ],
+   "best_start_frame": {
+    "frame": 0,
+    "within3": 29,
+    "within5": 54,
+    "median_worse_half": 4.6
+   },
+   "frame0": {
+    "frame": 0,
+    "within3": 29,
+    "within5": 54,
+    "median_worse_half": 4.6
+   }
+  },
+  {
+   "actor": 11907,
+   "receiver": 11908,
+   "name": "Lock-up, actor, kind 2",
+   "played": [
+    26,
+    26
+   ],
+   "best_start_frame": {
+    "frame": 14,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 20.3
+   },
+   "frame0": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 29.6
+   }
+  },
+  {
+   "actor": 11905,
+   "receiver": 11906,
+   "name": "Lock-up, actor",
+   "played": [
+    30,
+    30
+   ],
+   "best_start_frame": {
+    "frame": 6,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 24.5
+   },
+   "frame0": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 28.5
+   }
+  },
+  {
+   "actor": 11925,
+   "receiver": 11926,
+   "name": "Lock-up, actor, kind 4",
+   "played": [
+    30,
+    30
+   ],
+   "best_start_frame": {
+    "frame": 8,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 27
+   },
+   "frame0": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 27.9
+   }
+  },
+  {
+   "actor": 11937,
+   "receiver": 11938,
+   "name": "Lock-up, actor, kind 6",
+   "played": [
+    20,
+    20
+   ],
+   "best_start_frame": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 27.7
+   },
+   "frame0": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 27.7
+   }
+  },
+  {
+   "actor": 11939,
+   "receiver": 11940,
+   "name": "Lock-up 11939/11940",
+   "played": [
+    20,
+    20
+   ],
+   "best_start_frame": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 27.7
+   },
+   "frame0": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 27.7
+   }
+  },
+  {
+   "actor": 11927,
+   "receiver": 11928,
+   "name": "Lock-up, actor, kind 12",
+   "played": [
+    40,
+    34
+   ],
+   "best_start_frame": {
+    "frame": 33,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 27.8
+   },
+   "frame0": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 28.3
+   }
+  },
+  {
+   "actor": 11923,
+   "receiver": 11924,
+   "name": "Lock-up, actor, kind 11",
+   "played": [
+    16,
+    33
+   ],
+   "best_start_frame": {
+    "frame": 1,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 28.5
+   },
+   "frame0": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 29.5
+   }
+  },
+  {
+   "actor": 11917,
+   "receiver": 11918,
+   "name": "Lock-up, actor, kind 7",
+   "played": [
+    24,
+    24
+   ],
+   "best_start_frame": {
+    "frame": 6,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 28.6
+   },
+   "frame0": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 28.9
+   }
+  },
+  {
+   "actor": 11921,
+   "receiver": 11922,
+   "name": "Lock-up, actor, kind 8",
+   "played": [
+    30,
+    30
+   ],
+   "best_start_frame": {
+    "frame": 14,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 28.6
+   },
+   "frame0": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 29.6
+   }
+  },
+  {
+   "actor": 11919,
+   "receiver": 11920,
+   "name": "Lock-up, actor, kind 10",
+   "played": [
+    42,
+    42
+   ],
+   "best_start_frame": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 28.9
+   },
+   "frame0": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 28.9
+   }
+  },
+  {
+   "actor": 11929,
+   "receiver": 11930,
+   "name": "Lock-up, actor, kind 5",
+   "played": [
+    20,
+    20
+   ],
+   "best_start_frame": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 30.4
+   },
+   "frame0": {
+    "frame": 0,
+    "within3": 0,
+    "within5": 0,
+    "median_worse_half": 30.4
+   }
+  }
+ ],
+ "loop_check": [
+  {
+   "file": 11933,
+   "played": 30,
+   "last_vs_first": {
+    "max": 78.6,
+    "mean": 52.8,
+    "joint": "right-fingers"
+   },
+   "pelvis_wander": 47.4,
+   "largest_step": 29,
+   "root_travel": 39
+  },
+  {
+   "file": 11934,
+   "played": 30,
+   "last_vs_first": {
+    "max": 106.3,
+    "mean": 60.7,
+    "joint": "left-forearm"
+   },
+   "pelvis_wander": 58.1,
+   "largest_step": 20.1,
+   "root_travel": 58.1
+  },
+  {
+   "file": 11909,
+   "played": 30,
+   "last_vs_first": {
+    "max": 1.5,
+    "mean": 0.9,
+    "joint": "head"
+   },
+   "pelvis_wander": 3,
+   "largest_step": 4.2,
+   "root_travel": 1
+  },
+  {
+   "file": 11910,
+   "played": 30,
+   "last_vs_first": {
+    "max": 2.2,
+    "mean": 1.4,
+    "joint": "head"
+   },
+   "pelvis_wander": 2.2,
+   "largest_step": 3.9,
+   "root_travel": 1
+  },
+  {
+   "file": 11935,
+   "played": 26,
+   "last_vs_first": {
+    "max": 63,
+    "mean": 23.1,
+    "joint": "left-fingers"
+   },
+   "pelvis_wander": 18,
+   "largest_step": 32.6,
+   "root_travel": 3
+  },
+  {
+   "file": 11936,
+   "played": 26,
+   "last_vs_first": {
+    "max": 98,
+    "mean": 54.3,
+    "joint": "right-forearm"
+   },
+   "pelvis_wander": 62,
+   "largest_step": 29.5,
+   "root_travel": 41
+  },
+  {
+   "file": 11911,
+   "played": 38,
+   "last_vs_first": {
+    "max": 87.9,
+    "mean": 67.1,
+    "joint": "right-fingers"
+   },
+   "pelvis_wander": 55,
+   "largest_step": 18.8,
+   "root_travel": 55
+  },
+  {
+   "file": 11912,
+   "played": 38,
+   "last_vs_first": {
+    "max": 94.8,
+    "mean": 62.6,
+    "joint": "right-foot"
+   },
+   "pelvis_wander": 77,
+   "largest_step": 61.2,
+   "root_travel": 77
+  },
+  {
+   "file": 11907,
+   "played": 26,
+   "last_vs_first": {
+    "max": 73.7,
+    "mean": 55.4,
+    "joint": "right-forearm"
+   },
+   "pelvis_wander": 49,
+   "largest_step": 41.3,
+   "root_travel": 49
+  },
+  {
+   "file": 11908,
+   "played": 26,
+   "last_vs_first": {
+    "max": 79.1,
+    "mean": 63.9,
+    "joint": "right-forearm"
+   },
+   "pelvis_wander": 58,
+   "largest_step": 29.7,
+   "root_travel": 58
+  },
+  {
+   "file": 11905,
+   "played": 30,
+   "last_vs_first": {
+    "max": 1.7,
+    "mean": 1,
+    "joint": "left-forearm"
+   },
+   "pelvis_wander": 0,
+   "largest_step": 3.5,
+   "root_travel": 0
+  },
+  {
+   "file": 11906,
+   "played": 30,
+   "last_vs_first": {
+    "max": 1.7,
+    "mean": 0.7,
+    "joint": "head"
+   },
+   "pelvis_wander": 1,
+   "largest_step": 3.5,
+   "root_travel": 0
+  }
+ ],
+ "hold": {
+  "actor": 11909,
+  "receiver": 11910,
+  "name": "Lock-up, actor, kind 3",
+  "loop_frame": 0
+ },
+ "hold_placement": {
+  "moves_starting_in_hold": 53,
+  "per_move_fit": {
+   "x": {
+    "min": -1,
+    "median": 0,
+    "max": 1
+   },
+   "z": {
+    "min": 45,
+    "median": 47,
+    "max": 53
+   },
+   "yaw": {
+    "min": -2.5,
+    "median": 0,
+    "max": 2.5
+   },
+   "mean_residual": {
+    "min": 0.5,
+    "median": 1.9,
+    "max": 3.5
+   }
+  },
+  "recommended": {
+   "translation": [
+    0,
+    0,
+    47
+   ],
+   "yaw": 0
+  },
+  "hold_to_move_start_jump_at_recommended": {
+   "actor_max": {
+    "min": 1.5,
+    "median": 6.8,
+    "max": 19.8
+   },
+   "receiver_max": {
+    "min": 1.4,
+    "median": 3.6,
+    "max": 10.8
+   }
+  },
+  "hold_to_move_start_jump_at_raw_16_0": {
+   "actor_max": {
+    "min": 1.5,
+    "median": 6.8,
+    "max": 19.8
+   },
+   "receiver_max": {
+    "min": 30.6,
+    "median": 33,
+    "max": 40.8
+   }
+  },
+  "pelvis_separation_at_recommended": 18,
+  "receiver_export_pelvis": [
+   0,
+   80,
+   -29
+  ],
+  "back_move_receiver_export_pelvis_median": [
+   0,
+   81,
+   3
+  ]
+ },
+ "release_candidates": [
+  {
+   "actor": 11911,
+   "receiver": 11912,
+   "name": "Lock-up, actor, kind 9",
+   "played": [
+    38,
+    38
+   ],
+   "start_vs_hold_pose": {
+    "actor": 0.8,
+    "receiver": 2.3
+   },
+   "fitted_placement": {
+    "translation": [
+     0,
+     0,
+     46
+    ],
+    "yaw": 0,
+    "mean": 2.3
+   },
+   "actor_start_jump": {
+    "max": 1.6,
+    "mean": 0.8,
+    "joint": "right-hand"
+   },
+   "receiver_start_jump": {
+    "max": 3.9,
+    "mean": 2.3,
+    "joint": "right-fingers"
+   },
+   "end_pelvis_height": [
+    89,
+    90
+   ],
+   "end_separation": 150,
+   "root_travel": [
+    55,
+    77
+   ],
+   "end_turn_from_hips": [
+    -20.6,
+    136.4
+   ],
+   "end_receiver_facing_vs_actor": 176.6
+  },
+  {
+   "actor": 11933,
+   "receiver": 11934,
+   "name": "Lock-up, actor, kind 13",
+   "played": [
+    30,
+    30
+   ],
+   "start_vs_hold_pose": {
+    "actor": 3.2,
+    "receiver": 3.8
+   },
+   "fitted_placement": {
+    "translation": [
+     0,
+     0,
+     16
+    ],
+    "yaw": 5,
+    "mean": 2.5
+   },
+   "actor_start_jump": {
+    "max": 10.3,
+    "mean": 3.8,
+    "joint": "left-fingers"
+   },
+   "receiver_start_jump": {
+    "max": 5.2,
+    "mean": 2.5,
+    "joint": "left-fingers"
+   },
+   "end_pelvis_height": [
+    88,
+    82
+   ],
+   "end_separation": 68.4,
+   "root_travel": [
+    39,
+    58.1
+   ],
+   "end_turn_from_hips": [
+    5.7,
+    141
+   ],
+   "end_receiver_facing_vs_actor": 160.6
+  },
+  {
+   "actor": 11935,
+   "receiver": 11936,
+   "name": "Unnamed 11935/11936",
+   "played": [
+    26,
+    26
+   ],
+   "start_vs_hold_pose": {
+    "actor": 1.2,
+    "receiver": 3.8
+   },
+   "fitted_placement": {
+    "translation": [
+     0,
+     0,
+     13
+    ],
+    "yaw": 7.5,
+    "mean": 1.3
+   },
+   "actor_start_jump": {
+    "max": 1.9,
+    "mean": 1.2,
+    "joint": "left-lower-leg"
+   },
+   "receiver_start_jump": {
+    "max": 2,
+    "mean": 1.3,
+    "joint": "lower-abdomen"
+   },
+   "end_pelvis_height": [
+    82,
+    88
+   ],
+   "end_separation": 61.9,
+   "root_travel": [
+    3,
+    41
+   ],
+   "end_turn_from_hips": [
+    -17.2,
+    170
+   ],
+   "end_receiver_facing_vs_actor": -154.6
+  },
+  {
+   "actor": 11937,
+   "receiver": 11938,
+   "name": "Lock-up, actor, kind 6",
+   "played": [
+    20,
+    20
+   ],
+   "start_vs_hold_pose": {
+    "actor": 25.8,
+    "receiver": 28.5
+   },
+   "fitted_placement": {
+    "translation": [
+     -2,
+     0,
+     26
+    ],
+    "yaw": 20,
+    "mean": 25.7
+   },
+   "actor_start_jump": {
+    "max": 63.9,
+    "mean": 25.8,
+    "joint": "left-fingers"
+   },
+   "receiver_start_jump": {
+    "max": 62.3,
+    "mean": 25.7,
+    "joint": "left-fingers"
+   },
+   "end_pelvis_height": [
+    81,
+    79
+   ],
+   "end_separation": 117.8,
+   "root_travel": [
+    6.3,
+    84.9
+   ],
+   "end_turn_from_hips": [
+    -53.5,
+    123.9
+   ],
+   "end_receiver_facing_vs_actor": 177.9
+  },
+  {
+   "actor": 11939,
+   "receiver": 11940,
+   "name": "Lock-up 11939/11940",
+   "played": [
+    20,
+    20
+   ],
+   "start_vs_hold_pose": {
+    "actor": 25.8,
+    "receiver": 28.5
+   },
+   "fitted_placement": {
+    "translation": [
+     -2,
+     0,
+     26
+    ],
+    "yaw": 20,
+    "mean": 25.7
+   },
+   "actor_start_jump": {
+    "max": 63.9,
+    "mean": 25.8,
+    "joint": "left-fingers"
+   },
+   "receiver_start_jump": {
+    "max": 62.3,
+    "mean": 25.7,
+    "joint": "left-fingers"
+   },
+   "end_pelvis_height": [
+    81,
+    79
+   ],
+   "end_separation": 117.8,
+   "root_travel": [
+    6.3,
+    84.9
+   ],
+   "end_turn_from_hips": [
+    -53.5,
+    123.9
+   ],
+   "end_receiver_facing_vs_actor": 177.9
+  },
+  {
+   "actor": 11905,
+   "receiver": 11906,
+   "name": "Lock-up, actor",
+   "played": [
+    30,
+    30
+   ],
+   "start_vs_hold_pose": {
+    "actor": 25.3,
+    "receiver": 29
+   },
+   "fitted_placement": {
+    "translation": [
+     -2,
+     0,
+     25
+    ],
+    "yaw": 17.5,
+    "mean": 27.2
+   },
+   "actor_start_jump": {
+    "max": 61.6,
+    "mean": 25.3,
+    "joint": "left-fingers"
+   },
+   "receiver_start_jump": {
+    "max": 71.8,
+    "mean": 27.2,
+    "joint": "left-fingers"
+   },
+   "end_pelvis_height": [
+    88,
+    82
+   ],
+   "end_separation": 25.1,
+   "root_travel": [
+    0,
+    0
+   ],
+   "end_turn_from_hips": [
+    0,
+    0
+   ],
+   "end_receiver_facing_vs_actor": -5
+  },
+  {
+   "actor": 11925,
+   "receiver": 11926,
+   "name": "Lock-up, actor, kind 4",
+   "played": [
+    30,
+    30
+   ],
+   "start_vs_hold_pose": {
+    "actor": 29.2,
+    "receiver": 24.7
+   },
+   "fitted_placement": {
+    "translation": [
+     -4,
+     0,
+     15
+    ],
+    "yaw": 0,
+    "mean": 23.7
+   },
+   "actor_start_jump": {
+    "max": 58.2,
+    "mean": 29.2,
+    "joint": "left-fingers"
+   },
+   "receiver_start_jump": {
+    "max": 60.1,
+    "mean": 23.7,
+    "joint": "left-fingers"
+   },
+   "end_pelvis_height": [
+    95,
+    84
+   ],
+   "end_separation": 22.6,
+   "root_travel": [
+    0,
+    1
+   ],
+   "end_turn_from_hips": [
+    0,
+    2.2
+   ],
+   "end_receiver_facing_vs_actor": -42.3
+  },
+  {
+   "actor": 11927,
+   "receiver": 11928,
+   "name": "Lock-up, actor, kind 12",
+   "played": [
+    40,
+    34
+   ],
+   "start_vs_hold_pose": {
+    "actor": 29.6,
+    "receiver": 24.8
+   },
+   "fitted_placement": {
+    "translation": [
+     -2,
+     0,
+     15
+    ],
+    "yaw": 0,
+    "mean": 23.9
+   },
+   "actor_start_jump": {
+    "max": 58.8,
+    "mean": 29.6,
+    "joint": "right-fingers"
+   },
+   "receiver_start_jump": {
+    "max": 61.3,
+    "mean": 23.9,
+    "joint": "left-fingers"
+   },
+   "end_pelvis_height": [
+    94,
+    90
+   ],
+   "end_separation": 14.1,
+   "root_travel": [
+    7,
+    29
+   ],
+   "end_turn_from_hips": [
+    3.2,
+    -0.1
+   ],
+   "end_receiver_facing_vs_actor": -47.8
+  },
+  {
+   "actor": 11917,
+   "receiver": 11918,
+   "name": "Lock-up, actor, kind 7",
+   "played": [
+    24,
+    24
+   ],
+   "start_vs_hold_pose": {
+    "actor": 14,
+    "receiver": 29.7
+   },
+   "fitted_placement": {
+    "translation": [
+     -2,
+     0,
+     23
+    ],
+    "yaw": 20,
+    "mean": 28.4
+   },
+   "actor_start_jump": {
+    "max": 19.3,
+    "mean": 14,
+    "joint": "right-forearm"
+   },
+   "receiver_start_jump": {
+    "max": 53.4,
+    "mean": 28.4,
+    "joint": "left-fingers"
+   },
+   "end_pelvis_height": [
+    88,
+    94
+   ],
+   "end_separation": 23.1,
+   "root_travel": [
+    0,
+    0
+   ],
+   "end_turn_from_hips": [
+    0,
+    0
+   ],
+   "end_receiver_facing_vs_actor": 21.6
+  },
+  {
+   "actor": 11919,
+   "receiver": 11920,
+   "name": "Lock-up, actor, kind 10",
+   "played": [
+    42,
+    42
+   ],
+   "start_vs_hold_pose": {
+    "actor": 14,
+    "receiver": 29.7
+   },
+   "fitted_placement": {
+    "translation": [
+     -2,
+     0,
+     23
+    ],
+    "yaw": 20,
+    "mean": 28.4
+   },
+   "actor_start_jump": {
+    "max": 19.2,
+    "mean": 14.2,
+    "joint": "right-forearm"
+   },
+   "receiver_start_jump": {
+    "max": 53.4,
+    "mean": 28.4,
+    "joint": "left-fingers"
+   },
+   "end_pelvis_height": [
+    90,
+    90
+   ],
+   "end_separation": 177.4,
+   "root_travel": [
+    149,
+    5.1
+   ],
+   "end_turn_from_hips": [
+    -39.4,
+    135.6
+   ],
+   "end_receiver_facing_vs_actor": -163.4
+  },
+  {
+   "actor": 11923,
+   "receiver": 11924,
+   "name": "Lock-up, actor, kind 11",
+   "played": [
+    16,
+    33
+   ],
+   "start_vs_hold_pose": {
+    "actor": 27,
+    "receiver": 30.1
+   },
+   "fitted_placement": {
+    "translation": [
+     -1,
+     0,
+     25
+    ],
+    "yaw": 10,
+    "mean": 28.7
+   },
+   "actor_start_jump": {
+    "max": 61.2,
+    "mean": 26.9,
+    "joint": "left-fingers"
+   },
+   "receiver_start_jump": {
+    "max": 71.3,
+    "mean": 28.7,
+    "joint": "left-fingers"
+   },
+   "end_pelvis_height": [
+    90,
+    95
+   ],
+   "end_separation": 29.5,
+   "root_travel": [
+    5,
+    0.5
+   ],
+   "end_turn_from_hips": [
+    -23,
+    25.6
+   ],
+   "end_receiver_facing_vs_actor": 53.7
+  },
+  {
+   "actor": 11907,
+   "receiver": 11908,
+   "name": "Lock-up, actor, kind 2",
+   "played": [
+    26,
+    26
+   ],
+   "start_vs_hold_pose": {
+    "actor": 26.2,
+    "receiver": 30.2
+   },
+   "fitted_placement": {
+    "translation": [
+     -2,
+     0,
+     23
+    ],
+    "yaw": 15,
+    "mean": 28.6
+   },
+   "actor_start_jump": {
+    "max": 62.8,
+    "mean": 26.2,
+    "joint": "left-fingers"
+   },
+   "receiver_start_jump": {
+    "max": 73.4,
+    "mean": 28.6,
+    "joint": "left-fingers"
+   },
+   "end_pelvis_height": [
+    90,
+    90
+   ],
+   "end_separation": 23.3,
+   "root_travel": [
+    49,
+    58
+   ],
+   "end_turn_from_hips": [
+    -24.6,
+    -2.2
+   ],
+   "end_receiver_facing_vs_actor": 15
+  },
+  {
+   "actor": 11921,
+   "receiver": 11922,
+   "name": "Lock-up, actor, kind 8",
+   "played": [
+    30,
+    30
+   ],
+   "start_vs_hold_pose": {
+    "actor": 27,
+    "receiver": 30.2
+   },
+   "fitted_placement": {
+    "translation": [
+     -2,
+     0,
+     26
+    ],
+    "yaw": 10,
+    "mean": 28.9
+   },
+   "actor_start_jump": {
+    "max": 60.7,
+    "mean": 27,
+    "joint": "left-fingers"
+   },
+   "receiver_start_jump": {
+    "max": 71.4,
+    "mean": 28.9,
+    "joint": "left-fingers"
+   },
+   "end_pelvis_height": [
+    92,
+    82
+   ],
+   "end_separation": 25.2,
+   "root_travel": [
+    2,
+    0
+   ],
+   "end_turn_from_hips": [
+    0,
+    -2.4
+   ],
+   "end_receiver_facing_vs_actor": 4.1
+  },
+  {
+   "actor": 11929,
+   "receiver": 11930,
+   "name": "Lock-up, actor, kind 5",
+   "played": [
+    20,
+    20
+   ],
+   "start_vs_hold_pose": {
+    "actor": 24.1,
+    "receiver": 31
+   },
+   "fitted_placement": {
+    "translation": [
+     -3,
+     0,
+     23
+    ],
+    "yaw": 12.5,
+    "mean": 30.2
+   },
+   "actor_start_jump": {
+    "max": 59.6,
+    "mean": 24.1,
+    "joint": "left-fingers"
+   },
+   "receiver_start_jump": {
+    "max": 69.2,
+    "mean": 30.2,
+    "joint": "left-fingers"
+   },
+   "end_pelvis_height": [
+    78,
+    81
+   ],
+   "end_separation": 73.1,
+   "root_travel": [
+    91.7,
+    6.3
+   ],
+   "end_turn_from_hips": [
+    136.2,
+    -54.3
+   ],
+   "end_receiver_facing_vs_actor": -153.9
+  }
+ ],
+ "back_counter_fits": [
+  {
+   "actor": 14763,
+   "receiver": 14764,
+   "name": "Counter Elbow Strike",
+   "played": [
+    40,
+    44
+   ],
+   "start_vs_hold_pose": {
+    "actor_vs_front": 2.3,
+    "receiver_vs_behind": 1.4
+   },
+   "actor_start_jump": {
+    "max": 4.6,
+    "mean": 2.9,
+    "joint": "head"
+   },
+   "fitted_placement": {
+    "translation": [
+     0,
+     0,
+     -61
+    ],
+    "yaw": 0,
+    "mean": 1.4
+   },
+   "receiver_start_jump": {
+    "max": 2.5,
+    "mean": 1.4,
+    "joint": "neck"
+   }
+  },
+  {
+   "actor": 14767,
+   "receiver": 14768,
+   "name": "Counter Grapple",
+   "played": [
+    34,
+    34
+   ],
+   "start_vs_hold_pose": {
+    "actor_vs_front": 2.7,
+    "receiver_vs_behind": 2.8
+   },
+   "actor_start_jump": {
+    "max": 7.5,
+    "mean": 4.2,
+    "joint": "right-fingers"
+   },
+   "fitted_placement": {
+    "translation": [
+     0,
+     0,
+     -55
+    ],
+    "yaw": 0,
+    "mean": 2.6
+   },
+   "receiver_start_jump": {
+    "max": 6.1,
+    "mean": 2.6,
+    "joint": "right-fingers"
+   }
+  },
+  {
+   "actor": 14761,
+   "receiver": 14762,
+   "name": "Counter Groin Kick",
+   "played": [
+    54,
+    48
+   ],
+   "start_vs_hold_pose": {
+    "actor_vs_front": 2.3,
+    "receiver_vs_behind": 4.5
+   },
+   "actor_start_jump": {
+    "max": 4.8,
+    "mean": 3.6,
+    "joint": "left-fingers"
+   },
+   "fitted_placement": {
+    "translation": [
+     1,
+     0,
+     -63
+    ],
+    "yaw": 0,
+    "mean": 4.4
+   },
+   "receiver_start_jump": {
+    "max": 11.1,
+    "mean": 4.4,
+    "joint": "left-fingers"
+   }
+  },
+  {
+   "actor": 14769,
+   "receiver": 14770,
+   "name": "Counter Russian Leg Sweep",
+   "played": [
+    66,
+    66
+   ],
+   "start_vs_hold_pose": {
+    "actor_vs_front": 2.7,
+    "receiver_vs_behind": 2.3
+   },
+   "actor_start_jump": {
+    "max": 5.3,
+    "mean": 4,
+    "joint": "left-forearm"
+   },
+   "fitted_placement": {
+    "translation": [
+     0,
+     0,
+     -62
+    ],
+    "yaw": 0,
+    "mean": 2.3
+   },
+   "receiver_start_jump": {
+    "max": 5.2,
+    "mean": 2.3,
+    "joint": "left-fingers"
+   }
+  },
+  {
+   "actor": 14751,
+   "receiver": 14752,
+   "name": "Counter Armbar",
+   "played": [
+    34,
+    34
+   ],
+   "start_vs_hold_pose": {
+    "actor_vs_front": 2.3,
+    "receiver_vs_behind": 1.5
+   },
+   "actor_start_jump": {
+    "max": 7,
+    "mean": 3.9,
+    "joint": "left-fingers"
+   },
+   "fitted_placement": {
+    "translation": [
+     0,
+     0,
+     -49
+    ],
+    "yaw": 0,
+    "mean": 1.5
+   },
+   "receiver_start_jump": {
+    "max": 2.2,
+    "mean": 1.5,
+    "joint": "left-fingers"
+   }
+  },
+  {
+   "actor": 14765,
+   "receiver": 14766,
+   "name": "Counter Snapmare",
+   "played": [
+    36,
+    38
+   ],
+   "start_vs_hold_pose": {
+    "actor_vs_front": 5.5,
+    "receiver_vs_behind": 2.3
+   },
+   "actor_start_jump": {
+    "max": 7.5,
+    "mean": 5.1,
+    "joint": "left-fingers"
+   },
+   "fitted_placement": {
+    "translation": [
+     0,
+     0,
+     -61
+    ],
+    "yaw": 0,
+    "mean": 2.3
+   },
+   "receiver_start_jump": {
+    "max": 5.7,
+    "mean": 2.3,
+    "joint": "left-fingers"
+   }
+  },
+  {
+   "actor": 14771,
+   "receiver": 14772,
+   "name": "Counter Back Flip",
+   "played": [
+    48,
+    60
+   ],
+   "start_vs_hold_pose": {
+    "actor_vs_front": 0.6,
+    "receiver_vs_behind": 0.7
+   },
+   "actor_start_jump": {
+    "max": 1.2,
+    "mean": 0.6,
+    "joint": "right-foot"
+   },
+   "fitted_placement": {
+    "translation": [
+     0,
+     0,
+     -53
+    ],
+    "yaw": 0,
+    "mean": 0.7
+   },
+   "receiver_start_jump": {
+    "max": 1.5,
+    "mean": 0.7,
+    "joint": "right-fingers"
+   }
+  },
+  {
+   "actor": 14773,
+   "receiver": 14774,
+   "name": "Counter Rin-Ne",
+   "played": [
+    98,
+    76
+   ],
+   "start_vs_hold_pose": {
+    "actor_vs_front": 1.9,
+    "receiver_vs_behind": 1
+   },
+   "actor_start_jump": {
+    "max": 3.7,
+    "mean": 1.9,
+    "joint": "right-forearm"
+   },
+   "fitted_placement": {
+    "translation": [
+     0,
+     0,
+     -53
+    ],
+    "yaw": 0,
+    "mean": 1
+   },
+   "receiver_start_jump": {
+    "max": 1.7,
+    "mean": 1,
+    "joint": "left-lower-leg"
+   }
+  }
+ ],
+ "linked_handoffs": [
+  {
+   "link_example": "kane:11",
+   "record": 2044,
+   "name": "@B @Y((( none ok )))@D",
+   "actor": 13445,
+   "receiver": 13446,
+   "end_frames": [
+    42,
+    42
+   ],
+   "end_turns": [
+    -0.4,
+    -180
+   ],
+   "end_codes": [
+    6,
+    6
+   ],
+   "receiver_base_in_actor_frame_at_end": [
+    5.2,
+    0,
+    31
+   ],
+   "receiver_yaw_vs_actor_at_end": 0.4,
+   "replacement": {
+    "distance": 15.8,
+    "yaw_change": -0.4
+   },
+   "largest_in_clip_step": [
+    11.6,
+    21.1
+   ],
+   "to_back_moves": [
+    {
+     "slot_example": 74,
+     "record": 392,
+     "name": "Falling Back Drop",
+     "actor": 14380,
+     "receiver": 14381,
+     "actor_jump": {
+      "max": 46.1,
+      "mean": 38.1,
+      "joint": "left-fingers"
+     },
+     "receiver_jump": {
+      "max": 50.8,
+      "mean": 47.3,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 47,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 15.6,
+       "mean": 6.1,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 18.4,
+       "mean": 14.3,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 13.2
+     }
+    },
+    {
+     "slot_example": 76,
+     "record": 399,
+     "name": "Shin Breaker 01",
+     "actor": 14442,
+     "receiver": 14443,
+     "actor_jump": {
+      "max": 38,
+      "mean": 36.5,
+      "joint": "left-fingers"
+     },
+     "receiver_jump": {
+      "max": 58.2,
+      "mean": 44.6,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 45.2,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 7.1,
+       "mean": 3,
+       "joint": "left-forearm"
+      },
+      "receiver_jump": {
+       "max": 45.3,
+       "mean": 15.3,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 11
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 406,
+     "name": "Surfboard Stretch",
+     "actor": 14404,
+     "receiver": 14405,
+     "actor_jump": {
+      "max": 43.4,
+      "mean": 37.9,
+      "joint": "right-fingers"
+     },
+     "receiver_jump": {
+      "max": 63.8,
+      "mean": 46.6,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 47,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 8.3,
+       "mean": 3.2,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 44.4,
+       "mean": 17.1,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 13
+     }
+    },
+    {
+     "slot_example": 80,
+     "record": 387,
+     "name": "Atomic Drop",
+     "actor": 14382,
+     "receiver": 14383,
+     "actor_jump": {
+      "max": 38.9,
+      "mean": 36.5,
+      "joint": "left-fingers"
+     },
+     "receiver_jump": {
+      "max": 58.9,
+      "mean": 44.8,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 45.2,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 4.8,
+       "mean": 2,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 45.9,
+       "mean": 15.7,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 11
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 454,
+     "name": "Reverse DDT 02",
+     "actor": 14480,
+     "receiver": 14481,
+     "actor_jump": {
+      "max": 38.4,
+      "mean": 36.2,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 61.6,
+      "mean": 44.4,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 45.2,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 3.8,
+       "mean": 2.2,
+       "joint": "left-foot"
+      },
+      "receiver_jump": {
+       "max": 44.1,
+       "mean": 15.5,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 12
+     }
+    },
+    {
+     "slot_example": 76,
+     "record": 393,
+     "name": "Forearm Smash",
+     "actor": 14440,
+     "receiver": 14441,
+     "actor_jump": {
+      "max": 43,
+      "mean": 39.3,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 61.6,
+      "mean": 45.1,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 46.1,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 6.2,
+       "mean": 2.5,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 45.4,
+       "mean": 13.1,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 8
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 397,
+     "name": "School Boy",
+     "actor": 14414,
+     "receiver": 14415,
+     "actor_jump": {
+      "max": 37.2,
+      "mean": 36.3,
+      "joint": "right-foot"
+     },
+     "receiver_jump": {
+      "max": 61.7,
+      "mean": 44.1,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 43.5,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 6.2,
+       "mean": 2.5,
+       "joint": "left-hand"
+      },
+      "receiver_jump": {
+       "max": 45.7,
+       "mean": 15.6,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 10
+     }
+    },
+    {
+     "slot_example": 80,
+     "record": 417,
+     "name": "Big Clothesline",
+     "actor": 14482,
+     "receiver": 14483,
+     "actor_jump": {
+      "max": 37.7,
+      "mean": 35.2,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 62,
+      "mean": 45.8,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 46.1,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 5,
+       "mean": 2,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 42,
+       "mean": 16.2,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 12
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 449,
+     "name": "Rear Naked Choke",
+     "actor": 14618,
+     "receiver": 14619,
+     "actor_jump": {
+      "max": 37.5,
+      "mean": 33.4,
+      "joint": "right-foot"
+     },
+     "receiver_jump": {
+      "max": 62.8,
+      "mean": 45.1,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 45.2,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 5,
+       "mean": 2.7,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 43,
+       "mean": 17.9,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 14
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 385,
+     "name": "Abdominal Stretch",
+     "actor": 14394,
+     "receiver": 14395,
+     "actor_jump": {
+      "max": 40,
+      "mean": 36.9,
+      "joint": "right-fingers"
+     },
+     "receiver_jump": {
+      "max": 63.3,
+      "mean": 47,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 47.9,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 4.6,
+       "mean": 2.5,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 44.4,
+       "mean": 17.6,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 14
+     }
+    },
+    {
+     "slot_example": 74,
+     "record": 401,
+     "name": "Sideslam",
+     "actor": 14434,
+     "receiver": 14435,
+     "actor_jump": {
+      "max": 38.3,
+      "mean": 36,
+      "joint": "left-fingers"
+     },
+     "receiver_jump": {
+      "max": 58.9,
+      "mean": 44.7,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 45.2,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 8.3,
+       "mean": 3.4,
+       "joint": "left-forearm"
+      },
+      "receiver_jump": {
+       "max": 44,
+       "mean": 15.2,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 11
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 403,
+     "name": "Sleeper Hold",
+     "actor": 14384,
+     "receiver": 14385,
+     "actor_jump": {
+      "max": 41.4,
+      "mean": 37,
+      "joint": "right-fingers"
+     },
+     "receiver_jump": {
+      "max": 62.8,
+      "mean": 45.6,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 45.2,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 6,
+       "mean": 2.3,
+       "joint": "right-hand"
+      },
+      "receiver_jump": {
+       "max": 45.5,
+       "mean": 16.1,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 11
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 455,
+     "name": "Reverse Suplex",
+     "actor": 14432,
+     "receiver": 14433,
+     "actor_jump": {
+      "max": 47.6,
+      "mean": 40,
+      "joint": "right-fingers"
+     },
+     "receiver_jump": {
+      "max": 66.4,
+      "mean": 48.2,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 48.8,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 16.3,
+       "mean": 5.5,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 45.4,
+       "mean": 18.5,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 15
+     }
+    }
+   ]
+  },
+  {
+   "link_example": "kane:14",
+   "record": 2047,
+   "name": "rev 1/1 to Back",
+   "actor": 13447,
+   "receiver": 13448,
+   "end_frames": [
+    42,
+    42
+   ],
+   "end_turns": [
+    -0.4,
+    -180
+   ],
+   "end_codes": [
+    6,
+    6
+   ],
+   "receiver_base_in_actor_frame_at_end": [
+    5.2,
+    0,
+    31
+   ],
+   "receiver_yaw_vs_actor_at_end": 0.4,
+   "replacement": {
+    "distance": 15.8,
+    "yaw_change": -0.4
+   },
+   "largest_in_clip_step": [
+    11.6,
+    21.1
+   ],
+   "to_back_moves": [
+    {
+     "slot_example": 74,
+     "record": 392,
+     "name": "Falling Back Drop",
+     "actor": 14380,
+     "receiver": 14381,
+     "actor_jump": {
+      "max": 46.1,
+      "mean": 38.1,
+      "joint": "left-fingers"
+     },
+     "receiver_jump": {
+      "max": 50.8,
+      "mean": 47.3,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 47,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 15.6,
+       "mean": 6.1,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 18.4,
+       "mean": 14.3,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 13.2
+     }
+    },
+    {
+     "slot_example": 76,
+     "record": 399,
+     "name": "Shin Breaker 01",
+     "actor": 14442,
+     "receiver": 14443,
+     "actor_jump": {
+      "max": 38,
+      "mean": 36.5,
+      "joint": "left-fingers"
+     },
+     "receiver_jump": {
+      "max": 58.2,
+      "mean": 44.6,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 45.2,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 7.1,
+       "mean": 3,
+       "joint": "left-forearm"
+      },
+      "receiver_jump": {
+       "max": 45.3,
+       "mean": 15.3,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 11
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 406,
+     "name": "Surfboard Stretch",
+     "actor": 14404,
+     "receiver": 14405,
+     "actor_jump": {
+      "max": 43.4,
+      "mean": 37.9,
+      "joint": "right-fingers"
+     },
+     "receiver_jump": {
+      "max": 63.8,
+      "mean": 46.6,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 47,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 8.3,
+       "mean": 3.2,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 44.4,
+       "mean": 17.1,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 13
+     }
+    },
+    {
+     "slot_example": 80,
+     "record": 387,
+     "name": "Atomic Drop",
+     "actor": 14382,
+     "receiver": 14383,
+     "actor_jump": {
+      "max": 38.9,
+      "mean": 36.5,
+      "joint": "left-fingers"
+     },
+     "receiver_jump": {
+      "max": 58.9,
+      "mean": 44.8,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 45.2,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 4.8,
+       "mean": 2,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 45.9,
+       "mean": 15.7,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 11
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 454,
+     "name": "Reverse DDT 02",
+     "actor": 14480,
+     "receiver": 14481,
+     "actor_jump": {
+      "max": 38.4,
+      "mean": 36.2,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 61.6,
+      "mean": 44.4,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 45.2,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 3.8,
+       "mean": 2.2,
+       "joint": "left-foot"
+      },
+      "receiver_jump": {
+       "max": 44.1,
+       "mean": 15.5,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 12
+     }
+    },
+    {
+     "slot_example": 76,
+     "record": 393,
+     "name": "Forearm Smash",
+     "actor": 14440,
+     "receiver": 14441,
+     "actor_jump": {
+      "max": 43,
+      "mean": 39.3,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 61.6,
+      "mean": 45.1,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 46.1,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 6.2,
+       "mean": 2.5,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 45.4,
+       "mean": 13.1,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 8
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 397,
+     "name": "School Boy",
+     "actor": 14414,
+     "receiver": 14415,
+     "actor_jump": {
+      "max": 37.2,
+      "mean": 36.3,
+      "joint": "right-foot"
+     },
+     "receiver_jump": {
+      "max": 61.7,
+      "mean": 44.1,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 43.5,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 6.2,
+       "mean": 2.5,
+       "joint": "left-hand"
+      },
+      "receiver_jump": {
+       "max": 45.7,
+       "mean": 15.6,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 10
+     }
+    },
+    {
+     "slot_example": 80,
+     "record": 417,
+     "name": "Big Clothesline",
+     "actor": 14482,
+     "receiver": 14483,
+     "actor_jump": {
+      "max": 37.7,
+      "mean": 35.2,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 62,
+      "mean": 45.8,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 46.1,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 5,
+       "mean": 2,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 42,
+       "mean": 16.2,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 12
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 449,
+     "name": "Rear Naked Choke",
+     "actor": 14618,
+     "receiver": 14619,
+     "actor_jump": {
+      "max": 37.5,
+      "mean": 33.4,
+      "joint": "right-foot"
+     },
+     "receiver_jump": {
+      "max": 62.8,
+      "mean": 45.1,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 45.2,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 5,
+       "mean": 2.7,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 43,
+       "mean": 17.9,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 14
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 385,
+     "name": "Abdominal Stretch",
+     "actor": 14394,
+     "receiver": 14395,
+     "actor_jump": {
+      "max": 40,
+      "mean": 36.9,
+      "joint": "right-fingers"
+     },
+     "receiver_jump": {
+      "max": 63.3,
+      "mean": 47,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 47.9,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 4.6,
+       "mean": 2.5,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 44.4,
+       "mean": 17.6,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 14
+     }
+    },
+    {
+     "slot_example": 74,
+     "record": 401,
+     "name": "Sideslam",
+     "actor": 14434,
+     "receiver": 14435,
+     "actor_jump": {
+      "max": 38.3,
+      "mean": 36,
+      "joint": "left-fingers"
+     },
+     "receiver_jump": {
+      "max": 58.9,
+      "mean": 44.7,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 45.2,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 8.3,
+       "mean": 3.4,
+       "joint": "left-forearm"
+      },
+      "receiver_jump": {
+       "max": 44,
+       "mean": 15.2,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 11
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 403,
+     "name": "Sleeper Hold",
+     "actor": 14384,
+     "receiver": 14385,
+     "actor_jump": {
+      "max": 41.4,
+      "mean": 37,
+      "joint": "right-fingers"
+     },
+     "receiver_jump": {
+      "max": 62.8,
+      "mean": 45.6,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 45.2,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 6,
+       "mean": 2.3,
+       "joint": "right-hand"
+      },
+      "receiver_jump": {
+       "max": 45.5,
+       "mean": 16.1,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 11
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 455,
+     "name": "Reverse Suplex",
+     "actor": 14432,
+     "receiver": 14433,
+     "actor_jump": {
+      "max": 47.6,
+      "mean": 40,
+      "joint": "right-fingers"
+     },
+     "receiver_jump": {
+      "max": 66.4,
+      "mean": 48.2,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 48.8,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 16.3,
+       "mean": 5.5,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 45.4,
+       "mean": 18.5,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 15
+     }
+    }
+   ]
+  },
+  {
+   "link_example": "steve-austin:31",
+   "record": 2054,
+   "name": "rev 1/1 to Back",
+   "actor": 13357,
+   "receiver": 13358,
+   "end_frames": [
+    35,
+    35
+   ],
+   "end_turns": [
+    -0.4,
+    -180
+   ],
+   "end_codes": [
+    6,
+    6
+   ],
+   "receiver_base_in_actor_frame_at_end": [
+    -6.1,
+    0,
+    63
+   ],
+   "receiver_yaw_vs_actor_at_end": 0.4,
+   "replacement": {
+    "distance": 47.4,
+    "yaw_change": -0.4
+   },
+   "largest_in_clip_step": [
+    11.9,
+    15.5
+   ],
+   "to_back_moves": [
+    {
+     "slot_example": 74,
+     "record": 392,
+     "name": "Falling Back Drop",
+     "actor": 14380,
+     "receiver": 14381,
+     "actor_jump": {
+      "max": 45.7,
+      "mean": 37.4,
+      "joint": "left-fingers"
+     },
+     "receiver_jump": {
+      "max": 54.5,
+      "mean": 48.9,
+      "joint": "right-hand"
+     },
+     "receiver_pelvis_jump": 47.4,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 15.4,
+       "mean": 6.4,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 20.4,
+       "mean": 14.1,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 12.3
+     }
+    },
+    {
+     "slot_example": 76,
+     "record": 399,
+     "name": "Shin Breaker 01",
+     "actor": 14442,
+     "receiver": 14443,
+     "actor_jump": {
+      "max": 42.6,
+      "mean": 35.9,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 60.4,
+      "mean": 45.9,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 45.4,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 9.8,
+       "mean": 4.6,
+       "joint": "head"
+      },
+      "receiver_jump": {
+       "max": 46.1,
+       "mean": 14.8,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 10
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 406,
+     "name": "Surfboard Stretch",
+     "actor": 14404,
+     "receiver": 14405,
+     "actor_jump": {
+      "max": 41.7,
+      "mean": 36,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 60.5,
+      "mean": 47.6,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 47.4,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 9.2,
+       "mean": 3.9,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 45.3,
+       "mean": 16.2,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 12
+     }
+    },
+    {
+     "slot_example": 80,
+     "record": 387,
+     "name": "Atomic Drop",
+     "actor": 14382,
+     "receiver": 14383,
+     "actor_jump": {
+      "max": 41.6,
+      "mean": 35.6,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 59.7,
+      "mean": 45.6,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 45.4,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 10,
+       "mean": 4.3,
+       "joint": "head"
+      },
+      "receiver_jump": {
+       "max": 46.1,
+       "mean": 14.7,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 10
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 454,
+     "name": "Reverse DDT 02",
+     "actor": 14480,
+     "receiver": 14481,
+     "actor_jump": {
+      "max": 40.7,
+      "mean": 34.4,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 59.5,
+      "mean": 45.2,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 45.4,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 6.7,
+       "mean": 2.7,
+       "joint": "left-foot"
+      },
+      "receiver_jump": {
+       "max": 44.8,
+       "mean": 14.7,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 11
+     }
+    },
+    {
+     "slot_example": 76,
+     "record": 393,
+     "name": "Forearm Smash",
+     "actor": 14440,
+     "receiver": 14441,
+     "actor_jump": {
+      "max": 48.6,
+      "mean": 38.1,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 59,
+      "mean": 46.1,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 46.4,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 9.3,
+       "mean": 4.4,
+       "joint": "left-foot"
+      },
+      "receiver_jump": {
+       "max": 46.1,
+       "mean": 12.6,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 7
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 397,
+     "name": "School Boy",
+     "actor": 14414,
+     "receiver": 14415,
+     "actor_jump": {
+      "max": 42,
+      "mean": 34.9,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 59.3,
+      "mean": 44.9,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 43.5,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 8.7,
+       "mean": 4.1,
+       "joint": "head"
+      },
+      "receiver_jump": {
+       "max": 46.1,
+       "mean": 14.8,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 9
+     }
+    },
+    {
+     "slot_example": 80,
+     "record": 417,
+     "name": "Big Clothesline",
+     "actor": 14482,
+     "receiver": 14483,
+     "actor_jump": {
+      "max": 41.5,
+      "mean": 34.7,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 59.1,
+      "mean": 46.5,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 46.4,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 8.9,
+       "mean": 4.1,
+       "joint": "right-hand"
+      },
+      "receiver_jump": {
+       "max": 43,
+       "mean": 15.5,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 11.1
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 449,
+     "name": "Rear Naked Choke",
+     "actor": 14618,
+     "receiver": 14619,
+     "actor_jump": {
+      "max": 36.3,
+      "mean": 31.5,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 58.3,
+      "mean": 45.9,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 45.4,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 9.6,
+       "mean": 4.3,
+       "joint": "head"
+      },
+      "receiver_jump": {
+       "max": 43.8,
+       "mean": 17.1,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 13
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 385,
+     "name": "Abdominal Stretch",
+     "actor": 14394,
+     "receiver": 14395,
+     "actor_jump": {
+      "max": 41.7,
+      "mean": 35.6,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 61.9,
+      "mean": 48.6,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 48.4,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 9.5,
+       "mean": 3.8,
+       "joint": "head"
+      },
+      "receiver_jump": {
+       "max": 45.8,
+       "mean": 16.9,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 13
+     }
+    },
+    {
+     "slot_example": 74,
+     "record": 401,
+     "name": "Sideslam",
+     "actor": 14434,
+     "receiver": 14435,
+     "actor_jump": {
+      "max": 42.6,
+      "mean": 35.2,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 60,
+      "mean": 45.9,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 45.4,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 9.9,
+       "mean": 5.5,
+       "joint": "head"
+      },
+      "receiver_jump": {
+       "max": 45.1,
+       "mean": 14.6,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 10
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 403,
+     "name": "Sleeper Hold",
+     "actor": 14384,
+     "receiver": 14385,
+     "actor_jump": {
+      "max": 41.6,
+      "mean": 35.7,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 60.7,
+      "mean": 46.6,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 45.4,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 8.1,
+       "mean": 3.6,
+       "joint": "head"
+      },
+      "receiver_jump": {
+       "max": 46.4,
+       "mean": 15.4,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 10
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 455,
+     "name": "Reverse Suplex",
+     "actor": 14432,
+     "receiver": 14433,
+     "actor_jump": {
+      "max": 43.9,
+      "mean": 36.6,
+      "joint": "left-foot"
+     },
+     "receiver_jump": {
+      "max": 61.9,
+      "mean": 49.4,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 49.4,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 16.7,
+       "mean": 6.2,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 46.3,
+       "mean": 17.6,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 14
+     }
+    }
+   ]
+  },
+  {
+   "link_example": "kane:51",
+   "record": 213,
+   "name": "rev 1/1 to Back",
+   "actor": 13383,
+   "receiver": 13384,
+   "end_frames": [
+    23,
+    23
+   ],
+   "end_turns": [
+    -180.4,
+    0
+   ],
+   "end_codes": [
+    6,
+    6
+   ],
+   "receiver_base_in_actor_frame_at_end": [
+    34.1,
+    0,
+    14.8
+   ],
+   "receiver_yaw_vs_actor_at_end": 0.4,
+   "replacement": {
+    "distance": 34.1,
+    "yaw_change": -0.4
+   },
+   "largest_in_clip_step": [
+    34.3,
+    52.3
+   ],
+   "to_back_moves": [
+    {
+     "slot_example": 74,
+     "record": 392,
+     "name": "Falling Back Drop",
+     "actor": 14380,
+     "receiver": 14381,
+     "actor_jump": {
+      "max": 28,
+      "mean": 26,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 49.1,
+      "mean": 46,
+      "joint": "right-upper-arm"
+     },
+     "receiver_pelvis_jump": 48.5,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 17.1,
+       "mean": 5,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 26,
+       "mean": 23.2,
+       "joint": "right-foot"
+      },
+      "receiver_pelvis_jump": 25.1
+     }
+    },
+    {
+     "slot_example": 76,
+     "record": 399,
+     "name": "Shin Breaker 01",
+     "actor": 14442,
+     "receiver": 14443,
+     "actor_jump": {
+      "max": 28.7,
+      "mean": 26.6,
+      "joint": "left-fingers"
+     },
+     "receiver_jump": {
+      "max": 68.1,
+      "mean": 52.8,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 50.5,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 11.4,
+       "mean": 4.6,
+       "joint": "left-foot"
+      },
+      "receiver_jump": {
+       "max": 59.2,
+       "mean": 31,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 27.3
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 406,
+     "name": "Surfboard Stretch",
+     "actor": 14404,
+     "receiver": 14405,
+     "actor_jump": {
+      "max": 31.7,
+      "mean": 27,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 67.7,
+      "mean": 51.4,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 48.5,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 9.3,
+       "mean": 3.3,
+       "joint": "left-foot"
+      },
+      "receiver_jump": {
+       "max": 57.8,
+       "mean": 29.3,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 25.3
+     }
+    },
+    {
+     "slot_example": 80,
+     "record": 387,
+     "name": "Atomic Drop",
+     "actor": 14382,
+     "receiver": 14383,
+     "actor_jump": {
+      "max": 31.4,
+      "mean": 26.9,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 69.1,
+      "mean": 53.4,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 50.5,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 10.5,
+       "mean": 4.2,
+       "joint": "left-foot"
+      },
+      "receiver_jump": {
+       "max": 60,
+       "mean": 31.3,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 27.3
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 454,
+     "name": "Reverse DDT 02",
+     "actor": 14480,
+     "receiver": 14481,
+     "actor_jump": {
+      "max": 31.5,
+      "mean": 28,
+      "joint": "right-forearm"
+     },
+     "receiver_jump": {
+      "max": 67.8,
+      "mean": 53.4,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 50.5,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 8.6,
+       "mean": 3.4,
+       "joint": "left-foot"
+      },
+      "receiver_jump": {
+       "max": 57.5,
+       "mean": 30.4,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 26.3
+     }
+    },
+    {
+     "slot_example": 76,
+     "record": 393,
+     "name": "Forearm Smash",
+     "actor": 14440,
+     "receiver": 14441,
+     "actor_jump": {
+      "max": 32.8,
+      "mean": 25,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 69.1,
+      "mean": 52.8,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 49.5,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 12.2,
+       "mean": 4.8,
+       "joint": "left-foot"
+      },
+      "receiver_jump": {
+       "max": 61.9,
+       "mean": 34.6,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 30.3
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 397,
+     "name": "School Boy",
+     "actor": 14414,
+     "receiver": 14415,
+     "actor_jump": {
+      "max": 30.3,
+      "mean": 27.7,
+      "joint": "left-fingers"
+     },
+     "receiver_jump": {
+      "max": 71.4,
+      "mean": 54.2,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 52.4,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 11.5,
+       "mean": 4,
+       "joint": "left-foot"
+      },
+      "receiver_jump": {
+       "max": 59.9,
+       "mean": 31.3,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 28.3
+     }
+    },
+    {
+     "slot_example": 80,
+     "record": 417,
+     "name": "Big Clothesline",
+     "actor": 14482,
+     "receiver": 14483,
+     "actor_jump": {
+      "max": 35,
+      "mean": 27.3,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 66.9,
+      "mean": 52.3,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 49.5,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 11.5,
+       "mean": 4.3,
+       "joint": "right-hand"
+      },
+      "receiver_jump": {
+       "max": 56.1,
+       "mean": 29.9,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 26.2
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 449,
+     "name": "Rear Naked Choke",
+     "actor": 14618,
+     "receiver": 14619,
+     "actor_jump": {
+      "max": 37.7,
+      "mean": 30.5,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 69.8,
+      "mean": 53,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 50.5,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 9.4,
+       "mean": 4.1,
+       "joint": "right-hand"
+      },
+      "receiver_jump": {
+       "max": 56.1,
+       "mean": 28.1,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 24.3
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 385,
+     "name": "Abdominal Stretch",
+     "actor": 14394,
+     "receiver": 14395,
+     "actor_jump": {
+      "max": 31.2,
+      "mean": 26.9,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 65.8,
+      "mean": 50.1,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 47.6,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 9.4,
+       "mean": 3.2,
+       "joint": "left-foot"
+      },
+      "receiver_jump": {
+       "max": 57.2,
+       "mean": 28.3,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 24.3
+     }
+    },
+    {
+     "slot_example": 74,
+     "record": 401,
+     "name": "Sideslam",
+     "actor": 14434,
+     "receiver": 14435,
+     "actor_jump": {
+      "max": 33.4,
+      "mean": 27.5,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 67.8,
+      "mean": 52.6,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 50.5,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 11.4,
+       "mean": 5.4,
+       "joint": "left-foot"
+      },
+      "receiver_jump": {
+       "max": 57.9,
+       "mean": 30.7,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 27.3
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 403,
+     "name": "Sleeper Hold",
+     "actor": 14384,
+     "receiver": 14385,
+     "actor_jump": {
+      "max": 29.4,
+      "mean": 26.9,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 68.7,
+      "mean": 52.5,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 50.5,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 10.3,
+       "mean": 3,
+       "joint": "left-foot"
+      },
+      "receiver_jump": {
+       "max": 59.4,
+       "mean": 30.5,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 27.3
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 455,
+     "name": "Reverse Suplex",
+     "actor": 14432,
+     "receiver": 14433,
+     "actor_jump": {
+      "max": 35.4,
+      "mean": 28.4,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 65.2,
+      "mean": 49.7,
+      "joint": "left-fingers"
+     },
+     "receiver_pelvis_jump": 46.6,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 17.2,
+       "mean": 5,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 57.4,
+       "mean": 27.8,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 23.5
+     }
+    }
+   ]
+  },
+  {
+   "link_example": "steve-austin:56",
+   "record": 199,
+   "name": "rev 1/1 only",
+   "actor": 13945,
+   "receiver": 13946,
+   "end_frames": [
+    21,
+    21
+   ],
+   "end_turns": [
+    -0.4,
+    -180
+   ],
+   "end_codes": [
+    6,
+    6
+   ],
+   "receiver_base_in_actor_frame_at_end": [
+    17.7,
+    0,
+    33.4
+   ],
+   "receiver_yaw_vs_actor_at_end": 0.4,
+   "replacement": {
+    "distance": 24.8,
+    "yaw_change": -0.4
+   },
+   "largest_in_clip_step": [
+    43.4,
+    46.6
+   ],
+   "to_back_moves": [
+    {
+     "slot_example": 74,
+     "record": 392,
+     "name": "Falling Back Drop",
+     "actor": 14380,
+     "receiver": 14381,
+     "actor_jump": {
+      "max": 23.9,
+      "mean": 20.8,
+      "joint": "right-lower-leg"
+     },
+     "receiver_jump": {
+      "max": 20.6,
+      "mean": 16.4,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 16.3,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 16.1,
+       "mean": 6,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 14.3,
+       "mean": 9,
+       "joint": "right-foot"
+      },
+      "receiver_pelvis_jump": 6.7
+     }
+    },
+    {
+     "slot_example": 76,
+     "record": 399,
+     "name": "Shin Breaker 01",
+     "actor": 14442,
+     "receiver": 14443,
+     "actor_jump": {
+      "max": 26.2,
+      "mean": 21.2,
+      "joint": "right-fingers"
+     },
+     "receiver_jump": {
+      "max": 59.1,
+      "mean": 21.4,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 17.1,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 7.3,
+       "mean": 2.9,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 42.8,
+       "mean": 11.6,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 4.5
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 406,
+     "name": "Surfboard Stretch",
+     "actor": 14404,
+     "receiver": 14405,
+     "actor_jump": {
+      "max": 22.2,
+      "mean": 19.6,
+      "joint": "left-hand"
+     },
+     "receiver_jump": {
+      "max": 57.9,
+      "mean": 20.5,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 16.3,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 7.3,
+       "mean": 3.2,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 41.7,
+       "mean": 13,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 6.5
+     }
+    },
+    {
+     "slot_example": 80,
+     "record": 387,
+     "name": "Atomic Drop",
+     "actor": 14382,
+     "receiver": 14383,
+     "actor_jump": {
+      "max": 23.8,
+      "mean": 20.9,
+      "joint": "right-fingers"
+     },
+     "receiver_jump": {
+      "max": 59.6,
+      "mean": 21.4,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 17.1,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 4.7,
+       "mean": 2.3,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 43.6,
+       "mean": 11.8,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 4.5
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 454,
+     "name": "Reverse DDT 02",
+     "actor": 14480,
+     "receiver": 14481,
+     "actor_jump": {
+      "max": 26.4,
+      "mean": 20.9,
+      "joint": "left-hand"
+     },
+     "receiver_jump": {
+      "max": 57.9,
+      "mean": 21.2,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 17.1,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 7.1,
+       "mean": 3.2,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 41.4,
+       "mean": 11.6,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 5.5
+     }
+    },
+    {
+     "slot_example": 76,
+     "record": 393,
+     "name": "Forearm Smash",
+     "actor": 14440,
+     "receiver": 14441,
+     "actor_jump": {
+      "max": 21.9,
+      "mean": 18.6,
+      "joint": "left-hand"
+     },
+     "receiver_jump": {
+      "max": 58.8,
+      "mean": 21.2,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 16.7,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 7.1,
+       "mean": 3.4,
+       "joint": "right-forearm"
+      },
+      "receiver_jump": {
+       "max": 43.7,
+       "mean": 9.7,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 1.6
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 397,
+     "name": "School Boy",
+     "actor": 14414,
+     "receiver": 14415,
+     "actor_jump": {
+      "max": 23.6,
+      "mean": 20.9,
+      "joint": "right-fingers"
+     },
+     "receiver_jump": {
+      "max": 59.9,
+      "mean": 22,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 18.1,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 4.8,
+       "mean": 2.2,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 43.4,
+       "mean": 11.9,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 3.5
+     }
+    },
+    {
+     "slot_example": 80,
+     "record": 417,
+     "name": "Big Clothesline",
+     "actor": 14482,
+     "receiver": 14483,
+     "actor_jump": {
+      "max": 27.8,
+      "mean": 22.2,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 56.6,
+      "mean": 20.3,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 16.7,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 8.7,
+       "mean": 3.5,
+       "joint": "right-hand"
+      },
+      "receiver_jump": {
+       "max": 39.5,
+       "mean": 12.2,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 5.5
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 449,
+     "name": "Rear Naked Choke",
+     "actor": 14618,
+     "receiver": 14619,
+     "actor_jump": {
+      "max": 28.5,
+      "mean": 23.7,
+      "joint": "left-hand"
+     },
+     "receiver_jump": {
+      "max": 57.3,
+      "mean": 21,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 17.1,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 8.2,
+       "mean": 4.4,
+       "joint": "left-hand"
+      },
+      "receiver_jump": {
+       "max": 40.2,
+       "mean": 13.8,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 7.5
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 385,
+     "name": "Abdominal Stretch",
+     "actor": 14394,
+     "receiver": 14395,
+     "actor_jump": {
+      "max": 23.3,
+      "mean": 20.6,
+      "joint": "left-forearm"
+     },
+     "receiver_jump": {
+      "max": 57.7,
+      "mean": 20.6,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 16,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 6,
+       "mean": 3.1,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 41.4,
+       "mean": 13.3,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 7.5
+     }
+    },
+    {
+     "slot_example": 74,
+     "record": 401,
+     "name": "Sideslam",
+     "actor": 14434,
+     "receiver": 14435,
+     "actor_jump": {
+      "max": 28.2,
+      "mean": 21.5,
+      "joint": "right-fingers"
+     },
+     "receiver_jump": {
+      "max": 57.8,
+      "mean": 21,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 17.1,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 9.5,
+       "mean": 3.3,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 41.4,
+       "mean": 11.4,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 4.5
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 403,
+     "name": "Sleeper Hold",
+     "actor": 14384,
+     "receiver": 14385,
+     "actor_jump": {
+      "max": 23,
+      "mean": 20.3,
+      "joint": "left-forearm"
+     },
+     "receiver_jump": {
+      "max": 59.3,
+      "mean": 21,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 17.1,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 5,
+       "mean": 2.7,
+       "joint": "left-hand"
+      },
+      "receiver_jump": {
+       "max": 43,
+       "mean": 12.2,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 4.5
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 455,
+     "name": "Reverse Suplex",
+     "actor": 14432,
+     "receiver": 14433,
+     "actor_jump": {
+      "max": 21.8,
+      "mean": 18.2,
+      "joint": "left-fingers"
+     },
+     "receiver_jump": {
+      "max": 57.3,
+      "mean": 19.8,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 15.7,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 16.7,
+       "mean": 5.3,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 42.3,
+       "mean": 14.2,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 8.6
+     }
+    }
+   ]
+  },
+  {
+   "link_example": "undertaker:41",
+   "record": 82,
+   "name": "rev 1/1 only",
+   "actor": 13815,
+   "receiver": 13816,
+   "end_frames": [
+    38,
+    38
+   ],
+   "end_turns": [
+    -180.4,
+    0
+   ],
+   "end_codes": [
+    6,
+    6
+   ],
+   "receiver_base_in_actor_frame_at_end": [
+    1.2,
+    0,
+    31
+   ],
+   "receiver_yaw_vs_actor_at_end": 0.4,
+   "replacement": {
+    "distance": 15,
+    "yaw_change": -0.4
+   },
+   "largest_in_clip_step": [
+    27.8,
+    43.1
+   ],
+   "to_back_moves": [
+    {
+     "slot_example": 74,
+     "record": 392,
+     "name": "Falling Back Drop",
+     "actor": 14380,
+     "receiver": 14381,
+     "actor_jump": {
+      "max": 12.2,
+      "mean": 7.2,
+      "joint": "left-fingers"
+     },
+     "receiver_jump": {
+      "max": 30.7,
+      "mean": 27.6,
+      "joint": "left-foot"
+     },
+     "receiver_pelvis_jump": 29,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 14.1,
+       "mean": 5.9,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 26.9,
+       "mean": 23.8,
+       "joint": "left-foot"
+      },
+      "receiver_pelvis_jump": 25.2
+     }
+    },
+    {
+     "slot_example": 76,
+     "record": 399,
+     "name": "Shin Breaker 01",
+     "actor": 14442,
+     "receiver": 14443,
+     "actor_jump": {
+      "max": 9.3,
+      "mean": 6.5,
+      "joint": "left-hand"
+     },
+     "receiver_jump": {
+      "max": 60.6,
+      "mean": 35.4,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 31,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 6.3,
+       "mean": 3.5,
+       "joint": "left-forearm"
+      },
+      "receiver_jump": {
+       "max": 57.9,
+       "mean": 31.7,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 27
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 406,
+     "name": "Surfboard Stretch",
+     "actor": 14404,
+     "receiver": 14405,
+     "actor_jump": {
+      "max": 10.3,
+      "mean": 6.2,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 59.1,
+      "mean": 34,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 29,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 8.7,
+       "mean": 3.5,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 56.4,
+       "mean": 30.2,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 25
+     }
+    },
+    {
+     "slot_example": 80,
+     "record": 387,
+     "name": "Atomic Drop",
+     "actor": 14382,
+     "receiver": 14383,
+     "actor_jump": {
+      "max": 10.5,
+      "mean": 6.5,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 61.8,
+      "mean": 35.9,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 31,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 6.7,
+       "mean": 3.2,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 59.1,
+       "mean": 32.1,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 27
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 454,
+     "name": "Reverse DDT 02",
+     "actor": 14480,
+     "receiver": 14481,
+     "actor_jump": {
+      "max": 10.2,
+      "mean": 7.3,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 59.6,
+      "mean": 36,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 31,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 5.4,
+       "mean": 3.1,
+       "joint": "right-forearm"
+      },
+      "receiver_jump": {
+       "max": 56.2,
+       "mean": 31.3,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 26
+     }
+    },
+    {
+     "slot_example": 76,
+     "record": 393,
+     "name": "Forearm Smash",
+     "actor": 14440,
+     "receiver": 14441,
+     "actor_jump": {
+      "max": 11.2,
+      "mean": 4.5,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 61,
+      "mean": 35.4,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 30,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 11.2,
+       "mean": 4.5,
+       "joint": "right-hand"
+      },
+      "receiver_jump": {
+       "max": 61,
+       "mean": 35.4,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 30
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 397,
+     "name": "School Boy",
+     "actor": 14414,
+     "receiver": 14415,
+     "actor_jump": {
+      "max": 11.1,
+      "mean": 7.1,
+      "joint": "left-fingers"
+     },
+     "receiver_jump": {
+      "max": 62.3,
+      "mean": 36.8,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 33,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 6.9,
+       "mean": 3,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 58.9,
+       "mean": 32.1,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 28
+     }
+    },
+    {
+     "slot_example": 80,
+     "record": 417,
+     "name": "Big Clothesline",
+     "actor": 14482,
+     "receiver": 14483,
+     "actor_jump": {
+      "max": 15.1,
+      "mean": 7.3,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 58.2,
+      "mean": 34.7,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 30,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 11.3,
+       "mean": 3.7,
+       "joint": "right-hand"
+      },
+      "receiver_jump": {
+       "max": 54.9,
+       "mean": 31,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 26.1
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 449,
+     "name": "Rear Naked Choke",
+     "actor": 14618,
+     "receiver": 14619,
+     "actor_jump": {
+      "max": 16.8,
+      "mean": 10.5,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 59.5,
+      "mean": 35.5,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 31,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 10.3,
+       "mean": 4.1,
+       "joint": "right-hand"
+      },
+      "receiver_jump": {
+       "max": 54.7,
+       "mean": 28.9,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 24
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 385,
+     "name": "Abdominal Stretch",
+     "actor": 14394,
+     "receiver": 14395,
+     "actor_jump": {
+      "max": 9.7,
+      "mean": 6.3,
+      "joint": "right-hand"
+     },
+     "receiver_jump": {
+      "max": 58,
+      "mean": 32.8,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 28,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 6.4,
+       "mean": 3,
+       "joint": "right-hand"
+      },
+      "receiver_jump": {
+       "max": 55.3,
+       "mean": 29.1,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 24
+     }
+    },
+    {
+     "slot_example": 74,
+     "record": 401,
+     "name": "Sideslam",
+     "actor": 14434,
+     "receiver": 14435,
+     "actor_jump": {
+      "max": 14.4,
+      "mean": 7.4,
+      "joint": "right-fingers"
+     },
+     "receiver_jump": {
+      "max": 59.1,
+      "mean": 35.2,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 31,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 10.9,
+       "mean": 4.4,
+       "joint": "right-fingers"
+      },
+      "receiver_jump": {
+       "max": 56.4,
+       "mean": 31.4,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 27
+     }
+    },
+    {
+     "slot_example": 78,
+     "record": 403,
+     "name": "Sleeper Hold",
+     "actor": 14384,
+     "receiver": 14385,
+     "actor_jump": {
+      "max": 8.2,
+      "mean": 6.1,
+      "joint": "right-upper-arm"
+     },
+     "receiver_jump": {
+      "max": 60.7,
+      "mean": 35.1,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 31,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 5.4,
+       "mean": 2.6,
+       "joint": "right-hand"
+      },
+      "receiver_jump": {
+       "max": 58,
+       "mean": 31.3,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 27
+     }
+    },
+    {
+     "slot_example": 81,
+     "record": 455,
+     "name": "Reverse Suplex",
+     "actor": 14432,
+     "receiver": 14433,
+     "actor_jump": {
+      "max": 15.3,
+      "mean": 7.9,
+      "joint": "right-fingers"
+     },
+     "receiver_jump": {
+      "max": 57.6,
+      "mean": 32.3,
+      "joint": "right-fingers"
+     },
+     "receiver_pelvis_jump": 27,
+     "with_actor_pelvis_continuity": {
+      "actor_jump": {
+       "max": 15.2,
+       "mean": 5.4,
+       "joint": "left-fingers"
+      },
+      "receiver_jump": {
+       "max": 55.7,
+       "mean": 28.5,
+       "joint": "right-fingers"
+      },
+      "receiver_pelvis_jump": 23
+     }
+    }
+   ]
+  }
+ ],
+ "existing_t9_swaps": [
+  {
+   "base_move": "headlock-takedown",
+   "files": [
+    13443,
+    13444
+   ],
+   "reversal": [
+    13445,
+    13446
+   ],
+   "t9": 16,
+   "defender_jump": {
+    "max": 35.8,
+    "mean": 35.8,
+    "joint": "left-lower-leg"
+   },
+   "attacker_jump": {
+    "max": 35.8,
+    "mean": 35.8,
+    "joint": "left-upper-arm"
+   },
+   "reversal_export_pelvis": [
+    [
+     21,
+     89,
+     -28
+    ],
+    [
+     -16,
+     85,
+     52
+    ]
+   ]
+  },
+  {
+   "base_move": "hip-throw",
+   "files": [
+    13355,
+    13356
+   ],
+   "reversal": [
+    13357,
+    13358
+   ],
+   "t9": 20,
+   "defender_jump": {
+    "max": 36.6,
+    "mean": 33.4,
+    "joint": "left-upper-arm"
+   },
+   "attacker_jump": {
+    "max": 34.7,
+    "mean": 33.9,
+    "joint": "head"
+   },
+   "reversal_export_pelvis": [
+    [
+     -7,
+     86,
+     -34
+    ],
+    [
+     0,
+     94,
+     89
+    ]
+   ]
+  },
+  {
+   "base_move": "standing-clothesline",
+   "files": [
+    13381,
+    13382
+   ],
+   "reversal": [
+    13383,
+    13384
+   ],
+   "t9": 22,
+   "defender_jump": {
+    "max": 27.4,
+    "mean": 24.2,
+    "joint": "left-forearm"
+   },
+   "attacker_jump": {
+    "max": 26.6,
+    "mean": 26.6,
+    "joint": "neck"
+   },
+   "reversal_export_pelvis": [
+    [
+     -16,
+     82,
+     -23
+    ],
+    [
+     -22,
+     82,
+     53
+    ]
+   ]
+  },
+  {
+   "base_move": "shoulder-breaker-thrust",
+   "files": [
+    13943,
+    13944
+   ],
+   "reversal": [
+    13945,
+    13946
+   ],
+   "t9": 69,
+   "defender_jump": {
+    "max": 22.3,
+    "mean": 19.5,
+    "joint": "left-foot"
+   },
+   "attacker_jump": {
+    "max": 25.3,
+    "mean": 21.9,
+    "joint": "right-upper-leg"
+   },
+   "reversal_export_pelvis": [
+    [
+     -15,
+     99,
+     13
+    ],
+    [
+     33,
+     94,
+     7
+    ]
+   ]
+  },
+  {
+   "base_move": "choke-takedown",
+   "files": [
+    13817,
+    13818
+   ],
+   "reversal": [
+    13815,
+    13816
+   ],
+   "t9": 8,
+   "defender_jump": {
+    "max": 6.4,
+    "mean": 5.9,
+    "joint": "left-forearm"
+   },
+   "attacker_jump": {
+    "max": 6,
+    "mean": 6,
+    "joint": "upper-body"
+   },
+   "reversal_export_pelvis": [
+    [
+     0,
+     86,
+     -5
+    ],
+    [
+     0,
+     90,
+     19
+    ]
+   ]
+  }
+ ],
+ "release_end_turns": [
+  {
+   "actor": 11911,
+   "receiver": 11912,
+   "actor_final_vs_stance": {
+    "yaw": -9,
+    "mean": 14.1
+   },
+   "receiver_final_vs_stance": {
+    "yaw": 167,
+    "mean": 14.4
+   },
+   "actor_start_vs_stance": {
+    "yaw": 5,
+    "mean": 21.5
+   },
+   "receiver_start_vs_stance": {
+    "yaw": 9,
+    "mean": 21.8
+   }
+  },
+  {
+   "actor": 11933,
+   "receiver": 11934,
+   "actor_final_vs_stance": {
+    "yaw": -11,
+    "mean": 20.8
+   },
+   "receiver_final_vs_stance": {
+    "yaw": -180,
+    "mean": 20.9
+   },
+   "actor_start_vs_stance": {
+    "yaw": 5,
+    "mean": 21.2
+   },
+   "receiver_start_vs_stance": {
+    "yaw": 1,
+    "mean": 22
+   }
+  },
+  {
+   "actor": 11935,
+   "receiver": 11936,
+   "actor_final_vs_stance": {
+    "yaw": -2,
+    "mean": 20.6
+   },
+   "receiver_final_vs_stance": {
+    "yaw": 169,
+    "mean": 21
+   },
+   "actor_start_vs_stance": {
+    "yaw": 5,
+    "mean": 20.8
+   },
+   "receiver_start_vs_stance": {
+    "yaw": -5,
+    "mean": 22.4
+   }
+  }
+ ],
+ "back_grab_reach": [
+  {
+   "file": 11892,
+   "frame": 13,
+   "hands_ahead_of_pelvis": 66.6,
+   "target_back_joint_offset": 0,
+   "hands_meet_back_at_pelvis_distance": 66.6
+  },
+  {
+   "file": 11892,
+   "frame": 14,
+   "hands_ahead_of_pelvis": 69,
+   "target_back_joint_offset": 0,
+   "hands_meet_back_at_pelvis_distance": 69
+  },
+  {
+   "file": 11893,
+   "frame": 20,
+   "hands_ahead_of_pelvis": 63.1,
+   "target_back_joint_offset": 0,
+   "hands_meet_back_at_pelvis_distance": 63.1
+  },
+  {
+   "file": 11893,
+   "frame": 21,
+   "hands_ahead_of_pelvis": 68.2,
+   "target_back_joint_offset": 0,
+   "hands_meet_back_at_pelvis_distance": 68.2
+  }
+ ]
+}

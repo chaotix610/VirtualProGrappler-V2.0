@@ -1,0 +1,6198 @@
+{
+ "generated_by": "docs/animations/back-grapple-source-packet/scripts/inventory.check.test.ts",
+ "back_slots": [
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  84,
+  85,
+  161,
+  162
+ ],
+ "preview": [
+  {
+   "profile": "the-rock",
+   "reversalStyle": 0,
+   "weightClass": 2048,
+   "slots": [
+    {
+     "slot": 73,
+     "master": 2550,
+     "record": 392,
+     "name": "Falling Back Drop",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x4000001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14380,
+      "id": "falling-back-drop",
+      "directory": "moves/grappling/back-grapple",
+      "length": 66,
+      "played": 66,
+      "endCode": 20,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14381,
+      "id": "falling-back-drop-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 74,
+      "played": 74,
+      "endCode": 20,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 74,
+     "master": 2550,
+     "record": 392,
+     "name": "Falling Back Drop",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x4000001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14380,
+      "id": "falling-back-drop",
+      "directory": "moves/grappling/back-grapple",
+      "length": 66,
+      "played": 66,
+      "endCode": 20,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14381,
+      "id": "falling-back-drop-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 74,
+      "played": 74,
+      "endCode": 20,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 75,
+     "master": 2610,
+     "record": 399,
+     "name": "Shin Breaker 01",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x1",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14442,
+      "id": "shin-breaker-01",
+      "directory": "moves/grappling/back-grapple",
+      "length": 101,
+      "played": 101,
+      "endCode": 1,
+      "endTurn": -357.9,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14443,
+      "id": "shin-breaker-01-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 93,
+      "played": 93,
+      "endCode": 34,
+      "endTurn": -199.7,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 76,
+     "master": 2610,
+     "record": 399,
+     "name": "Shin Breaker 01",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x1",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14442,
+      "id": "shin-breaker-01",
+      "directory": "moves/grappling/back-grapple",
+      "length": 101,
+      "played": 101,
+      "endCode": 1,
+      "endTurn": -357.9,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14443,
+      "id": "shin-breaker-01-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 93,
+      "played": 93,
+      "endCode": 34,
+      "endTurn": -199.7,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 77,
+     "master": 2670,
+     "record": 406,
+     "name": "Surfboard Stretch",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x800581",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": 301,
+     "actor": {
+      "file": 14404,
+      "id": "surfboard-stretch-back-weak",
+      "directory": "moves/grappling/back-grapple",
+      "length": 29,
+      "played": 29,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14405,
+      "id": "surfboard-stretch-back-weak-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 29,
+      "played": 29,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 78,
+     "master": 2670,
+     "record": 406,
+     "name": "Surfboard Stretch",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x800581",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": 302,
+     "actor": {
+      "file": 14404,
+      "id": "surfboard-stretch-back-weak",
+      "directory": "moves/grappling/back-grapple",
+      "length": 29,
+      "played": 29,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14405,
+      "id": "surfboard-stretch-back-weak-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 29,
+      "played": 29,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 79,
+     "master": 2500,
+     "record": 387,
+     "name": "Atomic Drop",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x1",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14382,
+      "id": "atomic-drop",
+      "directory": "moves/grappling/back-grapple",
+      "length": 121,
+      "played": 120,
+      "endCode": 1,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14383,
+      "id": "atomic-drop-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 119,
+      "played": 118,
+      "endCode": 45,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 80,
+     "master": 2500,
+     "record": 387,
+     "name": "Atomic Drop",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x1",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14382,
+      "id": "atomic-drop",
+      "directory": "moves/grappling/back-grapple",
+      "length": 121,
+      "played": 120,
+      "endCode": 1,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14383,
+      "id": "atomic-drop-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 119,
+      "played": 118,
+      "endCode": 45,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 81,
+     "master": 2990,
+     "record": 454,
+     "name": "Reverse DDT 02",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x1",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14480,
+      "id": "reverse-ddt-02",
+      "directory": "moves/grappling/back-grapple",
+      "length": 65,
+      "played": 64,
+      "endCode": 2,
+      "endTurn": -59.8,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14481,
+      "id": "reverse-ddt-02-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 57,
+      "played": 56,
+      "endCode": 38,
+      "endTurn": -349.8,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 84,
+     "master": 3070,
+     "record": 465,
+     "name": "Counter Elbow Strike",
+     "reversible": false,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2000",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14763,
+      "id": "counter-elbow-strike",
+      "directory": "moves/grappling/counters",
+      "length": 40,
+      "played": 40,
+      "endCode": 1,
+      "endTurn": -180,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14764,
+      "id": "counter-elbow-strike-target",
+      "directory": "moves/grappling/counters",
+      "length": 45,
+      "played": 44,
+      "endCode": 20,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    },
+    {
+     "slot": 85,
+     "master": 3080,
+     "record": 466,
+     "name": "Counter Grapple",
+     "reversible": false,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2000",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14767,
+      "id": "counter-grapple",
+      "directory": "moves/grappling/counters",
+      "length": 35,
+      "played": 34,
+      "endCode": 6,
+      "endTurn": -0.4,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14768,
+      "id": "counter-grapple-target",
+      "directory": "moves/grappling/counters",
+      "length": 35,
+      "played": 34,
+      "endCode": 6,
+      "endTurn": -0.4,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    },
+    {
+     "slot": 161,
+     "master": 4560,
+     "record": 749,
+     "name": "@B @Y((( none ok )))@D )))@D",
+     "reversible": true,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x4002001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 17162,
+      "id": "historic-back-drop",
+      "directory": "moves/special",
+      "length": 109,
+      "played": 108,
+      "endCode": 20,
+      "endTurn": -4.9,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 17163,
+      "id": "historic-back-drop-target",
+      "directory": "moves/special",
+      "length": 113,
+      "played": 112,
+      "endCode": 21,
+      "endTurn": -199.7,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    },
+    {
+     "slot": 162,
+     "master": 4562,
+     "record": 750,
+     "name": "@B @Y((( none ok )))@D )))@D",
+     "reversible": false,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2000",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 17164,
+      "id": "hip-push-escape-from-a-throw",
+      "directory": "moves/special",
+      "length": 103,
+      "played": 102,
+      "endCode": 1,
+      "endTurn": -205,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 17165,
+      "id": "hip-push-escape-from-a-throw-target",
+      "directory": "moves/special",
+      "length": 103,
+      "played": 102,
+      "endCode": 1,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    }
+   ]
+  },
+  {
+   "profile": "steve-austin",
+   "reversalStyle": 0,
+   "weightClass": 2048,
+   "slots": [
+    {
+     "slot": 73,
+     "master": 2550,
+     "record": 392,
+     "name": "Falling Back Drop",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x4000001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14380,
+      "id": "falling-back-drop",
+      "directory": "moves/grappling/back-grapple",
+      "length": 66,
+      "played": 66,
+      "endCode": 20,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14381,
+      "id": "falling-back-drop-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 74,
+      "played": 74,
+      "endCode": 20,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 74,
+     "master": 2550,
+     "record": 392,
+     "name": "Falling Back Drop",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x4000001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14380,
+      "id": "falling-back-drop",
+      "directory": "moves/grappling/back-grapple",
+      "length": 66,
+      "played": 66,
+      "endCode": 20,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14381,
+      "id": "falling-back-drop-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 74,
+      "played": 74,
+      "endCode": 20,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 75,
+     "master": 2560,
+     "record": 393,
+     "name": "Forearm Smash",
+     "reversible": true,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14440,
+      "id": "forearm-smash-back-weak",
+      "directory": "moves/grappling/back-grapple",
+      "length": 34,
+      "played": 34,
+      "endCode": 1,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14441,
+      "id": "forearm-smash-back-weak-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 46,
+      "played": 46,
+      "endCode": 29,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 76,
+     "master": 2560,
+     "record": 393,
+     "name": "Forearm Smash",
+     "reversible": true,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14440,
+      "id": "forearm-smash-back-weak",
+      "directory": "moves/grappling/back-grapple",
+      "length": 34,
+      "played": 34,
+      "endCode": 1,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14441,
+      "id": "forearm-smash-back-weak-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 46,
+      "played": 46,
+      "endCode": 29,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 77,
+     "master": 2600,
+     "record": 397,
+     "name": "School Boy",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x8000301",
+     "endsInPin": true,
+     "noReturnToStance": false,
+     "continuation": 297,
+     "actor": {
+      "file": 14414,
+      "id": "school-boy",
+      "directory": "moves/grappling/back-grapple",
+      "length": 43,
+      "played": 43,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14415,
+      "id": "school-boy-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 43,
+      "played": 43,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 78,
+     "master": 2600,
+     "record": 397,
+     "name": "School Boy",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x8000301",
+     "endsInPin": true,
+     "noReturnToStance": false,
+     "continuation": 298,
+     "actor": {
+      "file": 14414,
+      "id": "school-boy",
+      "directory": "moves/grappling/back-grapple",
+      "length": 43,
+      "played": 43,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14415,
+      "id": "school-boy-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 43,
+      "played": 43,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 79,
+     "master": 2730,
+     "record": 417,
+     "name": "Big Clothesline",
+     "reversible": true,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14482,
+      "id": "big-clothesline",
+      "directory": "moves/grappling/back-grapple",
+      "length": 33,
+      "played": 32,
+      "endCode": 1,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14483,
+      "id": "big-clothesline-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 35,
+      "played": 34,
+      "endCode": 23,
+      "endTurn": -310.1,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 80,
+     "master": 2730,
+     "record": 417,
+     "name": "Big Clothesline",
+     "reversible": true,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14482,
+      "id": "big-clothesline",
+      "directory": "moves/grappling/back-grapple",
+      "length": 33,
+      "played": 32,
+      "endCode": 1,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14483,
+      "id": "big-clothesline-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 35,
+      "played": 34,
+      "endCode": 23,
+      "endTurn": -310.1,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 81,
+     "master": 2960,
+     "record": 449,
+     "name": "Rear Naked Choke",
+     "reversible": true,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2581",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": 299,
+     "actor": {
+      "file": 14618,
+      "id": "rear-naked-choke-back-strong",
+      "directory": "moves/grappling/back-grapple",
+      "length": 66,
+      "played": 66,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14619,
+      "id": "rear-naked-choke-back-strong-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 66,
+      "played": 66,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 84,
+     "master": 3070,
+     "record": 465,
+     "name": "Counter Elbow Strike",
+     "reversible": false,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2000",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14763,
+      "id": "counter-elbow-strike",
+      "directory": "moves/grappling/counters",
+      "length": 40,
+      "played": 40,
+      "endCode": 1,
+      "endTurn": -180,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14764,
+      "id": "counter-elbow-strike-target",
+      "directory": "moves/grappling/counters",
+      "length": 45,
+      "played": 44,
+      "endCode": 20,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    },
+    {
+     "slot": 85,
+     "master": 3090,
+     "record": 467,
+     "name": "Counter Groin Kick",
+     "reversible": false,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2000",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14761,
+      "id": "counter-groin-kick",
+      "directory": "moves/grappling/counters",
+      "length": 54,
+      "played": 54,
+      "endCode": 1,
+      "endTurn": -180,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14762,
+      "id": "counter-groin-kick-target",
+      "directory": "moves/grappling/counters",
+      "length": 49,
+      "played": 48,
+      "endCode": 36,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    },
+    {
+     "slot": 161,
+     "master": 4560,
+     "record": 749,
+     "name": "@B @Y((( none ok )))@D )))@D",
+     "reversible": true,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x4002001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 17162,
+      "id": "historic-back-drop",
+      "directory": "moves/special",
+      "length": 109,
+      "played": 108,
+      "endCode": 20,
+      "endTurn": -4.9,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 17163,
+      "id": "historic-back-drop-target",
+      "directory": "moves/special",
+      "length": 113,
+      "played": 112,
+      "endCode": 21,
+      "endTurn": -199.7,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    },
+    {
+     "slot": 162,
+     "master": 4562,
+     "record": 750,
+     "name": "@B @Y((( none ok )))@D )))@D",
+     "reversible": false,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2000",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 17164,
+      "id": "hip-push-escape-from-a-throw",
+      "directory": "moves/special",
+      "length": 103,
+      "played": 102,
+      "endCode": 1,
+      "endTurn": -205,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 17165,
+      "id": "hip-push-escape-from-a-throw-target",
+      "directory": "moves/special",
+      "length": 103,
+      "played": 102,
+      "endCode": 1,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    }
+   ]
+  },
+  {
+   "profile": "undertaker",
+   "reversalStyle": 0,
+   "weightClass": 2048,
+   "slots": [
+    {
+     "slot": 73,
+     "master": 2550,
+     "record": 392,
+     "name": "Falling Back Drop",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x4000001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14380,
+      "id": "falling-back-drop",
+      "directory": "moves/grappling/back-grapple",
+      "length": 66,
+      "played": 66,
+      "endCode": 20,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14381,
+      "id": "falling-back-drop-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 74,
+      "played": 74,
+      "endCode": 20,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 74,
+     "master": 2550,
+     "record": 392,
+     "name": "Falling Back Drop",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x4000001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14380,
+      "id": "falling-back-drop",
+      "directory": "moves/grappling/back-grapple",
+      "length": 66,
+      "played": 66,
+      "endCode": 20,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14381,
+      "id": "falling-back-drop-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 74,
+      "played": 74,
+      "endCode": 20,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 75,
+     "master": 2560,
+     "record": 393,
+     "name": "Forearm Smash",
+     "reversible": true,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14440,
+      "id": "forearm-smash-back-weak",
+      "directory": "moves/grappling/back-grapple",
+      "length": 34,
+      "played": 34,
+      "endCode": 1,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14441,
+      "id": "forearm-smash-back-weak-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 46,
+      "played": 46,
+      "endCode": 29,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 76,
+     "master": 2560,
+     "record": 393,
+     "name": "Forearm Smash",
+     "reversible": true,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14440,
+      "id": "forearm-smash-back-weak",
+      "directory": "moves/grappling/back-grapple",
+      "length": 34,
+      "played": 34,
+      "endCode": 1,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14441,
+      "id": "forearm-smash-back-weak-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 46,
+      "played": 46,
+      "endCode": 29,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 77,
+     "master": 2490,
+     "record": 385,
+     "name": "Abdominal Stretch",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x800581",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": 304,
+     "actor": {
+      "file": 14394,
+      "id": "abdominal-stretch-back-weak",
+      "directory": "moves/grappling/back-grapple",
+      "length": 44,
+      "played": 44,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14395,
+      "id": "abdominal-stretch-back-weak-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 44,
+      "played": 44,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 78,
+     "master": 2490,
+     "record": 385,
+     "name": "Abdominal Stretch",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x800581",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": 305,
+     "actor": {
+      "file": 14394,
+      "id": "abdominal-stretch-back-weak",
+      "directory": "moves/grappling/back-grapple",
+      "length": 44,
+      "played": 44,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14395,
+      "id": "abdominal-stretch-back-weak-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 44,
+      "played": 44,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 79,
+     "master": 2610,
+     "record": 399,
+     "name": "Shin Breaker 01",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x1",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14442,
+      "id": "shin-breaker-01",
+      "directory": "moves/grappling/back-grapple",
+      "length": 101,
+      "played": 101,
+      "endCode": 1,
+      "endTurn": -357.9,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14443,
+      "id": "shin-breaker-01-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 93,
+      "played": 93,
+      "endCode": 34,
+      "endTurn": -199.7,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 80,
+     "master": 2610,
+     "record": 399,
+     "name": "Shin Breaker 01",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x1",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14442,
+      "id": "shin-breaker-01",
+      "directory": "moves/grappling/back-grapple",
+      "length": 101,
+      "played": 101,
+      "endCode": 1,
+      "endTurn": -357.9,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14443,
+      "id": "shin-breaker-01-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 93,
+      "played": 93,
+      "endCode": 34,
+      "endTurn": -199.7,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 81,
+     "master": 2990,
+     "record": 454,
+     "name": "Reverse DDT 02",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x1",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14480,
+      "id": "reverse-ddt-02",
+      "directory": "moves/grappling/back-grapple",
+      "length": 65,
+      "played": 64,
+      "endCode": 2,
+      "endTurn": -59.8,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14481,
+      "id": "reverse-ddt-02-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 57,
+      "played": 56,
+      "endCode": 38,
+      "endTurn": -349.8,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 84,
+     "master": 3070,
+     "record": 465,
+     "name": "Counter Elbow Strike",
+     "reversible": false,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2000",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14763,
+      "id": "counter-elbow-strike",
+      "directory": "moves/grappling/counters",
+      "length": 40,
+      "played": 40,
+      "endCode": 1,
+      "endTurn": -180,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14764,
+      "id": "counter-elbow-strike-target",
+      "directory": "moves/grappling/counters",
+      "length": 45,
+      "played": 44,
+      "endCode": 20,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    },
+    {
+     "slot": 85,
+     "master": 3110,
+     "record": 469,
+     "name": "Counter Russian Leg Sweep",
+     "reversible": false,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2000",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14769,
+      "id": "counter-russian-leg-sweep",
+      "directory": "moves/grappling/counters",
+      "length": 67,
+      "played": 66,
+      "endCode": 20,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14770,
+      "id": "counter-russian-leg-sweep-target",
+      "directory": "moves/grappling/counters",
+      "length": 67,
+      "played": 66,
+      "endCode": 22,
+      "endTurn": -359.3,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    },
+    {
+     "slot": 161,
+     "master": 4560,
+     "record": 749,
+     "name": "@B @Y((( none ok )))@D )))@D",
+     "reversible": true,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x4002001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 17162,
+      "id": "historic-back-drop",
+      "directory": "moves/special",
+      "length": 109,
+      "played": 108,
+      "endCode": 20,
+      "endTurn": -4.9,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 17163,
+      "id": "historic-back-drop-target",
+      "directory": "moves/special",
+      "length": 113,
+      "played": 112,
+      "endCode": 21,
+      "endTurn": -199.7,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    },
+    {
+     "slot": 162,
+     "master": 4562,
+     "record": 750,
+     "name": "@B @Y((( none ok )))@D )))@D",
+     "reversible": false,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2000",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 17164,
+      "id": "hip-push-escape-from-a-throw",
+      "directory": "moves/special",
+      "length": 103,
+      "played": 102,
+      "endCode": 1,
+      "endTurn": -205,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 17165,
+      "id": "hip-push-escape-from-a-throw-target",
+      "directory": "moves/special",
+      "length": 103,
+      "played": 102,
+      "endCode": 1,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    }
+   ]
+  },
+  {
+   "profile": "kane",
+   "reversalStyle": 0,
+   "weightClass": 2048,
+   "slots": [
+    {
+     "slot": 73,
+     "master": 2630,
+     "record": 401,
+     "name": "Sideslam",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x4000001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14434,
+      "id": "sideslam",
+      "directory": "moves/grappling/back-grapple",
+      "length": 85,
+      "played": 85,
+      "endCode": 2,
+      "endTurn": -34.8,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14435,
+      "id": "sideslam-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 78,
+      "played": 78,
+      "endCode": 20,
+      "endTurn": -319.9,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 74,
+     "master": 2630,
+     "record": 401,
+     "name": "Sideslam",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x4000001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14434,
+      "id": "sideslam",
+      "directory": "moves/grappling/back-grapple",
+      "length": 85,
+      "played": 85,
+      "endCode": 2,
+      "endTurn": -34.8,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14435,
+      "id": "sideslam-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 78,
+      "played": 78,
+      "endCode": 20,
+      "endTurn": -319.9,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 75,
+     "master": 2610,
+     "record": 399,
+     "name": "Shin Breaker 01",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x1",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14442,
+      "id": "shin-breaker-01",
+      "directory": "moves/grappling/back-grapple",
+      "length": 101,
+      "played": 101,
+      "endCode": 1,
+      "endTurn": -357.9,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14443,
+      "id": "shin-breaker-01-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 93,
+      "played": 93,
+      "endCode": 34,
+      "endTurn": -199.7,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 76,
+     "master": 2610,
+     "record": 399,
+     "name": "Shin Breaker 01",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x1",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14442,
+      "id": "shin-breaker-01",
+      "directory": "moves/grappling/back-grapple",
+      "length": 101,
+      "played": 101,
+      "endCode": 1,
+      "endTurn": -357.9,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14443,
+      "id": "shin-breaker-01-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 93,
+      "played": 93,
+      "endCode": 34,
+      "endTurn": -199.7,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 77,
+     "master": 2650,
+     "record": 403,
+     "name": "Sleeper Hold",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x800581",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": 312,
+     "actor": {
+      "file": 14384,
+      "id": "sleeper-hold-back-weak",
+      "directory": "moves/grappling/back-grapple",
+      "length": 26,
+      "played": 26,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14385,
+      "id": "sleeper-hold-back-weak-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 26,
+      "played": 26,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 78,
+     "master": 2650,
+     "record": 403,
+     "name": "Sleeper Hold",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x800581",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": 313,
+     "actor": {
+      "file": 14384,
+      "id": "sleeper-hold-back-weak",
+      "directory": "moves/grappling/back-grapple",
+      "length": 26,
+      "played": 26,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14385,
+      "id": "sleeper-hold-back-weak-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 26,
+      "played": 26,
+      "endCode": 0,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 79,
+     "master": 2730,
+     "record": 417,
+     "name": "Big Clothesline",
+     "reversible": true,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14482,
+      "id": "big-clothesline",
+      "directory": "moves/grappling/back-grapple",
+      "length": 33,
+      "played": 32,
+      "endCode": 1,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14483,
+      "id": "big-clothesline-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 35,
+      "played": 34,
+      "endCode": 23,
+      "endTurn": -310.1,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 80,
+     "master": 2730,
+     "record": 417,
+     "name": "Big Clothesline",
+     "reversible": true,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14482,
+      "id": "big-clothesline",
+      "directory": "moves/grappling/back-grapple",
+      "length": 33,
+      "played": 32,
+      "endCode": 1,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14483,
+      "id": "big-clothesline-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 35,
+      "played": 34,
+      "endCode": 23,
+      "endTurn": -310.1,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 81,
+     "master": 3000,
+     "record": 455,
+     "name": "Reverse Suplex",
+     "reversible": true,
+     "worksOnGiant": false,
+     "link": 0,
+     "flags": "0x4000001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14432,
+      "id": "reverse-suplex-back-strong",
+      "directory": "moves/grappling/back-grapple",
+      "length": 73,
+      "played": 72,
+      "endCode": 20,
+      "endTurn": -359.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14433,
+      "id": "reverse-suplex-back-strong-target",
+      "directory": "moves/grappling/back-grapple",
+      "length": 73,
+      "played": 72,
+      "endCode": 31,
+      "endTurn": -358.6,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": {
+       "translation_m": [
+        0,
+        0,
+        0.16
+       ],
+       "yaw": 0,
+       "status": "hypothesis",
+       "raw": {
+        "turn_units": 0,
+        "distance_units": 16
+       }
+      }
+     }
+    },
+    {
+     "slot": 84,
+     "master": 3070,
+     "record": 465,
+     "name": "Counter Elbow Strike",
+     "reversible": false,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2000",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14763,
+      "id": "counter-elbow-strike",
+      "directory": "moves/grappling/counters",
+      "length": 40,
+      "played": 40,
+      "endCode": 1,
+      "endTurn": -180,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14764,
+      "id": "counter-elbow-strike-target",
+      "directory": "moves/grappling/counters",
+      "length": 45,
+      "played": 44,
+      "endCode": 20,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    },
+    {
+     "slot": 85,
+     "master": 3110,
+     "record": 469,
+     "name": "Counter Russian Leg Sweep",
+     "reversible": false,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2000",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 14769,
+      "id": "counter-russian-leg-sweep",
+      "directory": "moves/grappling/counters",
+      "length": 67,
+      "played": 66,
+      "endCode": 20,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 14770,
+      "id": "counter-russian-leg-sweep-target",
+      "directory": "moves/grappling/counters",
+      "length": 67,
+      "played": 66,
+      "endCode": 22,
+      "endTurn": -359.3,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    },
+    {
+     "slot": 161,
+     "master": 4560,
+     "record": 749,
+     "name": "@B @Y((( none ok )))@D )))@D",
+     "reversible": true,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x4002001",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 17162,
+      "id": "historic-back-drop",
+      "directory": "moves/special",
+      "length": 109,
+      "played": 108,
+      "endCode": 20,
+      "endTurn": -4.9,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 17163,
+      "id": "historic-back-drop-target",
+      "directory": "moves/special",
+      "length": 113,
+      "played": 112,
+      "endCode": 21,
+      "endTurn": -199.7,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    },
+    {
+     "slot": 162,
+     "master": 4562,
+     "record": 750,
+     "name": "@B @Y((( none ok )))@D )))@D",
+     "reversible": false,
+     "worksOnGiant": true,
+     "link": 0,
+     "flags": "0x2000",
+     "endsInPin": false,
+     "noReturnToStance": false,
+     "continuation": null,
+     "actor": {
+      "file": 17164,
+      "id": "hip-push-escape-from-a-throw",
+      "directory": "moves/special",
+      "length": 103,
+      "played": 102,
+      "endCode": 1,
+      "endTurn": -205,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     },
+     "receiver": {
+      "file": 17165,
+      "id": "hip-push-escape-from-a-throw-target",
+      "directory": "moves/special",
+      "length": 103,
+      "played": 102,
+      "endCode": 1,
+      "endTurn": 0,
+      "timing": "move-csv",
+      "reversalFrame": 1,
+      "placement": null
+     }
+    }
+   ]
+  }
+ ],
+ "links_into_back_chain_preview": [
+  {
+   "profile": "the-rock",
+   "slot": 11,
+   "role": "front reversal",
+   "record": 2044,
+   "link": 77,
+   "name": "@B @Y((( none ok )))@D",
+   "actor": {
+    "file": 13445,
+    "id": "headlock-takedown-reversal",
+    "directory": "moves/grappling/front-grapple",
+    "length": 43,
+    "played": 42,
+    "endCode": 6,
+    "endTurn": -0.4,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": null
+   },
+   "receiver": {
+    "file": 13446,
+    "id": "headlock-takedown-reversal-target",
+    "directory": "moves/grappling/front-grapple",
+    "length": 43,
+    "played": 42,
+    "endCode": 6,
+    "endTurn": -180,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw": 180,
+     "status": "inferred from category (front grapple)",
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     }
+    }
+   }
+  },
+  {
+   "profile": "the-rock",
+   "slot": 14,
+   "role": "front reversal",
+   "record": 2047,
+   "link": 77,
+   "name": "rev 1/1 to Back",
+   "actor": {
+    "file": 13447,
+    "id": "headlock-takedown-reversal-to-back",
+    "directory": "moves/grappling/front-grapple",
+    "length": 43,
+    "played": 42,
+    "endCode": 6,
+    "endTurn": -0.4,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": null
+   },
+   "receiver": {
+    "file": 13448,
+    "id": "headlock-takedown-reversal-to-back-target",
+    "directory": "moves/grappling/front-grapple",
+    "length": 43,
+    "played": 42,
+    "endCode": 6,
+    "endTurn": -180,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw": 180,
+     "status": "inferred from category (front grapple)",
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     }
+    }
+   }
+  },
+  {
+   "profile": "steve-austin",
+   "slot": 6,
+   "role": "front reversal",
+   "record": 2044,
+   "link": 77,
+   "name": "@B @Y((( none ok )))@D",
+   "actor": {
+    "file": 13445,
+    "id": "headlock-takedown-reversal",
+    "directory": "moves/grappling/front-grapple",
+    "length": 43,
+    "played": 42,
+    "endCode": 6,
+    "endTurn": -0.4,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": null
+   },
+   "receiver": {
+    "file": 13446,
+    "id": "headlock-takedown-reversal-target",
+    "directory": "moves/grappling/front-grapple",
+    "length": 43,
+    "played": 42,
+    "endCode": 6,
+    "endTurn": -180,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw": 180,
+     "status": "inferred from category (front grapple)",
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     }
+    }
+   }
+  },
+  {
+   "profile": "steve-austin",
+   "slot": 9,
+   "role": "front reversal",
+   "record": 2047,
+   "link": 77,
+   "name": "rev 1/1 to Back",
+   "actor": {
+    "file": 13447,
+    "id": "headlock-takedown-reversal-to-back",
+    "directory": "moves/grappling/front-grapple",
+    "length": 43,
+    "played": 42,
+    "endCode": 6,
+    "endTurn": -0.4,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": null
+   },
+   "receiver": {
+    "file": 13448,
+    "id": "headlock-takedown-reversal-to-back-target",
+    "directory": "moves/grappling/front-grapple",
+    "length": 43,
+    "played": 42,
+    "endCode": 6,
+    "endTurn": -180,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw": 180,
+     "status": "inferred from category (front grapple)",
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     }
+    }
+   }
+  },
+  {
+   "profile": "steve-austin",
+   "slot": 31,
+   "role": "front reversal",
+   "record": 2054,
+   "link": 77,
+   "name": "rev 1/1 to Back",
+   "actor": {
+    "file": 13357,
+    "id": "hip-throw-reversal-to-back",
+    "directory": "moves/grappling/front-grapple",
+    "length": 36,
+    "played": 36,
+    "endCode": 6,
+    "endTurn": -0.4,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": null
+   },
+   "receiver": {
+    "file": 13358,
+    "id": "hip-throw-reversal-to-back-target",
+    "directory": "moves/grappling/front-grapple",
+    "length": 36,
+    "played": 36,
+    "endCode": 6,
+    "endTurn": -180,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw": 180,
+     "status": "inferred from category (front grapple)",
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     }
+    }
+   }
+  },
+  {
+   "profile": "steve-austin",
+   "slot": 51,
+   "role": "front reversal",
+   "record": 213,
+   "link": 77,
+   "name": "rev 1/1 to Back",
+   "actor": {
+    "file": 13383,
+    "id": "standing-clothesline-reversal-to-back",
+    "directory": "moves/grappling/front-grapple",
+    "length": 24,
+    "played": 24,
+    "endCode": 6,
+    "endTurn": -180.4,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": null
+   },
+   "receiver": {
+    "file": 13384,
+    "id": "standing-clothesline-reversal-to-back-target",
+    "directory": "moves/grappling/front-grapple",
+    "length": 24,
+    "played": 24,
+    "endCode": 6,
+    "endTurn": 0,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw": 180,
+     "status": "inferred from category (front grapple)",
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     }
+    }
+   }
+  },
+  {
+   "profile": "steve-austin",
+   "slot": 56,
+   "role": "front reversal",
+   "record": 199,
+   "link": 77,
+   "name": "rev 1/1 only",
+   "actor": {
+    "file": 13945,
+    "id": "shoulder-breaker-thrust-reversal",
+    "directory": "moves/grappling/front-grapple",
+    "length": 22,
+    "played": 22,
+    "endCode": 6,
+    "endTurn": -0.4,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": null
+   },
+   "receiver": {
+    "file": 13946,
+    "id": "shoulder-breaker-thrust-reversal-target",
+    "directory": "moves/grappling/front-grapple",
+    "length": 22,
+    "played": 22,
+    "endCode": 6,
+    "endTurn": -180,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw": 180,
+     "status": "inferred from category (front grapple)",
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     }
+    }
+   }
+  },
+  {
+   "profile": "undertaker",
+   "slot": 41,
+   "role": "front reversal",
+   "record": 82,
+   "link": 77,
+   "name": "rev 1/1 only",
+   "actor": {
+    "file": 13815,
+    "id": "choke-takedown-reversal",
+    "directory": "moves/grappling/front-grapple",
+    "length": 39,
+    "played": 38,
+    "endCode": 6,
+    "endTurn": -180.4,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": null
+   },
+   "receiver": {
+    "file": 13816,
+    "id": "choke-takedown-reversal-target",
+    "directory": "moves/grappling/front-grapple",
+    "length": 39,
+    "played": 38,
+    "endCode": 6,
+    "endTurn": 0,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw": 180,
+     "status": "inferred from category (front grapple)",
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     }
+    }
+   }
+  },
+  {
+   "profile": "undertaker",
+   "slot": 51,
+   "role": "front reversal",
+   "record": 213,
+   "link": 77,
+   "name": "rev 1/1 to Back",
+   "actor": {
+    "file": 13383,
+    "id": "standing-clothesline-reversal-to-back",
+    "directory": "moves/grappling/front-grapple",
+    "length": 24,
+    "played": 24,
+    "endCode": 6,
+    "endTurn": -180.4,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": null
+   },
+   "receiver": {
+    "file": 13384,
+    "id": "standing-clothesline-reversal-to-back-target",
+    "directory": "moves/grappling/front-grapple",
+    "length": 24,
+    "played": 24,
+    "endCode": 6,
+    "endTurn": 0,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw": 180,
+     "status": "inferred from category (front grapple)",
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     }
+    }
+   }
+  },
+  {
+   "profile": "kane",
+   "slot": 11,
+   "role": "front reversal",
+   "record": 2044,
+   "link": 77,
+   "name": "@B @Y((( none ok )))@D",
+   "actor": {
+    "file": 13445,
+    "id": "headlock-takedown-reversal",
+    "directory": "moves/grappling/front-grapple",
+    "length": 43,
+    "played": 42,
+    "endCode": 6,
+    "endTurn": -0.4,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": null
+   },
+   "receiver": {
+    "file": 13446,
+    "id": "headlock-takedown-reversal-target",
+    "directory": "moves/grappling/front-grapple",
+    "length": 43,
+    "played": 42,
+    "endCode": 6,
+    "endTurn": -180,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw": 180,
+     "status": "inferred from category (front grapple)",
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     }
+    }
+   }
+  },
+  {
+   "profile": "kane",
+   "slot": 14,
+   "role": "front reversal",
+   "record": 2047,
+   "link": 77,
+   "name": "rev 1/1 to Back",
+   "actor": {
+    "file": 13447,
+    "id": "headlock-takedown-reversal-to-back",
+    "directory": "moves/grappling/front-grapple",
+    "length": 43,
+    "played": 42,
+    "endCode": 6,
+    "endTurn": -0.4,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": null
+   },
+   "receiver": {
+    "file": 13448,
+    "id": "headlock-takedown-reversal-to-back-target",
+    "directory": "moves/grappling/front-grapple",
+    "length": 43,
+    "played": 42,
+    "endCode": 6,
+    "endTurn": -180,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw": 180,
+     "status": "inferred from category (front grapple)",
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     }
+    }
+   }
+  },
+  {
+   "profile": "kane",
+   "slot": 51,
+   "role": "front reversal",
+   "record": 213,
+   "link": 77,
+   "name": "rev 1/1 to Back",
+   "actor": {
+    "file": 13383,
+    "id": "standing-clothesline-reversal-to-back",
+    "directory": "moves/grappling/front-grapple",
+    "length": 24,
+    "played": 24,
+    "endCode": 6,
+    "endTurn": -180.4,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": null
+   },
+   "receiver": {
+    "file": 13384,
+    "id": "standing-clothesline-reversal-to-back-target",
+    "directory": "moves/grappling/front-grapple",
+    "length": 24,
+    "played": 24,
+    "endCode": 6,
+    "endTurn": 0,
+    "timing": "move-csv",
+    "reversalFrame": 1,
+    "placement": {
+     "translation_m": [
+      0,
+      0,
+      0.63
+     ],
+     "yaw": 180,
+     "status": "inferred from category (front grapple)",
+     "raw": {
+      "turn_units": 512,
+      "distance_units": 63
+     }
+    }
+   }
+  }
+ ],
+ "roster": {
+  "profiles": 64,
+  "records_linking_to_73_80_in_movesets": 131,
+  "back_moves_73_81": {
+   "actor": {
+    "files": 59,
+    "placed": 0,
+    "rawConstants": [],
+    "unplaced": [
+     14374,
+     14376,
+     14378,
+     14380,
+     14382,
+     14384,
+     14394,
+     14404,
+     14414,
+     14424,
+     14426,
+     14428,
+     14430,
+     14432,
+     14434,
+     14436,
+     14438,
+     14440,
+     14442,
+     14446,
+     14450,
+     14456,
+     14462,
+     14464,
+     14468,
+     14470,
+     14474,
+     14476,
+     14478,
+     14480,
+     14482,
+     14486,
+     14488,
+     14490,
+     14492,
+     14494,
+     14498,
+     14500,
+     14502,
+     14504,
+     14506,
+     14526,
+     14536,
+     14546,
+     14556,
+     14566,
+     14576,
+     14586,
+     14598,
+     14618,
+     14638,
+     14648,
+     14658,
+     14668,
+     14688,
+     14708,
+     14718,
+     14739,
+     14749
+    ]
+   },
+   "receiver": {
+    "files": 59,
+    "placed": 59,
+    "rawConstants": [
+     "{\"turn_units\":0,\"distance_units\":16}"
+    ],
+    "unplaced": []
+   }
+  },
+  "back_counters_84_85": {
+   "actor": {
+    "files": 8,
+    "placed": 0,
+    "rawConstants": [],
+    "unplaced": [
+     14751,
+     14761,
+     14763,
+     14765,
+     14767,
+     14769,
+     14771,
+     14773
+    ]
+   },
+   "receiver": {
+    "files": 8,
+    "placed": 0,
+    "rawConstants": [],
+    "unplaced": [
+     14752,
+     14762,
+     14764,
+     14766,
+     14768,
+     14770,
+     14772,
+     14774
+    ]
+   }
+  },
+  "giant_161_162": {
+   "actor": {
+    "files": 2,
+    "placed": 0,
+    "rawConstants": [],
+    "unplaced": [
+     17162,
+     17164
+    ]
+   },
+   "receiver": {
+    "files": 2,
+    "placed": 0,
+    "rawConstants": [],
+    "unplaced": [
+     17163,
+     17165
+    ]
+   }
+  }
+ },
+ "roster_files": [
+  {
+   "file": 14374,
+   "role": "actor",
+   "slots": [
+    73,
+    74
+   ],
+   "id": "back-drop",
+   "directory": "moves/grappling/back-grapple",
+   "length": 65,
+   "played": 64,
+   "endCode": 20,
+   "endTurn": -4.9,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14375,
+   "role": "receiver",
+   "slots": [
+    73,
+    74
+   ],
+   "id": "back-drop-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 69,
+   "played": 68,
+   "endCode": 20,
+   "endTurn": -139.9,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14376,
+   "role": "actor",
+   "slots": [
+    73,
+    74
+   ],
+   "id": "side-suplex",
+   "directory": "moves/grappling/back-grapple",
+   "length": 58,
+   "played": 58,
+   "endCode": 20,
+   "endTurn": -359.6,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14377,
+   "role": "receiver",
+   "slots": [
+    73,
+    74
+   ],
+   "id": "side-suplex-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 64,
+   "played": 64,
+   "endCode": 38,
+   "endTurn": -89.6,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14378,
+   "role": "actor",
+   "slots": [
+    73,
+    74,
+    79,
+    80
+   ],
+   "id": "spinning-back-drop",
+   "directory": "moves/grappling/back-grapple",
+   "length": 65,
+   "played": 64,
+   "endCode": 20,
+   "endTurn": -169.8,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14379,
+   "role": "receiver",
+   "slots": [
+    73,
+    74,
+    79,
+    80
+   ],
+   "id": "spinning-back-drop-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 73,
+   "played": 72,
+   "endCode": 20,
+   "endTurn": -209.9,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14380,
+   "role": "actor",
+   "slots": [
+    73,
+    74
+   ],
+   "id": "falling-back-drop",
+   "directory": "moves/grappling/back-grapple",
+   "length": 66,
+   "played": 66,
+   "endCode": 20,
+   "endTurn": -359.6,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14381,
+   "role": "receiver",
+   "slots": [
+    73,
+    74
+   ],
+   "id": "falling-back-drop-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 74,
+   "played": 74,
+   "endCode": 20,
+   "endTurn": -359.6,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14382,
+   "role": "actor",
+   "slots": [
+    73,
+    74,
+    75,
+    76,
+    79,
+    80
+   ],
+   "id": "atomic-drop",
+   "directory": "moves/grappling/back-grapple",
+   "length": 121,
+   "played": 120,
+   "endCode": 1,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14383,
+   "role": "receiver",
+   "slots": [
+    73,
+    74,
+    75,
+    76,
+    79,
+    80
+   ],
+   "id": "atomic-drop-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 119,
+   "played": 118,
+   "endCode": 45,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14384,
+   "role": "actor",
+   "slots": [
+    73,
+    74,
+    77,
+    78,
+    79,
+    80
+   ],
+   "id": "sleeper-hold-back-weak",
+   "directory": "moves/grappling/back-grapple",
+   "length": 26,
+   "played": 26,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14385,
+   "role": "receiver",
+   "slots": [
+    73,
+    74,
+    77,
+    78,
+    79,
+    80
+   ],
+   "id": "sleeper-hold-back-weak-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 26,
+   "played": 26,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14394,
+   "role": "actor",
+   "slots": [
+    75,
+    76,
+    77,
+    78,
+    79,
+    80
+   ],
+   "id": "abdominal-stretch-back-weak",
+   "directory": "moves/grappling/back-grapple",
+   "length": 44,
+   "played": 44,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14395,
+   "role": "receiver",
+   "slots": [
+    75,
+    76,
+    77,
+    78,
+    79,
+    80
+   ],
+   "id": "abdominal-stretch-back-weak-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 44,
+   "played": 44,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14404,
+   "role": "actor",
+   "slots": [
+    77,
+    78,
+    79,
+    80
+   ],
+   "id": "surfboard-stretch-back-weak",
+   "directory": "moves/grappling/back-grapple",
+   "length": 29,
+   "played": 29,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14405,
+   "role": "receiver",
+   "slots": [
+    77,
+    78,
+    79,
+    80
+   ],
+   "id": "surfboard-stretch-back-weak-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 29,
+   "played": 29,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14414,
+   "role": "actor",
+   "slots": [
+    73,
+    74,
+    75,
+    76,
+    77,
+    78
+   ],
+   "id": "school-boy",
+   "directory": "moves/grappling/back-grapple",
+   "length": 43,
+   "played": 43,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14415,
+   "role": "receiver",
+   "slots": [
+    73,
+    74,
+    75,
+    76,
+    77,
+    78
+   ],
+   "id": "school-boy-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 43,
+   "played": 43,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14424,
+   "role": "actor",
+   "slots": [
+    79,
+    80
+   ],
+   "id": "reverse-ddt-01",
+   "directory": "moves/grappling/back-grapple",
+   "length": 87,
+   "played": 86,
+   "endCode": 1,
+   "endTurn": -334.7,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14425,
+   "role": "receiver",
+   "slots": [
+    79,
+    80
+   ],
+   "id": "reverse-ddt-01-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 67,
+   "played": 66,
+   "endCode": 38,
+   "endTurn": -14.8,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14426,
+   "role": "actor",
+   "slots": [
+    73,
+    74
+   ],
+   "id": "back-breaker",
+   "directory": "moves/grappling/back-grapple",
+   "length": 61,
+   "played": 60,
+   "endCode": 1,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14427,
+   "role": "receiver",
+   "slots": [
+    73,
+    74
+   ],
+   "id": "back-breaker-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 69,
+   "played": 68,
+   "endCode": 28,
+   "endTurn": -270,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14428,
+   "role": "actor",
+   "slots": [
+    73,
+    74,
+    75,
+    76,
+    79,
+    80
+   ],
+   "id": "pendulum-back-breaker",
+   "directory": "moves/grappling/back-grapple",
+   "length": 85,
+   "played": 84,
+   "endCode": 1,
+   "endTurn": -90,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14429,
+   "role": "receiver",
+   "slots": [
+    73,
+    74,
+    75,
+    76,
+    79,
+    80
+   ],
+   "id": "pendulum-back-breaker-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 84,
+   "played": 84,
+   "endCode": 28,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14430,
+   "role": "actor",
+   "slots": [
+    73,
+    74,
+    75,
+    76,
+    77,
+    78
+   ],
+   "id": "bulldog-back-weak",
+   "directory": "moves/grappling/back-grapple",
+   "length": 71,
+   "played": 70,
+   "endCode": 2,
+   "endTurn": -212.7,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14431,
+   "role": "receiver",
+   "slots": [
+    73,
+    74,
+    75,
+    76,
+    77,
+    78
+   ],
+   "id": "bulldog-back-weak-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 58,
+   "played": 58,
+   "endCode": 21,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14432,
+   "role": "actor",
+   "slots": [
+    77,
+    78,
+    81
+   ],
+   "id": "reverse-suplex-back-strong",
+   "directory": "moves/grappling/back-grapple",
+   "length": 73,
+   "played": 72,
+   "endCode": 20,
+   "endTurn": -359.6,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14433,
+   "role": "receiver",
+   "slots": [
+    77,
+    78,
+    81
+   ],
+   "id": "reverse-suplex-back-strong-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 73,
+   "played": 72,
+   "endCode": 31,
+   "endTurn": -358.6,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14434,
+   "role": "actor",
+   "slots": [
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80
+   ],
+   "id": "sideslam",
+   "directory": "moves/grappling/back-grapple",
+   "length": 85,
+   "played": 85,
+   "endCode": 2,
+   "endTurn": -34.8,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14435,
+   "role": "receiver",
+   "slots": [
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80
+   ],
+   "id": "sideslam-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 78,
+   "played": 78,
+   "endCode": 20,
+   "endTurn": -319.9,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14436,
+   "role": "actor",
+   "slots": [
+    75,
+    76,
+    79,
+    80
+   ],
+   "id": "multiple-headbutts",
+   "directory": "moves/grappling/back-grapple",
+   "length": 68,
+   "played": 68,
+   "endCode": 1,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14437,
+   "role": "receiver",
+   "slots": [
+    75,
+    76,
+    79,
+    80
+   ],
+   "id": "multiple-headbutts-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 75,
+   "played": 74,
+   "endCode": 23,
+   "endTurn": -359.3,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14438,
+   "role": "actor",
+   "slots": [
+    75,
+    76,
+    79,
+    80
+   ],
+   "id": "jumping-heel-kick",
+   "directory": "moves/grappling/back-grapple",
+   "length": 48,
+   "played": 48,
+   "endCode": 21,
+   "endTurn": -270,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14439,
+   "role": "receiver",
+   "slots": [
+    75,
+    76,
+    79,
+    80
+   ],
+   "id": "jumping-heel-kick-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 45,
+   "played": 44,
+   "endCode": 23,
+   "endTurn": -0.4,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14440,
+   "role": "actor",
+   "slots": [
+    73,
+    74,
+    75,
+    76
+   ],
+   "id": "forearm-smash-back-weak",
+   "directory": "moves/grappling/back-grapple",
+   "length": 34,
+   "played": 34,
+   "endCode": 1,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14441,
+   "role": "receiver",
+   "slots": [
+    73,
+    74,
+    75,
+    76
+   ],
+   "id": "forearm-smash-back-weak-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 46,
+   "played": 46,
+   "endCode": 29,
+   "endTurn": -359.6,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14442,
+   "role": "actor",
+   "slots": [
+    73,
+    74,
+    75,
+    76,
+    79,
+    80
+   ],
+   "id": "shin-breaker-01",
+   "directory": "moves/grappling/back-grapple",
+   "length": 101,
+   "played": 101,
+   "endCode": 1,
+   "endTurn": -357.9,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14443,
+   "role": "receiver",
+   "slots": [
+    73,
+    74,
+    75,
+    76,
+    79,
+    80
+   ],
+   "id": "shin-breaker-01-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 93,
+   "played": 93,
+   "endCode": 34,
+   "endTurn": -199.7,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14446,
+   "role": "actor",
+   "slots": [
+    73,
+    74,
+    75,
+    76
+   ],
+   "id": "back-rake",
+   "directory": "moves/grappling/back-grapple",
+   "length": 49,
+   "played": 48,
+   "endCode": 1,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14447,
+   "role": "receiver",
+   "slots": [
+    73,
+    74,
+    75,
+    76
+   ],
+   "id": "back-rake-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 78,
+   "played": 78,
+   "endCode": 29,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14450,
+   "role": "actor",
+   "slots": [
+    77,
+    78,
+    79,
+    80,
+    81
+   ],
+   "id": "german-suplex-01",
+   "directory": "moves/grappling/back-grapple",
+   "length": 66,
+   "played": 66,
+   "endCode": 2,
+   "endTurn": -212.7,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14451,
+   "role": "receiver",
+   "slots": [
+    77,
+    78,
+    79,
+    80,
+    81
+   ],
+   "id": "german-suplex-01-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 53,
+   "played": 53,
+   "endCode": 21,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14456,
+   "role": "actor",
+   "slots": [
+    79,
+    80
+   ],
+   "id": "dudley-atomic-drop",
+   "directory": "moves/grappling/back-grapple",
+   "length": 87,
+   "played": 86,
+   "endCode": 2,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14457,
+   "role": "receiver",
+   "slots": [
+    79,
+    80
+   ],
+   "id": "dudley-atomic-drop-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 77,
+   "played": 76,
+   "endCode": 44,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14462,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "reverse-tazzplex",
+   "directory": "moves/grappling/back-grapple",
+   "length": 79,
+   "played": 78,
+   "endCode": 2,
+   "endTurn": -139.9,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14463,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "reverse-tazzplex-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 79,
+   "played": 78,
+   "endCode": 20,
+   "endTurn": -139.9,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14464,
+   "role": "actor",
+   "slots": [
+    77,
+    78,
+    79,
+    80,
+    81
+   ],
+   "id": "full-nelson-slam",
+   "directory": "moves/grappling/back-grapple",
+   "length": 76,
+   "played": 76,
+   "endCode": 2,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14465,
+   "role": "receiver",
+   "slots": [
+    77,
+    78,
+    79,
+    80,
+    81
+   ],
+   "id": "full-nelson-slam-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 79,
+   "played": 78,
+   "endCode": 38,
+   "endTurn": -304.8,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14468,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "impaler",
+   "directory": "moves/grappling/back-grapple",
+   "length": 120,
+   "played": 120,
+   "endCode": 2,
+   "endTurn": -270,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14469,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "impaler-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 105,
+   "played": 104,
+   "endCode": 39,
+   "endTurn": -90,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14470,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "full-nelson-driver",
+   "directory": "moves/grappling/back-grapple",
+   "length": 101,
+   "played": 100,
+   "endCode": 2,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14471,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "full-nelson-driver-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 77,
+   "played": 76,
+   "endCode": 38,
+   "endTurn": -304.8,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14474,
+   "role": "actor",
+   "slots": [
+    77,
+    78,
+    79,
+    80,
+    81
+   ],
+   "id": "pump-handle-suplex",
+   "directory": "moves/grappling/back-grapple",
+   "length": 121,
+   "played": 120,
+   "endCode": 13,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14475,
+   "role": "receiver",
+   "slots": [
+    77,
+    78,
+    79,
+    80,
+    81
+   ],
+   "id": "pump-handle-suplex-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 121,
+   "played": 120,
+   "endCode": 28,
+   "endTurn": -89.6,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14476,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "back-side-slam",
+   "directory": "moves/grappling/back-grapple",
+   "length": 90,
+   "played": 90,
+   "endCode": 2,
+   "endTurn": -180,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14477,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "back-side-slam-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 90,
+   "played": 90,
+   "endCode": 46,
+   "endTurn": -359.6,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14478,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "dd-ddt",
+   "directory": "moves/grappling/back-grapple",
+   "length": 134,
+   "played": 134,
+   "endCode": 2,
+   "endTurn": -180,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14479,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "dd-ddt-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 125,
+   "played": 124,
+   "endCode": 38,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14480,
+   "role": "actor",
+   "slots": [
+    79,
+    80,
+    81
+   ],
+   "id": "reverse-ddt-02",
+   "directory": "moves/grappling/back-grapple",
+   "length": 65,
+   "played": 64,
+   "endCode": 2,
+   "endTurn": -59.8,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14481,
+   "role": "receiver",
+   "slots": [
+    79,
+    80,
+    81
+   ],
+   "id": "reverse-ddt-02-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 57,
+   "played": 56,
+   "endCode": 38,
+   "endTurn": -349.8,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14482,
+   "role": "actor",
+   "slots": [
+    79,
+    80,
+    81
+   ],
+   "id": "big-clothesline",
+   "directory": "moves/grappling/back-grapple",
+   "length": 33,
+   "played": 32,
+   "endCode": 1,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14483,
+   "role": "receiver",
+   "slots": [
+    79,
+    80,
+    81
+   ],
+   "id": "big-clothesline-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 35,
+   "played": 34,
+   "endCode": 23,
+   "endTurn": -310.1,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14486,
+   "role": "actor",
+   "slots": [
+    79,
+    80
+   ],
+   "id": "rack-pancake",
+   "directory": "moves/grappling/back-grapple",
+   "length": 116,
+   "played": 116,
+   "endCode": 2,
+   "endTurn": -180,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14487,
+   "role": "receiver",
+   "slots": [
+    79,
+    80
+   ],
+   "id": "rack-pancake-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 102,
+   "played": 102,
+   "endCode": 38,
+   "endTurn": -179.6,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14488,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "electric-chair-drop",
+   "directory": "moves/grappling/back-grapple",
+   "length": 199,
+   "played": 198,
+   "endCode": 2,
+   "endTurn": -359.3,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14489,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "electric-chair-drop-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 194,
+   "played": 194,
+   "endCode": 38,
+   "endTurn": -154.7,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14490,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "walking-side-slam",
+   "directory": "moves/grappling/back-grapple",
+   "length": 182,
+   "played": 182,
+   "endCode": 2,
+   "endTurn": -180,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14491,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "walking-side-slam-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 152,
+   "played": 152,
+   "endCode": 38,
+   "endTurn": -179.6,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14492,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "pump-handle-slam",
+   "directory": "moves/grappling/back-grapple",
+   "length": 159,
+   "played": 158,
+   "endCode": 2,
+   "endTurn": -79.8,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14493,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "pump-handle-slam-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 139,
+   "played": 138,
+   "endCode": 38,
+   "endTurn": -89.6,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14494,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "reverse-ddt-drop",
+   "directory": "moves/grappling/back-grapple",
+   "length": 123,
+   "played": 122,
+   "endCode": 2,
+   "endTurn": -234.8,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14495,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "reverse-ddt-drop-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 91,
+   "played": 90,
+   "endCode": 38,
+   "endTurn": -324.8,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14498,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "cannon-ball-buster",
+   "directory": "moves/grappling/back-grapple",
+   "length": 77,
+   "played": 76,
+   "endCode": 1,
+   "endTurn": -340,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14499,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "cannon-ball-buster-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 80,
+   "played": 80,
+   "endCode": 38,
+   "endTurn": -124.8,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14500,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "pump-handle-buster",
+   "directory": "moves/grappling/back-grapple",
+   "length": 151,
+   "played": 151,
+   "endCode": 2,
+   "endTurn": -90,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14501,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "pump-handle-buster-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 129,
+   "played": 129,
+   "endCode": 38,
+   "endTurn": -164.9,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14502,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "sleeper-drop",
+   "directory": "moves/grappling/back-grapple",
+   "length": 89,
+   "played": 88,
+   "endCode": 2,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14503,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "sleeper-drop-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 87,
+   "played": 86,
+   "endCode": 38,
+   "endTurn": -9.8,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14504,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "full-nelson-face-drop",
+   "directory": "moves/grappling/back-grapple",
+   "length": 69,
+   "played": 68,
+   "endCode": 2,
+   "endTurn": -39.7,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14505,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "full-nelson-face-drop-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 63,
+   "played": 62,
+   "endCode": 39,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14506,
+   "role": "actor",
+   "slots": [
+    77,
+    78,
+    79,
+    80,
+    81
+   ],
+   "id": "german-suplex-pin",
+   "directory": "moves/grappling/back-grapple",
+   "length": 42,
+   "played": 42,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14507,
+   "role": "receiver",
+   "slots": [
+    77,
+    78,
+    79,
+    80,
+    81
+   ],
+   "id": "german-suplex-pin-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 42,
+   "played": 42,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14526,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "tiger-suplex-pin",
+   "directory": "moves/grappling/back-grapple",
+   "length": 57,
+   "played": 56,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14527,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "tiger-suplex-pin-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 57,
+   "played": 56,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14536,
+   "role": "actor",
+   "slots": [
+    77,
+    78,
+    79,
+    80,
+    81
+   ],
+   "id": "rolling-crutch-pin",
+   "directory": "moves/grappling/back-grapple",
+   "length": 75,
+   "played": 74,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14537,
+   "role": "receiver",
+   "slots": [
+    77,
+    78,
+    79,
+    80,
+    81
+   ],
+   "id": "rolling-crutch-pin-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 75,
+   "played": 74,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14546,
+   "role": "actor",
+   "slots": [
+    77,
+    78
+   ],
+   "id": "jumping-hh-pin",
+   "directory": "moves/grappling/back-grapple",
+   "length": 54,
+   "played": 54,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14547,
+   "role": "receiver",
+   "slots": [
+    77,
+    78
+   ],
+   "id": "jumping-hh-pin-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 54,
+   "played": 54,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14556,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "back-drop-pin",
+   "directory": "moves/grappling/back-grapple",
+   "length": 50,
+   "played": 50,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14557,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "back-drop-pin-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 50,
+   "played": 50,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14566,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "spinning-hurracanrana-pin",
+   "directory": "moves/grappling/back-grapple",
+   "length": 84,
+   "played": 84,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14567,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "spinning-hurracanrana-pin-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 84,
+   "played": 84,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14576,
+   "role": "actor",
+   "slots": [
+    77,
+    78,
+    81
+   ],
+   "id": "german-suplex-roll-pin",
+   "directory": "moves/grappling/back-grapple",
+   "length": 66,
+   "played": 66,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14577,
+   "role": "receiver",
+   "slots": [
+    77,
+    78,
+    81
+   ],
+   "id": "german-suplex-roll-pin-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 66,
+   "played": 66,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14586,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "cobra-clutch-suplex",
+   "directory": "moves/grappling/back-grapple",
+   "length": 73,
+   "played": 72,
+   "endCode": 2,
+   "endTurn": -139.9,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14587,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "cobra-clutch-suplex-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 73,
+   "played": 72,
+   "endCode": 20,
+   "endTurn": -139.9,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14598,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "abdominal-stretch-pin",
+   "directory": "moves/grappling/back-grapple",
+   "length": 57,
+   "played": 56,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14599,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "abdominal-stretch-pin-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 57,
+   "played": 56,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14618,
+   "role": "actor",
+   "slots": [
+    77,
+    78,
+    79,
+    80,
+    81
+   ],
+   "id": "rear-naked-choke-back-strong",
+   "directory": "moves/grappling/back-grapple",
+   "length": 66,
+   "played": 66,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14619,
+   "role": "receiver",
+   "slots": [
+    77,
+    78,
+    79,
+    80,
+    81
+   ],
+   "id": "rear-naked-choke-back-strong-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 66,
+   "played": 66,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14638,
+   "role": "actor",
+   "slots": [
+    79,
+    80
+   ],
+   "id": "reverse-armbar-back-strong",
+   "directory": "moves/grappling/back-grapple",
+   "length": 38,
+   "played": 38,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14639,
+   "role": "receiver",
+   "slots": [
+    79,
+    80
+   ],
+   "id": "reverse-armbar-back-strong-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 38,
+   "played": 38,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14648,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "jumping-armbar",
+   "directory": "moves/grappling/back-grapple",
+   "length": 51,
+   "played": 50,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14649,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "jumping-armbar-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 51,
+   "played": 50,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14658,
+   "role": "actor",
+   "slots": [
+    77,
+    78,
+    79,
+    80
+   ],
+   "id": "abdominal-neck-wrench",
+   "directory": "moves/grappling/back-grapple",
+   "length": 41,
+   "played": 41,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14659,
+   "role": "receiver",
+   "slots": [
+    77,
+    78,
+    79,
+    80
+   ],
+   "id": "abdominal-neck-wrench-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 41,
+   "played": 41,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14668,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "octopus-stretch",
+   "directory": "moves/grappling/back-grapple",
+   "length": 47,
+   "played": 47,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14669,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "octopus-stretch-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 47,
+   "played": 47,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14688,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "tazzmission",
+   "directory": "moves/grappling/back-grapple",
+   "length": 21,
+   "played": 20,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14689,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "tazzmission-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 21,
+   "played": 20,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14708,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "blue-thunder-pin",
+   "directory": "moves/grappling/back-grapple",
+   "length": 72,
+   "played": 72,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14709,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "blue-thunder-pin-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 72,
+   "played": 72,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14718,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "tiger-suplex-85-pin",
+   "directory": "moves/grappling/back-grapple",
+   "length": 59,
+   "played": 58,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14719,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "tiger-suplex-85-pin-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 59,
+   "played": 58,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14739,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "multiple-german-suplex",
+   "directory": "moves/grappling/back-grapple",
+   "length": 19,
+   "played": 18,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14740,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "multiple-german-suplex-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 19,
+   "played": 18,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14749,
+   "role": "actor",
+   "slots": [
+    81
+   ],
+   "id": "stalling-german-suplex",
+   "directory": "moves/grappling/back-grapple",
+   "length": 107,
+   "played": 106,
+   "endCode": 2,
+   "endTurn": -189.8,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14750,
+   "role": "receiver",
+   "slots": [
+    81
+   ],
+   "id": "stalling-german-suplex-target",
+   "directory": "moves/grappling/back-grapple",
+   "length": 101,
+   "played": 100,
+   "endCode": 39,
+   "endTurn": -25,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.16
+    ],
+    "yaw": 0,
+    "status": "hypothesis",
+    "raw": {
+     "turn_units": 0,
+     "distance_units": 16
+    }
+   }
+  },
+  {
+   "file": 14751,
+   "role": "actor",
+   "slots": [
+    85
+   ],
+   "id": "counter-armbar",
+   "directory": "moves/grappling/counters",
+   "length": 34,
+   "played": 34,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14752,
+   "role": "receiver",
+   "slots": [
+    85
+   ],
+   "id": "counter-armbar-target",
+   "directory": "moves/grappling/counters",
+   "length": 34,
+   "played": 34,
+   "endCode": 0,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14761,
+   "role": "actor",
+   "slots": [
+    84,
+    85
+   ],
+   "id": "counter-groin-kick",
+   "directory": "moves/grappling/counters",
+   "length": 54,
+   "played": 54,
+   "endCode": 1,
+   "endTurn": -180,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14762,
+   "role": "receiver",
+   "slots": [
+    84,
+    85
+   ],
+   "id": "counter-groin-kick-target",
+   "directory": "moves/grappling/counters",
+   "length": 49,
+   "played": 48,
+   "endCode": 36,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14763,
+   "role": "actor",
+   "slots": [
+    84
+   ],
+   "id": "counter-elbow-strike",
+   "directory": "moves/grappling/counters",
+   "length": 40,
+   "played": 40,
+   "endCode": 1,
+   "endTurn": -180,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14764,
+   "role": "receiver",
+   "slots": [
+    84
+   ],
+   "id": "counter-elbow-strike-target",
+   "directory": "moves/grappling/counters",
+   "length": 45,
+   "played": 44,
+   "endCode": 20,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14765,
+   "role": "actor",
+   "slots": [
+    85
+   ],
+   "id": "counter-snapmare",
+   "directory": "moves/grappling/counters",
+   "length": 36,
+   "played": 36,
+   "endCode": 1,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14766,
+   "role": "receiver",
+   "slots": [
+    85
+   ],
+   "id": "counter-snapmare-target",
+   "directory": "moves/grappling/counters",
+   "length": 38,
+   "played": 38,
+   "endCode": 20,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14767,
+   "role": "actor",
+   "slots": [
+    84,
+    85
+   ],
+   "id": "counter-grapple",
+   "directory": "moves/grappling/counters",
+   "length": 35,
+   "played": 34,
+   "endCode": 6,
+   "endTurn": -0.4,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14768,
+   "role": "receiver",
+   "slots": [
+    84,
+    85
+   ],
+   "id": "counter-grapple-target",
+   "directory": "moves/grappling/counters",
+   "length": 35,
+   "played": 34,
+   "endCode": 6,
+   "endTurn": -0.4,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14769,
+   "role": "actor",
+   "slots": [
+    85
+   ],
+   "id": "counter-russian-leg-sweep",
+   "directory": "moves/grappling/counters",
+   "length": 67,
+   "played": 66,
+   "endCode": 20,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14770,
+   "role": "receiver",
+   "slots": [
+    85
+   ],
+   "id": "counter-russian-leg-sweep-target",
+   "directory": "moves/grappling/counters",
+   "length": 67,
+   "played": 66,
+   "endCode": 22,
+   "endTurn": -359.3,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14771,
+   "role": "actor",
+   "slots": [
+    84,
+    85
+   ],
+   "id": "counter-back-flip",
+   "directory": "moves/grappling/counters",
+   "length": 49,
+   "played": 48,
+   "endCode": 1,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14772,
+   "role": "receiver",
+   "slots": [
+    84,
+    85
+   ],
+   "id": "counter-back-flip-target",
+   "directory": "moves/grappling/counters",
+   "length": 60,
+   "played": 60,
+   "endCode": 3,
+   "endTurn": -359.6,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14773,
+   "role": "actor",
+   "slots": [
+    85
+   ],
+   "id": "counter-rin-ne",
+   "directory": "moves/grappling/counters",
+   "length": 99,
+   "played": 98,
+   "endCode": 2,
+   "endTurn": -160,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 14774,
+   "role": "receiver",
+   "slots": [
+    85
+   ],
+   "id": "counter-rin-ne-target",
+   "directory": "moves/grappling/counters",
+   "length": 77,
+   "played": 76,
+   "endCode": 45,
+   "endTurn": -130.1,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 17162,
+   "role": "actor",
+   "slots": [
+    161
+   ],
+   "id": "historic-back-drop",
+   "directory": "moves/special",
+   "length": 109,
+   "played": 108,
+   "endCode": 20,
+   "endTurn": -4.9,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 17163,
+   "role": "receiver",
+   "slots": [
+    161
+   ],
+   "id": "historic-back-drop-target",
+   "directory": "moves/special",
+   "length": 113,
+   "played": 112,
+   "endCode": 21,
+   "endTurn": -199.7,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 17164,
+   "role": "actor",
+   "slots": [
+    162
+   ],
+   "id": "hip-push-escape-from-a-throw",
+   "directory": "moves/special",
+   "length": 103,
+   "played": 102,
+   "endCode": 1,
+   "endTurn": -205,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  },
+  {
+   "file": 17165,
+   "role": "receiver",
+   "slots": [
+    162
+   ],
+   "id": "hip-push-escape-from-a-throw-target",
+   "directory": "moves/special",
+   "length": 103,
+   "played": 102,
+   "endCode": 1,
+   "endTurn": 0,
+   "timing": "move-csv",
+   "reversalFrame": 1,
+   "placement": null
+  }
+ ]
+}

@@ -1718,3 +1718,197 @@ interactively.
     3 S5-alpha progress tests).
   - Development combat Chromium suite (`npm run test:browser:combat`, Chromium
     1254): **43/43 passed** (`523.22s`, zero retries/skips).
+
+## 37. Wave 4 Stages 1A and 1B — 2026-11-29
+
+The Wave 4 run resumed on `chaotix610/resume-w4-stage-1a`. The integration
+uses the Wave 3 completion and creator asset import at `2f1f973d` as its base.
+
+- **Stage 1A (`fcc0f46b`).** The Configuration Menus kit provides the shared
+  Retropix font, arena backdrop, preview booth, bars, controller hints and
+  spatial navigation. Arena Viewer, Arena Editor, Controls and Save Data use
+  the kit with their existing `InputRouter` and save flows. The narrow-screen
+  layout wraps breadcrumb titles and stacks binding labels over their values.
+  [Configuration Menus](../ui/configuration-menus.md)
+- **Stage 1B (`51563191`).** The creator lazily loads modular assets and
+  compiles a GLB using the native 19-bone AKI bind pose. `CharacterStage`
+  previews Form L animation. The moveset editor enumerates eligible base
+  masters for assignable slots and resolves overrides against donor movesets.
+  The Stage 1B browser audit covered 520 bundled looks and 1,654 edited
+  combinations. Both test exports yielded 19 positive hit radii and at most
+  0.235 µm joint error. Slot validation covered 8,580 playable donor
+  assignments and excluded 153 inherited catalog gaps and 53 inherited
+  sentinel entries from new overrides.
+- **Integrated checks (`fcc0f46b`).** Typecheck and the temporary Vite build
+  passed. The production build inlines the Retropix WOFF2 font and bundles
+  the OTF and TTF fallbacks. Babylon stays lazy, and the production build
+  excludes both dev launchers. Chromium loaded all four menus at 1280 × 900
+  and 390 × 844 with the bundled font. Vitest passed all 1,077 tests in 65
+  files with `--maxWorkers=2 --testTimeout=15000` after the existing rig audit
+  hit the default five-second limit during concurrent browser checks. With
+  one Vitest worker and the default timeout, all 52 focused creator, menu
+  and rig tests passed.
+  Chromium 1254 passed all 22 production tests with `VPG_BUILD_DIR`
+  pointing to the temporary build served by Vite preview. The development
+  combat gate passed all 43 Chromium tests.
+- **Next.** Stage 1C supplies Workspace v5 and `.vpg` Format v4 wrestler
+  persistence. Stage 2 can consume `CharacterStage` and the look and moveset
+  modules in Character Editor and pass the canvas-free
+  `compileModularCharacterGlb` output through `CombatModelResources` for
+  roster preview and Production Singles. [S4 and S5 persistence specification](../settings/PERSISTENCE-S4-S5-SPEC.md)
+
+## 38. Wave 4 Stage 1C wrestler persistence — 2026-11-29
+
+Stage 1C (`d2c43455`) adds created wrestlers and bundled wrestler edits to
+Workspace v5 and `.vpg` Format v4 under `wrestlers: 1`. IndexedDB stays at
+database version 2. Checked-in v1–v4 workspace schemas and v1–v3 backup
+schemas continue to validate their historical formats. Format v4 allows
+256 files per archive and 128 KiB per JSON entry. [Storage contract](../settings/save-storage.md)
+
+- **Write and read APIs.** Use `saveWrestler`, `deleteWrestler`,
+  `saveBundledWrestlerEdit` and `revertBundledWrestlerEdit` on `saves`.
+  `newWrestlerId`, `WRESTLER_LIMITS`, the record types and active-save listing
+  and lookup functions are exported by the save runtime. `loadWrestlerTools()`
+  loads the record validators, `createdWrestlerToProfile` and
+  `resolveCreatedWrestlerMoveset` on demand.
+- **Validation and matches.** The workspace schema checks record shape and
+  bounds. Populated records trigger reference catalog validation at storage
+  and archive boundaries. The moveset resolver starts from the repaired donor
+  assignments and computes derived and continuation slots from the overrides.
+  Deleting a wrestler preserves their Exhibition results. Save Data displays
+  wrestler counts during restore and uses the archive limits from the save API.
+- **Checks.** Typecheck, the temporary production build and the initial
+  bundle audit passed. Vitest passed 1,092 tests in 66 files, including 99
+  save tests. Chromium 1254 passed all 23 production tests, including restore,
+  reload and re-export of both wrestler record types, and two development
+  combat smoke tests. The archive tests exercised all 256 file positions and
+  a progress payload larger than 64 KiB with 200 created-wrestler entries.
+- **Stage 2.** Wire Character Editor and the Singles roster to the record
+  APIs and creator core. A created wrestler’s combat profile includes the
+  locomotion style for the match body setup. [Creator checkpoint](#37-wave-4-stages-1a-and-1b--2026-11-29)
+
+## 39. Wave 4 Stage 1 independent review — 2026-11-29
+
+Claude reviewed the integrated Stage 1A–1C branch at `b2976f8e`. The review
+found no defects in the configuration menu navigation or the creator rig and
+GLB export. It reproduced two persistence defects and identified a history
+pruning gap. Commit `fd7fc086` addresses all three.
+
+- The coordinator checks the total Format v4 file count when a mutation
+  adds content. Existing records can be edited or removed at the limit.
+- Startup, unrelated writes and export keep structurally valid local records
+  accessible even when the combat catalog changes. Edits to wrestler records
+  and backup restore still check the current catalog. Stage 2 must validate a
+  wrestler before using that record in a match and surface any obsolete move
+  for repair in Character Editor.
+- Match result recording passes the active save’s created-wrestler IDs to
+  the Exhibition record pruner, which removes deleted wrestlers first.
+
+Typecheck, the temporary production build, 1,094 unit tests in 66 files
+and 23 production Chromium tests passed. The wrestler browser test verified
+that reloading and exporting a populated save makes no combat catalog request.
+
+Claude’s follow-up confirmed those fixes and reproduced a draft race at the
+backup limit. Commits `d2c6a4ab` and `e47e8083` keep a late arena draft pending
+while other writes proceed. The draft retries once a file is freed. Deleting
+or replacing its save discards that save’s pending draft. The regression test
+covers all three paths as well as exporting the save while recovery is pending.
+Claude checked the three cases and found no release blocker. Typecheck, the
+temporary production build, 1,097 unit tests and 23 production Chromium tests
+passed on the final candidate.
+
+Stage 2 still needs to decide whether to expose the creator’s `default`
+template as an edit target. The creator inventory includes it today.
+
+## 40. Wave 5 Package K and BLEND-D9 — 2026-12-08
+
+The Wave 5 integration branch is `chaotix610/w5-pkg-k-runtime`, based on
+`6d934a0f`. Wave 4 Character Editor Stage 2 is on the separate
+`chaotix610/coordinate-project-implementation` branch at `36cb30a9`, with a
+23/23 production Chromium gate. `chaotix610/resume-w4-stage-1a` at
+`a2a5019c` records the earlier Stage 1 review. Release integration is pending.
+
+- Stage 1 delivered the BLEND-D9 continuity audit (`edb57a5c`), Package K
+  contract and 23-wrestler roster audit (`b63b38c9`) and Blender 5.0.1 source
+  evidence (`74257cf1)). [Continuity audit](BLEND-D9-CONTINUITY-TRIAGE.md) ·
+  [Package K audit](PACKAGE-K-CONTRACT-AUDIT.md) ·
+  [Blender packet and proposals](../animations/elevated-corner-whip-packet.md#6-user-decisions-required-before-stage-2-integration-pk-d1--pk-d12)
+- Stages 2A–2C integrated catalog and selected-route preflight (`7bbba05d`),
+  BLEND-D9-D1, D2 and D4–D6 (`337b659e`), and Package K simulation and CPU
+  certificates (`69822d72`). Free same-surface pairs share boundary
+  translations. Paired endings consume their authored turns at the atomic
+  handoff. Immediate synthetic lying entries fit posture and yaw to the
+  outgoing pose. Holds check current receiver contact before projection.
+  [BLEND-D9 implementation tests](../../tests/combat/blendD9.test.ts) ·
+  [Package K implementation tests](../../tests/combat/packageK.test.ts)
+- The approved front break-off is immediate `48/48` at frame 0 with both
+  wrestlers on the ring. The normal front whip plays
+  `11991/11992 → 11983/11984 → 11839` and forces the receiver toward the opposite
+  corner. A winning defender roll plays `11993/11994 → 48/48`.
+  Front `12099/12100` and rear `12101/12102` play both climb halves for 80
+  and 112 updates respectively before the move. The rear climb keeps its
+  shared root origin. Chromium exercised
+  Superplex `15600/15601` to `49/49` and Super Back Drop `15698/15699`,
+  including its frame-1 `t9` swap to `15704/15705`, live `10/12092` perch and
+  pad-driven `12089` climb-down to stance. [Package K browser evidence](../../tests/browser-combat/strike-counter.spec.ts)
+- The existing browser cases now check the 399-clip Match Dev Tool fixture,
+  the paired Headlock and Punch ending before its first get-up update, and
+  the prone synthetic release from Sitting Reverse Armbar.
+  [Fixture assertions](../../tests/browser-combat/match-dev-tool.spec.ts) ·
+  [Existing combat regressions](../../tests/browser-combat/strike-counter.spec.ts)
+
+**Chromium simulation and renderer measurements.** The replay uses real
+virtual-pad input and the sandbox's simulation and renderer readback.
+
+| Replay | Browser evidence |
+|---|---|
+| T3, `13540 → 12877` | Austin holds `13540` frame 72 at ticks 123–125. Tick 126 enters `49/12877` with code 20, the `−164.9°` authored turn, a **0.352°** world pelvis residual and **12.20 cm** maximum world joint step. |
+| T5, `15020/15021 → 15022/15023` | Both bodies receive the same projected translation on the sampled counter updates. At tick 79 the Austin and Rock roots in X/Z are **(69.35645, 110.77122)** and **(106.15588, 160.31719) cm**. The terminal counter to hold seam is **7.17 / 2.94 cm** maximum joint motion, respectively. |
+| T5 release | Rock contacts south rope ID 0. At tick 80 the hold reaches frame 1, reports `ropeBreak`, and releases into prone `49/12521` with code 47 and the same horizontal pelvis. The yaw adjustment is **−150.11°** with a **7.34°** residual and one paired effect. |
+| WebGL | Both lying handoffs activate the existing render blend and keep the visual pelvis within **1 µm** of simulation interpolation. Maximum endpoint joint errors after decay were **0.294 µm** for T3 and **0.353 µm** for T5. Browser error collection and the WebGL context check were clean. |
+
+[Real-input T3/T5 and renderer assertions](../../tests/browser-combat/skinned-renderer.spec.ts)
+
+**Stage 2D validation (`88845790` on runtime `69822d72`).** Typecheck passed.
+`npx vitest run --maxWorkers=2`
+passed **1,155 tests in 69 files**, including all 110 full 3,600-update M10-08
+replays and 529 directed Singles certificates. The development Chromium
+suite passed **49/49** (the inherited 43 cases, with the former corner-gap
+case replaced by the approved break-off and five additional Package K cases,
+plus the new near-rope T5 case). The production Chromium suite passed **23/23**
+against the fresh temporary-output Vite build, after the development process
+finished. It includes all 22 Wave 3 cases and the inherited
+wrestler-persistence case. The first production run passed 22/23 because its
+dev-chunk assertion read the tracked build. The focused case passed with
+`VPG_BUILD_DIR` pointing at the served build. A two-worker run passed 21/23
+with two timing failures waiting for the Exhibition count-out callout.
+An isolated unseeded run passed 22/23 and hit the same symptom in the
+temporary-session case. The failing trace showed the CPU and Austin still
+grappling in the ring. The browser fixture now uses seed 42 for those
+openings and keeps real pad input, native run IDs and every count-out and
+persistence assertion. All three progress cases passed three consecutive
+repetitions (**9/9**) before the final single-worker run.
+[Exhibition fixture](../../tests/browser/progress.spec.ts)
+
+Both suites used Playwright **1.64.1**
+and installed Chromium **158.0.8127.18** (revision 1254), selected via
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` because revision 1248 was absent.
+
+Vite **8.3.4** transformed **9,526 modules** and emitted **286 JavaScript
+chunks**. The HTML entry's eight static chunks contain zero Babylon, combat
+runtime or roster modules (**1,166,886 B** on disk and **226,745 B** gzip in
+total). The shared input-word and button modules support menu bindings. The
+build emitted zero sandbox or Match Dev Tool chunks.
+There are zero production callers of `grappleResources.ts` and zero
+`legacy/aki_man_2x.glb` runtime references. The `src/game` dependency scan
+found zero Babylon, Vue, CSV, data-alias or persistence imports. Stage 2D
+changed browser tests and documentation.
+[Validation commands](../IMPLEMENTATION-PLAN.md#verification-and-status-reporting)
+
+**Remaining work.** The rear-corner whip, mid-rope corner whip invocation and
+style-4 flurry `15460/15461` (`t0=5`) remain gated. BLEND-D9-D3 pin kick-out
+actor turns on `12270/12290` and the separate `12280` seam still require
+source review. After keeping the regression gate green, combine the Wave 4
+editor and Wave 5 combat candidates at release integration and run the
+combined gate. The mode and source-evidence backlog follows.
+[Next work in order](../HANDOFF.md#next-work-in-order)

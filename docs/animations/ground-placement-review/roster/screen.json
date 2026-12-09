@@ -1,0 +1,8971 @@
+{
+ "generated_by": "docs/animations/ground-placement-review/scripts/roster_screen.mjs",
+ "model": {
+  "radii_cm": {
+   "pelvis": 14,
+   "lower-abdomen": 13,
+   "upper-body": 14,
+   "neck": 7,
+   "head": 11,
+   "upper-arm": 6,
+   "forearm": 5,
+   "hand": 4.5,
+   "fingers": 3.5,
+   "upper-leg": 8,
+   "lower-leg": 6,
+   "foot": 5
+  },
+  "touch_cm": 2,
+  "core_depth_cm": 5,
+  "lift_cm": 20,
+  "step": 2,
+  "grid": {
+   "yaws": [
+    0,
+    90,
+    180,
+    270
+   ],
+   "x_cm": [
+    -40,
+    -20,
+    0,
+    20,
+    40
+   ],
+   "z_cm": [
+    -160,
+    -140,
+    -120,
+    -100,
+    -80,
+    -60,
+    -40,
+    -20,
+    0,
+    20,
+    40,
+    60,
+    80,
+    100,
+    120,
+    140,
+    160,
+    180,
+    200
+   ]
+  }
+ },
+ "records": [
+  {
+   "record": 1561,
+   "name": "Release German Suplex",
+   "category": "down_feet",
+   "role": "special",
+   "reviewed": false,
+   "frames": 38,
+   "used": "body",
+   "hit": "body",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     19,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     73,
+     5
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    140,
+    0
+   ],
+   "at_category": [
+    -1,
+    13,
+    15,
+    7,
+    10
+   ],
+   "at_0_0": [
+    -44,
+    0,
+    0,
+    22,
+    0
+   ],
+   "rank_of_category": 85,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     140,
+     0
+    ],
+    "score": [
+     37,
+     9,
+     18,
+     4,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     140,
+     0
+    ],
+    "score": [
+     37,
+     9,
+     18,
+     4,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      140,
+      0
+     ],
+     37
+    ],
+    [
+     [
+      -20,
+      140,
+      0
+     ],
+     32
+    ],
+    [
+     [
+      -20,
+      160,
+      0
+     ],
+     30
+    ],
+    [
+     [
+      20,
+      160,
+      0
+     ],
+     30
+    ],
+    [
+     [
+      -40,
+      140,
+      0
+     ],
+     28
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 2134,
+   "name": "Ankle Lock",
+   "category": "down_feet",
+   "role": "special",
+   "reviewed": false,
+   "frames": 27,
+   "used": "arms",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     19,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     0
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    140,
+    0
+   ],
+   "at_category": [
+    56,
+    20,
+    19,
+    1,
+    0
+   ],
+   "at_0_0": [
+    -40,
+    0,
+    0,
+    20,
+    0
+   ],
+   "rank_of_category": 2,
+   "of": 380,
+   "best": {
+    "placement": [
+     -40,
+     100,
+     270
+    ],
+    "score": [
+     57,
+     17,
+     20,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     140,
+     0
+    ],
+    "score": [
+     56,
+     20,
+     19,
+     1,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -40,
+      100,
+      270
+     ],
+     57
+    ],
+    [
+     [
+      -40,
+      80,
+      270
+     ],
+     56
+    ],
+    [
+     [
+      0,
+      140,
+      0
+     ],
+     56
+    ],
+    [
+     [
+      20,
+      160,
+      0
+     ],
+     53
+    ],
+    [
+     [
+      0,
+      60,
+      180
+     ],
+     50
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1552,
+   "name": "Boston Crab",
+   "category": "down_feet",
+   "role": "move",
+   "reviewed": false,
+   "frames": 44,
+   "used": "body",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     2,
+     72,
+     4
+    ],
+    "headDir": 0,
+    "headRise": 36
+   },
+   "category_placement": [
+    0,
+    140,
+    0
+   ],
+   "at_category": [
+    40,
+    0,
+    23,
+    3,
+    0
+   ],
+   "at_0_0": [
+    -52,
+    0,
+    0,
+    26,
+    0
+   ],
+   "rank_of_category": 43,
+   "of": 380,
+   "best": {
+    "placement": [
+     -40,
+     100,
+     270
+    ],
+    "score": [
+     75,
+     23,
+     26,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -40,
+     160,
+     0
+    ],
+    "score": [
+     74,
+     22,
+     26,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -40,
+      100,
+      270
+     ],
+     75
+    ],
+    [
+     [
+      40,
+      100,
+      90
+     ],
+     74
+    ],
+    [
+     [
+      -40,
+      160,
+      0
+     ],
+     74
+    ],
+    [
+     [
+      -20,
+      80,
+      270
+     ],
+     68
+    ],
+    [
+     [
+      40,
+      140,
+      90
+     ],
+     67
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1554,
+   "name": "Bow and Arrow Lock",
+   "category": "down_feet",
+   "role": "move",
+   "reviewed": false,
+   "frames": 46,
+   "used": "legs",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     19,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     71,
+     4
+    ],
+    "headDir": -3,
+    "headRise": 29
+   },
+   "category_placement": [
+    0,
+    140,
+    0
+   ],
+   "at_category": [
+    70,
+    18,
+    34,
+    8,
+    0
+   ],
+   "at_0_0": [
+    -84,
+    0,
+    0,
+    42,
+    0
+   ],
+   "rank_of_category": 2,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     160,
+     0
+    ],
+    "score": [
+     72,
+     26,
+     34,
+     8,
+     2
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     160,
+     0
+    ],
+    "score": [
+     72,
+     26,
+     34,
+     8,
+     2
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      160,
+      0
+     ],
+     72
+    ],
+    [
+     [
+      0,
+      140,
+      0
+     ],
+     70
+    ],
+    [
+     [
+      20,
+      180,
+      0
+     ],
+     52
+    ],
+    [
+     [
+      20,
+      140,
+      0
+     ],
+     47
+    ],
+    [
+     [
+      0,
+      120,
+      270
+     ],
+     45
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1556,
+   "name": "Indian Deathlock",
+   "category": "down_feet",
+   "role": "move",
+   "reviewed": false,
+   "frames": 76,
+   "used": "legs",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     19,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     71,
+     4
+    ],
+    "headDir": -3,
+    "headRise": 29
+   },
+   "category_placement": [
+    0,
+    140,
+    0
+   ],
+   "at_category": [
+    89,
+    41,
+    48,
+    24,
+    0
+   ],
+   "at_0_0": [
+    -144,
+    0,
+    0,
+    72,
+    0
+   ],
+   "rank_of_category": 9,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     140,
+     0
+    ],
+    "score": [
+     138,
+     58,
+     56,
+     16,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     140,
+     0
+    ],
+    "score": [
+     138,
+     58,
+     56,
+     16,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      140,
+      0
+     ],
+     138
+    ],
+    [
+     [
+      0,
+      140,
+      270
+     ],
+     115
+    ],
+    [
+     [
+      -40,
+      140,
+      90
+     ],
+     115
+    ],
+    [
+     [
+      20,
+      120,
+      270
+     ],
+     110
+    ],
+    [
+     [
+      -40,
+      120,
+      270
+     ],
+     99
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1558,
+   "name": "Knee Stomp",
+   "category": "down_feet",
+   "role": "move",
+   "reviewed": true,
+   "frames": 44,
+   "used": "legs",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     1,
+     70,
+     2
+    ],
+    "headDir": -4,
+    "headRise": 33
+   },
+   "category_placement": [
+    0,
+    140,
+    0
+   ],
+   "at_category": [
+    30,
+    18,
+    21,
+    15,
+    0
+   ],
+   "at_0_0": [
+    -36,
+    4,
+    8,
+    28,
+    0
+   ],
+   "rank_of_category": 11,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     80,
+     270
+    ],
+    "score": [
+     55,
+     39,
+     22,
+     14,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     40,
+     0
+    ],
+    "score": [
+     52,
+     16,
+     27,
+     9,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      80,
+      270
+     ],
+     55
+    ],
+    [
+     [
+      20,
+      40,
+      0
+     ],
+     52
+    ],
+    [
+     [
+      0,
+      120,
+      0
+     ],
+     39
+    ],
+    [
+     [
+      40,
+      80,
+      180
+     ],
+     39
+    ],
+    [
+     [
+      0,
+      60,
+      270
+     ],
+     38
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     20,
+     16,
+     10,
+     8,
+     0
+    ],
+    "at_0_0": [
+     -15,
+     4,
+     5,
+     13,
+     1
+    ]
+   }
+  },
+  {
+   "record": 1559,
+   "name": "Mexican Surfboard Stretch",
+   "category": "down_feet",
+   "role": "move",
+   "reviewed": false,
+   "frames": 70,
+   "used": "legs",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     19,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     71,
+     4
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    140,
+    0
+   ],
+   "at_category": [
+    161,
+    55,
+    58,
+    5,
+    0
+   ],
+   "at_0_0": [
+    -114,
+    0,
+    3,
+    60,
+    0
+   ],
+   "rank_of_category": 1,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     140,
+     0
+    ],
+    "score": [
+     161,
+     55,
+     58,
+     5,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     140,
+     0
+    ],
+    "score": [
+     161,
+     55,
+     58,
+     5,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      140,
+      0
+     ],
+     161
+    ],
+    [
+     [
+      40,
+      140,
+      0
+     ],
+     159
+    ],
+    [
+     [
+      20,
+      120,
+      90
+     ],
+     131
+    ],
+    [
+     [
+      20,
+      140,
+      90
+     ],
+     130
+    ],
+    [
+     [
+      -20,
+      140,
+      0
+     ],
+     121
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1562,
+   "name": "Reverse Achilles Lock",
+   "category": "down_feet",
+   "role": "move",
+   "reviewed": false,
+   "frames": 20,
+   "used": "arms",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     19,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     2
+    ],
+    "headDir": -2,
+    "headRise": 33
+   },
+   "category_placement": [
+    0,
+    140,
+    0
+   ],
+   "at_category": [
+    26,
+    12,
+    10,
+    3,
+    0
+   ],
+   "at_0_0": [
+    -26,
+    0,
+    0,
+    13,
+    0
+   ],
+   "rank_of_category": 6,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     160,
+     0
+    ],
+    "score": [
+     33,
+     15,
+     11,
+     2,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     160,
+     0
+    ],
+    "score": [
+     33,
+     15,
+     11,
+     2,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      160,
+      0
+     ],
+     33
+    ],
+    [
+     [
+      20,
+      100,
+      90
+     ],
+     30
+    ],
+    [
+     [
+      20,
+      160,
+      0
+     ],
+     30
+    ],
+    [
+     [
+      0,
+      120,
+      0
+     ],
+     29
+    ],
+    [
+     [
+      -20,
+      140,
+      0
+     ],
+     28
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1564,
+   "name": "Single Crab",
+   "category": "down_feet",
+   "role": "move",
+   "reviewed": true,
+   "frames": 31,
+   "used": "arms",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     2,
+     72,
+     4
+    ],
+    "headDir": 0,
+    "headRise": 36
+   },
+   "category_placement": [
+    0,
+    140,
+    0
+   ],
+   "at_category": [
+    43,
+    17,
+    14,
+    1,
+    0
+   ],
+   "at_0_0": [
+    -30,
+    0,
+    0,
+    15,
+    0
+   ],
+   "rank_of_category": 3,
+   "of": 380,
+   "best": {
+    "placement": [
+     40,
+     60,
+     90
+    ],
+    "score": [
+     46,
+     16,
+     15,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -20,
+     160,
+     0
+    ],
+    "score": [
+     44,
+     14,
+     15,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      40,
+      60,
+      90
+     ],
+     46
+    ],
+    [
+     [
+      -20,
+      160,
+      0
+     ],
+     44
+    ],
+    [
+     [
+      0,
+      140,
+      0
+     ],
+     43
+    ],
+    [
+     [
+      -40,
+      60,
+      180
+     ],
+     41
+    ],
+    [
+     [
+      -40,
+      20,
+      180
+     ],
+     40
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     38,
+     16,
+     14,
+     0,
+     2
+    ],
+    "at_0_0": [
+     -28,
+     0,
+     0,
+     14,
+     0
+    ]
+   }
+  },
+  {
+   "record": 1567,
+   "name": "(( no name OK ))",
+   "category": "down_feet",
+   "role": "reversal",
+   "reviewed": true,
+   "frames": 68,
+   "used": "flying",
+   "hit": "flying",
+   "receiverStart": {
+    "pelvis": [
+     2,
+     72,
+     4
+    ],
+    "headDir": 0,
+    "headRise": 36
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     18,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "category_placement": [
+    0,
+    -140,
+    0
+   ],
+   "at_category": [
+    53,
+    49,
+    14,
+    12,
+    0
+   ],
+   "at_0_0": [
+    -46,
+    24,
+    0,
+    26,
+    6
+   ],
+   "rank_of_category": 2,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     60,
+     180
+    ],
+    "score": [
+     57,
+     65,
+     11,
+     15,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     -140,
+     0
+    ],
+    "score": [
+     53,
+     49,
+     14,
+     12,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      60,
+      180
+     ],
+     57
+    ],
+    [
+     [
+      0,
+      -140,
+      0
+     ],
+     53
+    ],
+    [
+     [
+      -20,
+      60,
+      180
+     ],
+     49
+    ],
+    [
+     [
+      -20,
+      -160,
+      0
+     ],
+     44
+    ],
+    [
+     [
+      20,
+      -140,
+      0
+     ],
+     42
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     -17,
+     5,
+     6,
+     8,
+     6
+    ],
+    "at_0_0": [
+     -37,
+     3,
+     0,
+     14,
+     4
+    ]
+   }
+  },
+  {
+   "record": 2117,
+   "name": "Crippler Crossface",
+   "category": "down_head",
+   "role": "special",
+   "reviewed": false,
+   "frames": 26,
+   "used": "arms",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     19,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     -4,
+     71,
+     3
+    ],
+    "headDir": -2,
+    "headRise": 35
+   },
+   "category_placement": [
+    0,
+    130,
+    180
+   ],
+   "at_category": [
+    24,
+    8,
+    11,
+    3,
+    0
+   ],
+   "at_0_0": [
+    -13,
+    7,
+    2,
+    12,
+    0
+   ],
+   "rank_of_category": 4,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     120,
+     180
+    ],
+    "score": [
+     32,
+     8,
+     13,
+     1,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     120,
+     180
+    ],
+    "score": [
+     32,
+     8,
+     13,
+     1,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      120,
+      180
+     ],
+     32
+    ],
+    [
+     [
+      20,
+      140,
+      180
+     ],
+     32
+    ],
+    [
+     [
+      0,
+      160,
+      180
+     ],
+     27
+    ],
+    [
+     [
+      0,
+      120,
+      180
+     ],
+     24
+    ],
+    [
+     [
+      20,
+      160,
+      180
+     ],
+     22
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 2119,
+   "name": "Recliner Pin",
+   "category": "down_head",
+   "role": "special",
+   "reviewed": false,
+   "frames": 30,
+   "used": "flying",
+   "hit": "flying",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -4
+   },
+   "actorStart": {
+    "pelvis": [
+     -1,
+     71,
+     5
+    ],
+    "headDir": 0,
+    "headRise": 36
+   },
+   "category_placement": [
+    0,
+    130,
+    180
+   ],
+   "at_category": [
+    40,
+    28,
+    14,
+    5,
+    2
+   ],
+   "at_0_0": [
+    5,
+    13,
+    9,
+    10,
+    2
+   ],
+   "rank_of_category": 19,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     120,
+     180
+    ],
+    "score": [
+     59,
+     29,
+     17,
+     2,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -20,
+     120,
+     180
+    ],
+    "score": [
+     59,
+     29,
+     17,
+     2,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      120,
+      180
+     ],
+     59
+    ],
+    [
+     [
+      20,
+      120,
+      180
+     ],
+     57
+    ],
+    [
+     [
+      20,
+      60,
+      270
+     ],
+     50
+    ],
+    [
+     [
+      -20,
+      40,
+      0
+     ],
+     48
+    ],
+    [
+     [
+      20,
+      40,
+      0
+     ],
+     48
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 2121,
+   "name": "Rings of Saturn",
+   "category": "down_head",
+   "role": "special",
+   "reviewed": false,
+   "frames": 28,
+   "used": "arms",
+   "hit": "arms",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     19,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     -4,
+     71,
+     3
+    ],
+    "headDir": -2,
+    "headRise": 35
+   },
+   "category_placement": [
+    0,
+    130,
+    180
+   ],
+   "at_category": [
+    42,
+    16,
+    16,
+    3,
+    0
+   ],
+   "at_0_0": [
+    -24,
+    2,
+    3,
+    16,
+    0
+   ],
+   "rank_of_category": 5,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     140,
+     180
+    ],
+    "score": [
+     50,
+     16,
+     18,
+     1,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     140,
+     180
+    ],
+    "score": [
+     50,
+     16,
+     18,
+     1,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      140,
+      180
+     ],
+     50
+    ],
+    [
+     [
+      0,
+      140,
+      180
+     ],
+     49
+    ],
+    [
+     [
+      0,
+      120,
+      180
+     ],
+     44
+    ],
+    [
+     [
+      20,
+      120,
+      180
+     ],
+     43
+    ],
+    [
+     [
+      20,
+      160,
+      180
+     ],
+     42
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 2123,
+   "name": "Russian Neck Drop",
+   "category": "down_head",
+   "role": "special",
+   "reviewed": false,
+   "frames": 51,
+   "used": "arms",
+   "hit": "body",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     19,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     -3,
+     68,
+     3
+    ],
+    "headDir": -1,
+    "headRise": 32
+   },
+   "category_placement": [
+    0,
+    130,
+    180
+   ],
+   "at_category": [
+    30,
+    32,
+    26,
+    18,
+    6
+   ],
+   "at_0_0": [
+    -88,
+    0,
+    0,
+    44,
+    0
+   ],
+   "rank_of_category": 11,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     140,
+     180
+    ],
+    "score": [
+     83,
+     39,
+     33,
+     11,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     140,
+     180
+    ],
+    "score": [
+     83,
+     39,
+     33,
+     11,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      140,
+      180
+     ],
+     83
+    ],
+    [
+     [
+      40,
+      120,
+      180
+     ],
+     71
+    ],
+    [
+     [
+      20,
+      160,
+      180
+     ],
+     66
+    ],
+    [
+     [
+      20,
+      120,
+      180
+     ],
+     62
+    ],
+    [
+     [
+      -20,
+      160,
+      180
+     ],
+     48
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1519,
+   "name": "Camel Clutch",
+   "category": "down_head",
+   "role": "move",
+   "reviewed": true,
+   "frames": 28,
+   "used": "arms",
+   "hit": "body",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     -1,
+     69,
+     6
+    ],
+    "headDir": 4,
+    "headRise": 37
+   },
+   "category_placement": [
+    0,
+    130,
+    180
+   ],
+   "at_category": [
+    26,
+    8,
+    9,
+    0,
+    0
+   ],
+   "at_0_0": [
+    11,
+    5,
+    6,
+    3,
+    0
+   ],
+   "rank_of_category": 11,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     120,
+     180
+    ],
+    "score": [
+     30,
+     12,
+     9,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -20,
+     120,
+     180
+    ],
+    "score": [
+     30,
+     12,
+     9,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      120,
+      180
+     ],
+     30
+    ],
+    [
+     [
+      -40,
+      60,
+      90
+     ],
+     29
+    ],
+    [
+     [
+      40,
+      60,
+      270
+     ],
+     29
+    ],
+    [
+     [
+      40,
+      80,
+      270
+     ],
+     29
+    ],
+    [
+     [
+      -20,
+      20,
+      0
+     ],
+     28
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     2,
+     7,
+     7,
+     2,
+     5
+    ],
+    "at_0_0": [
+     9,
+     7,
+     5,
+     4,
+     0
+    ]
+   }
+  },
+  {
+   "record": 1521,
+   "name": "Mahistrol Cradle",
+   "category": "down_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 35,
+   "used": "flying",
+   "hit": "flying",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     19,
+     10
+    ],
+    "headDir": 1,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     3,
+     70,
+     2
+    ],
+    "headDir": -5,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    130,
+    180
+   ],
+   "at_category": [
+    63,
+    27,
+    25,
+    4,
+    2
+   ],
+   "at_0_0": [
+    43,
+    25,
+    19,
+    10,
+    0
+   ],
+   "rank_of_category": 5,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     120,
+     180
+    ],
+    "score": [
+     86,
+     32,
+     28,
+     1,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     120,
+     180
+    ],
+    "score": [
+     86,
+     32,
+     28,
+     1,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      120,
+      180
+     ],
+     86
+    ],
+    [
+     [
+      40,
+      80,
+      180
+     ],
+     75
+    ],
+    [
+     [
+      20,
+      120,
+      180
+     ],
+     71
+    ],
+    [
+     [
+      40,
+      120,
+      180
+     ],
+     68
+    ],
+    [
+     [
+      40,
+      100,
+      180
+     ],
+     63
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1523,
+   "name": "Rear Naked Choke",
+   "category": "down_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 31,
+   "used": "arms",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     19,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     -2,
+     71,
+     4
+    ],
+    "headDir": -4,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    130,
+    180
+   ],
+   "at_category": [
+    5,
+    15,
+    3,
+    2,
+    4
+   ],
+   "at_0_0": [
+    22,
+    18,
+    5,
+    0,
+    2
+   ],
+   "rank_of_category": 17,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     140,
+     180
+    ],
+    "score": [
+     27,
+     17,
+     5,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     140,
+     180
+    ],
+    "score": [
+     27,
+     17,
+     5,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      140,
+      180
+     ],
+     27
+    ],
+    [
+     [
+      20,
+      20,
+      0
+     ],
+     26
+    ],
+    [
+     [
+      -40,
+      80,
+      90
+     ],
+     24
+    ],
+    [
+     [
+      20,
+      0,
+      0
+     ],
+     23
+    ],
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     22
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1526,
+   "name": "Sitting Reverse Armbar",
+   "category": "down_head",
+   "role": "move",
+   "reviewed": true,
+   "frames": 28,
+   "used": "arms",
+   "hit": "arms",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     19,
+     10
+    ],
+    "headDir": 0,
+    "headRise": -5
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     71,
+     3
+    ],
+    "headDir": -3,
+    "headRise": 36
+   },
+   "category_placement": [
+    0,
+    130,
+    180
+   ],
+   "at_category": [
+    53,
+    19,
+    17,
+    0,
+    0
+   ],
+   "at_0_0": [
+    -34,
+    0,
+    0,
+    17,
+    0
+   ],
+   "rank_of_category": 2,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     140,
+     180
+    ],
+    "score": [
+     54,
+     20,
+     17,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     140,
+     180
+    ],
+    "score": [
+     54,
+     20,
+     17,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      140,
+      180
+     ],
+     54
+    ],
+    [
+     [
+      -40,
+      40,
+      270
+     ],
+     47
+    ],
+    [
+     [
+      -20,
+      140,
+      180
+     ],
+     45
+    ],
+    [
+     [
+      -40,
+      60,
+      270
+     ],
+     44
+    ],
+    [
+     [
+      0,
+      120,
+      180
+     ],
+     43
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     20,
+     19,
+     17,
+     0,
+     11
+    ],
+    "at_0_0": [
+     -34,
+     0,
+     0,
+     17,
+     0
+    ]
+   }
+  },
+  {
+   "record": 1529,
+   "name": "足払い倒し",
+   "category": "down_head",
+   "role": "reversal",
+   "reviewed": true,
+   "frames": 24,
+   "used": "flying",
+   "hit": "flying",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     70,
+     1
+    ],
+    "headDir": -4,
+    "headRise": 32
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     20,
+     11
+    ],
+    "headDir": 1,
+    "headRise": -4
+   },
+   "category_placement": [
+    0,
+    130,
+    180
+   ],
+   "at_category": [
+    14,
+    10,
+    3,
+    1,
+    0
+   ],
+   "at_0_0": [
+    16,
+    24,
+    0,
+    4,
+    0
+   ],
+   "rank_of_category": 54,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     0,
+     270
+    ],
+    "score": [
+     28,
+     24,
+     3,
+     1,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     80,
+     180
+    ],
+    "score": [
+     27,
+     23,
+     3,
+     1,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      0,
+      270
+     ],
+     28
+    ],
+    [
+     [
+      20,
+      -20,
+      270
+     ],
+     28
+    ],
+    [
+     [
+      20,
+      20,
+      270
+     ],
+     28
+    ],
+    [
+     [
+      40,
+      0,
+      270
+     ],
+     28
+    ],
+    [
+     [
+      20,
+      40,
+      270
+     ],
+     28
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     4,
+     0,
+     3,
+     1,
+     0
+    ],
+    "at_0_0": [
+     -47,
+     0,
+     0,
+     4,
+     13
+    ]
+   }
+  },
+  {
+   "record": 2008,
+   "name": "(( no name OK ))",
+   "category": "kneel_feet",
+   "role": "move",
+   "reviewed": true,
+   "frames": 52,
+   "used": "arms",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     47,
+     1
+    ],
+    "headDir": 11,
+    "headRise": -13
+   },
+   "actorStart": {
+    "pelvis": [
+     1,
+     69,
+     1
+    ],
+    "headDir": -3,
+    "headRise": 32
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    3,
+    23,
+    18,
+    28,
+    0
+   ],
+   "at_0_0": [
+    -101,
+    0,
+    0,
+    46,
+    3
+   ],
+   "rank_of_category": 18,
+   "of": 380,
+   "best": {
+    "placement": [
+     40,
+     20,
+     180
+    ],
+    "score": [
+     36,
+     20,
+     27,
+     19,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     80,
+     0
+    ],
+    "score": [
+     27,
+     23,
+     24,
+     22,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      40,
+      20,
+      180
+     ],
+     36
+    ],
+    [
+     [
+      40,
+      40,
+      180
+     ],
+     28
+    ],
+    [
+     [
+      20,
+      80,
+      0
+     ],
+     27
+    ],
+    [
+     [
+      0,
+      120,
+      0
+     ],
+     27
+    ],
+    [
+     [
+      40,
+      40,
+      90
+     ],
+     23
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     24,
+     14,
+     14,
+     9,
+     0
+    ],
+    "at_0_0": [
+     -55,
+     0,
+     0,
+     23,
+     3
+    ]
+   }
+  },
+  {
+   "record": 2009,
+   "name": "(( no name OK ))",
+   "category": "kneel_feet",
+   "role": "reversal",
+   "reviewed": true,
+   "frames": 41,
+   "used": "flying",
+   "hit": "flying",
+   "receiverStart": {
+    "pelvis": [
+     1,
+     69,
+     1
+    ],
+    "headDir": -3,
+    "headRise": 32
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     48,
+     1
+    ],
+    "headDir": 11,
+    "headRise": -14
+   },
+   "category_placement": [
+    0,
+    -100,
+    0
+   ],
+   "at_category": [
+    -15,
+    17,
+    0,
+    16,
+    0
+   ],
+   "at_0_0": [
+    32,
+    37,
+    9,
+    7,
+    3
+   ],
+   "rank_of_category": 120,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     20,
+     0
+    ],
+    "score": [
+     38,
+     38,
+     8,
+     8,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     20,
+     0
+    ],
+    "score": [
+     38,
+     38,
+     8,
+     8,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      20,
+      0
+     ],
+     38
+    ],
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     32
+    ],
+    [
+     [
+      0,
+      20,
+      0
+     ],
+     31
+    ],
+    [
+     [
+      20,
+      40,
+      0
+     ],
+     31
+    ],
+    [
+     [
+      20,
+      0,
+      0
+     ],
+     29
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     -14,
+     1,
+     1,
+     7,
+     1
+    ],
+    "at_0_0": [
+     -11,
+     0,
+     5,
+     3,
+     5
+    ]
+   }
+  },
+  {
+   "record": 1584,
+   "name": "Camel Clutch",
+   "category": "kneel_head",
+   "role": "move",
+   "reviewed": true,
+   "frames": 31,
+   "used": "arms",
+   "hit": "body",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     48,
+     0
+    ],
+    "headDir": 10,
+    "headRise": -14
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     0
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    -20,
+    120,
+    180
+   ],
+   "at_category": [
+    22,
+    8,
+    7,
+    0,
+    0
+   ],
+   "at_0_0": [
+    2,
+    3,
+    4,
+    3,
+    1
+   ],
+   "rank_of_category": 16,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     20,
+     0
+    ],
+    "score": [
+     25,
+     11,
+     7,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     120,
+     180
+    ],
+    "score": [
+     24,
+     10,
+     7,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      20,
+      0
+     ],
+     25
+    ],
+    [
+     [
+      40,
+      20,
+      0
+     ],
+     25
+    ],
+    [
+     [
+      20,
+      60,
+      270
+     ],
+     25
+    ],
+    [
+     [
+      -40,
+      20,
+      0
+     ],
+     24
+    ],
+    [
+     [
+      -20,
+      60,
+      90
+     ],
+     24
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     24,
+     10,
+     7,
+     0,
+     0
+    ],
+    "at_0_0": [
+     1,
+     8,
+     4,
+     3,
+     3
+    ]
+   }
+  },
+  {
+   "record": 1586,
+   "name": "Mahistrol Cradle",
+   "category": "kneel_head",
+   "role": "move",
+   "reviewed": true,
+   "frames": 30,
+   "used": "flying",
+   "hit": "flying",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     47,
+     1
+    ],
+    "headDir": 12,
+    "headRise": -13
+   },
+   "actorStart": {
+    "pelvis": [
+     8,
+     70,
+     4
+    ],
+    "headDir": -9,
+    "headRise": 33
+   },
+   "category_placement": [
+    -20,
+    120,
+    180
+   ],
+   "at_category": [
+    48,
+    22,
+    19,
+    6,
+    0
+   ],
+   "at_0_0": [
+    -24,
+    21,
+    2,
+    23,
+    1
+   ],
+   "rank_of_category": 5,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     120,
+     180
+    ],
+    "score": [
+     72,
+     26,
+     24,
+     1,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     120,
+     180
+    ],
+    "score": [
+     72,
+     26,
+     24,
+     1,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      120,
+      180
+     ],
+     72
+    ],
+    [
+     [
+      0,
+      100,
+      180
+     ],
+     57
+    ],
+    [
+     [
+      0,
+      140,
+      180
+     ],
+     51
+    ],
+    [
+     [
+      20,
+      120,
+      180
+     ],
+     50
+    ],
+    [
+     [
+      -20,
+      120,
+      180
+     ],
+     48
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     46,
+     22,
+     20,
+     5,
+     2
+    ],
+    "at_0_0": [
+     -30,
+     21,
+     2,
+     23,
+     3
+    ]
+   }
+  },
+  {
+   "record": 1588,
+   "name": "Rear Naked Choke",
+   "category": "kneel_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 24,
+   "used": "arms",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     47,
+     1
+    ],
+    "headDir": 9,
+    "headRise": -12
+   },
+   "actorStart": {
+    "pelvis": [
+     -2,
+     69,
+     3
+    ],
+    "headDir": 0,
+    "headRise": 34
+   },
+   "category_placement": [
+    -20,
+    120,
+    180
+   ],
+   "at_category": [
+    24,
+    18,
+    11,
+    2,
+    4
+   ],
+   "at_0_0": [
+    -19,
+    5,
+    2,
+    11,
+    2
+   ],
+   "rank_of_category": 2,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     160,
+     180
+    ],
+    "score": [
+     26,
+     0,
+     13,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     160,
+     180
+    ],
+    "score": [
+     26,
+     0,
+     13,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      160,
+      180
+     ],
+     26
+    ],
+    [
+     [
+      -20,
+      120,
+      180
+     ],
+     24
+    ],
+    [
+     [
+      40,
+      120,
+      180
+     ],
+     22
+    ],
+    [
+     [
+      20,
+      160,
+      180
+     ],
+     19
+    ],
+    [
+     [
+      -40,
+      120,
+      180
+     ],
+     16
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1591,
+   "name": "返し",
+   "category": "kneel_head",
+   "role": "reversal",
+   "reviewed": true,
+   "frames": 16,
+   "used": "flying",
+   "hit": "flying",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     69,
+     0
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     48,
+     0
+    ],
+    "headDir": 10,
+    "headRise": -14
+   },
+   "category_placement": [
+    -20,
+    120,
+    180
+   ],
+   "at_category": [
+    1,
+    9,
+    3,
+    7,
+    0
+   ],
+   "at_0_0": [
+    -18,
+    16,
+    4,
+    6,
+    10
+   ],
+   "rank_of_category": 43,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     -40,
+     0
+    ],
+    "score": [
+     16,
+     16,
+     5,
+     5,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     80,
+     180
+    ],
+    "score": [
+     16,
+     16,
+     5,
+     5,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      -40,
+      0
+     ],
+     16
+    ],
+    [
+     [
+      20,
+      -20,
+      0
+     ],
+     16
+    ],
+    [
+     [
+      -40,
+      0,
+      90
+     ],
+     16
+    ],
+    [
+     [
+      -40,
+      20,
+      90
+     ],
+     16
+    ],
+    [
+     [
+      0,
+      80,
+      180
+     ],
+     16
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     9,
+     21,
+     7,
+     13,
+     0
+    ],
+    "at_0_0": [
+     -62,
+     31,
+     7,
+     13,
+     27
+    ]
+   }
+  },
+  {
+   "record": 2006,
+   "name": "(( no name OK ))",
+   "category": "sit_feet",
+   "role": "move",
+   "reviewed": true,
+   "frames": 43,
+   "used": "legs",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     14,
+     -6
+    ],
+    "headDir": 1,
+    "headRise": 56
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     67,
+     4
+    ],
+    "headDir": -2,
+    "headRise": 31
+   },
+   "category_placement": [
+    20,
+    60,
+    180
+   ],
+   "at_category": [
+    52,
+    42,
+    29,
+    9,
+    10
+   ],
+   "at_0_0": [
+    -54,
+    21,
+    4,
+    34,
+    5
+   ],
+   "rank_of_category": 4,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     80,
+     180
+    ],
+    "score": [
+     59,
+     36,
+     30,
+     8,
+     7
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     80,
+     180
+    ],
+    "score": [
+     59,
+     36,
+     30,
+     8,
+     7
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      80,
+      180
+     ],
+     59
+    ],
+    [
+     [
+      0,
+      100,
+      180
+     ],
+     59
+    ],
+    [
+     [
+      40,
+      60,
+      270
+     ],
+     54
+    ],
+    [
+     [
+      20,
+      60,
+      180
+     ],
+     52
+    ],
+    [
+     [
+      40,
+      40,
+      270
+     ],
+     45
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     29,
+     22,
+     18,
+     1,
+     9
+    ],
+    "at_0_0": [
+     -26,
+     15,
+     3,
+     16,
+     5
+    ]
+   }
+  },
+  {
+   "record": 2007,
+   "name": "(( no name OK ))",
+   "category": "sit_feet",
+   "role": "reversal",
+   "reviewed": true,
+   "frames": 35,
+   "used": "flying",
+   "hit": "flying",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     68,
+     2
+    ],
+    "headDir": -3,
+    "headRise": 33
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     14,
+     -7
+    ],
+    "headDir": 1,
+    "headRise": 57
+   },
+   "category_placement": [
+    20,
+    60,
+    180
+   ],
+   "at_category": [
+    13,
+    34,
+    4,
+    7,
+    5
+   ],
+   "at_0_0": [
+    16,
+    32,
+    3,
+    8,
+    2
+   ],
+   "rank_of_category": 46,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     40,
+     180
+    ],
+    "score": [
+     35,
+     33,
+     6,
+     5,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -20,
+     40,
+     180
+    ],
+    "score": [
+     35,
+     33,
+     6,
+     5,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      40,
+      180
+     ],
+     35
+    ],
+    [
+     [
+      -20,
+      0,
+      180
+     ],
+     29
+    ],
+    [
+     [
+      40,
+      40,
+      180
+     ],
+     29
+    ],
+    [
+     [
+      -20,
+      -40,
+      0
+     ],
+     28
+    ],
+    [
+     [
+      -20,
+      60,
+      180
+     ],
+     27
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     -8,
+     14,
+     6,
+     5,
+     8
+    ],
+    "at_0_0": [
+     -10,
+     13,
+     2,
+     9,
+     3
+    ]
+   }
+  },
+  {
+   "record": 1568,
+   "name": "Buffalo Sleeper Hold",
+   "category": "sit_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 22,
+   "used": "arms",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     15,
+     -7
+    ],
+    "headDir": 1,
+    "headRise": 56
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     0
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    90,
+    0
+   ],
+   "at_category": [
+    48,
+    16,
+    16,
+    0,
+    0
+   ],
+   "at_0_0": [
+    -5,
+    0,
+    9,
+    7,
+    3
+   ],
+   "rank_of_category": 3,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     80,
+     90
+    ],
+    "score": [
+     51,
+     19,
+     16,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     80,
+     0
+    ],
+    "score": [
+     49,
+     17,
+     16,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      80,
+      90
+     ],
+     51
+    ],
+    [
+     [
+      0,
+      80,
+      0
+     ],
+     49
+    ],
+    [
+     [
+      -20,
+      80,
+      0
+     ],
+     48
+    ],
+    [
+     [
+      20,
+      80,
+      90
+     ],
+     47
+    ],
+    [
+     [
+      -20,
+      60,
+      0
+     ],
+     46
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1570,
+   "name": "Dragon Sleeper Hold",
+   "category": "sit_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 15,
+   "used": "arms",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     14,
+     -7
+    ],
+    "headDir": 1,
+    "headRise": 56
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     72,
+     1
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    90,
+    0
+   ],
+   "at_category": [
+    17,
+    9,
+    5,
+    1,
+    0
+   ],
+   "at_0_0": [
+    -25,
+    0,
+    2,
+    4,
+    7
+   ],
+   "rank_of_category": 7,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     40,
+     180
+    ],
+    "score": [
+     20,
+     8,
+     6,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     40,
+     60,
+     0
+    ],
+    "score": [
+     18,
+     14,
+     4,
+     2,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      40,
+      180
+     ],
+     20
+    ],
+    [
+     [
+      40,
+      60,
+      270
+     ],
+     20
+    ],
+    [
+     [
+      -20,
+      60,
+      270
+     ],
+     19
+    ],
+    [
+     [
+      -20,
+      60,
+      180
+     ],
+     18
+    ],
+    [
+     [
+      40,
+      60,
+      0
+     ],
+     18
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1572,
+   "name": "Eastern Stretch",
+   "category": "sit_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 14,
+   "used": "arms",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     15,
+     -7
+    ],
+    "headDir": 1,
+    "headRise": 56
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     0
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    90,
+    0
+   ],
+   "at_category": [
+    27,
+    7,
+    10,
+    0,
+    0
+   ],
+   "at_0_0": [
+    -17,
+    0,
+    3,
+    7,
+    3
+   ],
+   "rank_of_category": 2,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     60,
+     0
+    ],
+    "score": [
+     29,
+     12,
+     10,
+     0,
+     1
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -20,
+     60,
+     0
+    ],
+    "score": [
+     29,
+     12,
+     10,
+     0,
+     1
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      60,
+      0
+     ],
+     29
+    ],
+    [
+     [
+      0,
+      80,
+      0
+     ],
+     27
+    ],
+    [
+     [
+      -20,
+      80,
+      90
+     ],
+     27
+    ],
+    [
+     [
+      20,
+      80,
+      180
+     ],
+     27
+    ],
+    [
+     [
+      -20,
+      100,
+      90
+     ],
+     26
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1574,
+   "name": "Front Headlock",
+   "category": "sit_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 13,
+   "used": "arms",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     14,
+     -7
+    ],
+    "headDir": 1,
+    "headRise": 56
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     72,
+     1
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    90,
+    0
+   ],
+   "at_category": [
+    4,
+    4,
+    0,
+    0,
+    0
+   ],
+   "at_0_0": [
+    -18,
+    0,
+    0,
+    0,
+    6
+   ],
+   "rank_of_category": 41,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     60,
+     180
+    ],
+    "score": [
+     13,
+     13,
+     0,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -20,
+     60,
+     0
+    ],
+    "score": [
+     11,
+     11,
+     0,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      60,
+      180
+     ],
+     13
+    ],
+    [
+     [
+      -20,
+      60,
+      270
+     ],
+     13
+    ],
+    [
+     [
+      -20,
+      60,
+      90
+     ],
+     12
+    ],
+    [
+     [
+      -20,
+      80,
+      180
+     ],
+     12
+    ],
+    [
+     [
+      -20,
+      80,
+      270
+     ],
+     12
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1576,
+   "name": "Neck Wrench",
+   "category": "sit_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 12,
+   "used": "arms",
+   "hit": "body",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     14,
+     -7
+    ],
+    "headDir": 1,
+    "headRise": 56
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     71,
+     1
+    ],
+    "headDir": -2,
+    "headRise": 33
+   },
+   "category_placement": [
+    0,
+    90,
+    0
+   ],
+   "at_category": [
+    -5,
+    0,
+    2,
+    0,
+    3
+   ],
+   "at_0_0": [
+    -28,
+    0,
+    0,
+    2,
+    8
+   ],
+   "rank_of_category": 354,
+   "of": 380,
+   "best": {
+    "placement": [
+     -40,
+     60,
+     180
+    ],
+    "score": [
+     15,
+     11,
+     2,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     40,
+     80,
+     0
+    ],
+    "score": [
+     14,
+     10,
+     2,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -40,
+      60,
+      180
+     ],
+     15
+    ],
+    [
+     [
+      -40,
+      60,
+      270
+     ],
+     15
+    ],
+    [
+     [
+      -40,
+      80,
+      270
+     ],
+     15
+    ],
+    [
+     [
+      40,
+      80,
+      0
+     ],
+     14
+    ],
+    [
+     [
+      40,
+      60,
+      0
+     ],
+     12
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1578,
+   "name": "Ne-han",
+   "category": "sit_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 53,
+   "used": "arms",
+   "hit": "body",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     14,
+     -7
+    ],
+    "headDir": 1,
+    "headRise": 56
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     71,
+     4
+    ],
+    "headDir": -1,
+    "headRise": 32
+   },
+   "category_placement": [
+    0,
+    90,
+    0
+   ],
+   "at_category": [
+    98,
+    28,
+    44,
+    3,
+    4
+   ],
+   "at_0_0": [
+    -18,
+    5,
+    20,
+    27,
+    3
+   ],
+   "rank_of_category": 4,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     80,
+     0
+    ],
+    "score": [
+     131,
+     53,
+     43,
+     4,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     80,
+     0
+    ],
+    "score": [
+     131,
+     53,
+     43,
+     4,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      80,
+      0
+     ],
+     131
+    ],
+    [
+     [
+      0,
+      100,
+      0
+     ],
+     104
+    ],
+    [
+     [
+      20,
+      100,
+      0
+     ],
+     102
+    ],
+    [
+     [
+      -20,
+      80,
+      0
+     ],
+     93
+    ],
+    [
+     [
+      -20,
+      100,
+      0
+     ],
+     79
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1580,
+   "name": "Sleeper Hold",
+   "category": "sit_head",
+   "role": "move",
+   "reviewed": true,
+   "frames": 9,
+   "used": "arms",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     15,
+     -7
+    ],
+    "headDir": 1,
+    "headRise": 56
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     0
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    90,
+    0
+   ],
+   "at_category": [
+    -2,
+    4,
+    0,
+    3,
+    0
+   ],
+   "at_0_0": [
+    -14,
+    0,
+    1,
+    2,
+    4
+   ],
+   "rank_of_category": 55,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     60,
+     180
+    ],
+    "score": [
+     14,
+     8,
+     3,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -40,
+     20,
+     0
+    ],
+    "score": [
+     8,
+     2,
+     3,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      60,
+      180
+     ],
+     14
+    ],
+    [
+     [
+      -20,
+      60,
+      90
+     ],
+     13
+    ],
+    [
+     [
+      20,
+      60,
+      180
+     ],
+     12
+    ],
+    [
+     [
+      20,
+      40,
+      180
+     ],
+     11
+    ],
+    [
+     [
+      -40,
+      60,
+      90
+     ],
+     11
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     -2,
+     8,
+     0,
+     5,
+     0
+    ],
+    "at_0_0": [
+     -47,
+     0,
+     2,
+     3,
+     15
+    ]
+   }
+  },
+  {
+   "record": 1582,
+   "name": "Surfboard Stretch",
+   "category": "sit_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 11,
+   "used": "arms",
+   "hit": "body",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     14,
+     -7
+    ],
+    "headDir": 1,
+    "headRise": 56
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     70,
+     1
+    ],
+    "headDir": -3,
+    "headRise": 32
+   },
+   "category_placement": [
+    0,
+    90,
+    0
+   ],
+   "at_category": [
+    6,
+    0,
+    3,
+    0,
+    0
+   ],
+   "at_0_0": [
+    -39,
+    0,
+    0,
+    3,
+    11
+   ],
+   "rank_of_category": 30,
+   "of": 380,
+   "best": {
+    "placement": [
+     40,
+     40,
+     0
+    ],
+    "score": [
+     15,
+     9,
+     3,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     40,
+     40,
+     0
+    ],
+    "score": [
+     15,
+     9,
+     3,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      40,
+      40,
+      0
+     ],
+     15
+    ],
+    [
+     [
+      -40,
+      40,
+      0
+     ],
+     14
+    ],
+    [
+     [
+      40,
+      40,
+      90
+     ],
+     14
+    ],
+    [
+     [
+      -40,
+      40,
+      270
+     ],
+     14
+    ],
+    [
+     [
+      -40,
+      60,
+      0
+     ],
+     14
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1590,
+   "name": "返し",
+   "category": "sit_head",
+   "role": "reversal",
+   "reviewed": true,
+   "frames": 21,
+   "used": "flying",
+   "hit": "flying",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     69,
+     1
+    ],
+    "headDir": -4,
+    "headRise": 34
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     14,
+     -7
+    ],
+    "headDir": -1,
+    "headRise": 57
+   },
+   "category_placement": [
+    0,
+    -90,
+    0
+   ],
+   "at_category": [
+    -28,
+    2,
+    0,
+    15,
+    0
+   ],
+   "at_0_0": [
+    -12,
+    21,
+    3,
+    12,
+    5
+   ],
+   "rank_of_category": 196,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     -60,
+     0
+    ],
+    "score": [
+     5,
+     19,
+     4,
+     11,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -20,
+     -60,
+     0
+    ],
+    "score": [
+     5,
+     19,
+     4,
+     11,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      -60,
+      0
+     ],
+     5
+    ],
+    [
+     [
+      0,
+      -40,
+      0
+     ],
+     3
+    ],
+    [
+     [
+      20,
+      -20,
+      180
+     ],
+     3
+    ],
+    [
+     [
+      20,
+      -20,
+      270
+     ],
+     3
+    ],
+    [
+     [
+      40,
+      0,
+      270
+     ],
+     3
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     -30,
+     2,
+     0,
+     16,
+     0
+    ],
+    "at_0_0": [
+     -21,
+     21,
+     2,
+     14,
+     6
+    ]
+   }
+  },
+  {
+   "record": 1534,
+   "name": "Figure 4 Leg Lock",
+   "category": "up_feet",
+   "role": "special",
+   "reviewed": true,
+   "frames": 59,
+   "used": "legs",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     73,
+     3
+    ],
+    "headDir": -2,
+    "headRise": 35
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    85,
+    41,
+    37,
+    15,
+    0
+   ],
+   "at_0_0": [
+    -45,
+    19,
+    10,
+    42,
+    0
+   ],
+   "rank_of_category": 16,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     120,
+     180
+    ],
+    "score": [
+     137,
+     53,
+     47,
+     5,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     120,
+     180
+    ],
+    "score": [
+     137,
+     53,
+     47,
+     5,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      120,
+      180
+     ],
+     137
+    ],
+    [
+     [
+      -20,
+      140,
+      180
+     ],
+     120
+    ],
+    [
+     [
+      40,
+      60,
+      270
+     ],
+     109
+    ],
+    [
+     [
+      -20,
+      120,
+      180
+     ],
+     108
+    ],
+    [
+     [
+      0,
+      140,
+      180
+     ],
+     102
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     69,
+     25,
+     24,
+     2,
+     0
+    ],
+    "at_0_0": [
+     -10,
+     15,
+     9,
+     17,
+     3
+    ]
+   }
+  },
+  {
+   "record": 2124,
+   "name": "Figure 4 Pin",
+   "category": "up_feet",
+   "role": "special",
+   "reviewed": false,
+   "frames": 22,
+   "used": "arms",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     0
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    41,
+    18,
+    17,
+    1,
+    3
+   ],
+   "at_0_0": [
+    -36,
+    0,
+    0,
+    18,
+    0
+   ],
+   "rank_of_category": 6,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     140,
+     180
+    ],
+    "score": [
+     55,
+     19,
+     18,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     140,
+     180
+    ],
+    "score": [
+     55,
+     19,
+     18,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      140,
+      180
+     ],
+     55
+    ],
+    [
+     [
+      -20,
+      140,
+      180
+     ],
+     51
+    ],
+    [
+     [
+      20,
+      140,
+      180
+     ],
+     51
+    ],
+    [
+     [
+      20,
+      160,
+      180
+     ],
+     49
+    ],
+    [
+     [
+      40,
+      140,
+      180
+     ],
+     45
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 2126,
+   "name": "Sharpshooter",
+   "category": "up_feet",
+   "role": "special",
+   "reviewed": false,
+   "frames": 58,
+   "used": "body",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     70,
+     3
+    ],
+    "headDir": -4,
+    "headRise": 32
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    116,
+    22,
+    49,
+    2,
+    0
+   ],
+   "at_0_0": [
+    -70,
+    0,
+    8,
+    43,
+    0
+   ],
+   "rank_of_category": 1,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     140,
+     180
+    ],
+    "score": [
+     116,
+     18,
+     50,
+     1,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     140,
+     180
+    ],
+    "score": [
+     116,
+     18,
+     50,
+     1,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      140,
+      180
+     ],
+     116
+    ],
+    [
+     [
+      0,
+      120,
+      180
+     ],
+     111
+    ],
+    [
+     [
+      0,
+      120,
+      270
+     ],
+     97
+    ],
+    [
+     [
+      -20,
+      140,
+      180
+     ],
+     97
+    ],
+    [
+     [
+      20,
+      140,
+      180
+     ],
+     93
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 2128,
+   "name": "Spinning Toe Hold",
+   "category": "up_feet",
+   "role": "special",
+   "reviewed": false,
+   "frames": 56,
+   "used": "legs",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     4,
+     73,
+     3
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    77,
+    17,
+    40,
+    10,
+    0
+   ],
+   "at_0_0": [
+    1,
+    33,
+    17,
+    33,
+    0
+   ],
+   "rank_of_category": 10,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     60,
+     270
+    ],
+    "score": [
+     138,
+     50,
+     47,
+     3,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     100,
+     180
+    ],
+    "score": [
+     115,
+     55,
+     40,
+     10,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      60,
+      270
+     ],
+     138
+    ],
+    [
+     [
+      20,
+      40,
+      270
+     ],
+     123
+    ],
+    [
+     [
+      0,
+      100,
+      180
+     ],
+     115
+    ],
+    [
+     [
+      0,
+      40,
+      270
+     ],
+     101
+    ],
+    [
+     [
+      0,
+      60,
+      270
+     ],
+     97
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 2130,
+   "name": "Texas Cloverleaf",
+   "category": "up_feet",
+   "role": "special",
+   "reviewed": false,
+   "frames": 41,
+   "used": "body",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     70,
+     3
+    ],
+    "headDir": -2,
+    "headRise": 33
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    89,
+    23,
+    33,
+    0,
+    0
+   ],
+   "at_0_0": [
+    -62,
+    0,
+    1,
+    32,
+    0
+   ],
+   "rank_of_category": 1,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     120,
+     180
+    ],
+    "score": [
+     89,
+     23,
+     33,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     120,
+     180
+    ],
+    "score": [
+     89,
+     23,
+     33,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      120,
+      180
+     ],
+     89
+    ],
+    [
+     [
+      20,
+      120,
+      90
+     ],
+     89
+    ],
+    [
+     [
+      0,
+      140,
+      180
+     ],
+     89
+    ],
+    [
+     [
+      0,
+      120,
+      90
+     ],
+     86
+    ],
+    [
+     [
+      20,
+      140,
+      180
+     ],
+     83
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 2132,
+   "name": "Walls of Jericho",
+   "category": "up_feet",
+   "role": "special",
+   "reviewed": false,
+   "frames": 38,
+   "used": "body",
+   "hit": "body",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     0
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    62,
+    0,
+    33,
+    2,
+    0
+   ],
+   "at_0_0": [
+    -62,
+    0,
+    2,
+    33,
+    0
+   ],
+   "rank_of_category": 16,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     120,
+     180
+    ],
+    "score": [
+     89,
+     19,
+     35,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -20,
+     120,
+     180
+    ],
+    "score": [
+     89,
+     19,
+     35,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      120,
+      180
+     ],
+     89
+    ],
+    [
+     [
+      20,
+      120,
+      180
+     ],
+     77
+    ],
+    [
+     [
+      -40,
+      120,
+      180
+     ],
+     70
+    ],
+    [
+     [
+      -20,
+      140,
+      180
+     ],
+     70
+    ],
+    [
+     [
+      20,
+      140,
+      180
+     ],
+     70
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1536,
+   "name": "Groin Knee Drop",
+   "category": "up_feet",
+   "role": "move",
+   "reviewed": true,
+   "frames": 45,
+   "used": "legs",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     17,
+     -10
+    ],
+    "headDir": -180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     1
+    ],
+    "headDir": -4,
+    "headRise": 32
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    -40,
+    0,
+    11,
+    31,
+    0
+   ],
+   "at_0_0": [
+    -62,
+    14,
+    2,
+    40,
+    0
+   ],
+   "rank_of_category": 110,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     80,
+     270
+    ],
+    "score": [
+     107,
+     39,
+     38,
+     4,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     80,
+     180
+    ],
+    "score": [
+     73,
+     41,
+     29,
+     13,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      80,
+      270
+     ],
+     107
+    ],
+    [
+     [
+      0,
+      100,
+      270
+     ],
+     93
+    ],
+    [
+     [
+      -20,
+      80,
+      270
+     ],
+     88
+    ],
+    [
+     [
+      0,
+      80,
+      180
+     ],
+     73
+    ],
+    [
+     [
+      -40,
+      80,
+      180
+     ],
+     64
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     20,
+     2,
+     15,
+     6,
+     0
+    ],
+    "at_0_0": [
+     -25,
+     9,
+     2,
+     19,
+     0
+    ]
+   }
+  },
+  {
+   "record": 1537,
+   "name": "Headbutt to Groin",
+   "category": "up_feet",
+   "role": "move",
+   "reviewed": false,
+   "frames": 68,
+   "used": "head",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     2
+    ],
+    "headDir": -2,
+    "headRise": 33
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    -60,
+    2,
+    15,
+    46,
+    0
+   ],
+   "at_0_0": [
+    -86,
+    0,
+    9,
+    52,
+    0
+   ],
+   "rank_of_category": 127,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     100,
+     270
+    ],
+    "score": [
+     119,
+     13,
+     57,
+     4,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     60,
+     180
+    ],
+    "score": [
+     82,
+     0,
+     60,
+     1,
+     12
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      100,
+      270
+     ],
+     119
+    ],
+    [
+     [
+      0,
+      80,
+      270
+     ],
+     115
+    ],
+    [
+     [
+      -20,
+      80,
+      270
+     ],
+     102
+    ],
+    [
+     [
+      -20,
+      100,
+      270
+     ],
+     94
+    ],
+    [
+     [
+      20,
+      100,
+      270
+     ],
+     93
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1538,
+   "name": "Knee Smash",
+   "category": "up_feet",
+   "role": "move",
+   "reviewed": true,
+   "frames": 55,
+   "used": "legs",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -1
+   },
+   "actorStart": {
+    "pelvis": [
+     -1,
+     70,
+     3
+    ],
+    "headDir": 2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    -23,
+    3,
+    1,
+    14,
+    0
+   ],
+   "at_0_0": [
+    -24,
+    6,
+    0,
+    15,
+    0
+   ],
+   "rank_of_category": 135,
+   "of": 380,
+   "best": {
+    "placement": [
+     -40,
+     140,
+     270
+    ],
+    "score": [
+     35,
+     29,
+     9,
+     6,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -20,
+     100,
+     180
+    ],
+    "score": [
+     16,
+     17,
+     8,
+     7,
+     1
+    ]
+   },
+   "top5": [
+    [
+     [
+      -40,
+      140,
+      270
+     ],
+     35
+    ],
+    [
+     [
+      -40,
+      120,
+      270
+     ],
+     32
+    ],
+    [
+     [
+      -40,
+      100,
+      270
+     ],
+     21
+    ],
+    [
+     [
+      -40,
+      80,
+      90
+     ],
+     17
+    ],
+    [
+     [
+      -20,
+      100,
+      180
+     ],
+     16
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     -7,
+     5,
+     1,
+     7,
+     0
+    ],
+    "at_0_0": [
+     -12,
+     4,
+     0,
+     8,
+     0
+    ]
+   }
+  },
+  {
+   "record": 1539,
+   "name": "Leg Lock",
+   "category": "up_feet",
+   "role": "move",
+   "reviewed": false,
+   "frames": 45,
+   "used": "arms",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     70,
+     3
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    106,
+    36,
+    37,
+    2,
+    0
+   ],
+   "at_0_0": [
+    -46,
+    0,
+    8,
+    31,
+    0
+   ],
+   "rank_of_category": 1,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     160,
+     180
+    ],
+    "score": [
+     97,
+     27,
+     37,
+     2,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     160,
+     180
+    ],
+    "score": [
+     97,
+     27,
+     37,
+     2,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      160,
+      180
+     ],
+     97
+    ],
+    [
+     [
+      0,
+      140,
+      180
+     ],
+     90
+    ],
+    [
+     [
+      -20,
+      140,
+      180
+     ],
+     68
+    ],
+    [
+     [
+      20,
+      100,
+      180
+     ],
+     53
+    ],
+    [
+     [
+      40,
+      120,
+      270
+     ],
+     52
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1541,
+   "name": "Reverse Figure 4 Leg Lock",
+   "category": "up_feet",
+   "role": "move",
+   "reviewed": false,
+   "frames": 38,
+   "used": "legs",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": -180,
+    "headRise": -3
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     70,
+     3
+    ],
+    "headDir": -3,
+    "headRise": 32
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    63,
+    29,
+    25,
+    8,
+    0
+   ],
+   "at_0_0": [
+    -25,
+    17,
+    6,
+    27,
+    0
+   ],
+   "rank_of_category": 10,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     120,
+     180
+    ],
+    "score": [
+     85,
+     35,
+     29,
+     4,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -20,
+     120,
+     180
+    ],
+    "score": [
+     85,
+     35,
+     29,
+     4,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      120,
+      180
+     ],
+     85
+    ],
+    [
+     [
+      -20,
+      140,
+      180
+     ],
+     76
+    ],
+    [
+     [
+      0,
+      60,
+      0
+     ],
+     73
+    ],
+    [
+     [
+      0,
+      120,
+      180
+     ],
+     71
+    ],
+    [
+     [
+      20,
+      60,
+      0
+     ],
+     68
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1543,
+   "name": "Side Leg Lock",
+   "category": "up_feet",
+   "role": "move",
+   "reviewed": true,
+   "frames": 23,
+   "used": "arms",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     1,
+     71,
+     4
+    ],
+    "headDir": -1,
+    "headRise": 33
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    50,
+    16,
+    17,
+    0,
+    0
+   ],
+   "at_0_0": [
+    -30,
+    4,
+    0,
+    17,
+    0
+   ],
+   "rank_of_category": 2,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     140,
+     180
+    ],
+    "score": [
+     51,
+     17,
+     17,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     140,
+     180
+    ],
+    "score": [
+     51,
+     17,
+     17,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      140,
+      180
+     ],
+     51
+    ],
+    [
+     [
+      0,
+      80,
+      90
+     ],
+     50
+    ],
+    [
+     [
+      -20,
+      140,
+      180
+     ],
+     50
+    ],
+    [
+     [
+      40,
+      140,
+      270
+     ],
+     47
+    ],
+    [
+     [
+      40,
+      80,
+      0
+     ],
+     43
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     51,
+     17,
+     17,
+     0,
+     0
+    ],
+    "at_0_0": [
+     -21,
+     5,
+     2,
+     15,
+     0
+    ]
+   }
+  },
+  {
+   "record": 1545,
+   "name": "Single Leg Crab",
+   "category": "up_feet",
+   "role": "move",
+   "reviewed": false,
+   "frames": 43,
+   "used": "arms",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     72,
+     5
+    ],
+    "headDir": -2,
+    "headRise": 33
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    94,
+    32,
+    34,
+    3,
+    0
+   ],
+   "at_0_0": [
+    -44,
+    2,
+    7,
+    30,
+    0
+   ],
+   "rank_of_category": 2,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     140,
+     180
+    ],
+    "score": [
+     95,
+     25,
+     36,
+     1,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     140,
+     180
+    ],
+    "score": [
+     95,
+     25,
+     36,
+     1,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      140,
+      180
+     ],
+     95
+    ],
+    [
+     [
+      20,
+      140,
+      180
+     ],
+     85
+    ],
+    [
+     [
+      0,
+      120,
+      180
+     ],
+     81
+    ],
+    [
+     [
+      20,
+      120,
+      180
+     ],
+     79
+    ],
+    [
+     [
+      0,
+      160,
+      180
+     ],
+     78
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1547,
+   "name": "Spinning Leg Crush",
+   "category": "up_feet",
+   "role": "move",
+   "reviewed": false,
+   "frames": 65,
+   "used": "flying",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     1
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    -46,
+    38,
+    8,
+    50,
+    0
+   ],
+   "at_0_0": [
+    -65,
+    19,
+    8,
+    50,
+    0
+   ],
+   "rank_of_category": 100,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     80,
+     180
+    ],
+    "score": [
+     99,
+     31,
+     46,
+     12,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     80,
+     180
+    ],
+    "score": [
+     99,
+     31,
+     46,
+     12,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      80,
+      180
+     ],
+     99
+    ],
+    [
+     [
+      0,
+      100,
+      180
+     ],
+     69
+    ],
+    [
+     [
+      -20,
+      80,
+      90
+     ],
+     60
+    ],
+    [
+     [
+      0,
+      80,
+      180
+     ],
+     58
+    ],
+    [
+     [
+      20,
+      100,
+      180
+     ],
+     55
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1548,
+   "name": "STF",
+   "category": "up_feet",
+   "role": "move",
+   "reviewed": false,
+   "frames": 57,
+   "used": "legs",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": -180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     71,
+     5
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    108,
+    32,
+    47,
+    3,
+    4
+   ],
+   "at_0_0": [
+    -95,
+    5,
+    0,
+    50,
+    0
+   ],
+   "rank_of_category": 3,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     140,
+     180
+    ],
+    "score": [
+     127,
+     47,
+     45,
+     5,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     140,
+     180
+    ],
+    "score": [
+     127,
+     47,
+     45,
+     5,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      140,
+      180
+     ],
+     127
+    ],
+    [
+     [
+      0,
+      140,
+      180
+     ],
+     114
+    ],
+    [
+     [
+      20,
+      120,
+      180
+     ],
+     104
+    ],
+    [
+     [
+      -20,
+      120,
+      270
+     ],
+     104
+    ],
+    [
+     [
+      20,
+      160,
+      180
+     ],
+     99
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1550,
+   "name": "Wishbone",
+   "category": "up_feet",
+   "role": "move",
+   "reviewed": false,
+   "frames": 46,
+   "used": "arms",
+   "hit": "legs",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     71,
+     3
+    ],
+    "headDir": -2,
+    "headRise": 35
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    94,
+    36,
+    34,
+    5,
+    0
+   ],
+   "at_0_0": [
+    -61,
+    1,
+    4,
+    35,
+    0
+   ],
+   "rank_of_category": 4,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     140,
+     180
+    ],
+    "score": [
+     103,
+     37,
+     36,
+     3,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -20,
+     140,
+     180
+    ],
+    "score": [
+     103,
+     37,
+     36,
+     3,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      140,
+      180
+     ],
+     103
+    ],
+    [
+     [
+      20,
+      140,
+      180
+     ],
+     100
+    ],
+    [
+     [
+      -20,
+      160,
+      180
+     ],
+     97
+    ],
+    [
+     [
+      0,
+      160,
+      180
+     ],
+     92
+    ],
+    [
+     [
+      0,
+      140,
+      180
+     ],
+     88
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1566,
+   "name": "(( no name OK ))",
+   "category": "up_feet",
+   "role": "reversal",
+   "reviewed": true,
+   "frames": 36,
+   "used": "flying",
+   "hit": "flying",
+   "receiverStart": {
+    "pelvis": [
+     5,
+     69,
+     1
+    ],
+    "headDir": -4,
+    "headRise": 32
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "category_placement": [
+    0,
+    150,
+    180
+   ],
+   "at_category": [
+    -12,
+    6,
+    5,
+    14,
+    0
+   ],
+   "at_0_0": [
+    5,
+    36,
+    7,
+    12,
+    7
+   ],
+   "rank_of_category": 82,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     0,
+     0
+    ],
+    "score": [
+     29,
+     34,
+     9,
+     10,
+     1
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -40,
+     80,
+     180
+    ],
+    "score": [
+     14,
+     28,
+     6,
+     13,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      0,
+      0
+     ],
+     29
+    ],
+    [
+     [
+      -40,
+      40,
+      90
+     ],
+     17
+    ],
+    [
+     [
+      -40,
+      80,
+      180
+     ],
+     14
+    ],
+    [
+     [
+      40,
+      20,
+      270
+     ],
+     13
+    ],
+    [
+     [
+      40,
+      120,
+      180
+     ],
+     13
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     -10,
+     2,
+     6,
+     12,
+     0
+    ],
+    "at_0_0": [
+     0,
+     30,
+     9,
+     9,
+     10
+    ]
+   }
+  },
+  {
+   "record": 1490,
+   "name": "Armbar 01",
+   "category": "up_head",
+   "role": "special",
+   "reviewed": false,
+   "frames": 29,
+   "used": "arms",
+   "hit": "arms",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     6,
+     70,
+     3
+    ],
+    "headDir": -4,
+    "headRise": 33
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    52,
+    16,
+    20,
+    2,
+    0
+   ],
+   "at_0_0": [
+    -40,
+    0,
+    1,
+    21,
+    0
+   ],
+   "rank_of_category": 8,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     120,
+     0
+    ],
+    "score": [
+     67,
+     23,
+     22,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     120,
+     0
+    ],
+    "score": [
+     67,
+     23,
+     22,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      120,
+      0
+     ],
+     67
+    ],
+    [
+     [
+      0,
+      140,
+      0
+     ],
+     64
+    ],
+    [
+     [
+      0,
+      60,
+      180
+     ],
+     58
+    ],
+    [
+     [
+      -20,
+      140,
+      0
+     ],
+     56
+    ],
+    [
+     [
+      20,
+      40,
+      90
+     ],
+     54
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1512,
+   "name": "Strangle Hold",
+   "category": "up_head",
+   "role": "special",
+   "reviewed": false,
+   "frames": 36,
+   "used": "legs",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     -2,
+     69,
+     4
+    ],
+    "headDir": 0,
+    "headRise": 35
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    74,
+    20,
+    28,
+    1,
+    0
+   ],
+   "at_0_0": [
+    -58,
+    0,
+    0,
+    29,
+    0
+   ],
+   "rank_of_category": 5,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     40,
+     90
+    ],
+    "score": [
+     84,
+     34,
+     27,
+     2,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     120,
+     0
+    ],
+    "score": [
+     81,
+     31,
+     27,
+     2,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      40,
+      90
+     ],
+     84
+    ],
+    [
+     [
+      0,
+      120,
+      0
+     ],
+     81
+    ],
+    [
+     [
+      20,
+      60,
+      90
+     ],
+     76
+    ],
+    [
+     [
+      -20,
+      120,
+      0
+     ],
+     76
+    ],
+    [
+     [
+      0,
+      100,
+      0
+     ],
+     74
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 2102,
+   "name": "Bow Pin",
+   "category": "up_head",
+   "role": "special",
+   "reviewed": false,
+   "frames": 56,
+   "used": "legs",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     2
+    ],
+    "headDir": -4,
+    "headRise": 33
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    60,
+    6,
+    39,
+    12,
+    0
+   ],
+   "at_0_0": [
+    -102,
+    0,
+    0,
+    51,
+    0
+   ],
+   "rank_of_category": 13,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     120,
+     0
+    ],
+    "score": [
+     86,
+     12,
+     44,
+     7,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     120,
+     0
+    ],
+    "score": [
+     86,
+     12,
+     44,
+     7,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      120,
+      0
+     ],
+     86
+    ],
+    [
+     [
+      20,
+      100,
+      0
+     ],
+     85
+    ],
+    [
+     [
+      20,
+      120,
+      0
+     ],
+     81
+    ],
+    [
+     [
+      40,
+      60,
+      90
+     ],
+     78
+    ],
+    [
+     [
+      -40,
+      20,
+      180
+     ],
+     77
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 2104,
+   "name": "Cocky Pin",
+   "category": "up_head",
+   "role": "special",
+   "reviewed": false,
+   "frames": 26,
+   "used": "legs",
+   "hit": "body",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     1,
+     70,
+     2
+    ],
+    "headDir": -4,
+    "headRise": 37
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   "at_0_0": [
+    2,
+    2,
+    0,
+    0,
+    0
+   ],
+   "rank_of_category": 97,
+   "of": 380,
+   "best": {
+    "placement": [
+     40,
+     0,
+     180
+    ],
+    "score": [
+     26,
+     26,
+     0,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     40,
+     60,
+     0
+    ],
+    "score": [
+     26,
+     26,
+     0,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      40,
+      0,
+      180
+     ],
+     26
+    ],
+    [
+     [
+      40,
+      20,
+      180
+     ],
+     26
+    ],
+    [
+     [
+      40,
+      60,
+      0
+     ],
+     26
+    ],
+    [
+     [
+      40,
+      80,
+      0
+     ],
+     26
+    ],
+    [
+     [
+      40,
+      100,
+      0
+     ],
+     26
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 2110,
+   "name": "Goku-Raku Stretch",
+   "category": "up_head",
+   "role": "special",
+   "reviewed": false,
+   "frames": 60,
+   "used": "arms",
+   "hit": "body",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     17,
+     -10
+    ],
+    "headDir": -180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     -1,
+     70,
+     2
+    ],
+    "headDir": -3,
+    "headRise": 29
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    -6,
+    10,
+    38,
+    16,
+    20
+   ],
+   "at_0_0": [
+    -100,
+    0,
+    2,
+    52,
+    0
+   ],
+   "rank_of_category": 61,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     120,
+     0
+    ],
+    "score": [
+     119,
+     15,
+     53,
+     1,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -20,
+     120,
+     0
+    ],
+    "score": [
+     119,
+     15,
+     53,
+     1,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      120,
+      0
+     ],
+     119
+    ],
+    [
+     [
+      0,
+      120,
+      0
+     ],
+     115
+    ],
+    [
+     [
+      40,
+      80,
+      90
+     ],
+     111
+    ],
+    [
+     [
+      20,
+      120,
+      0
+     ],
+     108
+    ],
+    [
+     [
+      -20,
+      100,
+      0
+     ],
+     94
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 2112,
+   "name": "People's Elbow",
+   "category": "up_head",
+   "role": "special",
+   "reviewed": true,
+   "frames": 113,
+   "used": "legs",
+   "hit": "arms",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     17,
+     -10
+    ],
+    "headDir": -180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     1
+    ],
+    "headDir": -1,
+    "headRise": 36
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    103,
+    103,
+    0,
+    0,
+    0
+   ],
+   "at_0_0": [
+    5,
+    5,
+    0,
+    0,
+    0
+   ],
+   "rank_of_category": 20,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     20,
+     180
+    ],
+    "score": [
+     111,
+     111,
+     0,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     60,
+     0
+    ],
+    "score": [
+     110,
+     110,
+     0,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      20,
+      180
+     ],
+     111
+    ],
+    [
+     [
+      -20,
+      20,
+      270
+     ],
+     111
+    ],
+    [
+     [
+      0,
+      80,
+      270
+     ],
+     111
+    ],
+    [
+     [
+      40,
+      80,
+      90
+     ],
+     111
+    ],
+    [
+     [
+      0,
+      0,
+      180
+     ],
+     110
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     26,
+     26,
+     0,
+     0,
+     0
+    ],
+    "at_0_0": [
+     2,
+     2,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "record": 2113,
+   "name": "Ultimate Punching",
+   "category": "up_head",
+   "role": "special",
+   "reviewed": false,
+   "frames": 17,
+   "used": "arms",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     -1,
+     68,
+     4
+    ],
+    "headDir": 0,
+    "headRise": 32
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    19,
+    5,
+    11,
+    4,
+    0
+   ],
+   "at_0_0": [
+    -26,
+    0,
+    1,
+    14,
+    0
+   ],
+   "rank_of_category": 38,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     80,
+     270
+    ],
+    "score": [
+     39,
+     9,
+     15,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     40,
+     140,
+     0
+    ],
+    "score": [
+     33,
+     11,
+     13,
+     2,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      80,
+      270
+     ],
+     39
+    ],
+    [
+     [
+      -40,
+      80,
+      270
+     ],
+     37
+    ],
+    [
+     [
+      -20,
+      100,
+      270
+     ],
+     35
+    ],
+    [
+     [
+      40,
+      140,
+      0
+     ],
+     33
+    ],
+    [
+     [
+      20,
+      20,
+      180
+     ],
+     29
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 2115,
+   "name": "Undertaker's Pin",
+   "category": "up_head",
+   "role": "special",
+   "reviewed": true,
+   "frames": 30,
+   "used": "body",
+   "hit": "body",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     20,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -4
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     0
+    ],
+    "headDir": -2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    -21,
+    1,
+    6,
+    17,
+    0
+   ],
+   "at_0_0": [
+    -46,
+    0,
+    0,
+    23,
+    0
+   ],
+   "rank_of_category": 51,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     40,
+     270
+    ],
+    "score": [
+     58,
+     20,
+     21,
+     2,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     80,
+     0
+    ],
+    "score": [
+     48,
+     14,
+     20,
+     3,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      40,
+      270
+     ],
+     58
+    ],
+    [
+     [
+      20,
+      40,
+      90
+     ],
+     54
+    ],
+    [
+     [
+      40,
+      40,
+      90
+     ],
+     51
+    ],
+    [
+     [
+      0,
+      0,
+      180
+     ],
+     48
+    ],
+    [
+     [
+      0,
+      80,
+      0
+     ],
+     48
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     -22,
+     25,
+     18,
+     4,
+     25
+    ],
+    "at_0_0": [
+     -40,
+     0,
+     1,
+     21,
+     0
+    ]
+   }
+  },
+  {
+   "record": 1491,
+   "name": "Armbar 02",
+   "category": "up_head",
+   "role": "move",
+   "reviewed": true,
+   "frames": 38,
+   "used": "arms",
+   "hit": "arms",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     6,
+     81,
+     9
+    ],
+    "headDir": 0,
+    "headRise": 35
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    79,
+    25,
+    29,
+    2,
+    0
+   ],
+   "at_0_0": [
+    -54,
+    0,
+    2,
+    29,
+    0
+   ],
+   "rank_of_category": 6,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     120,
+     0
+    ],
+    "score": [
+     94,
+     32,
+     31,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     120,
+     0
+    ],
+    "score": [
+     94,
+     32,
+     31,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      120,
+      0
+     ],
+     94
+    ],
+    [
+     [
+      0,
+      140,
+      0
+     ],
+     90
+    ],
+    [
+     [
+      -20,
+      120,
+      0
+     ],
+     87
+    ],
+    [
+     [
+      -20,
+      140,
+      0
+     ],
+     84
+    ],
+    [
+     [
+      20,
+      40,
+      90
+     ],
+     81
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     63,
+     25,
+     28,
+     3,
+     4
+    ],
+    "at_0_0": [
+     -46,
+     0,
+     4,
+     27,
+     0
+    ]
+   }
+  },
+  {
+   "record": 1492,
+   "name": "Choke Hold",
+   "category": "up_head",
+   "role": "move",
+   "reviewed": true,
+   "frames": 15,
+   "used": "arms",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -3
+   },
+   "actorStart": {
+    "pelvis": [
+     -2,
+     69,
+     2
+    ],
+    "headDir": 0,
+    "headRise": 35
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    4,
+    0,
+    6,
+    4,
+    0
+   ],
+   "at_0_0": [
+    -4,
+    0,
+    4,
+    6,
+    0
+   ],
+   "rank_of_category": 38,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     0,
+     180
+    ],
+    "score": [
+     21,
+     9,
+     8,
+     2,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -20,
+     100,
+     0
+    ],
+    "score": [
+     19,
+     3,
+     9,
+     1,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      0,
+      180
+     ],
+     21
+    ],
+    [
+     [
+      0,
+      60,
+      90
+     ],
+     20
+    ],
+    [
+     [
+      -40,
+      20,
+      180
+     ],
+     20
+    ],
+    [
+     [
+      -20,
+      40,
+      180
+     ],
+     20
+    ],
+    [
+     [
+      -40,
+      40,
+      270
+     ],
+     20
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     16,
+     2,
+     13,
+     6,
+     0
+    ],
+    "at_0_0": [
+     -2,
+     0,
+     9,
+     10,
+     0
+    ]
+   }
+  },
+  {
+   "record": 1494,
+   "name": "Clutching Punch",
+   "category": "up_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 14,
+   "used": "arms",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     17,
+     -10
+    ],
+    "headDir": -180,
+    "headRise": -1
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     70,
+     4
+    ],
+    "headDir": 2,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    -4,
+    0,
+    0,
+    2,
+    0
+   ],
+   "at_0_0": [
+    -4,
+    0,
+    0,
+    2,
+    0
+   ],
+   "rank_of_category": 47,
+   "of": 380,
+   "best": {
+    "placement": [
+     -40,
+     60,
+     270
+    ],
+    "score": [
+     6,
+     2,
+     2,
+     0,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -40,
+     120,
+     0
+    ],
+    "score": [
+     4,
+     0,
+     2,
+     0,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -40,
+      60,
+      270
+     ],
+     6
+    ],
+    [
+     [
+      -20,
+      40,
+      270
+     ],
+     4
+    ],
+    [
+     [
+      40,
+      40,
+      180
+     ],
+     4
+    ],
+    [
+     [
+      -40,
+      40,
+      270
+     ],
+     4
+    ],
+    [
+     [
+      40,
+      80,
+      180
+     ],
+     4
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1500,
+   "name": "Eye Gouge",
+   "category": "up_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 25,
+   "used": "arms",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     2
+    ],
+    "headDir": -1,
+    "headRise": 36
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    0,
+    0,
+    12,
+    3,
+    6
+   ],
+   "at_0_0": [
+    -30,
+    0,
+    0,
+    15,
+    0
+   ],
+   "rank_of_category": 76,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     120,
+     0
+    ],
+    "score": [
+     35,
+     13,
+     13,
+     2,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     120,
+     0
+    ],
+    "score": [
+     35,
+     13,
+     13,
+     2,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      120,
+      0
+     ],
+     35
+    ],
+    [
+     [
+      20,
+      0,
+      180
+     ],
+     29
+    ],
+    [
+     [
+      -20,
+      120,
+      0
+     ],
+     27
+    ],
+    [
+     [
+      -20,
+      0,
+      180
+     ],
+     26
+    ],
+    [
+     [
+      20,
+      20,
+      90
+     ],
+     26
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1502,
+   "name": "Face Stretch",
+   "category": "up_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 22,
+   "used": "legs",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": -180,
+    "headRise": -3
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     69,
+     1
+    ],
+    "headDir": -2,
+    "headRise": 35
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    21,
+    9,
+    10,
+    4,
+    0
+   ],
+   "at_0_0": [
+    -24,
+    0,
+    1,
+    13,
+    0
+   ],
+   "rank_of_category": 7,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     60,
+     0
+    ],
+    "score": [
+     31,
+     11,
+     12,
+     2,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -20,
+     60,
+     0
+    ],
+    "score": [
+     31,
+     11,
+     12,
+     2,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      60,
+      0
+     ],
+     31
+    ],
+    [
+     [
+      20,
+      100,
+      0
+     ],
+     30
+    ],
+    [
+     [
+      -40,
+      60,
+      0
+     ],
+     29
+    ],
+    [
+     [
+      -20,
+      80,
+      0
+     ],
+     27
+    ],
+    [
+     [
+      40,
+      0,
+      90
+     ],
+     25
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1503,
+   "name": "Face Twist",
+   "category": "up_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 27,
+   "used": "legs",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -3
+   },
+   "actorStart": {
+    "pelvis": [
+     1,
+     70,
+     0
+    ],
+    "headDir": -6,
+    "headRise": 38
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    -14,
+    0,
+    5,
+    12,
+    0
+   ],
+   "at_0_0": [
+    -22,
+    0,
+    3,
+    14,
+    0
+   ],
+   "rank_of_category": 53,
+   "of": 380,
+   "best": {
+    "placement": [
+     20,
+     60,
+     90
+    ],
+    "score": [
+     11,
+     13,
+     8,
+     9,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -20,
+     20,
+     0
+    ],
+    "score": [
+     6,
+     0,
+     10,
+     7,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      20,
+      60,
+      90
+     ],
+     11
+    ],
+    [
+     [
+      -40,
+      40,
+      180
+     ],
+     10
+    ],
+    [
+     [
+      0,
+      100,
+      90
+     ],
+     10
+    ],
+    [
+     [
+      -40,
+      60,
+      270
+     ],
+     10
+    ],
+    [
+     [
+      -20,
+      20,
+      0
+     ],
+     6
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1504,
+   "name": "Head Pound",
+   "category": "up_head",
+   "role": "move",
+   "reviewed": true,
+   "frames": 14,
+   "used": "arms",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     17,
+     -10
+    ],
+    "headDir": 179,
+    "headRise": -2
+   },
+   "actorStart": {
+    "pelvis": [
+     3,
+     70,
+     2
+    ],
+    "headDir": -7,
+    "headRise": 34
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    4,
+    4,
+    3,
+    3,
+    0
+   ],
+   "at_0_0": [
+    -12,
+    0,
+    0,
+    6,
+    0
+   ],
+   "rank_of_category": 7,
+   "of": 380,
+   "best": {
+    "placement": [
+     0,
+     0,
+     180
+    ],
+    "score": [
+     12,
+     8,
+     4,
+     2,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     20,
+     100,
+     0
+    ],
+    "score": [
+     11,
+     7,
+     4,
+     2,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      0,
+      0,
+      180
+     ],
+     12
+    ],
+    [
+     [
+      40,
+      80,
+      90
+     ],
+     12
+    ],
+    [
+     [
+      20,
+      0,
+      180
+     ],
+     11
+    ],
+    [
+     [
+      20,
+      100,
+      0
+     ],
+     11
+    ],
+    [
+     [
+      20,
+      60,
+      270
+     ],
+     8
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     45,
+     11,
+     20,
+     3,
+     0
+    ],
+    "at_0_0": [
+     -46,
+     0,
+     0,
+     23,
+     0
+    ]
+   }
+  },
+  {
+   "record": 1506,
+   "name": "Mounted Position Punching",
+   "category": "up_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 26,
+   "used": "arms",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -1
+   },
+   "actorStart": {
+    "pelvis": [
+     -1,
+     70,
+     6
+    ],
+    "headDir": 4,
+    "headRise": 37
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    -1,
+    3,
+    8,
+    10,
+    0
+   ],
+   "at_0_0": [
+    -32,
+    0,
+    1,
+    17,
+    0
+   ],
+   "rank_of_category": 15,
+   "of": 380,
+   "best": {
+    "placement": [
+     -40,
+     160,
+     0
+    ],
+    "score": [
+     12,
+     0,
+     12,
+     6,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -40,
+     160,
+     0
+    ],
+    "score": [
+     12,
+     0,
+     12,
+     6,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -40,
+      160,
+      0
+     ],
+     12
+    ],
+    [
+     [
+      -20,
+      20,
+      180
+     ],
+     9
+    ],
+    [
+     [
+      40,
+      20,
+      180
+     ],
+     9
+    ],
+    [
+     [
+      -40,
+      20,
+      180
+     ],
+     8
+    ],
+    [
+     [
+      -20,
+      40,
+      180
+     ],
+     8
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1518,
+   "name": "Venis Grind and Punch",
+   "category": "up_head",
+   "role": "move",
+   "reviewed": false,
+   "frames": 128,
+   "used": "arms",
+   "hit": "head",
+   "receiverStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -1
+   },
+   "actorStart": {
+    "pelvis": [
+     -1,
+     70,
+     6
+    ],
+    "headDir": 4,
+    "headRise": 37
+   },
+   "category_placement": [
+    0,
+    100,
+    0
+   ],
+   "at_category": [
+    -224,
+    4,
+    3,
+    117,
+    0
+   ],
+   "at_0_0": [
+    -232,
+    0,
+    2,
+    118,
+    0
+   ],
+   "rank_of_category": 64,
+   "of": 380,
+   "best": {
+    "placement": [
+     -40,
+     20,
+     180
+    ],
+    "score": [
+     192,
+     0,
+     108,
+     12,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     -40,
+     180,
+     0
+    ],
+    "score": [
+     140,
+     0,
+     95,
+     25,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -40,
+      20,
+      180
+     ],
+     192
+    ],
+    [
+     [
+      -20,
+      20,
+      180
+     ],
+     168
+    ],
+    [
+     [
+      -40,
+      160,
+      270
+     ],
+     140
+    ],
+    [
+     [
+      -40,
+      180,
+      0
+     ],
+     140
+    ],
+    [
+     [
+      20,
+      60,
+      90
+     ],
+     124
+    ]
+   ],
+   "mesh": null
+  },
+  {
+   "record": 1528,
+   "name": "頂点キックして起き上がり",
+   "category": "up_head",
+   "role": "reversal",
+   "reviewed": true,
+   "frames": 22,
+   "used": "flying",
+   "hit": "flying",
+   "receiverStart": {
+    "pelvis": [
+     5,
+     69,
+     1
+    ],
+    "headDir": -4,
+    "headRise": 34
+   },
+   "actorStart": {
+    "pelvis": [
+     0,
+     18,
+     -10
+    ],
+    "headDir": 180,
+    "headRise": -3
+   },
+   "category_placement": [
+    0,
+    -100,
+    0
+   ],
+   "at_category": [
+    -5,
+    11,
+    0,
+    8,
+    0
+   ],
+   "at_0_0": [
+    10,
+    20,
+    3,
+    5,
+    2
+   ],
+   "rank_of_category": 115,
+   "of": 380,
+   "best": {
+    "placement": [
+     -20,
+     40,
+     90
+    ],
+    "score": [
+     18,
+     22,
+     3,
+     5,
+     0
+    ]
+   },
+   "best_at_category_yaw": {
+    "placement": [
+     0,
+     -40,
+     0
+    ],
+    "score": [
+     15,
+     19,
+     3,
+     5,
+     0
+    ]
+   },
+   "top5": [
+    [
+     [
+      -20,
+      40,
+      90
+     ],
+     18
+    ],
+    [
+     [
+      40,
+      40,
+      180
+     ],
+     18
+    ],
+    [
+     [
+      40,
+      40,
+      270
+     ],
+     18
+    ],
+    [
+     [
+      40,
+      60,
+      180
+     ],
+     17
+    ],
+    [
+     [
+      40,
+      80,
+      180
+     ],
+     17
+    ]
+   ],
+   "mesh": {
+    "at_category": [
+     -9,
+     3,
+     0,
+     6,
+     0
+    ],
+    "at_0_0": [
+     -20,
+     0,
+     1,
+     5,
+     4
+    ]
+   }
+  }
+ ]
+}

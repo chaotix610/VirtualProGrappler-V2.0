@@ -18,10 +18,11 @@ interface IndexedField {
 }
 
 const fieldCount = 49;
-export const authoredRanges = Object.freeze(rosterSource[0].profile.allParams.map(({ min, max }) => Object.freeze({ min, max })));
+export const authoredRanges: readonly Readonly<Pick<IndexedField, "min" | "max">>[] =
+  Object.freeze(rosterSource[0].profile.allParams.map(({ min, max }) => Object.freeze({ min, max })));
 const parts: readonly Part[] = ["head", "body", "arms", "legs", "flying"];
 
-function validatedValue(value: number, { min, max }: Pick<IndexedField, "min" | "max">, label: string): number {
+export function validatedValue(value: number, { min, max }: Pick<IndexedField, "min" | "max">, label: string): number {
   if (!Number.isInteger(value) || value < min || value > max) {
     throw new Error(`Invalid profile field ${label}: expected an integer in ${min}..${max}`);
   }

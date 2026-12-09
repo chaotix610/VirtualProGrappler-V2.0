@@ -1,0 +1,3257 @@
+{
+ "generated_by": "docs/animations/ground-placement-review/scripts/end_turns.mjs",
+ "semantics": {
+  "summary": {
+   "clips": 299,
+   "stanceFacing": -10.1,
+   "medianResidualDeg": 18.4,
+   "p90ResidualDeg": 28.8,
+   "within20": 206,
+   "within45": 295
+  },
+  "clips": [
+   {
+    "file": 13231,
+    "role": "actor",
+    "record": 2,
+    "endTurn": -329.8,
+    "finalFacing": 1.6,
+    "startFacing": -12.2,
+    "residual": -18.5
+   },
+   {
+    "file": 13189,
+    "role": "actor",
+    "record": 6,
+    "endTurn": -321.7,
+    "finalFacing": 12.6,
+    "startFacing": -10.7,
+    "residual": -15.6
+   },
+   {
+    "file": 13191,
+    "role": "actor",
+    "record": 7,
+    "endTurn": -319.9,
+    "finalFacing": 12.3,
+    "startFacing": -9.4,
+    "residual": -17.6
+   },
+   {
+    "file": 13177,
+    "role": "actor",
+    "record": 9,
+    "endTurn": -340,
+    "finalFacing": -5.9,
+    "startFacing": -13.1,
+    "residual": -15.8
+   },
+   {
+    "file": 13179,
+    "role": "actor",
+    "record": 10,
+    "endTurn": -270,
+    "finalFacing": 63.9,
+    "startFacing": -10.7,
+    "residual": -16
+   },
+   {
+    "file": 13201,
+    "role": "actor",
+    "record": 18,
+    "endTurn": -51,
+    "finalFacing": -79.6,
+    "startFacing": -14.3,
+    "residual": -18.5
+   },
+   {
+    "file": 13205,
+    "role": "actor",
+    "record": 19,
+    "endTurn": -29.9,
+    "finalFacing": -58.9,
+    "startFacing": -12,
+    "residual": -18.9
+   },
+   {
+    "file": 13211,
+    "role": "actor",
+    "record": 20,
+    "endTurn": -309.7,
+    "finalFacing": 28.2,
+    "startFacing": -10.7,
+    "residual": -12
+   },
+   {
+    "file": 13213,
+    "role": "actor",
+    "record": 24,
+    "endTurn": -329.8,
+    "finalFacing": 6.1,
+    "startFacing": -12,
+    "residual": -14
+   },
+   {
+    "file": 13541,
+    "role": "actor",
+    "record": 43,
+    "endTurn": -164.9,
+    "finalFacing": 167,
+    "startFacing": -6.3,
+    "residual": -17.9
+   },
+   {
+    "file": 13525,
+    "role": "actor",
+    "record": 46,
+    "endTurn": -270,
+    "finalFacing": 62.4,
+    "startFacing": -10.6,
+    "residual": -17.5
+   },
+   {
+    "file": 13513,
+    "role": "actor",
+    "record": 53,
+    "endTurn": -180,
+    "finalFacing": 153.1,
+    "startFacing": -10.6,
+    "residual": -16.8
+   },
+   {
+    "file": 13547,
+    "role": "actor",
+    "record": 75,
+    "endTurn": -79.8,
+    "finalFacing": -107.6,
+    "startFacing": -13.6,
+    "residual": -17.7
+   },
+   {
+    "file": 13549,
+    "role": "actor",
+    "record": 76,
+    "endTurn": -45,
+    "finalFacing": -74,
+    "startFacing": -5.3,
+    "residual": -18.9
+   },
+   {
+    "file": 13851,
+    "role": "actor",
+    "record": 79,
+    "endTurn": -90,
+    "finalFacing": -114.3,
+    "startFacing": -11,
+    "residual": -14.2
+   },
+   {
+    "file": 13959,
+    "role": "actor",
+    "record": 84,
+    "endTurn": -270,
+    "finalFacing": 62.4,
+    "startFacing": 2,
+    "residual": -17.4
+   },
+   {
+    "file": 13437,
+    "role": "actor",
+    "record": 85,
+    "endTurn": -74.9,
+    "finalFacing": -103,
+    "startFacing": -12.5,
+    "residual": -18
+   },
+   {
+    "file": 13439,
+    "role": "actor",
+    "record": 86,
+    "endTurn": -90,
+    "finalFacing": -117.2,
+    "startFacing": -49,
+    "residual": -17
+   },
+   {
+    "file": 13507,
+    "role": "actor",
+    "record": 93,
+    "endTurn": -90,
+    "finalFacing": -116.4,
+    "startFacing": -14.3,
+    "residual": -16.2
+   },
+   {
+    "file": 13527,
+    "role": "actor",
+    "record": 94,
+    "endTurn": -270,
+    "finalFacing": 64,
+    "startFacing": -12,
+    "residual": -15.9
+   },
+   {
+    "file": 13843,
+    "role": "actor",
+    "record": 105,
+    "endTurn": -137.8,
+    "finalFacing": -169,
+    "startFacing": -11.5,
+    "residual": -21
+   },
+   {
+    "file": 13645,
+    "role": "actor",
+    "record": 112,
+    "endTurn": -340,
+    "finalFacing": -8.6,
+    "startFacing": 35.4,
+    "residual": -18.5
+   },
+   {
+    "file": 13301,
+    "role": "actor",
+    "record": 123,
+    "endTurn": -354.7,
+    "finalFacing": -22.3,
+    "startFacing": -14.4,
+    "residual": -17.5
+   },
+   {
+    "file": 13935,
+    "role": "actor",
+    "record": 143,
+    "endTurn": -90,
+    "finalFacing": -116.8,
+    "startFacing": -9.6,
+    "residual": -16.7
+   },
+   {
+    "file": 13937,
+    "role": "actor",
+    "record": 144,
+    "endTurn": -344.9,
+    "finalFacing": -13,
+    "startFacing": 6.9,
+    "residual": -18
+   },
+   {
+    "file": 13938,
+    "role": "receiver",
+    "record": 144,
+    "endTurn": -344.9,
+    "finalFacing": -13,
+    "startFacing": -3,
+    "residual": -17.9
+   },
+   {
+    "file": 13315,
+    "role": "actor",
+    "record": 150,
+    "endTurn": -180,
+    "finalFacing": 153.5,
+    "startFacing": -10.6,
+    "residual": -16.4
+   },
+   {
+    "file": 13463,
+    "role": "actor",
+    "record": 193,
+    "endTurn": -90,
+    "finalFacing": -123.9,
+    "startFacing": -21.7,
+    "residual": -23.8
+   },
+   {
+    "file": 13855,
+    "role": "actor",
+    "record": 196,
+    "endTurn": -90,
+    "finalFacing": -116,
+    "startFacing": -21.7,
+    "residual": -15.9
+   },
+   {
+    "file": 13943,
+    "role": "actor",
+    "record": 198,
+    "endTurn": -90,
+    "finalFacing": -115.5,
+    "startFacing": -13.2,
+    "residual": -15.4
+   },
+   {
+    "file": 13415,
+    "role": "actor",
+    "record": 205,
+    "endTurn": -90,
+    "finalFacing": -119,
+    "startFacing": -11.3,
+    "residual": -18.8
+   },
+   {
+    "file": 13985,
+    "role": "actor",
+    "record": 211,
+    "endTurn": -270,
+    "finalFacing": 65.2,
+    "startFacing": -33.8,
+    "residual": -14.6
+   },
+   {
+    "file": 13381,
+    "role": "actor",
+    "record": 212,
+    "endTurn": -270,
+    "finalFacing": 60.7,
+    "startFacing": -8.8,
+    "residual": -19.1
+   },
+   {
+    "file": 13975,
+    "role": "actor",
+    "record": 216,
+    "endTurn": -315.7,
+    "finalFacing": -0.6,
+    "startFacing": -12.3,
+    "residual": -34.8
+   },
+   {
+    "file": 13977,
+    "role": "actor",
+    "record": 217,
+    "endTurn": -315.7,
+    "finalFacing": -0.6,
+    "startFacing": 0.7,
+    "residual": -34.8
+   },
+   {
+    "file": 13859,
+    "role": "actor",
+    "record": 219,
+    "endTurn": -90,
+    "finalFacing": -116,
+    "startFacing": -22.8,
+    "residual": -15.9
+   },
+   {
+    "file": 13385,
+    "role": "actor",
+    "record": 223,
+    "endTurn": -180,
+    "finalFacing": 151.1,
+    "startFacing": -10.7,
+    "residual": -18.8
+   },
+   {
+    "file": 13287,
+    "role": "actor",
+    "record": 228,
+    "endTurn": -180,
+    "finalFacing": 151.1,
+    "startFacing": -37.6,
+    "residual": -18.8
+   },
+   {
+    "file": 13909,
+    "role": "actor",
+    "record": 239,
+    "endTurn": -90,
+    "finalFacing": -120,
+    "startFacing": -8.6,
+    "residual": -19.9
+   },
+   {
+    "file": 14267,
+    "role": "actor",
+    "record": 249,
+    "endTurn": -180,
+    "finalFacing": 152.8,
+    "startFacing": -11,
+    "residual": -17
+   },
+   {
+    "file": 13403,
+    "role": "actor",
+    "record": 288,
+    "endTurn": -326.6,
+    "finalFacing": 5.3,
+    "startFacing": -10.7,
+    "residual": -18
+   },
+   {
+    "file": 13405,
+    "role": "actor",
+    "record": 289,
+    "endTurn": -326.6,
+    "finalFacing": 5.5,
+    "startFacing": 1.1,
+    "residual": -17.8
+   },
+   {
+    "file": 14161,
+    "role": "actor",
+    "record": 304,
+    "endTurn": -270,
+    "finalFacing": 60.7,
+    "startFacing": -11.4,
+    "residual": -19.1
+   },
+   {
+    "file": 14219,
+    "role": "actor",
+    "record": 309,
+    "endTurn": -270,
+    "finalFacing": 61.8,
+    "startFacing": -12.8,
+    "residual": -18.1
+   },
+   {
+    "file": 14330,
+    "role": "actor",
+    "record": 312,
+    "endTurn": -59.8,
+    "finalFacing": -89.3,
+    "startFacing": -8.9,
+    "residual": -19.4
+   },
+   {
+    "file": 14163,
+    "role": "actor",
+    "record": 332,
+    "endTurn": -45,
+    "finalFacing": -77,
+    "startFacing": -12.3,
+    "residual": -21.8
+   },
+   {
+    "file": 14061,
+    "role": "actor",
+    "record": 343,
+    "endTurn": -194.8,
+    "finalFacing": 135.8,
+    "startFacing": -17,
+    "residual": -19.3
+   },
+   {
+    "file": 14336,
+    "role": "actor",
+    "record": 353,
+    "endTurn": -180,
+    "finalFacing": 151.8,
+    "startFacing": -10.7,
+    "residual": -18.1
+   },
+   {
+    "file": 17481,
+    "role": "receiver",
+    "record": 360,
+    "endTurn": -74.9,
+    "finalFacing": -102.5,
+    "startFacing": -30.1,
+    "residual": -17.5
+   },
+   {
+    "file": 14428,
+    "role": "actor",
+    "record": 396,
+    "endTurn": -90,
+    "finalFacing": -119,
+    "startFacing": -8.9,
+    "residual": -18.8
+   },
+   {
+    "file": 14442,
+    "role": "actor",
+    "record": 399,
+    "endTurn": -357.9,
+    "finalFacing": -24.7,
+    "startFacing": -6.2,
+    "residual": -16.7
+   },
+   {
+    "file": 14498,
+    "role": "actor",
+    "record": 418,
+    "endTurn": -340,
+    "finalFacing": -7.9,
+    "startFacing": -5.3,
+    "residual": -17.8
+   },
+   {
+    "file": 14466,
+    "role": "actor",
+    "record": 429,
+    "endTurn": -160,
+    "finalFacing": 172.2,
+    "startFacing": -8.4,
+    "residual": -17.6
+   },
+   {
+    "file": 14460,
+    "role": "actor",
+    "record": 431,
+    "endTurn": -180,
+    "finalFacing": 150.6,
+    "startFacing": -7,
+    "residual": -19.3
+   },
+   {
+    "file": 14424,
+    "role": "actor",
+    "record": 453,
+    "endTurn": -334.7,
+    "finalFacing": -1.9,
+    "startFacing": -7.3,
+    "residual": -17.1
+   },
+   {
+    "file": 14763,
+    "role": "actor",
+    "record": 465,
+    "endTurn": -180,
+    "finalFacing": 151.7,
+    "startFacing": 3,
+    "residual": -18.1
+   },
+   {
+    "file": 14761,
+    "role": "actor",
+    "record": 467,
+    "endTurn": -180,
+    "finalFacing": 155.7,
+    "startFacing": 3,
+    "residual": -14.2
+   },
+   {
+    "file": 14867,
+    "role": "actor",
+    "record": 477,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14868,
+    "role": "receiver",
+    "record": 477,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14877,
+    "role": "receiver",
+    "record": 480,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14878,
+    "role": "receiver",
+    "record": 482,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14879,
+    "role": "actor",
+    "record": 483,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14880,
+    "role": "receiver",
+    "record": 483,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14921,
+    "role": "receiver",
+    "record": 486,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14918,
+    "role": "actor",
+    "record": 487,
+    "endTurn": -270,
+    "finalFacing": 62.3,
+    "startFacing": -2.5,
+    "residual": -17.5
+   },
+   {
+    "file": 14922,
+    "role": "receiver",
+    "record": 488,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14923,
+    "role": "actor",
+    "record": 489,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14924,
+    "role": "receiver",
+    "record": 489,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14937,
+    "role": "actor",
+    "record": 491,
+    "endTurn": -180,
+    "finalFacing": 153.4,
+    "startFacing": 2.9,
+    "residual": -16.5
+   },
+   {
+    "file": 14802,
+    "role": "actor",
+    "record": 498,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14803,
+    "role": "receiver",
+    "record": 498,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14798,
+    "role": "actor",
+    "record": 499,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14799,
+    "role": "receiver",
+    "record": 499,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14776,
+    "role": "actor",
+    "record": 506,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14777,
+    "role": "receiver",
+    "record": 506,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14778,
+    "role": "actor",
+    "record": 507,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14779,
+    "role": "receiver",
+    "record": 507,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14886,
+    "role": "actor",
+    "record": 515,
+    "endTurn": -219.7,
+    "finalFacing": 109.8,
+    "startFacing": -19,
+    "residual": -20.4
+   },
+   {
+    "file": 14887,
+    "role": "receiver",
+    "record": 515,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14884,
+    "role": "actor",
+    "record": 516,
+    "endTurn": -180,
+    "finalFacing": 151.4,
+    "startFacing": 81.6,
+    "residual": -18.5
+   },
+   {
+    "file": 14888,
+    "role": "receiver",
+    "record": 517,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14889,
+    "role": "actor",
+    "record": 518,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14890,
+    "role": "receiver",
+    "record": 518,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14934,
+    "role": "receiver",
+    "record": 519,
+    "endTurn": -156.8,
+    "finalFacing": 174.6,
+    "startFacing": 2.2,
+    "residual": -18.5
+   },
+   {
+    "file": 14833,
+    "role": "receiver",
+    "record": 525,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14834,
+    "role": "receiver",
+    "record": 527,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14849,
+    "role": "receiver",
+    "record": 534,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14850,
+    "role": "receiver",
+    "record": 537,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14851,
+    "role": "actor",
+    "record": 538,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14852,
+    "role": "receiver",
+    "record": 538,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14958,
+    "role": "receiver",
+    "record": 547,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14959,
+    "role": "receiver",
+    "record": 549,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14960,
+    "role": "actor",
+    "record": 550,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14961,
+    "role": "receiver",
+    "record": 550,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14906,
+    "role": "receiver",
+    "record": 551,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14907,
+    "role": "receiver",
+    "record": 554,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14968,
+    "role": "receiver",
+    "record": 555,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14969,
+    "role": "receiver",
+    "record": 557,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 14962,
+    "role": "actor",
+    "record": 559,
+    "endTurn": -180,
+    "finalFacing": 153.6,
+    "startFacing": 6.6,
+    "residual": -16.3
+   },
+   {
+    "file": 16745,
+    "role": "receiver",
+    "record": 575,
+    "endTurn": -315,
+    "finalFacing": 16.1,
+    "startFacing": 7.7,
+    "residual": -18.8
+   },
+   {
+    "file": 16749,
+    "role": "actor",
+    "record": 599,
+    "endTurn": -340,
+    "finalFacing": -9,
+    "startFacing": -1.6,
+    "residual": -18.9
+   },
+   {
+    "file": 16752,
+    "role": "actor",
+    "record": 601,
+    "endTurn": -109.7,
+    "finalFacing": -142.7,
+    "startFacing": 24.3,
+    "residual": -22.9
+   },
+   {
+    "file": 16759,
+    "role": "actor",
+    "record": 620,
+    "endTurn": -340,
+    "finalFacing": -9,
+    "startFacing": -1.6,
+    "residual": -18.9
+   },
+   {
+    "file": 16760,
+    "role": "receiver",
+    "record": 620,
+    "endTurn": -109.7,
+    "finalFacing": -142.7,
+    "startFacing": 24.3,
+    "residual": -22.9
+   },
+   {
+    "file": 16762,
+    "role": "actor",
+    "record": 622,
+    "endTurn": -109.7,
+    "finalFacing": -141.7,
+    "startFacing": 24.3,
+    "residual": -21.9
+   },
+   {
+    "file": 16764,
+    "role": "actor",
+    "record": 623,
+    "endTurn": -340,
+    "finalFacing": -9,
+    "startFacing": -1.6,
+    "residual": -18.9
+   },
+   {
+    "file": 16765,
+    "role": "receiver",
+    "record": 623,
+    "endTurn": -90,
+    "finalFacing": -115.9,
+    "startFacing": 24.3,
+    "residual": -15.8
+   },
+   {
+    "file": 16767,
+    "role": "actor",
+    "record": 625,
+    "endTurn": -109.7,
+    "finalFacing": -141.7,
+    "startFacing": 24.3,
+    "residual": -21.9
+   },
+   {
+    "file": 16772,
+    "role": "actor",
+    "record": 634,
+    "endTurn": -109.7,
+    "finalFacing": -141.7,
+    "startFacing": 24.3,
+    "residual": -21.9
+   },
+   {
+    "file": 15460,
+    "role": "actor",
+    "record": 639,
+    "endTurn": -180,
+    "finalFacing": 152.6,
+    "startFacing": -2.1,
+    "residual": -17.2
+   },
+   {
+    "file": 15530,
+    "role": "actor",
+    "record": 647,
+    "endTurn": -23.9,
+    "finalFacing": -49.9,
+    "startFacing": -10.2,
+    "residual": -15.8
+   },
+   {
+    "file": 15602,
+    "role": "actor",
+    "record": 666,
+    "endTurn": -351.6,
+    "finalFacing": -22,
+    "startFacing": -2.8,
+    "residual": -20.3
+   },
+   {
+    "file": 15626,
+    "role": "actor",
+    "record": 669,
+    "endTurn": -180,
+    "finalFacing": 151.7,
+    "startFacing": -0.9,
+    "residual": -18.1
+   },
+   {
+    "file": 15614,
+    "role": "actor",
+    "record": 670,
+    "endTurn": -180,
+    "finalFacing": 151.1,
+    "startFacing": -0.8,
+    "residual": -18.8
+   },
+   {
+    "file": 15616,
+    "role": "actor",
+    "record": 674,
+    "endTurn": -351.6,
+    "finalFacing": -22,
+    "startFacing": -2.8,
+    "residual": -20.3
+   },
+   {
+    "file": 15620,
+    "role": "actor",
+    "record": 675,
+    "endTurn": -180,
+    "finalFacing": 153.5,
+    "startFacing": -0.8,
+    "residual": -16.3
+   },
+   {
+    "file": 15618,
+    "role": "actor",
+    "record": 676,
+    "endTurn": -180,
+    "finalFacing": 153.3,
+    "startFacing": -0.8,
+    "residual": -16.6
+   },
+   {
+    "file": 15654,
+    "role": "actor",
+    "record": 677,
+    "endTurn": -135,
+    "finalFacing": -160,
+    "startFacing": -9.9,
+    "residual": -14.8
+   },
+   {
+    "file": 15632,
+    "role": "actor",
+    "record": 680,
+    "endTurn": -180,
+    "finalFacing": 153.3,
+    "startFacing": -0.9,
+    "residual": -16.6
+   },
+   {
+    "file": 15630,
+    "role": "actor",
+    "record": 684,
+    "endTurn": -180,
+    "finalFacing": 151.7,
+    "startFacing": -1.2,
+    "residual": -18.1
+   },
+   {
+    "file": 15560,
+    "role": "actor",
+    "record": 687,
+    "endTurn": -119.9,
+    "finalFacing": -144.4,
+    "startFacing": -9.8,
+    "residual": -14.4
+   },
+   {
+    "file": 15622,
+    "role": "actor",
+    "record": 693,
+    "endTurn": -180,
+    "finalFacing": 154.6,
+    "startFacing": -9.4,
+    "residual": -15.3
+   },
+   {
+    "file": 15610,
+    "role": "actor",
+    "record": 698,
+    "endTurn": -180,
+    "finalFacing": 151.1,
+    "startFacing": -0.8,
+    "residual": -18.8
+   },
+   {
+    "file": 15658,
+    "role": "actor",
+    "record": 706,
+    "endTurn": -90,
+    "finalFacing": -117.8,
+    "startFacing": -9.4,
+    "residual": -17.7
+   },
+   {
+    "file": 15706,
+    "role": "actor",
+    "record": 707,
+    "endTurn": -45,
+    "finalFacing": -70,
+    "startFacing": -8.6,
+    "residual": -14.8
+   },
+   {
+    "file": 15722,
+    "role": "actor",
+    "record": 714,
+    "endTurn": -45,
+    "finalFacing": -72.6,
+    "startFacing": -30.7,
+    "residual": -17.4
+   },
+   {
+    "file": 15720,
+    "role": "actor",
+    "record": 715,
+    "endTurn": -180,
+    "finalFacing": 156.1,
+    "startFacing": -25.2,
+    "residual": -13.8
+   },
+   {
+    "file": 16831,
+    "role": "actor",
+    "record": 722,
+    "endTurn": -180,
+    "finalFacing": 153.4,
+    "startFacing": -8.7,
+    "residual": -16.5
+   },
+   {
+    "file": 16833,
+    "role": "actor",
+    "record": 723,
+    "endTurn": -358.6,
+    "finalFacing": 2,
+    "startFacing": -11.6,
+    "residual": 10.7
+   },
+   {
+    "file": 16837,
+    "role": "actor",
+    "record": 726,
+    "endTurn": -139.9,
+    "finalFacing": -168.2,
+    "startFacing": -2.7,
+    "residual": -18.2
+   },
+   {
+    "file": 16853,
+    "role": "actor",
+    "record": 731,
+    "endTurn": -180,
+    "finalFacing": 154.6,
+    "startFacing": -2,
+    "residual": -15.2
+   },
+   {
+    "file": 16855,
+    "role": "actor",
+    "record": 732,
+    "endTurn": -180,
+    "finalFacing": 153.1,
+    "startFacing": -2,
+    "residual": -16.8
+   },
+   {
+    "file": 16868,
+    "role": "receiver",
+    "record": 742,
+    "endTurn": -340,
+    "finalFacing": -2.2,
+    "startFacing": -27.8,
+    "residual": -12
+   },
+   {
+    "file": 16869,
+    "role": "actor",
+    "record": 744,
+    "endTurn": -340,
+    "finalFacing": -2.2,
+    "startFacing": -27.8,
+    "residual": -12
+   },
+   {
+    "file": 16870,
+    "role": "receiver",
+    "record": 744,
+    "endTurn": -109.7,
+    "finalFacing": -135.6,
+    "startFacing": -6.7,
+    "residual": -15.8
+   },
+   {
+    "file": 17164,
+    "role": "actor",
+    "record": 750,
+    "endTurn": -205,
+    "finalFacing": 126.1,
+    "startFacing": 11.3,
+    "residual": -18.8
+   },
+   {
+    "file": 16882,
+    "role": "actor",
+    "record": 752,
+    "endTurn": -149.8,
+    "finalFacing": -177.2,
+    "startFacing": -26.7,
+    "residual": -17.3
+   },
+   {
+    "file": 16883,
+    "role": "receiver",
+    "record": 752,
+    "endTurn": -209.9,
+    "finalFacing": 120.8,
+    "startFacing": -27.2,
+    "residual": -19.2
+   },
+   {
+    "file": 16892,
+    "role": "receiver",
+    "record": 754,
+    "endTurn": -300.9,
+    "finalFacing": 32.5,
+    "startFacing": -25.8,
+    "residual": -16.5
+   },
+   {
+    "file": 16885,
+    "role": "actor",
+    "record": 755,
+    "endTurn": -59.8,
+    "finalFacing": -88,
+    "startFacing": -25.9,
+    "residual": -18.1
+   },
+   {
+    "file": 16886,
+    "role": "receiver",
+    "record": 755,
+    "endTurn": -299.9,
+    "finalFacing": 30.7,
+    "startFacing": -28.6,
+    "residual": -19.3
+   },
+   {
+    "file": 16900,
+    "role": "actor",
+    "record": 756,
+    "endTurn": -329.8,
+    "finalFacing": 1.8,
+    "startFacing": -8.9,
+    "residual": -18.2
+   },
+   {
+    "file": 16901,
+    "role": "receiver",
+    "record": 756,
+    "endTurn": -29.9,
+    "finalFacing": -58.5,
+    "startFacing": -11.5,
+    "residual": -18.5
+   },
+   {
+    "file": 16903,
+    "role": "actor",
+    "record": 757,
+    "endTurn": -149.8,
+    "finalFacing": -177.9,
+    "startFacing": -5.7,
+    "residual": -18
+   },
+   {
+    "file": 16904,
+    "role": "receiver",
+    "record": 757,
+    "endTurn": -209.9,
+    "finalFacing": 120.7,
+    "startFacing": -25.6,
+    "residual": -19.3
+   },
+   {
+    "file": 16906,
+    "role": "actor",
+    "record": 760,
+    "endTurn": -357.9,
+    "finalFacing": -27.3,
+    "startFacing": -16.8,
+    "residual": -19.3
+   },
+   {
+    "file": 16907,
+    "role": "receiver",
+    "record": 760,
+    "endTurn": -88.6,
+    "finalFacing": -117,
+    "startFacing": -10,
+    "residual": -18.3
+   },
+   {
+    "file": 16912,
+    "role": "actor",
+    "record": 761,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 16913,
+    "role": "receiver",
+    "record": 761,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 16915,
+    "role": "actor",
+    "record": 762,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 16916,
+    "role": "receiver",
+    "record": 762,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 16932,
+    "role": "actor",
+    "record": 767,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 16933,
+    "role": "receiver",
+    "record": 767,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 16935,
+    "role": "actor",
+    "record": 768,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 16936,
+    "role": "receiver",
+    "record": 768,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 13093,
+    "role": "actor",
+    "record": 774,
+    "endTurn": -347.3,
+    "finalFacing": -4.6,
+    "startFacing": -35.5,
+    "residual": -7.2
+   },
+   {
+    "file": 13128,
+    "role": "actor",
+    "record": 806,
+    "endTurn": -284.8,
+    "finalFacing": 50.5,
+    "startFacing": -30.1,
+    "residual": -14.6
+   },
+   {
+    "file": 13134,
+    "role": "actor",
+    "record": 809,
+    "endTurn": -347.3,
+    "finalFacing": -4.6,
+    "startFacing": -35.5,
+    "residual": -7.2
+   },
+   {
+    "file": 13136,
+    "role": "actor",
+    "record": 810,
+    "endTurn": -180,
+    "finalFacing": 155.4,
+    "startFacing": -28.2,
+    "residual": -14.5
+   },
+   {
+    "file": 15352,
+    "role": "actor",
+    "record": 820,
+    "endTurn": -179.6,
+    "finalFacing": 150.9,
+    "startFacing": -24.6,
+    "residual": -19.4
+   },
+   {
+    "file": 15350,
+    "role": "actor",
+    "record": 823,
+    "endTurn": -45,
+    "finalFacing": -73.1,
+    "startFacing": -20.4,
+    "residual": -18
+   },
+   {
+    "file": 15414,
+    "role": "actor",
+    "record": 840,
+    "endTurn": -45,
+    "finalFacing": -73.7,
+    "startFacing": -38.4,
+    "residual": -18.6
+   },
+   {
+    "file": 15089,
+    "role": "receiver",
+    "record": 871,
+    "endTurn": -45,
+    "finalFacing": -72.9,
+    "startFacing": -7.8,
+    "residual": -17.8
+   },
+   {
+    "file": 15086,
+    "role": "actor",
+    "record": 872,
+    "endTurn": -45,
+    "finalFacing": -73.4,
+    "startFacing": -7.8,
+    "residual": -18.3
+   },
+   {
+    "file": 15045,
+    "role": "actor",
+    "record": 873,
+    "endTurn": -319.9,
+    "finalFacing": 12.8,
+    "startFacing": -30.1,
+    "residual": -17.2
+   },
+   {
+    "file": 15202,
+    "role": "actor",
+    "record": 876,
+    "endTurn": -303.8,
+    "finalFacing": 27.8,
+    "startFacing": -32.1,
+    "residual": -18.3
+   },
+   {
+    "file": 15231,
+    "role": "actor",
+    "record": 882,
+    "endTurn": -270,
+    "finalFacing": 60,
+    "startFacing": -7.8,
+    "residual": -19.9
+   },
+   {
+    "file": 15228,
+    "role": "actor",
+    "record": 884,
+    "endTurn": -270,
+    "finalFacing": 60,
+    "startFacing": -7.8,
+    "residual": -19.9
+   },
+   {
+    "file": 15177,
+    "role": "actor",
+    "record": 885,
+    "endTurn": -284.8,
+    "finalFacing": 50.5,
+    "startFacing": -30.1,
+    "residual": -14.6
+   },
+   {
+    "file": 15178,
+    "role": "receiver",
+    "record": 885,
+    "endTurn": -329.8,
+    "finalFacing": 0.8,
+    "startFacing": -26.9,
+    "residual": -19.3
+   },
+   {
+    "file": 15060,
+    "role": "actor",
+    "record": 889,
+    "endTurn": -160,
+    "finalFacing": 172.5,
+    "startFacing": -25.4,
+    "residual": -17.3
+   },
+   {
+    "file": 15057,
+    "role": "actor",
+    "record": 890,
+    "endTurn": -45,
+    "finalFacing": -72.9,
+    "startFacing": -7.8,
+    "residual": -17.8
+   },
+   {
+    "file": 15062,
+    "role": "receiver",
+    "record": 891,
+    "endTurn": -45,
+    "finalFacing": -72.7,
+    "startFacing": -7.8,
+    "residual": -17.6
+   },
+   {
+    "file": 15146,
+    "role": "actor",
+    "record": 895,
+    "endTurn": -45,
+    "finalFacing": -72.7,
+    "startFacing": -7.8,
+    "residual": -17.6
+   },
+   {
+    "file": 15093,
+    "role": "actor",
+    "record": 899,
+    "endTurn": -45,
+    "finalFacing": -73.4,
+    "startFacing": -7.8,
+    "residual": -18.3
+   },
+   {
+    "file": 15156,
+    "role": "actor",
+    "record": 913,
+    "endTurn": -180,
+    "finalFacing": 150,
+    "startFacing": -30.1,
+    "residual": -19.9
+   },
+   {
+    "file": 15137,
+    "role": "actor",
+    "record": 917,
+    "endTurn": -351.9,
+    "finalFacing": -21.4,
+    "startFacing": -18.8,
+    "residual": -19.4
+   },
+   {
+    "file": 15186,
+    "role": "actor",
+    "record": 918,
+    "endTurn": -239.8,
+    "finalFacing": 90.8,
+    "startFacing": -15.4,
+    "residual": -19.3
+   },
+   {
+    "file": 15151,
+    "role": "actor",
+    "record": 919,
+    "endTurn": -284.8,
+    "finalFacing": 50,
+    "startFacing": -29.7,
+    "residual": -15
+   },
+   {
+    "file": 15129,
+    "role": "actor",
+    "record": 921,
+    "endTurn": -180,
+    "finalFacing": 153.6,
+    "startFacing": -31.5,
+    "residual": -16.3
+   },
+   {
+    "file": 15069,
+    "role": "actor",
+    "record": 923,
+    "endTurn": -45,
+    "finalFacing": -72.9,
+    "startFacing": -7.8,
+    "residual": -17.8
+   },
+   {
+    "file": 15075,
+    "role": "receiver",
+    "record": 925,
+    "endTurn": -180,
+    "finalFacing": 155.4,
+    "startFacing": -28.2,
+    "residual": -14.5
+   },
+   {
+    "file": 15143,
+    "role": "actor",
+    "record": 931,
+    "endTurn": -45,
+    "finalFacing": -72.7,
+    "startFacing": -7.8,
+    "residual": -17.6
+   },
+   {
+    "file": 15067,
+    "role": "receiver",
+    "record": 941,
+    "endTurn": -180,
+    "finalFacing": 150.4,
+    "startFacing": -30.1,
+    "residual": -19.5
+   },
+   {
+    "file": 15163,
+    "role": "receiver",
+    "record": 943,
+    "endTurn": -180,
+    "finalFacing": 151,
+    "startFacing": -29,
+    "residual": -18.8
+   },
+   {
+    "file": 15159,
+    "role": "receiver",
+    "record": 949,
+    "endTurn": -180,
+    "finalFacing": 152.7,
+    "startFacing": -31.2,
+    "residual": -17.1
+   },
+   {
+    "file": 15056,
+    "role": "actor",
+    "record": 951,
+    "endTurn": -354.7,
+    "finalFacing": -27.4,
+    "startFacing": -33.3,
+    "residual": -22.6
+   },
+   {
+    "file": 15170,
+    "role": "receiver",
+    "record": 958,
+    "endTurn": -329.8,
+    "finalFacing": 4.8,
+    "startFacing": -24.9,
+    "residual": -15.2
+   },
+   {
+    "file": 15150,
+    "role": "receiver",
+    "record": 959,
+    "endTurn": -90,
+    "finalFacing": -115.4,
+    "startFacing": -30.1,
+    "residual": -15.2
+   },
+   {
+    "file": 15042,
+    "role": "receiver",
+    "record": 973,
+    "endTurn": -309.7,
+    "finalFacing": 27.7,
+    "startFacing": -34.6,
+    "residual": -12.5
+   },
+   {
+    "file": 15190,
+    "role": "actor",
+    "record": 975,
+    "endTurn": -180,
+    "finalFacing": 152.3,
+    "startFacing": -22.4,
+    "residual": -17.6
+   },
+   {
+    "file": 15265,
+    "role": "actor",
+    "record": 1001,
+    "endTurn": -180,
+    "finalFacing": 152.3,
+    "startFacing": 34.7,
+    "residual": -17.5
+   },
+   {
+    "file": 15291,
+    "role": "actor",
+    "record": 1002,
+    "endTurn": -180,
+    "finalFacing": 149.7,
+    "startFacing": -14.6,
+    "residual": -20.2
+   },
+   {
+    "file": 15282,
+    "role": "actor",
+    "record": 1003,
+    "endTurn": -180,
+    "finalFacing": 150,
+    "startFacing": -1,
+    "residual": -19.9
+   },
+   {
+    "file": 15223,
+    "role": "receiver",
+    "record": 1008,
+    "endTurn": -45,
+    "finalFacing": -73.4,
+    "startFacing": -7.8,
+    "residual": -18.3
+   },
+   {
+    "file": 15221,
+    "role": "actor",
+    "record": 1009,
+    "endTurn": -216.9,
+    "finalFacing": 110.9,
+    "startFacing": -5.8,
+    "residual": -22.1
+   },
+   {
+    "file": 15238,
+    "role": "receiver",
+    "record": 1012,
+    "endTurn": -45,
+    "finalFacing": -73.4,
+    "startFacing": -7.8,
+    "residual": -18.3
+   },
+   {
+    "file": 15278,
+    "role": "actor",
+    "record": 1013,
+    "endTurn": -84.7,
+    "finalFacing": -106.7,
+    "startFacing": -22.7,
+    "residual": -11.9
+   },
+   {
+    "file": 15279,
+    "role": "receiver",
+    "record": 1013,
+    "endTurn": -349.8,
+    "finalFacing": -16.1,
+    "startFacing": -24.9,
+    "residual": -16.2
+   },
+   {
+    "file": 15234,
+    "role": "receiver",
+    "record": 1016,
+    "endTurn": -270,
+    "finalFacing": 60,
+    "startFacing": -7.8,
+    "residual": -19.9
+   },
+   {
+    "file": 15317,
+    "role": "actor",
+    "record": 1019,
+    "endTurn": -45,
+    "finalFacing": -73.4,
+    "startFacing": -7.8,
+    "residual": -18.3
+   },
+   {
+    "file": 15211,
+    "role": "actor",
+    "record": 1021,
+    "endTurn": -340,
+    "finalFacing": -9,
+    "startFacing": -43.4,
+    "residual": -18.9
+   },
+   {
+    "file": 15212,
+    "role": "receiver",
+    "record": 1021,
+    "endTurn": -180,
+    "finalFacing": 150.8,
+    "startFacing": -32.5,
+    "residual": -19.1
+   },
+   {
+    "file": 15250,
+    "role": "receiver",
+    "record": 1023,
+    "endTurn": -270,
+    "finalFacing": 61.8,
+    "startFacing": -13.4,
+    "residual": -18.1
+   },
+   {
+    "file": 15315,
+    "role": "receiver",
+    "record": 1026,
+    "endTurn": -79.8,
+    "finalFacing": -107.6,
+    "startFacing": -35.3,
+    "residual": -17.7
+   },
+   {
+    "file": 15214,
+    "role": "actor",
+    "record": 1027,
+    "endTurn": -229.9,
+    "finalFacing": 103.2,
+    "startFacing": -8.4,
+    "residual": -16.8
+   },
+   {
+    "file": 15215,
+    "role": "receiver",
+    "record": 1027,
+    "endTurn": -279.8,
+    "finalFacing": 54.2,
+    "startFacing": 2.1,
+    "residual": -15.9
+   },
+   {
+    "file": 15217,
+    "role": "actor",
+    "record": 1031,
+    "endTurn": -180,
+    "finalFacing": 155.2,
+    "startFacing": -14.1,
+    "residual": -14.7
+   },
+   {
+    "file": 15275,
+    "role": "actor",
+    "record": 1035,
+    "endTurn": -270,
+    "finalFacing": 60,
+    "startFacing": -11.6,
+    "residual": -19.9
+   },
+   {
+    "file": 15277,
+    "role": "receiver",
+    "record": 1037,
+    "endTurn": -277.4,
+    "finalFacing": 55.6,
+    "startFacing": -42.6,
+    "residual": -16.8
+   },
+   {
+    "file": 15216,
+    "role": "receiver",
+    "record": 1038,
+    "endTurn": -180,
+    "finalFacing": 152.9,
+    "startFacing": -0.3,
+    "residual": -17
+   },
+   {
+    "file": 15251,
+    "role": "receiver",
+    "record": 1039,
+    "endTurn": -45,
+    "finalFacing": -73.4,
+    "startFacing": -7.8,
+    "residual": -18.3
+   },
+   {
+    "file": 15309,
+    "role": "receiver",
+    "record": 1042,
+    "endTurn": -180,
+    "finalFacing": 151.8,
+    "startFacing": 0.2,
+    "residual": -18.1
+   },
+   {
+    "file": 15310,
+    "role": "actor",
+    "record": 1046,
+    "endTurn": -239.8,
+    "finalFacing": 92.1,
+    "startFacing": -30.8,
+    "residual": -18
+   },
+   {
+    "file": 15241,
+    "role": "receiver",
+    "record": 1052,
+    "endTurn": -45,
+    "finalFacing": -73.4,
+    "startFacing": -7.8,
+    "residual": -18.3
+   },
+   {
+    "file": 15244,
+    "role": "actor",
+    "record": 1055,
+    "endTurn": -45,
+    "finalFacing": -73.4,
+    "startFacing": -7.8,
+    "residual": -18.3
+   },
+   {
+    "file": 15243,
+    "role": "actor",
+    "record": 1056,
+    "endTurn": -180,
+    "finalFacing": 152.5,
+    "startFacing": -36.3,
+    "residual": -17.4
+   },
+   {
+    "file": 15262,
+    "role": "actor",
+    "record": 1067,
+    "endTurn": -180,
+    "finalFacing": 152.8,
+    "startFacing": 0,
+    "residual": -17.1
+   },
+   {
+    "file": 15213,
+    "role": "receiver",
+    "record": 1070,
+    "endTurn": -180,
+    "finalFacing": 151.7,
+    "startFacing": -8.2,
+    "residual": -18.1
+   },
+   {
+    "file": 15336,
+    "role": "actor",
+    "record": 1073,
+    "endTurn": -180,
+    "finalFacing": 152,
+    "startFacing": -0.4,
+    "residual": -17.9
+   },
+   {
+    "file": 15331,
+    "role": "receiver",
+    "record": 1101,
+    "endTurn": -347.3,
+    "finalFacing": -4.6,
+    "startFacing": -35.5,
+    "residual": -7.2
+   },
+   {
+    "file": 15322,
+    "role": "actor",
+    "record": 1103,
+    "endTurn": -180,
+    "finalFacing": 152.7,
+    "startFacing": -31.2,
+    "residual": -17.1
+   },
+   {
+    "file": 15323,
+    "role": "receiver",
+    "record": 1103,
+    "endTurn": -180,
+    "finalFacing": 152.7,
+    "startFacing": -31.2,
+    "residual": -17.1
+   },
+   {
+    "file": 16547,
+    "role": "receiver",
+    "record": 1132,
+    "endTurn": -25,
+    "finalFacing": -53.9,
+    "startFacing": -25.5,
+    "residual": -18.8
+   },
+   {
+    "file": 16544,
+    "role": "actor",
+    "record": 1137,
+    "endTurn": -180,
+    "finalFacing": 151.4,
+    "startFacing": -24,
+    "residual": -18.4
+   },
+   {
+    "file": 16543,
+    "role": "receiver",
+    "record": 1141,
+    "endTurn": -315,
+    "finalFacing": 16.4,
+    "startFacing": -27.2,
+    "residual": -18.4
+   },
+   {
+    "file": 16559,
+    "role": "actor",
+    "record": 1154,
+    "endTurn": -184.9,
+    "finalFacing": 146.1,
+    "startFacing": -15.1,
+    "residual": -18.9
+   },
+   {
+    "file": 16554,
+    "role": "receiver",
+    "record": 1155,
+    "endTurn": -340,
+    "finalFacing": -2.2,
+    "startFacing": -27.8,
+    "residual": -12
+   },
+   {
+    "file": 16556,
+    "role": "actor",
+    "record": 1156,
+    "endTurn": -184.9,
+    "finalFacing": 146.1,
+    "startFacing": -15.8,
+    "residual": -18.9
+   },
+   {
+    "file": 16172,
+    "role": "actor",
+    "record": 1172,
+    "endTurn": -359.3,
+    "finalFacing": -26.3,
+    "startFacing": -27,
+    "residual": -16.9
+   },
+   {
+    "file": 16210,
+    "role": "receiver",
+    "record": 1175,
+    "endTurn": -315,
+    "finalFacing": 16.4,
+    "startFacing": -27.2,
+    "residual": -18.4
+   },
+   {
+    "file": 16211,
+    "role": "receiver",
+    "record": 1203,
+    "endTurn": -74.9,
+    "finalFacing": -103,
+    "startFacing": -25.5,
+    "residual": -17.9
+   },
+   {
+    "file": 16214,
+    "role": "actor",
+    "record": 1217,
+    "endTurn": -359.3,
+    "finalFacing": -26.3,
+    "startFacing": -27,
+    "residual": -16.9
+   },
+   {
+    "file": 16257,
+    "role": "receiver",
+    "record": 1222,
+    "endTurn": -315,
+    "finalFacing": 16.4,
+    "startFacing": -27.2,
+    "residual": -18.4
+   },
+   {
+    "file": 16212,
+    "role": "receiver",
+    "record": 1225,
+    "endTurn": -184.9,
+    "finalFacing": 147.2,
+    "startFacing": -30.6,
+    "residual": -17.8
+   },
+   {
+    "file": 16217,
+    "role": "receiver",
+    "record": 1235,
+    "endTurn": -331.9,
+    "finalFacing": -1.3,
+    "startFacing": -25.4,
+    "residual": -19.2
+   },
+   {
+    "file": 15734,
+    "role": "actor",
+    "record": 1260,
+    "endTurn": -284.8,
+    "finalFacing": 50,
+    "startFacing": -10.7,
+    "residual": -15
+   },
+   {
+    "file": 16984,
+    "role": "receiver",
+    "record": 1310,
+    "endTurn": -336.1,
+    "finalFacing": -13.5,
+    "startFacing": -13,
+    "residual": -27.3
+   },
+   {
+    "file": 16986,
+    "role": "receiver",
+    "record": 1312,
+    "endTurn": -336.1,
+    "finalFacing": -13.2,
+    "startFacing": -13.7,
+    "residual": -27
+   },
+   {
+    "file": 16991,
+    "role": "actor",
+    "record": 1313,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.2,
+    "residual": -28.9
+   },
+   {
+    "file": 16992,
+    "role": "receiver",
+    "record": 1313,
+    "endTurn": -336.1,
+    "finalFacing": -13.6,
+    "startFacing": -11.7,
+    "residual": -27.4
+   },
+   {
+    "file": 16994,
+    "role": "receiver",
+    "record": 1315,
+    "endTurn": -336.1,
+    "finalFacing": -13.8,
+    "startFacing": -13.1,
+    "residual": -27.6
+   },
+   {
+    "file": 17015,
+    "role": "actor",
+    "record": 1317,
+    "endTurn": -336.1,
+    "finalFacing": -15,
+    "startFacing": -12.5,
+    "residual": -28.7
+   },
+   {
+    "file": 17032,
+    "role": "actor",
+    "record": 1318,
+    "endTurn": -336.1,
+    "finalFacing": -14.3,
+    "startFacing": -15.5,
+    "residual": -28
+   },
+   {
+    "file": 17033,
+    "role": "receiver",
+    "record": 1318,
+    "endTurn": -343.1,
+    "finalFacing": -24.6,
+    "startFacing": -25.1,
+    "residual": -31.4
+   },
+   {
+    "file": 17045,
+    "role": "receiver",
+    "record": 1320,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.3,
+    "residual": -28.8
+   },
+   {
+    "file": 17046,
+    "role": "receiver",
+    "record": 1321,
+    "endTurn": -336.1,
+    "finalFacing": -14.9,
+    "startFacing": -14.4,
+    "residual": -28.7
+   },
+   {
+    "file": 17062,
+    "role": "receiver",
+    "record": 1322,
+    "endTurn": -336.1,
+    "finalFacing": -15.4,
+    "startFacing": -15.7,
+    "residual": -29.1
+   },
+   {
+    "file": 17078,
+    "role": "actor",
+    "record": 1324,
+    "endTurn": -22.1,
+    "finalFacing": -50.6,
+    "startFacing": -27.2,
+    "residual": -18.4
+   },
+   {
+    "file": 17079,
+    "role": "receiver",
+    "record": 1324,
+    "endTurn": -359.6,
+    "finalFacing": -28.1,
+    "startFacing": -29.7,
+    "residual": -18.4
+   },
+   {
+    "file": 17092,
+    "role": "receiver",
+    "record": 1325,
+    "endTurn": -352.3,
+    "finalFacing": -21.5,
+    "startFacing": -28.3,
+    "residual": -19.1
+   },
+   {
+    "file": 17038,
+    "role": "actor",
+    "record": 1343,
+    "endTurn": -357.9,
+    "finalFacing": -27.2,
+    "startFacing": -30.1,
+    "residual": -19.1
+   },
+   {
+    "file": 16987,
+    "role": "receiver",
+    "record": 1345,
+    "endTurn": -336.1,
+    "finalFacing": -13.3,
+    "startFacing": -16,
+    "residual": -27.1
+   },
+   {
+    "file": 17040,
+    "role": "receiver",
+    "record": 1351,
+    "endTurn": -336.1,
+    "finalFacing": -14.5,
+    "startFacing": -14.5,
+    "residual": -28.3
+   },
+   {
+    "file": 16988,
+    "role": "receiver",
+    "record": 1358,
+    "endTurn": -336.1,
+    "finalFacing": -14.3,
+    "startFacing": -15.5,
+    "residual": -28.1
+   },
+   {
+    "file": 17094,
+    "role": "receiver",
+    "record": 1363,
+    "endTurn": -353,
+    "finalFacing": -21.2,
+    "startFacing": -28.3,
+    "residual": -18.1
+   },
+   {
+    "file": 16989,
+    "role": "actor",
+    "record": 1364,
+    "endTurn": -246.1,
+    "finalFacing": 75,
+    "startFacing": -13.7,
+    "residual": -28.8
+   },
+   {
+    "file": 16990,
+    "role": "receiver",
+    "record": 1364,
+    "endTurn": -336.1,
+    "finalFacing": -14.9,
+    "startFacing": -12.4,
+    "residual": -28.7
+   },
+   {
+    "file": 17005,
+    "role": "actor",
+    "record": 1372,
+    "endTurn": -336.1,
+    "finalFacing": -14,
+    "startFacing": -13,
+    "residual": -27.7
+   },
+   {
+    "file": 17006,
+    "role": "receiver",
+    "record": 1372,
+    "endTurn": -336.1,
+    "finalFacing": -13.5,
+    "startFacing": -13,
+    "residual": -27.3
+   },
+   {
+    "file": 17010,
+    "role": "actor",
+    "record": 1375,
+    "endTurn": -336.1,
+    "finalFacing": -14,
+    "startFacing": -12.5,
+    "residual": -27.8
+   },
+   {
+    "file": 17013,
+    "role": "receiver",
+    "record": 1378,
+    "endTurn": -336.1,
+    "finalFacing": -15,
+    "startFacing": -14.3,
+    "residual": -28.7
+   },
+   {
+    "file": 17237,
+    "role": "actor",
+    "record": 1384,
+    "endTurn": -355.4,
+    "finalFacing": -22,
+    "startFacing": -30.1,
+    "residual": -16.5
+   },
+   {
+    "file": 17030,
+    "role": "receiver",
+    "record": 1391,
+    "endTurn": -336.1,
+    "finalFacing": -13.5,
+    "startFacing": -20.2,
+    "residual": -27.3
+   },
+   {
+    "file": 17088,
+    "role": "receiver",
+    "record": 1406,
+    "endTurn": -350.5,
+    "finalFacing": -17,
+    "startFacing": -30.1,
+    "residual": -16.4
+   },
+   {
+    "file": 17018,
+    "role": "receiver",
+    "record": 1413,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.1,
+    "residual": -28.9
+   },
+   {
+    "file": 17110,
+    "role": "actor",
+    "record": 1418,
+    "endTurn": -49.9,
+    "finalFacing": -75.8,
+    "startFacing": -30.1,
+    "residual": -15.8
+   },
+   {
+    "file": 17031,
+    "role": "receiver",
+    "record": 1426,
+    "endTurn": -336.1,
+    "finalFacing": -13.6,
+    "startFacing": -14.5,
+    "residual": -27.4
+   },
+   {
+    "file": 17022,
+    "role": "actor",
+    "record": 1441,
+    "endTurn": -336.1,
+    "finalFacing": -14.5,
+    "startFacing": -12.1,
+    "residual": -28.3
+   },
+   {
+    "file": 17019,
+    "role": "actor",
+    "record": 1445,
+    "endTurn": -343.1,
+    "finalFacing": -24.2,
+    "startFacing": -27.1,
+    "residual": -31
+   },
+   {
+    "file": 17009,
+    "role": "actor",
+    "record": 1447,
+    "endTurn": -336.1,
+    "finalFacing": -15.1,
+    "startFacing": -14.5,
+    "residual": -28.9
+   },
+   {
+    "file": 16823,
+    "role": "receiver",
+    "record": 1665,
+    "endTurn": -180,
+    "finalFacing": 153.6,
+    "startFacing": 19.2,
+    "residual": -16.3
+   },
+   {
+    "file": 17359,
+    "role": "receiver",
+    "record": 1759,
+    "endTurn": -349.8,
+    "finalFacing": 13.7,
+    "startFacing": -75.4,
+    "residual": 13.6
+   },
+   {
+    "file": 17448,
+    "role": "receiver",
+    "record": 1807,
+    "endTurn": -25,
+    "finalFacing": -53.2,
+    "startFacing": -21.7,
+    "residual": -18.1
+   },
+   {
+    "file": 17252,
+    "role": "receiver",
+    "record": 1836,
+    "endTurn": -349.8,
+    "finalFacing": -25.8,
+    "startFacing": -26.6,
+    "residual": -25.9
+   },
+   {
+    "file": 17472,
+    "role": "actor",
+    "record": 1872,
+    "endTurn": -359.6,
+    "finalFacing": -26.9,
+    "startFacing": -23.5,
+    "residual": -17.2
+   },
+   {
+    "file": 17218,
+    "role": "receiver",
+    "record": 1908,
+    "endTurn": -270,
+    "finalFacing": 61.2,
+    "startFacing": -29.6,
+    "residual": -18.7
+   },
+   {
+    "file": 17247,
+    "role": "receiver",
+    "record": 1928,
+    "endTurn": -356.5,
+    "finalFacing": -25.3,
+    "startFacing": -30.1,
+    "residual": -18.7
+   },
+   {
+    "file": 17256,
+    "role": "receiver",
+    "record": 1933,
+    "endTurn": -74.9,
+    "finalFacing": -102.5,
+    "startFacing": -30.1,
+    "residual": -17.5
+   },
+   {
+    "file": 17261,
+    "role": "receiver",
+    "record": 1937,
+    "endTurn": -270,
+    "finalFacing": 62,
+    "startFacing": -30.1,
+    "residual": -17.9
+   },
+   {
+    "file": 17507,
+    "role": "receiver",
+    "record": 1974,
+    "endTurn": -180,
+    "finalFacing": 151.7,
+    "startFacing": -38,
+    "residual": -18.2
+   },
+   {
+    "file": 13397,
+    "role": "actor",
+    "record": 2020,
+    "endTurn": -229.9,
+    "finalFacing": 103.2,
+    "startFacing": -3.6,
+    "residual": -16.8
+   },
+   {
+    "file": 13517,
+    "role": "actor",
+    "record": 2026,
+    "endTurn": -270,
+    "finalFacing": 60.9,
+    "startFacing": 17.3,
+    "residual": -19
+   },
+   {
+    "file": 13249,
+    "role": "actor",
+    "record": 2031,
+    "endTurn": -270,
+    "finalFacing": 63,
+    "startFacing": -16.4,
+    "residual": -16.9
+   },
+   {
+    "file": 13261,
+    "role": "actor",
+    "record": 2032,
+    "endTurn": -270,
+    "finalFacing": 63.1,
+    "startFacing": -16.4,
+    "residual": -16.8
+   },
+   {
+    "file": 13435,
+    "role": "actor",
+    "record": 2049,
+    "endTurn": -270,
+    "finalFacing": 62.5,
+    "startFacing": 0.2,
+    "residual": -17.4
+   },
+   {
+    "file": 13377,
+    "role": "actor",
+    "record": 2051,
+    "endTurn": -270,
+    "finalFacing": 62.3,
+    "startFacing": -0.7,
+    "residual": -17.6
+   },
+   {
+    "file": 13359,
+    "role": "actor",
+    "record": 2055,
+    "endTurn": -180,
+    "finalFacing": 152.7,
+    "startFacing": -10.2,
+    "residual": -17.1
+   },
+   {
+    "file": 13333,
+    "role": "actor",
+    "record": 2059,
+    "endTurn": -270.7,
+    "finalFacing": 26.8,
+    "startFacing": -8.8,
+    "residual": -52.4
+   },
+   {
+    "file": 13335,
+    "role": "actor",
+    "record": 2060,
+    "endTurn": -270.7,
+    "finalFacing": 27.3,
+    "startFacing": 26.5,
+    "residual": -51.9
+   },
+   {
+    "file": 13449,
+    "role": "actor",
+    "record": 2065,
+    "endTurn": -270.7,
+    "finalFacing": 26.8,
+    "startFacing": -8.8,
+    "residual": -52.4
+   },
+   {
+    "file": 13451,
+    "role": "actor",
+    "record": 2066,
+    "endTurn": -270.7,
+    "finalFacing": 27.4,
+    "startFacing": 25.4,
+    "residual": -51.8
+   },
+   {
+    "file": 13417,
+    "role": "actor",
+    "record": 2067,
+    "endTurn": -45,
+    "finalFacing": -73.1,
+    "startFacing": -11.1,
+    "residual": -18
+   },
+   {
+    "file": 13373,
+    "role": "actor",
+    "record": 2079,
+    "endTurn": -270,
+    "finalFacing": 60.6,
+    "startFacing": -8.4,
+    "residual": -19.3
+   },
+   {
+    "file": 13965,
+    "role": "actor",
+    "record": 2081,
+    "endTurn": -356.8,
+    "finalFacing": -51,
+    "startFacing": -9.7,
+    "residual": -44
+   },
+   {
+    "file": 13967,
+    "role": "actor",
+    "record": 2082,
+    "endTurn": -356.8,
+    "finalFacing": -51,
+    "startFacing": -52.1,
+    "residual": -44
+   },
+   {
+    "file": 13238,
+    "role": "receiver",
+    "record": 2089,
+    "endTurn": -354.7,
+    "finalFacing": -24.8,
+    "startFacing": 25.7,
+    "residual": -20
+   },
+   {
+    "file": 15013,
+    "role": "actor",
+    "record": 2098,
+    "endTurn": -341.7,
+    "finalFacing": -9.3,
+    "startFacing": -27,
+    "residual": -17.5
+   },
+   {
+    "file": 15881,
+    "role": "actor",
+    "record": 2114,
+    "endTurn": -146.6,
+    "finalFacing": -174.5,
+    "startFacing": -178.9,
+    "residual": -17.8
+   }
+  ]
+ },
+ "continued": [
+  {
+   "record": 2081,
+   "name": "Shoulder Thrusts",
+   "slot": 10,
+   "ending": "hold",
+   "user": "steve-austin",
+   "files": [
+    13965,
+    13966,
+    13967,
+    13968
+   ],
+   "actor": {
+    "endTurn": -356.8,
+    "part1FinalFacing": -51,
+    "intoLoop": {
+     "unturned": [
+      1.2,
+      2
+     ],
+     "turned": [
+      1.6,
+      4.4
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      1.2,
+      2
+     ],
+     "turned": [
+      1.6,
+      4.4
+     ]
+    }
+   },
+   "receiver": {
+    "endTurn": 0,
+    "part1FinalFacing": -35.8,
+    "intoLoop": {
+     "unturned": [
+      1.8,
+      3.2
+     ],
+     "turned": [
+      1.8,
+      3.2
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      1.8,
+      3.2
+     ],
+     "turned": [
+      1.8,
+      3.2
+     ]
+    }
+   }
+  },
+  {
+   "record": 2059,
+   "name": "Knee Strikes 01",
+   "slot": 45,
+   "ending": "hold",
+   "user": "steve-austin",
+   "files": [
+    13333,
+    13334,
+    13335,
+    13336
+   ],
+   "actor": {
+    "endTurn": -270.7,
+    "part1FinalFacing": 26.8,
+    "intoLoop": {
+     "unturned": [
+      3.8,
+      7.6
+     ],
+     "turned": [
+      36.2,
+      78.5
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      3.2,
+      7.2
+     ],
+     "turned": [
+      35.1,
+      73.5
+     ]
+    }
+   },
+   "receiver": {
+    "endTurn": 0,
+    "part1FinalFacing": "lying",
+    "intoLoop": {
+     "unturned": [
+      2.2,
+      5.8
+     ],
+     "turned": [
+      2.2,
+      5.8
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      1.3,
+      3.5
+     ],
+     "turned": [
+      1.3,
+      3.5
+     ]
+    }
+   }
+  },
+  {
+   "record": 216,
+   "name": "Stalling Piledriver",
+   "slot": 60,
+   "ending": "hold",
+   "user": "triple-h",
+   "files": [
+    13975,
+    13976,
+    13977,
+    13978
+   ],
+   "actor": {
+    "endTurn": -315.7,
+    "part1FinalFacing": -0.6,
+    "intoLoop": {
+     "unturned": [
+      0.3,
+      1
+     ],
+     "turned": [
+      18.7,
+      36.9
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      0.3,
+      1
+     ],
+     "turned": [
+      18.7,
+      36.9
+     ]
+    }
+   },
+   "receiver": {
+    "endTurn": 0,
+    "part1FinalFacing": -179.2,
+    "intoLoop": {
+     "unturned": [
+      1,
+      1.5
+     ],
+     "turned": [
+      1,
+      1.5
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      1,
+      1.5
+     ],
+     "turned": [
+      1,
+      1.5
+     ]
+    }
+   }
+  },
+  {
+   "record": 2062,
+   "name": "Knee Strikes 02",
+   "slot": 20,
+   "ending": "hold",
+   "user": "perry-saturn",
+   "files": [
+    13345,
+    13346,
+    13347,
+    13348
+   ],
+   "actor": {
+    "endTurn": 0,
+    "part1FinalFacing": 20.1,
+    "intoLoop": {
+     "unturned": [
+      3.9,
+      8.5
+     ],
+     "turned": [
+      3.9,
+      8.5
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      4.9,
+      11.1
+     ],
+     "turned": [
+      4.9,
+      11.1
+     ]
+    }
+   },
+   "receiver": {
+    "endTurn": -320.6,
+    "part1FinalFacing": -0.4,
+    "intoLoop": {
+     "unturned": [
+      2.7,
+      6.2
+     ],
+     "turned": [
+      17.1,
+      31.3
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      2.6,
+      5.7
+     ],
+     "turned": [
+      16.8,
+      29.6
+     ]
+    }
+   }
+  },
+  {
+   "record": 2104,
+   "name": "Cocky Pin",
+   "slot": 155,
+   "ending": "pin",
+   "user": "chris-jericho",
+   "files": [
+    15839,
+    15840,
+    15841,
+    15842
+   ],
+   "actor": {
+    "endTurn": 0,
+    "part1FinalFacing": "lying",
+    "intoLoop": {
+     "unturned": [
+      0.9,
+      1.5
+     ],
+     "turned": [
+      0.9,
+      1.5
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      0,
+      0
+     ],
+     "turned": [
+      0,
+      0
+     ]
+    }
+   },
+   "receiver": {
+    "endTurn": -359.6,
+    "part1FinalFacing": "lying",
+    "intoLoop": {
+     "unturned": [
+      0,
+      0
+     ],
+     "turned": [
+      0.3,
+      0.6
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      0,
+      0
+     ],
+     "turned": [
+      0.3,
+      0.6
+     ]
+    }
+   }
+  },
+  {
+   "record": 206,
+   "name": "Somersault Kick",
+   "slot": 30,
+   "ending": "release",
+   "user": "essa-rios",
+   "files": [
+    13485,
+    13486,
+    13487,
+    13488
+   ],
+   "actor": {
+    "endTurn": -185.6,
+    "part1FinalFacing": 178,
+    "intoLoop": {
+     "unturned": [
+      6.8,
+      16.8
+     ],
+     "turned": [
+      47.9,
+      114.3
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      9.2,
+      24.8
+     ],
+     "turned": [
+      47.4,
+      113.1
+     ]
+    }
+   },
+   "receiver": {
+    "endTurn": -4.6,
+    "part1FinalFacing": 0.6,
+    "intoLoop": {
+     "unturned": [
+      8.3,
+      22.4
+     ],
+     "turned": [
+      9.4,
+      23
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      9.2,
+      24.8
+     ],
+     "turned": [
+      10.2,
+      24.8
+     ]
+    }
+   }
+  },
+  {
+   "record": 696,
+   "name": "Jumping Armbar Takedown",
+   "slot": 128,
+   "ending": "hold",
+   "user": "linda-mcmahon",
+   "files": [
+    15644,
+    15645,
+    15646,
+    15647
+   ],
+   "actor": {
+    "endTurn": -182.1,
+    "part1FinalFacing": "lying",
+    "intoLoop": {
+     "unturned": [
+      0.7,
+      2.1
+     ],
+     "turned": [
+      66.7,
+      161.8
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      0,
+      0
+     ],
+     "turned": [
+      66.7,
+      161.9
+     ]
+    }
+   },
+   "receiver": {
+    "endTurn": 0,
+    "part1FinalFacing": "lying",
+    "intoLoop": {
+     "unturned": [
+      0.7,
+      2.3
+     ],
+     "turned": [
+      0.7,
+      2.3
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      0,
+      0
+     ],
+     "turned": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "record": 2065,
+   "name": "Knee Strikes 03",
+   "slot": 45,
+   "ending": "hold",
+   "user": "shane-mcmahon",
+   "files": [
+    13449,
+    13450,
+    13451,
+    13452
+   ],
+   "actor": {
+    "endTurn": -270.7,
+    "part1FinalFacing": 26.8,
+    "intoLoop": {
+     "unturned": [
+      4.6,
+      7.9
+     ],
+     "turned": [
+      36.1,
+      77.5
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      4,
+      8.6
+     ],
+     "turned": [
+      35.2,
+      74.5
+     ]
+    }
+   },
+   "receiver": {
+    "endTurn": 0,
+    "part1FinalFacing": "lying",
+    "intoLoop": {
+     "unturned": [
+      2.2,
+      6.2
+     ],
+     "turned": [
+      2.2,
+      6.2
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      1.5,
+      4
+     ],
+     "turned": [
+      1.5,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "record": 2113,
+   "name": "Ultimate Punching",
+   "slot": 155,
+   "ending": "hold",
+   "user": "earl-hebner",
+   "files": [
+    15879,
+    15880,
+    15881,
+    15882
+   ],
+   "actor": {
+    "endTurn": -146.6,
+    "part1FinalFacing": -175.8,
+    "intoLoop": {
+     "unturned": [
+      3.6,
+      9.9
+     ],
+     "turned": [
+      51.6,
+      91.2
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      2.8,
+      8
+     ],
+     "turned": [
+      50.3,
+      88.7
+     ]
+    }
+   },
+   "receiver": {
+    "endTurn": 0,
+    "part1FinalFacing": -79,
+    "intoLoop": {
+     "unturned": [
+      1.8,
+      4.2
+     ],
+     "turned": [
+      1.8,
+      4.2
+     ]
+    },
+    "loopSeam": {
+     "unturned": [
+      1.5,
+      3.7
+     ],
+     "turned": [
+      1.5,
+      3.7
+     ]
+    }
+   }
+  }
+ ]
+}

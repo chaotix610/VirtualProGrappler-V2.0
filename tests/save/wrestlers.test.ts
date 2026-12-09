@@ -3,8 +3,10 @@ import { IDBFactory } from "fake-indexeddb";
 import JSZip from "jszip";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { watch } from "vue";
+import creatorRoster from "../../assets/characters/creator/roster.json";
 import { arenaById } from "../../src/data/arenas";
 import { cloneArena, draftToJson } from "../../src/data/arenaDraft";
+import { eligibleMastersForSlot, isEligibleMasterForSlot } from "../../src/data/characters/movesetEditor";
 import { clipDefinition } from "../../src/data/combat/animations";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { profiles } from "../../src/data/combat/profiles";
@@ -16,7 +18,7 @@ import { sha256Hex } from "../../src/data/save/images";
 import { firstWorkspace, migrateWorkspace } from "../../src/data/save/migrations";
 import { applyMatchResult, type MatchRecord } from "../../src/data/save/progress";
 import { IndexedDbRepository } from "../../src/data/save/repository";
-import { DATABASE_VERSION, LIMITS, copy, type BackupManifest, type BackupSnapshot, type Workspace } from "../../src/data/save/types";
+import { DATABASE_VERSION, LIMITS, backupFileCount, copy, newSave, type BackupManifest, type BackupSnapshot, type Workspace } from "../../src/data/save/types";
 import { validateSave } from "../../src/data/save/validation";
 import {
   BUNDLED_WRESTLER_IDS, REFERENCE_PROFILE_IDS, WRESTLER_LIMITS, createdWrestlerToProfile, newWrestlerId, resolveCreatedWrestlerMoveset,
@@ -30,6 +32,7 @@ import { MAT_HEIGHT } from "../../src/game/combat/location";
 import { reversalVariantOffset, weightReversalMultiplier } from "../../src/game/combat/reversalRules";
 import { VirtualPad } from "../../src/game/VirtualController";
 import { StrikePreview } from "../../src/ui/combat/strikePreview";
+import { bundledWrestlerEdit, createdWrestler } from "../wrestlerFixture";
 
 const now = "2026-11-28T12:00:00.000Z";
 const stats = { head: 2, body: 2, arms: 2, legs: 2, flying: 2 } as const;
@@ -76,6 +79,27 @@ function match(wrestler = creation()): MatchRecord {
 function snapshot(): BackupSnapshot {
   const { workspace } = firstWorkspace();
   return { save: workspace.saves[0], settings: workspace.settings, settingsRevision: 0, images: new Map() };
+}
+
+const coordinators: SaveCoordinator[] = [];
+afterEach(() => {
+  for (const coordinator of coordinators.splice(0)) coordinator.dispose();
+  publishUserWrestlers([], []);
+});
+
+async function start(factory = new IDBFactory()) {
+  const coordinator = new SaveCoordinator({
+    acquireWriter: async () => ({ release() {} }),
+    openRepository: () => IndexedDbRepository.open({ factory }),
+    legacyStorage: () => null,
+    onPublish: workspace => {
+      const active = workspace.saves.find(save => save.id === workspace.activeSaveId)!;
+      publishUserWrestlers(active.wrestlers, active.bundledWrestlerEdits);
+    },
+  });
+  coordinators.push(coordinator);
+  await coordinator.start();
+  return coordinator;
 }
 
 describe("wrestler schema and catalog validation", () => {
@@ -145,7 +169,7 @@ describe("wrestler schema and catalog validation", () => {
   it.each([
     ["154", null, /assignable/], ["6", null, /assignable/], ["65", null, /assignable/], ["284", null, /assignable/],
     ["01", null, /property name/], ["292", null, /assignable/],
-    ["1", 392, /base family/], ["1", 99999, /base family/],
+    ["1", 0, /base family/], ["1", 392, /base family/], ["1", 99999, /base family/],
     ["1", 2350, /usable animation/], // Base master with the 13090/13091 no-animation pair.
     ["1", 16040, /usable animation/], // Receiver file 17524 has no catalog identity.
     ["5", 180, /ineligible/], // Headlock and Punch is a weak grapple, not a strong grapple.
@@ -153,6 +177,17 @@ describe("wrestler schema and catalog validation", () => {
     const record = creation({ moveset: { donorId: "the-rock", slotOverrides: { [slot]: master } } });
     expect(() => validateCreatedWrestler(record)).toThrow(reason);
     expect(() => resolveCreatedWrestlerMoveset(record.moveset)).toThrow(reason);
+  });
+
+  it("uses the editor's eligibility rules for moveset overrides", () => {
+    const donor = combatCatalog.wrestlers.find(entry => entry.profile.id === "steve-austin")!;
+    const swap = eligibleMastersForSlot(1).find(move => move.masterId !== donor.moveset.slots.get(1)?.master)!;
+    const resolved = resolveCreatedWrestlerMoveset({ donorId: "steve-austin", slotOverrides: { 1: swap.masterId, 2: null } });
+    expect(Object.isFrozen(resolved)).toBe(true);
+    expect(resolved.slots.get(1)?.master).toBe(swap.masterId);
+    expect(resolved.slots.get(2)).toBeNull();
+    expect(isEligibleMasterForSlot(172, swap.masterId)).toBe(false);
+    expect(() => resolveCreatedWrestlerMoveset({ donorId: "steve-austin", slotOverrides: { 172: swap.masterId } })).toThrow(/ineligible/);
   });
 
   it("enforces the donor ID and override count", () => {
@@ -166,6 +201,7 @@ describe("wrestler schema and catalog validation", () => {
     const record = creation();
     expect(() => validateSave({ ...save, wrestlers: [record, record] })).toThrow("Duplicate created wrestler id");
     expect(() => validateSave({ ...save, bundledWrestlerEdits: [edit(), edit()] })).toThrow("Duplicate bundled wrestler edit id");
+    expect(() => validateSave({ ...save, bundledWrestlerEdits: [record] })).toThrow("Save");
     expect(() => validateSave({ ...save, wrestlers: Array.from({ length: 41 }, () => creation()) })).toThrow(/wrestlers.*40/);
     expect(() => validateSave({ ...save, bundledWrestlerEdits: Array.from({ length: 66 }, () => edit()) })).toThrow(/bundledWrestlerEdits.*65/);
   });
@@ -272,27 +308,6 @@ describe("wrestler combat conversion", () => {
   });
 });
 
-const coordinators: SaveCoordinator[] = [];
-afterEach(() => {
-  for (const coordinator of coordinators.splice(0)) coordinator.dispose();
-  publishUserWrestlers([], []);
-});
-
-async function start(factory = new IDBFactory()) {
-  const coordinator = new SaveCoordinator({
-    acquireWriter: async () => ({ release() {} }),
-    openRepository: () => IndexedDbRepository.open({ factory }),
-    legacyStorage: () => null,
-    onPublish: workspace => {
-      const active = workspace.saves.find(save => save.id === workspace.activeSaveId)!;
-      publishUserWrestlers(active.wrestlers, active.bundledWrestlerEdits);
-    },
-  });
-  coordinators.push(coordinator);
-  await coordinator.start();
-  return coordinator;
-}
-
 describe("per-save wrestler persistence", () => {
   it("serializes edits, publishes the active save reactively and keeps CAW match history after deletion", async () => {
     const factory = new IDBFactory();
@@ -367,6 +382,9 @@ describe("per-save wrestler persistence", () => {
     expect(migrateWorkspace({ ...legacy, settings })).toEqual(workspace);
     expect(workspace.schemaVersion).toBe(5);
     expect(DATABASE_VERSION).toBe(2);
+    if (version === 4) {
+      expect(() => migrateWorkspace({ ...legacy, saves: workspace.saves })).toThrow("v4");
+    }
   });
 
   it("opens a v4 workspace with an existing database connection and persists v5 on the next commit", async () => {
@@ -406,25 +424,62 @@ describe("per-save wrestler persistence", () => {
       db.close();
     }
   });
+
+  it("keeps a workspace usable when a persisted override no longer fits the catalog", async () => {
+    const factory = new IDBFactory();
+    const { workspace } = firstWorkspace();
+    const affected = newSave("Older wrestler catalog");
+    const record = createdWrestler();
+    const obsolete = { ...record, moveset: { ...record.moveset, slotOverrides: { 65: null } } };
+    affected.wrestlers.push(obsolete);
+    workspace.saves.push(affected);
+    const repository = await IndexedDbRepository.open({ factory });
+    try { await repository.commit(workspace, null); } finally { repository.close(); }
+
+    const saves = await start(factory);
+    expect(saves.status.mode).toBe("persistent");
+    expect(saves.activeSave.id).toBe(workspace.activeSaveId);
+    expect(saves.workspace.value!.saves).toHaveLength(2);
+    expect(saves.workspace.value!.saves).toEqual(expect.arrayContaining(workspace.saves));
+    await saves.renameSave("Healthy save");
+    await saves.switchSave(affected.id);
+    await saves.renameSave("Recovered wrestler save");
+    const current = await saves.snapshot();
+    const archive = await encodeBackup(current);
+    await expect(decodeBackup(archive)).rejects.toThrow("assignable");
+    await expect(saves.saveWrestler(obsolete)).rejects.toThrow("assignable");
+    await expect(saves.restore(current, { replace: true, settings: true, exportedAt: affected.updatedAt })).rejects.toThrow("assignable");
+    expect(saves.activeSave.wrestlers).toEqual([obsolete]);
+    const repaired = await saves.saveWrestler(record);
+    const exported = await encodeBackup(await saves.snapshot());
+    expect((await decodeBackup(exported)).snapshot.save.wrestlers).toEqual([repaired]);
+  });
 });
 
 describe("wrestler backups", () => {
-  it("restores 40 creations, 65 edits, arenas, progress and images at the Format 4 file limit", async () => {
+  it("restores 40 creations, 65 edits, arenas, progress and images at the Format 4 file limit and enforces capacity across mutations", async () => {
     const source = snapshot();
     source.save.wrestlers = Array.from({ length: LIMITS.wrestlers }, () => creation());
-    source.save.bundledWrestlerEdits = [...profiles.map(profile => profile.id), "aki-man"].map(edit);
+    source.save.bundledWrestlerEdits = creatorRoster.wrestlers.map(bundledWrestlerEdit);
     source.save.progress = applyMatchResult(source.save.progress, match(source.save.wrestlers[0])).progress;
-    source.save.arenas = Array.from({ length: 76 }, (_, i) => draftToJson(cloneArena(arenaById("raw")!, `arena_${i}`, `Arena ${i}`)));
-    source.save.drafts = [{ id: "editor", editingId: null, draft: cloneArena(arenaById("raw")!, "recovery", "Recovery") }];
+    const baseArena = arenaById("raw")!;
+    source.save.drafts = [{ id: "editor", editingId: null, draft: cloneArena(baseArena, "recovery", "Recovery") }];
     for (let i = 0; i < LIMITS.images; i++) {
       const bytes = Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0, 0, 0, 0, i);
       const id = await sha256Hex(bytes);
       source.save.images.push({ id, name: `Image ${i}`, mime: "image/png", width: 1, height: 1, byteLength: bytes.length, importedAt: now });
       source.images.set(id, new Blob([bytes], { type: "image/png" }));
     }
+    const arenaCount = LIMITS.entries - backupFileCount(source.save);
+    for (let i = 0; i <= arenaCount; i++) {
+      source.save.arenas.push(draftToJson(cloneArena(baseArena, `arena_${i}`, `Arena ${i}`)));
+    }
+    await expect(encodeBackup(source)).rejects.toThrow("backup entry limits");
+    source.save.arenas.pop();
+
     const staged = await decodeBackup(await encodeBackup(source));
     expect(staged.manifest).toMatchObject({ formatVersion: 4, components: { wrestlers: 1, progress: 1, images: 1 } });
-    expect(staged.manifest.entries).toHaveLength(255);
+    expect(staged.manifest.entries).toHaveLength(LIMITS.entries - 1);
     const inventory = staged.manifest.entries.filter(entry => entry.component === "wrestlers");
     expect(inventory).toHaveLength(105);
     expect(inventory).toContainEqual(expect.objectContaining({ path: `data/characters/wrestlers/${source.save.wrestlers[0].id}.json`, schemaVersion: 1 }));
@@ -437,17 +492,35 @@ describe("wrestler backups", () => {
     expect(bundledWrestlerEdits()).toEqual(source.save.bundledWrestlerEdits);
     expect(saves.activeSave.progress).toEqual(source.save.progress);
     expect(await saves.readImages(source.save.images.map(image => image.id))).toEqual(source.images);
+
     const originalId = saves.activeSave.id;
     await saves.restore(staged.snapshot, { replace: true, settings: false, exportedAt: staged.manifest.exportedAt });
     expect(saves.activeSave.id).toBe(originalId);
     expect(saves.activeSave.wrestlers).toEqual(source.save.wrestlers);
     expect(saves.activeSave.bundledWrestlerEdits).toEqual(source.save.bundledWrestlerEdits);
 
-    source.save.arenas.push({ ...source.save.arenas[0], id: "extra_arena" });
-    await expect(encodeBackup(source)).rejects.toThrow("256-file");
+    await expect(saves.saveWrestler(createdWrestler())).rejects.toThrow("40 wrestler records");
+    const extra = draftToJson(cloneArena(baseArena, "extra_arena", "Extra arena"));
+    const cap = /256-file backup limit/;
+    await expect(saves.putArena(extra)).rejects.toThrow(cap);
+    saves.draftChanged(saves.activeSave.id, null);
+    await saves.flush();
+    await saves.putArena(extra);
+    expect(() => saves.draftChanged(saves.activeSave.id, {
+      id: "editor", editingId: null, draft: cloneArena(extra, extra.id, extra.displayName),
+    })).toThrow(cap);
+    await saves.deleteWrestler(source.save.wrestlers[0].id);
+    await saves.putArena({ ...extra, id: "extra_arena_2", displayName: "Extra arena 2" });
+    await expect(saves.saveWrestler(createdWrestler())).rejects.toThrow(cap);
+    const { name: imageName, importedAt: _importedAt, ...info } = source.save.images[0];
+    await saves.deleteImage(info.id);
+    await saves.putArena({ ...extra, id: "another_arena", displayName: "Another arena" });
+    await expect(saves.importImage({ info, blob: source.images.get(info.id)! }, imageName)).rejects.toThrow(cap);
+    expect(backupFileCount(saves.activeSave)).toBe(LIMITS.entries);
+    expect((await decodeBackup(await encodeBackup(await saves.snapshot()))).manifest.entries).toHaveLength(LIMITS.entries - 1);
   });
 
-  it.each(["path", "id", "source", "combatProfile", "moveset"] as const)(
+  it.each(["path", "id", "source", "donor", "combatProfile", "moveset"] as const)(
     "rejects a tampered wrestler %s before changing the active save", async field => {
       const source = snapshot();
       const wrestler = creation();
@@ -459,6 +532,7 @@ describe("wrestler backups", () => {
         ...wrestler,
         ...(field === "id" ? { id: newWrestlerId() } : {}),
         ...(field === "source" ? { source: "bundled_edit" } : {}),
+        ...(field === "donor" ? { moveset: { ...wrestler.moveset, donorId: "missing" } } : {}),
         ...(field === "combatProfile" ? { combatProfile: { ...wrestler.combatProfile, weightLb: 99 } } : {}),
         ...(field === "moveset" ? { moveset: { ...wrestler.moveset, slotOverrides: { 65: null } } } : {}),
       };
@@ -474,7 +548,7 @@ describe("wrestler backups", () => {
       const existing = await saves.saveWrestler(creation());
       const before = await saves.snapshot();
       await expect(decodeBackup(await zip.generateAsync({ type: "uint8array" }))).rejects.toThrow(
-        field === "path" ? /manifest/ : /mismatch|wrestler|weightLb/i,
+        field === "path" ? /manifest/ : field === "donor" ? /Unknown reference moveset donor/ : /mismatch|wrestler|weightLb|assignable/i,
       );
       if (field === "moveset") {
         await expect(saves.restore({ ...source, save: { ...source.save, wrestlers: [invalid as CreatedWrestlerRecord] } },

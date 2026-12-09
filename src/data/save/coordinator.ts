@@ -9,13 +9,11 @@ import { reactive, shallowRef } from "vue";
 import type { ArenaData } from "../arenas";
 import { firstWorkspace } from "./migrations";
 import { IndexedDbRepository, type SaveRepository } from "./repository";
-import { LIMITS, copy, newSave, type ArenaRecovery, type BackupSnapshot, type GlobalSettings, type LibraryImage, type SaveRecord, type StoredImage, type Workspace } from "./types";
+import { LIMITS, backupFileCount, copy, newSave, type ArenaRecovery, type BackupSnapshot, type BundledWrestlerEditRecord, type CreatedWrestlerRecord, type GlobalSettings, type LibraryImage, type SaveRecord, type StoredImage, type Workspace } from "./types";
 import { applyMatchResult, validateMatchCompletionRequest, type MatchCommitResult, type MatchCompletionCommitRequest } from "./progress";
-import { libraryIds, validateRecovery, validateSave, validateSettings, validateWorkspace } from "./validation";
+import { libraryIds, validateRecovery, validateRestoredWrestlers, validateSave, validateSettings, validateWorkspace } from "./validation";
 import { imageUsage, type PreparedImage } from "./images";
-import type { BundledWrestlerEditRecord, CreatedWrestlerRecord } from "./wrestlerSchema";
-
-type WrestlerCollection = "wrestlers" | "bundledWrestlerEdits";
+import { validateBundledWrestlerEditStructure, validateCreatedWrestlerStructure } from "./wrestlerSchema";
 
 export interface WriterLease { release(): void }
 
@@ -41,6 +39,17 @@ interface Options {
 
 /** Headroom an import or restore leaves for the records written beside its bytes. */
 const STORAGE_MARGIN = 1024 * 1024;
+const DRAFT_CAPACITY_NOTICE = `Arena draft recovery is waiting for space within the ${LIMITS.entries}-file backup limit.`;
+
+function draftExceedsBackupCapacity(save: SaveRecord): boolean {
+  return !save.drafts.length && backupFileCount(save) >= LIMITS.entries;
+}
+
+function requireBackupCapacity(fileCount: number): void {
+  if (fileCount > LIMITS.entries) {
+    throw new Error(`This save would exceed the ${LIMITS.entries}-file backup limit. Remove an unused arena, image or wrestler record before adding another.`);
+  }
+}
 
 async function browserEstimate(): Promise<StorageEstimate | null> {
   try { return await globalThis.navigator?.storage?.estimate?.() ?? null; }
@@ -136,7 +145,12 @@ export class SaveCoordinator {
 
   draftChanged(saveId: string, value: ArenaRecovery | null): void {
     const save = this.workspace.value?.saves.find((candidate) => candidate.id === saveId);
-    if (value) validateRecovery(value, save ? libraryIds(save) : new Set());
+    if (value) {
+      validateRecovery(value, save ? libraryIds(save) : new Set());
+      if (save && draftExceedsBackupCapacity(save) && !this.pendingDrafts.get(saveId)?.value) {
+        requireBackupCapacity(backupFileCount(save) + 1);
+      }
+    }
     this.pendingDrafts.set(saveId, { value: copy(value), sequence: ++this.sequence });
     this.schedule();
   }
@@ -147,21 +161,28 @@ export class SaveCoordinator {
     this.timer = setTimeout(() => { void this.flush().catch(() => { /* Visible in status, retained for retry/export. */ }); }, this.options.debounceMs ?? 250);
   }
 
-  private applyPending(next: Workspace, settings: GlobalSettings | null, drafts: Map<string, { value: ArenaRecovery | null; sequence: number }>): void {
+  private applyPending(next: Workspace, settings: GlobalSettings | null, drafts: ReadonlyMap<string, { value: ArenaRecovery | null; sequence: number }>): Set<string> {
     if (settings && JSON.stringify(next.settings) !== JSON.stringify(settings)) {
       next.settings = copy(settings);
       next.settingsRevision++;
     }
+    const deferred = new Set<string>();
     for (const [id, pending] of drafts) {
       const save = next.saves.find((candidate) => candidate.id === id);
       if (!save) throw new Error("A pending draft belongs to a removed save.");
+      // A concurrent arena commit can consume the last file before this draft flushes.
+      if (pending.value && draftExceedsBackupCapacity(save)) {
+        deferred.add(id);
+        continue;
+      }
       const draft = pending.value ? [copy(pending.value)] : [];
       if (JSON.stringify(save.drafts) !== JSON.stringify(draft)) { save.drafts = draft; touch(save); }
     }
+    return deferred;
   }
 
   /** `images` supplies bytes for library entries the mutation adds. Returning `false` skips commit as a no-op. */
-  private change(mutate: (workspace: Workspace) => void | boolean, images: readonly StoredImage[] = []): Promise<void> {
+  private change(mutate: (workspace: Workspace) => void | boolean | Promise<void | boolean>, images: readonly StoredImage[] = []): Promise<void> {
     this.status.pending++;
     // All writes join one promise tail. IndexedDB transactions are ordered,
     // but callers can still request changes concurrently; serializing here
@@ -171,15 +192,22 @@ export class SaveCoordinator {
       if (!this.workspace.value) throw new Error("Saves have not loaded yet.");
       const current = this.workspace.value;
       const next = copy(current);
+      const originalSaves = new Set(next.saves);
       const settings = this.pendingSettings;
       const drafts = new Map(this.pendingDrafts);
-      this.applyPending(next, settings, drafts);
-      if (mutate(next) === false) return;
+      const deferred = this.applyPending(next, settings, drafts);
+      if (await mutate(next) === false) return;
       next.revision++;
       // Validation happens before the repository sees the new workspace. This
       // keeps invalid application state out of both persistent IndexedDB and
       // the temporary in-memory session.
       validateWorkspace(next);
+      const priorFileCounts = new Map(current.saves.map(save => [save.id, backupFileCount(save)]));
+      for (const save of next.saves) {
+        const fileCount = backupFileCount(save);
+        // An older oversized workspace can still be edited or reduced.
+        if (fileCount > (priorFileCounts.get(save.id) ?? 0)) requireBackupCapacity(fileCount);
+      }
       if (this.status.mode === "persistent") {
         if (!this.repository) throw new Error("Local storage is disconnected. Reload or export your changes.");
         await this.repository.commit(next, current.revision, images);
@@ -189,10 +217,18 @@ export class SaveCoordinator {
         for (const id of this.memoryImages.keys()) if (!kept.has(id)) this.memoryImages.delete(id);
       }
       if (this.pendingSettings === settings) this.pendingSettings = null;
-      for (const [id, value] of drafts) if (this.pendingDrafts.get(id)?.sequence === value.sequence) this.pendingDrafts.delete(id);
+      const retainedSaveIds = new Set(next.saves.filter(save => originalSaves.has(save)).map(save => save.id));
+      for (const [id, pending] of this.pendingDrafts) {
+        // Delete and Replace Save explicitly discard drafts owned by the prior record.
+        if (!retainedSaveIds.has(id) || (!deferred.has(id) && drafts.get(id)?.sequence === pending.sequence)) {
+          this.pendingDrafts.delete(id);
+        }
+      }
       this.status.unsaved = !!this.pendingSettings || !!this.pendingDrafts.size;
-      this.status.error = "";
+      const waitingForSpace = this.hasDraftWaitingForSpace(next);
+      this.status.error = waitingForSpace ? DRAFT_CAPACITY_NOTICE : "";
       this.publish(next);
+      if (deferred.size && this.pendingDrafts.size && !waitingForSpace) this.schedule();
     }).catch((error) => { this.status.error = message(error); throw error; }).finally(() => { this.status.pending--; });
     this.tail = operation.catch(() => {});
     return operation;
@@ -202,6 +238,11 @@ export class SaveCoordinator {
     clearTimeout(this.timer);
     await this.tail;
     if (this.pendingSettings || this.pendingDrafts.size) await this.change(() => {});
+    if (this.workspace.value && this.hasDraftWaitingForSpace(this.workspace.value)) throw new Error(DRAFT_CAPACITY_NOTICE);
+  }
+
+  private hasDraftWaitingForSpace(workspace: Workspace): boolean {
+    return workspace.saves.some(save => this.pendingDrafts.get(save.id)?.value && draftExceedsBackupCapacity(save));
   }
 
   async putArena(arena: ArenaData): Promise<void> {
@@ -227,59 +268,60 @@ export class SaveCoordinator {
     });
   }
 
-  async saveWrestler(record: CreatedWrestlerRecord): Promise<CreatedWrestlerRecord> {
-    const { checkCreatedWrestler } = await import("./wrestlers");
-    checkCreatedWrestler(record);
-    return this.upsertWrestler(record, save => save.wrestlers, LIMITS.wrestlers, "created wrestlers");
+  saveWrestler(record: CreatedWrestlerRecord): Promise<CreatedWrestlerRecord> {
+    return this.writeWrestler(record, save => save.wrestlers, LIMITS.wrestlers, validateCreatedWrestlerStructure);
   }
 
-  async deleteWrestler(id: string): Promise<void> {
-    // Match history and per-wrestler stats retain their recorded names and IDs.
-    await this.removeWrestler("wrestlers", id);
+  saveBundledWrestlerEdit(record: BundledWrestlerEditRecord): Promise<BundledWrestlerEditRecord> {
+    return this.writeWrestler(record, save => save.bundledWrestlerEdits, LIMITS.bundledWrestlerEdits, validateBundledWrestlerEditStructure);
   }
 
-  async saveBundledWrestlerEdit(record: BundledWrestlerEditRecord): Promise<BundledWrestlerEditRecord> {
-    const { checkBundledWrestlerEdit } = await import("./wrestlers");
-    checkBundledWrestlerEdit(record);
-    return this.upsertWrestler(record, save => save.bundledWrestlerEdits, LIMITS.bundledWrestlerEdits, "bundled wrestler edits");
-  }
-
-  async revertBundledWrestlerEdit(id: string): Promise<void> {
-    await this.removeWrestler("bundledWrestlerEdits", id);
-  }
-
-  private async upsertWrestler<T extends CreatedWrestlerRecord | BundledWrestlerEditRecord>(
-    record: T, collection: (save: SaveRecord) => T[], limit: number, label: string,
+  private async writeWrestler<T extends CreatedWrestlerRecord | BundledWrestlerEditRecord>(
+    record: T, recordsFor: (save: SaveRecord) => T[], limit: number, validateStructure: (value: unknown) => void,
   ): Promise<T> {
     const saveId = this.activeSave.id;
     const captured = copy(record);
-    let committed = captured;
-    await this.change(next => {
+    let committed: T = captured;
+    await this.change(async next => {
       const save = next.saves.find(candidate => candidate.id === saveId);
-      if (!save) throw new Error("The selected save was removed before the wrestler could be saved.");
-      const records = collection(save);
+      if (!save) throw new Error("The selected save was removed before the wrestler was saved.");
+      const records = recordsFor(save);
       const index = records.findIndex(candidate => candidate.id === captured.id);
       const previous = records[index];
-      if (!previous && records.length >= limit) throw new Error(`This save can hold at most ${limit} ${label}.`);
+      if (!previous && records.length >= limit) throw new Error(`This save already contains ${limit} wrestler records of this type.`);
+      validateStructure(captured);
+      const { validateWrestlerCatalog } = await import("./wrestlers");
+      validateWrestlerCatalog(captured);
       committed = {
         ...captured,
-        ...(previous?.source === "user" ? { createdAt: previous.createdAt } : {}),
-        revision: (previous?.revision ?? captured.revision) + 1,
+        ...(previous?.source === "user" && captured.source === "user" ? { createdAt: previous.createdAt } : {}),
         updatedAt: new Date().toISOString(),
+        revision: (previous?.revision ?? captured.revision) + 1,
       };
-      if (previous) records[index] = committed; else records.push(committed);
+      if (previous) records[index] = committed;
+      else records.push(committed);
       touch(save, committed.updatedAt);
     });
     return copy(committed);
   }
 
-  private removeWrestler(collection: WrestlerCollection, id: string): Promise<void> {
+  deleteWrestler(id: string): Promise<void> {
+    return this.removeWrestler(id, "wrestlers");
+  }
+
+  revertBundledWrestlerEdit(id: string): Promise<void> {
+    return this.removeWrestler(id, "bundledWrestlerEdits");
+  }
+
+  private async removeWrestler(id: string, field: "wrestlers" | "bundledWrestlerEdits"): Promise<void> {
     const saveId = this.activeSave.id;
-    return this.change(next => {
+    await this.change(next => {
       const save = next.saves.find(candidate => candidate.id === saveId);
-      const index = save?.[collection].findIndex(candidate => candidate.id === id) ?? -1;
-      if (!save || index === -1) return false;
-      save[collection].splice(index, 1);
+      if (!save) throw new Error("The selected save was removed before the wrestler was deleted.");
+      const records = save[field];
+      const index = records.findIndex(candidate => candidate.id === id);
+      if (index < 0) return false;
+      records.splice(index, 1);
       touch(save);
     });
   }
@@ -297,7 +339,7 @@ export class SaveCoordinator {
       const save = next.saves.find((candidate) => candidate.id === captured.saveId);
       if (!save) throw new Error("The save selected for this match no longer exists.");
       const outcome = applyMatchResult(save.progress, captured, {
-        activeUserWrestlerIds: new Set(save.wrestlers.map(wrestler => wrestler.id)),
+        activeUserWrestlerIds: new Set(save.wrestlers.map(record => record.id)),
       });
       if (outcome.duplicate) {
         result = { committed: false, duplicate: true };
@@ -445,22 +487,20 @@ export class SaveCoordinator {
   }
 
   async restore(snapshot: BackupSnapshot, options: { replace: boolean; settings: boolean; exportedAt: string }): Promise<void> {
+    const replaceId = options.replace ? this.activeSave.id : null;
     const prepared = { save: copy(snapshot.save), settings: copy(snapshot.settings) };
     validateSave(prepared.save);
-    if (prepared.save.wrestlers.length || prepared.save.bundledWrestlerEdits.length) {
-      const { checkSaveWrestlers } = await import("./wrestlers");
-      checkSaveWrestlers(prepared.save);
-    }
     validateSettings(prepared.settings);
+    requireBackupCapacity(backupFileCount(prepared.save));
     const images: StoredImage[] = prepared.save.images.map(({ name, importedAt: _importedAt, ...info }) => {
       const blob = snapshot.images.get(info.id);
       if (!blob || blob.size !== info.byteLength) throw new Error(`Backup image “${name}” is missing or incomplete.`);
       return { ...info, blob };
     });
+    await validateRestoredWrestlers(prepared.save);
     await this.ensureSpace(images.reduce((sum, image) => sum + image.byteLength, 0));
     await this.change((next) => {
       const now = new Date().toISOString();
-      const current = next.saves.find((save) => save.id === next.activeSaveId)!;
       const restored = newSave(prepared.save.name, now);
       restored.arenas = prepared.save.arenas;
       restored.drafts = prepared.save.drafts;
@@ -469,7 +509,9 @@ export class SaveCoordinator {
       restored.wrestlers = prepared.save.wrestlers;
       restored.bundledWrestlerEdits = prepared.save.bundledWrestlerEdits;
       restored.source = { id: prepared.save.id, createdAt: prepared.save.createdAt, exportedAt: options.exportedAt };
-      if (options.replace) {
+      if (replaceId) {
+        const current = next.saves.find(save => save.id === replaceId);
+        if (!current) throw new Error("The selected save was removed before the backup was restored.");
         restored.id = current.id;
         restored.createdAt = current.createdAt;
         restored.revision = current.revision + 1;

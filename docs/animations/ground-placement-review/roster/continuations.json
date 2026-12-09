@@ -1,0 +1,3525 @@
+[
+ {
+  "record": 2134,
+  "name": "Ankle Lock",
+  "category": "down_feet",
+  "reviewed": false,
+  "continuation": 2135,
+  "files": [
+   16506,
+   16507
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-down/ankle-lock-special-lower-body-facing-down-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.4
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.4
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.4
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.5,
+    "maxCm": 1.2
+   },
+   "receiver": {
+    "meanCm": 0.5,
+    "maxCm": 1.9
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    10,
+    -19,
+    98
+   ],
+   "receiver": [
+    0,
+    23,
+    -2
+   ]
+  }
+ },
+ {
+  "record": 1552,
+  "name": "Boston Crab",
+  "category": "down_feet",
+  "reviewed": false,
+  "continuation": 1553,
+  "files": [
+   16452,
+   16453
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-down/boston-crab-lower-body-facing-down-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.4
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.4
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.4
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.1,
+    "maxCm": 2.2
+   },
+   "receiver": {
+    "meanCm": 0.7,
+    "maxCm": 1.8
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    1,
+    -28,
+    118
+   ],
+   "receiver": [
+    0,
+    12,
+    -58
+   ]
+  }
+ },
+ {
+  "record": 1554,
+  "name": "Bow and Arrow Lock",
+  "category": "down_feet",
+  "reviewed": false,
+  "continuation": 1555,
+  "files": [
+   16482,
+   16483
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-down/bow-and-arrow-lock-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    -0.02,
+    0,
+    1.4
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.4
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    -0.02,
+    0,
+    1.4
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.8,
+    "maxCm": 3
+   },
+   "receiver": {
+    "meanCm": 3.4,
+    "maxCm": 13.7
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    63,
+    -43,
+    176
+   ],
+   "receiver": [
+    78,
+    48,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1556,
+  "name": "Indian Deathlock",
+  "category": "down_feet",
+  "reviewed": false,
+  "continuation": 1557,
+  "files": [
+   16472,
+   16473
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-down/indian-deathlock-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    -0.01,
+    0,
+    1.38
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.4
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    -0.01,
+    0,
+    1.38
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 3.3,
+    "maxCm": 6.7
+   },
+   "receiver": {
+    "meanCm": 0.5,
+    "maxCm": 1.1
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -27,
+    5,
+    147
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1559,
+  "name": "Mexican Surfboard Stretch",
+  "category": "down_feet",
+  "reviewed": false,
+  "continuation": 1560,
+  "files": [
+   16492,
+   16493
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-down/mexican-surfboard-stretch-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.42
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.4
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.42
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.8,
+    "maxCm": 5.4
+   },
+   "receiver": {
+    "meanCm": 2,
+    "maxCm": 3.7
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    -52,
+    77
+   ],
+   "receiver": [
+    0,
+    89,
+    -107
+   ]
+  }
+ },
+ {
+  "record": 1562,
+  "name": "Reverse Achilles Lock",
+  "category": "down_feet",
+  "reviewed": false,
+  "continuation": 1563,
+  "files": [
+   16442,
+   16443
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-down/reverse-achilles-lock-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.39
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.4
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.39
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 2.4,
+    "maxCm": 3.4
+   },
+   "receiver": {
+    "meanCm": 1.6,
+    "maxCm": 5.1
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    5,
+    -17,
+    87
+   ],
+   "receiver": [
+    0,
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1564,
+  "name": "Single Crab",
+  "category": "down_feet",
+  "reviewed": true,
+  "continuation": 1565,
+  "files": [
+   16462,
+   16463
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-down/single-crab-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.41
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.4
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.41
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 2,
+    "maxCm": 3
+   },
+   "receiver": {
+    "meanCm": 1.2,
+    "maxCm": 2.4
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    2,
+    -31,
+    118
+   ],
+   "receiver": [
+    0,
+    0,
+    -57
+   ]
+  }
+ },
+ {
+  "record": 2117,
+  "name": "Crippler Crossface",
+  "category": "down_head",
+  "reviewed": false,
+  "continuation": 2118,
+  "files": [
+   16007,
+   16008
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-down/crippler-crossface-special-upper-body-facing-down-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.9,
+    "maxCm": 3.6
+   },
+   "receiver": {
+    "meanCm": 1.5,
+    "maxCm": 6.5
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -43,
+    -46,
+    107
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "record": 2119,
+  "name": "Recliner Pin",
+  "category": "down_head",
+  "reviewed": false,
+  "continuation": 2120,
+  "files": [
+   16027,
+   16028
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-down/recliner-pin-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.7,
+    "maxCm": 1.1
+   },
+   "receiver": {
+    "meanCm": 1.2,
+    "maxCm": 2.9
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    1,
+    -36,
+    -24
+   ],
+   "receiver": [
+    0,
+    31,
+    110
+   ]
+  }
+ },
+ {
+  "record": 2121,
+  "name": "Rings of Saturn",
+  "category": "down_head",
+  "reviewed": false,
+  "continuation": 2122,
+  "files": [
+   16017,
+   16018
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-down/rings-of-saturn-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0.01,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0.01,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.5,
+    "maxCm": 3.4
+   },
+   "receiver": {
+    "meanCm": 1.3,
+    "maxCm": 5.3
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -27,
+    -45,
+    100
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1519,
+  "name": "Camel Clutch",
+  "category": "down_head",
+  "reviewed": true,
+  "continuation": 1520,
+  "files": [
+   15967,
+   15968
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-down/camel-clutch-upper-body-facing-down-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.05
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.05
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.7,
+    "maxCm": 2.4
+   },
+   "receiver": {
+    "meanCm": 1.4,
+    "maxCm": 3
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    1,
+    -26,
+    121
+   ],
+   "receiver": [
+    0,
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1521,
+  "name": "Mahistrol Cradle",
+  "category": "down_head",
+  "reviewed": false,
+  "continuation": 1522,
+  "files": [
+   15957,
+   15958
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-down/mahistrol-cradle-upper-body-facing-down-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.1,
+    "maxCm": 2.7
+   },
+   "receiver": {
+    "meanCm": 1.4,
+    "maxCm": 4.5
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -53,
+    -39,
+    188
+   ],
+   "receiver": [
+    75,
+    30,
+    -52
+   ]
+  }
+ },
+ {
+  "record": 1523,
+  "name": "Rear Naked Choke",
+  "category": "down_head",
+  "reviewed": false,
+  "continuation": 1524,
+  "files": [
+   15987,
+   15988
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-down/rear-naked-choke-upper-body-facing-down-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 2,
+    "maxCm": 6.1
+   },
+   "receiver": {
+    "meanCm": 0.5,
+    "maxCm": 1
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    2,
+    -31,
+    101
+   ],
+   "receiver": [
+    0,
+    -3,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1526,
+  "name": "Sitting Reverse Armbar",
+  "category": "down_head",
+  "reviewed": true,
+  "continuation": 1527,
+  "files": [
+   15977,
+   15978
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-down/sitting-reverse-armbar-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    -0.01,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    -0.01,
+    0,
+    1.3
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.9,
+    "maxCm": 3.2
+   },
+   "receiver": {
+    "meanCm": 0.9,
+    "maxCm": 1.7
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -19,
+    -25,
+    77
+   ],
+   "receiver": [
+    0,
+    21,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1584,
+  "name": "Camel Clutch",
+  "category": "kneel_head",
+  "reviewed": true,
+  "continuation": 1585,
+  "files": [
+   16145,
+   16146
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/kneeling-all-fours/camel-clutch-upper-body-kneeling-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    -0.2,
+    0,
+    1.21
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    -0.2,
+    0,
+    1.2
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    -0.2,
+    0,
+    1.21
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.7,
+    "maxCm": 3.8
+   },
+   "receiver": {
+    "meanCm": 1.4,
+    "maxCm": 3.5
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    -9,
+    118
+   ],
+   "receiver": [
+    0,
+    -18,
+    24
+   ]
+  }
+ },
+ {
+  "record": 1586,
+  "name": "Mahistrol Cradle",
+  "category": "kneel_head",
+  "reviewed": true,
+  "continuation": 1587,
+  "files": [
+   16135,
+   16136
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/kneeling-all-fours/mahistrol-cradle-upper-body-kneeling-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    -0.21,
+    0,
+    1.19
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    -0.2,
+    0,
+    1.2
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    -0.21,
+    0,
+    1.19
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.3,
+    "maxCm": 2.3
+   },
+   "receiver": {
+    "meanCm": 1.4,
+    "maxCm": 3.3
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -57,
+    -38,
+    186
+   ],
+   "receiver": [
+    75,
+    2,
+    -42
+   ]
+  }
+ },
+ {
+  "record": 1588,
+  "name": "Rear Naked Choke",
+  "category": "kneel_head",
+  "reviewed": false,
+  "continuation": 1589,
+  "files": [
+   16155,
+   16156
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/kneeling-all-fours/rear-naked-choke-upper-body-kneeling-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    -0.2,
+    0,
+    1.2
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    -0.2,
+    0,
+    1.2
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    -0.2,
+    0,
+    1.2
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.1,
+    "maxCm": 2.7
+   },
+   "receiver": {
+    "meanCm": 1.1,
+    "maxCm": 4.6
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    82,
+    -49,
+    102
+   ],
+   "receiver": [
+    -95,
+    -22,
+    8
+   ]
+  }
+ },
+ {
+  "record": 1568,
+  "name": "Buffalo Sleeper Hold",
+  "category": "sit_head",
+  "reviewed": false,
+  "continuation": 1569,
+  "files": [
+   16085,
+   16086
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/sitting-up/buffalo-sleeper-hold-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.91
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.91
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.3,
+    "maxCm": 2.8
+   },
+   "receiver": {
+    "meanCm": 1.2,
+    "maxCm": 2.9
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    0,
+    33
+   ],
+   "receiver": [
+    0,
+    -1,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1570,
+  "name": "Dragon Sleeper Hold",
+  "category": "sit_head",
+  "reviewed": false,
+  "continuation": 1571,
+  "files": [
+   16095,
+   16096
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/sitting-up/dragon-sleeper-hold-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.91
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.91
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1,
+    "maxCm": 1.6
+   },
+   "receiver": {
+    "meanCm": 0.5,
+    "maxCm": 1.5
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    2,
+    10,
+    20
+   ],
+   "receiver": [
+    0,
+    0,
+    4
+   ]
+  }
+ },
+ {
+  "record": 1572,
+  "name": "Eastern Stretch",
+  "category": "sit_head",
+  "reviewed": false,
+  "continuation": 1573,
+  "files": [
+   16075,
+   16076
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/sitting-up/eastern-stretch-upper-body-sitting-up-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0.01,
+    0,
+    0.88
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0.01,
+    0,
+    0.88
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 4.9,
+    "maxCm": 20.7
+   },
+   "receiver": {
+    "meanCm": 3.6,
+    "maxCm": 8.8
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    35,
+    -4,
+    41
+   ],
+   "receiver": [
+    0,
+    -3,
+    -3
+   ]
+  }
+ },
+ {
+  "record": 1574,
+  "name": "Front Headlock",
+  "category": "sit_head",
+  "reviewed": false,
+  "continuation": 1575,
+  "files": [
+   16065,
+   16066
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/sitting-up/front-headlock-upper-body-sitting-up-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.6,
+    "maxCm": 2.8
+   },
+   "receiver": {
+    "meanCm": 1.4,
+    "maxCm": 4.5
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    17,
+    8,
+    27
+   ],
+   "receiver": [
+    0,
+    2,
+    1
+   ]
+  }
+ },
+ {
+  "record": 1576,
+  "name": "Neck Wrench",
+  "category": "sit_head",
+  "reviewed": false,
+  "continuation": 1577,
+  "files": [
+   16105,
+   16106
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/sitting-up/neck-wrench-upper-body-sitting-up-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.1,
+    "maxCm": 2
+   },
+   "receiver": {
+    "meanCm": 1.1,
+    "maxCm": 4.5
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    14,
+    19
+   ],
+   "receiver": [
+    0,
+    2,
+    1
+   ]
+  }
+ },
+ {
+  "record": 1578,
+  "name": "Ne-han",
+  "category": "sit_head",
+  "reviewed": false,
+  "continuation": 1579,
+  "files": [
+   16125,
+   16126
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/sitting-up/ne-han-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.89
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.89
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.5,
+    "maxCm": 2.3
+   },
+   "receiver": {
+    "meanCm": 1.6,
+    "maxCm": 7.2
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    40,
+    -31,
+    61
+   ],
+   "receiver": [
+    44,
+    7,
+    -14
+   ]
+  }
+ },
+ {
+  "record": 1580,
+  "name": "Sleeper Hold",
+  "category": "sit_head",
+  "reviewed": true,
+  "continuation": 1581,
+  "files": [
+   16055,
+   16056
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/sitting-up/sleeper-hold-upper-body-sitting-up-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.89
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.89
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.2,
+    "maxCm": 3.9
+   },
+   "receiver": {
+    "meanCm": 1.7,
+    "maxCm": 4.8
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    -20,
+    27
+   ],
+   "receiver": [
+    0,
+    -1,
+    3
+   ]
+  }
+ },
+ {
+  "record": 1582,
+  "name": "Surfboard Stretch",
+  "category": "sit_head",
+  "reviewed": false,
+  "continuation": 1583,
+  "files": [
+   16115,
+   16116
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/sitting-up/surfboard-stretch-upper-body-sitting-up-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 2.4,
+    "maxCm": 6.4
+   },
+   "receiver": {
+    "meanCm": 1.3,
+    "maxCm": 3.2
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    3,
+    -15,
+    5
+   ],
+   "receiver": [
+    0,
+    1,
+    3
+   ]
+  }
+ },
+ {
+  "record": 1534,
+  "name": "Figure 4 Leg Lock",
+  "category": "up_feet",
+  "reviewed": true,
+  "continuation": 1535,
+  "files": [
+   16382,
+   16383
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-up/figure-4-leg-lock-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.7,
+    "maxCm": 1.3
+   },
+   "receiver": {
+    "meanCm": 0.7,
+    "maxCm": 1.5
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -1,
+    -52,
+    78
+   ],
+   "receiver": [
+    -1,
+    1,
+    26
+   ]
+  }
+ },
+ {
+  "record": 2124,
+  "name": "Figure 4 Pin",
+  "category": "up_feet",
+  "reviewed": false,
+  "continuation": 2125,
+  "files": [
+   16362,
+   16363
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-up/figure-4-pin-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.7,
+    "maxCm": 2.8
+   },
+   "receiver": {
+    "meanCm": 1,
+    "maxCm": 2
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    -25,
+    254
+   ],
+   "receiver": [
+    0,
+    19,
+    -13
+   ]
+  }
+ },
+ {
+  "record": 2126,
+  "name": "Sharpshooter",
+  "category": "up_feet",
+  "reviewed": false,
+  "continuation": 2127,
+  "files": [
+   16352,
+   16353
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-up/sharpshooter-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.8,
+    "maxCm": 2.1
+   },
+   "receiver": {
+    "meanCm": 0.6,
+    "maxCm": 1.6
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -30,
+    -7,
+    182
+   ],
+   "receiver": [
+    10,
+    19,
+    -25
+   ]
+  }
+ },
+ {
+  "record": 2128,
+  "name": "Spinning Toe Hold",
+  "category": "up_feet",
+  "reviewed": false,
+  "continuation": 2129,
+  "files": [
+   16394,
+   16395
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-up/spinning-toe-hold-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.5,
+    "maxCm": 6.5
+   },
+   "receiver": {
+    "meanCm": 1.5,
+    "maxCm": 2.8
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -2,
+    2,
+    92
+   ],
+   "receiver": [
+    0,
+    -2,
+    20
+   ]
+  }
+ },
+ {
+  "record": 2130,
+  "name": "Texas Cloverleaf",
+  "category": "up_feet",
+  "reviewed": false,
+  "continuation": 2131,
+  "files": [
+   16404,
+   16405
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-up/texas-cloverleaf-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.2,
+    "maxCm": 2.2
+   },
+   "receiver": {
+    "meanCm": 1.1,
+    "maxCm": 2.1
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    25,
+    -16,
+    187
+   ],
+   "receiver": [
+    -25,
+    16,
+    -9
+   ]
+  }
+ },
+ {
+  "record": 2132,
+  "name": "Walls of Jericho",
+  "category": "up_feet",
+  "reviewed": false,
+  "continuation": 2133,
+  "files": [
+   16430,
+   16431
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-up/walls-of-jericho-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.7,
+    "maxCm": 1.3
+   },
+   "receiver": {
+    "meanCm": 0.1,
+    "maxCm": 0.5
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    1,
+    -14,
+    153
+   ],
+   "receiver": [
+    0,
+    39,
+    -35
+   ]
+  }
+ },
+ {
+  "record": 1539,
+  "name": "Leg Lock",
+  "category": "up_feet",
+  "reviewed": false,
+  "continuation": 1540,
+  "files": [
+   16312,
+   16313
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-up/leg-lock-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.9,
+    "maxCm": 2
+   },
+   "receiver": {
+    "meanCm": 1.6,
+    "maxCm": 4.9
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    48,
+    -52,
+    167
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1541,
+  "name": "Reverse Figure 4 Leg Lock",
+  "category": "up_feet",
+  "reviewed": false,
+  "continuation": 1542,
+  "files": [
+   16322,
+   16323
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-up/reverse-figure-4-leg-lock-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.49
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.49
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1,
+    "maxCm": 2.1
+   },
+   "receiver": {
+    "meanCm": 1.9,
+    "maxCm": 5.6
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -39,
+    -49,
+    65
+   ],
+   "receiver": [
+    0,
+    0,
+    25
+   ]
+  }
+ },
+ {
+  "record": 1543,
+  "name": "Side Leg Lock",
+  "category": "up_feet",
+  "reviewed": true,
+  "continuation": 1544,
+  "files": [
+   16292,
+   16293
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-up/side-leg-lock-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.8,
+    "maxCm": 4.7
+   },
+   "receiver": {
+    "meanCm": 3.4,
+    "maxCm": 11.3
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    9,
+    -48,
+    116
+   ],
+   "receiver": [
+    0,
+    -3,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1545,
+  "name": "Single Leg Crab",
+  "category": "up_feet",
+  "reviewed": false,
+  "continuation": 1546,
+  "files": [
+   16342,
+   16343
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-up/single-leg-crab-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.52
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.52
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 2.8,
+    "maxCm": 5.8
+   },
+   "receiver": {
+    "meanCm": 1.1,
+    "maxCm": 5.8
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -44,
+    -29,
+    121
+   ],
+   "receiver": [
+    45,
+    1,
+    50
+   ]
+  }
+ },
+ {
+  "record": 1548,
+  "name": "STF",
+  "category": "up_feet",
+  "reviewed": false,
+  "continuation": 1549,
+  "files": [
+   16372,
+   16373
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-up/stf-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.7,
+    "maxCm": 6.9
+   },
+   "receiver": {
+    "meanCm": 0.9,
+    "maxCm": 1.9
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -58,
+    -20,
+    132
+   ],
+   "receiver": [
+    43,
+    1,
+    24
+   ]
+  }
+ },
+ {
+  "record": 1550,
+  "name": "Wishbone",
+  "category": "up_feet",
+  "reviewed": false,
+  "continuation": 1551,
+  "files": [
+   16414,
+   16415
+  ],
+  "receiverPath": "assets/animations/moves/ground/lower-body/facing-up/wishbone-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180,
+   "rotation_xyzw": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1.5
+   ],
+   "yaw_degrees": 180
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0,
+    "maxCm": 0
+   },
+   "receiver": {
+    "meanCm": 0,
+    "maxCm": 0
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -30,
+    10,
+    99
+   ],
+   "receiver": [
+    0,
+    -2,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1490,
+  "name": "Armbar 01",
+  "category": "up_head",
+  "reviewed": false,
+  "continuation": 68,
+  "files": [
+   15739,
+   15740
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-up/armbar-01-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0.21,
+    0,
+    0.24
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0.21,
+    0,
+    0.24
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 3.6,
+    "maxCm": 8.6
+   },
+   "receiver": {
+    "meanCm": 3.4,
+    "maxCm": 12.1
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -37,
+    -55,
+    73
+   ],
+   "receiver": [
+    0,
+    -3,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1512,
+  "name": "Strangle Hold",
+  "category": "up_head",
+  "reviewed": false,
+  "continuation": 1513,
+  "files": [
+   15801,
+   15802
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-up/strangle-hold-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.7,
+    "maxCm": 1.5
+   },
+   "receiver": {
+    "meanCm": 0.9,
+    "maxCm": 6.1
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    2,
+    -15,
+    87
+   ],
+   "receiver": [
+    -2,
+    0,
+    -5
+   ]
+  }
+ },
+ {
+  "record": 2102,
+  "name": "Bow Pin",
+  "category": "up_head",
+  "reviewed": false,
+  "continuation": 2103,
+  "files": [
+   15831,
+   15832
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-up/bow-pin-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.3
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.3
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.9,
+    "maxCm": 9.4
+   },
+   "receiver": {
+    "meanCm": 0,
+    "maxCm": 0.2
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -1,
+    7,
+    69
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "record": 2104,
+  "name": "Cocky Pin",
+  "category": "up_head",
+  "reviewed": false,
+  "continuation": 2105,
+  "files": [
+   15841,
+   15842
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-up/cocky-pin-special-upper-body-facing-up-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.99
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": -359.6
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.99
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.9,
+    "maxCm": 1.5
+   },
+   "receiver": {
+    "meanCm": 0,
+    "maxCm": 0
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    45,
+    25,
+    36
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "record": 2110,
+  "name": "Goku-Raku Stretch",
+  "category": "up_head",
+  "reviewed": false,
+  "continuation": 2111,
+  "files": [
+   15851,
+   15852
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-up/goku-raku-stretch-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 1.5,
+    "maxCm": 2.2
+   },
+   "receiver": {
+    "meanCm": 1.2,
+    "maxCm": 3.6
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    31,
+    -30,
+    118
+   ],
+   "receiver": [
+    30,
+    -1,
+    0
+   ]
+  }
+ },
+ {
+  "record": 2113,
+  "name": "Ultimate Punching",
+  "category": "up_head",
+  "reviewed": false,
+  "continuation": 2114,
+  "files": [
+   15881,
+   15882
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-up/ultimate-punching-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "raw": {
+    "turn_units": 0,
+    "distance_units": 0
+   },
+   "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": -146.6,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0.01,
+    0,
+    1.01
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 3.6,
+    "maxCm": 9.9
+   },
+   "receiver": {
+    "meanCm": 1.8,
+    "maxCm": 4.2
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    -28,
+    109
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "record": 2115,
+  "name": "Undertaker's Pin",
+  "category": "up_head",
+  "reviewed": true,
+  "continuation": 2116,
+  "files": [
+   15947,
+   15948
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-up/undertakers-pin-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.98
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.98
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.8,
+    "maxCm": 1.7
+   },
+   "receiver": {
+    "meanCm": 0.3,
+    "maxCm": 1
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    -21,
+    40
+   ],
+   "receiver": [
+    0,
+    -1,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1491,
+  "name": "Armbar 02",
+  "category": "up_head",
+  "reviewed": true,
+  "continuation": 68,
+  "files": [
+   15739,
+   15740
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-up/armbar-01-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0.21,
+    0,
+    0.24
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0.21,
+    0,
+    0.24
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 3.5,
+    "maxCm": 7.7
+   },
+   "receiver": {
+    "meanCm": 2.6,
+    "maxCm": 5.4
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -37,
+    -66,
+    67
+   ],
+   "receiver": [
+    0,
+    -3,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1492,
+  "name": "Choke Hold",
+  "category": "up_head",
+  "reviewed": true,
+  "continuation": 1493,
+  "files": [
+   15861,
+   15862
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-up/choke-hold-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    -0.01,
+    0,
+    1
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    -0.01,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 2.1,
+    "maxCm": 4.9
+   },
+   "receiver": {
+    "meanCm": 1.2,
+    "maxCm": 4.3
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -38,
+    -23,
+    98
+   ],
+   "receiver": [
+    0,
+    -4,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1494,
+  "name": "Clutching Punch",
+  "category": "up_head",
+  "reviewed": false,
+  "continuation": 1495,
+  "files": [
+   15891,
+   15892
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-up/clutching-punch-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 3.2,
+    "maxCm": 8.9
+   },
+   "receiver": {
+    "meanCm": 1.9,
+    "maxCm": 4.9
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    -12,
+    -23,
+    119
+   ],
+   "receiver": [
+    0,
+    -3,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1500,
+  "name": "Eye Gouge",
+  "category": "up_head",
+  "reviewed": false,
+  "continuation": 1501,
+  "files": [
+   15901,
+   15902
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-up/eye-gouge-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 0.5,
+    "maxCm": 1.4
+   },
+   "receiver": {
+    "meanCm": 2,
+    "maxCm": 6.5
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    0,
+    -17,
+    52
+   ],
+   "receiver": [
+    0,
+    -3,
+    -10
+   ]
+  }
+ },
+ {
+  "record": 1504,
+  "name": "Head Pound",
+  "category": "up_head",
+  "reviewed": true,
+  "continuation": 1505,
+  "files": [
+   15911,
+   15912
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-up/head-pound-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.99
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    0.99
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 3,
+    "maxCm": 4.8
+   },
+   "receiver": {
+    "meanCm": 3.2,
+    "maxCm": 6.5
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    46,
+    -26,
+    107
+   ],
+   "receiver": [
+    -2,
+    -4,
+    1
+   ]
+  }
+ },
+ {
+  "record": 1506,
+  "name": "Mounted Position Punching",
+  "category": "up_head",
+  "reviewed": false,
+  "continuation": 1507,
+  "files": [
+   15871,
+   15872
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-up/mounted-position-punching-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 5.3,
+    "maxCm": 13.8
+   },
+   "receiver": {
+    "meanCm": 1.4,
+    "maxCm": 2.8
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    6,
+    -29,
+    111
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ {
+  "record": 1518,
+  "name": "Venis Grind and Punch",
+  "category": "up_head",
+  "reviewed": false,
+  "continuation": 1507,
+  "files": [
+   15871,
+   15872
+  ],
+  "receiverPath": "assets/animations/moves/ground/upper-body/facing-up/mounted-position-punching-part-2-target.glb",
+  "currentPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0,
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "status": "hypothesis"
+  },
+  "part1Placement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "part1EndTurns": {
+   "actor": 0,
+   "receiver": 0
+  },
+  "derivedContinuationPlacement": {
+   "translation_m": [
+    0,
+    0,
+    1
+   ],
+   "yaw_degrees": 0
+  },
+  "rulePoseJumpCm": {
+   "actor": {
+    "meanCm": 5.3,
+    "maxCm": 13.8
+   },
+   "receiver": {
+    "meanCm": 1.9,
+    "maxCm": 4.2
+   }
+  },
+  "part1PelvisTravelCm": {
+   "actor": [
+    6,
+    -29,
+    111
+   ],
+   "receiver": [
+    0,
+    0,
+    0
+   ]
+  }
+ }
+]

@@ -125,4 +125,18 @@ defineEmits<{
     padding-inline: 0.65rem;
   }
 }
+
+@media (max-width: 440px) {
+  .cfg-crumb--blue {
+    margin-left: 0.45rem;
+    font-size: 1.35rem;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .cfg-header :deep(.game-bar--back) {
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+  }
+}
 </style>

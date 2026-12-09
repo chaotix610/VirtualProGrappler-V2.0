@@ -1,0 +1,701 @@
+{
+ "note": "Preliminary: rollover (54/55) and pin-cover step 1 (68/69) pairs scored at the ground categories' placements and at side placements (yaw 90/270, 0.4-0.8 m). Score as in mesh_results.json; contact part arms->any for rollovers, body->body for covers (covers lie on the receiver, so core overlap is expected and the score is not meaningful for them).",
+ "pairs": {
+  "S12358": {
+   "down_head": {
+    "score": [
+     1,
+     13,
+     5,
+     11,
+     0
+    ],
+    "placement": [
+     180,
+     0,
+     1.3
+    ]
+   },
+   "down_feet": {
+    "score": [
+     -30,
+     2,
+     0,
+     16,
+     0
+    ],
+    "placement": [
+     0,
+     0,
+     1.4
+    ]
+   },
+   "side90": {
+    "score": [
+     40,
+     16,
+     14,
+     2,
+     0
+    ],
+    "placement": [
+     90,
+     0,
+     0.6
+    ]
+   },
+   "side270": {
+    "score": [
+     11,
+     15,
+     7,
+     9,
+     0
+    ],
+    "placement": [
+     270,
+     0,
+     0.5
+    ]
+   }
+  },
+  "S12360": {
+   "down_head": {
+    "score": [
+     -4,
+     12,
+     6,
+     14,
+     0
+    ],
+    "placement": [
+     180,
+     0,
+     1.3
+    ]
+   },
+   "down_feet": {
+    "score": [
+     -34,
+     2,
+     1,
+     19,
+     0
+    ],
+    "placement": [
+     0,
+     0,
+     1.4
+    ]
+   },
+   "side90": {
+    "score": [
+     49,
+     9,
+     20,
+     0,
+     0
+    ],
+    "placement": [
+     90,
+     0,
+     0.5
+    ]
+   },
+   "side270": {
+    "score": [
+     18,
+     6,
+     13,
+     7,
+     0
+    ],
+    "placement": [
+     270,
+     0,
+     0.4
+    ]
+   }
+  },
+  "S12362": {
+   "down_head": {
+    "score": [
+     -16,
+     12,
+     3,
+     17,
+     0
+    ],
+    "placement": [
+     180,
+     0,
+     1.3
+    ]
+   },
+   "down_feet": {
+    "score": [
+     5,
+     13,
+     8,
+     12,
+     0
+    ],
+    "placement": [
+     0,
+     0,
+     1.4
+    ]
+   },
+   "side90": {
+    "score": [
+     34,
+     10,
+     16,
+     4,
+     0
+    ],
+    "placement": [
+     90,
+     0,
+     0.4
+    ]
+   },
+   "side270": {
+    "score": [
+     25,
+     9,
+     14,
+     6,
+     0
+    ],
+    "placement": [
+     270,
+     0,
+     0.4
+    ]
+   }
+  },
+  "S12364": {
+   "down_head": {
+    "score": [
+     -9,
+     11,
+     4,
+     14,
+     0
+    ],
+    "placement": [
+     180,
+     0,
+     1.3
+    ]
+   },
+   "down_feet": {
+    "score": [
+     -11,
+     9,
+     4,
+     14,
+     0
+    ],
+    "placement": [
+     0,
+     0,
+     1.4
+    ]
+   },
+   "side90": {
+    "score": [
+     34,
+     14,
+     14,
+     4,
+     0
+    ],
+    "placement": [
+     90,
+     0,
+     0.6
+    ]
+   },
+   "side270": {
+    "score": [
+     32,
+     8,
+     15,
+     3,
+     0
+    ],
+    "placement": [
+     270,
+     0,
+     0.4
+    ]
+   }
+  },
+  "S12366": {
+   "up_head": {
+    "score": [
+     8,
+     8,
+     5,
+     5,
+     0
+    ],
+    "placement": [
+     0,
+     0,
+     1.0
+    ]
+   },
+   "up_feet": {
+    "score": [
+     -20,
+     0,
+     0,
+     10,
+     0
+    ],
+    "placement": [
+     180,
+     0,
+     1.5
+    ]
+   },
+   "side90": {
+    "score": [
+     10,
+     18,
+     3,
+     7,
+     0
+    ],
+    "placement": [
+     90,
+     0,
+     0.6
+    ]
+   },
+   "side270": {
+    "score": [
+     24,
+     16,
+     7,
+     3,
+     0
+    ],
+    "placement": [
+     270,
+     0,
+     0.6
+    ]
+   }
+  },
+  "S12368": {
+   "up_head": {
+    "score": [
+     27,
+     14,
+     11,
+     3,
+     1
+    ],
+    "placement": [
+     0,
+     0,
+     1.0
+    ]
+   },
+   "up_feet": {
+    "score": [
+     -28,
+     0,
+     0,
+     14,
+     0
+    ],
+    "placement": [
+     180,
+     0,
+     1.5
+    ]
+   },
+   "side90": {
+    "score": [
+     26,
+     14,
+     10,
+     4,
+     0
+    ],
+    "placement": [
+     90,
+     0,
+     0.7
+    ]
+   },
+   "side270": {
+    "score": [
+     41,
+     13,
+     14,
+     0,
+     0
+    ],
+    "placement": [
+     270,
+     0,
+     0.7
+    ]
+   }
+  },
+  "S12370": {
+   "up_head": {
+    "score": [
+     -4,
+     6,
+     3,
+     8,
+     0
+    ],
+    "placement": [
+     0,
+     0,
+     1.0
+    ]
+   },
+   "up_feet": {
+    "score": [
+     13,
+     11,
+     6,
+     5,
+     0
+    ],
+    "placement": [
+     180,
+     0,
+     1.5
+    ]
+   },
+   "side90": {
+    "score": [
+     15,
+     13,
+     6,
+     5,
+     0
+    ],
+    "placement": [
+     90,
+     0,
+     0.5
+    ]
+   },
+   "side270": {
+    "score": [
+     17,
+     15,
+     6,
+     5,
+     0
+    ],
+    "placement": [
+     270,
+     0,
+     0.5
+    ]
+   }
+  },
+  "S12372": {
+   "up_head": {
+    "score": [
+     43,
+     13,
+     17,
+     2,
+     0
+    ],
+    "placement": [
+     0,
+     0,
+     1.0
+    ]
+   },
+   "up_feet": {
+    "score": [
+     -31,
+     7,
+     0,
+     19,
+     0
+    ],
+    "placement": [
+     180,
+     0,
+     1.5
+    ]
+   },
+   "side90": {
+    "score": [
+     47,
+     13,
+     18,
+     1,
+     0
+    ],
+    "placement": [
+     90,
+     0,
+     0.5
+    ]
+   },
+   "side270": {
+    "score": [
+     29,
+     15,
+     13,
+     6,
+     0
+    ],
+    "placement": [
+     270,
+     0,
+     0.6
+    ]
+   }
+  },
+  "S12256": {
+   "up_head": {
+    "score": [
+     -22,
+     11,
+     0,
+     0,
+     11
+    ],
+    "placement": [
+     0,
+     0,
+     1.0
+    ]
+   },
+   "up_feet": {
+    "score": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "placement": [
+     180,
+     0,
+     1.5
+    ]
+   },
+   "side90": {
+    "score": [
+     -20,
+     10,
+     0,
+     0,
+     10
+    ],
+    "placement": [
+     90,
+     0,
+     0.6
+    ]
+   },
+   "side270": {
+    "score": [
+     -22,
+     11,
+     0,
+     0,
+     11
+    ],
+    "placement": [
+     270,
+     0,
+     0.6
+    ]
+   }
+  },
+  "S12266": {
+   "up_head": {
+    "score": [
+     -24,
+     12,
+     0,
+     0,
+     12
+    ],
+    "placement": [
+     0,
+     0,
+     1.0
+    ]
+   },
+   "up_feet": {
+    "score": [
+     -15,
+     0,
+     0,
+     0,
+     5
+    ],
+    "placement": [
+     180,
+     0,
+     1.5
+    ]
+   },
+   "side90": {
+    "score": [
+     -16,
+     8,
+     0,
+     0,
+     8
+    ],
+    "placement": [
+     90,
+     0,
+     0.8
+    ]
+   },
+   "side270": {
+    "score": [
+     -14,
+     7,
+     0,
+     0,
+     7
+    ],
+    "placement": [
+     270,
+     0,
+     0.4
+    ]
+   }
+  },
+  "S12276": {
+   "up_head": {
+    "score": [
+     -18,
+     0,
+     0,
+     9,
+     0
+    ],
+    "placement": [
+     0,
+     0,
+     1.0
+    ]
+   },
+   "up_feet": {
+    "score": [
+     2,
+     6,
+     8,
+     1,
+     6
+    ],
+    "placement": [
+     180,
+     0,
+     1.5
+    ]
+   },
+   "side90": {
+    "score": [
+     -18,
+     0,
+     0,
+     9,
+     0
+    ],
+    "placement": [
+     90,
+     0,
+     0.4
+    ]
+   },
+   "side270": {
+    "score": [
+     -2,
+     0,
+     4,
+     5,
+     0
+    ],
+    "placement": [
+     270,
+     0,
+     0.8
+    ]
+   }
+  },
+  "S12286": {
+   "up_head": {
+    "score": [
+     -44,
+     16,
+     0,
+     6,
+     16
+    ],
+    "placement": [
+     0,
+     0,
+     1.0
+    ]
+   },
+   "up_feet": {
+    "score": [
+     -35,
+     0,
+     1,
+     5,
+     9
+    ],
+    "placement": [
+     180,
+     0,
+     1.5
+    ]
+   },
+   "side90": {
+    "score": [
+     -34,
+     11,
+     0,
+     6,
+     11
+    ],
+    "placement": [
+     90,
+     0,
+     0.4
+    ]
+   },
+   "side270": {
+    "score": [
+     -14,
+     13,
+     6,
+     0,
+     13
+    ],
+    "placement": [
+     270,
+     0,
+     0.8
+    ]
+   }
+  }
+ }
+}

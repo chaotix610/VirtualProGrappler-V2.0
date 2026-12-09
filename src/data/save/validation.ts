@@ -213,6 +213,14 @@ export function validateWorkspace(value: unknown): asserts value is Workspace {
   if (!ids.has(workspace.activeSaveId)) throw new Error("Selected save does not exist.");
 }
 
+/** Check the structurally validated save against the current combat catalog during restore. */
+export async function validateRestoredWrestlers(save: SaveRecord): Promise<void> {
+  if (!save.wrestlers.length && !save.bundledWrestlerEdits.length) return;
+  const { validateWrestlerCatalog } = await import("./wrestlers");
+  for (const wrestler of save.wrestlers) validateWrestlerCatalog(wrestler);
+  for (const edit of save.bundledWrestlerEdits) validateWrestlerCatalog(edit);
+}
+
 /** Only for migration: the frozen shape local databases held before imported images. */
 export function validateWorkspaceV1(value: unknown): void {
   schema(workspaceV1Validator, value, "Local save data (v1)");

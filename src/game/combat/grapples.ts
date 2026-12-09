@@ -21,6 +21,7 @@ import type { Match } from "./Match";
 import type { PairedMoves } from "./pairedMoves";
 import type { StateRegistry } from "./stateRegistry";
 import type { Wrestler } from "./Wrestler";
+import type { MotionUpdate } from "./Engagement";
 import { STATE } from "./types";
 
 export type HoldBits = Engagement["hold"];
@@ -34,20 +35,35 @@ export interface LockupSetup {
   /** Each member is positioned in his own turn; progress is 1..6 during positioning. */
   readonly position: (member: Wrestler, pair: Engagement, progress: number, match: Match) => void;
   readonly onEnter?: () => void;
+  /** Captured ring corner c0..c3 when anchored in a true corner lock-up. */
+  readonly corner?: number | null;
 }
-export interface LockupRelease {
-  readonly actor: ReleasePlayback;
-  readonly receiver: ReleasePlayback;
-  readonly rebaseStance?: boolean;
+export interface LockupClimb {
+  readonly actor: LockupPlayback;
+  readonly receiver: LockupPlayback;
 }
+export type LockupRelease =
+  | {
+    readonly immediate?: false;
+    readonly actor: ReleasePlayback;
+    readonly receiver: ReleasePlayback;
+    readonly rebaseStance?: boolean;
+  }
+  | {
+    readonly immediate: true;
+    readonly actorState: number;
+    readonly receiverState: number;
+    readonly rebaseStance?: boolean;
+  };
 /**
  * CPU-SPEC M10-03: the public lock-up phase and visible pair variation. It
  * deliberately omits the pick timer, pending move and reversal flags.
  */
 export interface LockupPhaseSnapshot {
-  readonly phase: "positioning" | "picking" | "releasing";
+  readonly phase: "positioning" | "picking" | "setup" | "releasing";
   /** Completed positioning updates (1..6), 6 once picking. */
   readonly positionAge: number;
+  readonly corner?: number | null;
   readonly variant: {
     readonly strong: boolean;
     readonly back: boolean;
@@ -77,6 +93,8 @@ export interface GrappleOptions {
   readonly reversedMove: (pair: Engagement, choice: LockupMoveChoice, match: Match) => (() => void) | false | null;
   /** A loading pick stays latched, with its reversal roll and pick timer held. */
   readonly moveResources?: (pair: Engagement, choice: LockupMoveChoice, attack: AttackMove) => "loading" | GrappleGap | null;
+  /** Optional committed setup/climb phase inside 81/82 before launching 85/86 (Package K). */
+  readonly moveSetup?: (pair: Engagement, choice: LockupMoveChoice, attack: AttackMove) => LockupClimb | null;
   readonly option: (pair: Engagement, pick: Extract<LockupPick, {kind:"option"}>, match: Match) => (() => void) | null;
   /** MOVEMENT §3.7 stand-in: a shared translation at the attacker's walking speed. */
   readonly walkDelta: (pair: Engagement, match: Match) => Vec2 | null;
@@ -86,7 +104,7 @@ export interface GrappleOptions {
   readonly groundGrapple?: (actor: Wrestler, target: Wrestler, match: Match) => boolean;
   readonly ringsideGrab?: (actor: Wrestler, contact: GrabContact, match: Match) => boolean;
   readonly missing: (w: Wrestler, gap: GrappleGap, match: Match) => void;
-  readonly afterUpdate?: (w: Wrestler, match: Match) => void;
+  readonly afterUpdate?: MotionUpdate;
 }
 
 interface Grab {
@@ -99,8 +117,12 @@ interface Lockup {
   readonly setup: LockupSetup;
   readonly createdAt: number;
   positionAge: number;
-  phase: "positioning" | "picking" | "releasing";
+  phase: "positioning" | "picking" | "setup" | "releasing";
   pendingChoice: LockupMoveChoice | null;
+  setupStartedAt: number;
+  setupDone: [boolean, boolean];
+  setupAction: (() => void) | null;
+  immediateRelease: { readonly actorState: number; readonly receiverState: number; readonly rebaseStance: boolean } | null;
   releaseDone: [boolean, boolean];
   releaseFollowThrough: [number | undefined, number | undefined];
   rebaseStance: boolean;
@@ -126,14 +148,17 @@ export class Grapples {
       this.assertReady(w);
       this.grabs.set(w,{specialAtGrab:options.special(w),strong:null,windowAt:null,contactPending:false});
       m.setState(w,80,1);
-    },update:(w,m)=>{this.grab(w,m);options.afterUpdate?.(w,m);},exit:w=>{this.grabs.delete(w);this.gaps.delete(w);}});
+    },update:(w,m)=>{
+      this.grab(w,m);
+      options.afterUpdate?.(w,m,w.engagement ? "sides" : undefined);
+    },exit:w=>{this.grabs.delete(w);this.gaps.delete(w);}});
     for(const [id,name] of [[81,"lock-up attacker"],[82,"lock-up defender"]] as const) {
       options.states.define({id,name,parent:"Engaged.LockUp",paired:true,enter:w=>{
         const prepared=this.prepared.get(w);
         if(!prepared)throw new Error("Enter lock-ups through Grapples.prepareLockup");
         this.play(w,w===prepared.actor?prepared.setup.actor:prepared.setup.receiver);
         this.prepared.delete(w);
-      },update:(w,m)=>{this.locked(w,m);options.afterUpdate?.(w,m);},exit:w=>{this.gaps.delete(w);}});
+      },update:(w,m)=>this.locked(w,m),exit:w=>{this.gaps.delete(w);}});
     }
     for(const [id,name] of [[85,"performing a move"],[86,"receiving a move"]] as const) {
       options.states.define({id,name,parent:"Engaged.Move",paired:true,enter:w=>options.moves.enter(w),update:(w,m)=>{
@@ -158,6 +183,7 @@ export class Grapples {
     return Object.freeze({
       phase: lock.phase,
       positionAge: lock.positionAge,
+      corner: pair.corner,
       variant: Object.freeze({strong,back,turnbuckle,defenderOnApron,attackerOnApron}),
     });
   }
@@ -186,9 +212,11 @@ export class Grapples {
       const pair=match.pair("lockup",actor,81,receiver,82,existing);
       Object.assign(pair.hold,hold);
       Object.assign(pair.reversal,{rolled:false,reversed:false,frontPending:false,swapDone:false});
+      pair.corner=setup.corner??null;
       pair.move=null;pair.pickTimer=lockupPickDuration(hold.strong,this.options.special(receiver));
       const alreadyUpdated=[actor,receiver].some(w=>this.processedAt.get(w)===match.tick || this.options.moves.hasUpdated(w,match.tick));
       this.locks.set(pair,{setup,createdAt:alreadyUpdated?match.tick:-1,positionAge:0,phase:"positioning",pendingChoice:null,
+        setupStartedAt:-1,setupDone:[false,false],setupAction:null,immediateRelease:null,
         releaseDone:[false,false],releaseFollowThrough:[undefined,undefined],rebaseStance:false,walk:{x:0,z:0},walkTick:-1});
       setup.onEnter?.();
       actor.body!.commitPose(true);
@@ -256,8 +284,20 @@ export class Grapples {
     if(!lock)throw new Error("Missing lock-up clock");
     const actor=w===pair.actor,index=actor?0:1;
     if(lock.phase==="releasing") {
-      if(!lock.releaseDone[index] && this.advance(w)) {
-        const body=w.body!, clip=body.animation!.clip;
+      const body=w.body!;
+      if(lock.immediateRelease) {
+        body.previousPosition={...body.position};body.previousYaw=body.yaw;
+        if(!actor)this.finishImmediateRelease(pair,lock,match);
+        return;
+      }
+      if(lock.releaseDone[index]) {
+        body.previousPosition={...body.position};body.previousYaw=body.yaw;
+      }
+      const ended=!lock.releaseDone[index] && this.advance(w);
+      const anchored=pair.hold.turnbuckle || pair.hold.attackerOnApron || pair.hold.defenderOnApron;
+      this.options.afterUpdate?.(w,match,anchored ? "sides" : "shared");
+      if(ended) {
+        const clip=body.animation!.clip;
         const continuation=lock.releaseFollowThrough[index];
         if(continuation!==undefined) {
           lock.releaseFollowThrough[index]=undefined;
@@ -268,12 +308,25 @@ export class Grapples {
           w.frame=0;
         } else {
           lock.releaseDone[index]=true;
-          if(!lock.rebaseStance)body.yaw+=clip.endTurn;
-          body.loc.applyCode(clip.locationCode??0,body.position);w.setEndPosture(clip.endCode);
         }
       }
       // Finish on the receiver's turn so both members enter 48 before either advances it.
       if(!actor && lock.releaseDone[0] && lock.releaseDone[1])this.finishRelease(pair,lock,match);
+      return;
+    }
+    if(lock.phase==="setup") {
+      const body=w.body!;
+      if(match.tick===lock.setupStartedAt || lock.setupDone[index]) {
+        body.previousPosition={...body.position};body.previousYaw=body.yaw;
+      } else if(this.advance(w)) {
+        lock.setupDone[index]=true;
+      }
+      this.options.afterUpdate?.(w,match,"sides");
+      if(!actor && lock.setupDone[0] && lock.setupDone[1]) {
+        const start=lock.setupAction!;
+        lock.setupAction=null;
+        start();
+      }
       return;
     }
     if(!actor) {
@@ -285,6 +338,7 @@ export class Grapples {
       if(actor)lock.positionAge++;
       this.advance(w);
       lock.setup.position(w,pair,lock.positionAge,match);
+      this.options.afterUpdate?.(w,match,"sides");
       if(!actor && lock.positionAge===6)lock.phase="picking";
       return;
     }
@@ -300,7 +354,7 @@ export class Grapples {
         action();return;
       }
       if(pick.kind==="move") {
-        const action=this.prepareMove(pair,pick.choice,match);
+        const action=this.prepareMove(pair,lock,pick.choice,match);
         if(action==="loading"){lock.pendingChoice=pick.choice;return;}
         lock.pendingChoice=null;
         if(action){action();return;}
@@ -318,9 +372,10 @@ export class Grapples {
     }
     this.advance(w);
     if(lock.walkTick===match.tick){w.body!.position.x+=lock.walk.x;w.body!.position.z+=lock.walk.z;}
+    this.options.afterUpdate?.(w,match,"sides");
   }
 
-  private prepareMove(pair: Engagement, choice: LockupMoveChoice, match: Match): (() => void) | "loading" | null {
+  private prepareMove(pair: Engagement, lock: Lockup, choice: LockupMoveChoice, match: Match): (() => void) | "loading" | null {
     const lookup=(slot:number)=>choice.owner.moveset?.capabilities.has(slot)?availableAttack(choice.owner.moveset,slot,this.options.catalog):null;
     let move=lookup(choice.slot);if(!move)return null;
     if(pair.receiver.profile?.weightClass===0x1000 && !move.record.worksOnGiant) {
@@ -340,23 +395,64 @@ export class Grapples {
     const resourceGap=this.options.moveResources?.(pair,selected,move);
     if(resourceGap==="loading")return resourceGap;
     if(resourceGap){this.missing(pair.actor,resourceGap,match);return null;}
+    let startMove: (() => void) | null = null;
     if(pair.reversal.reversed && move.record.reversible) {
       const action=this.options.reversedMove(pair,selected,match);
       if(action===null){this.missing(pair.actor,"lock-up reversal",match);return null;}
-      if(action)return action;
+      if(action)startMove=action;
     }
-    const start=this.options.moves.prepare(choice.owner,move.slot,pair.actor,pair.receiver,match,85,86,pair,"move");
-    return ()=>{pair.reversal.reversed=false;start();};
+    if(!startMove) {
+      const start=this.options.moves.prepare(choice.owner,move.slot,pair.actor,pair.receiver,match,85,86,pair,"move");
+      startMove=()=>{pair.reversal.reversed=false;start();};
+    }
+    const setupClimb=this.options.moveSetup?.(pair,selected,move) ?? null;
+    if(setupClimb) {
+      if(setupClimb.actor.loop || setupClimb.receiver.loop)throw new Error("Lock-up setup clips must finish");
+      this.player(setupClimb.actor);this.player(setupClimb.receiver);
+      const launch=startMove;
+      return ()=>this.beginSetup(pair,lock,setupClimb,launch,match);
+    }
+    return startMove;
+  }
+
+  private beginSetup(pair: Engagement, lock: Lockup, climb: LockupClimb, action: () => void, match: Match): void {
+    lock.phase="setup";
+    lock.setupStartedAt=match.tick;
+    lock.setupDone=[false,false];
+    lock.setupAction=action;
+    for(const [w,playback] of [[pair.actor,climb.actor],[pair.receiver,climb.receiver]] as const) {
+      this.play(w,playback);
+      match.setState(w,w.state,3);
+      w.body!.previousPosition={...w.body!.position};
+      w.body!.previousYaw=w.body!.yaw;
+      w.body!.commitPose(true);
+    }
+    this.options.afterUpdate?.(pair.actor,match,"sides");
+    this.gaps.delete(pair.actor);
   }
 
   private beginRelease(pair: Engagement, lock: Lockup, match: Match): void {
     const plan=this.options.release(pair,match);
     if(!plan){this.missing(pair.actor,"lock-up release",match);return;}
+    if(plan.immediate) {
+      lock.phase="releasing";
+      lock.pendingChoice=null;
+      lock.immediateRelease={actorState:plan.actorState,receiverState:plan.receiverState,rebaseStance:plan.rebaseStance??true};
+      lock.releaseDone=[true,true];
+      pair.pickTimer=0;
+      Object.assign(pair.reversal,{rolled:false,reversed:false,frontPending:false,swapDone:false});
+      pair.actor.body!.previousPosition={...pair.actor.body!.position};
+      pair.actor.body!.previousYaw=pair.actor.body!.yaw;
+      this.options.afterUpdate?.(pair.actor,match,"sides");
+      this.gaps.delete(pair.actor);
+      return;
+    }
     if(plan.actor.loop || plan.receiver.loop)throw new Error("Lock-up release clips must finish");
     this.player(plan.actor);this.player(plan.receiver);
     lock.releaseFollowThrough=[plan.actor.followThrough,plan.receiver.followThrough];
     for(const file of lock.releaseFollowThrough)if(file!==undefined)this.options.clips.get(file);
     lock.phase="releasing";
+    lock.immediateRelease=null;
     lock.rebaseStance=plan.rebaseStance??false;
     for(const [w,playback] of [[pair.actor,plan.actor],[pair.receiver,plan.receiver]] as const) {
       this.play(w,playback);match.setState(w,w.state,2);
@@ -364,14 +460,43 @@ export class Grapples {
     this.gaps.delete(pair.actor);
   }
 
+  private finishImmediateRelease(pair: Engagement, lock: Lockup, match: Match): void {
+    const plan=lock.immediateRelease!;
+    lock.immediateRelease=null;
+    const bodies=[pair.actor.body!,pair.receiver.body!];
+    const endpoints=plan.rebaseStance ? bodies.map(body=>body.pelvis) : [];
+    for(const w of [pair.actor,pair.receiver]) {
+      const body=w.body!;
+      body.loc.applyCode(1,body.position);
+      w.setEndPosture(1);
+    }
+    pair.pickTimer=0;
+    pair.move=null;
+    pair.hold.specialRequested=false;
+    Object.assign(pair.reversal,{rolled:false,reversed:false,frontPending:false,swapDone:false});
+    match.release(pair,plan.actorState,plan.receiverState);
+    if(!plan.rebaseStance)return;
+    bodies.forEach((body,index)=>{
+      body.rebasePelvis(endpoints[index]);
+      body.previousPosition={...body.position};
+      body.previousYaw=body.yaw;
+      body.commitPose(true);
+    });
+  }
+
   private finishRelease(pair: Engagement, lock: Lockup, match: Match): void {
-    if(!lock.rebaseStance){match.release(pair,48,48);return;}
     // UNVERIFIED: back-corner-counter-packet §7.2, 7.9. Carry the final
     // world pelvis into the new stance origin when applying the authored turn.
     const bodies=[pair.actor.body!,pair.receiver.body!];
-    const endpoints=bodies.map(body=>body.pelvis);
+    for(const w of [pair.actor,pair.receiver]) {
+      const body=w.body!, clip=body.animation!.clip;
+      body.loc.applyCode(clip.locationCode??0,body.position);
+      w.setEndPosture(clip.endCode);
+    }
+    const endpoints=lock.rebaseStance ? bodies.map(body=>body.pelvis) : [];
     for(const body of bodies)body.yaw+=body.animation!.clip.endTurn;
     match.release(pair,48,48);
+    if(!lock.rebaseStance)return;
     bodies.forEach((body,index)=>{
       body.rebasePelvis(endpoints[index]);
       body.previousPosition={...body.position};

@@ -14,6 +14,19 @@ async function startCountOutMatch(page: Page) {
   // The visible bell transition lets P1 leave just after input is rearmed.
   await page.getByRole("combobox", { name: "Pre-Bell Intro" }).selectOption({ label: "30 ticks" });
   await page.getByRole("combobox", { name: "P2 CPU Difficulty" }).selectOption({ label: "Easy" });
+  await page.evaluate(() => {
+    // Keep the CPU's opening repeatable while exercising live inputs and
+    // assigning each result its ordinary browser-generated run ID.
+    const random = crypto.getRandomValues.bind(crypto);
+    crypto.getRandomValues = values => {
+      if (values instanceof Uint32Array && values.length === 2) {
+        values.set([0, 42]);
+        crypto.getRandomValues = random;
+        return values;
+      }
+      return random(values);
+    };
+  });
   await button(page, "Start Match").click();
   await expectRunning(page);
   await expect(page.getByLabel("Match clock").locator(".official-label")).toHaveText("Time");

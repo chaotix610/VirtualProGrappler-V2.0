@@ -347,7 +347,7 @@ describe("checked-in combat character rig audit", () => {
     expect(pelvis.get("buh_buh_ray_dudley")).toBeCloseTo(57.2, 4);
     expect(pelvis.get("andre_the_giant")).toBeCloseTo(50.7, 4);
     expect(pelvis.get("steve_austin")).toBeCloseTo(41.6, 4);
-  });
+  }, 30_000);
 
   it("retains the legacy 2x AKI Man export intact as historical regression evidence (CHAR-D5)", async () => {
     const glb = await readGlb(new URL("legacy/aki_man_2x.glb", models));

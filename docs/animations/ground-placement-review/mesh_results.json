@@ -1,0 +1,2771 @@
+{
+ "generated_by": "docs/animations/ground-placement-review/scripts/blender_ground.py (Blender 5.0.1, MCP add-on 1.8)",
+ "method": "Skinned meshes evaluated per baked sample at identity placement, the target transformed per candidate (engine metres, receiver relative to actor). score = contact + 2*supported - 2*unsupported - 3*core frames; contact = an actor part_used face intersecting a target part_hit face; supported = every target bone lifted >20 cm above its frame-0 height touches some actor face; core = pelvis/abdomen/upper-body/neck/head faces of both intersect. depth = sampled vertices (every 3rd) more than 5 cm inside the other mesh: (total, worst frame count, worst frame, frames with any). Long clips sampled every 2nd/4th/8th frame (frames_used).",
+ "categories": {
+  "up_head": {
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.0
+    ],
+    "yaw_degrees": 0
+   },
+   "reversal_placement": {
+    "translation_m": [
+     0.0,
+     0,
+     -1.0
+    ],
+    "yaw_degrees": 0
+   },
+   "moves": [
+    "R1491",
+    "R1504",
+    "R1492",
+    "R2112",
+    "R2115"
+   ],
+   "reversal": "R1528"
+  },
+  "down_head": {
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.3
+    ],
+    "yaw_degrees": 180
+   },
+   "reversal_placement": {
+    "translation_m": [
+     0.0,
+     0,
+     1.3
+    ],
+    "yaw_degrees": 180
+   },
+   "moves": [
+    "R1526",
+    "R1519"
+   ],
+   "reversal": "R1529"
+  },
+  "up_feet": {
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.5
+    ],
+    "yaw_degrees": 180
+   },
+   "reversal_placement": {
+    "translation_m": [
+     0.0,
+     0,
+     1.5
+    ],
+    "yaw_degrees": 180
+   },
+   "moves": [
+    "R1536",
+    "R1543",
+    "R1538",
+    "R1534"
+   ],
+   "reversal": "R1566"
+  },
+  "down_feet": {
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.4
+    ],
+    "yaw_degrees": 0
+   },
+   "reversal_placement": {
+    "translation_m": [
+     0.0,
+     0,
+     -1.4
+    ],
+    "yaw_degrees": 0
+   },
+   "moves": [
+    "R1564",
+    "R1558"
+   ],
+   "reversal": "R1567"
+  },
+  "sit_head": {
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.9
+    ],
+    "yaw_degrees": 0
+   },
+   "reversal_placement": {
+    "translation_m": [
+     0.0,
+     0,
+     -0.9
+    ],
+    "yaw_degrees": 0
+   },
+   "moves": [
+    "R1580"
+   ],
+   "reversal": "R1590"
+  },
+  "sit_feet": {
+   "placement": {
+    "translation_m": [
+     0.2,
+     0,
+     0.6
+    ],
+    "yaw_degrees": 180
+   },
+   "reversal_placement": {
+    "translation_m": [
+     0.2,
+     0,
+     0.6
+    ],
+    "yaw_degrees": 180
+   },
+   "moves": [
+    "R2006"
+   ],
+   "reversal": "R2007"
+  },
+  "kneel_head": {
+   "placement": {
+    "translation_m": [
+     -0.2,
+     0,
+     1.2
+    ],
+    "yaw_degrees": 180
+   },
+   "reversal_placement": {
+    "translation_m": [
+     -0.2,
+     0,
+     1.2
+    ],
+    "yaw_degrees": 180
+   },
+   "moves": [
+    "R1586",
+    "R1584"
+   ],
+   "reversal": "R1591"
+  },
+  "kneel_feet": {
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.0
+    ],
+    "yaw_degrees": 0
+   },
+   "reversal_placement": {
+    "translation_m": [
+     0.0,
+     0,
+     -1.0
+    ],
+    "yaw_degrees": 0
+   },
+   "moves": [
+    "R2008"
+   ],
+   "reversal": "R2009"
+  }
+ },
+ "records": {
+  "R1491": {
+   "category": "up_head",
+   "role": "move",
+   "part_used": "arms",
+   "part_hit": "arms",
+   "frames_used": 38,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.0
+    ],
+    "yaw_degrees": 0
+   },
+   "score": [
+    63,
+    25,
+    28,
+    3,
+    4
+   ],
+   "depth": [
+    316,
+    22,
+    74,
+    37
+   ],
+   "frame0_depth": 7,
+   "contact_frames": [
+    [
+     26,
+     74
+    ]
+   ],
+   "core_frames": [
+    [
+     68,
+     74
+    ]
+   ],
+   "top_bone_pairs": [
+    [
+     "left-upper-leg>right-upper-arm",
+     940
+    ],
+    [
+     "right-upper-leg>right-upper-leg",
+     809
+    ],
+    [
+     "left-lower-leg>upper-body",
+     793
+    ],
+    [
+     "right-lower-leg>left-upper-leg",
+     719
+    ],
+    [
+     "left-foot>left-upper-arm",
+     510
+    ],
+    [
+     "left-lower-leg>left-upper-arm",
+     425
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -46,
+     0,
+     4,
+     27,
+     0
+    ],
+    "depth": [
+     127,
+     21,
+     10,
+     29
+    ],
+    "frame0_depth": 6
+   }
+  },
+  "R1504": {
+   "category": "up_head",
+   "role": "move",
+   "part_used": "arms",
+   "part_hit": "head",
+   "frames_used": 27,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.0
+    ],
+    "yaw_degrees": 0
+   },
+   "score": [
+    45,
+    11,
+    20,
+    3,
+    0
+   ],
+   "depth": [
+    408,
+    40,
+    23,
+    23
+   ],
+   "frame0_depth": 2,
+   "contact_frames": [
+    [
+     12,
+     22
+    ]
+   ],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "right-hand>upper-body",
+     326
+    ],
+    [
+     "left-forearm>left-forearm",
+     310
+    ],
+    [
+     "right-fingers>upper-body",
+     238
+    ],
+    [
+     "left-foot>left-upper-arm",
+     175
+    ],
+    [
+     "left-forearm>left-hand",
+     159
+    ],
+    [
+     "left-forearm>lower-abdomen",
+     136
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -46,
+     0,
+     0,
+     23,
+     0
+    ],
+    "depth": [
+     87,
+     8,
+     18,
+     24
+    ],
+    "frame0_depth": 0
+   }
+  },
+  "R1492": {
+   "category": "up_head",
+   "role": "move",
+   "part_used": "arms",
+   "part_hit": "head",
+   "frames_used": 29,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.0
+    ],
+    "yaw_degrees": 0
+   },
+   "score": [
+    16,
+    2,
+    13,
+    6,
+    0
+   ],
+   "depth": [
+    450,
+    44,
+    17,
+    27
+   ],
+   "frame0_depth": 2,
+   "contact_frames": [
+    [
+     14,
+     15
+    ]
+   ],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "left-upper-leg>right-upper-arm",
+     314
+    ],
+    [
+     "right-upper-leg>right-upper-leg",
+     227
+    ],
+    [
+     "left-lower-leg>head",
+     181
+    ],
+    [
+     "right-hand>lower-abdomen",
+     180
+    ],
+    [
+     "left-hand>upper-body",
+     173
+    ],
+    [
+     "left-forearm>right-upper-arm",
+     149
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -2,
+     0,
+     9,
+     10,
+     0
+    ],
+    "depth": [
+     187,
+     17,
+     9,
+     28
+    ],
+    "frame0_depth": 3
+   }
+  },
+  "R2112": {
+   "category": "up_head",
+   "role": "move",
+   "part_used": "legs",
+   "part_hit": "arms",
+   "frames_used": 29,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.0
+    ],
+    "yaw_degrees": 0
+   },
+   "score": [
+    26,
+    26,
+    0,
+    0,
+    0
+   ],
+   "depth": [
+    136,
+    12,
+    88,
+    26
+   ],
+   "frame0_depth": 4,
+   "contact_frames": [
+    [
+     0,
+     0
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     32,
+     32
+    ],
+    [
+     40,
+     40
+    ],
+    [
+     48,
+     48
+    ],
+    [
+     56,
+     56
+    ],
+    [
+     64,
+     64
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     80,
+     80
+    ],
+    [
+     88,
+     88
+    ],
+    [
+     96,
+     96
+    ],
+    [
+     104,
+     104
+    ],
+    [
+     112,
+     112
+    ],
+    [
+     120,
+     120
+    ],
+    [
+     128,
+     128
+    ],
+    [
+     136,
+     136
+    ],
+    [
+     144,
+     144
+    ],
+    [
+     152,
+     152
+    ],
+    [
+     160,
+     160
+    ],
+    [
+     168,
+     168
+    ],
+    [
+     176,
+     176
+    ],
+    [
+     184,
+     184
+    ],
+    [
+     192,
+     192
+    ],
+    [
+     200,
+     200
+    ],
+    [
+     208,
+     208
+    ],
+    [
+     216,
+     216
+    ]
+   ],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "right-foot>right-upper-arm",
+     1146
+    ],
+    [
+     "right-lower-leg>right-upper-arm",
+     482
+    ],
+    [
+     "left-foot>left-upper-arm",
+     367
+    ],
+    [
+     "left-lower-leg>left-upper-arm",
+     216
+    ],
+    [
+     "right-lower-leg>upper-body",
+     178
+    ],
+    [
+     "right-lower-leg>lower-abdomen",
+     177
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     2,
+     2,
+     0,
+     0,
+     0
+    ],
+    "depth": [
+     113,
+     9,
+     96,
+     29
+    ],
+    "frame0_depth": 1
+   }
+  },
+  "R2115": {
+   "category": "up_head",
+   "role": "move",
+   "part_used": "body",
+   "part_hit": "body",
+   "frames_used": 29,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.0
+    ],
+    "yaw_degrees": 0
+   },
+   "score": [
+    -22,
+    25,
+    18,
+    4,
+    25
+   ],
+   "depth": [
+    165,
+    13,
+    16,
+    29
+   ],
+   "frame0_depth": 1,
+   "contact_frames": [
+    [
+     8,
+     56
+    ]
+   ],
+   "core_frames": [
+    [
+     8,
+     56
+    ]
+   ],
+   "top_bone_pairs": [
+    [
+     "right-upper-leg>right-upper-arm",
+     907
+    ],
+    [
+     "left-upper-leg>upper-body",
+     790
+    ],
+    [
+     "left-upper-leg>left-upper-arm",
+     749
+    ],
+    [
+     "right-upper-leg>upper-body",
+     703
+    ],
+    [
+     "pelvis>upper-body",
+     461
+    ],
+    [
+     "left-lower-leg>left-upper-arm",
+     323
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -40,
+     0,
+     1,
+     21,
+     0
+    ],
+    "depth": [
+     347,
+     23,
+     38,
+     29
+    ],
+    "frame0_depth": 4
+   }
+  },
+  "R1528": {
+   "category": "up_head",
+   "role": "reversal",
+   "part_used": "legs",
+   "part_hit": "head",
+   "frames_used": 22,
+   "placement": {
+    "translation_m": [
+     -0.0,
+     0,
+     -1.0
+    ],
+    "yaw_degrees": 0
+   },
+   "score": [
+    -9,
+    3,
+    0,
+    6,
+    0
+   ],
+   "depth": [
+    52,
+    15,
+    34,
+    12
+   ],
+   "frame0_depth": 0,
+   "contact_frames": [
+    [
+     10,
+     14
+    ]
+   ],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "left-upper-arm>left-foot",
+     165
+    ],
+    [
+     "left-upper-arm>left-lower-leg",
+     148
+    ],
+    [
+     "head>left-lower-leg",
+     86
+    ],
+    [
+     "right-lower-leg>head",
+     58
+    ],
+    [
+     "left-forearm>left-hand",
+     53
+    ],
+    [
+     "left-fingers>right-hand",
+     51
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -20,
+     0,
+     1,
+     5,
+     4
+    ],
+    "depth": [
+     141,
+     28,
+     24,
+     18
+    ],
+    "frame0_depth": 0
+   }
+  },
+  "R1526": {
+   "category": "down_head",
+   "role": "move",
+   "part_used": "arms",
+   "part_hit": "arms",
+   "frames_used": 28,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.3
+    ],
+    "yaw_degrees": 180
+   },
+   "score": [
+    20,
+    19,
+    17,
+    0,
+    11
+   ],
+   "depth": [
+    98,
+    11,
+    32,
+    24
+   ],
+   "frame0_depth": 6,
+   "contact_frames": [
+    [
+     18,
+     54
+    ]
+   ],
+   "core_frames": [
+    [
+     34,
+     54
+    ]
+   ],
+   "top_bone_pairs": [
+    [
+     "pelvis>left-upper-arm",
+     302
+    ],
+    [
+     "pelvis>upper-body",
+     274
+    ],
+    [
+     "left-fingers>left-hand",
+     272
+    ],
+    [
+     "right-fingers>left-hand",
+     272
+    ],
+    [
+     "right-hand>left-hand",
+     253
+    ],
+    [
+     "left-hand>left-hand",
+     250
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -34,
+     0,
+     0,
+     17,
+     0
+    ],
+    "depth": [
+     76,
+     9,
+     22,
+     22
+    ],
+    "frame0_depth": 2
+   }
+  },
+  "R1519": {
+   "category": "down_head",
+   "role": "move",
+   "part_used": "arms",
+   "part_hit": "body",
+   "frames_used": 28,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.3
+    ],
+    "yaw_degrees": 180
+   },
+   "score": [
+    2,
+    7,
+    7,
+    2,
+    5
+   ],
+   "depth": [
+    90,
+    9,
+    20,
+    21
+   ],
+   "frame0_depth": 0,
+   "contact_frames": [
+    [
+     38,
+     38
+    ],
+    [
+     44,
+     54
+    ]
+   ],
+   "core_frames": [
+    [
+     46,
+     54
+    ]
+   ],
+   "top_bone_pairs": [
+    [
+     "left-lower-leg>left-upper-arm",
+     203
+    ],
+    [
+     "left-hand>head",
+     165
+    ],
+    [
+     "left-lower-leg>upper-body",
+     161
+    ],
+    [
+     "pelvis>pelvis",
+     161
+    ],
+    [
+     "right-lower-leg>right-upper-arm",
+     156
+    ],
+    [
+     "left-fingers>head",
+     154
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     9,
+     7,
+     5,
+     4,
+     0
+    ],
+    "depth": [
+     105,
+     18,
+     18,
+     24
+    ],
+    "frame0_depth": 1
+   }
+  },
+  "R1529": {
+   "category": "down_head",
+   "role": "reversal",
+   "part_used": "legs",
+   "part_hit": "head",
+   "frames_used": 24,
+   "placement": {
+    "translation_m": [
+     0.0,
+     0,
+     1.3
+    ],
+    "yaw_degrees": 180
+   },
+   "score": [
+    4,
+    0,
+    3,
+    1,
+    0
+   ],
+   "depth": [
+    95,
+    15,
+    26,
+    19
+   ],
+   "frame0_depth": 0,
+   "contact_frames": [],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "left-upper-arm>left-lower-leg",
+     184
+    ],
+    [
+     "head>left-lower-leg",
+     109
+    ],
+    [
+     "left-forearm>left-lower-leg",
+     83
+    ],
+    [
+     "right-forearm>left-foot",
+     69
+    ],
+    [
+     "right-upper-arm>left-foot",
+     65
+    ],
+    [
+     "upper-body>left-lower-leg",
+     63
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -47,
+     0,
+     0,
+     4,
+     13
+    ],
+    "depth": [
+     227,
+     25,
+     12,
+     24
+    ],
+    "frame0_depth": 6
+   }
+  },
+  "R1536": {
+   "category": "up_feet",
+   "role": "move",
+   "part_used": "legs",
+   "part_hit": "legs",
+   "frames_used": 23,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.5
+    ],
+    "yaw_degrees": 180
+   },
+   "score": [
+    20,
+    2,
+    15,
+    6,
+    0
+   ],
+   "depth": [
+    82,
+    16,
+    52,
+    15
+   ],
+   "frame0_depth": 4,
+   "contact_frames": [
+    [
+     16,
+     16
+    ],
+    [
+     48,
+     48
+    ]
+   ],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "right-fingers>left-foot",
+     205
+    ],
+    [
+     "left-hand>right-foot",
+     193
+    ],
+    [
+     "left-fingers>right-foot",
+     190
+    ],
+    [
+     "right-hand>left-foot",
+     189
+    ],
+    [
+     "left-forearm>right-foot",
+     62
+    ],
+    [
+     "right-forearm>left-foot",
+     45
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -25,
+     9,
+     2,
+     19,
+     0
+    ],
+    "depth": [
+     39,
+     10,
+     8,
+     8
+    ],
+    "frame0_depth": 3
+   }
+  },
+  "R1543": {
+   "category": "up_feet",
+   "role": "move",
+   "part_used": "arms",
+   "part_hit": "legs",
+   "frames_used": 23,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.5
+    ],
+    "yaw_degrees": 180
+   },
+   "score": [
+    51,
+    17,
+    17,
+    0,
+    0
+   ],
+   "depth": [
+    162,
+    20,
+    40,
+    21
+   ],
+   "frame0_depth": 0,
+   "contact_frames": [
+    [
+     10,
+     10
+    ],
+    [
+     14,
+     44
+    ]
+   ],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "right-hand>right-lower-leg",
+     319
+    ],
+    [
+     "upper-body>right-foot",
+     311
+    ],
+    [
+     "pelvis>right-foot",
+     268
+    ],
+    [
+     "right-hand>right-foot",
+     205
+    ],
+    [
+     "right-upper-arm>right-foot",
+     172
+    ],
+    [
+     "right-upper-leg>right-foot",
+     162
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -21,
+     5,
+     2,
+     15,
+     0
+    ],
+    "depth": [
+     115,
+     16,
+     34,
+     16
+    ],
+    "frame0_depth": 3
+   }
+  },
+  "R1538": {
+   "category": "up_feet",
+   "role": "move",
+   "part_used": "legs",
+   "part_hit": "legs",
+   "frames_used": 28,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.5
+    ],
+    "yaw_degrees": 180
+   },
+   "score": [
+    -7,
+    5,
+    1,
+    7,
+    0
+   ],
+   "depth": [
+    41,
+    7,
+    8,
+    11
+   ],
+   "frame0_depth": 3,
+   "contact_frames": [
+    [
+     12,
+     12
+    ],
+    [
+     16,
+     16
+    ],
+    [
+     80,
+     80
+    ],
+    [
+     84,
+     84
+    ],
+    [
+     92,
+     92
+    ]
+   ],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "left-hand>left-lower-leg",
+     130
+    ],
+    [
+     "left-fingers>left-foot",
+     99
+    ],
+    [
+     "right-hand>left-upper-leg",
+     95
+    ],
+    [
+     "right-lower-leg>left-upper-leg",
+     84
+    ],
+    [
+     "left-fingers>left-lower-leg",
+     78
+    ],
+    [
+     "left-hand>left-foot",
+     66
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -12,
+     4,
+     0,
+     8,
+     0
+    ],
+    "depth": [
+     29,
+     7,
+     92,
+     10
+    ],
+    "frame0_depth": 0
+   }
+  },
+  "R1534": {
+   "category": "up_feet",
+   "role": "move",
+   "part_used": "legs",
+   "part_hit": "legs",
+   "frames_used": 30,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.5
+    ],
+    "yaw_degrees": 180
+   },
+   "score": [
+    69,
+    25,
+    24,
+    2,
+    0
+   ],
+   "depth": [
+    255,
+    24,
+    72,
+    30
+   ],
+   "frame0_depth": 3,
+   "contact_frames": [
+    [
+     16,
+     16
+    ],
+    [
+     20,
+     20
+    ],
+    [
+     28,
+     28
+    ],
+    [
+     32,
+     32
+    ],
+    [
+     36,
+     36
+    ],
+    [
+     40,
+     40
+    ],
+    [
+     44,
+     44
+    ],
+    [
+     48,
+     48
+    ],
+    [
+     52,
+     52
+    ],
+    [
+     56,
+     56
+    ],
+    [
+     60,
+     60
+    ],
+    [
+     64,
+     64
+    ],
+    [
+     68,
+     68
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     76,
+     76
+    ],
+    [
+     80,
+     80
+    ],
+    [
+     84,
+     84
+    ],
+    [
+     88,
+     88
+    ],
+    [
+     92,
+     92
+    ],
+    [
+     96,
+     96
+    ],
+    [
+     100,
+     100
+    ],
+    [
+     104,
+     104
+    ],
+    [
+     108,
+     108
+    ],
+    [
+     112,
+     112
+    ],
+    [
+     116,
+     116
+    ]
+   ],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "right-foot>pelvis",
+     427
+    ],
+    [
+     "left-upper-leg>right-lower-leg",
+     384
+    ],
+    [
+     "right-lower-leg>left-upper-leg",
+     299
+    ],
+    [
+     "right-lower-leg>pelvis",
+     264
+    ],
+    [
+     "pelvis>left-lower-leg",
+     225
+    ],
+    [
+     "right-foot>left-upper-leg",
+     223
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -10,
+     15,
+     9,
+     17,
+     3
+    ],
+    "depth": [
+     145,
+     15,
+     116,
+     23
+    ],
+    "frame0_depth": 0
+   }
+  },
+  "R1566": {
+   "category": "up_feet",
+   "role": "reversal",
+   "part_used": "legs",
+   "part_hit": "body",
+   "frames_used": 36,
+   "placement": {
+    "translation_m": [
+     0.0,
+     0,
+     1.5
+    ],
+    "yaw_degrees": 180
+   },
+   "score": [
+    -10,
+    2,
+    6,
+    12,
+    0
+   ],
+   "depth": [
+    95,
+    19,
+    38,
+    26
+   ],
+   "frame0_depth": 0,
+   "contact_frames": [
+    [
+     28,
+     30
+    ]
+   ],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "left-foot>left-fingers",
+     184
+    ],
+    [
+     "left-foot>right-hand",
+     119
+    ],
+    [
+     "left-foot>right-upper-arm",
+     88
+    ],
+    [
+     "left-foot>right-fingers",
+     62
+    ],
+    [
+     "left-foot>left-hand",
+     61
+    ],
+    [
+     "left-lower-leg>left-fingers",
+     42
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     0,
+     30,
+     9,
+     9,
+     10
+    ],
+    "depth": [
+     423,
+     45,
+     54,
+     35
+    ],
+    "frame0_depth": 3
+   }
+  },
+  "R1564": {
+   "category": "down_feet",
+   "role": "move",
+   "part_used": "arms",
+   "part_hit": "legs",
+   "frames_used": 30,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.4
+    ],
+    "yaw_degrees": 0
+   },
+   "score": [
+    38,
+    16,
+    14,
+    0,
+    2
+   ],
+   "depth": [
+    145,
+    16,
+    50,
+    23
+   ],
+   "frame0_depth": 0,
+   "contact_frames": [
+    [
+     28,
+     58
+    ]
+   ],
+   "core_frames": [
+    [
+     56,
+     58
+    ]
+   ],
+   "top_bone_pairs": [
+    [
+     "right-foot>left-lower-leg",
+     243
+    ],
+    [
+     "left-foot>right-upper-leg",
+     201
+    ],
+    [
+     "left-hand>right-foot",
+     195
+    ],
+    [
+     "left-upper-arm>right-foot",
+     184
+    ],
+    [
+     "left-foot>right-lower-leg",
+     183
+    ],
+    [
+     "left-fingers>right-foot",
+     152
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -28,
+     0,
+     0,
+     14,
+     0
+    ],
+    "depth": [
+     43,
+     8,
+     10,
+     12
+    ],
+    "frame0_depth": 2
+   }
+  },
+  "R1558": {
+   "category": "down_feet",
+   "role": "move",
+   "part_used": "legs",
+   "part_hit": "legs",
+   "frames_used": 22,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.4
+    ],
+    "yaw_degrees": 0
+   },
+   "score": [
+    20,
+    16,
+    10,
+    8,
+    0
+   ],
+   "depth": [
+    97,
+    16,
+    16,
+    18
+   ],
+   "frame0_depth": 2,
+   "contact_frames": [
+    [
+     0,
+     0
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     16,
+     16
+    ],
+    [
+     20,
+     20
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     28,
+     28
+    ],
+    [
+     32,
+     32
+    ],
+    [
+     36,
+     36
+    ],
+    [
+     40,
+     40
+    ],
+    [
+     44,
+     44
+    ],
+    [
+     52,
+     52
+    ],
+    [
+     56,
+     56
+    ],
+    [
+     60,
+     60
+    ],
+    [
+     64,
+     64
+    ],
+    [
+     68,
+     68
+    ]
+   ],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "left-hand>left-foot",
+     301
+    ],
+    [
+     "right-foot>left-upper-leg",
+     158
+    ],
+    [
+     "left-upper-leg>left-foot",
+     151
+    ],
+    [
+     "left-fingers>left-foot",
+     136
+    ],
+    [
+     "left-foot>left-foot",
+     94
+    ],
+    [
+     "left-foot>left-lower-leg",
+     92
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -15,
+     4,
+     5,
+     13,
+     1
+    ],
+    "depth": [
+     52,
+     11,
+     80,
+     13
+    ],
+    "frame0_depth": 2
+   }
+  },
+  "R1567": {
+   "category": "down_feet",
+   "role": "reversal",
+   "part_used": "body",
+   "part_hit": "body",
+   "frames_used": 34,
+   "placement": {
+    "translation_m": [
+     -0.0,
+     0,
+     -1.4
+    ],
+    "yaw_degrees": 0
+   },
+   "score": [
+    -17,
+    5,
+    6,
+    8,
+    6
+   ],
+   "depth": [
+    195,
+    16,
+    28,
+    31
+   ],
+   "frame0_depth": 0,
+   "contact_frames": [
+    [
+     80,
+     80
+    ],
+    [
+     84,
+     84
+    ],
+    [
+     88,
+     88
+    ],
+    [
+     92,
+     92
+    ],
+    [
+     96,
+     96
+    ]
+   ],
+   "core_frames": [
+    [
+     80,
+     80
+    ],
+    [
+     84,
+     84
+    ],
+    [
+     88,
+     88
+    ],
+    [
+     92,
+     92
+    ],
+    [
+     96,
+     96
+    ],
+    [
+     112,
+     112
+    ]
+   ],
+   "top_bone_pairs": [
+    [
+     "left-foot>right-upper-arm",
+     683
+    ],
+    [
+     "right-foot>left-upper-arm",
+     590
+    ],
+    [
+     "right-upper-leg>left-foot",
+     181
+    ],
+    [
+     "left-lower-leg>right-hand",
+     178
+    ],
+    [
+     "right-lower-leg>left-upper-arm",
+     166
+    ],
+    [
+     "right-lower-leg>left-foot",
+     163
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -37,
+     3,
+     0,
+     14,
+     4
+    ],
+    "depth": [
+     113,
+     29,
+     116,
+     14
+    ],
+    "frame0_depth": 2
+   }
+  },
+  "R1580": {
+   "category": "sit_head",
+   "role": "move",
+   "part_used": "arms",
+   "part_hit": "head",
+   "frames_used": 17,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     0.9
+    ],
+    "yaw_degrees": 0
+   },
+   "score": [
+    -2,
+    8,
+    0,
+    5,
+    0
+   ],
+   "depth": [
+    10,
+    4,
+    16,
+    6
+   ],
+   "frame0_depth": 1,
+   "contact_frames": [
+    [
+     9,
+     16
+    ]
+   ],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "left-hand>head",
+     120
+    ],
+    [
+     "right-upper-arm>upper-body",
+     101
+    ],
+    [
+     "right-upper-arm>right-upper-arm",
+     89
+    ],
+    [
+     "left-fingers>head",
+     85
+    ],
+    [
+     "left-upper-arm>upper-body",
+     81
+    ],
+    [
+     "left-forearm>upper-body",
+     65
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -47,
+     0,
+     2,
+     3,
+     15
+    ],
+    "depth": [
+     196,
+     25,
+     4,
+     17
+    ],
+    "frame0_depth": 13
+   }
+  },
+  "R1590": {
+   "category": "sit_head",
+   "role": "reversal",
+   "part_used": "flying",
+   "part_hit": "flying",
+   "frames_used": 21,
+   "placement": {
+    "translation_m": [
+     -0.0,
+     0,
+     -0.9
+    ],
+    "yaw_degrees": 0
+   },
+   "score": [
+    -30,
+    2,
+    0,
+    16,
+    0
+   ],
+   "depth": [
+    50,
+    10,
+    24,
+    13
+   ],
+   "frame0_depth": 4,
+   "contact_frames": [
+    [
+     6,
+     6
+    ],
+    [
+     14,
+     14
+    ]
+   ],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "right-foot>head",
+     18
+    ],
+    [
+     "left-upper-arm>left-lower-leg",
+     14
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -21,
+     21,
+     2,
+     14,
+     6
+    ],
+    "depth": [
+     172,
+     26,
+     2,
+     21
+    ],
+    "frame0_depth": 16
+   }
+  },
+  "R2006": {
+   "category": "sit_feet",
+   "role": "move",
+   "part_used": "legs",
+   "part_hit": "legs",
+   "frames_used": 22,
+   "placement": {
+    "translation_m": [
+     0.2,
+     0,
+     0.6
+    ],
+    "yaw_degrees": 180
+   },
+   "score": [
+    29,
+    22,
+    18,
+    1,
+    9
+   ],
+   "depth": [
+    285,
+    29,
+    76,
+    21
+   ],
+   "frame0_depth": 6,
+   "contact_frames": [
+    [
+     0,
+     0
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     16,
+     16
+    ],
+    [
+     20,
+     20
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     28,
+     28
+    ],
+    [
+     32,
+     32
+    ],
+    [
+     36,
+     36
+    ],
+    [
+     40,
+     40
+    ],
+    [
+     44,
+     44
+    ],
+    [
+     48,
+     48
+    ],
+    [
+     52,
+     52
+    ],
+    [
+     56,
+     56
+    ],
+    [
+     60,
+     60
+    ],
+    [
+     64,
+     64
+    ],
+    [
+     68,
+     68
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     76,
+     76
+    ],
+    [
+     80,
+     80
+    ],
+    [
+     84,
+     84
+    ]
+   ],
+   "core_frames": [
+    [
+     4,
+     4
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     44,
+     44
+    ],
+    [
+     48,
+     48
+    ],
+    [
+     52,
+     52
+    ],
+    [
+     56,
+     56
+    ],
+    [
+     60,
+     60
+    ],
+    [
+     64,
+     64
+    ],
+    [
+     68,
+     68
+    ]
+   ],
+   "top_bone_pairs": [
+    [
+     "right-foot>left-foot",
+     323
+    ],
+    [
+     "right-upper-leg>pelvis",
+     224
+    ],
+    [
+     "left-lower-leg>right-upper-leg",
+     217
+    ],
+    [
+     "pelvis>pelvis",
+     168
+    ],
+    [
+     "right-upper-leg>right-upper-leg",
+     166
+    ],
+    [
+     "left-lower-leg>right-lower-leg",
+     154
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -26,
+     15,
+     3,
+     16,
+     5
+    ],
+    "depth": [
+     106,
+     19,
+     8,
+     18
+    ],
+    "frame0_depth": 15
+   }
+  },
+  "R2007": {
+   "category": "sit_feet",
+   "role": "reversal",
+   "part_used": "legs",
+   "part_hit": "body",
+   "frames_used": 34,
+   "placement": {
+    "translation_m": [
+     0.2,
+     0,
+     0.6
+    ],
+    "yaw_degrees": 180
+   },
+   "score": [
+    -8,
+    14,
+    6,
+    5,
+    8
+   ],
+   "depth": [
+    338,
+    29,
+    18,
+    33
+   ],
+   "frame0_depth": 1,
+   "contact_frames": [
+    [
+     8,
+     28
+    ],
+    [
+     34,
+     38
+    ]
+   ],
+   "core_frames": [
+    [
+     2,
+     16
+    ]
+   ],
+   "top_bone_pairs": [
+    [
+     "pelvis>left-lower-leg",
+     368
+    ],
+    [
+     "head>upper-body",
+     316
+    ],
+    [
+     "right-lower-leg>left-upper-leg",
+     286
+    ],
+    [
+     "head>left-upper-arm",
+     282
+    ],
+    [
+     "upper-body>left-upper-leg",
+     270
+    ],
+    [
+     "pelvis>left-foot",
+     233
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -10,
+     13,
+     2,
+     9,
+     3
+    ],
+    "depth": [
+     272,
+     26,
+     30,
+     32
+    ],
+    "frame0_depth": 19
+   }
+  },
+  "R1586": {
+   "category": "kneel_head",
+   "role": "move",
+   "part_used": "flying",
+   "part_hit": "flying",
+   "frames_used": 30,
+   "placement": {
+    "translation_m": [
+     -0.2,
+     0,
+     1.2
+    ],
+    "yaw_degrees": 180
+   },
+   "score": [
+    46,
+    22,
+    20,
+    5,
+    2
+   ],
+   "depth": [
+    127,
+    24,
+    58,
+    23
+   ],
+   "frame0_depth": 0,
+   "contact_frames": [
+    [
+     0,
+     0
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     18,
+     18
+    ],
+    [
+     22,
+     28
+    ],
+    [
+     34,
+     58
+    ]
+   ],
+   "core_frames": [
+    [
+     42,
+     44
+    ]
+   ],
+   "top_bone_pairs": [
+    [
+     "right-lower-leg>right-hand",
+     233
+    ],
+    [
+     "head>left-lower-leg",
+     109
+    ],
+    [
+     "right-lower-leg>right-fingers",
+     101
+    ],
+    [
+     "right-upper-leg>right-hand",
+     91
+    ],
+    [
+     "head>left-foot",
+     82
+    ],
+    [
+     "left-hand>right-foot",
+     72
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -30,
+     21,
+     2,
+     23,
+     3
+    ],
+    "depth": [
+     87,
+     12,
+     16,
+     20
+    ],
+    "frame0_depth": 9
+   }
+  },
+  "R1584": {
+   "category": "kneel_head",
+   "role": "move",
+   "part_used": "arms",
+   "part_hit": "body",
+   "frames_used": 31,
+   "placement": {
+    "translation_m": [
+     -0.2,
+     0,
+     1.2
+    ],
+    "yaw_degrees": 180
+   },
+   "score": [
+    24,
+    10,
+    7,
+    0,
+    0
+   ],
+   "depth": [
+    193,
+    39,
+    44,
+    22
+   ],
+   "frame0_depth": 0,
+   "contact_frames": [
+    [
+     40,
+     48
+    ],
+    [
+     52,
+     60
+    ]
+   ],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "left-lower-leg>left-upper-leg",
+     313
+    ],
+    [
+     "left-lower-leg>pelvis",
+     244
+    ],
+    [
+     "left-lower-leg>upper-body",
+     152
+    ],
+    [
+     "right-hand>right-upper-arm",
+     145
+    ],
+    [
+     "left-foot>left-upper-leg",
+     143
+    ],
+    [
+     "left-upper-leg>upper-body",
+     136
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     1,
+     8,
+     4,
+     3,
+     3
+    ],
+    "depth": [
+     126,
+     19,
+     40,
+     23
+    ],
+    "frame0_depth": 12
+   }
+  },
+  "R1591": {
+   "category": "kneel_head",
+   "role": "reversal",
+   "part_used": "flying",
+   "part_hit": "flying",
+   "frames_used": 31,
+   "placement": {
+    "translation_m": [
+     -0.2,
+     0,
+     1.2
+    ],
+    "yaw_degrees": 180
+   },
+   "score": [
+    9,
+    21,
+    7,
+    13,
+    0
+   ],
+   "depth": [
+    180,
+    18,
+    16,
+    23
+   ],
+   "frame0_depth": 3,
+   "contact_frames": [
+    [
+     0,
+     20
+    ]
+   ],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "right-upper-arm>left-lower-leg",
+     356
+    ],
+    [
+     "head>right-hand",
+     221
+    ],
+    [
+     "right-forearm>left-lower-leg",
+     167
+    ],
+    [
+     "right-upper-arm>left-upper-leg",
+     166
+    ],
+    [
+     "head>right-forearm",
+     127
+    ],
+    [
+     "head>right-fingers",
+     118
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -62,
+     31,
+     7,
+     13,
+     27
+    ],
+    "depth": [
+     334,
+     28,
+     18,
+     26
+    ],
+    "frame0_depth": 12
+   }
+  },
+  "R2008": {
+   "category": "kneel_feet",
+   "role": "move",
+   "part_used": "arms",
+   "part_hit": "legs",
+   "frames_used": 26,
+   "placement": {
+    "translation_m": [
+     0,
+     0,
+     1.0
+    ],
+    "yaw_degrees": 0
+   },
+   "score": [
+    24,
+    14,
+    14,
+    9,
+    0
+   ],
+   "depth": [
+    64,
+    9,
+    52,
+    16
+   ],
+   "frame0_depth": 5,
+   "contact_frames": [
+    [
+     8,
+     8
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     20,
+     20
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     28,
+     28
+    ],
+    [
+     32,
+     32
+    ],
+    [
+     36,
+     36
+    ],
+    [
+     40,
+     40
+    ],
+    [
+     44,
+     44
+    ],
+    [
+     48,
+     48
+    ],
+    [
+     52,
+     52
+    ],
+    [
+     56,
+     56
+    ],
+    [
+     60,
+     60
+    ],
+    [
+     64,
+     64
+    ]
+   ],
+   "core_frames": [],
+   "top_bone_pairs": [
+    [
+     "right-hand>left-foot",
+     318
+    ],
+    [
+     "right-forearm>left-foot",
+     146
+    ],
+    [
+     "right-upper-arm>left-foot",
+     90
+    ],
+    [
+     "right-fingers>left-lower-leg",
+     68
+    ],
+    [
+     "right-fingers>left-foot",
+     62
+    ],
+    [
+     "left-fingers>left-lower-leg",
+     38
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -55,
+     0,
+     0,
+     23,
+     3
+    ],
+    "depth": [
+     42,
+     13,
+     0,
+     8
+    ],
+    "frame0_depth": 13
+   }
+  },
+  "R2009": {
+   "category": "kneel_feet",
+   "role": "reversal",
+   "part_used": "legs",
+   "part_hit": "head",
+   "frames_used": 21,
+   "placement": {
+    "translation_m": [
+     -0.0,
+     0,
+     -1.0
+    ],
+    "yaw_degrees": 0
+   },
+   "score": [
+    -14,
+    1,
+    1,
+    7,
+    1
+   ],
+   "depth": [
+    44,
+    8,
+    20,
+    12
+   ],
+   "frame0_depth": 2,
+   "contact_frames": [
+    [
+     36,
+     36
+    ]
+   ],
+   "core_frames": [
+    [
+     12,
+     12
+    ]
+   ],
+   "top_bone_pairs": [
+    [
+     "left-lower-leg>left-fingers",
+     98
+    ],
+    [
+     "left-lower-leg>right-fingers",
+     94
+    ],
+    [
+     "right-foot>head",
+     28
+    ],
+    [
+     "right-foot>left-lower-leg",
+     27
+    ],
+    [
+     "right-foot>upper-body",
+     15
+    ],
+    [
+     "right-lower-leg>left-forearm",
+     15
+    ]
+   ],
+   "catalog_0_0": {
+    "score": [
+     -11,
+     0,
+     5,
+     3,
+     5
+    ],
+    "depth": [
+     106,
+     14,
+     44,
+     19
+    ],
+    "frame0_depth": 11
+   }
+  }
+ }
+}
