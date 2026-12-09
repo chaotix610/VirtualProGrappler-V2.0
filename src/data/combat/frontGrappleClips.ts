@@ -3,6 +3,10 @@ import type { AttackCatalog, AttackMove } from "@/game/combat/attackSelection";
 import { DIRECT_CHAIN_SLOTS } from "@/game/combat/grappleRules";
 import { attackEnding, ContinuationResolutionError } from "@/game/combat/moveEndings";
 import { clipDefinition, clipGap } from "./animations";
+import {
+  elevatedCornerActorLocationOverrides, elevatedCornerActorPerchEndings,
+  elevatedCornerReversals, elevatedCornerStart, elevatedCornerStarts,
+} from "./cornerRoutes";
 import type { ResolvedMoveset } from "./types";
 
 export type FrontClipGap = "lock-up move" | "lock-up reversal" | "lock-up continuation";
@@ -18,9 +22,45 @@ export function frontGrappleClips(
   ending: FrontGrappleEndingContext | null,
 ): ClipPlan {
   const files = new Map<number, FrontClipGap>(), seen = new Map<ResolvedMoveset, Set<number>>();
+  const { actorFile, receiverFile } = attack.master;
+  // The second stored Specials have no selector. The base and the chosen
+  // t9 swap are planned separately by the host and share one climb dependency.
+  if (attack.master.noAnimation || attack.slot === 129 || attack.slot === 139) return { gap: role };
+  const isStart = elevatedCornerStarts.has(actorFile);
+  const reversalRoute = elevatedCornerReversals.get(actorFile);
+  const route = isStart ? elevatedCornerStart(actorFile, attack.record.flags) : reversalRoute;
+  if (isStart || reversalRoute) {
+    if (!route || role !== (isStart ? "lock-up move" : "lock-up reversal") || receiverFile !== actorFile + 1) {
+      return { gap: role };
+    }
+    const firstSlot = route.side === "front" ? 108 : 130;
+    const lastSlot = route.side === "front" ? 128 : 138;
+    if (attack.slot < firstSlot || attack.slot > lastSlot) return { gap: role };
+    const [climbActor, climbReceiver] = route.climbFiles;
+    if (clipGap(climbActor) || clipGap(climbReceiver) || !clipDefinition(climbReceiver).placement) return { gap: role };
+    files.set(climbActor, role);
+    files.set(climbReceiver, role);
+  }
+
   const hasPair = (move: AttackMove, gap: FrontClipGap) => {
     const { actorFile, receiverFile } = move.master;
-    if (clipGap(actorFile) || clipGap(receiverFile) || !clipDefinition(receiverFile).placement) return false;
+    if (clipGap(actorFile) || clipGap(receiverFile)) return false;
+    const actor = clipDefinition(actorFile), receiver = clipDefinition(receiverFile);
+    if (!receiver.placement || actor.locationCode === 5 || receiver.locationCode === 5) return false;
+    if (route && move === attack) {
+      if (receiver.locationCode !== 0 && receiver.locationCode !== 1) return false;
+      const perch = elevatedCornerActorPerchEndings.get(actorFile);
+      if (perch) {
+        if (actor.locationCode !== perch.locationCode || actor.endCode !== perch.endCode) return false;
+        if (ending) {
+          if (clipGap(12092)) return false;
+          files.set(12092, gap);
+        }
+      } else {
+        const location = elevatedCornerActorLocationOverrides.get(actorFile) ?? actor.locationCode;
+        if (location !== 0 && location !== 1) return false;
+      }
+    }
     files.set(actorFile, gap);
     files.set(receiverFile, gap);
     return true;

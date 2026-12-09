@@ -3,7 +3,7 @@
   "catalog": "VPG Engine animations",
   "description": "The animations that the VPG Engine uses, one GLB each, skinned to the Steve Austin model (costume 1). moves/ holds animations used by moves (by category), shared/ the engine animations every wrestler uses (by type and position).",
   "field_definitions": {
-    "id": "Unique animation id: the GLB filename without .glb. moves.json refers to animations by filename (id + \".glb\").",
+    "id": "Unique animation id, generally the GLB filename without .glb. Reviewed shared clips may use a descriptive id for the original GLB. moves.json refers to animations by filename.",
     "path": "Path of the GLB inside the export.",
     "filename": "GLB filename (id + \".glb\").",
     "name": "Display name. \"the attacker\" is written actor, \"the one grappled\"/\"opponent\" target.",
@@ -304,7 +304,7 @@
     "shared/running/rope-rebounds": 6,
     "shared/running/running": 20,
     "shared/running/running-grapple": 1,
-    "unidentified/unnamed": 27,
+    "unidentified/unnamed": 29,
     "unidentified/named-by-similarity": 3,
     "shared/standing/stances": 37,
     "shared/standing/turning": 2,
@@ -5331,12 +5331,16 @@
       "name": "Irish whip, actor, start, kind 2",
       "group": "shared",
       "directory": "shared/irish-whip",
-      "role": null,
+      "role": "actor",
       "keyframes": 18,
       "played_half_frames": 34,
       "samples": 35,
       "duration_seconds": 1.1333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "irish-whip-target-11992",
+        "target_path": "shared/irish-whip/irish-whip-target-11992.glb"
+      }
     },
     {
       "id": "irish-whip-target-11992",
@@ -5345,12 +5349,31 @@
       "name": "Irish whip, target",
       "group": "shared",
       "directory": "shared/irish-whip",
-      "role": null,
+      "role": "target",
       "keyframes": 18,
       "played_half_frames": 34,
       "samples": 35,
       "duration_seconds": 1.1333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "irish-whip-actor-start-kind-2",
+        "actor_path": "shared/irish-whip/irish-whip-actor-start-kind-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "irish-whip-actor-start-kind-4",
@@ -5359,12 +5382,16 @@
       "name": "Irish whip, actor, start, kind 4",
       "group": "shared",
       "directory": "shared/irish-whip",
-      "role": null,
+      "role": "actor",
       "keyframes": 50,
       "played_half_frames": 98,
       "samples": 99,
       "duration_seconds": 3.2667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "irish-whip-target-11994",
+        "target_path": "shared/irish-whip/irish-whip-target-11994.glb"
+      }
     },
     {
       "id": "irish-whip-target-11994",
@@ -5373,12 +5400,31 @@
       "name": "Irish whip, target",
       "group": "shared",
       "directory": "shared/irish-whip",
-      "role": null,
+      "role": "target",
       "keyframes": 50,
       "played_half_frames": 98,
       "samples": 99,
       "duration_seconds": 3.2667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "irish-whip-actor-start-kind-4",
+        "actor_path": "shared/irish-whip/irish-whip-actor-start-kind-4.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "irish-whip-target-11996",
@@ -6154,12 +6200,49 @@
       "name": "Leaping onto the target from the lock-up, kind 1",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 41,
       "played_half_frames": 80,
       "samples": 81,
       "duration_seconds": 2.6667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "elevated-corner-climb-front-target-12100",
+        "target_path": "unidentified/unnamed/unnamed-12100.glb"
+      }
+    },
+    {
+      "id": "elevated-corner-climb-front-target-12100",
+      "path": "unidentified/unnamed/unnamed-12100.glb",
+      "filename": "unnamed-12100.glb",
+      "name": "Elevated corner climb, front, target",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 41,
+      "played_half_frames": 80,
+      "samples": 81,
+      "duration_seconds": 2.6667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "leaping-onto-the-target-from-the-lock-up-kind-1",
+        "actor_path": "shared/grappling/lock-up/leaping-onto-the-target-from-the-lock-up-kind-1.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "leaping-onto-the-target-from-the-lock-up-kind-2",
@@ -6168,12 +6251,49 @@
       "name": "Leaping onto the target from the lock-up, kind 2",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 57,
       "played_half_frames": 112,
       "samples": 113,
       "duration_seconds": 3.7333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "elevated-corner-climb-back-target-12102",
+        "target_path": "unidentified/unnamed/unnamed-12102.glb"
+      }
+    },
+    {
+      "id": "elevated-corner-climb-back-target-12102",
+      "path": "unidentified/unnamed/unnamed-12102.glb",
+      "filename": "unnamed-12102.glb",
+      "name": "Elevated corner climb, back, target",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 57,
+      "played_half_frames": 112,
+      "samples": 113,
+      "duration_seconds": 3.7333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "leaping-onto-the-target-from-the-lock-up-kind-2",
+        "actor_path": "shared/grappling/lock-up/leaping-onto-the-target-from-the-lock-up-kind-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.38
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "walk-forward",
@@ -105992,6 +106112,21 @@
       "pair": {
         "actor_id": "super-ddt",
         "actor_path": "moves/turnbuckle/front-grapple/super-ddt.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -106138,6 +106273,21 @@
       "pair": {
         "actor_id": "superplex",
         "actor_path": "moves/turnbuckle/front-grapple/superplex.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -106296,7 +106446,22 @@
           "id": "frankensteiner-reversal-target",
           "path": "moves/turnbuckle/front-grapple/frankensteiner-reversal-target.glb"
         }
-      ]
+      ],
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          1.15
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "superplex-reversal-2-of-3",
@@ -106442,6 +106607,21 @@
       "pair": {
         "actor_id": "superplex-reversal-2-of-3",
         "actor_path": "moves/turnbuckle/front-grapple/superplex-reversal-2-of-3.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.74
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -106588,6 +106768,21 @@
       "pair": {
         "actor_id": "superplex-reversal-3-of-3",
         "actor_path": "moves/turnbuckle/front-grapple/superplex-reversal-3-of-3.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -106916,6 +107111,21 @@
       "pair": {
         "actor_id": "frankensteiner",
         "actor_path": "moves/turnbuckle/front-grapple/frankensteiner.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -107040,7 +107250,22 @@
           "id": "superplex-reversal-1-of-3-target",
           "path": "moves/turnbuckle/front-grapple/superplex-reversal-1-of-3-target.glb"
         }
-      ]
+      ],
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          1.15
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "frankensteiner-with-dance",
@@ -107192,6 +107417,21 @@
       "pair": {
         "actor_id": "frankensteiner-with-kiss",
         "actor_path": "moves/turnbuckle/front-grapple/frankensteiner-with-kiss.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -107355,6 +107595,21 @@
       "pair": {
         "actor_id": "double-underhook-suplex-turnbuckle-front-strong",
         "actor_path": "moves/turnbuckle/front-grapple/double-underhook-suplex-turnbuckle-front-strong.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -107457,6 +107712,21 @@
       "pair": {
         "actor_id": "samoan-drop-turnbuckle-front-strong",
         "actor_path": "moves/turnbuckle/front-grapple/samoan-drop-turnbuckle-front-strong.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -107537,6 +107807,21 @@
       "pair": {
         "actor_id": "super-rb-turnbuckle-front-strong",
         "actor_path": "moves/turnbuckle/front-grapple/super-rb-turnbuckle-front-strong.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -107619,6 +107904,21 @@
       "pair": {
         "actor_id": "super-belly-to-belly",
         "actor_path": "moves/turnbuckle/front-grapple/super-belly-to-belly.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -108762,6 +109062,21 @@
       "pair": {
         "actor_id": "super-powerbomb",
         "actor_path": "moves/turnbuckle/front-grapple/super-powerbomb.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.64
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -109400,6 +109715,21 @@
       "pair": {
         "actor_id": "super-back-drop-turnbuckle-back",
         "actor_path": "moves/turnbuckle/back-grapple/super-back-drop-turnbuckle-back.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.38
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -109709,6 +110039,21 @@
       "pair": {
         "actor_id": "reverse-frankensteiner",
         "actor_path": "moves/turnbuckle/back-grapple/reverse-frankensteiner.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.38
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -109783,6 +110128,21 @@
       "pair": {
         "actor_id": "reverse-frankensteiner-reversal",
         "actor_path": "moves/turnbuckle/back-grapple/reverse-frankensteiner-reversal.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          -0.32
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -110104,6 +110464,21 @@
       "pair": {
         "actor_id": "super-german-suplex",
         "actor_path": "moves/turnbuckle/back-grapple/super-german-suplex.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.38
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "status": "hypothesis"
       }
     },
     {

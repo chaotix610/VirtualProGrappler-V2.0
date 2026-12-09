@@ -420,11 +420,29 @@
                           ] } } },
                           "then": { "$ref": "#/$defs/shared_ground_drag_pair" },
                           "else": {
-                            "properties": { "role": { "const": null } },
-                            "allOf": [
-                              { "not": { "required": ["pair"] } },
-                              { "not": { "required": ["placement"] } }
-                            ]
+                            "if": { "properties": { "id": { "enum": [
+                              "elevated-corner-climb-front-target-12100", "elevated-corner-climb-back-target-12102",
+                              "irish-whip-target-11992", "irish-whip-target-11994"
+                            ] } } },
+                            "then": { "$ref": "#/$defs/shared_package_k_pair" },
+                            "else": {
+                              "if": { "properties": { "id": { "enum": [
+                                "leaping-onto-the-target-from-the-lock-up-kind-1", "leaping-onto-the-target-from-the-lock-up-kind-2",
+                                "irish-whip-actor-start-kind-2", "irish-whip-actor-start-kind-4"
+                              ] } } },
+                              "then": {
+                                "required": ["pair"],
+                                "properties": { "role": { "const": "actor" } },
+                                "not": { "required": ["placement"] }
+                              },
+                              "else": {
+                                "properties": { "role": { "const": null } },
+                                "allOf": [
+                                  { "not": { "required": ["pair"] } },
+                                  { "not": { "required": ["placement"] } }
+                                ]
+                              }
+                            }
                           }
                         }
                       }
@@ -508,6 +526,21 @@
         }
       },
       "else": { "properties": { "role": { "const": "actor" } } }
+    },
+    "shared_package_k_pair": {
+      "description": "The four approved Package K receivers (12100, 12102, 11992, 11994) require inferred placement without raw bytes.",
+      "required": ["pair", "placement"],
+      "properties": {
+        "id": { "enum": [
+          "elevated-corner-climb-front-target-12100", "elevated-corner-climb-back-target-12102",
+          "irish-whip-target-11992", "irish-whip-target-11994"
+        ] },
+        "role": { "const": "target" },
+        "placement": { "not": { "required": ["raw"] } }
+      },
+      "if": { "properties": { "id": { "const": "irish-whip-target-11994" } } },
+      "then": { "properties": { "placement": { "properties": { "status": { "const": "hypothesis" } } } } },
+      "else": { "properties": { "placement": { "properties": { "status": { "const": "likely" } } } } }
     },
     "shared_increment_2_pair": {
       "description": "Approved Package H Increment 2 shared pairs. Inferred placements have no source raw bytes.",

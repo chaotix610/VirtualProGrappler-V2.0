@@ -5,7 +5,7 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import { clipLoader, groundDragFiles, locomotionFiles, sharedMatFiles } from "./animations";
+import { clipLoader, groundDragFiles, locomotionFiles, packageKFiles, sharedMatFiles } from "./animations";
 import type { ClipBytes } from "./animations";
 import type { AnimationClip, ClipLibrary } from "@/game/combat/animation";
 import type { AttackCatalog } from "@/game/combat/attackSelection";
@@ -22,7 +22,7 @@ const recoveryFiles=[
   12153,12158,12220,12245,12157, // Get-up phases, 79 (12153 is also used by 78).
   12076,12081, // Tree of woe loop and drop, 52.
 ];
-const sharedFiles=[...locomotionFiles,11858,11859,11877,11878,11879,11880,11881,11882,11892,11893,11905,11906,11907,11908,
+const sharedFiles=[...locomotionFiles,...packageKFiles,11858,11859,11877,11878,11879,11880,11881,11882,11892,11893,11905,11906,11907,11908,
   11981,11982,11983,11984,12074,12075,11890,11891,13072,13073,12912,12913,16870,16871,
   11746,11747,11748,11749,...Array.from({length:24},(_,i)=>11797+i),
   ...Array.from({length:6},(_,i)=>11863+i),...Array.from({length:6},(_,i)=>11870+i),
