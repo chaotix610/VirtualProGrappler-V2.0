@@ -7,6 +7,31 @@ open source contracts and the current uncommitted changes. This is a work
 allocation plan; future tasks and proposed rules below are not implemented or
 approved merely by appearing here.
 
+**Status 2026-12-08 (Wave 5 Stage 2D).** Package K and BLEND-D9 are verified
+on `chaotix610/w5-pkg-k-runtime`, the Wave 5 integration branch. The
+Wave 4 Character Editor and playable custom-wrestler candidate is
+`36cb30a9` on `chaotix610/coordinate-project-implementation` with 23/23
+production Chromium cases. The branches are separate until release
+integration. On Wave 5, typecheck, the temporary Vite build,
+**1,155/1,155 Vitest tests in 69 files**, **49/49 development Chromium/WebGL
+combat cases** and **23/23 production Chromium cases** passed.
+[Wave 5 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#40-wave-5-package-k-and-blend-d9--2026-12-08)
+
+- Stage 1 produced the BLEND-D9 audit (`edb57a5c`), the Package K roster and
+  contract audit (`b63b38c9`) and the Blender packet (`74257cf1`).
+  [Continuity audit](combat/BLEND-D9-CONTINUITY-TRIAGE.md) ·
+  [Corner contracts](combat/PACKAGE-K-CONTRACT-AUDIT.md) ·
+  [Blender source evidence](animations/elevated-corner-whip-packet.md)
+- Stages 2A–2C integrated animation data and branch-specific preflight
+  (`7bbba05d`), deferred authored turns, synthetic lying and paired boundary
+  resolution (`337b659e`), then elevated climbs, corner release/whips and CPU
+  certificates (`69822d72`).
+- Stage 2D (`88845790`) added real-pad coverage of both climb routes, a rear `t9` swap and
+  perch climb-down, direct front `48/48` break-off, normal and resisted front
+  whips, and T3/T5 simulation and skinned-renderer checks.
+  [Corner browser tests](../tests/browser-combat/strike-counter.spec.ts) ·
+  [Continuity browser tests](../tests/browser-combat/skinned-renderer.spec.ts)
+
 **Status 2026-10-27:** package A's integration gate has passed
 ([decision log §22](combat/IMPLEMENTATION-DECISIONS.md#22-counter-handoff-validation--2026-10-27)).
 The handoff jump is authored in the source clips, and the test now checks it
@@ -96,7 +121,9 @@ Package B's source-backed contact/setup/release packet remains the blocker for D
 
 ## Recommendation
 
-Use **GPT-6.1 Sol Extra High** for TypeScript integration, source-table joins,
+For the Wave 5 regression gate and release integration, use **Codex
+gpt-6.2-sol**. The original package plan used **GPT-6.1 Sol Extra High** for
+TypeScript integration, source-table joins,
 deterministic tests and browser validation. Use **Claude Opus 5.5 Extra High
 with Blender MCP** for animation identity, mesh contact, placement and
 continuation reviews. This assignment follows the work and tool access; it
@@ -168,12 +195,21 @@ The repeatable combat sandbox, P1–P4 local multiplayer, **Match Dev Tool (Aust
 
 ## Follow-up backlog (post A–J, Skinned Renderer, MP & Match Dev Tool)
 
-Wave 1 and Wave 2 packages (A–J, Skinned-Mesh Renderer, Local Multiplayer P1–P4, Match Dev Tool, CHAR-02, M10 CPU AI, Match Director, DEV-06 Render Blending, and Ground Drag) are complete; no parallel worker tasks are currently active. Candidate next slices (each requiring its own Blender source review or feature specification before coding):
-
-1. **Production singles launcher, rules selector & Persistence S4–S5:** expose pre-match participant/arena/rules configuration (pinfall, submission, count-out 10/20/off, KO, time limit, rope break, pre-bell hold, winner taunt `235`) from Single Play / Multi Play menus, plus Persistence S4 (Create-a-Wrestler schema/UI) and S5 (match progress/unlockables).
-2. **Non-render continuity triage (`BLEND-D9`):** investigate the two non-upright lying posture flips (`13540 → 12877` 165°, `15023 → 12520` 178°) and per-member paired rope push-out (`46.9 cm` T5 receiver drift).
-3. **Elevated corner, RAW far-side asset & remaining positional slices:** elevated corner climbs (`12099–12102`) into Superplex/Super Back Drop (`123/128/134/136/138`), corner whip starts (`11991–11994`), handling states (`58/59`, `60/61`, `89/90`), apron grapple kinds `2/4/6`, skirt corner pieces/step heights, post crash `22`, and RAW far-barricade / announce-table asset follow-up (`ARENA-D7`).
-4. **Remaining grapple/mat/aerial slices:** front-corner break-off, lock-up spins (`kinds 5/6/13`), `dazedCounter` (`50/51/53`), `153` roll-away exit/travel design (`MATREC-D8`), broader ground-grapple / dive-hit placements & automatic pins, and kick-catch clip reconciliation.
+1. Preserve the Wave 5 regression gate while work proceeds on the separate
+   branches. [Current gate](HANDOFF.md#validation-and-session-notes)
+2. Bring the Wave 4 editor candidate (`36cb30a9`) and Wave 5 combat candidate
+   together at release integration. Run the combined gate with saved
+   wrestler import, editor exit and play alongside combat.
+3. Specify Championship, Survival, full S5 progression/unlockables and
+   multi-man/tag/triple-threat/handicap/cage/DQ/weapon rules before implementation.
+4. Review unresolved combat and arena evidence. BLEND-D9-D3 pin kick-out actor
+   turns, rear-corner whip and the style-4 flurry `t0=5` still require evidence.
+   The positional backlog includes handling `58/59`, `60/61`, `89/90`, apron
+   grapple kinds `2/4/6`, skirt corners/step heights and post crash `22`.
+   Remaining move work includes lock-up spins, `dazedCounter`, `153` roll-away
+   travel, broader ground/dive targets, automatic pins and kick-catch clips.
+   Arena work includes RAW far barricade/announce table (`ARENA-D7`) and
+   Royal Rumble aisle walls/walkway. [Handoff order](HANDOFF.md#next-work-in-order)
 
 ## Evidence contract between agents
 
@@ -253,6 +289,12 @@ npx vite build --outDir /tmp/vpg-integration-build --emptyOutDir
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$(ls -d ~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome | tail -n 1) npm run test:browser:combat
 git checkout -- node_modules/.vite node_modules/.vitest-cache && git clean -fd node_modules/.vitest-cache
 ```
+
+For the production Chromium gate, point Playwright's preview command at the
+temporary build with `vite preview --outDir` and set `VPG_BUILD_DIR` to the
+same directory so the dev-chunk assertion reads the served build. If port
+4173 is occupied, use a free strict port for both the preview server and
+Playwright's base URL.
 
 Report the exact tested revision/worktree, checks run, evidence files,
 remaining named gaps and whether validation used fixtures, real clips, debug

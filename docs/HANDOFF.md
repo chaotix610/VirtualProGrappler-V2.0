@@ -1,13 +1,20 @@
 # Project handoff
 
-Reviewed **2026-10-26** against the current source, catalogs and test suite;
-integration status and the test baseline updated **2026-11-29**.
+Reviewed **2026-10-26** against the source, catalogs and test suite. Wave 5
+integration status and the test baseline were updated **2026-12-08**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
-review, with their dates. Wave 4 Stages 1A–1C are integrated on
-`chaotix610/resume-w4-stage-1a`. Stage 2 connects Character Editor and
-Production Singles to the creator and persistence APIs.
+review, with their dates.
+
+**Wave 5 integration branch, `chaotix610/w5-pkg-k-runtime`.** Package K and
+BLEND-D9 are implemented at `69822d72` and verified by the Stage 2D browser
+checkpoint. The separate Wave 4 Character Editor and playable custom-wrestler
+candidate is `36cb30a9` on `chaotix610/coordinate-project-implementation`
+with a 23/23 production Chromium gate. `chaotix610/resume-w4-stage-1a` at
+`a2a5019c` records the earlier Stage 1 review. The two candidates meet at
+release integration.
+[Wave 5 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#40-wave-5-package-k-and-blend-d9--2026-12-08) ·
 [Wave 4 review](combat/IMPLEMENTATION-DECISIONS.md#39-wave-4-stage-1-independent-review--2026-11-29)
 
 The Wave 3 baseline was **1,052 passing unit tests in 61 files** on 2026-11-29.
@@ -22,8 +29,8 @@ Per-Model Hit Radii**, **Milestone 10 (CPU AI + M10-08 gate)**, **Match Director
 wrestlers)**, **Multi-Stage Arena Alignment (`raw_is_war` `B2`, `royal_rumble`
 `B2-RR`, `monday_nitro` `B2-NITRO` + leased custom arenas)**, and **Persistence
 S5-alpha (Workspace v4 / `.vpg` Format v3 / `progress: 1`)** are complete. The
-**Package F** development-Chromium target passes **43/43 real-input combat &
-WebGL tests**, and the production Chromium suite passes **22/22 tests** (13
+**Package F** development-Chromium target passed **43/43 real-input combat &
+WebGL tests** on Wave 3, and the production suite passed **22/22 tests** (13
 S1–S3 save/arena/image + 2 multiplayer ControlMapper/migration/backup + 4
 Production Singles journeys + 3 S5-alpha Exhibition progress/retry/backup
 journeys).
@@ -70,7 +77,7 @@ backup/restore and explicit Exit reminders.
    build order**; then all five companion specs linked there.
 3. [Settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions)
    and [open questions](combat/IMPLEMENTATION-DECISIONS.md#4-questions-still-open).
-   §§5–39 of that log are dated implementation/review checkpoints.
+   §§5–40 of that log are dated implementation/review checkpoints.
 4. [Resource layout](resource-layout.md), [animation guide](animations/README.md)
    and [counter placement review](animations/strike-counter-placement-review.md).
 5. [Save-system plan](settings/save-file-plan.md): agreed storage/backup
@@ -96,8 +103,9 @@ Authoritative initial 1v1 singles rules ([MATCH-DIRECTOR-SPEC.md](combat/MATCH-D
 Milestone 10 CPU AI ([CPU-SPEC.md](combat/CPU-SPEC.md)), Production Singles Mode
 ([PRODUCTION-SINGLES-CONTRACT.md](combat/PRODUCTION-SINGLES-CONTRACT.md)), and
 Persistence S5-alpha ([PERSISTENCE-S4-S5-SPEC.md](settings/PERSISTENCE-S4-S5-SPEC.md))
-are implemented; Character Editor and created wrestler match integration, Championship/Survival +
-Full S5, and multi-man/tag/DQ/weapon rules remain future specs.
+are implemented. Character Editor and created wrestler match integration are
+in the separate Wave 4 candidate. Championship/Survival, full S5, and
+multi-man/tag/DQ/weapon rules remain future specs.
 
 ## What runs
 
@@ -124,11 +132,11 @@ production builds behind `import.meta.env.DEV`.
 |2 — Locomotion|Complete for ring states 1/2/48/3/4/5, focus, walls and push-out|Full outside/apron geometry, transits, climbing and dives belong to 9; style decoding remains a source gap|
 |3 — Data|Complete reference adapters, moveset construction, numeric clip join and inspector|Known source holes remain explicit; migration off research exports is future work|
 |4 — Strikes|Handlers, hit/reaction tables, guard, counter/kick-catch playback, automatic links and `0.01`-normalized per-model hit radii (`CHAR-02`) implemented; parry 180 plays into Austin Punch; approved 15021 and derived 15023 placements are in the catalog, and their real-clip 100/101 → 72/73 handoff passes headlessly and through automated real input in development Chromium/WebGL with skinned-mesh alignment verified (`0.394 µm` max joint error on `steve_austin.glb`, exact 36/23 core series match)|**Not complete:** other placeholders and the restricted target filter remain. The 15023 overlap is an accepted documented limitation, not an open approval|
-|5 — Grappling/timers|80 → 81/82 → 85/86, numeric chooser, positioning/pick clocks, move endings, stun/get-up timers, front (`11905–11908`), back (`11909–11912`, 76 back moves at `[0,0,0.39]`), mat-side corner (`11913/11914` front, `11917–11920` back, 29 front flurry moves + `15706/15707`), and apron (`11921–11928`, attempts `11902/11903`, slots `145–152`) lock-ups, and Package E recovery (`49` lying table, `50/51/52` stun chains, two-phase `79` get-up, `end_turn` sign fix) integrated and verified in Chromium|**Not complete:** front-corner release, elevated corner moves (`123/128/134/136/138`), lock-up spins (`kinds 5/6/13`), unsupported back/corner/apron options, `153` roll entry and remaining positional variants stay explicit hooks|
+|5 — Grappling/timers|80 → 81/82 → 85/86, numeric chooser, positioning/pick clocks, move endings, stun/get-up timers, front (`11905–11908`), back (`11909–11912`, 76 back moves at `[0,0,0.39]`), mat-side corner (`11913/11914` front, `11917–11920` back, 29 front flurry moves + `15706/15707`), and apron (`11921–11928`, attempts `11902/11903`, slots `145–152`) lock-ups, and Package E recovery (`49`, `50/51/52`, two-phase `79`). Package K adds front-corner `48/48` release and elevated picks. BLEND-D9 preserves endings at the paired boundary and fits synthetic lying poses.|Lock-up spins (`kinds 5/6/13`), unsupported back/corner/apron options, `153` roll entry and remaining positional variants stay explicit hooks|
 |6 — Damage/Spirit|Health/max health/joints, damage log/formula, regeneration, bleeding/KO, Spirit/Special!, hurt locomotion/guard, ring/apron/top-rope taunts (27/28, kneel 12168, mock taunt, 233/234), and optional detached slot-`235` winner presentation in `MatchDirector`|Field-5 bleed Spirit bonus uses an approved UNVERIFIED stand-in; detached `235` is off by default in the Match Dev fixture|
-|7 — Reversals|Lock-up rolls/probability (`type 1`/`8`), `nm-reversal-variants.csv` loader, `t9` front/corner swaps (including `131/133 →` new actor's slot `85`), immediate back (`84/85/162`) and apron (`148/152`) reversals, chained grapple links (`73–80`, `108–123`) with automatic giant rolls, standing `L` (`107`) → front-only paired grab counter (`108/109`, `11858/11859 → 48/51`), simultaneous-grab swap, running `R` (`6`, slot `208`), running `L` (`11850 → 11851`), Irish whip/corner counters (`11/12`, `25/26`), and state `21` type-3 wall-crash counter (`12004`); ground Spirit-only reversals live in the mat module|Carries (`89/90`), `dazedCounter` (`50/51/53`), elevated corner reversals and alternate block clips (`11879/11880`) remain explicit hooks|
+|7 — Reversals|Lock-up rolls/probability (`type 1`/`8`), `nm-reversal-variants.csv` loader, `t9` front/corner swaps (including elevated picks and `131/133 →` new actor's slot `85`), immediate back (`84/85/162`) and apron (`148/152`) reversals, chained grapple links (`73–80`, `108–123`) with automatic giant rolls, standing `L` (`107`) → front-only paired grab counter (`108/109`, `11858/11859 → 48/51`), simultaneous-grab swap, running `R` (`6`, slot `208`), running `L` (`11850 → 11851`), Irish whip/corner counters (`11/12`, `25/26`), and state `21` type-3 wall-crash counter (`12004`); ground Spirit-only reversals live in the mat module|Carries (`89/90`), `dazedCounter` (`50/51/53`), style-4 flurry `15460/15461` (`t0=5`) and alternate block clips (`11879/11880`) remain explicit hooks|
 |8 — Mat|Ground grapples `70/71` (`12168` setup + 4 Blender-verified Austin/Rock ground moves on-demand), 4-approach `groundDrag` (`12326–12355`, `C-Left` entry → `continueWith` loop → look-ahead rope stop & let-go returning to `70/71` kneel), 4-approach rollover `54/55` (`12358–12373`), 4-approach pinning `68/69` (`12256–12293` with `entry → hold → kick-out/release`), authoritative `MatchDirector` `refereeCount` + directed `74/75 → 48/49` release, immediate submission release `72/73`, `UNVERIFIED` `submissionCrawl = () => false` escape-mash stand-in, and approved M8 resolutions C1–C4 integrated and verified|**Not complete:** 142 unreviewed ground-grapple targets and `submissionCrawl` source movement (confirmed source gap) remain explicit hooks/stand-ins|
-|9 — Ring positions|Increments 1–3 (H1, H2 & J) integrated and verified in Chromium: 6 `C-Up` ring/apron/floor transits (`110/111`, re-based via `AnimationPlayer.continueWith`), inward-facing `11745` 1D apron track (`265`, `±178`) + L-path corner continuation + floor walls, running slide-in (`155` → `11853`), whipped floor wall crashes (`21`, `12005 → 12004/12003` + type-4 stun), over-the-top falls (`112`, `12143/12144` ring → floor), running-`L` `11850 → 11851`, corners `23/24`, Irish whips `11/12 → 3 → 4` rebounds & first-rope/corner counters (`25/26`), turnbuckle climbs `10` / perch `12092` / climb-downs / dives / taunts (`233/234`), tree of woe `62/63 → 52`, apron lock-ups (`145–152`), and apron grapples `134/135` & `156/157` (slot `154`)|**Explicit remaining gaps:** apron grapple kinds `2/4/6` (and selectors for `3/5`), alternate whip clips and `11957`, states `22`, `58/59`, `60/61` and `89/90`, elevated corner climbs `12099–12102` & corner whips `11991–11994`, broader dive-hit reactions/auto-pins, and skirt corner pieces/step heights|
+|9 — Ring positions|Increments 1–3 (H1, H2 & J) integrated and verified in Chromium: 6 `C-Up` ring/apron/floor transits (`110/111`, re-based via `AnimationPlayer.continueWith`), inward-facing `11745` 1D apron track (`265`, `±178`) + L-path corner continuation + floor walls, running slide-in (`155` → `11853`), whipped floor wall crashes (`21`, `12005 → 12004/12003` + type-4 stun), over-the-top falls (`112`, `12143/12144` ring → floor), running-`L` `11850 → 11851`, corners `23/24`, Irish whips `11/12 → 3 → 4` rebounds & first-rope/corner counters (`25/26`), turnbuckle climbs `10` / perch `12092` / climb-downs / dives / taunts (`233/234`), tree of woe `62/63 → 52`, apron lock-ups (`145–152`), and apron grapples `134/135` & `156/157` (slot `154`). Package K adds paired climbs `12099–12102`, live perch adoption and front corner whips `11991–11994`.|**Explicit remaining gaps:** apron grapple kinds `2/4/6` (and selectors for `3/5`), alternate whip clips and `11957`, states `22`, `58/59`, `60/61` and `89/90`, rear-corner and mid-rope whip starts, broader dive-hit reactions/auto-pins, and skirt corner pieces/step heights|
 |10 — CPU|Complete (M10-01..M10-08): pad-only `ControlHooks`/`PadSource` multiplexer (`WriterCoordinator`), domain-separated per-index PCG32 streams, public `CpuPerception` & legality certificates, Easy/Normal/Hard policy table, all 110 full 3600-update M10-08 replays passing, enabled in Match Dev Tool and 2P full Sandbox preview|Multi-man/4P CPU targeting and roster-specific AI tendencies remain future scope|
 
 The preview runs milestone 6's live condition and Spirit/Special! models (health
@@ -147,7 +155,7 @@ Gameplay hit bounds now use **`0.01`-normalized per-model hit radii**
 AKI Man head; deterministic pause-and-commit live swaps in Sandbox; `legacy/
 aki_man_2x.glb` excluded from runtime globs and kept test-only). Real input,
 skinned-mesh alignment (`≤ 0.562 µm` in Chromium), hot-swap, reach calibration,
-and fallback all pass in automated headless Chromium/WebGL (**43/43** tests).
+and fallback pass in the Wave 5 development Chromium/WebGL suite.
 
 ## Run and inspect
 
@@ -219,9 +227,14 @@ The dev server defaults to `http://localhost:8080`.
     C-Left inside `70/71` runs 4-approach `groundDrag` (`12326–12355`, `continueWith`
     loop + look-ahead rope stop & let-go returning to `70/71` kneel); standing
     C-Left plays 4-approach rollovers (`54/55`).
-- **Expected strict gaps:** front-corner break-off release (no shared clip),
-  elevated corner moves/reversals (`123/128/134/136/138`), lock-up spins
-  (`kinds 5/6/13`), `dazedCounter` (`50/51/53`), unreviewed ground/dive targets,
+- **Package K corner controls.** R breaks a front-corner lock-up directly into
+  `48/48`. Confirmed elevated picks stage both climb halves in `81/82` before
+  the move. A rear reversal can lead to a live perch with normal climb-down
+  control. C-Down from a true front corner launches the opposite-corner whip
+  or plays the resisted start if the defender wins the roll.
+- **Expected strict gaps.** Rear-corner and mid-rope whip starts, style-4
+  flurry `15460/15461` (`t0=5`), lock-up spins (`kinds 5/6/13`),
+  `dazedCounter` (`50/51/53`), unreviewed ground/dive targets,
   apron grapple kinds `2/4/6`, states `58/59`, `60/61`, `89/90`, and `153` roll
   entry still report explicit named gaps and pause the preview. Reset restarts
   the probe. Fixture alignment/playback in tests is never a production fallback.
@@ -294,31 +307,27 @@ S5-alpha**) are complete and verified on branch
 and the [follow-up backlog](IMPLEMENTATION-PLAN.md#follow-up-backlog-post-aj-skinned-renderer-mp--match-dev-tool)
 for the exact remaining scope.
 
-1. **Keep the full regression gate green.** Every change must preserve the
-   **1,052 unit tests** (61 files, including all 110 full 3600-update M10-08
-   replays and 529 directed roster certificates), `npm run typecheck`,
-   temporary-dir Vite build (zero dev chunks and zero eager Babylon/combat/
-   roster modules in entry graph), **22/22 production Chromium/WebGL tests**,
-   and **43/43 Package F dev Chromium/WebGL combat tests**, plus zero production
-   callers of `grappleResources.ts`, zero `legacy/aki_man_2x.glb` runtime
-   references, and strict missing-placement checks.
-2. **Wave 4 Stage 2.** Connect Character Editor and the Singles roster to the
-   shared configuration menus, creator core, and persisted wrestler lists.
-   Use the canvas-free GLB compiler for match preview and play, and retain the
-   catalog’s slot eligibility and 30-point profile validation.
-   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
-3. **Championship / Survival Modes, Full S5 & Multi-Man Rules:**
-   specify and build Championship quest progression, Survival gauntlet, live
+Use **Codex gpt-6.2-sol** for the regression gate and release integration.
+Use an assigned Blender-enabled model for the remaining animation evidence.
+
+1. **Keep the Wave 5 gate green.** Use the current counts in
+   [validation](#validation-and-session-notes), including 110 full 3,600-update
+   M10-08 replays and 529 directed roster certificates. Preserve strict
+   missing-placement checks and the entry-graph and dependency checks.
+2. **Release integration.** Bring the Wave 4 editor candidate at `36cb30a9`
+   and the Wave 5 combat candidate together. Run both browser suites,
+   typecheck, the full unit suite and the production graph audit against the
+   combined candidate. Verify saved wrestler import, editor exit and play
+   alongside the Wave 5 combat coverage.
+3. **Championship / Survival Modes, Full S5 & Multi-Man Rules.**
+   Specify and build Championship quest progression, Survival gauntlet, live
    unlockables (such as unlocking hidden `arena:budokan`), and multi-man/tag/
    triple-threat/handicap/cage/DQ/weapon rules.
-4. **Non-render continuity triage (`BLEND-D9`):** investigate and resolve the
-   two non-upright lying posture flips (`13540 → 12877` 165°, `15023 → 12520`
-   178°) and per-member paired rope push-out (`46.9 cm` T5 receiver drift).
-5. **Remaining source-evidence slices & stage assets:**
-   elevated corner climbs (`12099–12102`) into Superplex/Super Back Drop
-   (`123/128/134/136/138`), corner whip starts (`11991–11994`), handling states
-   (`58/59`, `60/61`, `89/90`), apron grapple kinds `2/4/6`, post crash `22`,
-   front-corner break-off, lock-up spins (`kinds 5/6/13`), `dazedCounter`
+4. **Remaining source-evidence slices & stage assets.** Review BLEND-D9-D3 pin
+   kick-out actor turns (`12270/12290`, plus `12280` separately), rear corner
+   whip and the style-4 flurry `t0=5` contract before opening those gates.
+   Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
+   kinds `2/4/6`, post crash `22`, lock-up spins (`kinds 5/6/13`), `dazedCounter`
    (`50/51/53`), `153` roll-away exit/travel design (`MATREC-D8`), broader
    ground/dive targets, kick-catch clip reconciliation, RAW far-barricade /
    announce-table follow-up (`ARENA-D7`), and Royal Rumble asset gaps
@@ -410,6 +419,12 @@ damage/chance tables. The dazed 500/200/300 row and type-7 quick-recovery
 probability remain approved provisional decisions.
 
 ## Current work and delegation
+
+**Wave 5 (2026-12-08).** Contract audits `edb57a5c` and `b63b38c9`, Blender
+evidence `74257cf1`, Package K data and preflight `7bbba05d`, BLEND-D9 core
+`337b659e` and Package K runtime/CPU certification `69822d72` are on
+`chaotix610/w5-pkg-k-runtime`. The Stage 2D checkpoint closes the browser gate
+for that branch. [Wave 5 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#40-wave-5-package-k-and-blend-d9--2026-12-08)
 
 All eight packages (**A–H**) of the [implementation plan](IMPLEMENTATION-PLAN.md)
 are complete and pushed on `chaotix610/continue-project-implementation`:
@@ -553,6 +568,15 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**Wave 5 Stage 2D, 2026-12-08**, at runtime `69822d72` and browser test
+commit `88845790`. Typecheck, **1,155 Vitest tests in 69
+files**, the fresh temporary-output Vite build, **49/49 development
+Chromium/WebGL cases** and **23/23 production Chromium cases** passed. The
+production suite includes the 22 Wave 3 cases and the inherited wrestler
+persistence case. Playwright 1.64.1 used installed Chromium **158.0.8127.18**
+(revision 1254) through `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` because revision
+1248 was absent. [Exact build and browser evidence](combat/IMPLEMENTATION-DECISIONS.md#40-wave-5-package-k-and-blend-d9--2026-12-08)
 
 **Wave 4 Stage 1 review fixes, 2026-11-29**, at `e47e8083`.
 Typecheck, the temporary Vite build, 1,097 Vitest tests and 23 production

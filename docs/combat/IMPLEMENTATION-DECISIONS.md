@@ -1819,3 +1819,96 @@ passed on the final candidate.
 
 Stage 2 still needs to decide whether to expose the creator’s `default`
 template as an edit target. The creator inventory includes it today.
+
+## 40. Wave 5 Package K and BLEND-D9 — 2026-12-08
+
+The Wave 5 integration branch is `chaotix610/w5-pkg-k-runtime`, based on
+`6d934a0f`. Wave 4 Character Editor Stage 2 is on the separate
+`chaotix610/coordinate-project-implementation` branch at `36cb30a9`, with a
+23/23 production Chromium gate. `chaotix610/resume-w4-stage-1a` at
+`a2a5019c` records the earlier Stage 1 review. Release integration is pending.
+
+- Stage 1 delivered the BLEND-D9 continuity audit (`edb57a5c`), Package K
+  contract and 23-wrestler roster audit (`b63b38c9`) and Blender 5.0.1 source
+  evidence (`74257cf1)). [Continuity audit](BLEND-D9-CONTINUITY-TRIAGE.md) ·
+  [Package K audit](PACKAGE-K-CONTRACT-AUDIT.md) ·
+  [Blender packet and proposals](../animations/elevated-corner-whip-packet.md#6-user-decisions-required-before-stage-2-integration-pk-d1--pk-d12)
+- Stages 2A–2C integrated catalog and selected-route preflight (`7bbba05d`),
+  BLEND-D9-D1, D2 and D4–D6 (`337b659e`), and Package K simulation and CPU
+  certificates (`69822d72`). Free same-surface pairs share boundary
+  translations. Paired endings consume their authored turns at the atomic
+  handoff. Immediate synthetic lying entries fit posture and yaw to the
+  outgoing pose. Holds check current receiver contact before projection.
+  [BLEND-D9 implementation tests](../../tests/combat/blendD9.test.ts) ·
+  [Package K implementation tests](../../tests/combat/packageK.test.ts)
+- The approved front break-off is immediate `48/48` at frame 0 with both
+  wrestlers on the ring. The normal front whip plays
+  `11991/11992 → 11983/11984 → 11839` and forces the receiver toward the opposite
+  corner. A winning defender roll plays `11993/11994 → 48/48`.
+  Front `12099/12100` and rear `12101/12102` play both climb halves for 80
+  and 112 updates respectively before the move. The rear climb keeps its
+  shared root origin. Chromium exercised
+  Superplex `15600/15601` to `49/49` and Super Back Drop `15698/15699`,
+  including its frame-1 `t9` swap to `15704/15705`, live `10/12092` perch and
+  pad-driven `12089` climb-down to stance. [Package K browser evidence](../../tests/browser-combat/strike-counter.spec.ts)
+- The existing browser cases now check the 399-clip Match Dev Tool fixture,
+  the paired Headlock and Punch ending before its first get-up update, and
+  the prone synthetic release from Sitting Reverse Armbar.
+  [Fixture assertions](../../tests/browser-combat/match-dev-tool.spec.ts) ·
+  [Existing combat regressions](../../tests/browser-combat/strike-counter.spec.ts)
+
+**Chromium simulation and renderer measurements.** The replay uses real
+virtual-pad input and the sandbox's simulation and renderer readback.
+
+| Replay | Browser evidence |
+|---|---|
+| T3, `13540 → 12877` | Austin holds `13540` frame 72 at ticks 123–125. Tick 126 enters `49/12877` with code 20, the `−164.9°` authored turn, a **0.352°** world pelvis residual and **12.20 cm** maximum world joint step. |
+| T5, `15020/15021 → 15022/15023` | Both bodies receive the same projected translation on the sampled counter updates. At tick 79 the Austin and Rock roots in X/Z are **(69.35645, 110.77122)** and **(106.15588, 160.31719) cm**. The terminal counter to hold seam is **7.17 / 2.94 cm** maximum joint motion, respectively. |
+| T5 release | Rock contacts south rope ID 0. At tick 80 the hold reaches frame 1, reports `ropeBreak`, and releases into prone `49/12521` with code 47 and the same horizontal pelvis. The yaw adjustment is **−150.11°** with a **7.34°** residual and one paired effect. |
+| WebGL | Both lying handoffs activate the existing render blend and keep the visual pelvis within **1 µm** of simulation interpolation. Maximum endpoint joint errors after decay were **0.294 µm** for T3 and **0.353 µm** for T5. Browser error collection and the WebGL context check were clean. |
+
+[Real-input T3/T5 and renderer assertions](../../tests/browser-combat/skinned-renderer.spec.ts)
+
+**Stage 2D validation (`88845790` on runtime `69822d72`).** Typecheck passed.
+`npx vitest run --maxWorkers=2`
+passed **1,155 tests in 69 files**, including all 110 full 3,600-update M10-08
+replays and 529 directed Singles certificates. The development Chromium
+suite passed **49/49** (the inherited 43 cases, with the former corner-gap
+case replaced by the approved break-off and five additional Package K cases,
+plus the new near-rope T5 case). The production Chromium suite passed **23/23**
+against the fresh temporary-output Vite build, after the development process
+finished. It includes all 22 Wave 3 cases and the inherited
+wrestler-persistence case. The first production run passed 22/23 because its
+dev-chunk assertion read the tracked build. The focused case passed with
+`VPG_BUILD_DIR` pointing at the served build. A two-worker run passed 21/23
+with two timing failures waiting for the Exhibition count-out callout.
+An isolated unseeded run passed 22/23 and hit the same symptom in the
+temporary-session case. The failing trace showed the CPU and Austin still
+grappling in the ring. The browser fixture now uses seed 42 for those
+openings and keeps real pad input, native run IDs and every count-out and
+persistence assertion. All three progress cases passed three consecutive
+repetitions (**9/9**) before the final single-worker run.
+[Exhibition fixture](../../tests/browser/progress.spec.ts)
+
+Both suites used Playwright **1.64.1**
+and installed Chromium **158.0.8127.18** (revision 1254), selected via
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` because revision 1248 was absent.
+
+Vite **8.3.4** transformed **9,526 modules** and emitted **286 JavaScript
+chunks**. The HTML entry's eight static chunks contain zero Babylon, combat
+runtime or roster modules (**1,166,886 B** on disk and **226,745 B** gzip in
+total). The shared input-word and button modules support menu bindings. The
+build emitted zero sandbox or Match Dev Tool chunks.
+There are zero production callers of `grappleResources.ts` and zero
+`legacy/aki_man_2x.glb` runtime references. The `src/game` dependency scan
+found zero Babylon, Vue, CSV, data-alias or persistence imports. Stage 2D
+changed browser tests and documentation.
+[Validation commands](../IMPLEMENTATION-PLAN.md#verification-and-status-reporting)
+
+**Remaining work.** The rear-corner whip, mid-rope corner whip invocation and
+style-4 flurry `15460/15461` (`t0=5`) remain gated. BLEND-D9-D3 pin kick-out
+actor turns on `12270/12290` and the separate `12280` seam still require
+source review. After keeping the regression gate green, combine the Wave 4
+editor and Wave 5 combat candidates at release integration and run the
+combined gate. The mode and source-evidence backlog follows.
+[Next work in order](../HANDOFF.md#next-work-in-order)
