@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import type { Match } from "../../src/game/combat/Match";
+import type { PoseQuaternion } from "../../src/game/combat/animation";
+import { wallPush, wallSphere } from "../../src/game/combat/collision";
+import { angleDifference, type Vec3, type Wall } from "../../src/game/combat/geometry";
 import type { CombatDebugScene } from "../../src/renderer/CombatDebugScene";
 import type { ModelSwap } from "../../src/ui/combat/matchBootstrap";
 import type { StrikePreview } from "../../src/ui/combat/strikePreview";
@@ -88,7 +91,7 @@ function states(page: Page) {
 }
 
 /** Compare the rendered bones to the independent simulation FK at both committed endpoints. */
-async function checkAlignment(page: Page, label: string, snapSlots: number[] = []) {
+async function checkAlignment(page: Page, label: string, snapSlots: number[] = [], endpointTolerance = .002) {
   const result = await sandbox(page).evaluate((element, jointParents) => {
     const { setupState: { match }, exposed } = (element as Sandbox).__vueParentComponent;
     const renderer = exposed.getCombatRenderer()!;
@@ -121,10 +124,11 @@ async function checkAlignment(page: Page, label: string, snapSlots: number[] = [
     return { endpointError, lengthError, rendered, snapMovement };
   }, parents);
   expect(result.rendered, label).toBe(4);
-  expect(result.endpointError, label).toBeLessThanOrEqual(.002);
+  expect(result.endpointError, label).toBeLessThanOrEqual(endpointTolerance);
   expect(result.lengthError, label).toBeLessThan(2e-6);
   for (const index of snapSlots) expect(result.snapMovement[index], label).toBeLessThan(1e-6);
   console.info(`${label}: endpoint ${result.endpointError.toExponential(3)} m, midpoint bone length ${result.lengthError.toExponential(3)} m`);
+  return result.endpointError;
 }
 
 test("four independent Austin rigs render from one GLB request", async ({ page }) => {
@@ -393,6 +397,71 @@ async function expectPair(page: Page, leaves: number[], files: number[], frame?:
   if (frame !== undefined) expect(pair.map(w => w.frame)).toEqual([frame, frame]);
 }
 
+function trackWebGLErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+  return async () => {
+    const status = await canvas(page).evaluate(element => {
+      const context = (element as HTMLCanvasElement).getContext("webgl2");
+      return { lost: context?.isContextLost(), error: context?.getError() };
+    });
+    expect(status).toEqual({ lost: false, error: 0 });
+    expect(errors).toEqual([]);
+  };
+}
+
+function worldPose(page: Page, index: number) {
+  return sandbox(page).evaluate((element, player) => {
+    const { match, strikePreview } = (element as Sandbox).__vueParentComponent.setupState;
+    const w = match.wrestlers[player], body = w.body!;
+    return {
+      tick: match.tick, frame: w.frame, endCode: w.lastEndCode, posture: w.posture,
+      yaw: body.poseYaw, rotation: body.poseChannels!.pelvisRotation, joints: body.pose,
+      base: { ...body.position }, pairedEffects: strikePreview.pairedEffects, wrenchEffects: strikePreview.wrenchEffects,
+    };
+  }, index);
+}
+
+function rotationDelta(a: PoseQuaternion, b: PoseQuaternion): number {
+  const cosine = Math.abs(a.reduce((sum, value, i) => sum + value * b[i], 0)) / (Math.hypot(...a) * Math.hypot(...b));
+  return 2 * Math.acos(Math.min(1, cosine)) * 180 / Math.PI;
+}
+
+function maxJointStep(a: readonly Vec3[], b: readonly Vec3[]): number {
+  return Math.max(...a.map((joint, i) => Math.hypot(joint.x - b[i].x, joint.y - b[i].y, joint.z - b[i].z)));
+}
+
+async function checkBlendPelvis(page: Page, index: number, blending: boolean) {
+  const result = await sandbox(page).evaluate((element, slot) => {
+    const { setupState: { match }, exposed } = (element as Sandbox).__vueParentComponent;
+    const renderer = exposed.getCombatRenderer()!;
+    renderer.render(.5);
+    const rig = renderer.inspect()[slot], body = match.wrestlers[slot].body!;
+    const a = body.previousPose[0], b = body.pose[0];
+    const [x, y, z] = rig.joints[0];
+    return { blending: rig.blending, error: Math.hypot(x - (a.x + b.x) / 200, y - (a.y + b.y) / 200, z - (a.z + b.z) / 200) };
+  }, index);
+  expect(result.blending).toBe(blending);
+  expect(result.error).toBeLessThan(1e-6);
+  return result.error;
+}
+
+async function startClotheslineCounter(page: Page) {
+  await hold(page, "ArrowRight", 21);
+  await page.keyboard.down("Escape");
+  try {
+    await step(page, 7);
+    await hold(page, "Enter");
+  } finally { await page.keyboard.up("Escape"); }
+  await step(page, 14);
+  expect((await states(page))[0]).toMatchObject({ file: 15030, frame: 15 });
+  await control(page, 1);
+  await hold(page, "KeyE", 2);
+  await expectPair(page, [101, 100], [15021, 15020]);
+  expect((await states(page)).slice(0, 2).map(w => w.frame)).toEqual([0, 1]);
+}
+
 test("Form L aligns through walking, yaw wrap and a 0.90 m surface change", async ({ page }) => {
   await start(page);
   await hold(page, "ArrowUp", 12);
@@ -449,18 +518,7 @@ test("Form L aligns at the 15020/15021 counter snap and through the 15022/15023 
       wrestler.body!.commitPose(true);
     }
   });
-  await hold(page, "ArrowRight", 21);
-  await page.keyboard.down("Escape");
-  try {
-    await step(page, 7);
-    await hold(page, "Enter");
-  } finally { await page.keyboard.up("Escape"); }
-  await step(page, 14);
-  expect((await states(page))[0]).toMatchObject({ file: 15030, frame: 15 });
-  await control(page, 1);
-  await hold(page, "KeyE", 2);
-  await expectPair(page, [101, 100], [15021, 15020]);
-  expect((await states(page)).slice(0, 2).map(w => w.frame)).toEqual([0, 1]);
+  await startClotheslineCounter(page);
   await checkAlignment(page, "reviewed strike counter snap", [0]);
   await step(page, 14);
   await expectPair(page, [101, 100], [15021, 15020]);
@@ -473,7 +531,117 @@ test("Form L aligns at the 15020/15021 counter snap and through the 15022/15023 
   await checkAlignment(page, "reviewed strike hold advance");
 });
 
+test("T5 shares near-rope counter translation and breaks prone on the next WebGL update", async ({ page }, info) => {
+  const checkErrors = trackWebGLErrors(page);
+  await start(page);
+  await startClotheslineCounter(page);
+  expect((await worldPose(page, 0)).tick).toBe(45);
+  await checkAlignment(page, "T5 near-rope counter snap", [0]);
+
+  const { corrections, seam, frames } = await stepButton(page).evaluate(element => {
+    const button = element as HTMLButtonElement;
+    const root = button.closest("main.sandbox") as Sandbox;
+    const { match, strikePreview } = root.__vueParentComponent.setupState;
+    const pair = [match.wrestlers[1], match.wrestlers[0]];
+    const bodies = pair.map(wrestler => wrestler.body!);
+    const corrections = [];
+    for (let tick = 46; tick <= 78; tick++) {
+      const authored = bodies.map(body => {
+        const player = body.animation!;
+        const from = player.sample(player.frame)[0], to = player.sample(player.frame + 1)[0];
+        const sin = Math.sin(body.yaw * Math.PI / 180), cos = Math.cos(body.yaw * Math.PI / 180);
+        return {
+          x: body.position.x + (to.x - from.x) * cos + (to.z - from.z) * sin,
+          z: body.position.z + (to.z - from.z) * cos - (to.x - from.x) * sin,
+        };
+      });
+      button.click();
+      corrections.push(bodies.map((body, i) => ({
+        x: body.position.x - authored[i].x, z: body.position.z - authored[i].z,
+      })));
+    }
+    // The hold publishes a snapped pose. Capture the final counter samples at the commit boundary.
+    const mat = strikePreview.mat, prepare = mat.prepareHold;
+    const seam: { before: readonly Vec3[]; after: readonly Vec3[] }[] = [];
+    let frames: number[] = [];
+    mat.prepareHold = (...args) => {
+      const begin = prepare.apply(mat, args);
+      return begin && (() => {
+        frames = pair.map(w => w.frame);
+        const before = bodies.map(body => body.joints);
+        begin();
+        bodies.forEach((body, i) => seam.push({ before: before[i], after: body.joints }));
+      });
+    };
+    try { button.click(); }
+    finally { mat.prepareHold = prepare; }
+    return { corrections, seam, frames };
+  });
+  for (const [actor, receiver] of corrections) {
+    expect(actor.x).toBeCloseTo(receiver.x, 7);
+    expect(actor.z).toBeCloseTo(receiver.z, 7);
+  }
+  expect(corrections.filter(([actor]) => Math.hypot(actor.x, actor.z) > .001).length).toBeGreaterThan(1);
+  expect(frames).toEqual([34, 34]);
+  const jumps = seam.map(({ before, after }) => maxJointStep(before, after));
+  expect(jumps).toHaveLength(2);
+  expect(jumps[0]).toBeCloseTo(7.17, 2);
+  expect(jumps[1]).toBeCloseTo(2.94, 2);
+  await expectPair(page, [73, 72], [15023, 15022], 0);
+  const rock = await worldPose(page, 0), austin = await worldPose(page, 1);
+  expect(rock.tick).toBe(79);
+  expect(austin.base.x).toBeCloseTo(69.35645, 4);
+  expect(austin.base.z).toBeCloseTo(110.77122, 4);
+  expect(rock.base.x).toBeCloseTo(106.15588, 4);
+  expect(rock.base.z).toBeCloseTo(160.31719, 4);
+  const walls = await page.evaluate(async (path): Promise<Wall[]> =>
+    (await import(path)).ringGeometry.walls, "/src/data/combat/movement.ts");
+  const contacts = walls.filter(wall => wallPush(wallSphere(rock.base, rock.joints, 0), wall)).map(wall => wall.id);
+  expect(contacts).toEqual([0]);
+  await checkAlignment(page, "T5 projected hold frame zero", [0, 1]);
+
+  const release = await stepButton(page).evaluate(element => {
+    const button = element as HTMLButtonElement;
+    const root = button.closest("main.sandbox") as Sandbox;
+    const { match, strikePreview } = root.__vueParentComponent.setupState;
+    const recovery = strikePreview.recovery, prepare = recovery.prepareSyntheticLying;
+    const outgoing: { frame: number; reason: string | null | undefined; pelvis: Vec3 }[] = [];
+    recovery.prepareSyntheticLying = w => {
+      outgoing.push({ frame: w.frame, reason: strikePreview.mat.submissionSnapshot(w)?.releaseReason, pelvis: w.body!.pelvis });
+      return prepare.call(recovery, w);
+    };
+    try { button.click(); }
+    finally { recovery.prepareSyntheticLying = prepare; }
+    return outgoing;
+  });
+  expect(release).toEqual([{ frame: 1, reason: "ropeBreak", pelvis: expect.any(Object) }]);
+  await expectPair(page, [49, 48], [12521, 12519], 0);
+  const lying = await worldPose(page, 0);
+  expect(lying).toMatchObject({
+    tick: 80, endCode: 47, posture: { lying: true, faceDown: true, sitting: false },
+    base: { y: 90 }, pairedEffects: 1, wrenchEffects: 0,
+  });
+  expect(lying.joints[0].x).toBeCloseTo(release[0].pelvis.x, 7);
+  expect(lying.joints[0].z).toBeCloseTo(release[0].pelvis.z, 7);
+  const turn = angleDifference(lying.yaw, rock.yaw);
+  const residual = rotationDelta(rock.rotation, lying.rotation);
+  expect(turn).toBeCloseTo(-150.11, 1);
+  expect(residual).toBeCloseTo(7.34, 2);
+  const blendRootError = await checkBlendPelvis(page, 0, true);
+  await step(page);
+  await checkBlendPelvis(page, 0, true);
+  await step(page, 3);
+  await checkBlendPelvis(page, 0, false);
+  const settledError = await checkAlignment(page, "T5 after blend decay", [], 1e-6);
+  await checkErrors();
+  await info.attach("T5 browser measurements", {
+    contentType: "application/json",
+    body: JSON.stringify({ corrections, frames, jumps, austin: austin.base, rock: rock.base, contacts, release, turn, residual, blendRootError, settledError }),
+  });
+});
+
 test("Form L aligns through front lock-up, the paired move and pin entry to hold", async ({ page }) => {
+  const checkErrors = trackWebGLErrors(page);
   await start(page);
   await hold(page, "ArrowRight", 17);
   await hold(page, "Enter", 8);
@@ -491,10 +659,33 @@ test("Form L aligns through front lock-up, the paired move and pin entry to hold
   await checkAlignment(page, "front grapple placement");
   await step(page, 32);
   await checkAlignment(page, "front grapple mid-move");
-  await step(page, 42);
-  await expectPair(page, [48, 49], [12519, 12877]);
+  await step(page, 39);
+  await expectPair(page, [85, 86], [13539, 13540]);
+  const frozen = await worldPose(page, 1);
+  expect(frozen).toMatchObject({ tick: 123, frame: 72 });
+  for (const tick of [124, 125]) {
+    await step(page);
+    const waiting = await worldPose(page, 1);
+    expect(waiting).toMatchObject({ tick, frame: 72, yaw: frozen.yaw, rotation: frozen.rotation, joints: frozen.joints });
+  }
+  await checkAlignment(page, "T3 frozen short half");
   await step(page);
-  await hold(page, "ArrowLeft", 20);
+  await expectPair(page, [48, 49], [12519, 12877]);
+  const landed = await worldPose(page, 1);
+  expect(landed).toMatchObject({ tick: 126, endCode: 20, pairedEffects: 1 });
+  expect(angleDifference(landed.yaw, frozen.yaw)).toBeCloseTo(-164.9, 6);
+  expect(rotationDelta(frozen.rotation, landed.rotation)).toBeCloseTo(.352, 2);
+  expect(maxJointStep(frozen.joints, landed.joints)).toBeCloseTo(12.20, 1);
+  await checkBlendPelvis(page, 1, true);
+  await step(page);
+  await checkBlendPelvis(page, 1, true);
+  await page.keyboard.down("ArrowLeft");
+  try {
+    await step(page, 4);
+    await checkBlendPelvis(page, 1, false);
+    await checkAlignment(page, "T3 after blend decay", [], 1e-6);
+    await step(page, 16);
+  } finally { await page.keyboard.up("ArrowLeft"); }
   await hold(page, "ArrowDown", 7);
   await step(page);
   await page.getByRole("checkbox", { name: "Sandbox referee count 0" }).check();
@@ -508,4 +699,5 @@ test("Form L aligns through front lock-up, the paired move and pin entry to hold
   await checkAlignment(page, "pin hold frame zero");
   await step(page);
   await checkAlignment(page, "pin hold advance");
+  await checkErrors();
 });

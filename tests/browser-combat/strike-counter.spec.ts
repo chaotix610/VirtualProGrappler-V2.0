@@ -7,6 +7,7 @@
  */
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Match } from "../../src/game/combat/Match";
+import { angleDifference, bearing, distance } from "../../src/game/combat/geometry";
 import type { StrikePreview } from "../../src/ui/combat/strikePreview";
 
 interface PreviewElement extends HTMLElement {
@@ -143,16 +144,16 @@ test("real combat input reaches both reviewed counters and their links", async (
   await step(page, 34);
   await expect(state(players(page).nth(0))).toHaveText("73");
   await expect(state(players(page).nth(1))).toHaveText("72");
-  await expect(motion(players(page).nth(0))).toContainText("x 142.6 · z 192.6 · yaw 63.6°");
+  await expect(motion(players(page).nth(0))).toContainText("x 106.2 · z 160.3 · yaw 63.6°");
   await expect(motion(players(page).nth(0))).toContainText("animation 15023 / 0");
-  await expect(motion(players(page).nth(1))).toContainText("x 105.8 · z 143.0 · yaw -116.4°");
+  await expect(motion(players(page).nth(1))).toContainText("x 69.4 · z 110.8 · yaw -116.4°");
   await expect(motion(players(page).nth(1))).toContainText("animation 15022 / 0");
   await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0.", { exact: true })).toBeVisible();
   await expect(page.getByRole("status")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("15022-15023-hold.png") });
   // Rock is in ring-rope contact from this approach and breaks the hold.
   await step(page);
-  await assertPair(page, [49, 48], [12520, 12519]);
+  await assertPair(page, [49, 48], [12521, 12519]);
   checkRuntime();
 });
 
@@ -270,8 +271,11 @@ test("real weak grab plays the selected front grapple and a distant grab misses"
   expect([...frontFiles].sort()).toEqual(["headlock-and-punch-target.glb", "headlock-and-punch.glb"]);
   await page.screenshot({ path: info.outputPath("13201-13202-front-grapple.png") });
   await step(page, 54);
-  // Rock finishes on his turn (releasing Austin to 49 sitting face-down), and Austin's turn on the same tick starts 79 (get-up timer 0 for a fresh target) with 12245.
-  await assertPair(page, [48, 79], [12519, 12245], 0);
+  // Both members finish the paired tick before Austin enters the sitting face-down pose.
+  await assertPair(page, [48, 49], [12519, 12227], 0);
+  await step(page);
+  await assertPair(page, [1, 79]);
+  await expect(motion(players(page).nth(1))).toContainText("animation 12245 / 0");
   await expect(page.getByText("Effect dispatches: strikes 0 · counters 1 · blocks 0 · cuts 0.", { exact: true })).toBeVisible();
   await expect(page.getByRole("status")).toHaveCount(0);
   await expect(stepButton(page)).toBeEnabled();
@@ -385,7 +389,7 @@ test("real C-Left rolls a lying target over and real A takes the reviewed ground
   await step(page, remaining);
   await expect(timer).toHaveText("Submission timer 0");
   await step(page);
-  await assertPair(page, [48, 49], [12519, 12520]);
+  await assertPair(page, [48, 49], [12519, 12521]);
   checkRuntime();
 });
 
@@ -557,23 +561,182 @@ test("real front corner grab anchors for flurry and plays the style-0 t9 respons
   checkRuntime();
 });
 
-test("front corner break-off and elevated Superplex retain their explicit gaps", async ({ page }) => {
+test("real front-corner R releases both wrestlers at 48 frame zero and allows an immediate re-grab", async ({ page }) => {
   const checkRuntime = await loadPreview(page);
   await reset(page);
-  await startCornerLockup(page,7);
-  await tap(page,"KeyE");
-  await expect(page.getByRole("status")).toContainText("Missing lock-up release");
-  await assertPair(page,[81,82],[11913,11914]);
-  await expect(stepButton(page)).toBeDisabled();
-
-  await reset(page);
-  await startCornerLockup(page,7,0,true);
-  await tap(page,"Escape");
-  await expect(page.getByRole("status")).toContainText("Missing lock-up move");
-  await assertPair(page,[81,82],[11913,11914]);
-  await expect(stepButton(page)).toBeDisabled();
+  await startCornerLockup(page, 7);
+  const before = await cornerPair(page);
+  await tap(page, "KeyE");
+  const released = await cornerPair(page);
+  expect(released.engagements).toBe(0);
+  for (const [i, wrestler] of released.members.entries()) {
+    expect(wrestler).toMatchObject({ state: 48, file: 12519, frame: 0, location: 1, position: { y: 90 }, yaw: before.members[i].yaw });
+    expect(distance(wrestler.pelvis, before.members[i].pelvis)).toBeLessThan(1e-4);
+  }
+  expect(angleDifference(released.members[1].yaw, 225)).toBeCloseTo(0, 4);
+  await step(page);
+  await assertPair(page, [1, 1]);
+  await tap(page, "Enter");
+  await expect(state(players(page).nth(0))).toHaveText("80");
+  await expect(page.getByRole("status")).toHaveCount(0);
   checkRuntime();
 });
+
+test("real strong front corner B plays both climb halves through the Superplex and mat landing", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await startCornerLockup(page, 7, 0, true);
+  await tap(page, "Escape");
+  await step(page);
+  const first = await cornerPair(page);
+  expect(first).toMatchObject({ phase: "setup", effects: 0, members: [
+    { state: 81, file: 12099, frame: 0, rootMotion: true, position: { y: 90 } },
+    { state: 82, file: 12100, frame: 0, rootMotion: true, position: { y: 90 } },
+  ] });
+  // A late defender R and actor R cannot roll a reversal or release during setup.
+  await reverseLockup(page);
+  await tap(page, "KeyE");
+  await combatUpdates(page, 77);
+  const last = await cornerPair(page);
+  expect(last).toMatchObject({
+    phase: "setup", pickTimer: first.pickTimer, reversal: { rolled: false }, effects: 0,
+    members: [{ state: 81, file: 12099, frame: 79 }, { state: 82, file: 12100, frame: 79 }],
+  });
+  expect(last.members.every(w => w.pelvis.y > 200)).toBe(true);
+  await step(page);
+  await assertPair(page, [85, 86], [15600, 15601], 0);
+  await assertPlacement(page, 64, 180);
+  await untilCornerEnds(page, 110);
+  expect(await cornerPair(page)).toMatchObject({ effects: 1, members: [
+    { state: 49, endCode: 20, location: 1, position: { y: 90 } },
+    { state: 49, endCode: 38, location: 1, position: { y: 90 } },
+  ] });
+  await expect(page.getByRole("status")).toHaveCount(0);
+  checkRuntime();
+});
+
+for (const reverse of [false, true]) {
+  test(`real strong rear corner A climbs to Super Back Drop${reverse ? ", swaps at t9 and climbs down from the adopted perch" : " and lands on the mat"}`, async ({ page }) => {
+    const checkRuntime = await loadPreview(page);
+    if (reverse) await page.getByRole("textbox", { name: "Match seed" }).fill("7");
+    await reset(page);
+    await startCornerLockup(page, 8, 0, true);
+    const lockup = await cornerPair(page);
+    if (reverse) {
+      await reverseLockup(page);
+      expect((await cornerPair(page)).reversal).toMatchObject({ rolled: true, reversed: true });
+    }
+    await tap(page, "Enter");
+    await step(page);
+    expect(await cornerPair(page)).toMatchObject({ phase: "setup", effects: 0, members: [
+      { state: 81, file: 12101, frame: 0, rootMotion: false, position: lockup.members[0].position },
+      { state: 82, file: 12102, frame: 0, rootMotion: false, position: lockup.members[1].position },
+    ] });
+    await combatUpdates(page, 111);
+    const last = await cornerPair(page);
+    expect(last).toMatchObject({ phase: "setup", effects: 0, members: [
+      { state: 81, file: 12101, frame: 111, position: lockup.members[0].position },
+      { state: 82, file: 12102, frame: 111, position: lockup.members[1].position },
+    ] });
+    expect(last.members.every(w => w.pelvis.y > 200)).toBe(true);
+    await step(page);
+    await assertPair(page, [85, 86], [15698, 15699], 0);
+    await assertPlacement(page, 38, 0);
+    const move = await cornerPair(page);
+    expect(distance(move.members[0].pelvis, last.members[0].pelvis)).toBeLessThan(7);
+    expect(distance(move.members[1].pelvis, last.members[1].pelvis)).toBeLessThan(5);
+    if (reverse) {
+      expect(move.reversal).toMatchObject({ frontPending: true, swapDone: false });
+      await step(page);
+      await assertPair(page, [86, 85], [15705, 15704]);
+      const swapped = await cornerPair(page);
+      expect(swapped.reversal).toMatchObject({ frontPending: false, swapDone: true });
+      expect(distance(swapped.members[1].pelvis, move.members[1].pelvis)).toBeLessThan(10);
+      await untilCornerEnds(page, 70);
+      const perched = await cornerPair(page);
+      expect(perched).toMatchObject({ effects: 1, members: [
+        { state: 49, location: 1, position: { y: 90 } },
+        { state: 10, step: 3, file: 12092, location: 0x800, position: { y: 90 } },
+      ] });
+      expect(perched.members[1].pelvis.y).toBeCloseTo(267, 0);
+      await control(page, 1);
+      await tap(page, "KeyE");
+      expect((await cornerPair(page)).members[1]).toMatchObject({ state: 10, step: 4, file: 12089 });
+      await stepUntil(page, players(page).nth(1), 1, 50);
+      expect((await cornerPair(page)).members[1]).toMatchObject({ location: 1, position: { y: 90 } });
+    } else {
+      await untilCornerEnds(page, 140);
+      expect(await cornerPair(page)).toMatchObject({ effects: 1, members: [
+        { state: 48, location: 1, position: { y: 90 } },
+        { state: 49, location: 1, position: { y: 90 } },
+      ] });
+    }
+    await expect(page.getByRole("status")).toHaveCount(0);
+    checkRuntime();
+  });
+}
+
+for (const resisted of [false, true]) {
+  test(`real front-corner C-Down ${resisted ? "resists the whip and returns both wrestlers to stance" : "launches a forced run to the opposite corner"}`, async ({ page }) => {
+    const checkRuntime = await loadPreview(page);
+    await page.getByRole("textbox", { name: "Match seed" }).fill("7");
+    await reset(page);
+    if (!resisted) {
+      // The default P3 spawn is directly in the forced-run lane.
+      await previewElement(page).evaluate(element => {
+        const { match } = (element as PreviewElement).__vueParentComponent.setupState;
+        const body = match.wrestlers[2].body!;
+        body.position.z = 110;
+        body.commitPose(true);
+      });
+    }
+    await startCornerLockup(page, 7, 0, resisted);
+    if (resisted) {
+      await reverseLockup(page);
+      expect((await cornerPair(page)).reversal).toMatchObject({ rolled: true, reversed: true });
+    }
+    await tap(page, "KeyK");
+    await assertPair(page, [11, 12], resisted ? [11993, 11994] : [11991, 11992], 0);
+    if (resisted) {
+      await combatUpdates(page, 97);
+      await assertPair(page, [11, 12], [11993, 11994], 97);
+      await step(page);
+      await assertPair(page, [48, 48], [12519, 12519]);
+      expect(await cornerPair(page)).toMatchObject({ engagements: 0, members: [
+        { location: 1, position: { y: 90 } }, { location: 1, position: { y: 90 } },
+      ] });
+      await step(page);
+      await assertPair(page, [1, 1]);
+    } else {
+      await combatUpdates(page, 33);
+      const beforeChain = await cornerPair(page);
+      await step(page);
+      await assertPair(page, [11, 12], [11983, 11984], 0);
+      const chained = await cornerPair(page);
+      for (const [i, wrestler] of chained.members.entries()) {
+        expect(distance(wrestler.pelvis, beforeChain.members[i].pelvis)).toBeLessThan(15);
+      }
+      await combatUpdates(page, 16);
+      const beforeLaunch = (await cornerPair(page)).members[1].pelvis;
+      await step(page);
+      await assertPair(page, [48, 3], [11983, 11839]);
+      const launched = (await cornerPair(page)).members[1];
+      expect(distance(launched.pelvis, beforeLaunch)).toBeLessThan(15);
+      expect(launched.run.bits & 0x20).toBe(0x20);
+      expect(launched.run).toMatchObject({ corner: 2, strongWhip: false });
+      expect(angleDifference(launched.yaw, -135)).toBeCloseTo(0, 3);
+      expect(angleDifference(bearing(launched.run.direction), -135)).toBeCloseTo(0, 3);
+      await control(page, 1);
+      await tap(page, "KeyK");
+      await expect(state(players(page).nth(1))).toHaveText("3");
+      expect((await cornerPair(page)).members[1].run.bits & 0x20).toBe(0x20);
+      await stepUntil(page, players(page).nth(1), 1, 80);
+      expect(distance((await cornerPair(page)).members[1].position, { x: -230, z: -230 })).toBeLessThanOrEqual(73.5);
+    }
+    await expect(page.getByRole("status")).toHaveCount(0);
+    checkRuntime();
+  });
+}
 
 test("real back corner grab plays Forearm Smash, chains the swap to Rock's 85 and breaks off into stance", async ({ page }) => {
   const checkRuntime = await loadPreview(page);
@@ -729,6 +892,31 @@ async function stepUntil(page: Page, player: Locator, leaf: number, limit: numbe
 }
 
 const previewElement = (page: Page) => page.locator("main.sandbox");
+
+function cornerPair(page: Page) {
+  return previewElement(page).evaluate(element => {
+    const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+    const wrestlers = match.wrestlers.slice(0, 2), pair = wrestlers[0].engagement;
+    return {
+      phase: pair ? strikePreview.grapples.lockupPhase(pair)?.phase : null,
+      pickTimer: pair?.pickTimer, reversal: pair?.reversal,
+      engagements: match.engagements.length, effects: strikePreview.pairedEffects,
+      members: wrestlers.map(w => {
+        const body = w.body!;
+        return {
+          state: w.state, step: w.step, frame: w.frame, file: body.animation!.clip.file, endCode: w.lastEndCode,
+          rootMotion: body.animation!.rootMotion, position: body.position, pelvis: body.pelvis,
+          location: body.loc.bits, yaw: body.yaw, run: body.run,
+        };
+      }),
+    };
+  });
+}
+
+async function untilCornerEnds(page: Page, limit: number) {
+  for (let i = 0; i < limit && (await cornerPair(page)).engagements > 0; i++) await combatUpdates(page, 1);
+  expect((await cornerPair(page)).engagements).toBe(0);
+}
 
 async function combatUpdates(page: Page, count: number): Promise<void> {
   await expect(stepButton(page)).toBeEnabled();
