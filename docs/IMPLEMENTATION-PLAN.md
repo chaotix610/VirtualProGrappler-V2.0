@@ -7,6 +7,21 @@ open source contracts and the current uncommitted changes. This is a work
 allocation plan; future tasks and proposed rules below are not implemented or
 approved merely by appearing here.
 
+**Status 2026-12-09 (Wave 4 + Wave 5 Release Integration Verified).**
+Two-parent merge `95fe2acb` on `chaotix610/w5-project-integration` combines the
+Wave 4 Stage 2 Character Editor and playable custom-wrestler candidate
+(`36cb30a9`) with the Wave 5 Package K + BLEND-D9 combat candidate (`e52fcdac`,
+inheriting `main` `6d934a0f` and reviewed Stage 1C save safeguards `fd7fc086`,
+`d2c6a4ab`, `e47e8083`). On the combined candidate, `npm run typecheck`,
+**1,199/1,199 Vitest tests in 70 files**, the temporary Vite 8.3.4 production
+build & entry-graph audit (9,537 modules, 292 JS chunks, 6 static entry chunks
+totaling `1,172,216 B` / `228,248 B` gzip, zero dev/Babylon/combat/roster
+modules in entry, tracked `dist/` untouched), **24/24 production Chromium/WebGL
+cases** (all 22 Wave 3 cases + Character Editor/Singles/backup + wrestler
+restore/reload/re-export), and **49/49 development combat Chromium/WebGL cases**
+passed.
+[Release integration checkpoint](combat/IMPLEMENTATION-DECISIONS.md#41-wave-4--wave-5-release-integration--2026-12-09)
+
 **Status 2026-12-08 (Wave 5 Stage 2D).** Package K and BLEND-D9 are verified
 on `chaotix610/w5-pkg-k-runtime`, the Wave 5 integration branch. The
 Wave 4 Character Editor and playable custom-wrestler candidate is
@@ -195,14 +210,14 @@ The repeatable combat sandbox, P1–P4 local multiplayer, **Match Dev Tool (Aust
 
 ## Follow-up backlog (post A–J, Skinned Renderer, MP & Match Dev Tool)
 
-1. Preserve the Wave 5 regression gate while work proceeds on the separate
-   branches. [Current gate](HANDOFF.md#validation-and-session-notes)
-2. Bring the Wave 4 editor candidate (`36cb30a9`) and Wave 5 combat candidate
-   together at release integration. Run the combined gate with saved
-   wrestler import, editor exit and play alongside combat.
-3. Specify Championship, Survival, full S5 progression/unlockables and
+1. Preserve the combined Wave 4 + Wave 5 regression gate (**1,199** Vitest /
+   **24** production Chromium / **49** development combat Chromium, verified on
+   `chaotix610/w5-project-integration` at `95fe2acb` and ready for fast-forward
+   onto `chaotix610/coordinate-project-implementation`).
+   [Current gate](HANDOFF.md#validation-and-session-notes)
+2. Specify Championship, Survival, full S5 progression/unlockables and
    multi-man/tag/triple-threat/handicap/cage/DQ/weapon rules before implementation.
-4. Review unresolved combat and arena evidence. BLEND-D9-D3 pin kick-out actor
+3. Review unresolved combat and arena evidence. BLEND-D9-D3 pin kick-out actor
    turns, rear-corner whip and the style-4 flurry `t0=5` still require evidence.
    The positional backlog includes handling `58/59`, `60/61`, `89/90`, apron
    grapple kinds `2/4/6`, skirt corners/step heights and post crash `22`.

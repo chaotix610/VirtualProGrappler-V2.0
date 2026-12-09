@@ -1,19 +1,23 @@
 # Project handoff
 
-Reviewed **2026-10-26** against the source, catalogs and test suite. Wave 5
-integration status and the test baseline were updated **2026-12-08**.
+Reviewed **2026-10-26** against the source, catalogs and test suite. Combined
+Wave 4 + Wave 5 release integration status and the test baseline were updated
+**2026-12-09**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
 review, with their dates.
 
-**Wave 5 integration branch, `chaotix610/w5-pkg-k-runtime`.** Package K and
-BLEND-D9 are implemented at `69822d72` and verified by the Stage 2D browser
-checkpoint. The separate Wave 4 Character Editor and playable custom-wrestler
-candidate is `36cb30a9` on `chaotix610/coordinate-project-implementation`
-with a 23/23 production Chromium gate. `chaotix610/resume-w4-stage-1a` at
-`a2a5019c` records the earlier Stage 1 review. The two candidates meet at
-release integration.
+**Combined Wave 4 + Wave 5 release-integration candidate,
+`chaotix610/w5-project-integration` (merge `95fe2acb`, parents `36cb30a9` and
+`e52fcdac`).** Combines the Wave 4 Stage 2 19-bone AKI Character Editor,
+Configuration Menus, and playable custom/edited wrestlers (`36cb30a9`) with the
+Wave 5 Package K + BLEND-D9 combat runtime (`e52fcdac`, inheriting `main`
+`6d934a0f` and reviewed Stage 1C save safeguards `fd7fc086`, `d2c6a4ab`,
+`e47e8083`). Verified at **1,199/1,199 Vitest tests in 70 files**, **24/24
+production Chromium/WebGL cases**, and **49/49 development combat Chromium/WebGL
+cases**.
+[Release integration checkpoint](combat/IMPLEMENTATION-DECISIONS.md#41-wave-4--wave-5-release-integration--2026-12-09) ·
 [Wave 5 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#40-wave-5-package-k-and-blend-d9--2026-12-08) ·
 [Wave 4 review](combat/IMPLEMENTATION-DECISIONS.md#39-wave-4-stage-1-independent-review--2026-11-29)
 
@@ -77,7 +81,7 @@ backup/restore and explicit Exit reminders.
    build order**; then all five companion specs linked there.
 3. [Settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions)
    and [open questions](combat/IMPLEMENTATION-DECISIONS.md#4-questions-still-open).
-   §§5–40 of that log are dated implementation/review checkpoints.
+   §§5–41 of that log are dated implementation/review checkpoints.
 4. [Resource layout](resource-layout.md), [animation guide](animations/README.md)
    and [counter placement review](animations/strike-counter-placement-review.md).
 5. [Save-system plan](settings/save-file-plan.md): agreed storage/backup
@@ -101,23 +105,28 @@ input prose in reference data. Ask about behavior that has no source or approved
 stand-in. Keep `// UNVERIFIED: <owning spec section>` on approved stand-ins.
 Authoritative initial 1v1 singles rules ([MATCH-DIRECTOR-SPEC.md](combat/MATCH-DIRECTOR-SPEC.md)),
 Milestone 10 CPU AI ([CPU-SPEC.md](combat/CPU-SPEC.md)), Production Singles Mode
-([PRODUCTION-SINGLES-CONTRACT.md](combat/PRODUCTION-SINGLES-CONTRACT.md)), and
-Persistence S5-alpha ([PERSISTENCE-S4-S5-SPEC.md](settings/PERSISTENCE-S4-S5-SPEC.md))
-are implemented. Character Editor and created wrestler match integration are
-in the separate Wave 4 candidate. Championship/Survival, full S5, and
-multi-man/tag/DQ/weapon rules remain future specs.
+([PRODUCTION-SINGLES-CONTRACT.md](combat/PRODUCTION-SINGLES-CONTRACT.md)),
+Persistence S4 + S5-alpha ([PERSISTENCE-S4-S5-SPEC.md](settings/PERSISTENCE-S4-S5-SPEC.md)),
+the 19-bone AKI Character Editor + playable custom wrestlers, and Wave 5
+Package K + BLEND-D9 are integrated on `chaotix610/w5-project-integration`.
+Championship/Survival, full S5, and multi-man/tag/DQ/weapon rules remain future
+specs.
 
 ## What runs
 
-The app has data-driven menus, **Production Singles Mode** (`Multi Play →
-Exhibition` and `Single Play → Single Match` with all 23 skinned wrestlers,
-lazy 3D preview, P1 Human / P2 CPU / Controller 2 / CPU vs. CPU watch mode,
-all 9 visible bundled arenas across `raw_is_war`/`royal_rumble`/`monday_nitro`
-plus saved custom arenas, full rules UI, pause/rejoin/recovery, and persistent
-S5-alpha Exhibition W-L-D & match history with non-blocking `Retry Saving`), a
-saved P1–P4 control mapper, arena viewer/editor (with save, edit, and delete),
-and menu/match audio. Options → Save Data manages local saves, Exhibition
-summaries, and `.vpg` backups. Arena Editor saves custom copies into the
+The app has data-driven menus, the **19-bone AKI Character Editor**
+(`Commissioner → Character Editor`, modular look & attire customization, 30-pt
+stat budget, moveset slot editor with live 3D preview, `.glb` export, and
+Workspace v5 / Format v4 persistence), **Production Singles Mode** (`Multi Play
+→ Exhibition` and `Single Play → Single Match` with all 23 skinned wrestlers
+plus created custom wrestlers, lazy 3D preview, P1 Human / P2 CPU / Controller 2
+/ CPU vs. CPU watch mode, all 9 visible bundled arenas across
+`raw_is_war`/`royal_rumble`/`monday_nitro` plus saved custom arenas, full rules
+UI, pause/rejoin/recovery, and persistent S5-alpha Exhibition W-L-D & match
+history with non-blocking `Retry Saving`), Configuration Menus-styled P1–P4
+control mapper, arena viewer/editor (with save, edit, and delete), Save Data
+(with custom wrestler management, Exhibition summaries, and `.vpg` Format v4
+backups), and menu/match audio. Arena Editor saves custom copies into the
 selected browser save in development and production; recovery drafts remain
 separate from playable records. Texture slots accept imported PNG/JPEG images,
 re-encoded into the selected save's library; Save Data lists, imports and
@@ -296,34 +305,36 @@ per-member tick guards; completion and linked-phase effects apply once.
 
 ## Next work, in order
 
-Waves 1, 2, and 3 in the [implementation plan](IMPLEMENTATION-PLAN.md)
-(**A–J**, **Skinned-Mesh Combat Renderer**, **Local Multiplayer P1–P4**,
-**Match Dev Tool**, **CHAR-02 Normalized Hit Radii**, **M10 CPU AI**,
-**Match Director**, **DEV-06 Render Blending**, **Mat `groundDrag`**,
-**Production Singles Mode**, **Multi-Stage Arena Alignment**, and **Persistence
-S5-alpha**) are complete and verified on branch
+Waves 1–5 (**Packages A–K**, **BLEND-D9**, **Skinned-Mesh Combat Renderer**,
+**Local Multiplayer P1–P4**, **Match Dev Tool**, **CHAR-02 Normalized Hit
+Radii**, **M10 CPU AI**, **Match Director**, **DEV-06 Render Blending**,
+**Mat `groundDrag`**, **Production Singles Mode**, **Multi-Stage Arena
+Alignment**, **Persistence S4 + S5-alpha**, **Configuration Menus**, and the
+**19-bone AKI Character Editor + playable custom wrestlers**) are combined and
+verified on `chaotix610/w5-project-integration` (`95fe2acb`, parents `36cb30a9`
+and `e52fcdac`), ready for local fast-forward onto
 `chaotix610/coordinate-project-implementation`. See
-[decision log §§25–36](combat/IMPLEMENTATION-DECISIONS.md#25-package-c-closure-and-package-b-evidence-packet--2026-11-27)
+[decision log §§25–41](combat/IMPLEMENTATION-DECISIONS.md#41-wave-4--wave-5-release-integration--2026-12-09)
 and the [follow-up backlog](IMPLEMENTATION-PLAN.md#follow-up-backlog-post-aj-skinned-renderer-mp--match-dev-tool)
 for the exact remaining scope.
 
-Use **Codex gpt-6.2-sol** for the regression gate and release integration.
-Use an assigned Blender-enabled model for the remaining animation evidence.
+Use **Codex gpt-6.2-sol** for regression gates, mode implementation and
+TypeScript integration. Use an assigned Blender-enabled model for the remaining
+animation evidence.
 
-1. **Keep the Wave 5 gate green.** Use the current counts in
-   [validation](#validation-and-session-notes), including 110 full 3,600-update
-   M10-08 replays and 529 directed roster certificates. Preserve strict
-   missing-placement checks and the entry-graph and dependency checks.
-2. **Release integration.** Bring the Wave 4 editor candidate at `36cb30a9`
-   and the Wave 5 combat candidate together. Run both browser suites,
-   typecheck, the full unit suite and the production graph audit against the
-   combined candidate. Verify saved wrestler import, editor exit and play
-   alongside the Wave 5 combat coverage.
-3. **Championship / Survival Modes, Full S5 & Multi-Man Rules.**
+1. **Keep the combined Wave 4 + Wave 5 gate green.** Maintain the current
+   counts in [validation](#validation-and-session-notes) (**1,199** Vitest
+   tests across 70 files including 110 full 3,600-update M10-08 replays and
+   529 directed roster certificates, **24/24** production Chromium cases, and
+   **49/49** development combat Chromium cases). Preserve strict
+   missing-placement checks, zero forbidden `src/game/combat/` imports, zero
+   `grappleResources.ts` production callers, zero `legacy/aki_man_2x.glb`
+   runtime refs, and the lazy production entry graph.
+2. **Championship / Survival Modes, Full S5 & Multi-Man Rules.**
    Specify and build Championship quest progression, Survival gauntlet, live
    unlockables (such as unlocking hidden `arena:budokan`), and multi-man/tag/
    triple-threat/handicap/cage/DQ/weapon rules.
-4. **Remaining source-evidence slices & stage assets.** Review BLEND-D9-D3 pin
+3. **Remaining source-evidence slices & stage assets.** Review BLEND-D9-D3 pin
    kick-out actor turns (`12270/12290`, plus `12280` separately), rear corner
    whip and the style-4 flurry `t0=5` contract before opening those gates.
    Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
@@ -419,6 +430,15 @@ damage/chance tables. The dazed 500/200/300 row and type-7 quick-recovery
 probability remain approved provisional decisions.
 
 ## Current work and delegation
+
+**Wave 4 + Wave 5 Release Integration (2026-12-09).** Two-parent merge
+`95fe2acb` on `chaotix610/w5-project-integration` combines Wave 4 Stage 2
+(`36cb30a9`) and Wave 5 (`e52fcdac`, including reviewed Stage 1C save
+safeguards `fd7fc086`, `d2c6a4ab`, `e47e8083`), passing typecheck, **1,199/1,199
+Vitest tests in 70 files**, the temporary-output Vite build/manifest audit,
+**24/24 production Chromium/WebGL cases**, and **49/49 development combat
+Chromium/WebGL cases**.
+[Release integration checkpoint](combat/IMPLEMENTATION-DECISIONS.md#41-wave-4--wave-5-release-integration--2026-12-09)
 
 **Wave 5 (2026-12-08).** Contract audits `edb57a5c` and `b63b38c9`, Blender
 evidence `74257cf1`, Package K data and preflight `7bbba05d`, BLEND-D9 core
@@ -568,6 +588,22 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**Wave 4 + Wave 5 Release Integration, 2026-12-09**, at merge commit `95fe2acb`
+(parents `36cb30a9` + `e52fcdac`, on `chaotix610/w5-project-integration`).
+Typecheck (`0` errors), **1,199/1,199 Vitest tests in 70 files** (`109.75s`,
+including 146/146 save tests, 110 M10-08 replays, and 529 directed Singles
+certificates), the temporary-output Vite **8.3.4** production build
+(`/tmp/vpg-w5-release-build`, `3.28s`, 9,537 modules, 292 JS chunks, 6 static
+entry chunks totaling `1,172,216 B` disk / `228,248 B` gzip, zero dev/Babylon/
+combat/roster/creator chunks in entry, tracked `dist/` untouched), **24/24
+production Chromium/WebGL cases** (`4.5m`, served from `/tmp/vpg-w5-release-build`
+on port 4179 with `VPG_BUILD_DIR`, covering all 22 Wave 3 cases +
+`character-editor.spec.ts` + `wrestlers.spec.ts`), and **49/49 development
+combat Chromium/WebGL cases** (`9.0m`, zero retries/skips) passed. Playwright
+1.64.1 used installed Chromium **158.0.8127.18** (revision 1254) via
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
+[Release integration details](combat/IMPLEMENTATION-DECISIONS.md#41-wave-4--wave-5-release-integration--2026-12-09)
 
 **Wave 5 Stage 2D, 2026-12-08**, at runtime `69822d72` and browser test
 commit `88845790`. Typecheck, **1,155 Vitest tests in 69

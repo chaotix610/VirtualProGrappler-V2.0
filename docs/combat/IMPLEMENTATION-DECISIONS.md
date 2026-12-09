@@ -1912,3 +1912,88 @@ source review. After keeping the regression gate green, combine the Wave 4
 editor and Wave 5 combat candidates at release integration and run the
 combined gate. The mode and source-evidence backlog follows.
 [Next work in order](../HANDOFF.md#next-work-in-order)
+
+## 41. Wave 4 + Wave 5 release integration — 2026-12-09
+
+Release integration combined the verified Wave 4 Stage 2 Character Editor and
+playable custom-wrestler candidate (`36cb30a9` on
+`chaotix610/coordinate-project-implementation`) with the verified Wave 5
+Package K and BLEND-D9 combat candidate (`e52fcdac` on
+`chaotix610/w5-pkg-k-runtime`, inheriting `main` `6d934a0f` and reviewed
+Stage 1C save safeguards `fd7fc086`, `d2c6a4ab` and `e47e8083`) in a two-parent
+merge commit `95fe2acb` on `chaotix610/w5-project-integration` (merge base
+`2f1f973d`). Both parents and their historical checkpoints are preserved.
+
+- **Save schemas, persistence and safeguards.** Kept exact Workspace v5 and
+  `.vpg` Format v4 (`wrestlers: 1`, `progress: 1`, `controls: 2`) on-disk
+  compatibility on IndexedDB `DATABASE_VERSION = 2`. Preserved Wave 4 Stage 2's
+  lightweight `src/data/save/wrestlerSchema.ts` split and null-returning
+  `userWrestlerById` / `bundledWrestlerEditById` APIs (`src/data/wrestlers.ts`)
+  alongside all independently reviewed Stage 1C safeguards:
+  `backupFileCount` 256-file capacity enforcement across mutations (`fd7fc086`),
+  deferred recovery drafts at backup capacity (`d2c6a4ab`) settled/discarded on
+  save removal or replacement (`e47e8083`), structural-only startup/export
+  validation keeping saves with obsolete catalog overrides accessible while
+  validating wrestler edits, backup restores and Production Singles selection
+  against the current `movesetEditor` catalog, active-CAW priority during
+  Exhibition history pruning, and lazy `loadWrestlerTools()`.
+- **Configuration Menus, Character Editor and Save Data UI.** Preserved the
+  active 19-bone AKI Character Editor, GLB compilation/export, created and
+  edited wrestler persistence, Production Singles custom-wrestler selection and
+  3D preview, Stage 1A narrow-viewport responsive fixes in `ControlMapper.vue`
+  and `ConfigBreadcrumbHeader.vue`, `LIMITS`-driven backup restore copy, and
+  Stage 2's custom wrestler list/deletion UI in `SaveData.vue`. Reconciled
+  the restore-confirmation count phrasing in `src/ui/SaveData.vue`
+  (`created wrestlers and ... bundled wrestler edits`) and narrowly aligned
+  `tests/browser/wrestlers.spec.ts` to match while keeping
+  `tests/browser/character-editor.spec.ts` unchanged.
+- **Wave 5 combat & test reconciliation.** Auto-merged all Wave 5 Package K and
+  BLEND-D9 runtime, catalog, CPU, and combat browser-test files unchanged from
+  `e52fcdac`. Merged `tests/save/{archive,images,progress,wrestlers}.test.ts`
+  to retain both Wave 4 Stage 2 tests (validation, reactivity, v1–v4 migration,
+  live IDB v4→v5 upgrade, light/giant combat conversion) and all reviewed
+  Stage 1C safeguard tests (Format v3 restore, obsolete-override workspace
+  usability, 256-file mutation caps, deferred draft races, active-CAW history
+  pruning).
+
+**Combined verification (`95fe2acb`).**
+
+- **Static invariants:** zero `@babylonjs/*`, Vue, DOM, `.csv`, `#data`, or
+  IndexedDB/save imports in `src/game/combat/`; zero production callers of
+  `src/data/combat/grappleResources.ts`; zero `legacy/aki_man_2x.glb` runtime
+  references in `src/` or build outputs; zero edits to `data/reference/*`,
+  `assets/*`, tracked `dist/`, or tracked `node_modules/`.
+- **Typecheck & unit suite:** `npm run typecheck` (`vue-tsc --noEmit`) passed
+  with 0 errors. `npx vitest run --maxWorkers=2` passed **1,199/1,199 tests
+  across 70 files** (`109.75s`, including 146/146 save tests, 110 full
+  3,600-update M10-08 replays, and 529 directed Singles certificates). Tracked
+  Vitest caches in `node_modules/` were restored clean afterward.
+- **Temporary production build & entry-graph audit:** Vite **8.3.4**
+  (`npx vite build --outDir /tmp/vpg-w5-release-build --emptyOutDir --manifest`)
+  built in `3.28s`, transforming **9,537 modules** into **292 JavaScript
+  chunks**, leaving tracked `dist/` untouched. The HTML entry's **6 static
+  chunks** total **1,172,216 B** on disk (**228,248 B** gzip) with **0**
+  Babylon, combat runtime, roster, creator, or wrestler-catalog modules in the
+  static entry graph, **0** `CombatSandbox` or `MatchDevTool` dev chunks, and
+  **0** `legacy/aki_man_2x.glb` references.
+- **Production Chromium/WebGL suite:** **24/24 passed** (`4.5m`, zero
+  retries/skips, Playwright 1.64.1, Chromium **158.0.8127.18** rev 1254 via
+  `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`), served from `/tmp/vpg-w5-release-build`
+  via Vite preview on port 4179 (avoiding an existing Vite preview process on
+  port 4173) with `VPG_BUILD_DIR=/tmp/vpg-w5-release-build`. Covers all 22
+  Wave 3 journeys plus `tests/browser/character-editor.spec.ts` (19-bone AKI
+  Character Editor → GLB export → 30-pt stat cap → custom moveset → Production
+  Singles match → reload & `.vpg` backup restore) and
+  `tests/browser/wrestlers.spec.ts` (created & bundled-edit restore, reload
+  with zero combat-catalog network requests, and re-export).
+- **Development combat Chromium/WebGL suite:** `npm run test:browser:combat`
+  passed **49/49** (`9.0m`, zero retries/skips, Playwright 1.64.1, Chromium
+  158.0.8127.18 rev 1254), retaining all 49 Wave 5 Package K, BLEND-D9,
+  Packages A–J, Skinned-Mesh Renderer, Match Dev Tool and Local Multiplayer
+  real-input checks.
+
+**Next.** Fast-forward `chaotix610/coordinate-project-implementation` to the
+verified candidate, keep the combined 1,199-unit / 24-production / 49-combat
+gate green, and proceed to Championship / Survival Modes, Full S5 & Multi-Man
+Rules, followed by the remaining source-evidence slices and stage assets.
+[Next work in order](../HANDOFF.md#next-work-in-order)
