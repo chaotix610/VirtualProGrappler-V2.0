@@ -14,10 +14,10 @@
  */
 import { bundledArenaById, bundledArenaIds, type ArenaData } from "@/data/arenas";
 import { resolveAsset as resolveBundledAsset } from "@/data/assets";
-import { isSinglesWrestlerId, resolveSinglesWrestler, type SinglesWrestler } from "@/data/combat/singlesRoster";
+import { isSinglesWrestlerId, resolvePlayableSinglesWrestler, type SinglesWrestler } from "@/data/combat/singlesRoster";
 import { referencedImages } from "@/data/save/images";
 import { saves } from "@/data/save/runtime";
-import type { SaveRecord } from "@/data/save/types";
+import type { CreatedWrestlerRecord, SaveRecord } from "@/data/save/types";
 import { stageById } from "@/data/stages";
 import { STANDARD_SINGLES, validateRules, validateStartOptions } from "@/game/combat/director/rules";
 import { matchArenaUnsupportedReason } from "@/renderer/matchArenaPresets";
@@ -71,7 +71,7 @@ export interface SinglesArenaOption {
 
 export type SinglesLaunchErrorCode =
   | "no_finish" | "invalid_rules" | "invalid_start"
-  | "unknown_wrestler"
+  | "unknown_wrestler" | "wrestler_unavailable"
   | "p1_cpu_requires_cpu_p2" | "p1_device_unassigned" | "p1_device_disconnected"
   | "p2_device_unassigned" | "p2_device_disconnected"
   | "arena_missing" | "arena_hidden" | "arena_unsupported" | "arena_other_save" | "arena_deleted" | "arena_image_missing";
@@ -111,7 +111,7 @@ export type SinglesLaunchResolution =
   | { readonly ok: true; readonly launch: ResolvedSinglesLaunch; readonly errors: readonly [] }
   | { readonly ok: false; readonly launch: null; readonly errors: readonly SinglesLaunchError[] };
 
-type SetupSave = Pick<SaveRecord, "id" | "arenas" | "images">;
+type SetupSave = Pick<SaveRecord, "id" | "arenas" | "images"> & { readonly wrestlers?: readonly CreatedWrestlerRecord[] };
 
 /** Live state a resolution reads. Every field is injectable for tests. */
 export interface SinglesSetupContext {
@@ -487,8 +487,24 @@ export function resolveSinglesLaunch(draft: SinglesSetupDraft, context: SinglesS
   const errors: SinglesLaunchError[] = [];
   const save = contextSave(context);
   const { rules, start } = resolveRules(draft, errors);
+  const customWrestlers = save?.wrestlers ?? [];
   const participants = draft.participants.map((participant, index) => {
-    if (isSinglesWrestlerId(participant.wrestlerId)) return resolveSinglesWrestler(participant.wrestlerId, index);
+    const rawId: unknown = participant.wrestlerId;
+    if (isSinglesWrestlerId(rawId)) return resolvePlayableSinglesWrestler(rawId, index, customWrestlers);
+    if (typeof rawId === "string" && customWrestlers.some((wrestler) => wrestler.id === rawId)) {
+      try {
+        return resolvePlayableSinglesWrestler(rawId, index, customWrestlers);
+      } catch {
+        errors.push(issue("wrestler_unavailable", index === 0 ? "p1" : "p2",
+          `The selected custom wrestler for P${index + 1} is no longer valid. Choose another wrestler.`));
+        return null;
+      }
+    }
+    if (typeof rawId === "string" && rawId.startsWith("caw_")) {
+      errors.push(issue("wrestler_unavailable", index === 0 ? "p1" : "p2",
+        `The selected custom wrestler for P${index + 1} is not in the current save. Choose another wrestler.`));
+      return null;
+    }
     errors.push(issue("unknown_wrestler", index === 0 ? "p1" : "p2", `Choose a wrestler for P${index + 1}.`));
     return null;
   });

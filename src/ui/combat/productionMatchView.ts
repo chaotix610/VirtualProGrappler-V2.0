@@ -84,11 +84,12 @@ export function buildMatchCommitRequest(
   if (!saveId || event.arenaKey !== launch.arenaKey) return null;
   const participant = (slot: 0 | 1): MatchParticipantRecord => {
     const writer = launch.writers[slot];
+    const wrestler = launch.participants[slot];
     return Object.freeze({
       slot,
       wrestlerId: event.participantIds[slot],
-      wrestlerSource: "bundled",
-      displayName: launch.participants[slot].displayName,
+      wrestlerSource: wrestler.wrestlerSource === "user" ? "user" : "bundled",
+      displayName: wrestler.displayName,
       control: writer.kind === "human" ? "human" : "cpu",
       cpuDifficulty: writer.kind === "cpu" ? writer.difficulty : null,
     });

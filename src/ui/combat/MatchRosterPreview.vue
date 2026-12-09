@@ -85,6 +85,13 @@ function setState(next: RosterPreviewState): void {
 const resolve = (path: string) => (props.resolveAsset ?? bundledResolveAsset)(path);
 
 async function readBytes(path: string, signal: AbortSignal): Promise<ArrayBuffer> {
+  if (path.startsWith("caw-model:")) {
+    const { withCawModelBytes } = await import("@/data/characters/cawModelCache");
+    const records = props.wrestler?.cawRecord ? new Map([[props.wrestler.cawRecord.id, props.wrestler.cawRecord]]) : undefined;
+    return withCawModelBytes(async () => {
+      throw new Error(`${path}: unexpected bundled fallback`);
+    }, records)(path, signal);
+  }
   const url = resolve(path);
   if (!url) throw new Error(`${path}: required asset is missing`);
   const response = await fetch(url, { signal });

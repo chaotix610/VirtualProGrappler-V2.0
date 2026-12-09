@@ -327,6 +327,20 @@
           }
         },
         {
+          "id": "character_editor",
+          "displayName": "Character Editor",
+          "target": "commissioner.character_editor",
+          "instructions": {
+            "title": "<< Character Editor >>",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Create and customize wrestlers on the 19-bone AKI rig, edit their combat movesets with live ring previews, and play them in Singles matches."
+              }
+            ]
+          }
+        },
+        {
           "id": "controls",
           "displayName": "Controls",
           "target": "commissioner.controls",

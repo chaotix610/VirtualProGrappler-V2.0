@@ -4,6 +4,7 @@
     <ControlMapper v-if="mapperOpen" @back="closeMapper" />
     <ArenaViewer v-else-if="arenaViewerOpen" @back="closeArenaViewer" />
     <ArenaEditor v-else-if="arenaEditorOpen" @back="closeArenaEditor" />
+    <CharacterEditor v-else-if="characterEditorOpen" @back="closeCharacterEditor" />
     <SaveData v-else-if="saveDataOpen" @back="saveDataOpen = false" />
 
     <template v-else>
@@ -126,10 +127,21 @@ const ArenaEditor = defineAsyncComponent({
   delay: 0,
 });
 
+/**
+ * The Character Editor loads Babylon, the 19-bone AKI composer and the combat
+ * moveset catalog on demand so the Main Menu entry chunk stays lean.
+ */
+const CharacterEditor = defineAsyncComponent({
+  loader: () => import("./CharacterEditor.vue"),
+  loadingComponent: () => h(SceneLoading, { background: "#0b0e14" }),
+  delay: 0,
+});
+
 /** Routes the menu knows how to open. Everything else is not built yet. */
 const ROUTE_CONTROLS = "commissioner.controls";
 const ROUTE_ARENA_VIEWER = "commissioner.arena_viewer";
 const ROUTE_ARENA_EDITOR = "commissioner.arena_editor";
+const ROUTE_CHARACTER_EDITOR = "commissioner.character_editor";
 /** Production Singles entries (MODE-D1): the App opens Match Setup with the origin. */
 const SINGLES_ROUTES = new Map<string, "exhibition" | "single_play">([
   ["match_setup.exhibition", "exhibition"],
@@ -154,7 +166,7 @@ const matchDevItem: MenuItem = {
 export default defineComponent({
   name: "MainMenu",
 
-  components: { ControlMapper, ArenaViewer, ArenaEditor, SaveData },
+  components: { ControlMapper, ArenaViewer, ArenaEditor, CharacterEditor, SaveData },
   props: {
     /** Reopen this submenu with the item focused (keyboard focus included), as when returning from Match Setup. */
     initialRoute: { type: Object as PropType<MenuReturnRoute | null>, default: null },
@@ -177,6 +189,7 @@ export default defineComponent({
       mapperOpen: false,
       arenaViewerOpen: false,
       arenaEditorOpen: false,
+      characterEditorOpen: false,
       saveDataOpen: false,
       status: "",
       stopMenuInput: null as (() => void) | null,
@@ -192,7 +205,7 @@ export default defineComponent({
 
   computed: {
     musicDepth(): number {
-      return this.stack.length + Number(this.mapperOpen || this.arenaViewerOpen || this.arenaEditorOpen || this.saveDataOpen);
+      return this.stack.length + Number(this.mapperOpen || this.arenaViewerOpen || this.arenaEditorOpen || this.characterEditorOpen || this.saveDataOpen);
     },
 
     page(): MenuPage {
@@ -261,7 +274,7 @@ export default defineComponent({
     },
 
     onMappedInput(input: VirtualInput): boolean {
-      if (this.mapperOpen || this.arenaViewerOpen || this.arenaEditorOpen || this.saveDataOpen) return false;
+      if (this.mapperOpen || this.arenaViewerOpen || this.arenaEditorOpen || this.characterEditorOpen || this.saveDataOpen) return false;
 
       if (this.showInstructions) {
         if (input !== "z" && input !== "b") return false;
@@ -334,6 +347,12 @@ export default defineComponent({
         return;
       }
 
+      if (target.id === ROUTE_CHARACTER_EDITOR) {
+        this.characterEditorOpen = true;
+        this.audioLease?.playMenuCue("select");
+        return;
+      }
+
       const singles = SINGLES_ROUTES.get(target.id);
       if (singles) {
         this.audioLease?.playMenuCue("select");
@@ -372,6 +391,11 @@ export default defineComponent({
 
     closeArenaEditor() {
       this.arenaEditorOpen = false;
+      this.status = "";
+    },
+
+    closeCharacterEditor() {
+      this.characterEditorOpen = false;
       this.status = "";
     },
   },

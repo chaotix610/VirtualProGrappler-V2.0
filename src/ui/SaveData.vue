@@ -29,7 +29,7 @@
               <ConfigMenuBar variant="category" danger :disabled="busy || workspace.saves.length < 2" @click="confirmDelete = true">Delete Selected Save…</ConfigMenuBar>
             </div>
             <div v-if="confirmDelete" class="confirmation" role="group" aria-label="Confirm save deletion">
-              <p>Delete “{{ active.name }}” and its custom arenas, imported images, recovery draft, exhibition progress and unlockables? Images another save also uses stay with that save.</p>
+              <p>Delete “{{ active.name }}” and its custom arenas, created wrestlers, imported images, recovery draft, exhibition progress and unlockables? Images another save also uses stay with that save.</p>
               <ConfigMenuBar variant="category" danger :disabled="busy" @click="deleteSave">Delete Save</ConfigMenuBar>
               <ConfigMenuBar variant="category" @click="confirmDelete = false">Cancel</ConfigMenuBar>
             </div>
@@ -42,7 +42,7 @@
 
           <section>
             <h2>Backup &amp; Restore</h2>
-            <p>Downloads one complete selected save: custom arenas, every imported image (including unused ones), its recovery draft, exhibition progress and unlockables, and a copy of global controls/audio preferences. Bundled game assets stay with the game.</p>
+            <p>Downloads one complete selected save: custom arenas, created and edited wrestlers, every imported image (including unused ones), its recovery draft, exhibition progress and unlockables, and a copy of global controls/audio preferences. Bundled game assets stay with the game.</p>
             <p>{{ saves.needsBackup ? 'Changes since the last backup download request.' : 'No changes since the last backup download request.' }}</p>
             <p v-if="active.lastBackup">Last download requested: {{ new Date(active.lastBackup.attemptedAt).toLocaleString() }}. Check that you retained the file.</p>
             <div class="actions">
@@ -50,16 +50,33 @@
               <ConfigMenuBar variant="category" :disabled="busy" @click="picker?.click()">Restore Backup…</ConfigMenuBar>
               <input ref="picker" type="file" accept=".vpg,application/zip" hidden @change="stageBackup" />
             </div>
-            <p>Restore accepts backups up to 80 MiB with at most 192 files: JSON entries up to 64 KiB each (8 MiB in total) and up to 64 images of 4 MiB each (64 MiB in total).</p>
+            <p>Restore accepts backups up to 80 MiB with at most {{ LIMITS.entries }} files: JSON entries up to 128 KiB each (8 MiB in total) and up to 64 images of 4 MiB each (64 MiB in total).</p>
             <div v-if="staged" class="confirmation" role="group" aria-label="Restore backup">
               <h3>Restore “{{ staged.snapshot.save.name }}”</h3>
-              <p>{{ staged.snapshot.save.arenas.length }} custom arenas, {{ staged.snapshot.save.images.length }} imported images ({{ formatBytes(libraryBytes(staged.snapshot.save.images)) }}) and {{ staged.snapshot.save.drafts.length }} recovery drafts. Exhibition: {{ formatProgressSummary(staged.snapshot.save.progress) }}. Exported {{ new Date(staged.manifest.exportedAt).toLocaleString() }}.</p>
+              <p>{{ staged.snapshot.save.arenas.length }} custom arenas, {{ staged.snapshot.save.wrestlers.length }} created wrestlers, {{ staged.snapshot.save.bundledWrestlerEdits.length }} roster edits, {{ staged.snapshot.save.images.length }} imported images ({{ formatBytes(libraryBytes(staged.snapshot.save.images)) }}) and {{ staged.snapshot.save.drafts.length }} recovery drafts. Exhibition: {{ formatProgressSummary(staged.snapshot.save.progress) }}. Exported {{ new Date(staged.manifest.exportedAt).toLocaleString() }}.</p>
               <label class="save-data__field"><span>Destination</span><select v-model="replace"><option :value="false">New local save (recommended)</option><option :value="true">Replace “{{ active.name }}”</option></select></label>
               <label><input v-model="restoreSettings" type="checkbox" /> Also restore global controls, audio and backup reminders</label>
               <p v-if="staged.manifest.components.controls === 1">This backup has P1 controls. Restoring global settings also resets P2–P4 to the Standard Gamepad defaults.</p>
-              <p v-if="replace" class="warning">Replacing removes this save’s current custom arenas, imported images, recovery draft, exhibition progress and unlockables.</p>
+              <p v-if="replace" class="warning">Replacing removes this save’s current custom arenas, created wrestlers, imported images, recovery draft, exhibition progress and unlockables.</p>
               <ConfigMenuBar variant="category" :disabled="busy" @click="run(restore)">Restore Backup</ConfigMenuBar>
               <ConfigMenuBar variant="category" :disabled="busy" @click="staged = null">Cancel Restore</ConfigMenuBar>
+            </div>
+          </section>
+
+          <section>
+            <h2>Custom wrestlers</h2>
+            <p v-if="!active.wrestlers.length && !active.bundledWrestlerEdits.length">No created or edited wrestlers in this save. Open Character Editor to create a custom wrestler.</p>
+            <p v-else>{{ active.wrestlers.length }} of {{ LIMITS.wrestlers }} created wrestlers, {{ active.bundledWrestlerEdits.length }} bundled roster edits.</p>
+            <ul v-if="active.wrestlers.length" class="wrestler-library">
+              <li v-for="wrestler in active.wrestlers" :key="wrestler.id">
+                <span>{{ wrestler.displayName }} · {{ wrestler.combatProfile.weightLb }} lb</span>
+                <ConfigMenuBar variant="category" danger :disabled="busy" @click="deleteWrestlerTarget = wrestler">Delete…</ConfigMenuBar>
+              </li>
+            </ul>
+            <div v-if="deleteWrestlerTarget" class="confirmation" role="group" aria-label="Confirm wrestler deletion">
+              <p>Delete created wrestler “{{ deleteWrestlerTarget.displayName }}”? Past exhibition match history keeps its recorded name.</p>
+              <ConfigMenuBar variant="category" danger :disabled="busy" @click="deleteWrestler">Delete Wrestler</ConfigMenuBar>
+              <ConfigMenuBar variant="category" @click="deleteWrestlerTarget = null">Cancel</ConfigMenuBar>
             </div>
           </section>
 
@@ -120,7 +137,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { saves, downloadBackup, importImageFile, stageBackup as readBackup, type ProgressRecord, type StagedBackup } from "@/data/save/runtime";
-import { LIMITS, type LibraryImage } from "@/data/save/types";
+import { LIMITS, type CreatedWrestlerRecord, type LibraryImage } from "@/data/save/types";
 import { describeImage, formatBytes, imageUsage, userImageRef } from "@/data/save/images";
 import { acquireImageUrls, type ImageUrls } from "@/data/userImages";
 import { useMenuForm } from "./menuForm";
@@ -142,13 +159,13 @@ const imagePicker = ref<HTMLInputElement | null>(null);
 const deleteImage = ref<LibraryImage | null>(null);
 const thumbs = ref(new Map<string, string>());
 const busy = ref(false), notice = ref(""), saveName = ref("");
-const confirmDelete = ref(false), deleteArenaId = ref<string | null>(null);
+const confirmDelete = ref(false), deleteArenaId = ref<string | null>(null), deleteWrestlerTarget = ref<CreatedWrestlerRecord | null>(null);
 const staged = ref<StagedBackup | null>(null);
 const replace = ref(false), restoreSettings = ref(false), usage = ref("Storage usage unavailable.");
 const workspace = computed(() => saves.workspace.value!);
 const active = computed(() => saves.activeSave);
 const modeLabel = computed(() => saves.status.mode === "persistent" ? "Browser storage" : "Temporary session — download a backup before leaving");
-watch(() => [active.value.id, active.value.name], ([, name]) => { saveName.value = name; confirmDelete.value = false; deleteArenaId.value = null; deleteImage.value = null; }, { immediate: true });
+watch(() => [active.value.id, active.value.name], ([, name]) => { saveName.value = name; confirmDelete.value = false; deleteArenaId.value = null; deleteWrestlerTarget.value = null; deleteImage.value = null; }, { immediate: true });
 
 // Thumbnails hold object URLs while shown; the next set is acquired before the previous is released.
 let thumbLease: ImageUrls | null = null, thumbToken = 0;
@@ -189,6 +206,7 @@ function rename() { void run(() => saves.renameSave(saveName.value)); }
 function create() { void run(() => saves.createSave(saveName.value)); }
 function deleteSave() { void run(async () => { await saves.deleteSave(active.value.id); confirmDelete.value = false; }); }
 function deleteArena() { void run(async () => { await saves.deleteArena(deleteArenaId.value!); deleteArenaId.value = null; }); }
+function deleteWrestler() { void run(async () => { const target = deleteWrestlerTarget.value; if (!target) return; await saves.deleteWrestler(target.id); deleteWrestlerTarget.value = null; notice.value = `Deleted “${target.displayName}”.`; }); }
 function setReminder(event: Event) {
   saves.settingsChanged({ ...saves.effectiveSettings, preferences: { remindOnExit: (event.target as HTMLInputElement).checked } });
 }
@@ -355,11 +373,11 @@ input[type=checkbox] { accent-color: var(--vpg-cfg-accent-lime); }
   padding: 0.32rem 0.65rem;
 }
 
-.images, .arena-library {
+.images, .arena-library, .wrestler-library {
   list-style: none;
 }
 
-.images li, .arena-library li {
+.images li, .arena-library li, .wrestler-library li {
   display: flex;
   align-items: center;
   gap: 0.65rem;
@@ -377,13 +395,13 @@ input[type=checkbox] { accent-color: var(--vpg-cfg-accent-lime); }
   flex: none;
 }
 
-.images span, .arena-library span {
+.images span, .arena-library span, .wrestler-library span {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.images button, .arena-library button { flex: none; }
+.images button, .arena-library button, .wrestler-library button { flex: none; }
 .warning { color: var(--vpg-cfg-accent-amber); }
 
 .confirmation {

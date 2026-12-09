@@ -14,6 +14,8 @@
  * [Contract](../../../docs/combat/PRODUCTION-SINGLES-CONTRACT.md#playable-roster-audit)
  */
 import { resolveAsset } from "../assets";
+import { cawModelPath } from "../characters/cawModelCache";
+import { createdWrestlerToProfile, resolveCreatedWrestlerMoveset, type CreatedWrestlerRecord } from "../save/wrestlers";
 import type { BodySetup } from "@/game/combat/body";
 import { combatCatalog } from "./catalog";
 import { normalizeAuthoredProfile, profiles, rosterSource } from "./profiles";
@@ -65,7 +67,7 @@ export const SINGLES_INVENTORY: readonly SinglesInventoryEntry[] = Object.freeze
   { id: "steve-austin", model: "steve_austin", authoredProfile: "data/characters/steve_austin.json" },
 ].map(entry => Object.freeze(entry)));
 
-export type SinglesProfileSource = "authored" | "reference";
+export type SinglesProfileSource = "authored" | "reference" | "user";
 
 /** Label data for Setup and previews: no moveset or runtime objects. */
 export interface SinglesRosterSummary {
@@ -78,6 +80,8 @@ export interface SinglesRosterSummary {
   readonly weightClass: number;
   readonly speed: BodySetup["speed"];
   readonly profileSource: SinglesProfileSource;
+  readonly wrestlerSource?: "bundled" | "user";
+  readonly cawRecord?: CreatedWrestlerRecord;
 }
 
 export interface SinglesRosterRecord extends SinglesRosterSummary {
@@ -250,6 +254,75 @@ export function resolveSinglesWrestler(id: string, index = 0): SinglesWrestler {
     index,
     setup: Object.freeze({
       position: Object.freeze({ ...faceOff.position }), yaw: faceOff.yaw, speed: record.speed, movementStyle: 0,
+    }),
+  });
+}
+
+/** Label data for a Persistence S4 created wrestler playing on the 19-bone AKI rig. */
+export function userWrestlerSummary(record: CreatedWrestlerRecord): SinglesRosterSummary {
+  const effectiveCode = record.combatProfile.weightLb - 100;
+  const weightClass = effectiveCode < 131 ? 0x400 : effectiveCode < 300 ? 0x800 : 0x1000;
+  return Object.freeze({
+    id: record.id,
+    displayName: record.displayName,
+    shortName: record.shortName,
+    modelPath: cawModelPath(record),
+    weightLb: record.combatProfile.weightLb,
+    weightClass,
+    speed: record.combatProfile.speed,
+    profileSource: "user",
+    wrestlerSource: "user",
+    cawRecord: record,
+  });
+}
+
+/** All playable wrestlers for Match Setup: the 23 bundled wrestlers plus the active save's created wrestlers. */
+export function playableSinglesRoster(
+  customWrestlers: readonly CreatedWrestlerRecord[] = [],
+): readonly SinglesRosterSummary[] {
+  if (!customWrestlers.length) return SINGLES_ROSTER_SUMMARY;
+  const custom = [...customWrestlers]
+    .sort((a, b) => a.displayName.localeCompare(b.displayName, "en") || a.id.localeCompare(b.id, "en"))
+    .map(userWrestlerSummary);
+  return Object.freeze([...SINGLES_ROSTER_SUMMARY, ...custom]);
+}
+
+export function playableSinglesEntry(
+  id: string,
+  customWrestlers: readonly CreatedWrestlerRecord[] = [],
+): SinglesRosterSummary | null {
+  const bundled = singlesRosterEntry(id);
+  if (bundled) return bundled;
+  const found = customWrestlers.find((wrestler) => wrestler.id === id);
+  return found ? userWrestlerSummary(found) : null;
+}
+
+/** Resolves either a bundled wrestler or a saved custom wrestler for a Production Singles match slot. */
+export function resolvePlayableSinglesWrestler(
+  id: string,
+  index = 0,
+  customWrestlers: readonly CreatedWrestlerRecord[] = [],
+): SinglesWrestler {
+  if (registry.has(id)) return resolveSinglesWrestler(id, index);
+  const record = customWrestlers.find((wrestler) => wrestler.id === id);
+  if (!record) throw new Error(`Unknown singles wrestler "${id}"`);
+  const faceOff = SINGLES_FACE_OFF[index];
+  if (!Number.isInteger(index) || !faceOff) throw new RangeError(`Singles slot ${index} is not 0 or 1`);
+  const profile = createdWrestlerToProfile(record);
+  const moveset = resolveCreatedWrestlerMoveset(record.moveset);
+  const summary = userWrestlerSummary(record);
+  return Object.freeze({
+    ...summary,
+    profile,
+    profilePath: `save/wrestlers/${record.id}.json`,
+    moveset,
+    movesetSource: record.moveset.donorId,
+    index,
+    setup: Object.freeze({
+      position: Object.freeze({ ...faceOff.position }),
+      yaw: faceOff.yaw,
+      speed: record.combatProfile.speed,
+      movementStyle: profile.movementStyle,
     }),
   });
 }

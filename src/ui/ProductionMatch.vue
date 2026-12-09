@@ -230,7 +230,13 @@ function resolveForLoad(): ResolvedSinglesLaunch {
 }
 
 function sameSnapshot(a: ResolvedSinglesLaunch, b: ResolvedSinglesLaunch): boolean {
-  return a.arenaKey === b.arenaKey && a.originSaveId === b.originSaveId && JSON.stringify(a.arena) === JSON.stringify(b.arena);
+  return a.arenaKey === b.arenaKey
+    && a.originSaveId === b.originSaveId
+    && a.participants[0].id === b.participants[0].id
+    && a.participants[0].modelPath === b.participants[0].modelPath
+    && a.participants[1].id === b.participants[1].id
+    && a.participants[1].modelPath === b.participants[1].modelPath
+    && JSON.stringify(a.arena) === JSON.stringify(b.arena);
 }
 
 /** Resolve, lease and re-check: an edit during acquisition retries with the fresh record. */
@@ -273,7 +279,14 @@ async function loadAssets(signal: AbortSignal): Promise<MatchSessionAssets> {
     const target = canvas.value;
     if (!target) throw new Error("Match canvas is unavailable");
 
-    const sharedModels = models = new Models(fetchMatchBytes(resolveBundledAsset));
+    const bundledReader = fetchMatchBytes(resolveBundledAsset);
+    const cawRecords = new Map(
+      launch.participants.flatMap((row) => (row.cawRecord ? [[row.id, row.cawRecord] as const] : [])),
+    );
+    const modelReader = cawRecords.size > 0
+      ? (await import("@/data/characters/cawModelCache")).withCawModelBytes(bundledReader, cawRecords)
+      : bundledReader;
+    const sharedModels = models = new Models(modelReader);
     const resources = await loadMatchResources({
       movesets: launch.participants.map(row => row.moveset),
       modelPaths: launch.participants.map(row => row.modelPath),

@@ -68,7 +68,8 @@ describe("authored project data", () => {
     ]);
     expect(items("commissioner").map(({ displayName, target }) => [displayName, target])).toEqual([
       ["Options", "options"], ["Arena Viewer", "commissioner.arena_viewer"],
-      ["Arena Editor", "commissioner.arena_editor"], ["Controls", "commissioner.controls"],
+      ["Arena Editor", "commissioner.arena_editor"], ["Character Editor", "commissioner.character_editor"],
+      ["Controls", "commissioner.controls"],
     ]);
     expect(items("options").map(({ displayName, target }) => [displayName, target])).toEqual([["Save Data", "commissioner.save_data"]]);
   });
