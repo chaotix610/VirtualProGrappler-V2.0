@@ -1,8 +1,8 @@
 # Project handoff
 
 Reviewed **2026-10-26** against the source, catalogs and test suite. Combined
-Wave 4 + Wave 5 release integration status and the test baseline were updated
-**2026-12-09**.
+Wave 4 + Wave 5 release integration status was updated **2026-12-09**; the
+BLEND-D9-D3 slice and the test baseline were updated **2026-12-12**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
@@ -21,6 +21,16 @@ cases**.
 [Release integration checkpoint](combat/IMPLEMENTATION-DECISIONS.md#41-wave-4--wave-5-release-integration--2026-12-09) ·
 [Wave 5 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#40-wave-5-package-k-and-blend-d9--2026-12-08) ·
 [Wave 4 review](combat/IMPLEMENTATION-DECISIONS.md#39-wave-4-stage-1-independent-review--2026-11-29)
+
+**BLEND-D9-D3 is integrated on
+`chaotix610/Coordination-of-Continued-Combat-System-Implementation`
+(2026-12-12).** The packet (`542283a3`) confirms the pin kick-out turns
+`12270`/`12290`, adds `12280` at `−20.39025°`, and found that timed `68/69`
+releases teleported the pinner 26–182 cm. `fb6184d8` rebases both members'
+pelvis there. Verified at **1,212/1,212 Vitest tests in 70 files**, **24/24**
+production and **49/49** development combat Chromium/WebGL cases.
+[D9-D3 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#42-blend-d9-d3-pin-kick-out-turns-and-timed-mat-release-rebase--2026-12-12) ·
+[Packet](animations/pin-kickout-turn-packet.md)
 
 The Wave 3 baseline was **1,052 passing unit tests in 61 files** on 2026-11-29.
 **Packages A, B, C, D, E, G, H (Increments 1 & 2),
@@ -325,7 +335,7 @@ TypeScript integration. Use an assigned Blender-enabled model for the remaining
 animation evidence.
 
 1. **Keep the combined Wave 4 + Wave 5 gate green.** Maintain the current
-   counts in [validation](#validation-and-session-notes) (**1,199** Vitest
+   counts in [validation](#validation-and-session-notes) (**1,212** Vitest
    tests across 70 files including 110 full 3,600-update M10-08 replays and
    529 directed roster certificates, **24/24** production Chromium cases, and
    **49/49** development combat Chromium cases). Preserve strict
@@ -336,9 +346,10 @@ animation evidence.
    Specify and build Championship quest progression, Survival gauntlet, live
    unlockables (such as unlocking hidden `arena:budokan`), and multi-man/tag/
    triple-threat/handicap/cage/DQ/weapon rules.
-3. **Remaining source-evidence slices & stage assets.** Review BLEND-D9-D3 pin
-   kick-out actor turns (`12270/12290`, plus `12280` separately), rear corner
-   whip and the style-4 flurry `t0=5` contract before opening those gates.
+3. **Remaining source-evidence slices & stage assets.** BLEND-D9-D3 is done
+   ([§42](combat/IMPLEMENTATION-DECISIONS.md#42-blend-d9-d3-pin-kick-out-turns-and-timed-mat-release-rebase--2026-12-12)).
+   Review the rear corner whip and the style-4 flurry `t0=5` contract before
+   opening those gates.
    Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
    kinds `2/4/6`, post crash `22`, lock-up spins (`kinds 5/6/13`), `dazedCounter`
    (`50/51/53`), `153` roll-away exit/travel design (`MATREC-D8`), broader
@@ -432,6 +443,15 @@ damage/chance tables. The dazed 500/200/300 row and type-7 quick-recovery
 probability remain approved provisional decisions.
 
 ## Current work and delegation
+
+**BLEND-D9-D3 (2026-12-12).** Claude Opus 5.5 delivered the Blender 5.0.1 and
+runtime packet ([pin-kickout-turn-packet.md](animations/pin-kickout-turn-packet.md),
+`542283a3`). The user approved D3-a/b/c. A Codex gpt-6.2-sol Orca worker
+integrated `fb6184d8`: the `12280` turn `−20.39025°` and a committed-pose
+pelvis rebase of both members in `Mat.advanceRelease` for `68/69` covers.
+The rollover actor's upright snap into `12519` is a separate, unscheduled
+posture question (packet §6).
+[D9-D3 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#42-blend-d9-d3-pin-kick-out-turns-and-timed-mat-release-rebase--2026-12-12)
 
 **Wave 4 + Wave 5 Release Integration (2026-12-09).** Two-parent merge
 `95fe2acb` on `chaotix610/w5-project-integration` combines Wave 4 Stage 2
@@ -590,6 +610,17 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**BLEND-D9-D3, 2026-12-12**, at `fb6184d8` (packet `542283a3`). Typecheck
+(`0` errors), **1,212/1,212 Vitest tests in 70 files** (`175.33s`, including
+110 M10-08 replays and 529 directed Singles certificates), a temporary-output
+Vite 8.3.4 build (`/tmp/vpg-d9d3-build`, 9,558 modules, 292 JS chunks, tracked
+`dist/` untouched), **49/49 development combat** and **24/24 production**
+Chromium/WebGL cases (production served from the temporary build with
+`VPG_BUILD_DIR`, zero retries/skips, Chromium rev 1254 via
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`) all passed. The 64-case packet probe
+measures 0.00 cm pelvis seams on every pin kick-out and rope break.
+[D9-D3 details](combat/IMPLEMENTATION-DECISIONS.md#42-blend-d9-d3-pin-kick-out-turns-and-timed-mat-release-rebase--2026-12-12)
 
 **Wave 4 + Wave 5 Release Integration, 2026-12-09**, at merge commit `95fe2acb`
 (parents `36cb30a9` + `e52fcdac`, on `chaotix610/w5-project-integration`).

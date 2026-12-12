@@ -7,6 +7,13 @@ open source contracts and the current uncommitted changes. This is a work
 allocation plan; future tasks and proposed rules below are not implemented or
 approved merely by appearing here.
 
+**Status 2026-12-12 (BLEND-D9-D3 integrated).** The Opus/Blender pin
+kick-out packet (`542283a3`) and Codex integration (`fb6184d8`) on
+`chaotix610/Coordination-of-Continued-Combat-System-Implementation` passed
+typecheck, **1,212/1,212 Vitest tests in 70 files**, the temporary Vite build,
+**24/24 production** and **49/49 development combat** Chromium/WebGL cases.
+[D9-D3 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#42-blend-d9-d3-pin-kick-out-turns-and-timed-mat-release-rebase--2026-12-12)
+
 **Status 2026-12-09 (Wave 4 + Wave 5 Release Integration Verified).**
 `chaotix610/coordinate-project-implementation` fast-forwarded to checkpoint
 `6c8484e5` after verification. Two-parent merge `95fe2acb` combines the
@@ -211,15 +218,16 @@ The repeatable combat sandbox, P1–P4 local multiplayer, **Match Dev Tool (Aust
 
 ## Follow-up backlog (post A–J, Skinned Renderer, MP & Match Dev Tool)
 
-1. Preserve the combined Wave 4 + Wave 5 regression gate (**1,199** Vitest /
-   **24** production Chromium / **49** development combat Chromium, verified on
-   merge `95fe2acb` and integrated through checkpoint `6c8484e5` on
-   `chaotix610/coordinate-project-implementation`).
+1. Preserve the combined regression gate (**1,212** Vitest / **24** production
+   Chromium / **49** development combat Chromium, last verified 2026-12-12 at
+   BLEND-D9-D3 `fb6184d8`; Wave 4 + Wave 5 merge `95fe2acb` / checkpoint
+   `6c8484e5` before that).
    [Current gate](HANDOFF.md#validation-and-session-notes)
 2. Specify Championship, Survival, full S5 progression/unlockables and
    multi-man/tag/triple-threat/handicap/cage/DQ/weapon rules before implementation.
-3. Review unresolved combat and arena evidence. BLEND-D9-D3 pin kick-out actor
-   turns, rear-corner whip and the style-4 flurry `t0=5` still require evidence.
+3. Review unresolved combat and arena evidence. BLEND-D9-D3 is integrated
+   ([§42](combat/IMPLEMENTATION-DECISIONS.md#42-blend-d9-d3-pin-kick-out-turns-and-timed-mat-release-rebase--2026-12-12)).
+   The rear-corner whip and the style-4 flurry `t0=5` still require evidence.
    The positional backlog includes handling `58/59`, `60/61`, `89/90`, apron
    grapple kinds `2/4/6`, skirt corners/step heights and post crash `22`.
    Remaining move work includes lock-up spins, `dazedCounter`, `153` roll-away

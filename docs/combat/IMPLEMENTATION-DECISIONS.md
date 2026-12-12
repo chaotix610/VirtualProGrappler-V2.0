@@ -1999,3 +1999,73 @@ checkpoint `6c8484e5` on 2026-12-09.
 and specify Championship / Survival Modes, Full S5 & Multi-Man Rules. The
 remaining source-evidence slices and stage assets follow.
 [Next work in order](../HANDOFF.md#next-work-in-order)
+
+## 42. BLEND-D9-D3 pin kick-out turns and timed mat release rebase — 2026-12-12
+
+Branch `chaotix610/Coordination-of-Continued-Combat-System-Implementation`,
+based on `330a84e8`. Claude Opus 5.5 produced the Blender 5.0.1 and runtime
+evidence packet (`542283a3`). A Codex gpt-6.2-sol worker, the single `src/`
+writer, integrated it (`fb6184d8`).
+[Packet](../animations/pin-kickout-turn-packet.md) ·
+[D9-D3 triage](BLEND-D9-CONTINUITY-TRIAGE.md#5-decisions-for-stage-2)
+
+- **Evidence.** A read-only probe drives the real `StrikePreview` and `Match`
+  pin flow on all four approaches at four headings, through kick-out, rope
+  break and a rollover control (64 cases). It measures every seam from the last
+  committed release tick, and Blender renders and BVH-checks both bodies.
+  `12270` (`+139.92188°`) and `12290` (`−137.64157°`) are confirmed: after a
+  pelvis rebase, the whole-body best fits are `+139.47°` and `−138.10°`.
+  `12280` correctly ends face-down in `12521` and needs `−20.39025°` (0.13°
+  pelvis residual). The packet also found that every timed `68/69` release
+  teleported the pinner. His pelvis jumped 26–182 cm because
+  `Mat.advanceRelease` installed recovery (49) or stance (48) at the body
+  origin of the shared-origin pin clip without a pelvis rebase. Rollover
+  `54/55` does not have this problem.
+- **User decisions (2026-12-12).** D3-a: keep the `12270`/`12290` turns. D3-b:
+  record `12280` at `−20.39025°`. D3-c: rebase both members' world pelvis in
+  timed mat releases.
+- **Integration (`fb6184d8`).** `src/data/combat/animations.ts` adds the
+  `12280` turn and cites the packet in all three `UNVERIFIED` notes. For `68/69`
+  covers only, `Mat.advanceRelease` captures each member's last committed
+  world pelvis (`Body.pose[0]`, live `Body.pelvis` only before any committed
+  pose) before `applyEnding`. After `Match.release` installs the destination
+  players, it calls `rebasePelvis`, resets the previous transform and calls
+  `commitPose(true)`. The committed pose is used deliberately, unlike the live
+  pelvis in `Grapples.finishRelease`. The final release advance's root motion
+  is never drawn, and the live pelvis missed the 0.5 cm limit by 1.00–1.50 cm
+  on rope break. Tests: `animations.test.ts` adds the `12280 → 12521` case.
+  `strikeClips.test.ts` runs every cover at headings 0/90/180/275 and asserts,
+  for both members, a pelvis X/Z seam ≤ 0.5 cm, plus an actor max joint step
+  ≤ 15 cm (≤ 12 cm for `12280`).
+- **After-check.** The 64-case packet probe shows actor and receiver pelvis
+  seams of **0.00 cm** on every kick-out and rope break. Actor max joint steps
+  are **11.21 / 13.62 / 11.39 / 11.64 cm** for kick-out and
+  **9.24 / 9.87 / 9.85 / 9.30 cm** for rope break (A1–A4). Over the following
+  eight ticks there were no new wall contacts or push-outs. Four first-tick
+  east-rope contacts disappeared, and the A1 275° push-out correction fell from
+  41.96 cm to 5.52 cm. The packet outputs stay the pre-fix record.
+
+**Verification (`fb6184d8`).**
+
+- Static invariants passed: no Babylon/Vue/DOM/CSV/`#data`/persistence imports
+  in `src/game/`, zero production callers of `grappleResources.ts`, zero
+  `legacy/aki_man_2x.glb` runtime references, tracked `dist/` untouched, and no
+  `__pycache__`.
+- `npm run typecheck`: 0 errors (`13.46s`). Focused mat, animation, strike-clip,
+  BLEND-D9 and Director tests: **139/139 in 5 files**.
+- `npx vitest run --maxWorkers=2`: **1,212/1,212 tests in 70 files**
+  (`175.33s`), including 110 M10-08 replays and 529 directed Singles
+  certificates.
+- `npx vite build --outDir /tmp/vpg-d9d3-build --emptyOutDir`: Vite 8.3.4,
+  `4.57s`, 9,558 modules, 292 JS chunks (existing large-chunk warning).
+- Development combat Chromium/WebGL: **49/49** (`12.9m`). Production
+  Chromium/WebGL: **24/24** (`7.5m`), served from `/tmp/vpg-d9d3-build` with
+  `VPG_BUILD_DIR`. Zero retries or skips. Chromium rev 1254 via
+  `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
+
+**Next.** Keep the 1,212-unit / 24-production / 49-combat gate green. The
+remaining evidence slices are the rear-corner whip and the style-4 flurry
+`t0=5` contract. The rollover actor's upright snap into `12519` (head and hands
+rise 48–71 cm, pelvis within 3 cm) is recorded in the packet §6 as a separate
+posture question.
+[Next work in order](../HANDOFF.md#next-work-in-order)
