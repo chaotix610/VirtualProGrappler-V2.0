@@ -121,16 +121,17 @@ const packageGMatFallbacks:ReadonlyMap<number,MatFallback>=new Map([
   [12262,{length:36,endCode:2}],[12263,{length:13,endCode:46}],
   [12266,{length:14,endCode:0}],[12267,{length:14,endCode:0}],
   [12268,{length:30,endCode:0}],[12269,{length:30,endCode:0}],
-  // UNVERIFIED: BLEND-D9-CONTINUITY-TRIAGE.md §2.2 D9-D3, engine yaw in radians.
+  // UNVERIFIED: docs/animations/pin-kickout-turn-packet.md (D9-D3, audited engine yaw).
   [12270,{length:30,endCode:46,endTurn:139.92188*DEGREES}],[12271,{length:30,endCode:46}],
   [12272,{length:58,endCode:2}],[12273,{length:58,endCode:46}],
   [12276,{length:18,endCode:0}],[12277,{length:18,endCode:0}],
   [12278,{length:30,endCode:0}],[12279,{length:30,endCode:0}],
-  [12280,{length:30,endCode:47}],[12281,{length:30,endCode:46}],
+  // UNVERIFIED: docs/animations/pin-kickout-turn-packet.md (D9-D3, audited engine yaw).
+  [12280,{length:30,endCode:47,endTurn:-20.39025*DEGREES}],[12281,{length:30,endCode:46}],
   [12282,{length:45,endCode:2,endTurn:-Math.PI/2}],[12283,{length:26,endCode:46}],
   [12286,{length:20,endCode:0}],[12287,{length:20,endCode:0}],
   [12288,{length:30,endCode:0}],[12289,{length:30,endCode:0}],
-  // UNVERIFIED: BLEND-D9-CONTINUITY-TRIAGE.md §2.2 D9-D3.
+  // UNVERIFIED: docs/animations/pin-kickout-turn-packet.md (D9-D3, audited engine yaw).
   [12290,{length:27,endCode:46,endTurn:-137.64157*DEGREES}],[12291,{length:27,endCode:46}],
   [12292,{length:58,endCode:2}],[12293,{length:36,endCode:46}],
 ]);

@@ -14,7 +14,7 @@ import { stunDuration } from "../../src/game/combat/timerRules";
 import { StrikePreview } from "../../src/ui/combat/strikePreview";
 import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { Match } from "../../src/game/combat/Match";
-import { angleDifference, rotate } from "../../src/game/combat/geometry";
+import { angleDifference, distance, rotate } from "../../src/game/combat/geometry";
 import { clipDefinition } from "../../src/data/combat/animations";
 import { groundSetupPlayback } from "../../src/data/combat/matPlayback";
 import { matApproach } from "../../src/game/combat/matSelectors";
@@ -117,12 +117,18 @@ describe("reviewed mat playback",()=>{
     }
   });
 
-  const pins=[12256,12266,12276,12286] as const;
-  it.each(pins)("plays cover %i through entry, hold, kick-out and rope break",entry=>{
+  const pins=[
+    {entry:12256,kickOutTurn:180,releaseTurn:0},
+    {entry:12266,kickOutTurn:139.92188,releaseTurn:0},
+    {entry:12276,kickOutTurn:-20.39025,releaseTurn:-90},
+    {entry:12286,kickOutTurn:-137.64157,releaseTurn:0},
+  ];
+  const coverCases=pins.flatMap((pin,index)=>[0,90,180,275].map(yaw=>({...pin,yaw,approach:approaches[index]})));
+  it.each(coverCases)("plays cover $entry through entry, hold, kick-out and rope break at heading $yaw",({entry,yaw,approach,kickOutTurn,releaseTurn})=>{
     for(const kickOut of [true,false]){
       const h=previewMatch(catalogPlacement);
       const [actor,target]=h.players;
-      putOnMat(h,46,approaches[pins.indexOf(entry)]);
+      putOnMat(h,46,approach,yaw);
       h.preview.sandboxRefereeCount=0;
       expect(h.preview.mat.startPin(actor,target,h.match)).not.toBeNull();
       expect(leaves(h)).toEqual([68,69]);
@@ -159,13 +165,21 @@ describe("reviewed mat playback",()=>{
       const releaseLength=Math.max(clipDefinition(release).length,clipDefinition(release+1).length);
       updates(h,releaseLength-1);
       expect(leaves(h)).toEqual([68,69]);
+      const [actorPose,targetPose]=h.players.map(w=>w.body!.pose);
       updates(h,1);
       expect(leaves(h)).toEqual([kickOut ? 49 : 48,49]);
       expect(target.lastEndCode).toBe(46);
       expect(animationFile(target)).toBe(12520);
       if(kickOut)expect(actor.lastEndCode).toBe(entry===12276 ? 47 : 46);
-      const endTurn=release===12260 ? 180 : release===12270 ? 139.92188 : release===12282 ? -90 : release===12290 ? -137.64157 : 0;
-      expect(actor.body!.yaw-actorYaw).toBeCloseTo(endTurn);
+      expect(animationFile(actor)).toBe(kickOut ? (entry===12276 ? 12521 : 12520) : 12519);
+      expect(actor.body!.yaw-actorYaw).toBeCloseTo(kickOut ? kickOutTurn : releaseTurn);
+      expect(distance(actor.body!.pose[0],actorPose[0])).toBeLessThanOrEqual(0.5);
+      expect(distance(target.body!.pose[0],targetPose[0])).toBeLessThanOrEqual(0.5);
+      const maxJointStep=Math.max(...actor.body!.pose.map(({x,y,z},index)=>{
+        const previous=actorPose[index];
+        return Math.hypot(x-previous.x,y-previous.y,z-previous.z);
+      }));
+      expect(maxJointStep).toBeLessThanOrEqual(release===12280 ? 12 : 15);
     }
   });
 

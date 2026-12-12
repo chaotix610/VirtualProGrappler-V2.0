@@ -1708,6 +1708,9 @@ export class Mat {
     // paired turn before entering recovery so neither can skip state 49.
     if (release.complete[0] && release.complete[1] && release.lastTick.every(tick => tick === match.tick)) {
       markFinished();
+      const bodies = pair.actor.state === STATE.PIN_ACTOR ? [pair.actor.body!, pair.receiver.body!] : [];
+      // docs/animations/pin-kickout-turn-packet.md §5: use the last committed pose because the final advance's root motion is never drawn.
+      const endpoints = bodies.map(body => body.pose.length === 0 ? body.pelvis : body.pose[0]);
       this.applyEnding(pair.actor);
       this.applyEnding(pair.receiver);
       const actorState = release.plan.actorState ?? endState(pair.actor.body!.animation!.clip.endCode);
@@ -1716,6 +1719,12 @@ export class Mat {
       normalizeUnpairedPosture(pair.actor, actorState);
       normalizeUnpairedPosture(pair.receiver, receiverState);
       match.release(pair, actorState, receiverState);
+      bodies.forEach((body, index) => {
+        body.rebasePelvis(endpoints[index]);
+        body.previousPosition = { ...body.position };
+        body.previousYaw = body.yaw;
+        body.commitPose(true);
+      });
     }
   }
 

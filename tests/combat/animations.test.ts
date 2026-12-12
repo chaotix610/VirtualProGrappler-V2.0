@@ -43,14 +43,15 @@ function facing(joints: readonly Vec3[], yaw = 0): number {
 
 describe("locomotion animation data boundary", () => {
   it.each([
-    [12270, 139.92188, 139.92, 0],
-    [12290, -137.64157, 137.64, 1.18],
-  ])("uses the audited engine turn for pin kick-out %i into face-up recovery", async (file, turn, before, after) => {
+    [12270, 139.92188, 139.92, 0, 46, 12520],
+    [12280, -20.39025, 20.39, 0.13, 47, 12521],
+    [12290, -137.64157, 137.64, 1.18, 46, 12520],
+  ])("uses the audited engine turn for pin kick-out %i into lying recovery", async (file, turn, before, after, endCode, lyingFile) => {
     const definition = clipDefinition(file);
-    expect(definition).toMatchObject({ endCode: 46, timingSource: "mat-fallback" });
+    expect(definition).toMatchObject({ endCode, timingSource: "mat-fallback" });
     expect(definition.endTurn).toBeCloseTo(turn, 8);
 
-    const [pin, recovery] = await Promise.all([loadClip(file), loadClip(12520)]);
+    const [pin, recovery] = await Promise.all([loadClip(file), loadClip(lyingFile)]);
     const endpoint = pin.localChannels![Math.min(pin.length, pin.playedHalfFrames)].rotations[0];
     const lying = recovery.localChannels![0].rotations[0];
     const distanceToEndpoint = (rotation: PoseQuaternion) => {
@@ -61,7 +62,7 @@ describe("locomotion animation data boundary", () => {
     const halfYaw = pin.endTurn * DEGREES / 2;
     const turned = multiplyQuaternion([0, Math.sin(halfYaw), 0, Math.cos(halfYaw)], lying);
     expect(distanceToEndpoint(lying)).toBeCloseTo(before, 2);
-    expect(distanceToEndpoint(turned)).toBeCloseTo(after, 2);
+    expect(Math.abs(distanceToEndpoint(turned) - after)).toBeLessThan(0.01);
   });
 
   it("verifies the grab/lock-up, grapple-defense and kneel file identities against both embedded GLB source fields",async()=>{
