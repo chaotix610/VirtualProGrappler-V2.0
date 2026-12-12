@@ -23,12 +23,13 @@ Use the existing `package.json` scripts:
 | `npm run build` | Typecheck, then build into `dist/` |
 | `npm run test:browser` | Build, then run the Playwright Chromium tests |
 
-`dist/` and `node_modules/` are tracked in Git, so builds and test runs change
-tracked files. Check a build with
+`dist/` is tracked in Git, so `npm run build` and `npm run test:browser`
+change tracked files. Check a build with
 `npx vite build --outDir <temporary dir> --emptyOutDir` instead of writing to
 `dist/`. Run the full unit suite with `npx vitest run --maxWorkers=2` (default
-workers can run out of memory on this machine), then restore its tracked cache:
-`git checkout -- node_modules/.vite/vitest && git clean -fq -- node_modules/.vitest-cache`.
+workers can run out of memory on this machine). `node_modules/` is ignored and
+untracked since 2026-11-30: run `npm install` after cloning, and Vitest or
+dev-server caches there need no cleanup.
 See the Git note in [docs/HANDOFF.md](docs/HANDOFF.md#validation-and-session-notes).
 
 Start each session from [docs/HANDOFF.md](docs/HANDOFF.md). Before any other

@@ -284,9 +284,9 @@ miss-to-48 rule and timer rounding are settled; do not reopen them routinely.
 - Do not edit the reference roster/CSVs, promote fixture selectors into
   production rules, broaden strike eligibility implicitly, or invent missing
   state/slot identities. Keep approved stand-ins marked `UNVERIFIED`.
-- `dist/` and `node_modules/` are currently tracked. Build into a temporary
-  directory and remove only generated changes attributable to the task.
-  Untracking dependencies/build artifacts is a separate repository decision.
+- `dist/` is tracked. Build into a temporary directory and remove only
+  generated changes attributable to the task. `node_modules/` is ignored and
+  untracked since 2026-11-30, so its caches need no cleanup.
 
 ## Verification and status reporting
 
@@ -303,7 +303,6 @@ npm test -- --maxWorkers=2
 npm run typecheck
 npx vite build --outDir /tmp/vpg-integration-build --emptyOutDir
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$(ls -d ~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome | tail -n 1) npm run test:browser:combat
-git checkout -- node_modules/.vite node_modules/.vitest-cache && git clean -fd node_modules/.vitest-cache
 ```
 
 For the production Chromium gate, point Playwright's preview command at the

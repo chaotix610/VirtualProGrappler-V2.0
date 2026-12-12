@@ -847,14 +847,14 @@ review's calls worked on protocol 14.
 `github.com/chaotix610/VirtualProGrappler-V2.0`). Work through the 15021/15023
 approval and the delegation plan is committed (`d3ddbbf5`, 2026-10-26); check
 `git status` and `git log` for later commits. The nested `VirtualProGrappler-V2/`
-checkout mentioned in earlier notes is no longer present. The initial commit
-also tracks `dist/` (about 6,150 files) and `node_modules/` (about 20,150);
-`.gitignore` is currently empty (commit `0725ef11` removed its `node_modules`
-entry, which had not untracked them anyway). So
-`npm test` rewrites the tracked
-`node_modules/.vite/vitest/<hash>/results.json`, the dev server can rewrite
-`node_modules/.vite/deps/`, and `npm run build` / `npm run test:browser`
-regenerate `dist/`. Restore those with `git checkout --` (and remove new
+checkout mentioned in earlier notes is no longer present. `dist/` (about
+6,150 files) is tracked, so `npm run build` / `npm run test:browser`
+regenerate it. Restore it with `git checkout -- dist` (and remove new
 untracked `dist/` files) unless the change is intended, or check the build
-with `npx vite build --outDir <temporary dir> --emptyOutDir`. Whether to
-untrack them is a repository decision that has not been made.
+with `npx vite build --outDir <temporary dir> --emptyOutDir`.
+`node_modules/` was tracked from the initial commit until **2026-11-30**,
+when the user chose to untrack it (`git rm -r --cached node_modules`) and add
+it to `.gitignore`. Run `npm install` after cloning. Vitest caches and the dev
+server's `node_modules/.vite/deps/` no longer produce Git changes. Earlier
+checkpoints that mention tracked `node_modules/` describe the repository
+before that change.
