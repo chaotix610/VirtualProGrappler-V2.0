@@ -1,0 +1,137 @@
+{
+ "location_code_5_rows": [
+  {
+   "record_index": "639",
+   "name": "rev 2/4",
+   "role": "attacker",
+   "anim_file": "15460",
+   "length_half_frames": "39",
+   "end_code": "1",
+   "end_angle_deg": "180.0",
+   "location_after_t0_low": "5",
+   "t0_high": "0"
+  },
+  {
+   "record_index": "639",
+   "name": "rev 2/4",
+   "role": "receiver",
+   "anim_file": "15461",
+   "length_half_frames": "42",
+   "end_code": "7",
+   "end_angle_deg": "179.6",
+   "location_after_t0_low": "5",
+   "t0_high": "4"
+  }
+ ],
+ "placement_15461": {
+  "translation_m": [
+   -0.0,
+   0,
+   0.76
+  ],
+  "yaw_degrees": -178.0,
+  "rotation_xyzw": [
+   0,
+   -0.9998476952,
+   0,
+   0.0174524064
+  ],
+  "status": "hypothesis"
+ },
+ "end_fits": {
+  "actor_15460": {
+   "stance_12519": {
+    "cm": 1.56,
+    "yaw_deg": -178.0
+   },
+   "stuck_in_corner_11914": {
+    "cm": 15.1,
+    "yaw_deg": 154.0
+   },
+   "corner_lean_12147": {
+    "cm": 16.16,
+    "yaw_deg": 137.0
+   },
+   "corner_lean_12148": {
+    "cm": 21.03,
+    "yaw_deg": 147.0
+   },
+   "corner_lean_12149": {
+    "cm": 21.04,
+    "yaw_deg": 148.0
+   },
+   "corner_lean_12150": {
+    "cm": 22.39,
+    "yaw_deg": 139.0
+   },
+   "perch_12092": {
+    "cm": 38.35,
+    "yaw_deg": 152.0
+   }
+  },
+  "receiver_15461": {
+   "stance_12519": {
+    "cm": 15.56,
+    "yaw_deg": -151.0
+   },
+   "stuck_in_corner_11914": {
+    "cm": 1.01,
+    "yaw_deg": -179.0
+   },
+   "corner_lean_12147": {
+    "cm": 17.12,
+    "yaw_deg": 171.0
+   },
+   "corner_lean_12148": {
+    "cm": 19.63,
+    "yaw_deg": -176.0
+   },
+   "corner_lean_12149": {
+    "cm": 19.45,
+    "yaw_deg": -175.0
+   },
+   "corner_lean_12150": {
+    "cm": 20.76,
+    "yaw_deg": -176.0
+   },
+   "perch_12092": {
+    "cm": 42.24,
+    "yaw_deg": 174.0
+   }
+  }
+ },
+ "pelvis_y_cm": {
+  "actor_15460": [
+   78,
+   78,
+   92,
+   89
+  ],
+  "receiver_15461": [
+   88,
+   78,
+   95,
+   78
+  ]
+ },
+ "pelvis_xz_cm": {
+  "actor_start": [
+   0.0,
+   -4.0
+  ],
+  "actor_end": [
+   0.0,
+   92.0
+  ],
+  "receiver_start": [
+   -0.0,
+   75.0
+  ],
+  "receiver_end": [
+   -2.3,
+   9.0
+  ],
+  "receiver_end_to_actor_start": 13.2,
+  "actor_end_to_receiver_start": 17.0
+ }
+}
