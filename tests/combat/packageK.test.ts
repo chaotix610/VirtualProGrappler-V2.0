@@ -612,19 +612,23 @@ describe("Package K front-corner whip 11991/11992 and blocked/resisted 11993/119
     expect([h.actor.state, h.target.state]).toEqual([1, 1]);
     expect(h.preview.handoff).toBeNull();
 
-    // Back-corner whip stays strictly gated.
     const hBack = createHarness();
-    hBack.enterCornerLockup({ corner: 1, strong: true, back: true });
+    const backPair = hBack.enterCornerLockup({ corner: 1, strong: true, back: true });
     hBack.tap(0, "cDown");
-    expect(hBack.preview.handoffReason).toBe("Missing lock-up option");
+    expect(hBack.preview.handoff).toBeNull();
+    expect(hBack.preview.namedGap()).toBeNull();
     expect([hBack.actor.state, hBack.target.state]).toEqual([81, 82]);
+    expect([file(hBack.actor), file(hBack.target)]).toEqual([11917, 11918]);
+    expect(backPair.pickTimer).toBe(209);
 
-    // Mid-rope ROPE_LEAN (state 23) whip stays strictly gated.
     const hLean = createHarness();
-    hLean.enterCornerLockup({ state: 23, corner: 0, strong: false, back: false });
+    const leanPair = hLean.enterCornerLockup({ state: 23, corner: 0, strong: false, back: false });
     hLean.tap(0, "cDown");
-    expect(hLean.preview.handoffReason).toBe("Missing lock-up option");
+    expect(hLean.preview.handoff).toBeNull();
+    expect(hLean.preview.namedGap()).toBeNull();
     expect([hLean.actor.state, hLean.target.state]).toEqual([81, 82]);
+    expect([file(hLean.actor), file(hLean.target)]).toEqual([11913, 11914]);
+    expect(leanPair.pickTimer).toBe(149);
   });
 });
 

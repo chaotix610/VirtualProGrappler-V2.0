@@ -47,8 +47,8 @@ describe("lock-up virtual-pad selection",()=>{
   it.each([
     [["a","b","cRight","cUp","l","cDown"],"option",BUTTON.C_DOWN,11,12],
     [["a","b","cRight","cUp","l"],"option",BUTTON.L,62,63],
-    [["a","b","cRight","cUp"],"option",BUTTON.C_UP,null,null],
-    [["a","b","cRight"],"option",BUTTON.C_RIGHT,null,null],
+    [["a","b","cRight","cUp"],"move",null,1,null],
+    [["a","b","cRight"],"move",null,1,null],
     [["a","b"],"move",null,1,null],
     [["b"],"move",null,5,null],
   ] as const)("prioritizes simultaneous %j",(buttons,kind,button,actorState,receiverState)=>{
@@ -61,16 +61,17 @@ describe("lock-up virtual-pad selection",()=>{
     for(const back of [false,true]) {
       const s=input(["a","b","cDown","l","cUp","cRight"],{strong:true,specialAtGrab:true,back});
       expect(s.pick()).toEqual({kind:"move",choice:{owner:s.receiver,slot:back?81:70,stolen:true}});
-      expect(s.pick(true)).toMatchObject({kind:"option",button:BUTTON.C_DOWN});
+      expect(s.pick(true)).toEqual(back ? {kind:"move",choice:{owner:s.actor,slot:77,stolen:false}} :
+        {kind:"option",button:BUTTON.C_DOWN,actorState:11,receiverState:12});
     }
     for(const hold of [{strong:false,specialAtGrab:true},{strong:true,specialAtGrab:false}]) {
       expect(input(["a","b","cDown"],hold).pick()).toMatchObject({kind:"option",button:BUTTON.C_DOWN});
     }
   });
 
-  it("uses the back positional pairs and skips the front-only L option",()=>{
-    expect(input(["a","cDown"],{back:true}).pick()).toMatchObject({kind:"option",actorState:127,receiverState:128});
-    expect(input(["a","l","cUp"],{back:true}).pick()).toMatchObject({kind:"option",actorState:129,receiverState:130});
+  it("skips ineligible back options before picking a move",()=>{
+    expect(input(["a","cDown"],{back:true}).pick()).toMatchObject({kind:"move",choice:{slot:73}});
+    expect(input(["a","l","cUp"],{back:true}).pick()).toMatchObject({kind:"move",choice:{slot:73}});
     expect(input(["a","l"],{back:true}).pick()).toMatchObject({kind:"move",choice:{slot:73}});
   });
 

@@ -5,6 +5,7 @@ import type { AttackCatalog, AttackMove } from "./attackSelection";
 import type { Engagement } from "./Engagement";
 import { bearing, distance, rotate, unit } from "./geometry";
 import type { RingGeometry } from "./geometry";
+import { lockupOptionAvailable } from "./grappleRules";
 import type { GrabContact } from "./grapples";
 import { BUTTON } from "./input/buttons";
 import { LOCATION, MAT_HEIGHT } from "./location";
@@ -66,10 +67,9 @@ export class PositionPairs {
   }
 
   lockupOption(pair: Engagement, button: number, match: Match): (() => void) | null {
-    const { actor, receiver } = pair;
-    if (pair.hold.back) return null;
-    if (pair.hold.turnbuckle) {
-      if (button !== BUTTON.C_DOWN || pair.corner === null) return null;
+    const { actor, receiver, corner: cornerAnchor } = pair;
+    if (!lockupOptionAvailable(pair.hold, button, cornerAnchor !== null)) return null;
+    if (pair.hold.turnbuckle && cornerAnchor !== null) {
       if (pair.reversal.reversed) {
         // UNVERIFIED: elevated-corner-whip-packet.md §6 PK-D9. Resisted/blocked corner whip 11993/11994 -> 48/48.
         return () => {
@@ -78,7 +78,7 @@ export class PositionPairs {
         };
       }
       // UNVERIFIED: elevated-corner-whip-packet.md §6 PK-D8. Front-corner whip 11991/11992 -> 11983/11984 -> 11839.
-      const oppositeCorner = (pair.corner + 2) % 4;
+      const oppositeCorner = (cornerAnchor + 2) % 4;
       return () => this.start(actor, receiver, match, [11, 12], [11991, 11992], pair, oppositeCorner, null);
     }
     if (button === BUTTON.C_DOWN) {

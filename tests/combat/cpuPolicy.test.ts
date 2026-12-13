@@ -438,6 +438,33 @@ describe("M10-03 — Perception freezing, hidden-field exclusion & capability ce
     expect(actorPerc.engagement?.specialAtGrab).toBe(true);
   });
 
+  it("advertises certified whip options only for front and anchored front-corner holds", () => {
+    const certificate = buildCapabilityCertificate({
+      key: "whips", capabilities: new Set(), slotCertified: () => false,
+      frontWhip: true, cornerWhip: true, mash: { submissionCrawlSupported: false },
+    });
+    expect(certificate.lockupPicks.map(pick => [pick.variant, pick.strong, pick.button, pick.option])).toEqual([
+      ["front", false, BUTTON.C_DOWN, [11, 12]], ["front", true, BUTTON.C_DOWN, [11, 12]],
+      ["corner", false, BUTTON.C_DOWN, [11, 12]], ["corner", true, BUTTON.C_DOWN, [11, 12]],
+    ]);
+
+    for (const [back, corner, apron, anchor, expected] of [
+      [false, false, false, null, "pick:front:whip"], [true, false, false, null, null],
+      [false, true, false, 0, "pick:corner:whip"], [false, true, false, null, null],
+      [true, true, false, 0, null], [false, false, true, null, null],
+    ] as const) {
+      const facts = makeFacts({
+        self: makeMember({ index: 1, leaf: 81 }),
+        engagement: {
+          id: 1, kind: "lockup", actorIndex: 1, receiverIndex: 0, phase: "picking", corner: anchor,
+          variant: { front: !back && !corner && !apron, back, corner, apron, strong: false },
+          specialAtGrab: false, holdKind: null, noCrawl: null,
+        },
+      });
+      expect(legalActions(facts, certificate).map(action => action.id)).toEqual(expected ? [expected] : []);
+    }
+  });
+
   it("enforces certificate exclusions: uncertified corner slots, grab coverage, unassigned apron Special!, floor-to-floor grabs, drag and crawl-capable mash (both modes)", () => {
     // Uncertified corner slots and no corner release keep corner grab ineligible; unassigned apron special 147/151 is never advertised.
     const caps = new Set<number>([123, 128, 134, 136, 138, 146, 150, 56, 70]);

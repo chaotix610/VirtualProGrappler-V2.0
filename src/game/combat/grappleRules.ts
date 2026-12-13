@@ -18,6 +18,13 @@ export const DIRECT_CHAIN_SLOTS: ReadonlySet<number> = new Set([45, 50, 55, 60, 
 export type LockupHold = Pick<Engagement["hold"], "strong" | "back" | "turnbuckle" |
   "defenderOnApron" | "attackerOnApron" | "specialAtGrab" | "specialRequested">;
 
+/** BH-D2: only lock-up options with an implemented route can be picked. */
+export function lockupOptionAvailable(hold: LockupHold, button: number, hasCornerAnchor: boolean): boolean {
+  if (hold.back || hold.attackerOnApron || hold.defenderOnApron) return false;
+  if (hold.turnbuckle) return button === BUTTON.C_DOWN && hasCornerAnchor;
+  return button === BUTTON.C_DOWN || button === BUTTON.L;
+}
+
 /** VPG decision: vertical directions win on diagonals; the virtual pad resolves opposing directions. */
 export function grappleDirection(pad: InputWords): GrappleDirection {
   return grappleDirectionOf(pad.down);
@@ -45,7 +52,7 @@ export function lockupMoveChoice(pair: Engagement, pad: InputWords, defenderComp
 /** VPG priority: finisher steal, then Run/L/C-Up/C-Right/A/B; R alone breaks off. */
 export function lockupPick(pair: Engagement, pad: InputWords, defenderCompanion: boolean): LockupPick {
   const projection = projectLockupPick({
-    hold: pair.hold, recent: pad.recent, down: pad.down, tilted: pad.stick.tilted,
+    hold: pair.hold, hasCornerAnchor: pair.corner !== null, recent: pad.recent, down: pad.down, tilted: pad.stick.tilted,
     defenderCompanion, actorCapabilities: pair.actor.moveset?.capabilities ?? null,
   });
   // The live pick latches the Special! request; the projection itself never mutates.
@@ -69,6 +76,7 @@ export interface LockupMoveProjection {
 /** Plain inputs of a lock-up pick: no engagement, wrestler or input-history reference. */
 export interface LockupPickInput {
   readonly hold: LockupHold;
+  readonly hasCornerAnchor: boolean;
   readonly recent: number;
   readonly down: number;
   readonly tilted: boolean;
@@ -112,11 +120,13 @@ export function projectLockupPick(input: LockupPickInput): LockupPickProjection 
   // UNVERIFIED: apron-lockup-m9-packet §8.4. Apron holds use only the apron pick table and release.
   if (hold.attackerOnApron || hold.defenderOnApron) return move ? {kind:"move",...move,specialRequested} : {kind:"none",specialRequested};
   if (move?.stolen) return {kind:"move",...move,specialRequested};
-  if (recent & BUTTON.C_DOWN) return {kind:"option",button:BUTTON.C_DOWN,actorState:hold.back?127:11,receiverState:hold.back?128:12,specialRequested};
-  if (recent & BUTTON.L && (!hold.back || hold.turnbuckle)) return {kind:"option",button:BUTTON.L,actorState:62,receiverState:63,specialRequested};
-  if (recent & BUTTON.C_UP) return {kind:"option",button:BUTTON.C_UP,actorState:hold.back?129:null,receiverState:hold.back?130:null,specialRequested};
-  // UNVERIFIED: HFSM-BLUEPRINT §5.3: C-Right's mapping to the 208/209 option is untraced.
-  if (recent & BUTTON.C_RIGHT) return {kind:"option",button:BUTTON.C_RIGHT,actorState:null,receiverState:null,specialRequested};
+  if ((recent & BUTTON.C_DOWN) && lockupOptionAvailable(hold, BUTTON.C_DOWN, input.hasCornerAnchor)) {
+    return {kind:"option",button:BUTTON.C_DOWN,actorState:11,receiverState:12,specialRequested};
+  }
+  if ((recent & BUTTON.L) && lockupOptionAvailable(hold, BUTTON.L, input.hasCornerAnchor)) {
+    return {kind:"option",button:BUTTON.L,actorState:62,receiverState:63,specialRequested};
+  }
+  // BH-D2: C-Up and C-Right have no implemented routes and fall through to A/B.
   if (move) return {kind:"move",...move,specialRequested};
   return {kind:"none",specialRequested};
 }

@@ -6,7 +6,7 @@
  * CPU-SPEC M10-03/M10-04 (CPU-D3, CPU-D4, CPU-D6). Pure functions over frozen
  * facts and a normalized capability certificate.
  */
-import { projectLockupPick } from "../grappleRules";
+import { lockupOptionAvailable, projectLockupPick } from "../grappleRules";
 import type { LockupHold } from "../grappleRules";
 import { BUTTON, STICK_LIMIT } from "../input/buttons";
 import { EMPTY_PAD, HOLD_UPDATES } from "../input/inputWords";
@@ -142,13 +142,16 @@ export function buildCapabilityCertificate(input: CertificateInput): CapabilityC
     .map(strike => Object.freeze({ ...strike, branches: Object.freeze([...strike.branches]) }));
   const picks: CertifiedLockupPick[] = [];
   for (const variant of VARIANTS) {
+    const hasCornerAnchor = variant === "corner" || variant === "backCorner";
+    const whipCertified = variant === "front" ? input.frontWhip : variant === "corner" && input.cornerWhip;
     for (const apronActor of variant === "apron" ? [false, true] : [false]) {
       for (const strong of [false, true]) {
+        const hold = variantHold(variant, strong, false, apronActor);
         const seen = new Set<number>();
         for (const button of [BUTTON.A, BUTTON.B]) {
           for (const direction of PICK_DIRECTIONS) {
             const projection = projectLockupPick({
-              hold: variantHold(variant, strong, false, apronActor), recent: button, down: DIRECTION_BITS[direction],
+              hold, hasCornerAnchor, recent: button, down: DIRECTION_BITS[direction],
               tilted: false, defenderCompanion: false, actorCapabilities: input.capabilities,
             });
             if (projection.kind !== "move" || projection.owner !== "actor" || seen.has(projection.slot) || !ok(projection.slot)) continue;
@@ -161,17 +164,13 @@ export function buildCapabilityCertificate(input: CertificateInput): CapabilityC
             }));
           }
         }
-        if (variant === "front" && input.frontWhip) {
+        if (whipCertified && lockupOptionAvailable(hold, BUTTON.C_DOWN, hasCornerAnchor)) {
           picks.push(Object.freeze({ variant, strong, special: false, apronActor, button: BUTTON.C_DOWN, direction: "none" as const,
-            slot: null, option: Object.freeze([11, 12] as const) }));
-        }
-        if (variant === "corner" && input.cornerWhip) {
-          picks.push(Object.freeze({ variant, strong, special: false, apronActor, button: BUTTON.C_DOWN, direction: "none" as const,
-            slot: null, option: Object.freeze([11, 12] as const), cornerAnchorOnly: true }));
+            slot: null, option: Object.freeze([11, 12] as const), ...(hasCornerAnchor ? { cornerAnchorOnly: true } : {}) }));
         }
         if (!strong) continue;
         const special = projectLockupPick({
-          hold: variantHold(variant, true, true, apronActor), recent: BUTTON.A, down: 0, tilted: true,
+          hold: variantHold(variant, true, true, apronActor), hasCornerAnchor, recent: BUTTON.A, down: 0, tilted: true,
           defenderCompanion: false, actorCapabilities: input.capabilities,
         });
         if (special.kind === "move" && special.owner === "actor" && RAW_SPECIAL[variant].includes(special.slot) && ok(special.slot)) {
@@ -338,9 +337,11 @@ export function legalActions(facts: PerceptionFacts, certificate: CapabilityCert
       const strong = engagement.variant.strong;
       const apronActor = variant === "apron" && self.surface === "apron";
       const hasCornerAnchor = engagement.corner !== null && engagement.corner !== undefined;
+      const hold = variantHold(variant, strong, Boolean(engagement.specialAtGrab), apronActor);
       for (const pick of certificate.lockupPicks) {
         if (pick.variant !== variant || pick.strong !== strong || pick.apronActor !== apronActor) continue;
         if (pick.cornerAnchorOnly && !hasCornerAnchor) continue;
+        if (pick.option && !lockupOptionAvailable(hold, pick.button, hasCornerAnchor)) continue;
         if (pick.special) {
           if (!engagement.specialAtGrab) continue;
           actions.push(action(`special:${variant}:${pick.slot}`, "special",
