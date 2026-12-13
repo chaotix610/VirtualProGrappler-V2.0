@@ -435,7 +435,6 @@ export class StrikePreview {
     this.positionPairs = new PositionPairs({ motion:this.motion, geometry:ringGeometry, clips, catalog:combatCatalog, placement,
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
       ropeThrowResources:(pair,files)=>this.preflightRopeThrow(pair,files),
-      prepareRopeThrowLanding:w=>this.recovery.prepareLyingWithoutEntryRoll(w),
       treeOfWoe:(w,strong)=>this.treeStrength.set(w,strong),
       finishApron:(pair,move,match)=>{
         if (move) {

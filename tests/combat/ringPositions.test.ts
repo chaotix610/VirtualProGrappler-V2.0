@@ -158,6 +158,7 @@ describe.each([
     expect(file(actor)).toBe(11905);
     expect(pair.pickTimer).toBe(150);
     await s.wait();
+    const draws = s.draw.mock.calls.length;
     s.tick();
     expect(s.load.mock.calls.flatMap(call => call[0])).toEqual(files);
     expect([pair.kind, actor.state, receiver.state, actor.step, receiver.step]).toEqual(["option", 81, 82, 4, 4]);
@@ -175,7 +176,6 @@ describe.each([
       frontWhip: true, lockupRelease: { front: true }, mash: { submissionCrawlSupported: false } });
     expect(facts.engagement?.phase).toBe("other");
     expect(legalActions(facts, cert)).toEqual([]);
-    const draws = s.draw.mock.calls.length;
     press(s, "l", 1);
     s.tick(clocks[0] - 1);
     expect(actor.frame).toBe(clocks[0]);
@@ -186,9 +186,10 @@ describe.each([
     expect([a.loc.bits, b.loc.bits]).toEqual(Array(2).fill(floor ? LOCATION.FLOOR : LOCATION.RING));
     expect(receiver.frame).toBe(clocks[1] - 1);
     expect(pair.pickTimer).toBe(150);
+    expect(s.draw).toHaveBeenCalledTimes(draws);
     const endpoints = [a.pose[0], b.pose[0]];
     s.tick();
-    expect(s.draw.mock.calls).toHaveLength(draws);
+    expect(s.draw).toHaveBeenCalledTimes(draws + 1);
     expect(s.match.engagements).toHaveLength(0);
     expect([actor.state, receiver.state, file(actor), file(receiver)]).toEqual([48, 49, 12519, 12520]);
     expect(receiver.posture).toMatchObject({ lying: true, faceDown: false });

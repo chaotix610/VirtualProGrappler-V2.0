@@ -44,7 +44,6 @@ interface PositionPairOptions {
   readonly motion: Locomotion;
   readonly missing: (w: Wrestler, gap: string) => void;
   readonly ropeThrowResources: (pair: Engagement, files: readonly number[]) => "loading" | "missing" | null;
-  readonly prepareRopeThrowLanding: (receiver: Wrestler) => void;
   readonly treeOfWoe: (w: Wrestler, strong: boolean) => void;
   readonly finishApron: (pair: Engagement, move: AttackMove | null, match: Match) => void;
 }
@@ -349,7 +348,6 @@ export class PositionPairs {
       // RT-D3: the final advance is not drawn. Preserve the last committed world pelvis on each half.
       const bodies = [actor.body!, receiver.body!];
       const endpoints = bodies.map(body => body.pose[0]);
-      this.options.prepareRopeThrowLanding(receiver);
       match.release(pair, STATE.BACK_TO_STANCE, STATE.LYING);
       [actor, receiver].forEach((member, index) => {
         const body = bodies[index];

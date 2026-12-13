@@ -97,7 +97,6 @@ export class Recovery {
   private readonly processedAt = new WeakMap<Wrestler, number>();
   private readonly prepared = new WeakMap<Wrestler, { state: 79 | 153; players: AnimationPlayer[] }>();
   private readonly syntheticLying = new WeakMap<Wrestler, SyntheticLying>();
-  private readonly scriptedLying = new WeakSet<Wrestler>();
   private readonly syntheticFallback = new WeakMap<Wrestler, Extract<LyingFit, { fallback: string }>["fallback"]>();
 
   constructor(private readonly options: RecoveryOptions) {
@@ -116,11 +115,6 @@ export class Recovery {
   pending(w: Wrestler): RecoveryGap | null { return this.active.get(w)?.gap ?? null; }
 
   syntheticLyingFallback(w: Wrestler) { return this.syntheticFallback.get(w) ?? null; }
-
-  /** The authored landing must enter its lying pose without a type-7 recovery roll. */
-  prepareLyingWithoutEntryRoll(w: Wrestler): void {
-    this.scriptedLying.add(w);
-  }
 
   /** Sample the outgoing player once. The next actual lying entry owns the correction. */
   prepareSyntheticLying(w: Wrestler): boolean {
@@ -164,8 +158,8 @@ export class Recovery {
     this.active.set(w, instance);
     if (w.state === 49) {
       this.options.timers.recordKnockdown(w);
-      // Exactly one type-7 roll per ordinary entry. P=0 consumes no RNG draw.
-      instance.entrySuccessPending = !this.scriptedLying.delete(w) && match.rng.roll(lyingEntryChance(this.options.condition(w)));
+      // Exactly one type-7 roll per real entry. P=0 consumes no RNG draw.
+      instance.entrySuccessPending = match.rng.roll(lyingEntryChance(this.options.condition(w)));
       this.initializeLying(w, instance, match);
     } else if (w.state === 79 || w.state === 153) this.initializeRecovery(w, instance, match);
     else this.initializeStun(w, instance, match);
