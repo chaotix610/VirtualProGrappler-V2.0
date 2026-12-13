@@ -1,0 +1,1 @@
+var e={file:`assets/environments/arenas/shared/ring/models/ring-standard.glb`};export{e as t};
