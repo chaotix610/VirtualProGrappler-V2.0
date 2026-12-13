@@ -425,7 +425,7 @@ animation evidence.
    content that No Mercy never plays
    ([packet](animations/test-of-strength-packet.md)). The user asked for it as
    a new VPG feature: the [spec](combat/TEST-OF-STRENGTH-SPEC.md) (TS-D1..D6)
-   awaits approval.
+   is user-approved and queued after MR-D1.
    Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
    kinds `2/4/6`, post crash `22`, lock-up spins (`kinds 5/6/13`), `dazedCounter`
    (`50/51/53`), `153` roll-away exit/travel design (`MATREC-D8`), broader

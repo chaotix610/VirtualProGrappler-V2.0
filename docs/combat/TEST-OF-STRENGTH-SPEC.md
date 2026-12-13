@@ -1,6 +1,6 @@
 # Test of Strength spec (VPG feature)
 
-**Status: draft for user approval, 2026-12-13.** No Mercy stores a complete
+**Status: approved by the user, 2026-12-13** (TS-D1..D6 as drafted; TS-D5: the CPU does not start one yet). No Mercy stores a complete
 Test of Strength but never plays it
 ([evidence packet](../animations/test-of-strength-packet.md)). The user asked
 for it as a **new VPG feature**. Every rule below is a VPG design decision
@@ -24,7 +24,7 @@ framework are reused unchanged.
   and the swapped finish seams are 9.7–10.3 cm. The existing paired-move blend
   covers that.
 
-## Decisions requested
+## Decisions (approved)
 
 - **TS-D1 Entry.**
   - **Input:** `C-Right` in a standing **front** lock-up starts it, in the
