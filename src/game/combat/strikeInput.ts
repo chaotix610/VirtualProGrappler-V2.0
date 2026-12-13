@@ -11,6 +11,7 @@ import type { Guard } from "./guard";
 import type { Locomotion } from "./locomotion";
 import type { Match } from "./Match";
 import type { Strikes } from "./strikes";
+import { inTransition } from "./transitions";
 import type { Wrestler } from "./Wrestler";
 
 export interface StandingTauntActions {
@@ -57,8 +58,9 @@ export class StrikeInput {
     if((w.pad.down|w.pad.pressed)&BUTTON.B) {
       const target=body.focus;
       if(!target?.body || target.posture.lying)return false; // Ground-strike states have their own later chooser.
-      const corner=target.state===24 || [3,4].includes(target.state) && (target.body.run.bits&0x28)===0x28;
-      const slot=runningStrikeSlot(w.pad,body.run.bits,corner,target.state===52);
+      const corner=!inTransition(target) && (target.state===24 || [3,4].includes(target.state) && (target.body.run.bits&0x28)===0x28);
+      // TP-D1 protects the tree-of-woe state. An untargeted running swing can still play.
+      const slot=runningStrikeSlot(w.pad,body.run.bits,corner,false);
       if(!this.strikes.start(w,match,7,slot))return false;
       this.strikes.advanceStarted(w,match);
       return true;

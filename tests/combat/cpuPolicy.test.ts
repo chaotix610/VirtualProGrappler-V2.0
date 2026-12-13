@@ -57,6 +57,7 @@ function makeMember(overrides: Partial<MemberFacts> = {}): MemberFacts {
   return Object.freeze({
     index: 0,
     available: true,
+    attackable: true,
     position: Object.freeze({ x: 0, y: MAT_HEIGHT, z: 0 }),
     pelvis: Object.freeze({ x: 0, y: MAT_HEIGHT + 20, z: 0 }),
     head: Object.freeze({ x: 0, y: MAT_HEIGHT + 20, z: 40 }),

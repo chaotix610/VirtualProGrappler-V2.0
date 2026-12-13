@@ -28,6 +28,7 @@ const strikeStates = [[34,"weak strike"],[35,"strong strike"],[36,"strike at a r
 export interface StrikeInstance {
   readonly owner:Wrestler;
   readonly target:Wrestler|null;
+  readonly counterFollowUp:boolean;
   readonly readyTick:number;
   readonly move:AttackMove;
   readonly timing:AnimationTiming;
@@ -79,7 +80,7 @@ export class Strikes {
     if(match.states.get(state).paired || match.states.get(receiverState).paired)throw new Error("Linked strikes release to unpaired leaves");
     const selected=this.select(owner,state,slot);
     if(!selected)throw new Error(`Linked strike slot ${slot} is unavailable`);
-    const instance:StrikeInstance={...selected,target,readyTick:match.tick+1};
+    const instance:StrikeInstance={...selected,target,counterFollowUp:pair.kind==="counter",readyTick:match.tick+1};
     return ()=>{
       this.pending.delete(w);this.active.set(w,instance);
       const from=w.body!.pelvis,to=target.body!.pelvis;
@@ -95,6 +96,15 @@ export class Strikes {
     });
   }
 
+  /** A committed counter's recipient stays in the existing stun wait until its contact resolves. */
+  awaitsCounterContact(target:Wrestler,match:Match):boolean {
+    return match.wrestlers.some(w=>{
+      const instance=this.active.get(w), player=w.body?.animation;
+      return [7,35].includes(w.state) && player && instance?.counterFollowUp && instance.target===target && !instance.connected
+        && inHitWindow(w.frame+1,1,instance.timing.windowEnd,player.clip.length);
+    });
+  }
+
   private select(owner:Wrestler,state:7|26|32|34|35|36|37,slot:number,runningFlag?:0x8|0x10):StrikeInstance|null {
     if(!owner.moveset)throw new Error("A strike requires a resolved moveset");
     const move=availableAttack(owner.moveset,slot,this.options.catalog);
@@ -104,7 +114,7 @@ export class Strikes {
     this.options.clips.get(move.master.actorFile);
     // UNVERIFIED: MOVE-SYSTEM §10.1: approved ordinary-running default until the per-slot selector is traced.
     const flags=state===34?HIT.WEAK:state===35||state===32?HIT.STRONG:state===26?0x8000:state===36?HIT.AT_RUNNER:state===37?HIT.RECOVERING:runningFlag??HIT.RUNNING;
-    return {owner,target:null,readyTick:-1,move,timing,flags,connected:false};
+    return {owner,target:null,counterFollowUp:false,readyTick:-1,move,timing,flags,connected:false};
   }
 
   requestStanding(w:Wrestler,match:Match):boolean {

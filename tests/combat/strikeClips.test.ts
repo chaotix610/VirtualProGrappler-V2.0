@@ -405,7 +405,14 @@ describe("strike preview data boundary",()=>{
     for(let i=0;i<40 && austin.state!==35;i++)match.update();
     expect([austin.state,rock.state]).toEqual([35,51]);expect(preview.handoff).toBeNull();
     expect(preview.combat.strikes.instance(austin).move.master.actorFile).toBe(15198);
-    for(let i=0;i<40 && preview.strikeEffects===0;i++)match.update();
+    let extendedUpdates=0;
+    for(let i=0;i<40 && preview.strikeEffects===0;i++) {
+      const ready=preview.timers.snapshot(rock).stun===0;
+      match.update();
+      if(ready && rock.state===51 && rock.step===0)extendedUpdates++;
+    }
+    expect(extendedUpdates).toBe(2);
+    expect(austin.frame).toBe(17);
     expect(preview.strikeEffects).toBe(1);expect(preview.pairedEffects).toBe(1);
   });
 

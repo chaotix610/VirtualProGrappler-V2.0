@@ -12,6 +12,7 @@ import { VirtualPad } from "../../src/game/VirtualController";
 import type { AnimationClip, ClipLibrary } from "../../src/game/combat/animation";
 import { Match } from "../../src/game/combat/Match";
 import { moveEnding } from "../../src/game/combat/moveEndings";
+import { inTransition } from "../../src/game/combat/transitions";
 import { StrikePreview } from "../../src/ui/combat/strikePreview";
 
 function setup(movesets:readonly ResolvedMoveset[]=combatCatalog.wrestlers.slice(0,2).map(w=>w.moveset)) {
@@ -71,6 +72,42 @@ describe("recorded counter follow-ups",()=>{
     expect(austin.state).toBe(35);expect(preview.combat.strikes.instance(austin).owner).toBe(rock);
     expect(preview.combat.strikes.instance(austin).move.master.actorFile).toBe(15192);
     expect(preview.pairedEffects).toBe(2);
+  });
+
+  it("releases a missed counter link at the end of its window and protects against a different attacker",()=>{
+    const rockMoveset=combatCatalog.wrestlers[0].moveset;
+    const {preview,match,players}=setup();
+    const [rock,austin]=players,strikes=preview.combat.strikes;
+    const third=match.addWrestler({state:1,moveset:rockMoveset,profile:rock.profile!,regions:preview.regions,
+      body:{position:{x:190,y:90,z:-180},yaw:0,speed:2,movementStyle:0}});
+    preview.combat.counters.counter(rock,austin,{kind:"counter",slot:180,owner:"defender",actorState:100,receiverState:101},match);
+    for(let i=0;i<12 && austin.state!==35;i++)match.update();
+    expect([austin.state,rock.state,rock.step]).toEqual([35,51,0]);
+    Object.assign(austin.body!.position,{x:-190,z:120});
+    Object.assign(rock.body!.position,{x:100,z:0});
+    for(const w of [rock,austin])w.body!.commitPose(true);
+    for(let i=0;i<13 && austin.frame<12;i++)match.update();
+    expect([austin.frame,rock.step]).toEqual([12,0]);
+    Object.assign(third.body!.position,{x:100,z:-50});
+    third.body!.focus=rock;
+    third.body!.yaw=0;
+    third.body!.commitPose(true);
+    expect(strikes.start(third,match,34,172)).toBe(true);
+    const end=strikes.instance(austin).timing.windowEnd;
+    for(let i=0;i<end && austin.frame<end-1;i++)match.update();
+    expect([rock.state,rock.step]).toEqual([51,0]);
+    expect(preview.timers.snapshot(rock).stun).toBe(0);
+    for(let i=0;i<3 && rock.step===0;i++)match.update();
+    expect([rock.state,rock.step,inTransition(rock)]).toEqual([51,1,true]);
+    expect(austin.frame).toBeGreaterThanOrEqual(end);
+    expect(austin.frame).toBeLessThanOrEqual(end+1);
+    const thirdWindowEnd=strikes.instance(third).timing.windowEnd;
+    for(let i=0;i<thirdWindowEnd && third.frame<thirdWindowEnd;i++)match.update();
+    expect(third.frame).toBe(thirdWindowEnd);
+    expect([rock.state,rock.step,inTransition(rock)]).toEqual([51,1,true]);
+    expect(strikes.instance(third).connected).toBe(false);
+    expect(preview.strikeEffects).toBe(0);
+    expect(preview.handoff).toBeNull();
   });
 
   it("hands the clothesline counter atomically to submission 72/73 with its allocated continuation",()=>{

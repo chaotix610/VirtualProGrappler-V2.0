@@ -241,6 +241,7 @@ export class StrikePreview {
         };
       },
       gettingUpTaunt:(w,m)=>this.taunts.requestGettingUp(w,m),
+      awaitsCounterContact:(w,m)=>this.combat.strikes.awaitsCounterContact(w,m),
       missing:(w,gap,m)=>this.matGap(w,m,gap),
       afterUpdate:(w,m)=>{
         const gap=this.recovery.pending(w);

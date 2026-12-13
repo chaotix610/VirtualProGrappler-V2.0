@@ -1,0 +1,34 @@
+import { STATE } from "./types";
+import type { Wrestler } from "./Wrestler";
+
+/** TP-D1–D3: protect committed transitions while leaving settled postures attackable. */
+export function inTransition(w: Wrestler): boolean {
+  switch (w.state) {
+    case STATE.GETTING_UP:
+    case STATE.MAT_ROLL:
+    case STATE.BACK_TO_STANCE:
+    case STATE.TREE_OF_WOE:
+    case STATE.LEAVE_RING:
+    case STATE.ENTER_RING:
+    case STATE.SLIDE_IN:
+    case STATE.OVER_TOP_ROPE:
+      return true;
+    case STATE.TURNBUCKLE_CLIMB:
+      return w.step !== 3;
+    case STATE.DAZED:
+    case STATE.DOUBLED_OVER:
+      return w.step === 1;
+    case STATE.ROPE_LEAN: {
+      const file = w.body?.animation?.clip.file;
+      return file === 12147 || file === 12149;
+    }
+    case STATE.CORNER_STUCK: {
+      const player = w.body?.animation;
+      const file = player?.clip.file;
+      // The alternate corner clip is also used as the settled dazed loop.
+      return file === 12052 || file === 12058 || file === 12059 || (file === 12057 && !player?.loop);
+    }
+    default:
+      return false;
+  }
+}

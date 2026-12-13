@@ -21,6 +21,7 @@ import { LOCATION } from "./location";
 import type { Match } from "./Match";
 import type { PairedMoves } from "./pairedMoves";
 import type { StateRegistry } from "./stateRegistry";
+import { inTransition } from "./transitions";
 import type { Wrestler } from "./Wrestler";
 import type { MotionUpdate } from "./Engagement";
 import { STATE } from "./types";
@@ -256,7 +257,7 @@ export class Grapples {
       this.gaps.delete(w);
       for(const contact of contacts) {
         const target=contact.target;
-        if(target===w || match.wrestlers[target.index]!==target || target.engagement || !target.body?.available)continue;
+        if(target===w || match.wrestlers[target.index]!==target || target.engagement || !target.body?.available || inTransition(target))continue;
         const ringside=this.options.ringsideGrab?.(w,contact,match);
         if(ringside==="miss")continue;
         if(ringside)return;

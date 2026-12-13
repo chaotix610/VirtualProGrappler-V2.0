@@ -38,6 +38,7 @@ import { REVERSAL_BUTTON_MASK, spiritReversalChance } from "./reversalRules";
 import type { CombatSpirit } from "./spirit";
 import type { StateRegistry } from "./stateRegistry";
 import type { HoldEnding } from "./strikeCombat";
+import { inTransition } from "./transitions";
 import { STATE } from "./types";
 import type { Wrestler } from "./Wrestler";
 
@@ -703,7 +704,7 @@ export class Mat {
         this.hasUpdatedThisTick(actor, match) && this.hasUpdatedThisTick(receiver, match),
       );
     }
-    if (receiver.state !== STATE.LYING) return null;
+    if (receiver.state !== STATE.LYING || inTransition(receiver)) return null;
     const plan = this.options.pinPlayback?.(actor, receiver, match, true) ?? null;
     if (!plan || !this.canPlayCover(plan)) {
       this.reportGap(actor, "pin playback", match);
@@ -803,6 +804,7 @@ export class Mat {
       || !target.body?.available
       || target.engagement
       || target.state !== STATE.LYING
+      || inTransition(target)
       || !(actor.body.loc.bits & target.body.loc.bits)
       || distance(actor.body.pelvis, target.body.pelvis) >= GROUND_GRAPPLE_RANGE
     ) {
@@ -853,6 +855,7 @@ export class Mat {
       !target?.body?.available
       || target.engagement
       || target.state !== STATE.LYING
+      || inTransition(target)
       || !(actor.body.loc.bits & target.body.loc.bits)
       || distance(actor.body.pelvis, target.body.pelvis) >= GROUND_GRAPPLE_RANGE
     ) {

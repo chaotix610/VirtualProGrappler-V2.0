@@ -111,6 +111,8 @@ test("real combat input reaches both reviewed counters and their links", async (
     await expect(page.getByText(`P${slot} hit radii · Steve Austin · normalized 0.01 m/unit`, { exact: true })).toBeVisible();
   }
   await page.screenshot({ path: info.outputPath("automatic-austin-punch.png") });
+  await step(page, 18);
+  await expect(page.getByText("Effect dispatches: strikes 1 · counters 1 · blocks 0 · cuts 0.", { exact: true })).toBeVisible();
 
   // Real strong A+B selection: Rock 190 -> reviewed 15020/15021 -> hold 15022/15023.
   await reset(page);
@@ -344,6 +346,67 @@ test("real grapple input knocks a wrestler down, runs both get-up phases and all
   await step(page, 12);
   await expect(page.getByText(/^Effect dispatches: strikes 1 · counters 1 · blocks 0 · cuts 0\./)).toBeVisible();
   await expect(page.getByRole("status")).toHaveCount(0);
+  checkRuntime();
+});
+
+test("real grabs and strikes wait for get-up protection to end", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  const rock = players(page).nth(0), austin = players(page).nth(1);
+  const seatRock = () => previewElement(page).evaluate(element => {
+    const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [attacker, target, ...others] = match.wrestlers;
+    others.forEach((w, i) => { Object.assign(w.body!.position, { x: i ? 200 : -200, z: 170 }); w.body!.commitPose(true); });
+    attacker.body!.yaw = 0;
+    attacker.body!.focus = target;
+    attacker.body!.rebasePelvis({ x: target.body!.pelvis.x, z: target.body!.pelvis.z - 72 });
+    attacker.body!.commitPose(true);
+    refresh();
+  });
+  const effects = () => previewElement(page).evaluate(element => {
+    const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+    return {
+      health: strikePreview.condition.snapshot(match.wrestlers[1]).health,
+      hits: strikePreview.strikeEffects,
+      engaged: match.wrestlers[1].engagement !== null,
+    };
+  });
+  for (const [key, attemptState, contactUpdates] of [["Enter", "80", 14], ["Escape", "34", 12]] as const) {
+    await reset(page);
+    await control(page, 0);
+    await previewElement(page).evaluate(element => {
+      const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+      const target = match.wrestlers[1];
+      Object.assign(target.body!.position, { x: 0, y: 90, z: 38 });
+      target.body!.yaw = 180;
+      target.setEndPosture(20);
+      match.rng.draw = () => 999;
+      match.setState(target, 79);
+      target.body!.commitPose(true);
+      refresh();
+    });
+    await seatRock();
+    await expect(state(austin)).toHaveText("79");
+    const before = await effects();
+    await tap(page, key);
+    await expect(state(rock)).toHaveText(attemptState);
+    await combatUpdates(page, contactUpdates);
+    await expect(state(austin)).toHaveText("79");
+    expect(await effects()).toEqual(before);
+
+    await stepUntil(page, austin, 1, 48);
+    await stepUntil(page, rock, 1, 35);
+    await seatRock();
+    await tap(page, key);
+    if (key === "Enter") {
+      await stepUntil(page, rock, 81, 16);
+      await assertPair(page, [81, 82]);
+    } else {
+      await combatUpdates(page, contactUpdates);
+      expect((await effects()).hits).toBe(before.hits + 1);
+      expect((await effects()).health).toBeLessThan(before.health);
+    }
+  }
+  await expect(page.getByRole("alert")).toHaveCount(0);
   checkRuntime();
 });
 

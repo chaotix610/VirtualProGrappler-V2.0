@@ -19,6 +19,8 @@ import { angleDifference, bearing, distance, heading, rotate } from "../../src/g
 import { BUTTON } from "../../src/game/combat/input/buttons";
 import { LOCATION, MAT_HEIGHT } from "../../src/game/combat/location";
 import { Match } from "../../src/game/combat/Match";
+import { strikeCandidates } from "../../src/game/combat/strikeGeometry";
+import { inTransition } from "../../src/game/combat/transitions";
 import type { Wrestler } from "../../src/game/combat/Wrestler";
 import { VirtualPad } from "../../src/game/VirtualController";
 import { createRuntimePerceptionPorts } from "../../src/ui/combat/matchBootstrap";
@@ -101,6 +103,154 @@ function surface(w: Wrestler, code: number, x: number, z: number, yaw: number) {
   w.body!.yaw = yaw;
   w.body!.loc.updateSides(w.body!.position, w.body!.pelvis);
 }
+
+describe("TP transition target matrix", () => {
+  const protectedPhases = [
+    ["get-up rise", 79, 0], ["get-up finish", 79, 1], ["mat roll", 153], ["stance return", 48],
+    ["tree of woe", 52], ["leave ring", 110], ["enter ring", 111], ["slide in", 155], ["rope fall", 112],
+    ["climb start", 10, 0], ["climb down", 10, 4], ["perch taunt", 10, 5],
+    ["dazed recovery", 50, 1], ["doubled-over recovery", 51, 1],
+    ["rope entry", 23, 0, 12147], ["rope exit", 23, 0, 12149],
+    ["corner entry", 24, 0, 12052], ["alternate corner entry", 24, 0, 12057],
+    ["corner exit", 24, 0, 12058], ["alternate corner exit", 24, 0, 12059],
+  ] as const;
+  const openPhases = [
+    ["standing", 1], ["perch", 10, 3, 12092, true],
+    ["rope loop", 23, 0, 12148, true], ["corner loop", 24, 0, 12056, true],
+    ["alternate corner loop", 24, 0, 12057, true], ["rope re-hit", 23, 0, 12150],
+    ["corner re-hit", 24, 0, 12050], ["dazed wait", 50, 0], ["doubled-over wait", 51, 0],
+    ["hit reaction", 45], ["stagger", 53], ["lying", 49], ["grab counter ready", 107],
+  ] as const;
+  type Phase = readonly [label: string, state: number, step?: number, clip?: number, loop?: boolean];
+  const certificate = buildCapabilityCertificate({
+    key: "transition-targets", capabilities: new Set([1, 145, 149, 172, 192, 166]), slotCertified: () => true,
+    strikes: [{ strength: "weak", direction: "none", branches: [172] }], runningStrike: true,
+    grabs: { front: true, corner: true, apron: true }, lockupRelease: { front: true, corner: true, apron: true },
+    groundOpeners: [false, true].map(atHead => ({ atHead, faceDown: false, sitting: false, slot: 166 })),
+    rollover: true, mash: { submissionCrawlSupported: false },
+  });
+  const offensive = new Set(["strike", "runningStrike", "grapple", "ground", "rollover", "run"]);
+  function pose(w: Wrestler, clip: number, loop: boolean) {
+    const joints = Array.from({ length: 19 }, (_, index) => ({ x: 0, y: 80, z: index === 8 || index === 16 ? 20 : 0 }));
+    w.body!.animation = new AnimationPlayer({ file: clip, id: String(clip), length: 1, playedHalfFrames: 1,
+      frames: [joints, joints], endCode: 1, endTurn: 0 }, loop, false);
+    w.body!.commitPose(true);
+  }
+  function stage(s: Fixture, [, state, step = 0, clip = 11737, loop = false]: Phase, code = 1, x = 0, z = 32, yaw = 180) {
+    s.receiver.commitState(state, step);
+    s.receiver.setEndPosture(state === 49 ? 20 : 1);
+    surface(s.receiver, code, x, z, yaw);
+    pose(s.receiver, clip, loop);
+  }
+  async function diveAt(phase: Phase, { afterLaunch = false, apron = false } = {}) {
+    const s = setup(0, false, 150);
+    const { actor, receiver, match, preview } = s;
+    const ray = heading(225);
+    const start = apron ? { x: 0, z: 265 } : { x: 190, z: 190 };
+    const target = apron ? { x: 0, z: 395 } : { x: start.x + ray.x * 235, z: start.z + ray.z * 235 };
+    const targetSurface = apron ? 2 : 1, targetYaw = apron ? 180 : 45;
+    stage(s, afterLaunch ? ["standing", 1] : phase, targetSurface, target.x, target.z, targetYaw);
+    const slot = apron ? 271 : receiver.posture.lying ? 261 : 256;
+    const move = availableAttack(actor.moveset!, slot, combatCatalog)!;
+    await clips.load([move.master.actorFile]);
+    if (apron) s.pads[0].setInput("up", true);
+    else preview.turnbuckle.adoptPerch(actor, match, 0, start);
+    surface(actor, apron ? 3 : 4, start.x, start.z, apron ? 180 : 225);
+    const miss = vi.spyOn(preview.spirit, "change");
+    s.pads[0].setInput("a", true);
+    actor.sampleInput();
+    const launch = () => apron ? preview.turnbuckle.apron(actor, match) : match.states.update(actor, match);
+    launch();
+    await s.wait();
+    launch();
+    expect(preview.turnbuckle.activeMove(actor)?.slot).toBe(slot);
+    if (afterLaunch) stage(s, phase, targetSurface, target.x, target.z, targetYaw);
+    const flight = actor.state;
+    for (let i = 0; i < 100 && actor.state === flight; i++) match.states.update(actor, match);
+    expect(actor.state).not.toBe(flight);
+    return { hits: preview.strikeEffects,
+      misses: miss.mock.calls.filter(([w, amount]) => w === actor && amount === move.record.diveMissSpirit).length };
+  }
+
+  const rows = [
+    ...protectedPhases.map(phase => ({ phase, protected: true, label: phase[0] })),
+    ...openPhases.map(phase => ({ phase, protected: false, label: phase[0] })),
+  ];
+  it.each(rows)("$label has the approved strike, grab, ground, dive and CPU eligibility", async ({ phase, protected: blocked }) => {
+    const s = setup();
+    const { actor, receiver, match, preview } = s;
+    stage(s, phase);
+    pose(actor, 11737, true);
+    expect(inTransition(receiver)).toBe(blocked);
+    const state = receiver.state;
+    const standingStrike = !blocked && ![10, 49, 50, 51, 107].includes(state);
+    expect(strikeCandidates(actor, match.wrestlers).includes(receiver)).toBe(standingStrike);
+    expect(strikeCandidates(actor, match.wrestlers, receiver).includes(receiver)).toBe(standingStrike || !blocked && [50, 51].includes(state));
+    const grab = !blocked && ![10, 49].includes(state);
+    for (const [actorCode, targetCode, actorZ, targetZ] of [
+      [1, 1, 0, 32], [2, 2, 390, 422], [1, 3, 220, 252], [3, 1, 211, 224], [2, 3, 220, 252],
+    ] as const) {
+      surface(actor, actorCode, 0, actorZ, 0);
+      stage(s, phase, targetCode, 0, targetZ);
+      expect(frontLockup.grabContacts(actor, match.wrestlers, ringGeometry)?.some(c => c.target === receiver),
+        `grab on surfaces ${actorCode}/${targetCode}`).toBe(grab);
+    }
+    surface(actor, 1, 0, 0, 0);
+    stage(s, phase);
+    const adapter = new PerceptionAdapter(), ports = createRuntimePerceptionPorts(preview, null);
+    const facts = adapter.snapshotFacts(actor, match, ports);
+    expect(facts.focus?.attackable).toBe(!blocked);
+    const actions = legalActions(facts, certificate);
+    expect(actions.some(a => offensive.has(a.cls))).toBe(!blocked && state !== 10);
+    expect(legalActions({ ...facts, self: { ...facts.self, leaf: 3, visible: { ...facts.self.visible, running: "voluntary" } } }, certificate)
+      .some(a => a.cls === "runningStrike")).toBe(!blocked && ![10, 49].includes(state));
+    expect(legalActions({ ...facts, self: { ...facts.self, surface: "apron" } }, certificate)
+      .some(a => a.id === "grab:apron:weak")).toBe(!blocked && ![10, 49].includes(state));
+    surface(actor, 3, 0, 265, 180);
+    stage(s, phase, 2, 0, 335);
+    s.pads[0].setInput("b", true);
+    actor.sampleInput();
+    expect(preview.turnbuckle.apron(actor, match)).toBe(!blocked);
+    if (actor.state !== 1) match.setState(actor, 1);
+    surface(actor, 1, 0, 0, 0);
+    stage(s, phase);
+    expect(preview.canStartSandboxPin(actor)).toBe(state === 49);
+    expect(preview.mat.requestGroundGrapple(actor, receiver, match)).toBe(state === 49);
+    if (state === 49) match.release(actor.engagement!, 1, 49);
+    expect(preview.mat.requestRollover(actor, match)).toBe(state === 49);
+    if (state === 49) match.release(actor.engagement!, 1, 49);
+    expect(Boolean(preview.mat.startPin(actor, receiver, match))).toBe(state === 49);
+    expect(await diveAt(phase)).toEqual({ hits: blocked ? 0 : 1, misses: blocked ? 1 : 0 });
+    expect(await diveAt(phase, { apron: true })).toEqual({ hits: blocked ? 0 : 1, misses: blocked ? 1 : 0 });
+  });
+
+  it("takes the dive miss path if a target enters get-up after launch", async () => {
+    expect(await diveAt(["get-up", 79, 0], { afterLaunch: true })).toEqual({ hits: 0, misses: 1 });
+  });
+
+  it.each([["corner impact", 12052, false, 192], ["dazed loop", 12056, true, 200], ["corner exit", 12058, false, 192]] as const)(
+    "selects the running B slot for %s", (label, clip, loop, slot) => {
+      const s = setup();
+      stage(s, [label, 24, 0, clip, loop]);
+      s.actor.body!.run.direction = heading(0);
+      s.match.setState(s.actor, 3);
+      s.pads[0].setInput("b", true);
+      s.actor.sampleInput();
+      s.match.states.update(s.actor, s.match);
+      expect(s.preview.activeMove(s.actor)?.slot).toBe(slot);
+    },
+  );
+
+  it("preserves body push against a protected target", () => {
+    const s = setup();
+    stage(s, ["get-up", 79], 1, 0, 20);
+    pose(s.actor, 11737, true);
+    s.preview.motion.physics(s.actor, s.match);
+    expect(s.actor.body!.position.z).toBeLessThan(0);
+    expect(s.receiver.state).toBe(79);
+    expect(s.preview.strikeEffects).toBe(0);
+  });
+});
 
 const ropeSides = ["up", "right", "down", "left"] as const;
 

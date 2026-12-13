@@ -302,7 +302,7 @@ function lockupVariantOf(variant: NonNullable<PerceptionFacts["engagement"]>["va
 }
 
 function isUnsupportedTarget(focus: MemberFacts): boolean {
-  return !focus.available
+  return !focus.attackable
     || focus.visible.phase === "paired"
     || focus.visible.phase === "transit"
     || focus.visible.phase === "climb"
