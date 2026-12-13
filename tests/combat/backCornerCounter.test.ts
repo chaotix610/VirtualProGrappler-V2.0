@@ -165,7 +165,7 @@ describe.each([
   { label: "front", back: false, position: null, loop: [11905,11906], whip: [11981,11982], cornerHang: true },
   { label: "back", back: true, position: null, loop: [11909,11910], whip: null, cornerHang: false },
   { label: "front corner", back: false, position: [24,7], loop: [11913,11914], whip: [11991,11992], cornerHang: false },
-  { label: "rope lean", back: false, position: [23,7], loop: [11913,11914], whip: null, cornerHang: false },
+  { label: "rope lean", back: false, position: [23,7], loop: [11913,11914], whip: [11991,11992], cornerHang: false },
   { label: "back corner", back: true, position: [24,8], loop: [11917,11918], whip: null, cornerHang: false },
 ] as const)("BH-D2 $label lock-up options", ({back, position, loop, whip, cornerHang}) => {
   it.each(["cDown","l","cUp","cRight"] as const)("picks %s only when its route exists", key => {

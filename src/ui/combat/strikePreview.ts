@@ -390,10 +390,15 @@ export class StrikePreview {
         if (!position) return null;
         const wasStunned=receiver.state===STATE.CORNER_STUCK || receiver.state===STATE.ROPE_LEAN;
         const corner=hold.turnbuckle ? cornerAnchor(receiver.body!,hold.back,geometry,movementData.cornerRadii[2]) : null;
+        const ropeLeanSide=hold.turnbuckle && !hold.back && corner===null &&
+          receiver.state===STATE.ROPE_LEAN && inRingHold(actor,receiver,hold)
+          ? geometry.walls.find(wall=>wall.collision==="ropes" &&
+            Math.abs(angleDifference(bearing(wall.normal),receiver.body!.yaw))<1e-6)?.side ?? null
+          : null;
         return {
           actor:{file:actorFile,loop:true,rootMotion:false},receiver:{file:receiverFile,loop:true,rootMotion:false},
           position,
-          corner,
+          corner, ropeLeanSide,
           onEnter:wasStunned?()=>this.timers.clearStun(receiver):undefined,
         };
       },

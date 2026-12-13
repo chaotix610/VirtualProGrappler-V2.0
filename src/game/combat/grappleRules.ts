@@ -21,6 +21,7 @@ export type LockupHold = Pick<Engagement["hold"], "strong" | "back" | "turnbuckl
 
 interface LockupOptionContext {
   readonly hasCornerAnchor: boolean;
+  readonly hasRopeAnchor?: boolean;
   readonly ropeThrowAvailable?: boolean;
   readonly floor?: boolean;
 }
@@ -28,7 +29,7 @@ interface LockupOptionContext {
 /** BH-D2: only lock-up options with an implemented route can be picked. */
 export function lockupOptionAvailable(hold: LockupHold, button: number, context: LockupOptionContext): boolean {
   if (hold.back || hold.attackerOnApron || hold.defenderOnApron) return false;
-  if (hold.turnbuckle) return button === BUTTON.C_DOWN && context.hasCornerAnchor && !context.floor;
+  if (hold.turnbuckle) return button === BUTTON.C_DOWN && !context.floor && Boolean(context.hasCornerAnchor || context.hasRopeAnchor);
   if (button === BUTTON.C_UP) return Boolean(context.ropeThrowAvailable);
   return button === BUTTON.C_DOWN || (button === BUTTON.L && !context.floor);
 }
@@ -61,6 +62,7 @@ export function lockupMoveChoice(pair: Engagement, pad: InputWords, defenderComp
 export function lockupPick(pair: Engagement, pad: InputWords, defenderCompanion: boolean, ropeThrowAvailable = false): LockupPick {
   const projection = projectLockupPick({
     hold: pair.hold, hasCornerAnchor: pair.corner !== null, recent: pad.recent, down: pad.down, tilted: pad.stick.tilted,
+    hasRopeAnchor: pair.ropeLeanSide !== null,
     defenderCompanion, ropeThrowAvailable, floor: bothOnFloor(pair.actor, pair.receiver),
     actorCapabilities: pair.actor.moveset?.capabilities ?? null,
   });

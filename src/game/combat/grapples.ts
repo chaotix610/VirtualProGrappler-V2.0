@@ -39,6 +39,8 @@ export interface LockupSetup {
   readonly onEnter?: () => void;
   /** Captured ring corner c0..c3 when anchored in a true corner lock-up. */
   readonly corner?: number | null;
+  /** Rope side at the receiver's back when a front rope-lean hold begins. */
+  readonly ropeLeanSide?: number | null;
 }
 export interface LockupClimb {
   readonly actor: LockupPlayback;
@@ -219,6 +221,7 @@ export class Grapples {
       Object.assign(pair.hold,hold);
       Object.assign(pair.reversal,{rolled:false,reversed:false,frontPending:false,swapDone:false});
       pair.corner=setup.corner??null;
+      pair.ropeLeanSide=setup.ropeLeanSide??null;
       pair.move=null;pair.pickTimer=lockupPickDuration(hold.strong,this.options.special(receiver));
       const alreadyUpdated=[actor,receiver].some(w=>this.processedAt.get(w)===match.tick || this.options.moves.hasUpdated(w,match.tick));
       this.locks.set(pair,{setup,createdAt:alreadyUpdated?match.tick:-1,positionAge:0,phase:"positioning",pendingChoice:null,pendingOption:null,

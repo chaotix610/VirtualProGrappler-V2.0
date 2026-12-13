@@ -6,7 +6,7 @@
  * module participates in the larger data → rules → presentation pipeline.
  */
 import { describe, expect, it } from "vitest";
-import { grappleDirection, grabTiming, inGrabWindow, lockupMoveSlot, lockupPick, lockupPickDuration } from "../../src/game/combat/grappleRules";
+import { grappleDirection, grabTiming, inGrabWindow, lockupMoveSlot, lockupOptionAvailable, lockupPick, lockupPickDuration } from "../../src/game/combat/grappleRules";
 import type { GrappleDirection, LockupHold } from "../../src/game/combat/grappleRules";
 import { BUTTON } from "../../src/game/combat/input/buttons";
 import { Engagement } from "../../src/game/combat/Engagement";
@@ -73,6 +73,24 @@ describe("lock-up virtual-pad selection",()=>{
     expect(input(["a","cDown"],{back:true}).pick()).toMatchObject({kind:"move",choice:{slot:73}});
     expect(input(["a","l","cUp"],{back:true}).pick()).toMatchObject({kind:"move",choice:{slot:73}});
     expect(input(["a","l"],{back:true}).pick()).toMatchObject({kind:"move",choice:{slot:73}});
+  });
+
+  it("MR-D1 permits C-Down in front ring holds with a corner or rope-lean anchor",()=>{
+    const hold = {...front,turnbuckle:true};
+    const rope = {hasCornerAnchor:false,hasRopeAnchor:true};
+    expect(lockupOptionAvailable(hold,BUTTON.C_DOWN,rope)).toBe(true);
+    expect(lockupOptionAvailable(hold,BUTTON.C_DOWN,{hasCornerAnchor:true})).toBe(true);
+    expect(lockupOptionAvailable(hold,BUTTON.C_DOWN,{hasCornerAnchor:false})).toBe(false);
+    expect(lockupOptionAvailable(hold,BUTTON.C_DOWN,{...rope,floor:true})).toBe(false);
+    expect(lockupOptionAvailable({...hold,back:true},BUTTON.C_DOWN,rope)).toBe(false);
+    expect(lockupOptionAvailable({...hold,attackerOnApron:true},BUTTON.C_DOWN,rope)).toBe(false);
+    expect(lockupOptionAvailable({...hold,defenderOnApron:true},BUTTON.C_DOWN,rope)).toBe(false);
+    for (const button of [BUTTON.L,BUTTON.C_UP,BUTTON.C_RIGHT]) {
+      expect(lockupOptionAvailable(hold,button,rope)).toBe(false);
+    }
+    const s=input(["cDown"],hold);
+    s.pair.ropeLeanSide=0;
+    expect(s.pick()).toEqual({kind:"option",button:BUTTON.C_DOWN,actorState:11,receiverState:12});
   });
 
   it("picks an eligible rope throw below finisher steal, C-Down and L, and above A/B",()=>{

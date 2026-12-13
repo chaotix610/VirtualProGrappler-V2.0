@@ -4,7 +4,7 @@ import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
 import type { Engagement } from "./Engagement";
 import { bothOnFloor } from "./frontLockup";
-import { angleDifference, bearing, distance, rotate, unit } from "./geometry";
+import { angleDifference, bearing, distance, rotate, turnToward, unit } from "./geometry";
 import type { RingGeometry, Wall } from "./geometry";
 import { lockupOptionAvailable } from "./grappleRules";
 import type { GrabContact, LockupOptionAction } from "./grapples";
@@ -35,7 +35,13 @@ interface PositionPair {
   readonly blocked?: boolean;
   readonly ropeThrow?: boolean;
   readonly floorWhipYaw?: number | null;
+  readonly ropeContact?: WhipRopeContact;
   phase: "start" | "release";
+}
+
+interface WhipRopeContact {
+  readonly wall: Wall;
+  push: number;
 }
 
 interface PositionPairStart {
@@ -44,6 +50,7 @@ interface PositionPairStart {
   readonly move?: AttackMove | null;
   readonly blocked?: boolean;
   readonly floorWhipYaw?: number | null;
+  readonly ropeWhip?: { readonly wall: Wall; readonly yaw: number };
 }
 
 interface PositionPairOptions {
@@ -109,12 +116,14 @@ export class PositionPairs {
     const { actor, receiver, corner: cornerAnchor } = pair;
     const floor = bothOnFloor(actor, receiver);
     const wall = button === BUTTON.C_UP ? this.ropeThrowWall(pair) : undefined;
-    if (!lockupOptionAvailable(pair.hold, button, { hasCornerAnchor: cornerAnchor !== null, ropeThrowAvailable: wall !== undefined, floor })) return null;
+    const rope = this.options.geometry.walls.find(wall => wall.side === pair.ropeLeanSide && wall.collision === "ropes");
+    if (!lockupOptionAvailable(pair.hold, button, { hasCornerAnchor: cornerAnchor !== null, hasRopeAnchor: rope !== undefined,
+      ropeThrowAvailable: wall !== undefined, floor })) return null;
     if (wall) {
       const files = floor ? [11997, 11998] as const : [11995, 11996] as const;
       return () => this.options.ropeThrowResources(pair, files) ?? this.startRopeThrow(pair, match, wall, files, floor);
     }
-    if (pair.hold.turnbuckle && cornerAnchor !== null) {
+    if (pair.hold.turnbuckle) {
       if (pair.reversal.reversed) {
         // UNVERIFIED: elevated-corner-whip-packet.md §6 PK-D9. Resisted/blocked corner whip 11993/11994 -> 48/48.
         return () => {
@@ -123,8 +132,8 @@ export class PositionPairs {
         };
       }
       // UNVERIFIED: elevated-corner-whip-packet.md §6 PK-D8. Front-corner whip 11991/11992 -> 11983/11984 -> 11839.
-      const oppositeCorner = (cornerAnchor + 2) % 4;
-      return () => this.start(actor, receiver, match, [11, 12], [11991, 11992], pair, { corner: oppositeCorner });
+      const plan = cornerAnchor !== null ? { corner: (cornerAnchor + 2) % 4 } : this.midRopeWhip(pair, rope!);
+      return () => this.start(actor, receiver, match, [11, 12], [11991, 11992], pair, plan);
     }
     if (button === BUTTON.C_DOWN) {
       const direction = dpadDirection(actor.pad.down), diagonal = diagonalCorner(direction);
@@ -146,6 +155,18 @@ export class PositionPairs {
       b.yaw = bearing(outward);
       this.start(actor, receiver, match, [62, 63], [12074, 12075], pair);
     };
+  }
+
+  private midRopeWhip(pair: Engagement, rope: Wall): PositionPairStart {
+    const input = dpadDirection(pair.actor.pad.down);
+    const { normal } = rope;
+    const inwardYaw = bearing(normal);
+    // MR-D1: The inward component identifies a far diagonal; cardinals and near diagonals go straight across.
+    const corner = input.x * normal.x + input.z * normal.z > 0 ? diagonalCorner(input) : null;
+    if (corner === null) return { ropeWhip: { wall: rope, yaw: inwardYaw } };
+    const target = this.options.geometry.corners[corner], pelvis = pair.receiver.body!.pelvis;
+    const aim = bearing({ x: target.x - pelvis.x, z: target.z - pelvis.z });
+    return { corner, ropeWhip: { wall: rope, yaw: turnToward(inwardYaw, aim, 45) } };
   }
 
   private startWhip(actor: Wrestler, receiver: Wrestler, match: Match, pair: Engagement,
@@ -192,20 +213,33 @@ export class PositionPairs {
 
   private start(actor: Wrestler, receiver: Wrestler, match: Match,
     [actorState, receiverState]: readonly [number, number], [actorFile, receiverFile]: readonly [number, number],
-    existing?: Engagement, { corner = null, reversalFrame = null, move = null, blocked = false, floorWhipYaw = null }: PositionPairStart = {},
+    existing?: Engagement, { corner = null, reversalFrame = null, move = null, blocked = false, floorWhipYaw = null,
+      ropeWhip }: PositionPairStart = {},
   ): void {
     const aPlayer = new AnimationPlayer(this.options.clips.get(actorFile), false, true);
     const bPlayer = new AnimationPlayer(this.options.clips.get(receiverFile), false, true);
     const placement = this.options.placement(receiverFile);
+    if (ropeWhip) {
+      const a = actor.body!, pelvis = receiver.body!.pelvis;
+      const yaw = ropeWhip.yaw - placement.yaw;
+      const offset = rotate(placement.translation, yaw);
+      const root = rotate(bPlayer.joints[0], ropeWhip.yaw);
+      // Preserve the receiver's world pelvis without changing the pair's authored placement.
+      a.position.x = pelvis.x - root.x - offset.x;
+      a.position.z = pelvis.z - root.z - offset.z;
+      a.yaw = yaw;
+    }
     const pair = match.pair(actorState === 11 ? "whip" : actorState === 62 ? "option" : "apron",
       actor, actorState, receiver, receiverState, existing);
-    this.installPlayback(pair, aPlayer, bPlayer, placement);
+    const ropeContact = ropeWhip && { wall: ropeWhip.wall, push: 0 };
+    this.installPlayback(pair, aPlayer, bPlayer, placement, ropeContact);
     pair.hold.whipMode = actorState === 11;
     this.active.set(pair, { startedAt: match.tick, corner, reversalFrame, origin: [actor.body!.yaw, receiver.body!.yaw],
-      complete: [false, false], phase: "start", move, blocked, floorWhipYaw });
+      complete: [false, false], phase: "start", move, blocked, floorWhipYaw, ropeContact });
   }
 
-  private installPlayback(pair: Engagement, aPlayer: AnimationPlayer, bPlayer: AnimationPlayer, placement: PairPlacement): void {
+  private installPlayback(pair: Engagement, aPlayer: AnimationPlayer, bPlayer: AnimationPlayer, placement: PairPlacement,
+    ropeContact?: WhipRopeContact): void {
     const { actor, receiver } = pair, a = actor.body!, b = receiver.body!;
     const offset = rotate(placement.translation, a.yaw);
     for (const w of [actor, receiver]) {
@@ -224,9 +258,26 @@ export class PositionPairs {
     }
     a.animation = aPlayer;
     b.animation = bPlayer;
+    if (ropeContact) this.constrainWhipStart(pair, ropeContact);
     a.commitPose(true);
     b.commitPose(true);
     pair.move = null;
+  }
+
+  private constrainWhipStart(pair: Engagement, contact: WhipRopeContact): void {
+    const { wall: { a: point, normal }, push } = contact;
+    const bodies = [pair.actor.body!, pair.receiver.body!];
+    // MR-D1: allow the authored rope flex, with a shared correction for the live anchor's depth.
+    // Recompute from the uncorrected pose so the correction dissipates as the pair moves away.
+    contact.push = Math.max(0, ...bodies.flatMap(body => body.joints.map(joint =>
+      (point.x - joint.x) * normal.x + (point.z - joint.z) * normal.z + push - 17)));
+    const change = contact.push - push;
+    if (!change) return;
+    for (const body of bodies) {
+      body.position.x += normal.x * change;
+      body.position.z += normal.z * change;
+      body.loc.updateSides(body.position, body.pelvis);
+    }
   }
 
   private startRopeThrow(pair: Engagement, match: Match, wall: Wall, [actorFile, receiverFile]: readonly [number, number],
@@ -319,6 +370,7 @@ export class PositionPairs {
       return;
     }
     if (action.phase === "start") {
+      if (action.ropeContact) this.constrainWhipStart(pair, action.ropeContact);
       if (!action.complete.every(Boolean)) return;
       const cornerWhip = pair.hold.turnbuckle;
       for (const [w, file] of [[actor, 11983], [receiver, 11984]] as const) {

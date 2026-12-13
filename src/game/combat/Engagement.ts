@@ -35,6 +35,7 @@ export class Engagement {
   readonly reversal = { rolled: false, reversed: false, frontPending: false, swapDone: false };
   pickTimer = 0;
   corner: number | null = null;
+  ropeLeanSide: number | null = null;
   move:PairedMove|null=null;
   private boundarySample: BoundarySample | null = null;
   private boundaryStartTick = -1;
