@@ -24,6 +24,7 @@ import { DEFAULT_START, STANDARD_SINGLES } from "@/game/combat/director/rules";
 import type { MatchRules, MatchStartOptions } from "@/game/combat/director/types";
 import { DIRECT_CHAIN_SLOTS } from "@/game/combat/grappleRules";
 import type { LockupHold } from "@/game/combat/grappleRules";
+import type { RingGeometry } from "@/game/combat/geometry";
 import type { ControlHooks } from "@/game/combat/hooks";
 import { BUTTON } from "@/game/combat/input/buttons";
 import { EMPTY_PAD } from "@/game/combat/input/inputWords";
@@ -59,6 +60,7 @@ export interface DirectedMatchConfig {
 export interface CreateMatchOptions {
   readonly director?: DirectedMatchConfig;
   readonly loadMoveClips?: StrikeClipLibrary["load"];
+  readonly geometry?: RingGeometry;
 }
 
 /** Frozen normalized hit-radius vectors keyed by repository model path. */
@@ -204,7 +206,7 @@ export function createMatch(
 
   if (!options?.director) {
     const runtime = new StrikePreview(prepared.clips, w => models.radii(w.index), prepared.placement,
-      loadMoveClips, hooks);
+      loadMoveClips, hooks, options?.geometry);
     const match = new Match({ seed, states: runtime.motion.states, animation: runtime.motion });
     for (const { profile, moveset, source, control, setup } of participants) {
       match.addWrestler({ profile, moveset, source, control, body: setup, state: STATE.STANDING, regions: runtime.regions });
@@ -239,7 +241,7 @@ export function createMatch(
     },
   };
   runtime = new StrikePreview(prepared.clips, w => models.radii(w.index), prepared.placement,
-    loadMoveClips, directedHooks);
+    loadMoveClips, directedHooks, options.geometry);
   const match = new Match({ seed, states: runtime.motion.states, animation: runtime.motion, director: director.hooks });
   for (const { profile, moveset, source, control, setup } of participants) {
     match.addWrestler({ profile, moveset, source, control, body: setup, state: STATE.PRE_BELL, regions: runtime.regions });
@@ -330,6 +332,7 @@ export function createSinglesMatch(
   const run = createMatch(prepared, rows, seed, options.hooks, {
     director: options.director ?? {},
     loadMoveClips: options.loadMoveClips,
+    geometry: options.geometry,
   });
   for (const index of [0, 1] as const) {
     const writer = layout[index];

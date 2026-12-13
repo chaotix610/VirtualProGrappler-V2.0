@@ -740,7 +740,7 @@ for (const reverse of [false, true]) {
 }
 
 for (const resisted of [false, true]) {
-  test(`real front-corner C-Down ${resisted ? "resists the whip and returns both wrestlers to stance" : "launches a forced run to the opposite corner"}`, async ({ page }) => {
+  test(`real front-corner C-Down ${resisted ? "resists the whip and returns both wrestlers to stance" : "opens the opposite-corner grapple after the arrival turn"}`, async ({ page }) => {
     const checkRuntime = await loadPreview(page);
     await page.getByRole("textbox", { name: "Match seed" }).fill("7");
     await reset(page);
@@ -793,8 +793,32 @@ for (const resisted of [false, true]) {
       await tap(page, "KeyK");
       await expect(state(players(page).nth(1))).toHaveText("3");
       expect((await cornerPair(page)).members[1].run.bits & 0x20).toBe(0x20);
-      await stepUntil(page, players(page).nth(1), 1, 80);
-      expect(distance((await cornerPair(page)).members[1].position, { x: -230, z: -230 })).toBeLessThanOrEqual(73.5);
+      await stepUntil(page, players(page).nth(1), 25, 80);
+      expect((await combatPose(page, 1)).file).toBe(12055);
+      const seatAttacker = () => previewElement(page).evaluate(element => {
+        const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+        const [actor, receiver] = match.wrestlers;
+        strikePreview.condition.set(receiver, { health: 100 });
+        actor.body!.yaw = -135;
+        actor.body!.focus = receiver;
+        actor.body!.rebasePelvis({ x: receiver.body!.pelvis.x + 72 * Math.SQRT1_2, z: receiver.body!.pelvis.z + 72 * Math.SQRT1_2 });
+        actor.body!.commitPose(true);
+        refresh();
+      });
+      await control(page, 0);
+      await seatAttacker();
+      await tap(page, "Enter");
+      await combatUpdates(page, 12);
+      await assertPair(page, [80, 25], [11892, 12055]);
+      expect((await cornerPair(page)).engagements).toBe(0);
+      await stepUntil(page, players(page).nth(1), 24, 8);
+      expect((await combatPose(page, 1)).file).toBe(12056);
+      expect(distance((await cornerPair(page)).members[1].position, { x: -230, z: -230 })).toBeCloseTo(56.6);
+      await stepUntil(page, players(page).nth(0), 1, 25);
+      await seatAttacker();
+      await tap(page, "Enter");
+      await stepUntil(page, players(page).nth(0), 81, 16);
+      await assertPair(page, [81, 82], [11913, 11914]);
     }
     await expect(page.getByRole("status")).toHaveCount(0);
     checkRuntime();
@@ -1109,37 +1133,38 @@ test("real defender R chooses immediate apron counters 148 and 152 and actor R r
   checkRuntime();
 });
 
-test("real reversal input branches the whipped floor wall crash into stance or type-4 stun", async ({ page }) => {
+test("real floor grab and diagonal whip lean the runner back against the barricade", async ({ page }) => {
   const checkRuntime = await loadPreview(page);
-  for (const success of [true, false]) {
-    await reset(page);
-    await control(page, 1);
-    // Set the already-whipped floor-run precondition. Run, impact, input and
-    // recovery advance through the same Step control used by the other cases.
-    await previewElement(page).evaluate((element, wins) => {
-      const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
-      const [whipper, runner] = match.wrestlers;
-      const b = runner.body!;
-      Object.assign(b.position, { x: 0, z: 395 });
-      b.loc.applyCode(2, b.position);
-      b.yaw = 180;
-      strikePreview.spirit.set(runner, { spirit: 31 });
-      strikePreview.motion.prepareWhippedRun(runner, whipper, match, null);
-      match.rng.draw = () => wins ? 0 : 999;
-      match.setState(runner, 3);
-      refresh();
-    }, success);
-    await stepUntil(page, players(page).nth(1), 21, 6);
-    expect((await combatPose(page, 1)).file).toBe(12005);
-    await combatUpdates(page, 11);
-    expect((await combatPose(page, 1)).step).toBe(1);
-    await tap(page, "KeyQ");
-    expect((await combatPose(page, 1)).file).toBe(success ? 12004 : 12003);
-    await combatUpdates(page, success ? 25 : 49);
-    const finish = await combatPose(page, 1);
-    expect([finish.state, finish.location, finish.position.y]).toEqual([success ? 48 : 50, 4, 0]);
-    expect(finish.stun).toBe(success ? 0 : 99);
+  await startFloorLockup(page, false, true);
+  await page.keyboard.down("ArrowUp");
+  await page.keyboard.down("ArrowRight");
+  try { await tap(page, "KeyK"); }
+  finally {
+    await page.keyboard.up("ArrowRight");
+    await page.keyboard.up("ArrowUp");
   }
+  await assertPair(page, [11, 12], [11981, 11982]);
+  await combatUpdates(page, 45);
+  await expect(state(players(page).nth(1))).toHaveText("3");
+  await stepUntil(page, players(page).nth(1), 23, 26);
+  const impact = await combatPose(page, 1);
+  expect([impact.file, impact.location, impact.position.y]).toEqual([12147, 4, 0]);
+  expect(angleDifference(impact.yaw, 270)).toBeCloseTo(0);
+  const contact = await previewElement(page).evaluate(element => {
+    const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+    const contacts = match.wrestlers[1].body!.loc.touched;
+    return strikePreview.motion.navigationGeometry().ringsideWalls.find(wall => contacts.includes(wall.id));
+  });
+  expect(contact).toMatchObject({ collision: "fixture", type: 8, normal: { x: -1, z: 0 } });
+  await combatUpdates(page, 19);
+  const lean = await combatPose(page, 1);
+  expect([lean.state, lean.file, lean.location, lean.position.y]).toEqual([23, 12148, 4, 0]);
+  expect(lean.stun).toBeGreaterThan(0);
+  await combatUpdates(page, lean.stun + 1);
+  expect((await combatPose(page, 1)).file).toBe(12149);
+  await stepUntil(page, players(page).nth(1), 48, 22);
+  expect((await combatPose(page, 1)).location).toBe(4);
+  await expect(page.getByRole("status")).toHaveCount(0);
   checkRuntime();
 });
 
@@ -1283,13 +1308,15 @@ for (const rollIn of [false, true]) test(`real C-Up ${rollIn ? "rolls a floor op
   checkRuntime();
 });
 
-async function startFloorLockup(page: Page, rollIn: boolean) {
+async function startFloorLockup(page: Page, rollIn: boolean, barricade = false) {
   await reset(page);
   await control(page, 0);
-  await previewElement(page).evaluate((element, radial) => {
-    const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+  await previewElement(page).evaluate((element, { radial, barricade }) => {
+    const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
     const [actor, receiver] = match.wrestlers;
-    const poses = radial ? [[0, 313, 0], [0, 413, 180]] : [[-33, 400, 90], [33, 400, 270]];
+    const poses = barricade ? [[410, -33, 0], [410, 33, 180]]
+      : radial ? [[0, 313, 0], [0, 413, 180]] : [[-33, 400, 90], [33, 400, 270]];
+    if (barricade) strikePreview.condition.set(receiver, { health: 100 });
     for (const [index, w] of [actor, receiver].entries()) {
       const [x, z, yaw] = poses[index], body = w.body!;
       Object.assign(body.position, { x, z });
@@ -1301,7 +1328,7 @@ async function startFloorLockup(page: Page, rollIn: boolean) {
     }
     match.rng.draw = () => 999;
     refresh();
-  }, rollIn);
+  }, { radial: rollIn, barricade });
   await tap(page, "Enter");
   await assertPair(page, [80, 1]);
   await combatUpdates(page, 12);

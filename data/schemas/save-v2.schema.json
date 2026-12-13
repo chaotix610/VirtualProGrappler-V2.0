@@ -138,6 +138,9 @@
           "minLength": 1,
           "maxLength": 160
         },
+        "collision": {
+          "$ref": "https://vpg-engine.local/schemas/arenas.schema.json#/$defs/collision_overrides"
+        },
         "arenaTextures": {
           "type": "object",
           "maxProperties": 64,

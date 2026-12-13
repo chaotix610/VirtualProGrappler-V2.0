@@ -389,7 +389,7 @@ it.each([false, true])("FL-D2 whips toward a floor wall with diagonal=%s", diago
   expect(angleDifference(bearing(body.run.direction), diagonal ? 45 : defaultYaw)).toBeCloseTo(0);
   expectSurface(s, LOCATION.FLOOR, 0);
   for (let i = 0; i < 70 && s.receiver.state === 3; i++) s.tick();
-  expect([s.receiver.state, file(s.receiver)]).toEqual([21, 12005]);
+  expect([s.receiver.state, file(s.receiver), inTransition(s.receiver)]).toEqual([23, 12147, true]);
   expectSurface(s, LOCATION.FLOOR, 0);
   expect(s.preview.namedGap()).toBeNull();
 });
@@ -755,6 +755,24 @@ it.each([["b", 25, 12055], ["a", 26, 15341]] as const)("plays corner counter %s 
   s.tick(clipDefinition(clip).length);
   expect([w.state, file(w)]).toEqual([48, 12519]);
   if (input === "b") expect(angleDifference(w.body!.yaw, 225)).toBeCloseTo(0);
+});
+
+it.each([0, 1, 2, 3])("SC keeps the whipped rebound on rope side %i", side => {
+  const s = setup(), w = s.receiver, yaw = side * 90;
+  const point = rotate({ x: 0, y: MAT_HEIGHT, z: 195 }, yaw);
+  const outsideLane = rotate({ x: -120, y: MAT_HEIGHT, z: 0 }, yaw);
+  surface(s.actor, 1, outsideLane.x, outsideLane.z, yaw);
+  surface(w, 1, point.x, point.z, yaw);
+  s.preview.motion.prepareWhippedRun(w, s.actor, s.match, null);
+  s.match.setState(w, 3);
+  for (let i = 0; i < 8 && w.state === 3; i++) s.tick();
+  expect([w.state, file(w), w.body!.run.reboundSide]).toEqual([4, 11953, side]);
+  s.tick(5);
+  expect([w.state, file(w), w.body!.loc.bits]).toEqual([4, 11954, LOCATION.RING]);
+  s.tick(13);
+  expect([w.state, file(w)]).toEqual([3, 11839]);
+  expect(angleDifference(w.body!.yaw, yaw + 180)).toBeCloseTo(0);
+  expect(s.draw).not.toHaveBeenCalled();
 });
 
 it("plays 11958 for a run that starts toward an adjacent rope", () => {

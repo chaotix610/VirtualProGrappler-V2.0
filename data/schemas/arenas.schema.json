@@ -57,6 +57,9 @@
       "description": "Outer bowl GLB, including its crowd. Must be one the chosen stage lists.",
       "$ref": "#/$defs/asset_path"
     },
+    "collision": {
+      "$ref": "#/$defs/collision_overrides"
+    },
     "arenaTextures": {
       "description": "Textures for arena/environment materials. Keys are material names.",
       "$ref": "#/$defs/material_textures"
@@ -76,6 +79,12 @@
     }
   ],
   "$defs": {
+    "collision_overrides": {
+      "description": "Optional impact behavior for ringside pieces. Each defaults to fixture.",
+      "type": "object",
+      "propertyNames": { "enum": ["skirt", "posts", "steps", "barricade", "announceTable"] },
+      "additionalProperties": { "enum": ["fixture", "brick"] }
+    },
     "arena_id": {
       "description": "Arena identifier matching its file name without extension.",
       "type": "string",

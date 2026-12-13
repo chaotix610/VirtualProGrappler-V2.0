@@ -1,5 +1,6 @@
 import type { AudioLease } from "@/audio/menuAudio";
 import type { MatchDevFixture } from "@/data/combat/matchDevFixture";
+import { ringGeometryForArena } from "@/data/combat/movement";
 import type { InputRouterApi, RoutedMenuInput, WrestlerIndex } from "@/game/InputRouter";
 import type { CpuDifficulty } from "@/game/combat/cpu/types";
 import type { EffectiveWriter } from "@/game/combat/cpu/writers";
@@ -207,6 +208,7 @@ export class MatchDevSession {
         },
       },
       {
+        geometry: ringGeometryForArena(fixture.arena.collision),
         director: {
           rules: this.options.rules,
           start: this.options.start,

@@ -84,6 +84,7 @@ import { isMenuDown, isMenuUp } from "@/game/VirtualController";
 import type { Wrestler } from "@/game/combat/Wrestler";
 import type { MatchArenaScene, MatchPoseOverride } from "@/renderer/MatchArenaScene";
 import { prepareMatch } from "./combat/matchBootstrap";
+import { ringGeometryForArena } from "@/data/combat/movement";
 import {
   MatchSelectionChangedError, MatchSession, type MatchAudioSwitch, type MatchResultCommitEvent,
   type MatchSessionAssets, type MatchSessionDiagnostic, type MatchSessionPresentation, type MatchSessionSnapshot,
@@ -377,6 +378,7 @@ async function loadAssets(signal: AbortSignal): Promise<MatchSessionAssets> {
       prepared,
       participants: launch.participants,
       arenaKey: launch.arenaKey,
+      geometry: ringGeometryForArena(launch.arena.collision),
       originSaveId: launch.originSaveId,
       presentation,
     };

@@ -42,6 +42,7 @@ export interface ArenaDraft {
   floor: string;
   barricade: string;
   outer: string;
+  collision?: ArenaData["collision"];
   arenaTextures: Record<string, string>;
   ringTextures: Record<string, string>;
 }
@@ -133,6 +134,7 @@ export function draftFromArena(arena: ArenaData): ArenaDraft {
     floor: resolvePiece(stage, "floor", arena.floor),
     barricade: resolvePiece(stage, "barricade", arena.barricade),
     outer: resolvePiece(stage, "outer", arena.outer),
+    ...(arena.collision ? { collision: { ...arena.collision } } : {}),
     arenaTextures: expandLegacyColors(arena.arenaTextures ?? {}),
     ringTextures: expandLegacyColors(arena.ringTextures ?? {}),
   };
@@ -206,6 +208,7 @@ export function draftToJson(draft: ArenaDraft): ArenaData {
   for (const kind of PIECE_KINDS) {
     if (draft[kind]) out[kind] = draft[kind];
   }
+  if (draft.collision && Object.keys(draft.collision).length) out.collision = { ...draft.collision };
 
   const arenaTextures = pruneUnknown(draft.arenaTextures);
   if (Object.keys(arenaTextures).length) out.arenaTextures = arenaTextures;

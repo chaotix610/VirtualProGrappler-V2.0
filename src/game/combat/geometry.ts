@@ -8,6 +8,10 @@
 /** Game units and world axes: +y up, +z north; yaw 0 faces north. */
 export interface Vec2 { x: number; z: number }
 export interface Vec3 extends Vec2 { y: number }
+export type SurfaceCollision = "ropes" | "turnbuckle" | "fixture" | "brick";
+export type SolidCollision = Extract<SurfaceCollision, "fixture" | "brick">;
+export interface RingCorner extends Vec3 { readonly collision: "turnbuckle" }
+export interface RingPost extends Vec2 { readonly collision: SolidCollision }
 export interface Wall {
   readonly id: number;
   readonly side: number;
@@ -20,16 +24,17 @@ export interface Wall {
   readonly location: number;
   readonly type: number;
   readonly flags: number;
+  readonly collision: Exclude<SurfaceCollision, "turnbuckle">;
 }
 export interface RingGeometry {
-  readonly corners: readonly Vec3[];
+  readonly corners: readonly RingCorner[];
   readonly walls: readonly Wall[];
   readonly matHeight: number;
   readonly ringside?: RingsideGeometry;
 }
 export interface RingsideGeometry {
   readonly walls: readonly Wall[];
-  readonly posts: readonly Vec2[];
+  readonly posts: readonly RingPost[];
   readonly apron: {
     readonly radial: number;
     readonly limit: number;

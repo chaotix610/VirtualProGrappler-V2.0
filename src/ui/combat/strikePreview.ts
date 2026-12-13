@@ -14,6 +14,7 @@ import { CombatTimers } from "@/game/combat/combatTimers";
 import type { Engagement } from "@/game/combat/Engagement";
 import { apronHold, apronLockupPosition, bothOnFloor, clampLockupTravel, cornerAnchor, cornerLockupPosition, frontLockupPosition, grabContacts, inRingHold } from "@/game/combat/frontLockup";
 import { angleDifference, bearing, distance, heading } from "@/game/combat/geometry";
+import type { RingGeometry } from "@/game/combat/geometry";
 import { Grapples } from "@/game/combat/grapples";
 import type { HoldBits } from "@/game/combat/grapples";
 import { lockupPick } from "@/game/combat/grappleRules";
@@ -170,6 +171,7 @@ export class StrikePreview {
       for(const file of files)clips.get(file);
     },
     hooks: StrikePreviewHooks = {},
+    private readonly geometry: RingGeometry = ringGeometry,
   ) {
     this.directed = Boolean(hooks.directed);
     this.onGap = hooks.onGap;
@@ -187,7 +189,7 @@ export class StrikePreview {
       timers:this.timers.region,
     });
     this.motion=new Locomotion({
-      data:movementData,geometry:ringGeometry,clips,
+      data:movementData,geometry,clips,
       injury:w=>this.condition.injury(w),
       standingUpdate:w=>this.timers.standingUpdate(w),
       startPositionalStun:w=>this.timers.startStun(w,{type:2}),
@@ -307,7 +309,7 @@ export class StrikePreview {
       },
       spirit:this.spirit,
       condition:this.condition,
-      walls:ringGeometry.walls,
+      walls:geometry.walls,
       refereeCount:hooks.refereeCount ?? (()=>this.sandboxRefereeCount),
       onDefeat:hooks.onDefeat,
       pinAllowed:hooks.pinAllowed,
@@ -353,7 +355,7 @@ export class StrikePreview {
       grabCounter:(grabber,contact)=>{
         if(!inRingHold(grabber,contact.target,contact.hold))return null;
         const placement=combatCatalog.clip(11859).placement;
-        return placement && {actorFile:11858,receiverFile:11859,placement,geometry:ringGeometry};
+        return placement && {actorFile:11858,receiverFile:11859,placement,geometry};
       },
       grabCounterEnd:(_actor,receiver,receiverNext)=>{
         if(receiverNext===50 || receiverNext===51)this.timers.startStun(receiver,{type:2});
@@ -365,7 +367,7 @@ export class StrikePreview {
     });
     this.grapples=new Grapples({states:this.motion.states,clips,catalog:combatCatalog,moves:this.combat.counters.moves,
       special:w=>this.spirit.snapshot(w).special,
-      contacts:(w,m)=>grabContacts(w,m.wrestlers,ringGeometry),
+      contacts:(w,m)=>grabContacts(w,m.wrestlers,geometry),
       lockup:(actor,receiver,hold)=>{
         const apron=apronHold(hold);
         const floor=bothOnFloor(actor,receiver) && !hold.turnbuckle;
@@ -382,11 +384,11 @@ export class StrikePreview {
         if ("followThrough" in files && files.followThrough !== undefined) preflight.push(files.followThrough);
         try { for(const file of preflight)clips.get(file); }
         catch { return null; }
-        const position=apron ? apronLockupPosition(actor,receiver,hold,placement,ringGeometry)
-          : (hold.turnbuckle?cornerLockupPosition:frontLockupPosition)(actor,receiver,placement,ringGeometry);
+        const position=apron ? apronLockupPosition(actor,receiver,hold,placement,geometry)
+          : (hold.turnbuckle?cornerLockupPosition:frontLockupPosition)(actor,receiver,placement,geometry);
         if (!position) return null;
         const wasStunned=receiver.state===STATE.CORNER_STUCK || receiver.state===STATE.ROPE_LEAN;
-        const corner=hold.turnbuckle ? cornerAnchor(receiver.body!,hold.back,ringGeometry,movementData.cornerRadii[2]) : null;
+        const corner=hold.turnbuckle ? cornerAnchor(receiver.body!,hold.back,geometry,movementData.cornerRadii[2]) : null;
         return {
           actor:{file:actorFile,loop:true,rootMotion:false},receiver:{file:receiverFile,loop:true,rootMotion:false},
           position,
@@ -434,13 +436,13 @@ export class StrikePreview {
         if(pair.hold.turnbuckle || apronHold(pair.hold))return {x:0,z:0};
         const travel=this.motion.lockupWalkDelta(pair.actor,pair.receiver);
         return bothOnFloor(pair.actor,pair.receiver) ? travel
-          : clampLockupTravel(ringGeometry,pair.actor.body!.position,pair.receiver.body!.position,travel);
+          : clampLockupTravel(geometry,pair.actor.body!.position,pair.receiver.body!.position,travel);
       },
       divertToStrike:(w,m)=>{m.setState(w,1);this.combat.strikes.requestStanding(w,m);},
       groundGrapple:(actor,target,m)=>this.mat.requestGroundGrapple(actor,target,m),
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
       afterUpdate:(w,m,boundary)=>{if(!this.grapples.pending(w))this.motion.physics(w,m,boundary);}});
-    this.positionPairs = new PositionPairs({ motion:this.motion, geometry:ringGeometry, clips, catalog:combatCatalog, placement,
+    this.positionPairs = new PositionPairs({ motion:this.motion, geometry, clips, catalog:combatCatalog, placement,
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
       ropeThrowResources:(pair,files)=>this.preflightRopeThrow(pair,files),
       treeOfWoe:(w,strong)=>this.treeStrength.set(w,strong),
@@ -453,7 +455,7 @@ export class StrikePreview {
       },
     });
     this.turnbuckle = new Turnbuckle({ states:this.motion.states, clips, catalog:combatCatalog,
-      timings:combatCatalog.timings, geometry:ringGeometry, radii,
+      timings:combatCatalog.timings, geometry, radii,
       focus:(w,m,cycle)=>this.motion.selectFocus(w,m,cycle),
       extendGetUp:(w,length)=>this.timers.extendGetUp(w,length),
       synthesizeLying:w=>this.recovery.prepareSyntheticLying(w),
@@ -650,7 +652,7 @@ export class StrikePreview {
     // UNVERIFIED: back-corner-counter-packet §7.12. Preserve corner context
     // only while the new receiver is still in range and aligned with the pad.
     const back=Math.abs(angleDifference(towardActor,receiver.yaw))>90;
-    const turnbuckle=pair.hold.turnbuckle && ringGeometry.corners.some(corner=>
+    const turnbuckle=pair.hold.turnbuckle && this.geometry.corners.some(corner=>
       distance(corner,receiver.position)<=movementData.cornerRadii[2] &&
       Math.abs(angleDifference(receiver.yaw+(back?0:180),bearing(corner)))<=45);
     return {...pair.hold,back,turnbuckle};

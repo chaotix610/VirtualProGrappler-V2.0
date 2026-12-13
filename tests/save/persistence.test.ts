@@ -12,9 +12,10 @@ import { IndexedDbRepository, type SaveRepository } from "../../src/data/save/re
 import { SaveCoordinator } from "../../src/data/save/coordinator";
 import { firstWorkspace, defaultSettings } from "../../src/data/save/migrations";
 import { DATABASE_VERSION, LIMITS, backupFileCount, copy, type StoredImage, type Workspace } from "../../src/data/save/types";
-import { validateSettings, validateRecovery, validateWorkspace } from "../../src/data/save/validation";
+import { validateArena, validateSettings, validateRecovery, validateWorkspace } from "../../src/data/save/validation";
 import { arenaById, availableArenas, publishUserArenas } from "../../src/data/arenas";
 import { cloneArena, draftToJson } from "../../src/data/arenaDraft";
+import { ringGeometry, ringGeometryForArena } from "../../src/data/combat/movement";
 import { bundledWrestlerEdit, createdWrestler } from "../wrestlerFixture";
 
 const custom = () => draftToJson(cloneArena(arenaById("raw")!, "my_arena", "My Arena"));
@@ -47,6 +48,30 @@ function coordinator(repository = new MemoryRepository(), writer = true, legacy?
 }
 
 describe("IndexedDB save transactions", () => {
+  it("loads legacy arenas with collision defaults and round-trips optional ringside overrides", async () => {
+    const repository = await IndexedDbRepository.open({ factory: new IDBFactory() }); repositories.push(repository);
+    const { workspace } = firstWorkspace();
+    const legacy = custom();
+    const staged = { ...cloneArena(legacy, "brick_arena", "Brick Arena"),
+      collision: { barricade: "brick", posts: "fixture" } as const };
+    workspace.saves[0].arenas.push(legacy, draftToJson(staged));
+    workspace.saves[0].drafts.push({ ...draft(), draft: staged });
+    validateWorkspace(workspace);
+    await repository.commit(workspace, null);
+    const loaded = (await repository.load())!;
+    expect(loaded.schemaVersion).toBe(workspace.schemaVersion);
+    const [old, arena] = loaded.saves[0].arenas;
+    expect(ringGeometryForArena(old.collision)).toBe(ringGeometry);
+    expect(arena.collision).toEqual(staged.collision);
+    expect(loaded.saves[0].drafts[0].draft.collision).toEqual(staged.collision);
+    const geometry = ringGeometryForArena(arena.collision);
+    expect(geometry.ringside!.walls.filter(wall => wall.collision === "brick").length).toBeGreaterThan(0);
+    expect(geometry.ringside!.walls.filter(wall => wall.collision === "brick").every(wall => wall.type === 8 && wall.flags !== 0x1d9)).toBe(true);
+    expect(geometry.ringside!.posts.every(post => post.collision === "fixture")).toBe(true);
+    expect(geometry.walls).toBe(ringGeometry.walls);
+    expect(() => validateArena({ ...arena, collision: { barricade: "invalid" } })).toThrow("Arena");
+  });
+
   it("creates a workspace, reloads it and rejects stale writes", async () => {
     const factory = new IDBFactory();
     const repository = await IndexedDbRepository.open({ factory }); repositories.push(repository);
