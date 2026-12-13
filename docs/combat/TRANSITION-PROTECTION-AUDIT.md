@@ -35,13 +35,17 @@ Phases that are **not** transitions and stay attackable by design:
 - hit reactions `45` and stagger `53` (strike links);
 - lying `49` (ground moves and pins).
 
-## 3. Recommended rule (TP-D1 to TP-D3)
+## 3. Rule (TP-D1 to TP-D3)
+
+**User decisions, 2026-12-13:** TP-D1 and TP-D3 as recommended. For **TP-D2** the user chose to protect the
+**impact too**: entry into the ropes or corner (`12147`, `12052`/`12057`) counts as a transition. Attacks become
+possible only once the wrestler is settled in the dazed loop.
 
 - **TP-D1.** Add one engine predicate, `inTransition(w)`. It is true for:
   - states `79`, `153`, `48`, `52`, `110`, `111`, `155` and `112`;
   - climb `10` outside its perch phase;
   - step 1 of `50/51`;
-  - the exit clip of `23`/`24`.
+  - the entry and exit clips of `23`/`24` (entry added by TP-D2).
 
   Every attack path checks it before choosing or connecting with a target: the
   strike target filter, grab contacts, mat target eligibility, dive hit tests
