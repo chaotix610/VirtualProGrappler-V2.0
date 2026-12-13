@@ -7,6 +7,7 @@ import type {
 } from "@/game/combat/director/types";
 import { FixedTick } from "@/game/combat/fixedTick";
 import type { SpiritMode } from "@/game/combat/spirit";
+import type { StrengthSnapshot } from "@/game/combat/testOfStrength";
 import type { Wrestler } from "@/game/combat/Wrestler";
 import type { RingGeometry } from "@/game/combat/geometry";
 import type { MatchCameraMode } from "@/renderer/matchArenaPresets";
@@ -28,6 +29,7 @@ export interface HudParticipantSnapshot {
   readonly name: string;
   readonly writer?: SinglesMatchWriter["kind"];
   readonly attitude: Readonly<{ spirit: number; mode: SpiritMode }>;
+  readonly testOfStrength?: StrengthSnapshot;
 }
 
 export interface HudDirectorSnapshot {
@@ -244,7 +246,9 @@ function readDirector(snapshot: DirectorSnapshot): MatchDirectorView {
 function readParticipants(run: MatchRun, writers: SinglesWriterLayout): readonly HudParticipantSnapshot[] {
   return Object.freeze(run.match.wrestlers.map(w => {
     const { spirit, mode } = run.runtime.spirit.snapshot(w);
+    const testOfStrength = run.runtime.testOfStrength.snapshot(w);
     return Object.freeze({ index: w.index, name: participantLabel(w.profile!), writer: writers[w.index].kind,
+      ...(testOfStrength ? { testOfStrength } : {}),
       attitude: Object.freeze({ spirit, mode }) });
   }));
 }

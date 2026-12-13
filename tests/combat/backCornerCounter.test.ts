@@ -188,6 +188,8 @@ describe.each([
 
     if (key === "cDown" && whip) {
       assertPair(h,[11,12],whip);
+    } else if (key === "cRight" && position === null && !back) {
+      expect(h.preview.loadingMove).toBe(true);
     } else if (key === "l" && cornerHang) {
       assertPair(h,[62,63],[12074,12075]);
     } else {
@@ -201,7 +203,7 @@ describe.each([
 });
 
 it.each([
-  ["front","cUp","a",1], ["front","cRight","b",5], ["back","cDown","a",73],
+  ["front","cUp","a",1], ["back","cRight","b",75], ["back","cDown","a",73],
 ] as const)("BH-D2 %s lock-up skips %s and picks %s", async (hold,option,button,slot) => {
   const h = setup();
   const pair = h.enter({back:hold==="back"});

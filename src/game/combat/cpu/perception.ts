@@ -156,6 +156,7 @@ function visiblePhaseOf(w: Wrestler, moved: boolean): VisiblePhase {
 
 function engagementPhaseOf(pair: Engagement, ports: RuntimePerceptionPorts): EngagementPhase {
   if (pair.kind === "lockup") return ports.lockupPhase?.(pair)?.phase ?? "positioning";
+  if (pair.kind === "testOfStrength" && pair.actor.state === STATE.STRENGTH_STRUGGLE_ACTOR) return "hold";
   if (pair.kind === "ground") return ports.groundSnapshot?.(pair.actor)?.phase ?? "setup";
   if (pair.kind === "pin") return ports.pinSnapshot?.(pair.receiver)?.phase ?? "hold";
   if (pair.kind === "submission") return ports.submissionSnapshot?.(pair.receiver)?.phase ?? "hold";

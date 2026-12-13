@@ -15,6 +15,13 @@ import type { Wrestler } from "./Wrestler";
 export const HOLD_WRENCH_INTERVAL = 31;
 export const GROUND_GRAPPLE_RANGE = 100;
 export const MAT_MASH_BUTTONS = BUTTON.A | BUTTON.B | BUTTON.L | BUTTON.R;
+export const MAT_MASH_INTERVAL = 3;
+
+/** One mash press per eligible update. Simultaneous buttons are read in A, B, L, R order. */
+export function acceptedMashButton(pressed: number, tick: number, lastPress: number): number {
+  if (!(pressed & MAT_MASH_BUTTONS) || tick - lastPress < MAT_MASH_INTERVAL) return 0;
+  return [BUTTON.A, BUTTON.B, BUTTON.L, BUTTON.R].find(button => Boolean(pressed & button))!;
+}
 
 export type RefereeCount = 0 | 1 | 2 | 3;
 
@@ -144,7 +151,7 @@ export function stepPinTimer(state: PinTimerState, input: PinStepInput): PinStep
   let lastPress = state.lastPress;
   let acceptedPresses = state.acceptedPresses;
   let extra = 0;
-  if ((input.pressed & MAT_MASH_BUTTONS) && input.tick - lastPress >= 3) {
+  if (acceptedMashButton(input.pressed,input.tick,lastPress)) {
     lastPress = input.tick;
     acceptedPresses++;
     extra = pinMashBonus(input.refereeCount, acceptedPresses, atTwoBefore);
@@ -187,7 +194,7 @@ export function stepSubmissionTimer(state: SubmissionTimerState, input: Submissi
   let lastPress = state.lastPress;
   let acceptedPresses = state.acceptedPresses;
   let extra = 0;
-  if ((input.pressed & MAT_MASH_BUTTONS) && input.tick - lastPress >= 3) {
+  if (acceptedMashButton(input.pressed,input.tick,lastPress)) {
     lastPress = input.tick;
     acceptedPresses++;
     if (acceptedPresses % 4 === 0) extra = 1;

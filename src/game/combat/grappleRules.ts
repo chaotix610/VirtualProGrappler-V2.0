@@ -9,6 +9,7 @@ import type { Engagement } from "./Engagement";
 import { bothOnFloor } from "./frontLockup";
 import { BUTTON } from "./input/buttons";
 import type { InputWords } from "./input/inputWords";
+import { STATE } from "./types";
 import type { Wrestler } from "./Wrestler";
 
 /** Semantic categories from REVERSALS §4.2, supplied after reading virtual-pad words. */
@@ -31,7 +32,8 @@ export function lockupOptionAvailable(hold: LockupHold, button: number, context:
   if (hold.back || hold.attackerOnApron || hold.defenderOnApron) return false;
   if (hold.turnbuckle) return button === BUTTON.C_DOWN && !context.floor && Boolean(context.hasCornerAnchor || context.hasRopeAnchor);
   if (button === BUTTON.C_UP) return Boolean(context.ropeThrowAvailable);
-  return button === BUTTON.C_DOWN || (button === BUTTON.L && !context.floor);
+  // VPG design: TEST-OF-STRENGTH-SPEC TS-D1.
+  return button === BUTTON.C_DOWN || button === BUTTON.C_RIGHT || (button === BUTTON.L && !context.floor);
 }
 
 /** VPG decision: vertical directions win on diagonals; the virtual pad resolves opposing directions. */
@@ -139,7 +141,11 @@ export function projectLockupPick(input: LockupPickInput): LockupPickProjection 
   if ((recent & BUTTON.C_UP) && lockupOptionAvailable(hold, BUTTON.C_UP, input)) {
     return {kind:"option",button:BUTTON.C_UP,actorState:81,receiverState:82,specialRequested};
   }
-  // BH-D2: C-Right has no implemented route and falls through to A/B.
+  // VPG design: TEST-OF-STRENGTH-SPEC TS-D1.
+  if ((recent & BUTTON.C_RIGHT) && lockupOptionAvailable(hold, BUTTON.C_RIGHT, input)) {
+    return {kind:"option",button:BUTTON.C_RIGHT,actorState:STATE.STRENGTH_ENTRY_ACTOR,
+      receiverState:STATE.STRENGTH_ENTRY_RECEIVER,specialRequested};
+  }
   if (move) return {kind:"move",...move,specialRequested};
   return {kind:"none",specialRequested};
 }

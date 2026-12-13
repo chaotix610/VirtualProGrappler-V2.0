@@ -316,7 +316,7 @@ describe.each([false, true])("FL floor lock-up back=%s", back => {
     placeFloorGrab(s, 0, { back });
     const pair = grab(s);
     s.tick(6);
-    const ignored = back ? ["l", "cUp", "cRight", "cDown"] as const : ["l", "cUp", "cRight"] as const;
+    const ignored = back ? ["l", "cUp", "cRight", "cDown"] as const : ["l", "cUp"] as const;
     for (const button of ignored) {
       press(s, button);
       expect(s.actor.engagement).toBe(pair);

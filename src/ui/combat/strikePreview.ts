@@ -35,6 +35,7 @@ import { CombatSpirit } from "@/game/combat/spirit";
 import { StrikeCombat } from "@/game/combat/strikeCombat";
 import { runningAt } from "@/game/combat/strikeGeometry";
 import { Taunts } from "@/game/combat/taunts";
+import { TestOfStrength } from "@/game/combat/testOfStrength";
 import { Turnbuckle } from "@/game/combat/turnbuckle";
 import { STATE } from "@/game/combat/types";
 import type { Wrestler } from "@/game/combat/Wrestler";
@@ -50,6 +51,7 @@ import { groundGrappleClips } from "@/data/combat/groundGrappleClips";
 import { canonicalLyingCandidates, directedMatReleasePlayback, groundDragPlayback, groundSetupPlayback, matReleasePlayback, pinCoverPlayback, rolloverPlayback } from "@/data/combat/matPlayback";
 import type { ActiveMoveIdentity } from "@/data/combat/types";
 import { movementData, ringGeometry } from "@/data/combat/movement";
+import { strengthFinishes } from "@/data/combat/testOfStrength";
 
 // UNVERIFIED: HFSM-BLUEPRINT §5.3 and back-corner-counter-packet §7.1–2, 7–9.
 // Each hold selects its reviewed shared loop and optional paired release.
@@ -137,6 +139,7 @@ export class StrikePreview {
   readonly grapples:Grapples;
   readonly mat:Mat;
   readonly positionPairs: PositionPairs;
+  readonly testOfStrength: TestOfStrength;
   readonly turnbuckle: Turnbuckle;
   readonly directed: boolean;
   handoff:number|null=null;
@@ -158,7 +161,7 @@ export class StrikePreview {
   private readonly moveLoads=new WeakMap<Engagement,{slot:number;result:"loading"|FrontClipGap|null}>();
   private readonly groundLoads=new WeakMap<Engagement,{result:"loading"|"missing"|null}>();
   private readonly positionalLoads = new Map<number, { status: "loading" | "ready" | "missing" }>();
-  private readonly ropeThrowLoads = new WeakMap<Engagement, "loading" | "missing" | null>();
+  private readonly optionLoads = new WeakMap<Engagement, "loading" | "missing" | null>();
   private readonly apronTaunts = new WeakMap<Wrestler, number>();
   private readonly treeStrength = new WeakMap<Wrestler, boolean>();
 
@@ -366,6 +369,10 @@ export class StrikePreview {
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
       afterUpdate:(w,m,boundary)=>{if(!this.reversals.pending(w))this.motion.physics(w,m,boundary);},
     });
+    this.testOfStrength = new TestOfStrength({
+      states: this.motion.states, clips, placement, moves: this.combat.counters.moves,
+      finishes: strengthFinishes, healthRatio: w => this.condition.healthRatio(w),
+    });
     this.grapples=new Grapples({states:this.motion.states,clips,catalog:combatCatalog,moves:this.combat.counters.moves,
       special:w=>this.spirit.snapshot(w).special,
       contacts:(w,m)=>grabContacts(w,m.wrestlers,geometry),
@@ -431,7 +438,9 @@ export class StrikePreview {
           receiver:{file:receiverFile,loop:false,rootMotion:route.climbRootMotion},
         };
       },
-      option:(pair,pick,match)=>this.positionPairs.lockupOption(pair,pick.button,match),
+      option:(pair,pick,match)=>pick.button===BUTTON.C_RIGHT
+        ? ()=>this.preflightOption(pair,this.testOfStrength.files,"Test of Strength animation") ?? this.testOfStrength.start(pair,match)
+        : this.positionPairs.lockupOption(pair,pick.button,match),
       // MOVE-SYSTEM §4.4 / FL-D3: Keep normal floor picks and substitute slot 287 for ropes/corner records.
       outsideSlot:(pair,move)=>bothOnFloor(pair.actor,pair.receiver) ? (move.record.flags&0x1800 ? 287 : move.slot) : null,
       updateOption:(w,m)=>this.positionPairs.update(w,m),
@@ -450,7 +459,7 @@ export class StrikePreview {
       afterUpdate:(w,m,boundary)=>{if(!this.grapples.pending(w))this.motion.physics(w,m,boundary);}});
     this.positionPairs = new PositionPairs({ motion:this.motion, geometry, clips, catalog:combatCatalog, placement,
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
-      ropeThrowResources:(pair,files)=>this.preflightRopeThrow(pair,files),
+      ropeThrowResources:(pair,files)=>this.preflightOption(pair,files,"rope throw animation"),
       treeOfWoe:(w,strong)=>this.treeStrength.set(w,strong),
       finishApron:(pair,move,match)=>{
         if (move) {
@@ -558,17 +567,17 @@ export class StrikePreview {
     return false;
   }
 
-  private preflightRopeThrow(pair: Engagement, files: readonly number[]): "loading" | "missing" | null {
-    const status = this.ropeThrowLoads.get(pair);
+  private preflightOption(pair: Engagement, files: readonly number[], label: string): "loading" | "missing" | null {
+    const status = this.optionLoads.get(pair);
     if (status === undefined) {
-      this.ropeThrowLoads.set(pair,"loading");
-      this.stageClips(pair,new Map(files.map(file=>[file,"rope throw animation"] as const)), gap => {
-        this.ropeThrowLoads.set(pair,gap ? "missing" : null);
+      this.optionLoads.set(pair,"loading");
+      this.stageClips(pair,new Map(files.map(file=>[file,label] as const)), gap => {
+        this.optionLoads.set(pair,gap ? "missing" : null);
       });
       return "loading";
     }
-    if (status === "missing") this.stop(pair.actor,"Missing lock-up rope throw animation");
-    if (status !== "loading") this.ropeThrowLoads.delete(pair);
+    if (status === "missing") this.stop(pair.actor,`Missing lock-up ${label}`);
+    if (status !== "loading") this.optionLoads.delete(pair);
     return status;
   }
 

@@ -304,7 +304,7 @@
     "shared/running/rope-rebounds": 6,
     "shared/running/running": 20,
     "shared/running/running-grapple": 1,
-    "unidentified/unnamed": 30,
+    "unidentified/unnamed": 36,
     "unidentified/named-by-similarity": 4,
     "shared/standing/stances": 37,
     "shared/standing/turning": 2,
@@ -5424,6 +5424,159 @@
           0.0
         ],
         "status": "hypothesis"
+      }
+    },
+    {
+      "id": "unnamed-11945",
+      "path": "unidentified/unnamed/unnamed-11945.glb",
+      "filename": "unnamed-11945.glb",
+      "name": "Test of Strength entry",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 25,
+      "played_half_frames": 48,
+      "samples": 49,
+      "duration_seconds": 1.6,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-11946",
+        "target_path": "unidentified/unnamed/unnamed-11946.glb"
+      }
+    },
+    {
+      "id": "unnamed-11946",
+      "path": "unidentified/unnamed/unnamed-11946.glb",
+      "filename": "unnamed-11946.glb",
+      "name": "Test of Strength entry (target)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 25,
+      "played_half_frames": 48,
+      "samples": 49,
+      "duration_seconds": 1.6,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unnamed-11945",
+        "actor_path": "unidentified/unnamed/unnamed-11945.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.007,
+          0,
+          0.728
+        ],
+        "yaw_degrees": -178.1,
+        "rotation_xyzw": [
+          0,
+          -0.9998625445384374,
+          0,
+          0.016579868187697445
+        ],
+        "status": "likely"
+      }
+    },
+    {
+      "id": "unnamed-11947",
+      "path": "unidentified/unnamed/unnamed-11947.glb",
+      "filename": "unnamed-11947.glb",
+      "name": "Test of Strength struggle",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 26,
+      "played_half_frames": 50,
+      "samples": 51,
+      "duration_seconds": 1.6667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-11948",
+        "target_path": "unidentified/unnamed/unnamed-11948.glb"
+      }
+    },
+    {
+      "id": "unnamed-11948",
+      "path": "unidentified/unnamed/unnamed-11948.glb",
+      "filename": "unnamed-11948.glb",
+      "name": "Test of Strength struggle (target)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 26,
+      "played_half_frames": 50,
+      "samples": 51,
+      "duration_seconds": 1.6667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unnamed-11947",
+        "actor_path": "unidentified/unnamed/unnamed-11947.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.007,
+          0,
+          0.728
+        ],
+        "yaw_degrees": -178.1,
+        "rotation_xyzw": [
+          0,
+          -0.9998625445384374,
+          0,
+          0.016579868187697445
+        ],
+        "status": "likely"
+      }
+    },
+    {
+      "id": "unnamed-11949",
+      "path": "unidentified/unnamed/unnamed-11949.glb",
+      "filename": "unnamed-11949.glb",
+      "name": "Test of Strength exchange",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 98,
+      "played_half_frames": 194,
+      "samples": 195,
+      "duration_seconds": 6.4667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-11950",
+        "target_path": "unidentified/unnamed/unnamed-11950.glb"
+      }
+    },
+    {
+      "id": "unnamed-11950",
+      "path": "unidentified/unnamed/unnamed-11950.glb",
+      "filename": "unnamed-11950.glb",
+      "name": "Test of Strength exchange (target)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 98,
+      "played_half_frames": 194,
+      "samples": 195,
+      "duration_seconds": 6.4667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unnamed-11949",
+        "actor_path": "unidentified/unnamed/unnamed-11949.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.007,
+          0,
+          0.728
+        ],
+        "yaw_degrees": -178.1,
+        "rotation_xyzw": [
+          0,
+          -0.9998625445384374,
+          0,
+          0.016579868187697445
+        ],
+        "status": "likely"
       }
     },
     {
@@ -102477,7 +102630,8 @@
       "pair": {
         "actor_id": "double-wrist-arm-salto",
         "actor_path": "moves/grappling/test-of-strength/double-wrist-arm-salto.glb"
-      }
+      },
+      "placement": {"translation_m":[-0.007,0,0.728],"yaw_degrees":-178.1,"rotation_xyzw":[0,-0.9998625445384374,0,0.016579868187697445],"status":"likely"}
     },
     {
       "id": "footwork-reversal-throw",
@@ -102541,7 +102695,8 @@
       "pair": {
         "actor_id": "footwork-reversal-throw",
         "actor_path": "moves/grappling/test-of-strength/footwork-reversal-throw.glb"
-      }
+      },
+      "placement": {"translation_m":[-0.007,0,0.728],"yaw_degrees":-178.1,"rotation_xyzw":[0,-0.9998625445384374,0,0.016579868187697445],"status":"likely"}
     },
     {
       "id": "flury-reversal-2-of-4",

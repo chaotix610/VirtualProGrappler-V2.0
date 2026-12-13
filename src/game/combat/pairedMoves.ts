@@ -33,6 +33,7 @@ export interface PairedMove {
   readonly swap:PendingMoveSwap|null;
   readonly crossRope?:boolean;
   readonly anchored?:boolean;
+  readonly blendEntry?:boolean;
   readonly lastTick:[number,number];
   readonly complete:[boolean,boolean];
   frame:number;
@@ -69,7 +70,7 @@ export class PairedMoves {
 
   prepare(
     owner:Wrestler,
-    slot:number,
+    selection:number|AttackMove,
     actor:Wrestler,
     receiver:Wrestler,
     match:Match,
@@ -85,8 +86,9 @@ export class PairedMoves {
     if(existing && (!match.engagements.includes(existing) || ![existing.a,existing.b].includes(actor) || ![existing.a,existing.b].includes(receiver)))throw new Error("Cannot reuse another engagement");
     if((actor.engagement && actor.engagement!==existing) || (receiver.engagement && receiver.engagement!==existing))throw new Error("Release the previous engagement first");
     if(swap && (!Number.isInteger(swap.swapFrame) || swap.swapFrame<1))throw new RangeError("Reversal swap frame must be >= 1");
-    const move=availableAttack(owner.moveset,slot,this.options.catalog);
-    if(!move)throw new Error(`Counter slot ${slot} is unavailable`);
+    const move=typeof selection==="number"?availableAttack(owner.moveset,selection,this.options.catalog):selection;
+    if(!move)throw new Error(`Counter slot ${selection} is unavailable`);
+    const {slot}=move;
     const actorClip=this.options.clips.get(move.master.actorFile),receiverClip=this.options.clips.get(move.master.receiverFile);
     const placement=this.options.placement(move.master.receiverFile);
     if(![placement.translation.x,placement.translation.y,placement.translation.z,placement.yaw].every(Number.isFinite))throw new Error("Invalid paired placement");
@@ -96,7 +98,9 @@ export class PairedMoves {
       started=true;
       const crossRope=slot>=145 && slot<=152 && (actor.body!.loc.bits|receiver.body!.loc.bits)===(LOCATION.RING|LOCATION.APRON);
       const anchored=Boolean(existing?.hold.turnbuckle || existing?.hold.attackerOnApron || existing?.hold.defenderOnApron);
-      const instance:PairedMove={owner,move,actor,receiver,actorClip,receiverClip,swap,crossRope,anchored,lastTick:[-1,-1],complete:[false,false],frame:0,finished:false};
+      // VPG design: TEST-OF-STRENGTH-SPEC TS-D4. Publish the finish against the last committed contest pose.
+      const blendEntry=existing?.kind==="testOfStrength";
+      const instance:PairedMove={owner,move,actor,receiver,actorClip,receiverClip,swap,crossRope,anchored,blendEntry,lastTick:[-1,-1],complete:[false,false],frame:0,finished:false};
       instance.lastTick[0]=this.processedAt.get(actor)??-1;
       instance.lastTick[1]=this.processedAt.get(receiver)??-1;
       // PK-D5 (User A4): horizontally re-base reversing defender pelvis before placing attacker.
@@ -124,7 +128,7 @@ export class PairedMoves {
   enter(w:Wrestler):void {
     const move=this.instance(w),clip=w===move.actor?move.actorClip:move.receiverClip;
     w.body!.animation=new AnimationPlayer(clip,false,true);w.frame=0;
-    w.body!.commitPose(true);
+    if(!move.blendEntry)w.body!.commitPose(true);
   }
 
   update(w:Wrestler,match:Match):void {

@@ -66,6 +66,10 @@ const lockupFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn?:
   [11923,{length:16,endCode:1,endTurn:0}],[11924,{length:33,endCode:1,endTurn:0}],
   [11925,{length:30,endCode:0}],[11926,{length:30,endCode:0}],
   [11927,{length:40,endCode:1,endTurn:0}],[11928,{length:34,endCode:1,endTurn:0}],
+  // VPG design: TEST-OF-STRENGTH-SPEC TS-D1–D3. Baked half-frame clocks.
+  [11945,{length:48,endCode:0}],[11946,{length:48,endCode:0}],
+  [11947,{length:50,endCode:0}],[11948,{length:50,endCode:0}],
+  [11949,{length:194,endCode:0}],[11950,{length:194,endCode:0}],
 ]);
 // UNVERIFIED: HFSM-BLUEPRINT §7.2: recovery-source-packet clocks and endings.
 // The authored turn stand-ins are already expressed in engine yaw.
