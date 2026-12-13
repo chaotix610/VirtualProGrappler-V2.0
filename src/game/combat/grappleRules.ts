@@ -6,6 +6,7 @@
  * module participates in the larger data → rules → presentation pipeline.
  */
 import type { Engagement } from "./Engagement";
+import { bothOnFloor } from "./frontLockup";
 import { BUTTON } from "./input/buttons";
 import type { InputWords } from "./input/inputWords";
 import type { Wrestler } from "./Wrestler";
@@ -18,12 +19,18 @@ export const DIRECT_CHAIN_SLOTS: ReadonlySet<number> = new Set([45, 50, 55, 60, 
 export type LockupHold = Pick<Engagement["hold"], "strong" | "back" | "turnbuckle" |
   "defenderOnApron" | "attackerOnApron" | "specialAtGrab" | "specialRequested">;
 
+interface LockupOptionContext {
+  readonly hasCornerAnchor: boolean;
+  readonly ropeThrowAvailable?: boolean;
+  readonly floor?: boolean;
+}
+
 /** BH-D2: only lock-up options with an implemented route can be picked. */
-export function lockupOptionAvailable(hold: LockupHold, button: number, hasCornerAnchor: boolean, ropeThrowAvailable = false): boolean {
+export function lockupOptionAvailable(hold: LockupHold, button: number, context: LockupOptionContext): boolean {
   if (hold.back || hold.attackerOnApron || hold.defenderOnApron) return false;
-  if (hold.turnbuckle) return button === BUTTON.C_DOWN && hasCornerAnchor;
-  if (button === BUTTON.C_UP) return ropeThrowAvailable;
-  return button === BUTTON.C_DOWN || button === BUTTON.L;
+  if (hold.turnbuckle) return button === BUTTON.C_DOWN && context.hasCornerAnchor && !context.floor;
+  if (button === BUTTON.C_UP) return Boolean(context.ropeThrowAvailable);
+  return button === BUTTON.C_DOWN || (button === BUTTON.L && !context.floor);
 }
 
 /** VPG decision: vertical directions win on diagonals; the virtual pad resolves opposing directions. */
@@ -54,7 +61,8 @@ export function lockupMoveChoice(pair: Engagement, pad: InputWords, defenderComp
 export function lockupPick(pair: Engagement, pad: InputWords, defenderCompanion: boolean, ropeThrowAvailable = false): LockupPick {
   const projection = projectLockupPick({
     hold: pair.hold, hasCornerAnchor: pair.corner !== null, recent: pad.recent, down: pad.down, tilted: pad.stick.tilted,
-    defenderCompanion, ropeThrowAvailable, actorCapabilities: pair.actor.moveset?.capabilities ?? null,
+    defenderCompanion, ropeThrowAvailable, floor: bothOnFloor(pair.actor, pair.receiver),
+    actorCapabilities: pair.actor.moveset?.capabilities ?? null,
   });
   // The live pick latches the Special! request; the projection itself never mutates.
   if (projection.specialRequested && !pair.hold.specialRequested) pair.hold.specialRequested = true;
@@ -75,10 +83,8 @@ export interface LockupMoveProjection {
 }
 
 /** Plain inputs of a lock-up pick: no engagement, wrestler or input-history reference. */
-export interface LockupPickInput {
+export interface LockupPickInput extends LockupOptionContext {
   readonly hold: LockupHold;
-  readonly hasCornerAnchor: boolean;
-  readonly ropeThrowAvailable?: boolean;
   readonly recent: number;
   readonly down: number;
   readonly tilted: boolean;
@@ -122,13 +128,13 @@ export function projectLockupPick(input: LockupPickInput): LockupPickProjection 
   // UNVERIFIED: apron-lockup-m9-packet §8.4. Apron holds use only the apron pick table and release.
   if (hold.attackerOnApron || hold.defenderOnApron) return move ? {kind:"move",...move,specialRequested} : {kind:"none",specialRequested};
   if (move?.stolen) return {kind:"move",...move,specialRequested};
-  if ((recent & BUTTON.C_DOWN) && lockupOptionAvailable(hold, BUTTON.C_DOWN, input.hasCornerAnchor)) {
+  if ((recent & BUTTON.C_DOWN) && lockupOptionAvailable(hold, BUTTON.C_DOWN, input)) {
     return {kind:"option",button:BUTTON.C_DOWN,actorState:11,receiverState:12,specialRequested};
   }
-  if ((recent & BUTTON.L) && lockupOptionAvailable(hold, BUTTON.L, input.hasCornerAnchor)) {
+  if ((recent & BUTTON.L) && lockupOptionAvailable(hold, BUTTON.L, input)) {
     return {kind:"option",button:BUTTON.L,actorState:62,receiverState:63,specialRequested};
   }
-  if ((recent & BUTTON.C_UP) && lockupOptionAvailable(hold, BUTTON.C_UP, input.hasCornerAnchor, input.ropeThrowAvailable)) {
+  if ((recent & BUTTON.C_UP) && lockupOptionAvailable(hold, BUTTON.C_UP, input)) {
     return {kind:"option",button:BUTTON.C_UP,actorState:81,receiverState:82,specialRequested};
   }
   // BH-D2: C-Right has no implemented route and falls through to A/B.

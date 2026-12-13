@@ -12,7 +12,7 @@ import { BODY_RADIUS } from "@/game/combat/collision";
 import { CombatCondition, type ConfirmedHitEvent } from "@/game/combat/condition";
 import { CombatTimers } from "@/game/combat/combatTimers";
 import type { Engagement } from "@/game/combat/Engagement";
-import { apronHold, apronLockupPosition, clampLockupTravel, cornerAnchor, cornerLockupPosition, frontLockupPosition, grabContacts, inRingHold } from "@/game/combat/frontLockup";
+import { apronHold, apronLockupPosition, bothOnFloor, clampLockupTravel, cornerAnchor, cornerLockupPosition, frontLockupPosition, grabContacts, inRingHold } from "@/game/combat/frontLockup";
 import { angleDifference, bearing, distance, heading } from "@/game/combat/geometry";
 import { Grapples } from "@/game/combat/grapples";
 import type { HoldBits } from "@/game/combat/grapples";
@@ -367,7 +367,8 @@ export class StrikePreview {
       contacts:(w,m)=>grabContacts(w,m.wrestlers,ringGeometry),
       lockup:(actor,receiver,hold)=>{
         const apron=apronHold(hold);
-        if(!apron && !inRingHold(actor,receiver,hold))return null;
+        const floor=bothOnFloor(actor,receiver) && !hold.turnbuckle;
+        if(!apron && !floor && !inRingHold(actor,receiver,hold))return null;
         const files=lockupFiles(hold),[actorFile,receiverFile]=files.loop;
         const placement=combatCatalog.clip(receiverFile).placement;
         if(!placement)return null;
@@ -399,7 +400,7 @@ export class StrikePreview {
         }
         const plan=lockupFiles(pair.hold), files=plan.release;
         const apron=apronHold(pair.hold);
-        if(!files || !apron && !inRingHold(pair.actor,pair.receiver,pair.hold))return null;
+        if(!files || !apron && !bothOnFloor(pair.actor,pair.receiver) && !inRingHold(pair.actor,pair.receiver,pair.hold))return null;
         return {
           actor:{file:files[0],loop:false,rootMotion:true,followThrough:"followThrough" in plan?plan.followThrough:undefined},
           receiver:{file:files[1],loop:false,rootMotion:true},
@@ -421,13 +422,19 @@ export class StrikePreview {
           receiver:{file:receiverFile,loop:false,rootMotion:route.climbRootMotion},
         };
       },
-      option:(pair,pick,match)=>this.positionPairs.lockupOption(pair,pick.button,match),outsideSlot:()=>null,
+      option:(pair,pick,match)=>this.positionPairs.lockupOption(pair,pick.button,match),
+      // MOVE-SYSTEM §4.4 / FL-D3: Keep normal floor picks and substitute slot 287 for ropes/corner records.
+      outsideSlot:(pair,move)=>bothOnFloor(pair.actor,pair.receiver) ? (move.record.flags&0x1800 ? 287 : move.slot) : null,
       updateOption:(w,m)=>this.positionPairs.update(w,m),
       carry:(pair,move,match)=>move.record.flags&0x1800 ? ()=>{match.pair("carry",pair.actor,89,pair.receiver,90,pair);} : null,
       ringsideGrab:(actor,contact,match)=>this.positionPairs.ringsideGrab(actor,contact,match),
       // UNVERIFIED: back-corner-counter-packet §7.7. Preserve the corner anchor while picking.
-      walkDelta:pair=>pair.hold.turnbuckle || apronHold(pair.hold)?{x:0,z:0}:clampLockupTravel(ringGeometry,pair.actor.body!.position,pair.receiver.body!.position,
-        this.motion.lockupWalkDelta(pair.actor,pair.receiver)),
+      walkDelta:pair=>{
+        if(pair.hold.turnbuckle || apronHold(pair.hold))return {x:0,z:0};
+        const travel=this.motion.lockupWalkDelta(pair.actor,pair.receiver);
+        return bothOnFloor(pair.actor,pair.receiver) ? travel
+          : clampLockupTravel(ringGeometry,pair.actor.body!.position,pair.receiver.body!.position,travel);
+      },
       divertToStrike:(w,m)=>{m.setState(w,1);this.combat.strikes.requestStanding(w,m);},
       groundGrapple:(actor,target,m)=>this.mat.requestGroundGrapple(actor,target,m),
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),

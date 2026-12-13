@@ -164,7 +164,7 @@ export function buildCapabilityCertificate(input: CertificateInput): CapabilityC
             }));
           }
         }
-        if (whipCertified && lockupOptionAvailable(hold, BUTTON.C_DOWN, hasCornerAnchor)) {
+        if (whipCertified && lockupOptionAvailable(hold, BUTTON.C_DOWN, { hasCornerAnchor })) {
           picks.push(Object.freeze({ variant, strong, special: false, apronActor, button: BUTTON.C_DOWN, direction: "none" as const,
             slot: null, option: Object.freeze([11, 12] as const), ...(hasCornerAnchor ? { cornerAnchorOnly: true } : {}) }));
         }
@@ -338,10 +338,11 @@ export function legalActions(facts: PerceptionFacts, certificate: CapabilityCert
       const apronActor = variant === "apron" && self.surface === "apron";
       const hasCornerAnchor = engagement.corner !== null && engagement.corner !== undefined;
       const hold = variantHold(variant, strong, Boolean(engagement.specialAtGrab), apronActor);
-      for (const pick of certificate.lockupPicks) {
+      // FL-D6: A CPU that takes ownership after a floor reversal can release the hold.
+      for (const pick of self.surface === "floor" ? [] : certificate.lockupPicks) {
         if (pick.variant !== variant || pick.strong !== strong || pick.apronActor !== apronActor) continue;
         if (pick.cornerAnchorOnly && !hasCornerAnchor) continue;
-        if (pick.option && !lockupOptionAvailable(hold, pick.button, hasCornerAnchor)) continue;
+        if (pick.option && !lockupOptionAvailable(hold, pick.button, { hasCornerAnchor })) continue;
         if (pick.special) {
           if (!engagement.specialAtGrab) continue;
           actions.push(action(`special:${variant}:${pick.slot}`, "special",

@@ -1220,6 +1220,70 @@ for (const rollIn of [false, true]) test(`real C-Up ${rollIn ? "rolls a floor op
   checkRuntime();
 });
 
+async function startFloorLockup(page: Page, rollIn: boolean) {
+  await reset(page);
+  await control(page, 0);
+  await previewElement(page).evaluate((element, radial) => {
+    const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [actor, receiver] = match.wrestlers;
+    const poses = radial ? [[0, 313, 0], [0, 413, 180]] : [[-33, 400, 90], [33, 400, 270]];
+    for (const [index, w] of [actor, receiver].entries()) {
+      const [x, z, yaw] = poses[index], body = w.body!;
+      Object.assign(body.position, { x, z });
+      body.loc.applyCode(2, body.position);
+      body.yaw = yaw;
+      body.focus = index === 0 ? receiver : actor;
+      body.loc.updateSides(body.position, body.pelvis);
+      body.commitPose(true);
+    }
+    match.rng.draw = () => 999;
+    refresh();
+  }, rollIn);
+  await tap(page, "Enter");
+  await assertPair(page, [80, 1]);
+  await combatUpdates(page, 12);
+  await assertPair(page, [81, 82], [11905, 11906], 0);
+  await combatUpdates(page, 6);
+  await assertPlacement(page, 74);
+  for (const index of [0, 1]) {
+    const w = await combatPose(page, index);
+    expect([w.location, w.position.y]).toEqual([4, 0]);
+  }
+}
+
+test("real floor grab enters a lock-up and plays the A move on the floor", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await startFloorLockup(page, false);
+  await tap(page, "Enter");
+  await combatUpdates(page, 1);
+  await assertPair(page, [85, 86], [13201, 13202]);
+  const remaining = await previewElement(page).evaluate(element => {
+    const { match } = (element as PreviewElement).__vueParentComponent.setupState;
+    return Math.max(...match.wrestlers.slice(0, 2).map(w => w.body!.animation!.clip.length - w.frame)) - 1;
+  });
+  await combatUpdates(page, remaining);
+  await assertPair(page, [48, 49]);
+  const landed = await Promise.all([combatPose(page, 0), combatPose(page, 1)]);
+  expect(landed.map(w => [w.location, w.position.y])).toEqual([[4, 0], [4, 0]]);
+  expect(landed[0].effects).toBe(1);
+  checkRuntime();
+});
+
+test("real floor grab followed by C-Up rolls the opponent into the ring", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await startFloorLockup(page, true);
+  await page.keyboard.down("ArrowDown");
+  try { await tap(page, "KeyI"); }
+  finally { await page.keyboard.up("ArrowDown"); }
+  await combatUpdates(page, 1);
+  await assertPair(page, [81, 82], [11997, 11998], 0);
+  await combatUpdates(page, 54);
+  await assertPair(page, [48, 49], [12519, 12520], 0);
+  const landed = await Promise.all([combatPose(page, 0), combatPose(page, 1)]);
+  expect(landed.map(w => [w.location, w.position.y])).toEqual([[4, 0], [1, 90]]);
+  checkRuntime();
+});
+
 for (const counter of [false, true]) test(`real Run selects an Irish whip and ${counter ? "B holds the first rope" : "rebound plays at the first rope"}`, async ({ page }) => {
   const checkRuntime = await loadPreview(page);
   if (counter) await page.getByRole("textbox", { name: "Match seed" }).fill("7");

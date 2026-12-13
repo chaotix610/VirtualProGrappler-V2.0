@@ -84,6 +84,10 @@ export function inRingHold(actor: Wrestler, receiver: Wrestler, hold: Readonly<C
     !hold.defenderOnApron && !hold.attackerOnApron;
 }
 
+export function bothOnFloor(actor: Wrestler, receiver: Wrestler): boolean {
+  return actor.body?.loc.bits === LOCATION.FLOOR && receiver.body?.loc.bits === LOCATION.FLOOR;
+}
+
 export function apronHold(hold: Readonly<ContactHold>): boolean {
   return hold.attackerOnApron !== hold.defenderOnApron;
 }
@@ -168,7 +172,9 @@ export function frontLockupPosition(
   const yaw = bearing({ x: fromReceiver.x - fromActor.x, z: fromReceiver.z - fromActor.z });
   const offset = rotate(placement.translation, yaw);
   const receiverEnd = { x: fromActor.x + offset.x, z: fromActor.z + offset.z };
-  const shift = clampLockupTravel(geometry, fromActor, receiverEnd, { x: 0, z: 0 });
+  // FL-D4: Floor holds are fitted by the shared floor wall solver during positioning.
+  const shift = bothOnFloor(actor, receiver) ? { x: 0, z: 0 }
+    : clampLockupTravel(geometry, fromActor, receiverEnd, { x: 0, z: 0 });
   const actorTurn = angleDifference(yaw, fromActor.yaw);
   const receiverTurn = angleDifference(yaw + placement.yaw, fromReceiver.yaw);
   return (member, _pair, progress) => {
