@@ -11,10 +11,13 @@ import { availableAttack } from "@/game/combat/attackSelection";
 import { legalActions } from "@/game/combat/cpu/actions";
 import { CpuController } from "@/game/combat/cpu/controller";
 import { PerceptionAdapter } from "@/game/combat/cpu/perception";
+import { grabContacts } from "@/game/combat/frontLockup";
 import { angleDifference, bearing, distance, heading, rotate, unit } from "@/game/combat/geometry";
+import type { Vec2, Wall } from "@/game/combat/geometry";
 import { LOCATION, MAT_HEIGHT } from "@/game/combat/location";
 import { Match } from "@/game/combat/Match";
 import { moveEnding } from "@/game/combat/moveEndings";
+import { strikeCandidates } from "@/game/combat/strikeGeometry";
 import { stunDuration } from "@/game/combat/timerRules";
 import { inTransition } from "@/game/combat/transitions";
 import { STATE } from "@/game/combat/types";
@@ -116,10 +119,14 @@ function createHarness(options: SetupOptions = {}) {
     corner = 0,
     strong = true,
     special = false,
+    ropeSide = 1,
+    along = 0,
   } = {}) => {
     const code: 7 | 8 = back ? 8 : 7;
     const point = ringGeometry.corners[corner];
-    Object.assign(target.body!.position, state === 23 ? { x: point.x, y: MAT_HEIGHT, z: 0 } : { ...point, y: MAT_HEIGHT });
+    Object.assign(target.body!.position, state === 23
+      ? rotate({ x: along, y: MAT_HEIGHT, z: Math.abs(point.z) }, ropeSide * 90)
+      : { ...point, y: MAT_HEIGHT });
     preview.condition.set(target, { health: 100 });
     target.setEndPosture(code);
     match.setState(target, state);
@@ -619,7 +626,7 @@ describe("Package K front-corner whip 11991/11992 and blocked/resisted 11993/119
     expect(h.preview.handoff).toBeNull();
   });
 
-  it("plays blocked/resisted corner whip 11993/11994 -> 48/48 on won defender roll and keeps back-corner/rope-lean whip gated", () => {
+  it("plays blocked/resisted corner whip 11993/11994 -> 48/48 on won defender roll and keeps back-corner whip gated", () => {
     const h = createHarness();
     const pair = h.enterCornerLockup({ corner: 0, strong: true, back: false });
     pair.reversal.reversed = true;
@@ -647,15 +654,115 @@ describe("Package K front-corner whip 11991/11992 and blocked/resisted 11993/119
     expect([hBack.actor.state, hBack.target.state]).toEqual([81, 82]);
     expect([file(hBack.actor), file(hBack.target)]).toEqual([11917, 11918]);
     expect(backPair.pickTimer).toBe(209);
+  });
+});
 
-    const hLean = createHarness();
-    const leanPair = hLean.enterCornerLockup({ state: 23, corner: 0, strong: false, back: false });
-    hLean.tap(0, "cDown");
-    expect(hLean.preview.handoff).toBeNull();
-    expect(hLean.preview.namedGap()).toBeNull();
-    expect([hLean.actor.state, hLean.target.state]).toEqual([81, 82]);
-    expect([file(hLean.actor), file(hLean.target)]).toEqual([11913, 11914]);
-    expect(leanPair.pickTimer).toBe(149);
+describe("MR-D1 mid-rope whip", () => {
+  function select(h: ReturnType<typeof createHarness>, direction: Vec2 | undefined) {
+    if (direction) {
+      if (Math.abs(direction.x) > 0.5) h.pads[0].setInput(direction.x > 0 ? "right" : "left", true);
+      if (Math.abs(direction.z) > 0.5) h.pads[0].setInput(direction.z > 0 ? "up" : "down", true);
+    }
+    h.tap(0, "cDown");
+    h.pads[0].clear();
+  }
+
+  function assertProtected(h: ReturnType<typeof createHarness>) {
+    expect(grabContacts(h.actor, h.match.wrestlers, ringGeometry)).toEqual([]);
+    expect(strikeCandidates(h.actor, h.match.wrestlers)).toEqual([]);
+    expect(grabContacts(h.target, h.match.wrestlers, ringGeometry)).toEqual([]);
+    expect(strikeCandidates(h.target, h.match.wrestlers)).toEqual([]);
+  }
+
+  function launch(h: ReturnType<typeof createHarness>, wall: Wall) {
+    const { actor, target, tick } = h;
+    const bodies = [actor.body!, target.body!];
+    const depth = () => Math.max(...bodies.flatMap(body => body.joints.map(joint =>
+      (wall.a.x - joint.x) * wall.normal.x + (wall.a.z - joint.z) * wall.normal.z)));
+    expect([actor.state, target.state, file(actor), file(target)]).toEqual([11, 12, 11991, 11992]);
+    assertPlacement(actor, target, 70, 180);
+    assertProtected(h);
+    for (let frame = 0; frame < 34; frame++) {
+      expect(depth(), `start frame ${frame}`).toBeLessThanOrEqual(17 + 1e-8);
+      tick();
+    }
+    expect([file(actor), file(target), actor.frame, target.frame]).toEqual([11983, 11984, 0, 0]);
+    assertProtected(h);
+    for (let frame = 0; frame < 17; frame++) {
+      expect(depth(), `release frame ${frame}`).toBeLessThanOrEqual(0);
+      tick();
+    }
+    expect([actor.state, target.state, file(actor), file(target)]).toEqual([48, 3, 11983, 11839]);
+    expect(target.body!.run.bits & 0x20).toBe(0x20);
+  }
+
+  it.each(ringGeometry.walls)("launches straight across rope $side for no input, cardinals, or a near diagonal", wall => {
+    const { side, normal } = wall;
+    const tangent = { x: normal.z, z: -normal.x };
+    for (const direction of [
+      undefined, normal, tangent, { x: -tangent.x, z: -tangent.z },
+      { x: tangent.x - normal.x, z: tangent.z - normal.z },
+      { x: -tangent.x - normal.x, z: -tangent.z - normal.z },
+    ]) {
+      const h = createHarness();
+      const pair = h.enterCornerLockup({ state: 23, ropeSide: side, strong: false });
+      expect(pair.ropeLeanSide).toBe(side);
+      select(h, direction);
+      launch(h, wall);
+      const target = h.target.body!;
+      expect(target.run.corner).toBeNull();
+      expect(angleDifference(bearing(target.run.direction), bearing(normal))).toBeCloseTo(0);
+      h.until(() => h.target.state === 4, 80);
+      expect([file(h.target), target.run.reboundSide, h.preview.namedGap()]).toEqual([11953, (side + 2) % 4, null]);
+    }
+  });
+
+  it.each(ringGeometry.walls)("aims at both far corners at five rope $side offsets and lands in the dazed loop", wall => {
+    const { side, normal } = wall;
+    for (const along of [0, 50, 100, 150, 200]) {
+      for (const corner of [(side + 2) % 4, (side + 1) % 4]) {
+        const h = createHarness();
+        h.enterCornerLockup({ state: 23, ropeSide: side, along, strong: false });
+        const body = h.target.body!, pivot = body.pelvis, point = ringGeometry.corners[corner];
+        select(h, point);
+        expect(distance(pivot, body.pelvis)).toBeLessThan(1e-6);
+        expect(Math.abs(angleDifference(body.yaw, bearing(normal)))).toBeLessThanOrEqual(45);
+        launch(h, wall);
+        expect(body.run.corner).toBe(corner);
+        const towardCorner = bearing({ x: point.x - body.pelvis.x, z: point.z - body.pelvis.z });
+        expect(Math.abs(angleDifference(bearing(body.run.direction), towardCorner))).toBeLessThan(1);
+        h.until(() => h.target.state === 25, 100);
+        expect([file(h.target), inTransition(h.target)]).toEqual([12055, true]);
+        h.tick(clipDefinition(12055).length);
+        expect([h.target.state, file(h.target), inTransition(h.target)]).toEqual([24, 12056, false]);
+        expect(distance(body.position, point)).toBeCloseTo(movementData.cornerRadii[1]);
+        expect(h.preview.namedGap()).toBeNull();
+      }
+    }
+  });
+
+  it("caps a near-post turn at 45 degrees and respects the rope plane throughout playback", () => {
+    const h = createHarness();
+    h.enterCornerLockup({ state: 23, ropeSide: 0, along: 229, strong: false });
+    const body = h.target.body!, pivot = body.pelvis, point = ringGeometry.corners[2];
+    const aim = bearing({ x: point.x - pivot.x, z: point.z - pivot.z });
+    expect(Math.abs(angleDifference(aim, 180))).toBeGreaterThan(45);
+    select(h, point);
+    expect(Math.abs(angleDifference(body.yaw, 180))).toBeCloseTo(45);
+    launch(h, ringGeometry.walls[0]);
+  });
+
+  it("plays both resisted clips through 48/48 on a won defender roll", () => {
+    const h = createHarness();
+    const pair = h.enterCornerLockup({ state: 23, ropeSide: 0 });
+    pair.reversal.reversed = true;
+    select(h, ringGeometry.corners[1]);
+    expect([h.actor.state, h.target.state, file(h.actor), file(h.target)]).toEqual([11, 12, 11993, 11994]);
+    assertProtected(h);
+    h.tick(98);
+    expect([h.actor.state, h.target.state, file(h.actor), file(h.target)]).toEqual([48, 48, 12519, 12519]);
+    expect(h.match.engagements).toHaveLength(0);
+    expect(h.preview.namedGap()).toBeNull();
   });
 });
 

@@ -825,6 +825,56 @@ for (const resisted of [false, true]) {
   });
 }
 
+test("real mid-rope grab and diagonal C-Down whip to the far turnbuckle", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await previewElement(page).evaluate(element => {
+    const { match, refresh, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+    const receiver = match.wrestlers[1];
+    Object.assign(receiver.body!.position, { x: 100, y: 90, z: 230 });
+    strikePreview.condition.set(receiver, { health: 100 });
+    match.setState(receiver, 23);
+    refresh();
+  });
+  await combatUpdates(page, 19);
+  expect(await combatPose(page, 1)).toMatchObject({ state: 23, file: 12148, location: 1 });
+  await previewElement(page).evaluate(element => {
+    const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [actor, receiver] = match.wrestlers;
+    Object.assign(actor.body!.position, { x: 100, y: 90, z: receiver.body!.position.z - 142 });
+    actor.body!.yaw = 0;
+    actor.body!.focus = receiver;
+    actor.body!.previousPosition = { ...actor.body!.position };
+    refresh();
+  });
+  await control(page, 0);
+  await tap(page, "Enter");
+  await combatUpdates(page, 18);
+  await assertPair(page, [81, 82], [11913, 11914]);
+  expect((await cornerPair(page)).phase).toBe("picking");
+  await page.keyboard.down("ArrowRight");
+  await page.keyboard.down("ArrowDown");
+  try { await tap(page, "KeyK"); }
+  finally {
+    await page.keyboard.up("ArrowDown");
+    await page.keyboard.up("ArrowRight");
+  }
+  await assertPair(page, [11, 12], [11991, 11992], 0);
+  await combatUpdates(page, 34);
+  await assertPair(page, [11, 12], [11983, 11984], 0);
+  await combatUpdates(page, 17);
+  await assertPair(page, [48, 3], [11983, 11839]);
+  expect((await cornerPair(page)).members[1].run.corner).toBe(1);
+  for (let update = 0; update < 80 && (await combatPose(page, 1)).state === 3; update++) await combatUpdates(page, 1);
+  expect(await combatPose(page, 1)).toMatchObject({ state: 25, file: 12055 });
+  for (let update = 0; update < 40 && (await combatPose(page, 1)).state === 25; update++) await combatUpdates(page, 1);
+  const arrived = await combatPose(page, 1);
+  expect(arrived).toMatchObject({ state: 24, file: 12056, endCode: 7, location: 1 });
+  expect(distance(arrived.position, { x: 230, z: -230 })).toBeCloseTo(56.6);
+  expect(await page.getByRole("status").count()).toBe(0);
+  checkRuntime();
+});
+
 test("real back corner grab plays Forearm Smash, chains the swap to Rock's 85 and breaks off into stance", async ({ page }) => {
   const checkRuntime = await loadPreview(page);
   await page.getByRole("textbox", { name: "Match seed" }).fill("7");
