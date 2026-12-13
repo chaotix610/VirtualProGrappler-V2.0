@@ -11,7 +11,7 @@ import { availableAttack } from "@/game/combat/attackSelection";
 import { legalActions } from "@/game/combat/cpu/actions";
 import { CpuController } from "@/game/combat/cpu/controller";
 import { PerceptionAdapter } from "@/game/combat/cpu/perception";
-import { angleDifference, bearing, distance, heading, rotate } from "@/game/combat/geometry";
+import { angleDifference, bearing, distance, heading, rotate, unit } from "@/game/combat/geometry";
 import { LOCATION, MAT_HEIGHT } from "@/game/combat/location";
 import { Match } from "@/game/combat/Match";
 import { moveEnding } from "@/game/combat/moveEndings";
@@ -444,7 +444,7 @@ describe("Package K elevated corner climbs, moves, reversals and landings", () =
     expect(h.target.body!.loc.bits).toBe(LOCATION.RING);
   });
 
-  it("suppresses reversal on corner Special! 128/138 and keeps style-4 15460/15461 (t0 = 5) strictly gated", async () => {
+  it("suppresses reversal on corner Special! 128/138", async () => {
     // 128 (front elevated Special!) suppresses won lock-up roll.
     const hFront = createHarness({ actorId: "kane", targetId: "steve-austin" });
     const pFront = hFront.enterCornerLockup({ corner: 0, strong: true, back: false, special: true });
@@ -464,15 +464,29 @@ describe("Package K elevated corner climbs, moves, reversals and landings", () =
     hBack.tick(112);
     expect([hBack.actor.state, hBack.target.state, file(hBack.actor)]).toEqual([85, 86, 15718]);
     expect(pBack.reversal.frontPending).toBe(false);
+  });
 
-    // Style-4 defender on front flurry slot 108 selects 15460/15461 (t0 = 5) -> gated before start!
-    const hStyle4 = createHarness({ actorId: "steve-austin", targetId: "the-rock", targetStyle: 4 });
-    const pStyle4 = hStyle4.enterCornerLockup({ corner: 0, strong: false, back: false });
-    pStyle4.reversal.reversed = true;
-    hStyle4.tap(0, "a");
-    expect(hStyle4.preview.handoffReason).toBe("Missing lock-up reversal");
-    expect(hStyle4.requests).not.toHaveBeenCalled();
-    expect([hStyle4.actor.state, hStyle4.target.state]).toEqual([81, 82]);
+  it.each([0, 1, 2, 3])("lands the style-4 flurry reversal in 48/24 at corner %i (FX-D1)", async corner => {
+    const h = createHarness({ actorId: "steve-austin", targetId: "the-rock", targetStyle: 4 });
+    const pair = h.enterCornerLockup({ corner, strong: false, back: false });
+    pair.reversal.reversed = true;
+    await h.pick("a");
+    expect(h.requests.mock.calls.flatMap(([files]) => files)).toEqual(expect.arrayContaining([15460, 15461]));
+    h.until(() => file(h.target) === 15460, 4);
+    expect([h.target.state, h.actor.state, file(h.actor)]).toEqual([85, 86, 15461]);
+    expect(pair.reversal.swapDone).toBe(true);
+    const reversalYaw = h.target.body!.yaw;
+
+    h.until(() => h.match.engagements.length === 0, 45);
+    expect([h.target.state, file(h.target), h.actor.state, h.actor.lastEndCode]).toEqual([48, 12519, 24, 7]);
+    expect([h.target.body!.loc.bits, h.actor.body!.loc.bits]).toEqual([LOCATION.RING, LOCATION.RING]);
+    expect([h.target.body!.position.y, h.actor.body!.position.y]).toEqual([MAT_HEIGHT, MAT_HEIGHT]);
+    expect(angleDifference(h.target.body!.yaw, reversalYaw + 180)).toBeCloseTo(0, 6);
+    const point = ringGeometry.corners[corner], outward = unit(point);
+    const radial = movementData.cornerRadii[1];
+    expect(distance(h.actor.body!.position, { x: point.x - outward.x * radial, z: point.z - outward.z * radial })).toBeLessThan(1e-6);
+    expect(angleDifference(h.actor.body!.yaw, bearing(outward) + 180)).toBeCloseTo(0, 6);
+    expect(h.preview.namedGap()).toBeNull();
   });
 });
 
@@ -633,6 +647,21 @@ describe("Package K front-corner whip 11991/11992 and blocked/resisted 11993/119
 });
 
 describe("Package K CPU perception, certification and pad-only corner execution (PK-C8)", () => {
+  it("certifies playable front-corner moves against a defender with reversal style 4 (FX-D1)", () => {
+    const austin = wrestlerEntry("steve-austin");
+    const style4Opponent = {
+      ...austin,
+      profile: { ...austin.profile, parameters: austin.profile.parameters.map((v, i) => i === 1 ? 4 : v) },
+    };
+    const options = { clips, directed: true, pinSupported: true, submissionCrawlSupported: true };
+    const austinCert = buildHostCapabilityCertificate(austin, [style4Opponent], options);
+    const faarooqCert = buildHostCapabilityCertificate(wrestlerEntry("faarooq"), [style4Opponent], options);
+    expect(austinCert.lockupPicks.some(p => p.variant === "corner" && p.slot === 123)).toBe(true);
+    expect(faarooqCert.lockupPicks.some(p => p.variant === "corner" && p.slot === 108)).toBe(true);
+    // Austin's slot 108 still has an unreviewed continuation when the defender loses the reversal.
+    expect(austinCert.lockupPicks.some(p => p.variant === "corner" && p.slot === 108)).toBe(false);
+  });
+
   it("exposes setup phase in CpuPerception with zero picks/releases/rolls while climbing, and certifies elevated + whip + release routes", async () => {
     const h = createHarness({ actorId: "chris-benoit", targetId: "steve-austin" });
     const adapter = new PerceptionAdapter();
@@ -652,21 +681,6 @@ describe("Package K CPU perception, certification and pad-only corner execution 
     expect(certActor.lockupPicks.some(p => p.variant === "corner" && p.option !== null && p.cornerAnchorOnly)).toBe(true);
     expect(certActor.lockupPicks.some(p => p.variant === "corner" && p.slot === 128 && p.special && p.cornerAnchorOnly)).toBe(true);
     expect(certActor.lockupPicks.some(p => p.variant === "backCorner" && p.slot === 138 && p.special && p.cornerAnchorOnly)).toBe(true);
-
-    // Style-4 opponent gates flurry slots that resolve to 15460/15461 (t0 = 5).
-    const style4Opponent = {
-      ...wrestlerEntry("steve-austin"),
-      profile: {
-        ...wrestlerEntry("steve-austin").profile,
-        parameters: wrestlerEntry("steve-austin").profile.parameters.map((v, i) => i === 1 ? 4 : v),
-      },
-    };
-    const certVsStyle4 = buildHostCapabilityCertificate(
-      wrestlerEntry("steve-austin"),
-      [style4Opponent],
-      { clips, directed: true, pinSupported: true, submissionCrawlSupported: true },
-    );
-    expect(certVsStyle4.lockupPicks.some(p => p.variant === "corner" && p.slot === 108)).toBe(false);
 
     // Enter back-corner lock-up -> picking emits elevated picks; once climbing ("setup"), neither actor nor defender gets actions.
     h.enterCornerLockup({ corner: 0, strong: true, back: true, special: true });

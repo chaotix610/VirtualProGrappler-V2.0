@@ -55,6 +55,12 @@ Chromium/WebGL cases. The floor lock-up slice was scoped and approved
 floor grab currently ends Production Singles matches.
 [RT checkpoint](combat/IMPLEMENTATION-DECISIONS.md#44-front-c-up-rope-throw-out-and-roll-in-and-floor-lock-up-scoping--2026-12-13)
 
+**Style-4 corner flurry reversal (FX-D1), 2026-12-13.** Record 639
+(`15460/15461`) interprets location code 5 as ring. The reversing wrestler
+enters `48` and the receiver enters `24` at the reached corner. The
+interpretation is marked `UNVERIFIED`.
+[Packet](animations/flurry-t0-5-packet.md)
+
 The Wave 3 baseline was **1,052 passing unit tests in 61 files** on 2026-11-29.
 **Packages A, B, C, D, E, G, H (Increments 1 & 2),
 I and J**, the **Skinned-Mesh Combat Renderer & AKI Man Austin-rig rebuild**,
@@ -178,7 +184,7 @@ production builds behind `import.meta.env.DEV`.
 |4 — Strikes|Handlers, hit/reaction tables, guard, counter/kick-catch playback, automatic links and `0.01`-normalized per-model hit radii (`CHAR-02`) implemented; parry 180 plays into Austin Punch; approved 15021 and derived 15023 placements are in the catalog, and their real-clip 100/101 → 72/73 handoff passes headlessly and through automated real input in development Chromium/WebGL with skinned-mesh alignment verified (`0.394 µm` max joint error on `steve_austin.glb`, exact 36/23 core series match)|**Not complete:** other placeholders and the restricted target filter remain. The 15023 overlap is an accepted documented limitation, not an open approval|
 |5 — Grappling/timers|80 → 81/82 → 85/86, numeric chooser, positioning/pick clocks, move endings, stun/get-up timers, front (`11905–11908`), back (`11909–11912`, 76 back moves at `[0,0,0.39]`), mat-side corner (`11913/11914` front, `11917–11920` back, 29 front flurry moves + `15706/15707`), and apron (`11921–11928`, attempts `11902/11903`, slots `145–152`) lock-ups, and Package E recovery (`49`, `50/51/52`, two-phase `79`). Package K adds front-corner `48/48` release and elevated picks. BLEND-D9 preserves endings at the paired boundary and fits synthetic lying poses.|Lock-up spins (`kinds 5/6/13`), unsupported back/corner/apron options, `153` roll entry and remaining positional variants stay explicit hooks|
 |6 — Damage/Spirit|Health/max health/joints, damage log/formula, regeneration, bleeding/KO, Spirit/Special!, hurt locomotion/guard, ring/apron/top-rope taunts (27/28, kneel 12168, mock taunt, 233/234), and optional detached slot-`235` winner presentation in `MatchDirector`|Field-5 bleed Spirit bonus uses an approved UNVERIFIED stand-in; detached `235` is off by default in the Match Dev fixture|
-|7 — Reversals|Lock-up rolls/probability (`type 1`/`8`), `nm-reversal-variants.csv` loader, `t9` front/corner swaps (including elevated picks and `131/133 →` new actor's slot `85`), immediate back (`84/85/162`) and apron (`148/152`) reversals, chained grapple links (`73–80`, `108–123`) with automatic giant rolls, standing `L` (`107`) → front-only paired grab counter (`108/109`, `11858/11859 → 48/51`), simultaneous-grab swap, running `R` (`6`, slot `208`), running `L` (`11850 → 11851`), Irish whip/corner counters (`11/12`, `25/26`), and state `21` type-3 wall-crash counter (`12004`); ground Spirit-only reversals live in the mat module|Carries (`89/90`), `dazedCounter` (`50/51/53`), style-4 flurry `15460/15461` (`t0=5`) and alternate block clips (`11879/11880`) remain explicit hooks|
+|7 — Reversals|Lock-up rolls/probability (`type 1`/`8`), `nm-reversal-variants.csv` loader, `t9` front/corner swaps (including elevated picks and `131/133 →` new actor's slot `85`), immediate back (`84/85/162`) and apron (`148/152`) reversals, chained grapple links (`73–80`, `108–123`) with automatic giant rolls, standing `L` (`107`) → front-only paired grab counter (`108/109`, `11858/11859 → 48/51`), simultaneous-grab swap, running `R` (`6`, slot `208`), running `L` (`11850 → 11851`), Irish whip/corner counters (`11/12`, `25/26`), and state `21` type-3 wall-crash counter (`12004`); ground Spirit-only reversals live in the mat module|Carries (`89/90`), `dazedCounter` (`50/51/53`) and alternate block clips (`11879/11880`) remain explicit hooks|
 |8 — Mat|Ground grapples `70/71` (`12168` setup + 4 Blender-verified Austin/Rock ground moves on-demand), 4-approach `groundDrag` (`12326–12355`, `C-Left` entry → `continueWith` loop → look-ahead rope stop & let-go returning to `70/71` kneel), 4-approach rollover `54/55` (`12358–12373`), 4-approach pinning `68/69` (`12256–12293` with `entry → hold → kick-out/release`), authoritative `MatchDirector` `refereeCount` + directed `74/75 → 48/49` release, immediate submission release `72/73`, `UNVERIFIED` `submissionCrawl = () => false` escape-mash stand-in, and approved M8 resolutions C1–C4 integrated and verified|**Not complete:** 142 unreviewed ground-grapple targets and `submissionCrawl` source movement (confirmed source gap) remain explicit hooks/stand-ins|
 |9 — Ring positions|Increments 1–3 (H1, H2 & J) integrated and verified in Chromium: 6 `C-Up` ring/apron/floor transits (`110/111`, re-based via `AnimationPlayer.continueWith`), inward-facing `11745` 1D apron track (`265`, `±178`) + L-path corner continuation + floor walls, running slide-in (`155` → `11853`), whipped floor wall crashes (`21`, `12005 → 12004/12003` + type-4 stun), over-the-top falls (`112`, `12143/12144` ring → floor), running-`L` `11850 → 11851`, corners `23/24`, Irish whips `11/12 → 3 → 4` rebounds & first-rope/corner counters (`25/26`), turnbuckle climbs `10` / perch `12092` / climb-downs / dives / taunts (`233/234`), tree of woe `62/63 → 52`, apron lock-ups (`145–152`), and apron grapples `134/135` & `156/157` (slot `154`). Package K adds paired climbs `12099–12102`, live perch adoption and front corner whips `11991–11994`.|**Explicit remaining gaps:** apron grapple kinds `2/4/6` (and selectors for `3/5`), alternate whip clips and `11957`, states `22`, `58/59`, `60/61` and `89/90`, rear-corner and mid-rope whip starts, broader dive-hit reactions/auto-pins, and skirt corner pieces/step heights|
 |10 — CPU|Complete (M10-01..M10-08): pad-only `ControlHooks`/`PadSource` multiplexer (`WriterCoordinator`), domain-separated per-index PCG32 streams, public `CpuPerception` & legality certificates, Easy/Normal/Hard policy table, all 110 full 3600-update M10-08 replays passing, enabled in Match Dev Tool and 2P full Sandbox preview|Multi-man/4P CPU targeting and roster-specific AI tendencies remain future scope|
@@ -279,8 +285,7 @@ The dev server defaults to `http://localhost:8080`.
 - **Ignored lock-up options (BH-D2).** Back `C-Down`/`C-Up`, front `C-Up`,
   `C-Right`, and rope-lean or back-corner `C-Down` are skipped before the pick
   priority. The hold continues and any move pressed with them wins.
-- **Expected strict gaps.** Style-4
-  flurry `15460/15461` (`t0=5`), lock-up spins (`kinds 5/6/13`),
+- **Expected strict gaps.** Lock-up spins (`kinds 5/6/13`),
   `dazedCounter` (`50/51/53`), unreviewed ground/dive targets,
   apron grapple kinds `2/4/6`, states `58/59`, `60/61`, `89/90`, and `153` roll
   entry still report explicit named gaps and pause the preview. Reset restarts
@@ -381,9 +386,9 @@ animation evidence.
    ([§44](combat/IMPLEMENTATION-DECISIONS.md#44-front-c-up-rope-throw-out-and-roll-in-and-floor-lock-up-scoping--2026-12-13)).
    **Floor lock-ups (FL-D1..D6) are approved and in integration**
    ([packet](animations/floor-lockup-packet.md)). They fix the floor-grab match
-   interruption and make the roll-in reachable. Next, review the style-4
-   flurry `t0=5` contract, starting from the `11945–11950` crouched tie-up chain
-   into `15456–15459`, and the mid-rope (rope-lean) whip launch.
+   interruption and make the roll-in reachable. The style-4 flurry reversal
+   is integrated. Next, review the `11945–11950` crouched tie-up chain into
+   `15456–15459` and the mid-rope (rope-lean) whip launch.
    Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
    kinds `2/4/6`, post crash `22`, lock-up spins (`kinds 5/6/13`), `dazedCounter`
    (`50/51/53`), `153` roll-away exit/travel design (`MATREC-D8`), broader

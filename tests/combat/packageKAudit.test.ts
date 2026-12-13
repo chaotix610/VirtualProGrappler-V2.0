@@ -146,7 +146,7 @@ describe("Package K catalog and selected-route preflight", () => {
     expect(requested.size).toBe(39);
   });
 
-  it("keeps six-style t9 selection, the unsupported flurry location, and the explicit lift flag strict", () => {
+  it("keeps six-style t9 selection and the explicit lift flag strict", () => {
     const rock = roster.get("the-rock")!;
     const austin = roster.get("steve-austin")!;
     const elevated = availableAttack(rock, 123, combatCatalog)!;
@@ -171,18 +171,15 @@ describe("Package K catalog and selected-route preflight", () => {
         const plan = frontGrappleClips(moveset, variant, combatCatalog, "lock-up reversal", {
           actorMoveset: moveset, receiverIsGiant: false,
         });
+        const climb = attack === elevated ? [12099, 12100] : [];
+        const files = new Map([...climb, file, file + 1].map(id => [id, "lock-up reversal"]));
+        if (file === 15468) {
+          files.set(13599, "lock-up continuation");
+          files.set(13600, "lock-up continuation");
+        }
+        expect(plan).toEqual({ files });
         if (file === 15460) {
-          expect([clipDefinition(file).locationCode, clipDefinition(file + 1).locationCode]).toEqual([5, 5]);
-          expect(plan).toEqual({ gap: "lock-up reversal" });
           expect(frontGrappleClips(moveset, variant, combatCatalog, "lock-up reversal", null)).toEqual(plan);
-        } else {
-          const climb = attack === elevated ? [12099, 12100] : [];
-          const files = new Map([...climb, file, file + 1].map(id => [id, "lock-up reversal"]));
-          if (file === 15468) {
-            files.set(13599, "lock-up continuation");
-            files.set(13600, "lock-up continuation");
-          }
-          expect(plan).toEqual({ files });
         }
       }
     }
