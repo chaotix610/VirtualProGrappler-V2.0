@@ -61,6 +61,18 @@ enters `48` and the receiver enters `24` at the reached corner. The
 interpretation is marked `UNVERIFIED`.
 [Packet](animations/flurry-t0-5-packet.md)
 
+**Floor lock-ups and the flurry fix are merged as `b1b0136e` and `ea1e431f`
+(2026-12-13).** A grab with both wrestlers on the floor now enters the normal
+lock-up instead of ending Production Singles matches. The gate is
+**1,299/1,299 Vitest tests in 70 files**, **24/24** production and **53/53**
+development combat Chromium/WebGL cases.
+- **In integration:** [transition protection](combat/TRANSITION-PROTECTION-AUDIT.md)
+  and [surface collision types](combat/SURFACE-COLLISION-SPEC.md), both
+  user-approved.
+- **New:** the engine's interactive [state map](combat/state-diagram.html).
+
+[§45](combat/IMPLEMENTATION-DECISIONS.md#45-floor-lock-ups-flurry-code-5-and-the-transition-surface-and-state-map-specs--2026-12-13)
+
 The Wave 3 baseline was **1,052 passing unit tests in 61 files** on 2026-11-29.
 **Packages A, B, C, D, E, G, H (Increments 1 & 2),
 I and J**, the **Skinned-Mesh Combat Renderer & AKI Man Austin-rig rebuild**,
@@ -369,10 +381,10 @@ TypeScript integration. Use an assigned Blender-enabled model for the remaining
 animation evidence.
 
 1. **Keep the combined Wave 4 + Wave 5 gate green.** Maintain the current
-   counts in [validation](#validation-and-session-notes) (**1,270** Vitest
+   counts in [validation](#validation-and-session-notes) (**1,299** Vitest
    tests across 70 files including 110 full 3,600-update M10-08 replays and
    529 directed roster certificates, **24/24** production Chromium cases, and
-   **51/51** development combat Chromium cases). Preserve strict
+   **53/53** development combat Chromium cases). Preserve strict
    missing-placement checks, zero forbidden `src/game/combat/` imports, zero
    `grappleResources.ts` production callers, zero `legacy/aki_man_2x.glb`
    runtime refs, and the lazy production entry graph.
@@ -387,10 +399,10 @@ animation evidence.
    ([§43](combat/IMPLEMENTATION-DECISIONS.md#43-back-hold-options-and-bh-d2-lock-up-option-eligibility--2026-12-12)).
    The front `C-Up` throw-out is integrated
    ([§44](combat/IMPLEMENTATION-DECISIONS.md#44-front-c-up-rope-throw-out-and-roll-in-and-floor-lock-up-scoping--2026-12-13)).
-   **Floor lock-ups (FL-D1..D6) are approved and in integration**
-   ([packet](animations/floor-lockup-packet.md)). They fix the floor-grab match
-   interruption and make the roll-in reachable. The style-4 flurry reversal
-   is integrated. Next, review the `11945–11950` crouched tie-up chain into
+   Floor lock-ups (FL-D1..D6) and the style-4 flurry reversal are integrated
+   ([§45](combat/IMPLEMENTATION-DECISIONS.md#45-floor-lock-ups-flurry-code-5-and-the-transition-surface-and-state-map-specs--2026-12-13)).
+   **Transition protection (TP-D1..D3) and surface collision types
+   (SC-D1..D4) are approved and in integration**, in that order. Next, review the `11945–11950` crouched tie-up chain into
    `15456–15459` and the mid-rope (rope-lean) whip launch.
    Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
    kinds `2/4/6`, post crash `22`, lock-up spins (`kinds 5/6/13`), `dazedCounter`
@@ -485,6 +497,12 @@ damage/chance tables. The dazed 500/200/300 row and type-7 quick-recovery
 probability remain approved provisional decisions.
 
 ## Current work and delegation
+
+**Floor lock-ups, flurry, transitions and surfaces (2026-12-13).** The worker
+built floor lock-ups (`21047e28`, merged `b1b0136e`) and the flurry fix
+(`3ba507ea`, merged `ea1e431f`). It is now integrating transition protection,
+then surface collision types. The coordinator wrote the transition audit, the
+surface spec with its Blender packet, and the state map.
 
 **Front `C-Up` and floor lock-ups (2026-12-13).** The Codex worker built the
 throw-out and roll-in (`b2977934`, then `93e6552e` restoring the normal
@@ -669,6 +687,17 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**Floor lock-ups (FL) and flurry (FX), 2026-12-13**, merged as `b1b0136e` / `ea1e431f`.
+Worker gates:
+- FL `21047e28`: typecheck, 1,292/1,292 Vitest, 110 M10-08 hashes
+  identical, **53/53** development and **24/24** production Chromium, run
+  sequentially.
+- FX `3ba507ea`: **1,299/1,299 Vitest in 70 files**, 529 certificates and 110
+  replay hashes identical, 53/53 development and 24/24 production Chromium.
+
+The coordinator re-ran typecheck and the focused suites after each merge.
+[§45](combat/IMPLEMENTATION-DECISIONS.md#45-floor-lock-ups-flurry-code-5-and-the-transition-surface-and-state-map-specs--2026-12-13)
 
 **Front `C-Up` (RT), 2026-12-13**, merged as `77733c01`
 (`b2977934` + `93e6552e`). Typecheck (`0` errors), **1,270/1,270 Vitest tests

@@ -7,6 +7,11 @@ open source contracts and the current uncommitted changes. This is a work
 allocation plan; future tasks and proposed rules below are not implemented or
 approved merely by appearing here.
 
+**Status 2026-12-13 (floor lock-ups and flurry merged).** `ea1e431f`: **1,299/1,299
+Vitest tests in 70 files**, **24/24** production and **53/53** development combat Chromium/WebGL cases. Transition
+protection and surface collision types are approved and in integration.
+[§45](combat/IMPLEMENTATION-DECISIONS.md#45-floor-lock-ups-flurry-code-5-and-the-transition-surface-and-state-map-specs--2026-12-13)
+
 **Status 2026-12-13 (front `C-Up` throw-out merged; floor lock-ups approved).**
 `77733c01` passed **1,270/1,270 Vitest tests in 70 files**, **24/24**
 production and **51/51** development combat Chromium/WebGL cases. Floor
@@ -230,9 +235,9 @@ The repeatable combat sandbox, P1–P4 local multiplayer, **Match Dev Tool (Aust
 
 ## Follow-up backlog (post A–J, Skinned Renderer, MP & Match Dev Tool)
 
-1. Preserve the combined regression gate (**1,270** Vitest / **24** production
-   Chromium / **51** development combat Chromium, last verified 2026-12-13 at
-   RT merge `77733c01`; BH-D2 `d7ddfd6d` / merge `f80d18cf`, BLEND-D9-D3 `fb6184d8` and the
+1. Preserve the combined regression gate (**1,299** Vitest / **24** production
+   Chromium / **53** development combat Chromium, last verified 2026-12-13 at
+   FX merge `ea1e431f`; RT merge `77733c01`, BH-D2 `d7ddfd6d` / merge `f80d18cf`, BLEND-D9-D3 `fb6184d8` and the
    Wave 4 + Wave 5 merge `95fe2acb` before that).
    [Current gate](HANDOFF.md#validation-and-session-notes)
 2. Specify Championship, Survival, full S5 progression/unlockables and

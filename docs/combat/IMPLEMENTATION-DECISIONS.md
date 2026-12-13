@@ -2196,3 +2196,68 @@ Branch `chaotix610/Coordination-of-Continued-Combat-System-Implementation`.
 **Next.** Integrate floor lock-ups, then the style-4 flurry `t0=5` evidence and
 the mid-rope whip launch.
 [Next work in order](../HANDOFF.md#next-work-in-order)
+
+## 45. Floor lock-ups, flurry code 5, and the transition, surface and state-map specs — 2026-12-13
+
+Branch `chaotix610/Coordination-of-Continued-Combat-System-Implementation`.
+
+- **Floor lock-ups (FL-D1..D6), `21047e28`, merged as `b1b0136e`.**
+  - **Entry.** Same-floor grabs use the ordinary front/back `81/82` flows
+    (`UNVERIFIED` FL-D1). Untraced floor-origin grabs now miss instead of
+    stopping on "Missing shared ringside grapple kind selector".
+  - **Options.** The shared `lockupOptionAvailable` covers floor `C-Down`
+    (world-space diagonals, existing state-21 crash) and the `C-Up` roll-in,
+    which is now reachable.
+  - **Slot 287** substitutes for floor `0x1800` moves, with variant 288
+    verified.
+  - **Director.** Its existing count-out and outside-pin release rules apply.
+  - **CPU.** It still never starts floor grabs.
+  - **Walls.** Long moves are fitted by the shared solver. The worst case,
+    Bulldog at the barricade, had a 38.4 cm peak correction and 5.8 cm
+    residual.
+  - **Gate.** 1,292/1,292 Vitest; M10-08 hashes identical; **53/53**
+    development and **24/24** production Chromium, run sequentially.
+- **Flurry rev 2/4 (FX-D1), `3ba507ea`, merged as `ea1e431f`.**
+  - Location code 5 maps to ring for record 639 only, in
+    `src/data/combat/timing.ts` (`UNVERIFIED`; the raw bytes are kept).
+  - The `48/24` endings and the receiver's corner anchor are verified at all
+    four corners. Host preflight now certifies the style-4 routes.
+  - **Gate.** 529 certificates and 110 replay hashes identical;
+    **1,299/1,299 Vitest in 70 files**; 53/53 development and 24/24 production
+    Chromium. The worker also updated two `HANDOFF.md` lines to drop the
+    flurry gap.
+- **User design direction (2026-12-13).**
+  - Floor lock-ups behave exactly like ring lock-ups.
+  - Inside the ring, only the ropes and corners differ, and diagonal runs and
+    whips head straight for the corner.
+  - Every surface needs a whip-collision type.
+  - Wrestlers in a transition must not be attackable.
+  - The engine needs a state diagram.
+- **[Transition protection audit](TRANSITION-PROTECTION-AUDIT.md).**
+  - Dives have no state filter.
+  - Strikes and grabs reach the rope/corner exit clips; grabs reach the stun
+    recovery step.
+  - The user approved TP-D1/TP-D3 and chose to protect the rope and corner
+    impact too (TP-D2).
+  - During integration, the authored parry 180 → Punch 188 link keeps its
+    recipient in the attackable waiting step until the linked contact window
+    ends (approved by the coordinator).
+- **[Surface collision spec](SURFACE-COLLISION-SPEC.md) and
+  [packet](../animations/surface-collision-packet.md).** The user approved
+  SC-D1..D4:
+  - **Turnbuckle:** `12055` hands off to the front `24` loop `12056`
+    (15.2 cm yaw-anchored seam) instead of standing.
+  - **Ringside fixtures:** the rope-lean set `12147 → 12148 → 12149`.
+  - **Brick walls:** `12005`, then the type-3 roll: `12003 → 50` or
+    `12603 → 49` face up. `12929` (falls forward into the wall) and `12662` (a
+    backward somersault) are rejected.
+  - **Data:** a `collision` field on every surface, with all ringside pieces
+    defaulting to `fixture`.
+- **[State map](state-diagram.html).** Generated from the live registry (79
+  leaves in 22 groups), `nm-player-states.csv` (206 states) and the blueprint
+  pair list. It has 735 documented links and 27 pairs. Rebuild with
+  `docs/combat/state-diagram/run_all.sh`.
+
+**Next.** Merge and verify TP, then SC. Then the mid-rope whip launch and the
+`11945–11950` tie-up chain evidence.
+[Next work in order](../HANDOFF.md#next-work-in-order)
