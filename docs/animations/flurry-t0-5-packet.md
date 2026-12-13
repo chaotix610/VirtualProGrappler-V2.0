@@ -47,7 +47,9 @@ docs/animations/flurry-t0-5-packet/scripts/run_all.sh [work_dir]
   receiver re-enters the corner through end code 7. Code 5 is therefore
   equivalent to "ring" for this record.
 
-## 3. Decision requested
+## 3. Decision
+
+**User decision, 2026-12-13:** FX-D1 approved as recommended. Integration is queued after floor lock-ups.
 
 - **FX-D1.** **Recommended:** map code 5 to ring (code 1) **for record 639
   only**, `UNVERIFIED`, citing this packet, and open the style-4 rev 2/4
