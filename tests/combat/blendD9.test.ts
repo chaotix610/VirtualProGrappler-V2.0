@@ -300,7 +300,7 @@ describe("BLEND-D9 synthetic pelvis fitting", () => {
 
 describe("BLEND-D9 common boundary solve", () => {
   const wall = (id: number, a: Wall["a"], b: Wall["b"], normal: Wall["normal"]): Wall =>
-    ({ id, a, b, normal, side: id, yMin: 0, yMax: 200, location: LOCATION.RING, type: 0, flags: 0 });
+    ({ id, a, b, normal, side: id, yMin: 0, yMax: 200, location: LOCATION.RING, type: 0, flags: 0, collision: "ropes" });
   const east = wall(1, { x: 10, z: -20 }, { x: 10, z: 20 }, { x: -1, z: 0 });
   const south = wall(0, { x: -20, z: 10 }, { x: 20, z: 10 }, { x: 0, z: -1 });
   const member = (x: number, z: number, radius: number, dx = 0) => ({

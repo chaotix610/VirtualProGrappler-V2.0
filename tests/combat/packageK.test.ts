@@ -15,6 +15,8 @@ import { angleDifference, bearing, distance, heading, rotate, unit } from "@/gam
 import { LOCATION, MAT_HEIGHT } from "@/game/combat/location";
 import { Match } from "@/game/combat/Match";
 import { moveEnding } from "@/game/combat/moveEndings";
+import { stunDuration } from "@/game/combat/timerRules";
+import { inTransition } from "@/game/combat/transitions";
 import { STATE } from "@/game/combat/types";
 import type { Wrestler } from "@/game/combat/Wrestler";
 import { VirtualPad, type VirtualInput } from "@/game/VirtualController";
@@ -599,9 +601,20 @@ describe("Package K front-corner whip 11991/11992 and blocked/resisted 11993/119
     expect(angleDifference(h.target.body!.yaw, expectedBearing)).toBeCloseTo(0, 3);
     expect(angleDifference(bearing(h.target.body!.run.direction), expectedBearing)).toBeCloseTo(0, 3);
 
-    // Receiver runs cleanly all the way to the opposite corner without hitting whipper.
-    h.until(() => h.target.state === 1, 80);
-    expect(distance(h.target.body!.position, ringGeometry.corners[opposite])).toBeLessThanOrEqual(movementData.cornerRadii[2]);
+    h.until(() => h.target.state === 25, 80);
+    expect([file(h.target), inTransition(h.target)]).toEqual([12055, true]);
+    h.tick(clipDefinition(12055).length);
+    const target = h.target.body!;
+    expect([h.target.state, file(h.target), h.target.lastEndCode, target.animation!.loop, inTransition(h.target)]).toEqual([24, 12056, 7, true, false]);
+    expect([target.loc.bits, target.position.y]).toEqual([LOCATION.RING, MAT_HEIGHT]);
+    expect(distance(target.position, ringGeometry.corners[opposite])).toBeCloseTo(movementData.cornerRadii[1]);
+    expect(angleDifference(target.yaw, expectedBearing + 180)).toBeCloseTo(0);
+    const stun = stunDuration({ type: 2 }, h.preview.condition.timerCondition(h.target));
+    expect(h.preview.timers.snapshot(h.target).stun).toBe(stun - 1);
+    h.tick(stun);
+    expect([h.target.state, file(h.target), inTransition(h.target)]).toEqual([24, 12058, true]);
+    h.tick(clipDefinition(12058).length - 1);
+    expect([h.target.state, file(h.target), inTransition(h.target)]).toEqual([48, 12519, true]);
     expect(h.actor.state).toBe(1);
     expect(h.preview.handoff).toBeNull();
   });

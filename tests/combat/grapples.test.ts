@@ -108,7 +108,7 @@ describe("state 80 virtual-pad grab lifecycle",()=>{
     Object.assign(actor.body!.position,{x:170,z:40});
     Object.assign(receiver.body!.position,{x:210,z:40});
     actor.body!.yaw=65;receiver.body!.yaw=-160;
-    const geometry={corners:[{x:-230,y:90,z:-230},{x:230,y:90,z:230}],walls:[],matHeight:90};
+    const geometry={corners:[{x:-230,y:90,z:-230,collision:"turnbuckle"},{x:230,y:90,z:230,collision:"turnbuckle"}] as const,walls:[],matHeight:90};
     const position=frontLockupPosition(actor,receiver,{translation:{x:0,y:0,z:74},yaw:180},geometry);
     for(let progress=1;progress<=6;progress++) {
       position(actor,pair,progress,s.match);position(receiver,pair,progress,s.match);

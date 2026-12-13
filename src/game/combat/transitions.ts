@@ -12,6 +12,8 @@ export function inTransition(w: Wrestler): boolean {
     case STATE.ENTER_RING:
     case STATE.SLIDE_IN:
     case STATE.OVER_TOP_ROPE:
+    case STATE.WHIP_CORNER_TURN:
+    case STATE.WHIPPED_WALL_CRASH:
       return true;
     case STATE.TURNBUCKLE_CLIMB:
       return w.step !== 3;

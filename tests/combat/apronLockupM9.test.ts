@@ -3,15 +3,17 @@ import { beforeAll, expect, it, vi } from "vitest";
 import explicitMap from "../../data/animations/animation-file-map.json";
 import { clipDefinition, clipGap, locomotionFiles } from "../../src/data/combat/animations";
 import { combatCatalog } from "../../src/data/combat/catalog";
-import { ringGeometry } from "../../src/data/combat/movement";
+import { ringGeometry, ringGeometryForArena } from "../../src/data/combat/movement";
 import { loadStrikeClips, type StrikeClipLibrary } from "../../src/data/combat/strikeClips";
 import { availableAttack } from "../../src/game/combat/attackSelection";
 import { grabContacts } from "../../src/game/combat/frontLockup";
-import { angleDifference, distance, heading, rotate } from "../../src/game/combat/geometry";
+import { angleDifference, bearing, distance, heading, rotate, unit } from "../../src/game/combat/geometry";
+import type { Vec2 } from "../../src/game/combat/geometry";
 import { LOCATION } from "../../src/game/combat/location";
 import { Match } from "../../src/game/combat/Match";
 import { HIT } from "../../src/game/combat/reactionRules";
 import { stunDuration } from "../../src/game/combat/timerRules";
+import { inTransition } from "../../src/game/combat/transitions";
 import type { Wrestler } from "../../src/game/combat/Wrestler";
 import { VirtualPad, type VirtualInput } from "../../src/game/VirtualController";
 import { StrikePreview } from "../../src/ui/combat/strikePreview";
@@ -25,9 +27,9 @@ beforeAll(async () => {
   });
 });
 
-function setup(actorIndex = 0, receiverIndex = 1, counterFlag = true) {
+function setup(actorIndex = 0, receiverIndex = 1, counterFlag = true, geometry = ringGeometry) {
   const radii = Array(19).fill(10);
-  const preview = new StrikePreview(clips, () => radii, file => clipDefinition(file).placement!, clips.load);
+  const preview = new StrikePreview(clips, () => radii, file => clipDefinition(file).placement!, clips.load, {}, geometry);
   const match = new Match({ seed: 7n, states: preview.motion.states, animation: preview.motion });
   const pads = [new VirtualPad(), new VirtualPad()];
   const [actor, receiver] = [actorIndex, receiverIndex].map((rosterIndex, i) => {
@@ -277,36 +279,47 @@ function floorWhip(s: Fixture, x: number, z: number, yaw: number) {
 }
 
 it.each([
-  ["success", 0, true, false, false, 12004, 25, 48, 1],
-  ["failed roll", 999, true, false, false, 12003, 49, 50, 1],
-  ["profile lacks 0x2000", 0, false, false, false, 12003, 49, 50, 0],
-  ["whipper Special!", 0, true, true, false, 12003, 49, 50, 0],
-  ["held before the decision", 0, true, false, true, 12003, 49, 50, 0],
-] as const)("runs through the wall-crash decision once for %s", (_label, roll, flag, special, stale, follow, length, exit, draws) => {
-  const s = setup(0, 1, flag), w = s.receiver, b = body(w);
-  s.draw.mockReturnValue(roll);
+  ["success", 0, true, false, false, 12003, 49, 50, 1],
+  ["failed roll", 999, true, false, false, 12603, 45, 49, 1],
+  ["profile lacks 0x2000", 0, false, false, false, 12603, 45, 49, 0],
+  ["whipper Special!", 0, true, true, false, 12603, 45, 49, 0],
+  ["held before the decision", 0, true, false, true, 12603, 45, 49, 0],
+] as const)("SC-D3 runs through the brick decision once for %s", (_label, roll, flag, special, stale, follow, length, exit, draws) => {
+  const s = setup(0, 1, flag, ringGeometryForArena({ skirt: "brick" })), w = s.receiver, b = body(w);
+  if (draws) s.draw.mockReturnValueOnce(roll);
   s.preview.spirit.set(w, { spirit: 31 });
   if (special) s.preview.spirit.set(s.actor, { spirit: 100, mode: "special", timer: 180 });
   floorWhip(s, 0, 395, 180);
   const gap = () => b.pelvis.z - 280;
-  while (gap() > 109 && w.state === 3) s.tick();
+  for (let i = 0; i < 10 && gap() > 109 && w.state === 3; i++) s.tick();
   expect(w.state).toBe(3);
   for (let i = 0; i < 5 && w.state === 3; i++) s.tick();
   expect([w.state, file(w), w.frame]).toEqual([21, 12005, 0]);
   expect(b.loc.bits).toBe(LOCATION.FLOOR);
+  expect(gap()).toBeCloseTo(100);
+  expect(inTransition(w)).toBe(true);
   if (stale) s.pads[1].setInput("l", true);
   s.tick(11);
   expect([w.state, w.step, file(w), w.frame]).toEqual([21, 1, 12005, 11]);
   s.pads[1].setInput("l", true);
   s.tick();
   expect([file(w), w.frame]).toEqual([follow, 0]);
+  expect(inTransition(w)).toBe(true);
   expect(s.draw).toHaveBeenCalledTimes(draws);
-  s.tick(length);
+  for (let i = 0; i < length; i++) {
+    s.tick();
+    expect(Math.min(...b.joints.map(joint => joint.z))).toBeGreaterThanOrEqual(280 - 1e-6);
+  }
   expect(w.state).toBe(exit);
-  expect(s.draw).toHaveBeenCalledTimes(draws);
+  expect(inTransition(w)).toBe(false);
+  expect([b.loc.bits, b.position.y]).toEqual([LOCATION.FLOOR, 0]);
+  expect(s.draw).toHaveBeenCalledTimes(draws + Number(exit === 49));
   if (exit === 50) {
     const duration = stunDuration({ type: 4 }, s.preview.condition.timerCondition(w));
     expect(s.preview.timers.snapshot(w).stun).toBe(duration - 1);
+  } else {
+    expect(w.posture).toEqual({ lying: true, faceDown: false, sitting: false });
+    expect(file(w)).toBe(12520);
   }
 });
 
@@ -318,13 +331,16 @@ it("uses 100 u for solid wall contact, preserves the distinct 55 u post conditio
   expect(w.state).toBe(3);
   b.position.z -= 1.01;
   s.preview.motion.physics(w, s.match);
-  expect([w.state, file(w)]).toEqual([21, 12005]);
+  expect([w.state, file(w)]).toEqual([23, 12147]);
 
   const post = setup();
   floorWhip(post, 247, -307, 0);
+  const pelvis = body(post.receiver).pelvis;
   post.preview.motion.physics(post.receiver, post.match);
-  expect(post.preview.handoffReason).toContain("state 22");
-  expect(file(post.receiver)).toBe(11839);
+  expect(post.preview.handoffReason).toBeNull();
+  expect([post.receiver.state, file(post.receiver)]).toEqual([23, 12147]);
+  const postPoint = ringGeometry.ringside!.posts.find(point => point.x > 0 && point.z < 0)!;
+  expectFixtureLean(post, postPoint, unit({ x: pelvis.x - postPoint.x, z: pelvis.z - postPoint.z }));
 
   const voluntary = setup();
   place(voluntary.receiver, 2, 0, 358, 180);
@@ -334,10 +350,37 @@ it("uses 100 u for solid wall contact, preserves the distinct 55 u post conditio
   expect([voluntary.receiver.state, file(voluntary.receiver)]).toEqual([155, 11853]);
 });
 
-it.each(["barricade", "steps", "table"] as const)("crashes into a floor %s face at its authored clearance", feature => {
+function expectFixtureLean(s: Fixture, point: Vec2, normal: Vec2) {
+  const w = s.receiver, b = body(w);
+  expect([w.state, file(w), b.loc.bits, b.position.y]).toEqual([23, 12147, LOCATION.FLOOR, 0]);
+  expect(angleDifference(b.yaw, bearing(normal))).toBeCloseTo(0);
+  expect(inTransition(w)).toBe(true);
+  const duration = stunDuration({ type: 2 }, s.preview.condition.timerCondition(w));
+  expect(s.preview.timers.snapshot(w).stun).toBe(duration);
+  const gap = (joint: Vec2) => (joint.x - point.x) * normal.x + (joint.z - point.z) * normal.z;
+  const assertClearance = () => expect(Math.min(...b.joints.map(gap))).toBeGreaterThanOrEqual(-1e-6);
+  assertClearance();
+  for (let i = 0; i < clips.get(12147).length; i++) {
+    s.tick();
+    assertClearance();
+  }
+  expect([w.state, file(w), b.animation!.loop, inTransition(w)]).toEqual([23, 12148, true, false]);
+  expect(Math.min(...b.joints.map(gap))).toBeCloseTo(0, 5);
+  expect(gap(b.pelvis)).toBeGreaterThan(0);
+  const wait = s.preview.timers.snapshot(w).stun + 1;
+  for (let i = 0; i < wait; i++) { s.tick(); assertClearance(); }
+  expect([w.state, file(w), inTransition(w)]).toEqual([23, 12149, true]);
+  for (let i = 0; i < clips.get(12149).length - 1; i++) { s.tick(); assertClearance(); }
+  expect([w.state, file(w), b.loc.bits, b.position.y]).toEqual([48, 12519, LOCATION.FLOOR, 0]);
+  expect(s.draw).not.toHaveBeenCalled();
+}
+
+it.each(["skirt", "barricade", "steps", "table"] as const)("SC-D1 leans into a floor %s face from its authored clearance", feature => {
   const s = setup(), b = body(s.receiver);
+  s.preview.condition.set(s.receiver, { health: 120 });
   const wall = ringGeometry.ringside!.walls.find(wall => feature === "steps" ? wall.flags === 0x28 :
-    feature === "barricade" ? wall.type === 8 && wall.a.x === 530 && wall.b.x === 530 :
+    feature === "skirt" ? wall.type === 0x10 && wall.side === 0 :
+      feature === "barricade" ? wall.type === 8 && wall.a.x === 530 && wall.b.x === 530 :
       wall.type === 8 && wall.flags === 0x1d9 && wall.a.z === wall.b.z)!;
   const x = (wall.a.x + wall.b.x) / 2, z = (wall.a.z + wall.b.z) / 2;
   const yaw = Math.atan2(-wall.normal.x, -wall.normal.z) * 180 / Math.PI;
@@ -347,8 +390,8 @@ it.each(["barricade", "steps", "table"] as const)("crashes into a floor %s face 
   b.position.x += (99 - gap) * wall.normal.x;
   b.position.z += (99 - gap) * wall.normal.z;
   s.preview.motion.physics(s.receiver, s.match);
-  expect([s.receiver.state, file(s.receiver)]).toEqual([21, 12005]);
   expect(b.loc.touched).toEqual([wall.id]);
+  expectFixtureLean(s, wall.a, wall.normal);
 });
 
 function assertFall(s: Fixture, w: Wrestler, expected: number, yaw: number) {

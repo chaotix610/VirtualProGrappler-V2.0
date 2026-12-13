@@ -8,6 +8,7 @@
 import { resolveAsset } from "./assets";
 import { PieceKind, defaultPiece, stageById } from "./stages";
 import { shallowRef } from "vue";
+import type { ArenaCollisionOverrides } from "./combat/movement";
 
 /**
  * Arena definitions, loaded from data/environments/arenas/*.json.
@@ -45,6 +46,8 @@ export interface ArenaData {
   barricade?: string;
   /** Outer bowl GLB, crowd included. One of the pieces the stage lists. */
   outer?: string;
+  /** Impact behavior for the existing ringside pieces. Omit to use their defaults. */
+  collision?: ArenaCollisionOverrides;
   /** Legacy single-GLB field, superseded by the stage fields. */
   arenaGlb?: string;
   /** Legacy free-form part list, superseded by the stage fields. */

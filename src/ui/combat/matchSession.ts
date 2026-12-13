@@ -8,6 +8,7 @@ import type {
 import { FixedTick } from "@/game/combat/fixedTick";
 import type { SpiritMode } from "@/game/combat/spirit";
 import type { Wrestler } from "@/game/combat/Wrestler";
+import type { RingGeometry } from "@/game/combat/geometry";
 import type { MatchCameraMode } from "@/renderer/matchArenaPresets";
 import {
   createSinglesMatch, type DirectedMatchConfig, type MatchRun, type PreparedMatch, type SinglesMatchRun,
@@ -104,6 +105,7 @@ export interface MatchSessionAssets {
   readonly prepared: PreparedMatch;
   readonly participants: SinglesParticipants;
   readonly arenaKey: string;
+  readonly geometry?: RingGeometry;
   readonly originSaveId?: string | null;
   readonly presentation?: MatchSessionPresentation;
 }
@@ -367,6 +369,7 @@ export class MatchSession {
         },
         hooks: { onEffect: effect => { if (this.isCurrent(attempt)) this.buffer.collect(effect); } },
         loadMoveClips: files => this.loadMoveClips(attempt, assets.prepared, files),
+        geometry: assets.geometry,
       });
       attempt.run = run;
       this.renderAlpha = 1;
