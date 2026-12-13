@@ -1,0 +1,1756 @@
+{
+ "packet": "Floor (ringside) lock-ups",
+ "current_floor_grabs": {
+  "floorFloorSouth": {
+   "actor": {
+    "start": {
+     "x": -33,
+     "z": -400,
+     "code": 2
+    },
+    "loc": 4,
+    "state": 134
+   },
+   "receiver": {
+    "start": {
+     "x": 33,
+     "z": -400,
+     "code": 2
+    },
+    "loc": 4,
+    "state": 135
+   },
+   "engagement": "apron",
+   "gap": "Missing shared ringside grapple kind selector",
+   "namedGap": "Missing shared ringside grapple kind selector",
+   "trace": [
+    "t6 80/11892 1/11737",
+    "t7 80/11892 1/11737",
+    "t8 80/11892 1/11737",
+    "t9 80/11892 1/11737",
+    "t10 80/11892 1/11737",
+    "t11 80/11892 1/11737",
+    "t12 80/11892 1/11737",
+    "t13 134/11892 135/11737"
+   ]
+  },
+  "floorFloorEast": {
+   "actor": {
+    "start": {
+     "x": 400,
+     "z": -33,
+     "code": 2
+    },
+    "loc": 4,
+    "state": 134
+   },
+   "receiver": {
+    "start": {
+     "x": 400,
+     "z": 33,
+     "code": 2
+    },
+    "loc": 4,
+    "state": 135
+   },
+   "engagement": "apron",
+   "gap": "Missing shared ringside grapple kind selector",
+   "namedGap": "Missing shared ringside grapple kind selector",
+   "trace": [
+    "t6 80/11892 1/11737",
+    "t7 80/11892 1/11737",
+    "t8 80/11892 1/11737",
+    "t9 80/11892 1/11737",
+    "t10 80/11892 1/11737",
+    "t11 80/11892 1/11737",
+    "t12 80/11892 1/11737",
+    "t13 134/11892 135/11737"
+   ]
+  },
+  "floorFloorNorth": {
+   "actor": {
+    "start": {
+     "x": 33,
+     "z": 400,
+     "code": 2
+    },
+    "loc": 4,
+    "state": 134
+   },
+   "receiver": {
+    "start": {
+     "x": -33,
+     "z": 400,
+     "code": 2
+    },
+    "loc": 4,
+    "state": 135
+   },
+   "engagement": "apron",
+   "gap": "Missing shared ringside grapple kind selector",
+   "namedGap": "Missing shared ringside grapple kind selector",
+   "trace": [
+    "t6 80/11892 1/11737",
+    "t7 80/11892 1/11737",
+    "t8 80/11892 1/11737",
+    "t9 80/11892 1/11737",
+    "t10 80/11892 1/11737",
+    "t11 80/11892 1/11737",
+    "t12 80/11892 1/11737",
+    "t13 134/11892 135/11737"
+   ]
+  },
+  "floorToRing": {
+   "actor": {
+    "start": {
+     "x": 0,
+     "z": 320,
+     "code": 2
+    },
+    "loc": 4,
+    "state": 1
+   },
+   "receiver": {
+    "start": {
+     "x": 0,
+     "z": 215,
+     "code": 1
+    },
+    "loc": 1,
+    "state": 1
+   },
+   "engagement": null,
+   "gap": null,
+   "namedGap": null,
+   "trace": [
+    "t53 1/11737 1/11737",
+    "t54 1/11737 1/11737",
+    "t55 1/11737 1/11737",
+    "t56 1/11737 1/11737",
+    "t57 1/11737 1/11737",
+    "t58 1/11737 1/11737",
+    "t59 1/11737 1/11737",
+    "t60 1/11737 1/11737"
+   ]
+  }
+ },
+ "apron_grapple_kinds": [
+  {
+   "file": 11890,
+   "name": "Grappling from the apron, kind 1",
+   "path": "shared/apron/grapples/grappling-from-the-apron-kind-1.glb",
+   "samples": 39,
+   "start_vs_stance_cm": 14.5,
+   "start_vs_weak_attempt_cm": 1.9,
+   "end_vs_lockup_actor_cm": 29.9,
+   "end_vs_lockup_receiver_cm": 31.4,
+   "pelvis_y_cm": [
+    90,
+    90
+   ]
+  },
+  {
+   "file": 11891,
+   "name": "Grappled from the apron, kind 1",
+   "path": "shared/apron/grapples/grappled-from-the-apron-kind-1.glb",
+   "samples": 45,
+   "start_vs_stance_cm": 30.2,
+   "start_vs_weak_attempt_cm": 21.1,
+   "end_vs_lockup_actor_cm": 18.9,
+   "end_vs_lockup_receiver_cm": 20.4,
+   "pelvis_y_cm": [
+    84,
+    -8
+   ]
+  },
+  {
+   "file": 12912,
+   "name": "Grappling from the apron, kind 5",
+   "path": "shared/apron/grapples/grappling-from-the-apron-kind-5.glb",
+   "samples": 48,
+   "start_vs_stance_cm": 33.0,
+   "start_vs_weak_attempt_cm": 34.3,
+   "end_vs_lockup_actor_cm": 29.3,
+   "end_vs_lockup_receiver_cm": 24.7,
+   "pelvis_y_cm": [
+    100,
+    90
+   ]
+  },
+  {
+   "file": 12913,
+   "name": "Grappled from the apron, kind 5",
+   "path": "shared/apron/grapples/grappled-from-the-apron-kind-5.glb",
+   "samples": 48,
+   "start_vs_stance_cm": 11.9,
+   "start_vs_weak_attempt_cm": 11.3,
+   "end_vs_lockup_actor_cm": 75.9,
+   "end_vs_lockup_receiver_cm": 71.8,
+   "pelvis_y_cm": [
+    77,
+    -70
+   ]
+  },
+  {
+   "file": 12914,
+   "name": "Grappling from the apron, kind 6",
+   "path": "shared/apron/grapples/grappling-from-the-apron-kind-6.glb",
+   "samples": 22,
+   "start_vs_stance_cm": 39.3,
+   "start_vs_weak_attempt_cm": 35.9,
+   "end_vs_lockup_actor_cm": 11.9,
+   "end_vs_lockup_receiver_cm": 10.5,
+   "pelvis_y_cm": [
+    100,
+    89
+   ]
+  },
+  {
+   "file": 12915,
+   "name": "Grappled from the apron, kind 6",
+   "path": "shared/apron/grapples/grappled-from-the-apron-kind-6.glb",
+   "samples": 22,
+   "start_vs_stance_cm": 20.0,
+   "start_vs_weak_attempt_cm": 20.5,
+   "end_vs_lockup_actor_cm": 56.0,
+   "end_vs_lockup_receiver_cm": 57.2,
+   "pelvis_y_cm": [
+    94,
+    19
+   ]
+  },
+  {
+   "file": 13070,
+   "name": "Grappling from the apron, kind 2",
+   "path": "shared/apron/grapples/grappling-from-the-apron-kind-2.glb",
+   "samples": 31,
+   "start_vs_stance_cm": 19.6,
+   "start_vs_weak_attempt_cm": 11.5,
+   "end_vs_lockup_actor_cm": 44.2,
+   "end_vs_lockup_receiver_cm": 44.3,
+   "pelvis_y_cm": [
+    90,
+    90
+   ]
+  },
+  {
+   "file": 13071,
+   "name": "Grappled from the apron, kind 2",
+   "path": "shared/apron/grapples/grappled-from-the-apron-kind-2.glb",
+   "samples": 33,
+   "start_vs_stance_cm": 38.2,
+   "start_vs_weak_attempt_cm": 42.7,
+   "end_vs_lockup_actor_cm": 52.4,
+   "end_vs_lockup_receiver_cm": 46.3,
+   "pelvis_y_cm": [
+    90,
+    -8
+   ]
+  },
+  {
+   "file": 13072,
+   "name": "Grappling from the apron, kind 3",
+   "path": "shared/apron/grapples/grappling-from-the-apron-kind-3.glb",
+   "samples": 55,
+   "start_vs_stance_cm": 32.1,
+   "start_vs_weak_attempt_cm": 32.4,
+   "end_vs_lockup_actor_cm": 28.9,
+   "end_vs_lockup_receiver_cm": 24.1,
+   "pelvis_y_cm": [
+    97,
+    90
+   ]
+  },
+  {
+   "file": 13073,
+   "name": "Grappled from the apron, kind 3",
+   "path": "shared/apron/grapples/grappled-from-the-apron-kind-3.glb",
+   "samples": 55,
+   "start_vs_stance_cm": 12.8,
+   "start_vs_weak_attempt_cm": 1.9,
+   "end_vs_lockup_actor_cm": 76.0,
+   "end_vs_lockup_receiver_cm": 72.0,
+   "pelvis_y_cm": [
+    90,
+    -69
+   ]
+  },
+  {
+   "file": 13074,
+   "name": "Grappling from the apron, kind 4",
+   "path": "shared/apron/grapples/grappling-from-the-apron-kind-4.glb",
+   "samples": 27,
+   "start_vs_stance_cm": 22.8,
+   "start_vs_weak_attempt_cm": 13.8,
+   "end_vs_lockup_actor_cm": 11.5,
+   "end_vs_lockup_receiver_cm": 11.0,
+   "pelvis_y_cm": [
+    89,
+    89
+   ]
+  },
+  {
+   "file": 13075,
+   "name": "Grappled from the apron, kind 4",
+   "path": "shared/apron/grapples/grappled-from-the-apron-kind-4.glb",
+   "samples": 27,
+   "start_vs_stance_cm": 13.9,
+   "start_vs_weak_attempt_cm": 3.0,
+   "end_vs_lockup_actor_cm": 56.4,
+   "end_vs_lockup_receiver_cm": 57.6,
+   "pelvis_y_cm": [
+    88,
+    19
+   ]
+  }
+ ],
+ "lockup_location_codes": {
+  "assignments": 12484,
+  "timing_rows_by_code": {
+   "0": 22008
+  }
+ },
+ "outside_substitute": {
+  "wrestlers": 256,
+  "with_slot_287": 256,
+  "slot_287_moves": {
+   "Piledriver 04": 240,
+   "Piledriver 03": 4,
+   "Piledriver 02": 4,
+   "Piledriver 01": 8
+  },
+  "carry_flag_assignments": 104,
+  "carry_flag_by_slot": {
+   "35": 92,
+   "30": 12
+  },
+  "carry_flag_moves": {
+   "Rope Drop Clothesline": 88,
+   "Running Knee Strike": 8,
+   "Somersault Kick": 8
+  }
+ },
+ "reach": {
+  "measured": 280,
+  "skipped": {
+   "no file": 18,
+   "no placement": 1
+  },
+  "fraction_within_m": {
+   "1.0": 0.111,
+   "1.25": 0.268,
+   "1.5": 0.411,
+   "2.0": 0.704,
+   "2.5": 0.882
+  },
+  "median_m": 1.624,
+  "p90_m": 2.58,
+  "max": {
+   "record": 391,
+   "name": "Bulldog",
+   "reach_m": 3.701
+  },
+  "records": [
+   {
+    "record": 234,
+    "name": "Two Handed Choke Lift",
+    "reach_m": 0.653
+   },
+   {
+    "record": 216,
+    "name": "Stalling Piledriver",
+    "reach_m": 0.688
+   },
+   {
+    "record": 2054,
+    "name": "rev 1/1 to Back",
+    "reach_m": 0.711
+   },
+   {
+    "record": 32,
+    "name": "Bearhug",
+    "reach_m": 0.718
+   },
+   {
+    "record": 2093,
+    "name": "Tie Up Knee Strikes",
+    "reach_m": 0.718
+   },
+   {
+    "record": 1084,
+    "name": "Multiple German Suplex",
+    "reach_m": 0.753
+   },
+   {
+    "record": 2062,
+    "name": "Knee Strikes 02",
+    "reach_m": 0.764
+   },
+   {
+    "record": 129,
+    "name": "Headlock",
+    "reach_m": 0.766
+   },
+   {
+    "record": 2058,
+    "name": "rev 1/1 only",
+    "reach_m": 0.778
+   },
+   {
+    "record": 2059,
+    "name": "Knee Strikes 01",
+    "reach_m": 0.787
+   },
+   {
+    "record": 2065,
+    "name": "Knee Strikes 03",
+    "reach_m": 0.787
+   },
+   {
+    "record": 214,
+    "name": "Stalling Brainbuster",
+    "reach_m": 0.801
+   },
+   {
+    "record": 2086,
+    "name": "Stall Suplex",
+    "reach_m": 0.801
+   },
+   {
+    "record": 2056,
+    "name": "rev 1/1 to Back",
+    "reach_m": 0.819
+   },
+   {
+    "record": 34,
+    "name": "rev 1/1 only",
+    "reach_m": 0.831
+   },
+   {
+    "record": 226,
+    "name": "Tiger Driver w/Pin",
+    "reach_m": 0.842
+   },
+   {
+    "record": 2044,
+    "name": "@B @Y((( none ok )))@D",
+    "reach_m": 0.859
+   },
+   {
+    "record": 2047,
+    "name": "rev 1/1 to Back",
+    "reach_m": 0.859
+   },
+   {
+    "record": 1096,
+    "name": "Tazzmission",
+    "reach_m": 0.87
+   },
+   {
+    "record": 2036,
+    "name": "rev 1/1 only",
+    "reach_m": 0.898
+   },
+   {
+    "record": 2068,
+    "name": "rev 1/1 Catch",
+    "reach_m": 0.914
+   },
+   {
+    "record": 168,
+    "name": "Powerbomb Pin 05",
+    "reach_m": 0.915
+   },
+   {
+    "record": 231,
+    "name": "rev 1/1 only",
+    "reach_m": 0.926
+   },
+   {
+    "record": 108,
+    "name": "rev 1/1 only",
+    "reach_m": 0.931
+   },
+   {
+    "record": 156,
+    "name": "rev 1/1 only",
+    "reach_m": 0.931
+   },
+   {
+    "record": 160,
+    "name": "Powerbomb Pin 01",
+    "reach_m": 0.952
+   },
+   {
+    "record": 128,
+    "name": "rev 1/1 only",
+    "reach_m": 0.96
+   },
+   {
+    "record": 2095,
+    "name": "rev 1/1 only",
+    "reach_m": 0.962
+   },
+   {
+    "record": 199,
+    "name": "rev 1/1 only",
+    "reach_m": 0.973
+   },
+   {
+    "record": 213,
+    "name": "rev 1/1 to Back",
+    "reach_m": 0.982
+   },
+   {
+    "record": 2064,
+    "name": "rev 1/1 Catch",
+    "reach_m": 0.997
+   },
+   {
+    "record": 45,
+    "name": "rev 1/1 only",
+    "reach_m": 1.002
+   },
+   {
+    "record": 167,
+    "name": "Powerbomb Pin 04",
+    "reach_m": 1.003
+   },
+   {
+    "record": 2057,
+    "name": "Jawbreaker",
+    "reach_m": 1.02
+   },
+   {
+    "record": 209,
+    "name": "Standing Armbar",
+    "reach_m": 1.027
+   },
+   {
+    "record": 180,
+    "name": "Reverse Armbar",
+    "reach_m": 1.038
+   },
+   {
+    "record": 2028,
+    "name": "Chop Down",
+    "reach_m": 1.074
+   },
+   {
+    "record": 97,
+    "name": "@B @Y((( none ok )))@D",
+    "reach_m": 1.076
+   },
+   {
+    "record": 98,
+    "name": "rev 1/1 only",
+    "reach_m": 1.076
+   },
+   {
+    "record": 240,
+    "name": "Underhook Back Breaker",
+    "reach_m": 1.081
+   },
+   {
+    "record": 125,
+    "name": "rev 1/1 only",
+    "reach_m": 1.083
+   },
+   {
+    "record": 237,
+    "name": "rev 1/1 only",
+    "reach_m": 1.1
+   },
+   {
+    "record": 196,
+    "name": "rev 1/1 only",
+    "reach_m": 1.102
+   },
+   {
+    "record": 219,
+    "name": "rev 1/1 only",
+    "reach_m": 1.102
+   },
+   {
+    "record": 224,
+    "name": "Tiger Driver",
+    "reach_m": 1.103
+   },
+   {
+    "record": 2061,
+    "name": "rev 1/1 Catch",
+    "reach_m": 1.104
+   },
+   {
+    "record": 449,
+    "name": "Rear Naked Choke",
+    "reach_m": 1.107
+   },
+   {
+    "record": 198,
+    "name": "Shoulder Breaker Thrust",
+    "reach_m": 1.111
+   },
+   {
+    "record": 59,
+    "name": "Canadian Back Breaker",
+    "reach_m": 1.112
+   },
+   {
+    "record": 89,
+    "name": "rev 2/2",
+    "reach_m": 1.122
+   },
+   {
+    "record": 2026,
+    "name": "rev 1/1 only",
+    "reach_m": 1.122
+   },
+   {
+    "record": 7,
+    "name": "Double Axe Handle",
+    "reach_m": 1.124
+   },
+   {
+    "record": 2085,
+    "name": "rev 1/1 only",
+    "reach_m": 1.126
+   },
+   {
+    "record": 202,
+    "name": "rev 1/1 only",
+    "reach_m": 1.135
+   },
+   {
+    "record": 414,
+    "name": "Back Drop Pin",
+    "reach_m": 1.138
+   },
+   {
+    "record": 42,
+    "name": "Belly to Belly Suplex 01",
+    "reach_m": 1.139
+   },
+   {
+    "record": 169,
+    "name": "Powerbomb Pin 06",
+    "reach_m": 1.145
+   },
+   {
+    "record": 205,
+    "name": "Snap Powerbomb 03",
+    "reach_m": 1.148
+   },
+   {
+    "record": 2052,
+    "name": "rev 2/2",
+    "reach_m": 1.148
+   },
+   {
+    "record": 2019,
+    "name": "rev 1/1 only",
+    "reach_m": 1.154
+   },
+   {
+    "record": 112,
+    "name": "rev 1/1",
+    "reach_m": 1.154
+   },
+   {
+    "record": 122,
+    "name": "Front Powerslam",
+    "reach_m": 1.165
+   },
+   {
+    "record": 2081,
+    "name": "Shoulder Thrusts",
+    "reach_m": 1.197
+   },
+   {
+    "record": 10,
+    "name": "Elbow to Back of Head",
+    "reach_m": 1.197
+   },
+   {
+    "record": 146,
+    "name": "rev 1/2",
+    "reach_m": 1.203
+   },
+   {
+    "record": 408,
+    "name": "Abdominal Neck Wrench",
+    "reach_m": 1.21
+   },
+   {
+    "record": 385,
+    "name": "Abdominal Stretch",
+    "reach_m": 1.212
+   },
+   {
+    "record": 403,
+    "name": "Sleeper Hold",
+    "reach_m": 1.217
+   },
+   {
+    "record": 93,
+    "name": "Unnamed N0468-1A",
+    "reach_m": 1.217
+   },
+   {
+    "record": 212,
+    "name": "Standing Clothesline",
+    "reach_m": 1.22
+   },
+   {
+    "record": 74,
+    "name": "rev 1/1 only",
+    "reach_m": 1.221
+   },
+   {
+    "record": 2077,
+    "name": "Rib Breaker",
+    "reach_m": 1.24
+   },
+   {
+    "record": 86,
+    "name": "\u8fd4\u3057",
+    "reach_m": 1.24
+   },
+   {
+    "record": 188,
+    "name": "Rope Drop Clothesline",
+    "reach_m": 1.243
+   },
+   {
+    "record": 397,
+    "name": "School Boy",
+    "reach_m": 1.244
+   },
+   {
+    "record": 58,
+    "name": "rev 4/4 GG",
+    "reach_m": 1.252
+   },
+   {
+    "record": 164,
+    "name": "Powerbomb Pin 03",
+    "reach_m": 1.254
+   },
+   {
+    "record": 123,
+    "name": "rev 1/1 only",
+    "reach_m": 1.267
+   },
+   {
+    "record": 6,
+    "name": "Club to Neck",
+    "reach_m": 1.277
+   },
+   {
+    "record": 2071,
+    "name": "rev 1/1 only",
+    "reach_m": 1.278
+   },
+   {
+    "record": 22,
+    "name": "Knee Strike",
+    "reach_m": 1.278
+   },
+   {
+    "record": 2092,
+    "name": "rev 4/4 GG",
+    "reach_m": 1.291
+   },
+   {
+    "record": 451,
+    "name": "Reverse Armbar",
+    "reach_m": 1.317
+   },
+   {
+    "record": 11,
+    "name": "European Uppercut",
+    "reach_m": 1.338
+   },
+   {
+    "record": 64,
+    "name": "rev 3/4 Poison",
+    "reach_m": 1.34
+   },
+   {
+    "record": 2055,
+    "name": "Hip Toss",
+    "reach_m": 1.346
+   },
+   {
+    "record": 18,
+    "name": "Headlock and Punch",
+    "reach_m": 1.352
+   },
+   {
+    "record": 2035,
+    "name": "Falling Neck Breaker",
+    "reach_m": 1.357
+   },
+   {
+    "record": 16,
+    "name": "Head Butt 02",
+    "reach_m": 1.366
+   },
+   {
+    "record": 107,
+    "name": "Falling Neck Breaker",
+    "reach_m": 1.369
+   },
+   {
+    "record": 2079,
+    "name": "rev 1/1 only",
+    "reach_m": 1.373
+   },
+   {
+    "record": 75,
+    "name": "Chokeslam from Hell",
+    "reach_m": 1.377
+   },
+   {
+    "record": 2024,
+    "name": "rev 2/2",
+    "reach_m": 1.378
+   },
+   {
+    "record": 2030,
+    "name": "rev 1/1 to Back",
+    "reach_m": 1.388
+   },
+   {
+    "record": 1088,
+    "name": "Reverse DDT Drop",
+    "reach_m": 1.389
+   },
+   {
+    "record": 1079,
+    "name": "DD DDT",
+    "reach_m": 1.392
+   },
+   {
+    "record": 77,
+    "name": "Chokeslam 01",
+    "reach_m": 1.394
+   },
+   {
+    "record": 126,
+    "name": "Guillotine Choke",
+    "reach_m": 1.397
+   },
+   {
+    "record": 2037,
+    "name": "Falling Powerslam",
+    "reach_m": 1.415
+   },
+   {
+    "record": 116,
+    "name": "Front Face Pancake",
+    "reach_m": 1.418
+   },
+   {
+    "record": 84,
+    "name": "rev 1/1 only",
+    "reach_m": 1.42
+   },
+   {
+    "record": 145,
+    "name": "Manhattan Drop",
+    "reach_m": 1.421
+   },
+   {
+    "record": 35,
+    "name": "Backslide Pin",
+    "reach_m": 1.421
+   },
+   {
+    "record": 166,
+    "name": "rev 4/4 Ori",
+    "reach_m": 1.424
+   },
+   {
+    "record": 443,
+    "name": "Octopus Stretch",
+    "reach_m": 1.434
+   },
+   {
+    "record": 151,
+    "name": "Northern Lights Suplex 01",
+    "reach_m": 1.444
+   },
+   {
+    "record": 392,
+    "name": "Falling Back Drop",
+    "reach_m": 1.445
+   },
+   {
+    "record": 85,
+    "name": "Clinching Slam",
+    "reach_m": 1.461
+   },
+   {
+    "record": 46,
+    "name": "Body Press Drop",
+    "reach_m": 1.464
+   },
+   {
+    "record": 88,
+    "name": "rev 1/2 GG",
+    "reach_m": 1.469
+   },
+   {
+    "record": 230,
+    "name": "Trapping Headbutts",
+    "reach_m": 1.469
+   },
+   {
+    "record": 1087,
+    "name": "Pump Handle Slam",
+    "reach_m": 1.478
+   },
+   {
+    "record": 421,
+    "name": "Dudley Atomic Drop",
+    "reach_m": 1.486
+   },
+   {
+    "record": 1080,
+    "name": "Electric Chair Drop",
+    "reach_m": 1.495
+   },
+   {
+    "record": 396,
+    "name": "Pendulum Back Breaker",
+    "reach_m": 1.5
+   },
+   {
+    "record": 24,
+    "name": "Mini Shin Kicks",
+    "reach_m": 1.501
+   },
+   {
+    "record": 28,
+    "name": "Slap",
+    "reach_m": 1.502
+   },
+   {
+    "record": 1083,
+    "name": "Impaler",
+    "reach_m": 1.503
+   },
+   {
+    "record": 47,
+    "name": "rev 1/2 GG",
+    "reach_m": 1.506
+   },
+   {
+    "record": 142,
+    "name": "rev 2/2 GG",
+    "reach_m": 1.508
+   },
+   {
+    "record": 2053,
+    "name": "Hip Throw",
+    "reach_m": 1.517
+   },
+   {
+    "record": 1100,
+    "name": "Walking Side Slam",
+    "reach_m": 1.526
+   },
+   {
+    "record": 204,
+    "name": "Snap Powerbomb 02",
+    "reach_m": 1.529
+   },
+   {
+    "record": 2018,
+    "name": "Arm Dragon Screw",
+    "reach_m": 1.534
+   },
+   {
+    "record": 401,
+    "name": "Sideslam",
+    "reach_m": 1.535
+   },
+   {
+    "record": 82,
+    "name": "rev 1/1 only",
+    "reach_m": 1.554
+   },
+   {
+    "record": 15,
+    "name": "Head Butt 01",
+    "reach_m": 1.56
+   },
+   {
+    "record": 2,
+    "name": "Chop 01",
+    "reach_m": 1.565
+   },
+   {
+    "record": 1075,
+    "name": "Blue Thunder Pin",
+    "reach_m": 1.565
+   },
+   {
+    "record": 17,
+    "name": "Head Butt 03",
+    "reach_m": 1.569
+   },
+   {
+    "record": 76,
+    "name": "\u8010\u3048\u308b",
+    "reach_m": 1.572
+   },
+   {
+    "record": 1098,
+    "name": "Tiger Suplex '85 Pin",
+    "reach_m": 1.572
+   },
+   {
+    "record": 454,
+    "name": "Reverse DDT 02",
+    "reach_m": 1.577
+   },
+   {
+    "record": 3,
+    "name": "Chop 02",
+    "reach_m": 1.595
+   },
+   {
+    "record": 2025,
+    "name": "Arm Wrench with Hook Kick",
+    "reach_m": 1.604
+   },
+   {
+    "record": 41,
+    "name": "Belly to Back Suplex",
+    "reach_m": 1.606
+   },
+   {
+    "record": 94,
+    "name": "Double Arm DDT",
+    "reach_m": 1.613
+   },
+   {
+    "record": 179,
+    "name": "Powerslam",
+    "reach_m": 1.616
+   },
+   {
+    "record": 137,
+    "name": "rev 1/2",
+    "reach_m": 1.619
+   },
+   {
+    "record": 203,
+    "name": "Snap Powerbomb 01",
+    "reach_m": 1.621
+   },
+   {
+    "record": 2083,
+    "name": "rev 1/1 only",
+    "reach_m": 1.627
+   },
+   {
+    "record": 9,
+    "name": "Elbow Strike",
+    "reach_m": 1.629
+   },
+   {
+    "record": 432,
+    "name": "German Suplex Pin",
+    "reach_m": 1.637
+   },
+   {
+    "record": 448,
+    "name": "Rack Pancake",
+    "reach_m": 1.64
+   },
+   {
+    "record": 2020,
+    "name": "Arm Wrench /Elbow Smash",
+    "reach_m": 1.649
+   },
+   {
+    "record": 406,
+    "name": "Surfboard Stretch",
+    "reach_m": 1.668
+   },
+   {
+    "record": 416,
+    "name": "Back Side Slam",
+    "reach_m": 1.676
+   },
+   {
+    "record": 1090,
+    "name": "Sleeper Drop",
+    "reach_m": 1.685
+   },
+   {
+    "record": 55,
+    "name": "rev 1/4",
+    "reach_m": 1.693
+   },
+   {
+    "record": 21,
+    "name": "Knee Lift",
+    "reach_m": 1.702
+   },
+   {
+    "record": 405,
+    "name": "Spinning Back Drop",
+    "reach_m": 1.71
+   },
+   {
+    "record": 412,
+    "name": "Abdominal Stretch Pin",
+    "reach_m": 1.722
+   },
+   {
+    "record": 418,
+    "name": "Cannon Ball Buster",
+    "reach_m": 1.731
+   },
+   {
+    "record": 5,
+    "name": "Chop 04",
+    "reach_m": 1.737
+   },
+   {
+    "record": 13,
+    "name": "Eye rake",
+    "reach_m": 1.743
+   },
+   {
+    "record": 453,
+    "name": "Reverse DDT 01",
+    "reach_m": 1.744
+   },
+   {
+    "record": 2027,
+    "name": "Back Body Flip",
+    "reach_m": 1.745
+   },
+   {
+    "record": 2067,
+    "name": "Mini Chops",
+    "reach_m": 1.745
+   },
+   {
+    "record": 83,
+    "name": "Climb Up Wheel Kick",
+    "reach_m": 1.747
+   },
+   {
+    "record": 111,
+    "name": "Fisherman DDT",
+    "reach_m": 1.752
+   },
+   {
+    "record": 402,
+    "name": "Side Suplex",
+    "reach_m": 1.753
+   },
+   {
+    "record": 458,
+    "name": "Tiger Suplex Pin",
+    "reach_m": 1.756
+   },
+   {
+    "record": 1086,
+    "name": "Pump Handle Buster",
+    "reach_m": 1.763
+   },
+   {
+    "record": 2070,
+    "name": "Neck Breaker 02",
+    "reach_m": 1.767
+   },
+   {
+    "record": 49,
+    "name": "rev 2/2 HH",
+    "reach_m": 1.777
+   },
+   {
+    "record": 147,
+    "name": "rev 2/2",
+    "reach_m": 1.807
+   },
+   {
+    "record": 92,
+    "name": "Death Valley Driver",
+    "reach_m": 1.811
+   },
+   {
+    "record": 223,
+    "name": "rev 1/1 only",
+    "reach_m": 1.811
+   },
+   {
+    "record": 208,
+    "name": "Spinning Leg Takedown",
+    "reach_m": 1.828
+   },
+   {
+    "record": 2089,
+    "name": "rev 1/4",
+    "reach_m": 1.829
+   },
+   {
+    "record": 236,
+    "name": "T-Bone Suplex 01",
+    "reach_m": 1.854
+   },
+   {
+    "record": 90,
+    "name": "DDT 02",
+    "reach_m": 1.854
+   },
+   {
+    "record": 1081,
+    "name": "Full Nelson Driver",
+    "reach_m": 1.856
+   },
+   {
+    "record": 54,
+    "name": "Brainbuster",
+    "reach_m": 1.858
+   },
+   {
+    "record": 2069,
+    "name": "Neck Breaker 01",
+    "reach_m": 1.866
+   },
+   {
+    "record": 27,
+    "name": "Scoop Slam",
+    "reach_m": 1.872
+   },
+   {
+    "record": 195,
+    "name": "Sambo Suplex",
+    "reach_m": 1.872
+   },
+   {
+    "record": 2043,
+    "name": "Headlock Takedown",
+    "reach_m": 1.875
+   },
+   {
+    "record": 2049,
+    "name": "rev 1/1 only",
+    "reach_m": 1.876
+   },
+   {
+    "record": 201,
+    "name": "Small Package",
+    "reach_m": 1.888
+   },
+   {
+    "record": 66,
+    "name": "Capture Suplex",
+    "reach_m": 1.889
+   },
+   {
+    "record": 25,
+    "name": "Overhand Punch",
+    "reach_m": 1.893
+   },
+   {
+    "record": 181,
+    "name": "rev 1/1 only",
+    "reach_m": 1.907
+   },
+   {
+    "record": 388,
+    "name": "Back Breaker",
+    "reach_m": 1.915
+   },
+   {
+    "record": 53,
+    "name": "Body Press to Front Slam",
+    "reach_m": 1.922
+   },
+   {
+    "record": 100,
+    "name": "Dragon Screw 01",
+    "reach_m": 1.925
+   },
+   {
+    "record": 101,
+    "name": "Dragon Screw 02",
+    "reach_m": 1.925
+   },
+   {
+    "record": 1078,
+    "name": "Cobra Clutch Suplex",
+    "reach_m": 1.934
+   },
+   {
+    "record": 109,
+    "name": "Fireman Carry to Pancake",
+    "reach_m": 1.938
+   },
+   {
+    "record": 80,
+    "name": "Choke Takedown",
+    "reach_m": 1.939
+   },
+   {
+    "record": 221,
+    "name": "Sweep w/Mounted Punching",
+    "reach_m": 1.944
+   },
+   {
+    "record": 393,
+    "name": "Forearm Smash",
+    "reach_m": 1.962
+   },
+   {
+    "record": 200,
+    "name": "Sidewalk Slam",
+    "reach_m": 1.97
+   },
+   {
+    "record": 62,
+    "name": "rev 2/4 Rana",
+    "reach_m": 1.971
+   },
+   {
+    "record": 424,
+    "name": "Full Nelson Slam",
+    "reach_m": 1.971
+   },
+   {
+    "record": 134,
+    "name": "Hopping Sunset Flip Pin",
+    "reach_m": 1.977
+   },
+   {
+    "record": 39,
+    "name": "\u8fd4\u3057",
+    "reach_m": 1.99
+   },
+   {
+    "record": 132,
+    "name": "Hopping Rolling Pin",
+    "reach_m": 2.031
+   },
+   {
+    "record": 2050,
+    "name": "Head Scissor Takedown 02",
+    "reach_m": 2.047
+   },
+   {
+    "record": 2078,
+    "name": "Russian Leg Sweep",
+    "reach_m": 2.049
+   },
+   {
+    "record": 2080,
+    "name": "Shoulder Breaker",
+    "reach_m": 2.053
+   },
+   {
+    "record": 183,
+    "name": "Rolling Leg Lock",
+    "reach_m": 2.061
+   },
+   {
+    "record": 1089,
+    "name": "Reverse Tazzplex",
+    "reach_m": 2.074
+   },
+   {
+    "record": 114,
+    "name": "Fisherman Suplex",
+    "reach_m": 2.075
+   },
+   {
+    "record": 104,
+    "name": "Fallaway Slam",
+    "reach_m": 2.08
+   },
+   {
+    "record": 2040,
+    "name": "rev 1/1 only",
+    "reach_m": 2.082
+   },
+   {
+    "record": 225,
+    "name": "rev 1/1 only",
+    "reach_m": 2.083
+   },
+   {
+    "record": 37,
+    "name": "rev 1/1 only",
+    "reach_m": 2.088
+   },
+   {
+    "record": 445,
+    "name": "Pump Handle Suplex",
+    "reach_m": 2.09
+   },
+   {
+    "record": 395,
+    "name": "Multiple Headbutts",
+    "reach_m": 2.092
+   },
+   {
+    "record": 2031,
+    "name": "Drop Suplex 01",
+    "reach_m": 2.096
+   },
+   {
+    "record": 2034,
+    "name": "Fallaway Slam",
+    "reach_m": 2.11
+   },
+   {
+    "record": 136,
+    "name": "Hurracanrana Pin",
+    "reach_m": 2.117
+   },
+   {
+    "record": 12,
+    "name": "European Uppercut Spin",
+    "reach_m": 2.125
+   },
+   {
+    "record": 150,
+    "name": "Military Press",
+    "reach_m": 2.129
+   },
+   {
+    "record": 140,
+    "name": "Judo Front Slam",
+    "reach_m": 2.133
+   },
+   {
+    "record": 69,
+    "name": "rev 1/1 only",
+    "reach_m": 2.137
+   },
+   {
+    "record": 190,
+    "name": "Running Knee Strike",
+    "reach_m": 2.14
+   },
+   {
+    "record": 14,
+    "name": "Fireman carry",
+    "reach_m": 2.141
+   },
+   {
+    "record": 44,
+    "name": "Belly to Belly Suplex 02",
+    "reach_m": 2.147
+   },
+   {
+    "record": 61,
+    "name": "rev 1/4",
+    "reach_m": 2.153
+   },
+   {
+    "record": 157,
+    "name": "Northern Lights Suplex 02",
+    "reach_m": 2.153
+   },
+   {
+    "record": 143,
+    "name": "Knee Smash",
+    "reach_m": 2.155
+   },
+   {
+    "record": 117,
+    "name": "rev 1/1 only",
+    "reach_m": 2.172
+   },
+   {
+    "record": 2073,
+    "name": "rev 1/1 only",
+    "reach_m": 2.182
+   },
+   {
+    "record": 1,
+    "name": "Arm Drag",
+    "reach_m": 2.19
+   },
+   {
+    "record": 1082,
+    "name": "Full Nelson Face Drop",
+    "reach_m": 2.192
+   },
+   {
+    "record": 29,
+    "name": "Snapmare",
+    "reach_m": 2.199
+   },
+   {
+    "record": 399,
+    "name": "Shin Breaker 01",
+    "reach_m": 2.221
+   },
+   {
+    "record": 124,
+    "name": "Giant Headbutt",
+    "reach_m": 2.25
+   },
+   {
+    "record": 455,
+    "name": "Reverse Suplex",
+    "reach_m": 2.257
+   },
+   {
+    "record": 2074,
+    "name": "Piledriver 02",
+    "reach_m": 2.269
+   },
+   {
+    "record": 193,
+    "name": "rev 2/2",
+    "reach_m": 2.279
+   },
+   {
+    "record": 2075,
+    "name": "Piledriver 03",
+    "reach_m": 2.287
+   },
+   {
+    "record": 417,
+    "name": "Big Clothesline",
+    "reach_m": 2.321
+   },
+   {
+    "record": 131,
+    "name": "rev 1/1 only",
+    "reach_m": 2.325
+   },
+   {
+    "record": 182,
+    "name": "Reverse Suplex",
+    "reach_m": 2.348
+   },
+   {
+    "record": 57,
+    "name": "rev 3/4",
+    "reach_m": 2.38
+   },
+   {
+    "record": 389,
+    "name": "Back Drop",
+    "reach_m": 2.397
+   },
+   {
+    "record": 2091,
+    "name": "rev 3/4",
+    "reach_m": 2.405
+   },
+   {
+    "record": 2048,
+    "name": "Head Scissor Takedown 01",
+    "reach_m": 2.412
+   },
+   {
+    "record": 43,
+    "name": "rev 1/1 only",
+    "reach_m": 2.413
+   },
+   {
+    "record": 437,
+    "name": "Jumping Armbar",
+    "reach_m": 2.437
+   },
+   {
+    "record": 72,
+    "name": "Chicken Wing Suplex Pin",
+    "reach_m": 2.459
+   },
+   {
+    "record": 2084,
+    "name": "Snap Suplex",
+    "reach_m": 2.475
+   },
+   {
+    "record": 218,
+    "name": "Strong Sambo Suplex",
+    "reach_m": 2.477
+   },
+   {
+    "record": 95,
+    "name": "rev 1/1 only",
+    "reach_m": 2.491
+   },
+   {
+    "record": 1091,
+    "name": "Spinning Hurracanrana Pin",
+    "reach_m": 2.533
+   },
+   {
+    "record": 87,
+    "name": "DDT 01",
+    "reach_m": 2.535
+   },
+   {
+    "record": 141,
+    "name": "rev 1/2",
+    "reach_m": 2.546
+   },
+   {
+    "record": 394,
+    "name": "Jumping Heel Kick",
+    "reach_m": 2.547
+   },
+   {
+    "record": 2042,
+    "name": "Gordbuster 02",
+    "reach_m": 2.579
+   },
+   {
+    "record": 2039,
+    "name": "Gordbuster 01",
+    "reach_m": 2.584
+   },
+   {
+    "record": 2051,
+    "name": "rev 1/2",
+    "reach_m": 2.63
+   },
+   {
+    "record": 428,
+    "name": "German Suplex 01",
+    "reach_m": 2.647
+   },
+   {
+    "record": 390,
+    "name": "Back Rake",
+    "reach_m": 2.68
+   },
+   {
+    "record": 211,
+    "name": "rev 1/1 only",
+    "reach_m": 2.687
+   },
+   {
+    "record": 434,
+    "name": "German Suplex/Roll Pin",
+    "reach_m": 2.694
+   },
+   {
+    "record": 206,
+    "name": "Somersault Kick",
+    "reach_m": 2.706
+   },
+   {
+    "record": 2076,
+    "name": "Piledriver 04",
+    "reach_m": 2.726
+   },
+   {
+    "record": 2072,
+    "name": "Piledriver 01",
+    "reach_m": 2.727
+   },
+   {
+    "record": 241,
+    "name": "Underhook BTB Suplex 01",
+    "reach_m": 2.731
+   },
+   {
+    "record": 387,
+    "name": "Atomic Drop",
+    "reach_m": 2.754
+   },
+   {
+    "record": 138,
+    "name": "rev 2/2",
+    "reach_m": 2.756
+   },
+   {
+    "record": 38,
+    "name": "Belly to Back Flip Suplex",
+    "reach_m": 2.76
+   },
+   {
+    "record": 2088,
+    "name": "Suplex",
+    "reach_m": 2.784
+   },
+   {
+    "record": 1095,
+    "name": "Stalling German Suplex",
+    "reach_m": 2.789
+   },
+   {
+    "record": 91,
+    "name": "DDT 03",
+    "reach_m": 2.818
+   },
+   {
+    "record": 439,
+    "name": "Jumping HH Pin",
+    "reach_m": 2.837
+   },
+   {
+    "record": 56,
+    "name": "rev 2/4",
+    "reach_m": 2.849
+   },
+   {
+    "record": 194,
+    "name": "Running Powerbomb Pin",
+    "reach_m": 2.849
+   },
+   {
+    "record": 456,
+    "name": "Rolling Crutch Pin",
+    "reach_m": 2.934
+   },
+   {
+    "record": 242,
+    "name": "Underhook BTB Suplex 02",
+    "reach_m": 2.946
+   },
+   {
+    "record": 2021,
+    "name": "rev 1/2",
+    "reach_m": 3.023
+   },
+   {
+    "record": 2090,
+    "name": "rev 2/4",
+    "reach_m": 3.051
+   },
+   {
+    "record": 192,
+    "name": "rev 1/2",
+    "reach_m": 3.081
+   },
+   {
+    "record": 2096,
+    "name": "Underhook Suplex /Knee",
+    "reach_m": 3.121
+   },
+   {
+    "record": 2033,
+    "name": "Double Underhook Suplex",
+    "reach_m": 3.121
+   },
+   {
+    "record": 65,
+    "name": "rev 4/4 Whip",
+    "reach_m": 3.131
+   },
+   {
+    "record": 391,
+    "name": "Bulldog",
+    "reach_m": 3.701
+   }
+  ]
+ }
+}
