@@ -194,6 +194,7 @@ export class StrikePreview {
       standingUpdate:w=>this.timers.standingUpdate(w),
       startPositionalStun:w=>this.timers.startStun(w,{type:2}),
       startWallCrashStun:w=>this.timers.startStun(w,{type:4}),
+      healthRatio:w=>this.condition.healthRatio(w),
       positionalStunRemaining:w=>this.timers.snapshot(w).stun,
       missingPosition:(w,gap)=>this.stop(w,`Missing ${gap}`),
     });

@@ -138,6 +138,11 @@ export class CombatCondition {
     return { health: state.health, spirit: spirit.spirit, special: spirit.special };
   }
 
+  healthRatio(w: Wrestler): number {
+    const { health, maxHealth } = this.for(w);
+    return health / maxHealth;
+  }
+
   injury(w: Wrestler): { readonly limb: number | null; readonly stamina: number } {
     const state = this.for(w);
     if (state.heldLimb === null) return { limb: null, stamina: INITIAL_JOINT_STAMINA };

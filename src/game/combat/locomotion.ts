@@ -50,6 +50,7 @@ export interface LocomotionOptions {
   readonly standingUpdate?: (wrestler: Wrestler, match: Match) => void;
   readonly startPositionalStun?: (wrestler: Wrestler) => void;
   readonly startWallCrashStun?: (wrestler: Wrestler) => void;
+  readonly healthRatio?: (wrestler: Wrestler) => number;
   readonly positionalStunRemaining?: (wrestler: Wrestler) => number;
   readonly missingPosition?: (wrestler: Wrestler, gap: string) => void;
 }
@@ -938,15 +939,14 @@ export class Locomotion {
     return true;
   }
 
-  // UNVERIFIED: apron-lockup-m9-packet §8.9 and REVERSALS §7.3. A single
-  // decision update follows impact. Only a fresh reversal press can roll.
+  // SC-D3b: One combat RNG sample per brick impact, including zero and full health.
   private wallCrash(w: Wrestler, match: Match): void {
     const b = this.body(w);
     if (w.step === WALL_CRASH_DECISION) {
-      const whip = this.whips.get(w);
-      const success = whip && Boolean(w.pad.pressed & REVERSAL_BUTTON_MASK) && this.rollWhipCounter(w, match, whip);
+      const healthRatio = this.options.healthRatio?.(w) ?? 1;
+      const stayUp = match.rng.nextUint32() / 0x100000000 < healthRatio;
       const endpoint = b.pelvis;
-      this.continuePlayback(w, success ? 12003 : 12603);
+      this.continuePlayback(w, stayUp ? 12003 : 12603);
       b.rebasePelvis(endpoint);
       match.setState(w, STATE.WHIPPED_WALL_CRASH, WALL_CRASH_RECOVERY);
       return;
