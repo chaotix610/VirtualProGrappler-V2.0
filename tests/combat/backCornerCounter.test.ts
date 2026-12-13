@@ -63,9 +63,11 @@ function setup({ actorId = 0, targetId = 1, heading = 0, separation = 145, giant
   const [actor, target] = reversedIndices ? [order[1],order[0]] : order;
   preview.motion.initializeFocus(match);
   const tick = (updates = 1) => { for (let i = 0; i < updates; i++) match.update(); };
-  const tap = (index: number, key: VirtualInput) => {
-    pads[index].setInput(key, true);
-    pads[index].setInput(key, false);
+  const tap = (index: number, ...keys: VirtualInput[]) => {
+    for (const key of keys) {
+      pads[index].setInput(key, true);
+      pads[index].setInput(key, false);
+    }
     tick();
   };
   const enter = (bits: Partial<HoldBits> = {}) => {
@@ -78,7 +80,7 @@ function setup({ actorId = 0, targetId = 1, heading = 0, separation = 145, giant
 
 type Harness = ReturnType<typeof setup>;
 const file = (w: Wrestler) => w.body!.animation!.clip.file;
-function assertPair(h: Harness, states: number[], files: number[]) {
+function assertPair(h: Harness, states: readonly number[], files: readonly number[]) {
   expect([h.actor.state,h.target.state]).toEqual(states);
   expect([file(h.actor),file(h.target)]).toEqual(files);
 }
@@ -99,8 +101,8 @@ function until(h: Harness, ready: () => boolean, limit: number) {
   for (let i=0; i<limit && !ready(); i++) h.tick();
   expect(ready(), `tick ${h.match.tick}, states ${h.actor.state}/${h.target.state}, files ${file(h.actor)}/${file(h.target)}`).toBe(true);
 }
-async function pick(h: Harness, key: "a" | "b") {
-  h.tap(0,key);
+async function pick(h: Harness, key: "a" | "b", ...options: VirtualInput[]) {
+  h.tap(0,key,...options);
   expect(h.preview.loadingMove).toBe(true);
   await vi.waitFor(() => expect(h.preview.loadingMove).toBe(false));
   h.tick();
@@ -158,6 +160,57 @@ function keepRearFacing(h: Harness) {
   focus.body!.animation=new AnimationPlayer(clips.get(11737),true,false);
   body.focus=focus;
 }
+
+describe.each([
+  { label: "front", back: false, position: null, loop: [11905,11906], whip: [11981,11982], cornerHang: true },
+  { label: "back", back: true, position: null, loop: [11909,11910], whip: null, cornerHang: false },
+  { label: "front corner", back: false, position: [24,7], loop: [11913,11914], whip: [11991,11992], cornerHang: false },
+  { label: "rope lean", back: false, position: [23,7], loop: [11913,11914], whip: null, cornerHang: false },
+  { label: "back corner", back: true, position: [24,8], loop: [11917,11918], whip: null, cornerHang: false },
+] as const)("BH-D2 $label lock-up options", ({back, position, loop, whip, cornerHang}) => {
+  it.each(["cDown","l","cUp","cRight"] as const)("picks %s only when its route exists", key => {
+    const h = setup();
+    if (position) {
+      stageCorner(h,position[0],position[1]);
+      h.tap(0,"a");
+      until(h,()=>h.actor.state===81,13);
+      h.tick(6);
+    } else {
+      h.enter({back});
+    }
+    const pair = h.actor.engagement!;
+    expect(pair.hold).toMatchObject({back,turnbuckle:position!==null});
+    expect(pair.corner).toBe(position?.[0]===24 ? 0 : null);
+    assertPair(h,[81,82],loop);
+    expect(pair.pickTimer).toBe(150);
+
+    h.tap(0,key);
+
+    if (key === "cDown" && whip) {
+      assertPair(h,[11,12],whip);
+    } else if (key === "l" && cornerHang) {
+      assertPair(h,[62,63],[12074,12075]);
+    } else {
+      assertPair(h,[81,82],loop);
+      expect(h.actor.engagement).toBe(pair);
+      expect(pair.pickTimer).toBe(149);
+    }
+    expect(h.preview.handoff).toBeNull();
+    expect(h.preview.namedGap()).toBeNull();
+  });
+});
+
+it.each([
+  ["front","cUp","a",1], ["front","cRight","b",5], ["back","cDown","a",73],
+] as const)("BH-D2 %s lock-up skips %s and picks %s", async (hold,option,button,slot) => {
+  const h = setup();
+  const pair = h.enter({back:hold==="back"});
+  await pick(h,button,option);
+  expect([h.actor.state,h.target.state]).toEqual([85,86]);
+  expect(pair.move?.move.slot).toBe(slot);
+  expect(h.preview.handoff).toBeNull();
+  expect(h.preview.namedGap()).toBeNull();
+});
 
 describe("Package I rear lock-up", () => {
   it.each(headings)("uses the real grab, six-update positioning and re-based release at heading %i", heading => {
@@ -221,7 +274,7 @@ describe("Package I rear lock-up", () => {
     assertPlacement(h.actor,h.target,0,39,0,true);
   });
 
-  it("keeps rear options explicit and ignores L", () => {
+  it("ignores rear options and L while the pick timer counts down", () => {
     for (const key of ["cDown","cUp"] as const) {
       const h = setup();
       const pair = h.enter({back:true});
@@ -229,7 +282,9 @@ describe("Package I rear lock-up", () => {
       expect(pair.pickTimer).toBe(149);
       expect(h.preview.handoff).toBeNull();
       h.tap(0,key);
-      expect(h.preview.handoffReason).toBe("Missing lock-up option");
+      expect(pair.pickTimer).toBe(148);
+      expect(h.preview.handoff).toBeNull();
+      expect(h.preview.namedGap()).toBeNull();
       assertPair(h,[81,82],[11909,11910]);
     }
   });
@@ -278,18 +333,10 @@ describe("Package I corner lock-ups", () => {
       }
     });
 
-  it("rejects perched targets and keeps all four corner options as gaps", () => {
+  it("rejects perched targets for a lock-up", () => {
     const perched = setup({ separation: 30 });
     perched.target.body!.loc.bits = LOCATION.TURNBUCKLE;
     expect(grabContacts(perched.actor,[perched.target])).toEqual([]);
-    for (const back of [false,true]) for (const key of ["cDown","l","cUp","cRight"] as const) {
-      const h = setup();
-      h.target.body!.yaw = back ? 0 : 180;
-      h.enter({turnbuckle:true,back});
-      h.tap(0,key);
-      expect(h.preview.handoffReason).toBe("Missing lock-up option");
-      expect(h.actor.engagement?.kind).toBe("lockup");
-    }
   });
 
   it.each(headings)("uses the same front and back corner move placement at heading %i", async heading => {
