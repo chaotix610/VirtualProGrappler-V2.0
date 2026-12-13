@@ -1,5 +1,8 @@
 # Transition protection audit
 
+**Integrated 2026-12-13** as `6ecf962a` (merged `1f56d39f`). Phase table, replay audit and gate:
+[integration report](transition-protection/integration-report.md).
+
 Audited **2026-12-13** on `b1b0136e` (code reading of the target filters). On
 2026-12-13 the user required that "a character [cannot] be attacked while in
 the middle of a transition where you can do nothing", such as getting up from

@@ -66,8 +66,13 @@ interpretation is marked `UNVERIFIED`.
 lock-up instead of ending Production Singles matches. The gate is
 **1,299/1,299 Vitest tests in 70 files**, **24/24** production and **53/53**
 development combat Chromium/WebGL cases.
-- **In integration:** [transition protection](combat/TRANSITION-PROTECTION-AUDIT.md)
-  and [surface collision types](combat/SURFACE-COLLISION-SPEC.md), both
+- **Integrated:** [transition protection](combat/TRANSITION-PROTECTION-AUDIT.md),
+  merged as `1f56d39f` ([§46](combat/IMPLEMENTATION-DECISIONS.md#46-transition-protection-integrated--2026-12-13)).
+  Wrestlers getting up, rolling, returning to stance, in transit, or entering
+  or leaving the ropes, corner or a stun recovery can no longer be attacked.
+  The gate is now **1,338/1,338 Vitest**, **24/24** production and **54/54**
+  development combat Chromium/WebGL.
+- **In integration:** [surface collision types](combat/SURFACE-COLLISION-SPEC.md),
   user-approved.
 - **New:** the engine's interactive [state map](combat/state-diagram.html).
 
@@ -381,10 +386,10 @@ TypeScript integration. Use an assigned Blender-enabled model for the remaining
 animation evidence.
 
 1. **Keep the combined Wave 4 + Wave 5 gate green.** Maintain the current
-   counts in [validation](#validation-and-session-notes) (**1,299** Vitest
+   counts in [validation](#validation-and-session-notes) (**1,338** Vitest
    tests across 70 files including 110 full 3,600-update M10-08 replays and
    529 directed roster certificates, **24/24** production Chromium cases, and
-   **53/53** development combat Chromium cases). Preserve strict
+   **54/54** development combat Chromium cases). Preserve strict
    missing-placement checks, zero forbidden `src/game/combat/` imports, zero
    `grappleResources.ts` production callers, zero `legacy/aki_man_2x.glb`
    runtime refs, and the lazy production entry graph.
@@ -401,8 +406,9 @@ animation evidence.
    ([§44](combat/IMPLEMENTATION-DECISIONS.md#44-front-c-up-rope-throw-out-and-roll-in-and-floor-lock-up-scoping--2026-12-13)).
    Floor lock-ups (FL-D1..D6) and the style-4 flurry reversal are integrated
    ([§45](combat/IMPLEMENTATION-DECISIONS.md#45-floor-lock-ups-flurry-code-5-and-the-transition-surface-and-state-map-specs--2026-12-13)).
-   **Transition protection (TP-D1..D3) and surface collision types
-   (SC-D1..D4) are approved and in integration**, in that order. Next, review the `11945–11950` crouched tie-up chain into
+   Transition protection (TP-D1..D3) is integrated
+   ([§46](combat/IMPLEMENTATION-DECISIONS.md#46-transition-protection-integrated--2026-12-13)).
+   **Surface collision types (SC-D1..D4) are approved and in integration.** Next, review the `11945–11950` crouched tie-up chain into
    `15456–15459` and the mid-rope (rope-lean) whip launch.
    Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
    kinds `2/4/6`, post crash `22`, lock-up spins (`kinds 5/6/13`), `dazedCounter`
@@ -687,6 +693,21 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**Transition protection (TP), 2026-12-13**, `6ecf962a` (merged `1f56d39f`).
+Worker gate:
+- typecheck clean; focused Vitest 505/505; **1,338/1,338 Vitest in 70 files**;
+  temporary Vite build;
+- **54/54 development** and **24/24 production** Chromium, run sequentially;
+- static audit clean.
+
+All 529 Singles certificates are byte-identical. All 110 M10-08 traces
+changed, as expected now that the CPU no longer attacks protected phases, and
+each candidate passes its deterministic rerun. One new legitimate count-out
+appears. The coordinator re-ran typecheck and 190 focused tests after the
+merge.
+[Integration report](combat/transition-protection/integration-report.md) ·
+[§46](combat/IMPLEMENTATION-DECISIONS.md#46-transition-protection-integrated--2026-12-13)
 
 **Floor lock-ups (FL) and flurry (FX), 2026-12-13**, merged as `b1b0136e` / `ea1e431f`.
 Worker gates:

@@ -2261,3 +2261,47 @@ Branch `chaotix610/Coordination-of-Continued-Combat-System-Implementation`.
 **Next.** Merge and verify TP, then SC. Then the mid-rope whip launch and the
 `11945–11950` tie-up chain evidence.
 [Next work in order](../HANDOFF.md#next-work-in-order)
+
+## 46. Transition protection integrated — 2026-12-13
+
+`6ecf962a` (merged `1f56d39f`).
+[Audit](TRANSITION-PROTECTION-AUDIT.md) ·
+[Integration report](transition-protection/integration-report.md)
+
+- **Predicate.** `inTransition(w)` in `src/game/combat/transitions.ts` is
+  shared by:
+  - strike contact, grab contacts and revalidation;
+  - mat attack entry;
+  - turnbuckle and apron dives, which also re-check before contact;
+  - apron strikes;
+  - CPU target facts and legal actions.
+- **Protected:** `79`, `153`, `48`, `52`, `110`, `111`, `155`, `112`; climb `10`
+  except the perch step; step 1 of `50/51`; the `23`/`24` entry and exit clips
+  (`12147`/`12149`; `12052`, non-looping `12057`, `12058`/`12059`).
+- **Attackable:** the dazed loops, re-hits, hit reactions `45`/`53`, and lying
+  `49`.
+- **Parry 180 → Punch 188.** The authored link holds its committed recipient
+  in the waiting step (two extra updates past timer expiry in the real-clip
+  fixture; contact at frame 17). A forced miss releases into protected step 1.
+- **Determinism.** No new RNG draws. All 529 Singles certificates are
+  byte-identical. All 110 M10-08 traces changed and pass deterministic reruns.
+  The first differences across the 55 matchups:
+
+  | First difference | Matchups |
+  |---|---:|
+  | get-up | 50 |
+  | doubled-over recovery | 3 |
+  | rope impact | 1 |
+  | stance recovery | 1 |
+
+  One new legitimate CPU count-out happens at update 2,453 (seed
+  2^64 − 1, Normal vs the scripted human).
+- **Gate.** Focused 505/505; **1,338/1,338 Vitest in 70 files**; temporary
+  Vite build; **54/54 development** and **24/24 production** Chromium,
+  sequential; static audit clean. The coordinator re-ran typecheck and 190
+  focused tests on the merge.
+- The whip-to-corner follow-up comes with the surface collision slice
+  (SC-D2).
+
+**Next.** Integrate surface collision types (SC-D1..D4).
+[Next work in order](../HANDOFF.md#next-work-in-order)

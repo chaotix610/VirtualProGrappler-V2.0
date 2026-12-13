@@ -235,9 +235,9 @@ The repeatable combat sandbox, P1–P4 local multiplayer, **Match Dev Tool (Aust
 
 ## Follow-up backlog (post A–J, Skinned Renderer, MP & Match Dev Tool)
 
-1. Preserve the combined regression gate (**1,299** Vitest / **24** production
-   Chromium / **53** development combat Chromium, last verified 2026-12-13 at
-   FX merge `ea1e431f`; RT merge `77733c01`, BH-D2 `d7ddfd6d` / merge `f80d18cf`, BLEND-D9-D3 `fb6184d8` and the
+1. Preserve the combined regression gate (**1,338** Vitest / **24** production
+   Chromium / **54** development combat Chromium, last verified 2026-12-13 at
+   TP merge `1f56d39f`; FX merge `ea1e431f`, RT merge `77733c01`, BH-D2 `d7ddfd6d` / merge `f80d18cf`, BLEND-D9-D3 `fb6184d8` and the
    Wave 4 + Wave 5 merge `95fe2acb` before that).
    [Current gate](HANDOFF.md#validation-and-session-notes)
 2. Specify Championship, Survival, full S5 progression/unlockables and
