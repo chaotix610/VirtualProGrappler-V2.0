@@ -45,6 +45,16 @@ gate is **1,236/1,236 Vitest tests in 70 files**, **24/24** production and
 **49/49** development combat Chromium/WebGL cases.
 [BH-D2 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#43-back-hold-options-and-bh-d2-lock-up-option-eligibility--2026-12-12)
 
+**Front `C-Up` rope throw-out is merged as `77733c01` (2026-12-13).** From a
+front lock-up with his back to the ropes, the attacker throws the defender out
+of the ring (`11995/11996`). The roll-in (`11997/11998`) is built and becomes
+reachable once floor lock-ups land. The gate is **1,270/1,270 Vitest tests in
+70 files**, **24/24** production and **51/51** development combat
+Chromium/WebGL cases. The floor lock-up slice was scoped and approved
+([packet](animations/floor-lockup-packet.md)). It also fixes a live defect: any
+floor grab currently ends Production Singles matches.
+[RT checkpoint](combat/IMPLEMENTATION-DECISIONS.md#44-front-c-up-rope-throw-out-and-roll-in-and-floor-lock-up-scoping--2026-12-13)
+
 The Wave 3 baseline was **1,052 passing unit tests in 61 files** on 2026-11-29.
 **Packages A, B, C, D, E, G, H (Increments 1 & 2),
 I and J**, the **Skinned-Mesh Combat Renderer & AKI Man Austin-rig rebuild**,
@@ -351,10 +361,10 @@ TypeScript integration. Use an assigned Blender-enabled model for the remaining
 animation evidence.
 
 1. **Keep the combined Wave 4 + Wave 5 gate green.** Maintain the current
-   counts in [validation](#validation-and-session-notes) (**1,236** Vitest
+   counts in [validation](#validation-and-session-notes) (**1,270** Vitest
    tests across 70 files including 110 full 3,600-update M10-08 replays and
    529 directed roster certificates, **24/24** production Chromium cases, and
-   **49/49** development combat Chromium cases). Preserve strict
+   **51/51** development combat Chromium cases). Preserve strict
    missing-placement checks, zero forbidden `src/game/combat/` imports, zero
    `grappleResources.ts` production callers, zero `legacy/aki_man_2x.glb`
    runtime refs, and the lazy production entry graph.
@@ -367,8 +377,11 @@ animation evidence.
    The rear-corner whip is resolved: there is no whip from behind, and the
    back options are multi-man
    ([§43](combat/IMPLEMENTATION-DECISIONS.md#43-back-hold-options-and-bh-d2-lock-up-option-eligibility--2026-12-12)).
-   Finish the front `C-Up` throw-out/roll-in integration
-   ([packet](animations/rope-throw-roll-in-packet.md)). Next, review the style-4
+   The front `C-Up` throw-out is integrated
+   ([§44](combat/IMPLEMENTATION-DECISIONS.md#44-front-c-up-rope-throw-out-and-roll-in-and-floor-lock-up-scoping--2026-12-13)).
+   **Floor lock-ups (FL-D1..D6) are approved and in integration**
+   ([packet](animations/floor-lockup-packet.md)). They fix the floor-grab match
+   interruption and make the roll-in reachable. Next, review the style-4
    flurry `t0=5` contract, starting from the `11945–11950` crouched tie-up chain
    into `15456–15459`, and the mid-rope (rope-lean) whip launch.
    Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
@@ -464,6 +477,14 @@ damage/chance tables. The dazed 500/200/300 row and type-7 quick-recovery
 probability remain approved provisional decisions.
 
 ## Current work and delegation
+
+**Front `C-Up` and floor lock-ups (2026-12-13).** The Codex worker built the
+throw-out and roll-in (`b2977934`, then `93e6552e` restoring the normal
+lying-entry roll), merged as `77733c01`. Its three full production runs each
+timed out once in the count-out journey. The coordinator traced that to the
+test's race with the CPU under load: one fresh run passed 24/24 on the
+baseline build and one on the merged build. Floor lock-ups (FL-D1..D6) went
+to the same worker.
 
 **Lock-up options (2026-12-12).** Claude Opus 5.5 delivered the back-hold
 option packet (`a62cb485`, `b732870b`) and the front `C-Up` rope packet
@@ -640,6 +661,18 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**Front `C-Up` (RT), 2026-12-13**, merged as `77733c01`
+(`b2977934` + `93e6552e`). Typecheck (`0` errors), **1,270/1,270 Vitest tests
+in 70 files** (110 M10-08 traces hash-identical to `f80d18cf`, 529 Singles
+certificates), temporary Vite build. On the merged tree the coordinator ran
+**24/24 production** Chromium/WebGL cases (5.4m, from `/tmp/vpg-coord-rt-build`;
+the pre-RT baseline was also 24/24) and **51/51 development combat** cases
+(9.3m), both with zero retries. The worker's full production runs under
+concurrent load timed out once each in the `leaveRing` count-out journey,
+where the CPU catches P1 before the ropes. That is a known load-sensitive race
+in the test.
+[RT details](combat/IMPLEMENTATION-DECISIONS.md#44-front-c-up-rope-throw-out-and-roll-in-and-floor-lock-up-scoping--2026-12-13)
 
 **BH-D2, 2026-12-12**, at `d7ddfd6d` (merged as `f80d18cf`). Typecheck
 (`0` errors), **1,236/1,236 Vitest tests in 70 files** (`201.37s`, including

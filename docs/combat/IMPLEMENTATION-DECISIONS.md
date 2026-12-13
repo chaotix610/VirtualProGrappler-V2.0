@@ -2133,3 +2133,66 @@ static audit (412 imports in 62 `src/game` files) was clean. On merge
 **Next.** Integrate front `C-Up` (RT-D1..D5), then review the style-4 flurry
 `t0=5` evidence and the mid-rope whip launch.
 [Next work in order](../HANDOFF.md#next-work-in-order)
+
+## 44. Front C-Up rope throw-out and roll-in, and floor lock-up scoping — 2026-12-13
+
+Branch `chaotix610/Coordination-of-Continued-Combat-System-Implementation`.
+[Rope packet](../animations/rope-throw-roll-in-packet.md) ·
+[Floor packet](../animations/floor-lockup-packet.md)
+
+- **Integration.** The Codex gpt-6.2-sol worker committed `b2977934` (RT) and
+  `93e6552e` (fix), merged as `77733c01`.
+  - **Eligibility.** Front `C-Up` is eligible when a rope side (throw-out) or
+    the skirt (roll-in) lies behind the attacker within ±45°, the D-pad points
+    toward it, and the attacker's pelvis is 0.30–0.60 m inside the rope line
+    or 0.40–0.90 m outside the skirt. A lateral guard of ±200 cm is marked
+    `UNVERIFIED`. The check lives in the shared `lockupOptionAvailable` and
+    `PositionPairs.ropeThrowWall`.
+  - **Anchoring and playback.** The pair is anchored perpendicular to that
+    side, at 0.50 m inside the rope line or 0.65 m outside the skirt. It plays
+    `11995/11996` or `11997/11998` inside a non-picking `81/82` option step:
+    no picks, timers or reversal rolls, and no RNG draws.
+  - **Endings.** The actor ends in `48` turned 180°. The receiver ends in `49`
+    on `12520`, turned −100° on the floor (throw-out) or −71° in the ring
+    (roll-in). Both carry their committed world pelvis across the handoff.
+    The receiver's landing takes the ordinary single type-7 lying-entry roll
+    (`93e6552e` removed an unrequested bypass).
+  - **Data and CPU.** `11995–11998` are mapped with placement `likely`. The CPU
+    never advertises `C-Up`.
+  - **Reachability.** The roll-in is exercised through staged floor holds and
+    becomes reachable once floor lock-ups exist.
+- **Measured.** Seams are 0.000 cm at all four sides, the next-update wall
+  settle is at most 4 cm (scoped cap), the throw-out landing starts the
+  directed count-out, and the 110 M10-08 traces are hash-identical to
+  `f80d18cf`.
+- **Verification.**
+  - Worker: typecheck 0 errors; **1,270/1,270 Vitest in 70 files**, including
+    529 Singles certificates and again after the fix; temporary Vite build;
+    **51/51** development combat Chromium. Its three full production runs (each
+    under concurrent load) timed out once each in `leaveRing`'s count-out wait.
+  - Coordinator, sequentially on the merged tree: **24/24 production** (5.4m,
+    `/tmp/vpg-coord-rt-build`) against a **24/24** pre-RT baseline (5.7m), and
+    **51/51 development combat** (9.3m). The failure screenshot shows the CPU
+    catching P1 in a lock-up before the ropes. That is a load-sensitive race in
+    the test, not an RT regression.
+- **Floor lock-ups.** The user chose full floor lock-ups.
+  - **Defect.** `floor-lockup-packet` shows that any floor-to-floor grab enters
+    `134/135` with no kind and ends Production Singles matches ("Missing shared
+    ringside grapple kind selector").
+  - **Source and data facts.**
+    - Slot 287, the outside substitute, is assigned in all 256 movesets.
+    - Every lock-up table move keeps the location (code 0).
+    - 104/12,484 assignments carry the `0x1800` carry flag.
+    - The `134/135` kinds are ringside moves, not lock-up entries.
+    - Lock-up move reach has a 1.62 m median against the 2.5 m aisle.
+  - **Approval.** The user approved FL-D1..D6 as recommended:
+    - floor-to-floor grabs enter the ordinary lock-up on the floor;
+    - whips and the roll-in work there, with other unbuilt options ignored;
+    - slot 287 substitutes for carry-flag moves;
+    - the existing pair wall push applies;
+    - floor-to-ring grabs miss until their selector is traced;
+    - the CPU joins later.
+
+**Next.** Integrate floor lock-ups, then the style-4 flurry `t0=5` evidence and
+the mid-rope whip launch.
+[Next work in order](../HANDOFF.md#next-work-in-order)

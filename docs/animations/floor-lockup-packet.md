@@ -79,7 +79,10 @@ docs/animations/floor-lockup-packet/scripts/run_all.sh [work_dir]
 The CPU's legal actions never advertise a floor grab (its legality certificates
 exclude the floor), so only humans reach this.
 
-## 3. Decisions requested
+## 3. Decisions
+
+**User decision, 2026-12-12:** FL-D1 to FL-D6 approved as recommended. Humans get floor lock-ups first; the
+CPU follows in a later increment. Integration goes to the single `src/` writer (Codex gpt-6.2-sol).
 
 - **FL-D1: floor-to-floor grabs.** **Recommended:** both wrestlers on the
   floor use the ordinary grab windows and the front `11905–11908` or back
