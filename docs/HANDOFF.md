@@ -82,6 +82,14 @@ development combat Chromium/WebGL cases.
   - **Data:** arenas can override pieces to `brick`.
   - **Brick outcome (SC-D3b):** an automatic health roll, merged as
     `02295031` (**1,345/1,345** Vitest).
+- **Integrated:** the [mid-rope whip](animations/mid-rope-whip-packet.md)
+  (MR-D1), merged as `05a8a56b` at **1,356/1,356 Vitest**, **24/24**
+  production and **55/55** development combat Chromium/WebGL
+  ([§48](combat/IMPLEMENTATION-DECISIONS.md#48-brick-health-roll-mid-rope-whip-and-the-test-of-strength-spec--2026-12-13)).
+  - **Default:** `C-Down` from a rope lean throws straight across.
+  - **Far-corner diagonal:** sends the opponent to that corner.
+- **Approved and in integration:** the [Test of Strength](combat/TEST-OF-STRENGTH-SPEC.md),
+  a new VPG feature built from content No Mercy never plays.
 - **New:** the engine's interactive [state map](combat/state-diagram.html).
 
 [§45](combat/IMPLEMENTATION-DECISIONS.md#45-floor-lock-ups-flurry-code-5-and-the-transition-surface-and-state-map-specs--2026-12-13)
@@ -394,10 +402,10 @@ TypeScript integration. Use an assigned Blender-enabled model for the remaining
 animation evidence.
 
 1. **Keep the combined Wave 4 + Wave 5 gate green.** Maintain the current
-   counts in [validation](#validation-and-session-notes) (**1,345** Vitest
+   counts in [validation](#validation-and-session-notes) (**1,356** Vitest
    tests across 70 files including 110 full 3,600-update M10-08 replays and
    529 directed roster certificates, **24/24** production Chromium cases, and
-   **54/54** development combat Chromium cases). Preserve strict
+   **55/55** development combat Chromium cases). Preserve strict
    missing-placement checks, zero forbidden `src/game/combat/` imports, zero
    `grappleResources.ts` production callers, zero `legacy/aki_man_2x.glb`
    runtime refs, and the lazy production entry graph.
@@ -419,13 +427,13 @@ animation evidence.
    Surface collision types (SC-D1..D4) are integrated
    ([§47](combat/IMPLEMENTATION-DECISIONS.md#47-surface-collision-types-integrated--2026-12-13)); the SC-D3b brick health
    roll is merged (`02295031`). The MR-D1 mid-rope whip
-   ([packet](animations/mid-rope-whip-packet.md), user-approved) is in
-   integration.
+   ([packet](animations/mid-rope-whip-packet.md)) is merged (`05a8a56b`,
+   [§48](combat/IMPLEMENTATION-DECISIONS.md#48-brick-health-roll-mid-rope-whip-and-the-test-of-strength-spec--2026-12-13)).
    The `11945–11950` chain into `15456–15459` is unused Test of Strength
    content that No Mercy never plays
    ([packet](animations/test-of-strength-packet.md)). The user asked for it as
    a new VPG feature: the [spec](combat/TEST-OF-STRENGTH-SPEC.md) (TS-D1..D6)
-   is user-approved and queued after MR-D1.
+   is user-approved and in integration.
    Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
    kinds `2/4/6`, post crash `22`, lock-up spins (`kinds 5/6/13`), `dazedCounter`
    (`50/51/53`), `153` roll-away exit/travel design (`MATREC-D8`), broader
@@ -709,6 +717,16 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**MR-D1 mid-rope whip, 2026-12-13**, worker commit `405cd336` (merged
+`05a8a56b`).
+- **Worker gate:** typecheck; **1,356/1,356 Vitest in 70 files**; temporary
+  build; **55/55 development** combat (one new real-input mid-rope case) and
+  **24/24 production** Chromium, run sequentially.
+- **Replays:** all 110 M10-08 traces and 529 certificates are identical to
+  SC-D3b.
+- **Merged tree:** `src/` and `tests/` are identical to the worker's tested
+  tree. Coordinator re-run: typecheck clean and 1,356/1,356 Vitest.
 
 **SC-D3b brick health roll, 2026-12-13**, worker commit `e4549bb8` (merged
 `02295031`).

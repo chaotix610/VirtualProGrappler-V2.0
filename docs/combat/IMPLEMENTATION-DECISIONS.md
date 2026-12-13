@@ -2356,3 +2356,45 @@ Worker commit `c1dc7871` (merged `f607141a`).
 
 **Next.** SC-D3b, then MR-D1.
 [Next work in order](../HANDOFF.md#next-work-in-order)
+
+## 48. Brick health roll, mid-rope whip and the Test of Strength spec — 2026-12-13
+
+- **SC-D3b, `e4549bb8`, merged as `02295031`.**
+  - **Rule:** state `21` takes one match-RNG sample per brick impact. The
+    wrestler stays up dazed (`12003 → 50`) when the sample is below
+    `health / maxHealth`, otherwise he falls (`12603 → 49`).
+  - **Removed:** the reversal-press and Spirit counter.
+  - **Scope:** every state-21 entry is now a brick impact.
+  - **Gate:** 1,345/1,345 Vitest; 54/54 development and 24/24 production
+    Chromium; replays and certificates identical.
+- **MR-D1, `405cd336`, merged as `05a8a56b`**
+  ([packet](../animations/mid-rope-whip-packet.md)).
+  - **Detection:** a front rope-lean hold records the rope at the receiver's
+    back (`Engagement.ropeLeanSide`), and `lockupOptionAvailable` accepts
+    `C-Down` with that rope anchor.
+  - **Clips:** the corner whip chain plays unchanged.
+  - **Direction:**
+    - A D-pad diagonal whose inward component is positive targets the far
+      corner in that quadrant, with a turn of at most 45°.
+    - Every other input goes straight across, along the rope's inward
+      normal.
+  - **Rope flex:** a shared per-sample correction limits it to 17 cm, the
+    packet's 45° bound.
+  - **Resisted path:** unchanged (`11993/11994 → 48/48`).
+  - **CPU:** policy stays corner-only.
+  - **Gate:** 1,356/1,356 Vitest; 55/55 development (new real-input case) and
+    24/24 production Chromium; replays and certificates identical.
+- **Test of Strength, [spec](TEST-OF-STRENGTH-SPEC.md) approved (TS-D1..D6).**
+  - **Origin:** a new VPG feature built from the unused No Mercy content
+    ([packet](../animations/test-of-strength-packet.md)).
+  - **Entry and struggle:** front `C-Right` starts it, then both wrestlers
+    mash; the push grows with health, and 60 points wins.
+  - **Stalemate:** after 5 s the exchange plays and the leader wins.
+  - **Finish:** the winner's last button picks Footwork (A/L/R) or Salto (B).
+  - **Defender win:** roles swap.
+  - **CPU:** never starts one yet.
+  - **Status:** queued to the worker.
+
+**Next.** Integrate TS, then rebuild the state map. The HANDOFF item-3 gaps
+follow: handling states, apron grapple kinds, post crash `22`, lock-up spins.
+[Next work in order](../HANDOFF.md#next-work-in-order)

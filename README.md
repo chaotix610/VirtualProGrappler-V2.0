@@ -250,9 +250,9 @@ area covers and what is still missing.
 
 ### Last verified
 
-On **2026-12-13** (SC-D3b brick health roll, `02295031`): `npm run typecheck`, a
-production build to a temporary folder, **1,345** unit tests (70 files), **24**
-production Chromium/WebGL tests and **54** development combat/WebGL tests
+On **2026-12-13** (mid-rope whip, `05a8a56b`): `npm run typecheck`, a
+production build to a temporary folder, **1,356** unit tests (70 files), **24**
+production Chromium/WebGL tests and **55** development combat/WebGL tests
 passed. Details are in the
 [handoff's validation notes](docs/HANDOFF.md#validation-and-session-notes).
 
