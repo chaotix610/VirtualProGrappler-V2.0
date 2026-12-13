@@ -68,3 +68,9 @@ after transition protection (TP).
   → `50`), failure falls (`12603` → `49`). `12004`, which recovers to stance,
   is no longer used for brick walls.
 - **SC-D4** the `collision` field and defaults in §4.
+
+**Amendment SC-D3b, user decision 2026-12-13.** The brick outcome is an automatic roll by health. The wrestler stays up
+dazed (`12005 → 12003 → 50`) with probability `health / maxHealth`, otherwise he falls (`12005 → 12603 → 49`, face up).
+No button press is needed. This replaces the reversal-press and Spirit counter roll that the first SC integration
+reused (`c1dc7871`). The amendment adds one RNG draw per brick impact. No bundled arena has brick surfaces, so current
+replays are unaffected. Corner and rope whip counters are unchanged.
