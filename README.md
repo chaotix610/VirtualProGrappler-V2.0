@@ -403,6 +403,9 @@ stops on missing data.
 - [HFSM blueprint](docs/combat/HFSM-BLUEPRINT.md) and the
   [implementation decisions](docs/combat/IMPLEMENTATION-DECISIONS.md): the
   combat design and its settled rules.
+- [State map](docs/combat/state-diagram.html): an interactive diagram of every
+  engine state, its group, its implementation status and how states connect.
+  Open the file in a browser.
 - [Animation guide](docs/animations/README.md): animation catalog and
   Blender evidence packets.
 - [Resource layout](docs/resource-layout.md): where data and asset files go.

@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VPG combat engine — state map</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1d2430; --muted: #5c6675; --line: #d8dde5;
+    --accent: #2457d6; --dim: 0.12;
+    --g-match: #7a4fd0; --g-control: #2f6fdb; --g-moving: #12907f; --g-attacking: #d0711b;
+    --g-reacting: #c43d3d; --g-stunned: #b08a12; --g-down: #8a5a3c; --g-engaged: #2f8a3e; --g-ref: #8a93a3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14171c; --panel: #1c2027; --ink: #e8ecf2; --muted: #9aa5b4; --line: #313844; --accent: #7aa2ff; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 16px;
+    background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; }
+  header .sub { color: var(--muted); font-size: 12.5px; }
+  header input[type=search] { width: 220px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--bg); color: var(--ink); }
+  header label { font-size: 12.5px; color: var(--muted); display: inline-flex; gap: 5px; align-items: center; }
+  header button { padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg);
+    color: var(--ink); cursor: pointer; }
+  main { display: grid; grid-template-columns: 1fr 380px; height: calc(100% - 58px); }
+  #stage { position: relative; overflow: hidden; cursor: grab; }
+  #stage.dragging { cursor: grabbing; }
+  svg { width: 100%; height: 100%; display: block; user-select: none; }
+  aside { background: var(--panel); border-left: 1px solid var(--line); overflow: auto; padding: 14px 16px; }
+  aside h2 { font-size: 15px; margin: 0 0 2px; }
+  aside .meta { color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }
+  aside dl { display: grid; grid-template-columns: 112px 1fr; gap: 5px 10px; margin: 0 0 12px; font-size: 13px; }
+  aside dt { color: var(--muted); }
+  aside dd { margin: 0; word-break: break-word; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 12px; }
+  .chip { font-size: 12px; padding: 2px 7px; border-radius: 10px; border: 1px solid var(--line); cursor: pointer;
+    background: var(--bg); color: var(--ink); }
+  .chip:hover { border-color: var(--accent); }
+  .legend { font-size: 12px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; margin-right: 12px; }
+  .sw { width: 18px; height: 0; border-top: 2px solid; display: inline-block; }
+  .cluster rect { fill: var(--panel); stroke: var(--line); }
+  .cluster text { fill: var(--muted); font-size: 12px; font-weight: 600; }
+  .node rect { stroke-width: 1.4; rx: 6; }
+  .node text { font-size: 12px; fill: var(--ink); pointer-events: none; }
+  .node .id { font-weight: 700; }
+  .node.ref rect { fill: var(--bg); stroke: var(--g-ref); stroke-dasharray: 4 3; }
+  .node.ref text { fill: var(--muted); }
+  .node { cursor: pointer; }
+  .node.sel rect { stroke: var(--accent); stroke-width: 3; }
+  .edge { fill: none; stroke-width: 1.2; opacity: 0.18; }
+  .edge.setter { stroke: #3c6fd6; } .edge.leaves { stroke: #d0711b; } .edge.enters { stroke: #12907f; }
+  .edge.pair { stroke: #8a3fc7; stroke-dasharray: 5 4; opacity: 0.35; }
+  svg.focus .edge { opacity: 0.03; } svg.focus .node { opacity: var(--dim); }
+  svg.focus .edge.hot { opacity: 0.9; stroke-width: 2; } svg.focus .node.hot { opacity: 1; }
+  .badge { font-size: 10px; font-weight: 700; }
+  .hidden { display: none; }
+  p.note { font-size: 12.5px; color: var(--muted); }
+  code { font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>VPG combat engine — state map</h1>
+  <span class="sub" id="counts"></span>
+  <input type="search" id="search" placeholder="Find state: id or name" aria-label="Find a state">
+  <label><input type="checkbox" id="showRef"> show not-yet-implemented states</label>
+  <label><input type="checkbox" class="ek" value="setter" checked> can set</label>
+  <label><input type="checkbox" class="ek" value="leaves" checked> leaves to</label>
+  <label><input type="checkbox" class="ek" value="enters" checked> entered from</label>
+  <label><input type="checkbox" class="ek" value="pair" checked> engagement pairs</label>
+  <button id="fit">Fit</button>
+</header>
+<main>
+  <div id="stage"><svg id="svg" role="img" aria-label="State map"><defs id="defs"></defs><g id="world"></g></svg></div>
+  <aside id="panel">
+    <h2>How to read this map</h2>
+    <p class="note">Each box is one numeric engine state (a leaf of the hierarchical state machine). Boxes are grouped
+      by their parent superstate, for example <code>Engaged.LockUp</code>. Solid boxes are implemented and registered
+      in the live engine. Dashed boxes come from the original game's state table and are not implemented yet.</p>
+    <p class="note">Hover a state to light up its connections; click it for details. Drag to pan, scroll to zoom.</p>
+    <div class="legend">
+      <span><i class="sw" style="border-color:#3c6fd6"></i>can set (handler sets the target state)</span><br>
+      <span><i class="sw" style="border-color:#d0711b"></i>leaves to (documented exits)</span><br>
+      <span><i class="sw" style="border-color:#12907f"></i>entered from (documented entries)</span><br>
+      <span><i class="sw" style="border-color:#8a3fc7;border-top-style:dashed"></i>engagement pair (set together)</span><br>
+      <span>⇄ paired state · <b>T</b> transition-protected (attacks ignore it)</span>
+    </div>
+    <p class="note">Sources: the live state registry (<code>docs/combat/state-diagram/registry.probe.ts</code>), the
+      reference state table <code>data/reference/no-mercy/nm-player-states.csv</code>, the pair list in
+      <code>docs/combat/HFSM-BLUEPRINT.md</code> section 5, and
+      <code>docs/combat/TRANSITION-PROTECTION-AUDIT.md</code>. Rebuild with
+      <code>docs/combat/state-diagram/run_all.sh</code>.</p>
+  </aside>
+</main>
+<script>
+const DATA = /*__DATA__*/null;
+const GROUP_COLORS = { Match: "--g-match", Control: "--g-control", Moving: "--g-moving", Attacking: "--g-attacking",
+  Reacting: "--g-reacting", Stunned: "--g-stunned", Down: "--g-down", Engaged: "--g-engaged" };
+const NODE_W = 172, NODE_H = 30, GAP = 8, PAD = 12, TITLE = 26, COLS_PER_CLUSTER = 2, CLUSTER_COLUMNS = 5;
+const CLUSTER_W = COLS_PER_CLUSTER * NODE_W + (COLS_PER_CLUSTER - 1) * GAP + 2 * PAD;
+const svg = document.getElementById("svg"), world = document.getElementById("world");
+const byId = new Map(DATA.states.map(s => [s.id, s]));
+const pairOf = new Map();
+for (const group of DATA.pairs) for (const id of group) pairOf.set(id, group.filter(x => x !== id));
+const color = s => {
+  if (!s.implemented) return getComputedStyle(document.documentElement).getPropertyValue("--g-ref");
+  const root = s.group.split(".")[0];
+  return getComputedStyle(document.documentElement).getPropertyValue(GROUP_COLORS[root] || "--g-ref");
+};
+const NS = "http://www.w3.org/2000/svg";
+const el = (name, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+let positions = new Map(), selected = null;
+
+function clusters(showRef) {
+  const visible = DATA.states.filter(s => s.implemented || showRef);
+  const groups = new Map();
+  for (const s of visible) {
+    let key = s.group;
+    if (!s.implemented) { const lo = Math.floor(s.id / 30) * 30; key = `Not implemented · ${lo}–${lo + 29}`; }
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(s);
+  }
+  const order = [...groups.keys()].sort((a, b) => {
+    const ia = DATA.groupOrder.indexOf(a), ib = DATA.groupOrder.indexOf(b);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.localeCompare(b, undefined, { numeric: true });
+  });
+  return order.map(name => ({ name, states: groups.get(name).sort((a, b) => a.id - b.id) }));
+}
+
+function render() {
+  world.replaceChildren();
+  positions = new Map();
+  const showRef = document.getElementById("showRef").checked;
+  const kinds = new Set([...document.querySelectorAll(".ek:checked")].map(x => x.value));
+  const columnHeights = new Array(CLUSTER_COLUMNS).fill(0);
+  const edgeLayer = el("g", {}, world), clusterLayer = el("g", {}, world), nodeLayer = el("g", {}, world);
+  world.insertBefore(clusterLayer, edgeLayer);
+  for (const c of clusters(showRef)) {
+    const rows = Math.ceil(c.states.length / COLS_PER_CLUSTER);
+    const h = TITLE + rows * NODE_H + (rows - 1) * GAP + PAD;
+    const col = columnHeights.indexOf(Math.min(...columnHeights));
+    const x = col * (CLUSTER_W + 28), y = columnHeights[col];
+    columnHeights[col] += h + 24;
+    const g = el("g", { class: "cluster" }, clusterLayer);
+    el("rect", { x, y, width: CLUSTER_W, height: h, rx: 10 }, g);
+    el("text", { x: x + PAD, y: y + 18 }, g).textContent = c.name;
+    c.states.forEach((s, i) => {
+      const nx = x + PAD + (i % COLS_PER_CLUSTER) * (NODE_W + GAP);
+      const ny = y + TITLE + Math.floor(i / COLS_PER_CLUSTER) * (NODE_H + GAP);
+      positions.set(s.id, { x: nx + NODE_W / 2, y: ny + NODE_H / 2 });
+      const n = el("g", { class: "node" + (s.implemented ? "" : " ref"), "data-id": s.id, tabindex: 0 }, nodeLayer);
+      el("rect", { x: nx, y: ny, width: NODE_W, height: NODE_H, fill: s.implemented ? color(s).trim() + "22" : "",
+        stroke: color(s).trim() }, n);
+      const t = el("text", { x: nx + 8, y: ny + 19 }, n);
+      const idSpan = el("tspan", { class: "id" }, t); idSpan.textContent = s.id + " ";
+      const name = (s.engine || s.label);
+      el("tspan", {}, t).textContent = name.length > 21 ? name.slice(0, 20) + "…" : name;
+      let bx = nx + NODE_W - 8;
+      if (s.transition) { const b = el("text", { x: bx, y: ny + 12, class: "badge", "text-anchor": "end", fill: "#c43d3d" }, n);
+        b.textContent = "T"; bx -= 11; }
+      if (pairOf.has(s.id)) { const b = el("text", { x: bx, y: ny + 12, class: "badge", "text-anchor": "end", fill: "#8a3fc7" }, n);
+        b.textContent = "⇄"; }
+      const title = el("title", {}, n); title.textContent = `${s.id} ${s.label}${s.engine ? " — engine: " + s.engine : ""}`;
+      n.addEventListener("mouseenter", () => highlight(s.id));
+      n.addEventListener("mouseleave", () => highlight(selected));
+      n.addEventListener("click", e => { e.stopPropagation(); select(s.id); });
+      n.addEventListener("keydown", e => { if (e.key === "Enter") select(s.id); });
+    });
+  }
+  for (const [a, b, kind] of DATA.edges) {
+    if (!kinds.has(kind) || !positions.has(a) || !positions.has(b)) continue;
+    drawEdge(edgeLayer, a, b, kind);
+  }
+  if (kinds.has("pair")) for (const group of DATA.pairs)
+    for (let i = 1; i < group.length; i++) if (positions.has(group[0]) && positions.has(group[i])) drawEdge(edgeLayer, group[0], group[i], "pair");
+  const all = DATA.states.length, live = DATA.liveCount;
+  document.getElementById("counts").textContent = `${live} implemented states · ${all - live} reference-only · ${DATA.edges.length} documented links`;
+  highlight(selected);
+}
+
+function drawEdge(layer, a, b, kind) {
+  const p = positions.get(a), q = positions.get(b);
+  const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, dx = q.x - p.x, dy = q.y - p.y;
+  const bend = kind === "pair" ? 0 : 0.18;
+  const cx = mx - dy * bend, cy = my + dx * bend;
+  el("path", { class: `edge ${kind}`, d: `M${p.x},${p.y} Q${cx},${cy} ${q.x},${q.y}`, "data-a": a, "data-b": b,
+    "marker-end": kind === "pair" ? "" : `url(#arrow-${kind})` }, layer);
+}
+
+function neighbours(id) {
+  const set = new Set([id]);
+  for (const [a, b] of DATA.edges) { if (a === id) set.add(b); if (b === id) set.add(a); }
+  for (const x of pairOf.get(id) || []) set.add(x);
+  return set;
+}
+
+function highlight(id) {
+  svg.classList.toggle("focus", id !== null && id !== undefined);
+  if (id === null || id === undefined) return;
+  const near = neighbours(id);
+  for (const n of world.querySelectorAll(".node")) n.classList.toggle("hot", near.has(+n.dataset.id));
+  for (const e of world.querySelectorAll(".edge")) e.classList.toggle("hot", +e.dataset.a === id || +e.dataset.b === id);
+}
+
+function chips(ids) {
+  return `<div class="chips">${[...ids].sort((a, b) => a - b).map(i => {
+    const s = byId.get(i); return `<span class="chip" data-go="${i}">${i}${s ? " " + esc(s.engine || s.label) : ""}</span>`;
+  }).join("") || '<span class="meta">none</span>'}</div>`;
+}
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function select(id) {
+  selected = id;
+  for (const n of world.querySelectorAll(".node")) n.classList.toggle("sel", +n.dataset.id === id);
+  highlight(id);
+  const s = byId.get(id), out = k => new Set(DATA.edges.filter(e => e[0] === id && e[2] === k).map(e => e[1]));
+  const inc = k => new Set(DATA.edges.filter(e => e[1] === id && e[2] === k).map(e => e[0]));
+  const rows = [["Engine name", s.engine || "— (not implemented)"], ["Group", s.group], ["Role", s.role],
+    ["Multi-step", s.multiStep], ["Input", s.input], ["Entered from", s.enteredFrom], ["Leaves to", s.leavesTo],
+    ["Timing", s.timing], ["Chance rolls", s.chances], ["Slots played", s.slots], ["Sample clips", s.anims],
+    ["Handler", s.handler], ["Confidence", s.tag], ["Notes", s.notes],
+    ["Transition", s.transition ? (s.transition === "full" ? "protected (whole state)" : "protected: " + s.transition) : "—"]];
+  document.getElementById("panel").innerHTML = `
+    <h2>${s.id} · ${esc(s.label)}</h2>
+    <div class="meta">${s.implemented ? "Implemented" : "Not implemented yet"}${pairOf.has(id) ? " · engagement pair with " + pairOf.get(id).join(", ") : ""}</div>
+    <dl>${rows.filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+    <b>Can set</b>${chips(out("setter"))}
+    <b>Set by</b>${chips(inc("setter"))}
+    <b>Leaves to (documented)</b>${chips(out("leaves"))}
+    <b>Entered from (documented)</b>${chips(inc("enters"))}
+    <p class="note"><a href="#" id="back">← How to read this map</a></p>`;
+  for (const c of document.querySelectorAll("[data-go]")) c.addEventListener("click", () => focusOn(+c.dataset.go));
+  document.getElementById("back").addEventListener("click", e => { e.preventDefault(); location.reload(); });
+}
+
+function focusOn(id) {
+  if (!positions.has(id)) { document.getElementById("showRef").checked = true; render(); }
+  const p = positions.get(id); if (!p) return;
+  view = { x: p.x - 450, y: p.y - 300, w: 900, h: 600 }; applyView(); select(id);
+}
+
+let view = null;
+function fit() {
+  const b = world.getBBox(); view = { x: b.x - 20, y: b.y - 20, w: b.width + 40, h: b.height + 40 }; applyView();
+}
+function applyView() { svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`); }
+const stage = document.getElementById("stage");
+stage.addEventListener("wheel", e => {
+  e.preventDefault();
+  const r = svg.getBoundingClientRect(), k = Math.exp(e.deltaY * 0.0015);
+  const fx = view.x + (e.clientX - r.left) / r.width * view.w, fy = view.y + (e.clientY - r.top) / r.height * view.h;
+  view = { x: fx - (fx - view.x) * k, y: fy - (fy - view.y) * k, w: view.w * k, h: view.h * k }; applyView();
+}, { passive: false });
+let drag = null;
+stage.addEventListener("mousedown", e => { drag = { x: e.clientX, y: e.clientY, v: { ...view } }; stage.classList.add("dragging"); });
+window.addEventListener("mouseup", () => { drag = null; stage.classList.remove("dragging"); });
+window.addEventListener("mousemove", e => {
+  if (!drag) return;
+  const r = svg.getBoundingClientRect();
+  view = { ...drag.v, x: drag.v.x - (e.clientX - drag.x) / r.width * drag.v.w, y: drag.v.y - (e.clientY - drag.y) / r.height * drag.v.h };
+  applyView();
+});
+svg.addEventListener("click", () => { selected = null; for (const n of world.querySelectorAll(".node")) n.classList.remove("sel"); highlight(null); });
+document.getElementById("fit").addEventListener("click", fit);
+document.getElementById("showRef").addEventListener("change", () => { render(); fit(); });
+for (const c of document.querySelectorAll(".ek")) c.addEventListener("change", render);
+document.getElementById("search").addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  const q = e.target.value.trim().toLowerCase(); if (!q) return;
+  const hit = DATA.states.find(s => String(s.id) === q) ||
+    DATA.states.find(s => (s.engine || "").toLowerCase().includes(q) || s.label.toLowerCase().includes(q));
+  if (hit) focusOn(hit.id);
+});
+const defs = document.getElementById("defs");
+for (const [kind, c] of [["setter", "#3c6fd6"], ["leaves", "#d0711b"], ["enters", "#12907f"]]) {
+  const m = el("marker", { id: `arrow-${kind}`, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6,
+    orient: "auto-start-reverse" }, defs);
+  el("path", { d: "M0,0 L10,5 L0,10 z", fill: c }, m);
+}
+render(); fit();
+</script>
+</body>
+</html>

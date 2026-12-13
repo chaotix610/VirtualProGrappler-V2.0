@@ -118,7 +118,10 @@ backup/restore and explicit Exit reminders.
 
 1. [Root README](../README.md): project layout, commands, menus and sandbox.
 2. [HFSM blueprint](combat/HFSM-BLUEPRINT.md), especially §§2, 5–8 and **§10's
-   build order**; then all five companion specs linked there.
+   build order**; then all five companion specs linked there. The interactive
+   [state map](combat/state-diagram.html) shows every engine state by group,
+   whether it is implemented, and its links (open it in a browser; rebuild with
+   `docs/combat/state-diagram/run_all.sh`).
 3. [Settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions)
    and [open questions](combat/IMPLEMENTATION-DECISIONS.md#4-questions-still-open).
    §§5–41 of that log are dated implementation/review checkpoints.
