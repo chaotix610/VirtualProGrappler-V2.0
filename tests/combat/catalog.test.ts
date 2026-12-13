@@ -52,6 +52,18 @@ describe("normalized combat data", () => {
     expect(() => clipDefinition(13090)).toThrow("no verified GLB identity");
   });
 
+  it("normalizes only record 639's location code and preserves its authored timing bytes", () => {
+    const record=combatCatalog.records.get(639)!;
+    expect(record).toMatchObject({ actorFile:15460,receiverFile:15461 });
+    const overrides=[...combatCatalog.timings.values()].filter(timing=>timing.locationCode!==(timing.rawBytes[0]&0xf));
+    expect(overrides.map(({ file, locationCode, rawBytes })=>[file,locationCode,rawBytes[0]])).toEqual([
+      [15460,1,0x05],
+      [15461,1,0x45],
+    ]);
+    expect(clipDefinition(15460)).toMatchObject({ locationCode:1,endCode:1,endTurn:180 });
+    expect(clipDefinition(15461)).toMatchObject({ locationCode:1,endCode:7,endTurn:-179.6 });
+  });
+
   it("loads an actual move clip on demand and shares its cached numeric samples", async () => {
     let calls=0;
     const load=clipLoader(async path=>{

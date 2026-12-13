@@ -42,4 +42,11 @@ describe("ring geometry and location (MOVEMENT §§1–2)", () => {
     location.updateSides({ x: 0, y: 90, z: 100 }, { x: 100, y: 180, z: 0 });
     expect([location.baseSide, location.pelvisSide]).toEqual([0,1]);
   });
+
+  it("rejects unassigned location codes at runtime, including raw code 5", () => {
+    const location = new Location(), base = { x: 0, y: 90, z: 0 };
+    for (const code of [5, 8, 9, 10, 11, 12, 13, 14, 15]) {
+      expect(() => location.applyCode(code, base)).toThrow(`Unspecified animation location code: ${code}`);
+    }
+  });
 });
