@@ -88,8 +88,15 @@ development combat Chromium/WebGL cases.
   ([§48](combat/IMPLEMENTATION-DECISIONS.md#48-brick-health-roll-mid-rope-whip-and-the-test-of-strength-spec--2026-12-13)).
   - **Default:** `C-Down` from a rope lean throws straight across.
   - **Far-corner diagonal:** sends the opponent to that corner.
-- **Approved and in integration:** the [Test of Strength](combat/TEST-OF-STRENGTH-SPEC.md),
-  a new VPG feature built from content No Mercy never plays.
+- **Integrated:** the [Test of Strength](combat/TEST-OF-STRENGTH-SPEC.md),
+  a new VPG feature built from content No Mercy never plays. It is merged as
+  `178353de` at **1,373/1,373 Vitest in 71 files**, **24/24** production and
+  **56/56** development combat Chromium/WebGL
+  ([§49](combat/IMPLEMENTATION-DECISIONS.md#49-test-of-strength-integrated-and-the-live-state-map-flags--2026-12-13)).
+  - **Entry and struggle:** front `C-Right`, then a mash meter in the HUD.
+  - **Finish:** a choice of two moves; the defender can win too.
+  - **State map:** rebuilt with the six VPG-only states (1000–1005), with
+    transition flags now read from the live engine.
 - **New:** the engine's interactive [state map](combat/state-diagram.html).
 
 [§45](combat/IMPLEMENTATION-DECISIONS.md#45-floor-lock-ups-flurry-code-5-and-the-transition-surface-and-state-map-specs--2026-12-13)
@@ -402,10 +409,10 @@ TypeScript integration. Use an assigned Blender-enabled model for the remaining
 animation evidence.
 
 1. **Keep the combined Wave 4 + Wave 5 gate green.** Maintain the current
-   counts in [validation](#validation-and-session-notes) (**1,356** Vitest
-   tests across 70 files including 110 full 3,600-update M10-08 replays and
+   counts in [validation](#validation-and-session-notes) (**1,373** Vitest
+   tests across 71 files including 110 full 3,600-update M10-08 replays and
    529 directed roster certificates, **24/24** production Chromium cases, and
-   **55/55** development combat Chromium cases). Preserve strict
+   **56/56** development combat Chromium cases). Preserve strict
    missing-placement checks, zero forbidden `src/game/combat/` imports, zero
    `grappleResources.ts` production callers, zero `legacy/aki_man_2x.glb`
    runtime refs, and the lazy production entry graph.
@@ -433,7 +440,8 @@ animation evidence.
    content that No Mercy never plays
    ([packet](animations/test-of-strength-packet.md)). The user asked for it as
    a new VPG feature: the [spec](combat/TEST-OF-STRENGTH-SPEC.md) (TS-D1..D6)
-   is user-approved and in integration.
+   is integrated (`178353de`,
+   [§49](combat/IMPLEMENTATION-DECISIONS.md#49-test-of-strength-integrated-and-the-live-state-map-flags--2026-12-13)).
    Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
    kinds `2/4/6`, post crash `22`, lock-up spins (`kinds 5/6/13`), `dazedCounter`
    (`50/51/53`), `153` roll-away exit/travel design (`MATREC-D8`), broader
@@ -717,6 +725,18 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**TS Test of Strength, 2026-12-13**, worker commit `2cc16abd` (merged
+`178353de`).
+- **Worker gate:** typecheck; **1,373/1,373 Vitest in 71 files**; temporary
+  build; **56/56 development** combat (one new real-input case) and **24/24
+  production** Chromium, run sequentially.
+- **Replays:** all 110 M10-08 traces and 529 certificates are identical to
+  MR-D1.
+- **Coordinator, on the merged tree:** `src/`, `tests/` and `data/` are
+  identical to the worker's tree; typecheck clean and 1,373/1,373 Vitest.
+- **State map:** rebuilt (212 states, 85 implemented, 749 links, 30 pairs).
+  It renders in headless Chromium with no errors.
 
 **MR-D1 mid-rope whip, 2026-12-13**, worker commit `405cd336` (merged
 `05a8a56b`).

@@ -3,8 +3,10 @@
     python3 -I docs/combat/state-diagram/build.py <registry.json> <out.html>
 
 Inputs: the live registry dump (registry.probe.ts) and data/reference/no-mercy/nm-player-states.csv, plus the
-engagement-pair list in docs/combat/HFSM-BLUEPRINT.md section 5 and the transition set of
-docs/combat/TRANSITION-PROTECTION-AUDIT.md. The page embeds its data and script (no network, no libraries).
+engagement-pair list in docs/combat/HFSM-BLUEPRINT.md section 5 and the live transition-protected set (`inTransition`,
+evaluated by the probe; see docs/combat/TRANSITION-PROTECTION-AUDIT.md). Registered states that have no row in the
+reference table (ids >= 1000) are VPG-only features; their links come from their spec (VPG_STATES below). The page
+embeds its data and script (no network, no libraries).
 
 Edge kinds:
 * setter   - the state's handler can set the target state (static setter targets from the disassembly; Confirmed);
@@ -34,9 +36,21 @@ GROUP_ORDER = [
     "Engaged.Ground", "Engaged.Holds", "Engaged.Handling", "Engaged.Apron",
     "Engaged.Turnbuckle", "Engaged.Chained", "OutOfScope",
 ]
-TRANSITION_FULL = {48, 52, 79, 110, 111, 112, 153, 155}
-TRANSITION_PARTIAL = {10: "except the perch phase", 23: "entry and exit clips", 24: "entry and exit clips",
-                      50: "recovery step", 51: "recovery step"}
+# Labels for partially protected states. 23/24 depend on the playing clip, which the probe's stub cannot show.
+PARTIAL_LABELS = {10: "except the perch phase", 50: "recovery step", 51: "recovery step"}
+CLIP_PARTIAL = {23: "entry and exit clips", 24: "entry and exit clips"}
+# VPG-only states (no No Mercy row): spec, documented links (source, target) and engagement pairs.
+TOS = "VPG design: docs/combat/TEST-OF-STRENGTH-SPEC.md (TS-D6). A VPG feature; No Mercy stores but never plays it."
+VPG_STATES = {
+    1000: TOS, 1001: TOS, 1002: TOS, 1003: TOS, 1004: TOS, 1005: TOS,
+}
+VPG_LINKS = [
+    (81, 1000), (82, 1001), (1000, 1002), (1001, 1003),           # front lock-up C-Right -> entry -> struggle
+    (1002, 1004), (1003, 1005), (1002, 1005), (1003, 1004),       # stalemate: the leader plays the exchange actor
+    (1002, 85), (1003, 86), (1002, 86), (1003, 85),               # a struggle win: the winner plays the finish actor
+    (1004, 85), (1005, 86),                                       # the exchange leader wins
+]
+VPG_PAIRS = [[1000, 1001], [1002, 1003], [1004, 1005]]
 EMPTY = {83, 84, 87, 88, 162}
 
 
@@ -75,6 +89,15 @@ def main():
     registry = json.loads(Path(sys.argv[1]).read_text())
     out = Path(sys.argv[2])
     live = {s["id"]: s for s in registry["leaves"]}
+    protected = {int(k): v for k, v in registry["transitions"].items()}
+
+    def transition(sid):
+        kind = protected.get(sid)
+        if kind == "full":
+            return "full"
+        if kind == "partial":
+            return PARTIAL_LABELS.get(sid, "some steps")
+        return CLIP_PARTIAL.get(sid)
     rows = {int(r["state_id"]): r for r in csv.DictReader(open(REPO / "data/reference/no-mercy/nm-player-states.csv"))}
     states = []
     for sid in sorted(rows):
@@ -91,7 +114,18 @@ def main():
             "tag": r["tag"], "slots": r["slots_played_const"], "chances": r["chance_types_rolled"],
             "setters": r["static_setter_targets"], "anims": r["sample_animations"], "notes": r["notes"],
             "handler": r["handler"],
-            "transition": "full" if sid in TRANSITION_FULL else TRANSITION_PARTIAL.get(sid),
+            "transition": transition(sid),
+        })
+    for sid in sorted(set(live) - set(rows)):
+        reg = live[sid]
+        if sid not in VPG_STATES:
+            raise SystemExit(f"registered state {sid} has no reference row and no VPG_STATES entry")
+        states.append({
+            "id": sid, "label": reg["name"], "engine": reg["name"], "group": reg["parent"], "implemented": True,
+            "paired": bool(reg["paired"]), "role": "actor" if reg["name"].endswith("actor") else "receiver",
+            "multiStep": "", "input": "", "enteredFrom": "", "leavesTo": "", "timing": "", "tag": "VPG design",
+            "slots": "", "chances": "", "setters": "", "anims": "", "notes": VPG_STATES[sid], "handler": "",
+            "transition": transition(sid),
         })
     ids = {s["id"] for s in states}
     edges = set()
@@ -105,7 +139,10 @@ def main():
         for f in numbers(s["enteredFrom"]):
             if f in ids and f != s["id"]:
                 edges.add((f, s["id"], "enters"))
-    pairs = [g for g in pairs_from_blueprint() if all(x in ids for x in g)]
+    for a, b in VPG_LINKS:
+        if a in ids and b in ids:
+            edges.add((a, b, "leaves"))
+    pairs = [g for g in pairs_from_blueprint() + VPG_PAIRS if all(x in ids for x in g)]
     data = {"states": states, "edges": sorted(edges), "pairs": pairs, "groupOrder": GROUP_ORDER + ["Reference only"],
             "liveCount": len(live), "generatedFrom": {"registry": registry["note"],
                                                        "csv": "data/reference/no-mercy/nm-player-states.csv"}}

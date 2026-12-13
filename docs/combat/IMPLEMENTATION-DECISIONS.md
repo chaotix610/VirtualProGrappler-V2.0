@@ -2398,3 +2398,60 @@ Worker commit `c1dc7871` (merged `f607141a`).
 **Next.** Integrate TS, then rebuild the state map. The HANDOFF item-3 gaps
 follow: handling states, apron grapple kinds, post crash `22`, lock-up spins.
 [Next work in order](../HANDOFF.md#next-work-in-order)
+
+## 49. Test of Strength integrated and the live state-map flags — 2026-12-13
+
+Worker commit `2cc16abd` (merged `178353de`).
+[Spec](TEST-OF-STRENGTH-SPEC.md) ·
+[Packet](../animations/test-of-strength-packet.md)
+
+- **Catalog.** The six `11945–11950` clips gain catalog entries (the
+  `unidentified/unnamed` count goes from 30 to 36) with names and pairs.
+  The targets get the front fit `[−0.007, 0, 0.728] m / −178.1°`
+  (`likely`). The schema requires placements on the finish targets.
+- **Engine.** `src/game/combat/testOfStrength.ts` registers six VPG-only
+  states under `Engaged.LockUp`:
+
+  | Phase | Actor / receiver | Clip pair |
+  |---|---|---|
+  | Entry | `1000/1001` | `11945/11946` |
+  | Struggle | `1002/1003` | `11947/11948` |
+  | Exchange | `1004/1005` | `11949/11950` |
+
+  - **Entry:** front `C-Right` through `lockupOptionAvailable` and
+    `projectLockupPick`.
+  - **Struggle:**
+    - Presses go through a new shared `acceptedMashButton` (A, B, L, R order;
+      3-update spacing), which pins and submissions now also use, with
+      identical results.
+    - Each press pushes `4 + 4 × health / maxHealth`; 60 wins.
+    - Clip changes keep the pair's pelvis midpoint.
+  - **Stalemate:** at 150 updates the leader (the initiator on a tie) plays
+    the exchange actor and wins.
+  - **Finish:**
+    - The finishes are ordinary paired moves of records 736 and 735
+      (`slot 153`), with no reversal roll.
+    - The winner's last button picks: B gives the Salto, anything else
+      Footwork.
+    - They blend in from the contest pose (`blendEntry`). The Salto's actor
+      ends lying.
+  - **Protection:** the entry and exchange are transitions.
+- **Production.** The ten clips are staged on first use, the same way as the
+  rope throw; a missing clip stops with "Missing lock-up Test of Strength
+  animation". A HUD meter shows the struggle in development and production.
+- **CPU (TS-D5).** In a struggle the CPU mashes A at its existing cadence; it
+  has no certified entry action. Replays and certificates are identical.
+- **Gate.** 1,373/1,373 Vitest in 71 files; 56/56 development (new real-input
+  case) and 24/24 production Chromium.
+- **State map.** `registry.probe.ts` now evaluates the live `inTransition`
+  on stub wrestlers (steps 0–7), replacing the static list in `build.py`;
+  that list lacked `21` and `25` after SC.
+  - States 23/24 keep a clip-dependent label.
+  - Registered states with no reference row must appear in `VPG_STATES`
+    (spec and links), or the build fails.
+  - Rebuilt page: 212 states (85 implemented), 749 links, 30 pairs.
+
+**Next.** The HANDOFF item-3 gaps: handling states (`58/59`, `60/61`,
+`89/90`), apron grapple kinds `2/4/6`, post crash `22` and lock-up spins
+(kinds `5/6/13`).
+[Next work in order](../HANDOFF.md#next-work-in-order)

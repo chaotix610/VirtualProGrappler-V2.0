@@ -81,7 +81,8 @@
     <h2>How to read this map</h2>
     <p class="note">Each box is one numeric engine state (a leaf of the hierarchical state machine). Boxes are grouped
       by their parent superstate, for example <code>Engaged.LockUp</code>. Solid boxes are implemented and registered
-      in the live engine. Dashed boxes come from the original game's state table and are not implemented yet.</p>
+      in the live engine. Dashed boxes come from the original game's state table and are not implemented yet. States
+      numbered 1000 and up are VPG-only features that No Mercy does not play (their spec is in the details).</p>
     <p class="note">Hover a state to light up its connections; click it for details. Drag to pan, scroll to zoom.</p>
     <div class="legend">
       <span><i class="sw" style="border-color:#3c6fd6"></i>can set (handler sets the target state)</span><br>

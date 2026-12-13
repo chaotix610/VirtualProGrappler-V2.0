@@ -1,6 +1,8 @@
 # Test of Strength spec (VPG feature)
 
-**Status: approved by the user, 2026-12-13** (TS-D1..D6 as drafted; TS-D5: the CPU does not start one yet). No Mercy stores a complete
+**Status: integrated 2026-12-13** (worker `2cc16abd`, merged `178353de`;
+[§49](IMPLEMENTATION-DECISIONS.md#49-test-of-strength-integrated-and-the-live-state-map-flags--2026-12-13)).
+**Approved by the user, 2026-12-13** (TS-D1..D6 as drafted; TS-D5: the CPU does not start one yet). No Mercy stores a complete
 Test of Strength but never plays it
 ([evidence packet](../animations/test-of-strength-packet.md)). The user asked
 for it as a **new VPG feature**. Every rule below is a VPG design decision
