@@ -1,0 +1,137 @@
+{
+ "rope_plane_actor_frame_m": 0.805,
+ "receiver_pelvis_path_cm": {
+  "start": [
+   74.0,
+   12.0
+  ],
+  "release": [
+   12.0,
+   -172.0
+  ]
+ },
+ "launch_heading_from_inward_normal_deg": 0.0,
+ "rotation_penetration_cm": {
+  "0": {
+   "hold": {
+    "cm": 0.0,
+    "body": "receiver"
+   },
+   "start": {
+    "cm": 9.7,
+    "body": "receiver"
+   },
+   "release": {
+    "cm": -24.6,
+    "body": "receiver"
+   }
+  },
+  "15": {
+   "hold": {
+    "cm": 0.4,
+    "body": "receiver"
+   },
+   "start": {
+    "cm": 9.5,
+    "body": "receiver"
+   },
+   "release": {
+    "cm": -30.0,
+    "body": "receiver"
+   }
+  },
+  "30": {
+   "hold": {
+    "cm": 3.6,
+    "body": "receiver"
+   },
+   "start": {
+    "cm": 12.3,
+    "body": "receiver"
+   },
+   "release": {
+    "cm": -33.8,
+    "body": "receiver"
+   }
+  },
+  "45": {
+   "hold": {
+    "cm": 15.5,
+    "body": "receiver"
+   },
+   "start": {
+    "cm": 16.7,
+    "body": "actor"
+   },
+   "release": {
+    "cm": -17.5,
+    "body": "actor"
+   }
+  },
+  "60": {
+   "hold": {
+    "cm": 26.1,
+    "body": "receiver"
+   },
+   "start": {
+    "cm": 33.6,
+    "body": "actor"
+   },
+   "release": {
+    "cm": 12.0,
+    "body": "actor"
+   }
+  },
+  "75": {
+   "hold": {
+    "cm": 34.6,
+    "body": "receiver"
+   },
+   "start": {
+    "cm": 60.9,
+    "body": "actor"
+   },
+   "release": {
+    "cm": 42.7,
+    "body": "actor"
+   }
+  }
+ },
+ "far_corner_aim_deg": [
+  {
+   "x_m": 0.0,
+   "to_far_corners_deg": [
+    26.6,
+    26.6
+   ]
+  },
+  {
+   "x_m": 0.5,
+   "to_far_corners_deg": [
+    31.3,
+    21.4
+   ]
+  },
+  {
+   "x_m": 1.0,
+   "to_far_corners_deg": [
+    35.7,
+    15.8
+   ]
+  },
+  {
+   "x_m": 1.5,
+   "to_far_corners_deg": [
+    39.6,
+    9.9
+   ]
+  },
+  {
+   "x_m": 2.0,
+   "to_far_corners_deg": [
+    43.1,
+    3.7
+   ]
+  }
+ ]
+}
