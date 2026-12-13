@@ -140,7 +140,11 @@ last committed world pelvis.
   transit gate for a single wrestler (`nm-ring-geometry.csv`) is analogous.
 - **Unidentified:** `11999/12000` and `12823/12824`.
 
-## 6. Decisions requested
+## 6. Decisions
+
+**User decisions, 2026-12-12:** RT-D2 as recommended (back to the boundary, D-pad toward it, anchored at
+0.50 / 0.65 m). RT-D4: mid-ring front `C-Up` does nothing and stays ineligible. RT-D1, RT-D3 and RT-D5 are adopted
+as recommended for integration, and the user can revisit them.
 
 - **RT-D1: identity.** **Recommended:** map `11995/11996` (throw-out) and
   `11997/11998` (roll-in), with `UNVERIFIED` baked clocks, the approved front
