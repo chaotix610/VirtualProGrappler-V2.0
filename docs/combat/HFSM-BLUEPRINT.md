@@ -332,9 +332,9 @@ grab blocks and role swaps remain milestone-7 hooks.
 |Pick|Result|
 |---|---|
 |A or B (± D‑pad), stick for a special|slot from the lock-up table (REVERSALS.md, *Move Selection*), then reversal resolution|
-|C‑Down (Run)|Irish whip, pair 11 / 12; from behind, 127 / 128|
+|C‑Down (Run)|Irish whip, pair 11 / 12; from behind, 127 / 128 (user-confirmed 2026-12-12: a restraint so a partner can attack; multi-man)|
 |L (front only)|corner hang, pair 62 / 63|
-|C‑Up|tag and partner logic; from behind, shoulder carry 129 / 130|
+|C‑Up|User-confirmed 2026-12-12: from the front, with the D‑pad toward nearby ropes, throw the defender out of the ring; from the floor, with the D‑pad toward the ring, roll them back in ([rope packet](../animations/rope-throw-roll-in-packet.md)). From behind, shoulder carry 129 / 130 for a partner's aerial move (multi-man)|
 |C‑Right|**[Unverified]** (208 / 209 is a lock-up option pair; which input starts it isn't traced)|
 |A+B with Special! at the grab and a strong hold|**finisher steal**: the defender's own 70 or 81|
 

@@ -7,6 +7,12 @@ open source contracts and the current uncommitted changes. This is a work
 allocation plan; future tasks and proposed rules below are not implemented or
 approved merely by appearing here.
 
+**Status 2026-12-12 (BH-D2 lock-up options merged).** `f80d18cf` makes
+unbuilt lock-up options ineligible, with **1,236/1,236 Vitest tests in 70
+files**, **24/24** production and **49/49** development combat Chromium/WebGL
+cases. The front `C-Up` throw-out/roll-in is in integration.
+[§43](combat/IMPLEMENTATION-DECISIONS.md#43-back-hold-options-and-bh-d2-lock-up-option-eligibility--2026-12-12)
+
 **Status 2026-12-12 (BLEND-D9-D3 integrated).** The Opus/Blender pin
 kick-out packet (`542283a3`) and Codex integration (`fb6184d8`) on
 `chaotix610/Coordination-of-Continued-Combat-System-Implementation` passed
@@ -218,16 +224,19 @@ The repeatable combat sandbox, P1–P4 local multiplayer, **Match Dev Tool (Aust
 
 ## Follow-up backlog (post A–J, Skinned Renderer, MP & Match Dev Tool)
 
-1. Preserve the combined regression gate (**1,212** Vitest / **24** production
+1. Preserve the combined regression gate (**1,236** Vitest / **24** production
    Chromium / **49** development combat Chromium, last verified 2026-12-12 at
-   BLEND-D9-D3 `fb6184d8`; Wave 4 + Wave 5 merge `95fe2acb` / checkpoint
-   `6c8484e5` before that).
+   BH-D2 `d7ddfd6d` / merge `f80d18cf`; BLEND-D9-D3 `fb6184d8` and the
+   Wave 4 + Wave 5 merge `95fe2acb` before that).
    [Current gate](HANDOFF.md#validation-and-session-notes)
 2. Specify Championship, Survival, full S5 progression/unlockables and
    multi-man/tag/triple-threat/handicap/cage/DQ/weapon rules before implementation.
 3. Review unresolved combat and arena evidence. BLEND-D9-D3 is integrated
    ([§42](combat/IMPLEMENTATION-DECISIONS.md#42-blend-d9-d3-pin-kick-out-turns-and-timed-mat-release-rebase--2026-12-12)).
-   The rear-corner whip and the style-4 flurry `t0=5` still require evidence.
+   The rear-corner whip is resolved (no whip from behind; the back options
+   `127/128` and `129/130` belong to the multi-man rules). Front `C-Up` is in
+   integration. The style-4 flurry `t0=5` and the mid-rope whip launch still
+   require evidence.
    The positional backlog includes handling `58/59`, `60/61`, `89/90`, apron
    grapple kinds `2/4/6`, skirt corners/step heights and post crash `22`.
    Remaining move work includes lock-up spins, `dazedCounter`, `153` roll-away

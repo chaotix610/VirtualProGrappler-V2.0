@@ -2069,3 +2069,67 @@ remaining evidence slices are the rear-corner whip and the style-4 flurry
 rise 48–71 cm, pelvis within 3 cm) is recorded in the packet §6 as a separate
 posture question.
 [Next work in order](../HANDOFF.md#next-work-in-order)
+
+## 43. Back-hold options and BH-D2 lock-up option eligibility — 2026-12-12
+
+Branch `chaotix610/Coordination-of-Continued-Combat-System-Implementation`.
+Claude Opus 5.5 produced the evidence (`a62cb485`, `b732870b`). A Codex
+gpt-6.2-sol Orca worker in child worktree `bh-d2-lockup-options` integrated
+BH-D2 (`d7ddfd6d`), merged as `f80d18cf`.
+[Back-hold packet](../animations/back-hold-run-option-packet.md) ·
+[Rope throw packet](../animations/rope-throw-roll-in-packet.md)
+
+- **Identity.** No whip from behind exists. `C-Down` from any back hold is the
+  back-hold Run option `127/128` (`nm-player-states.csv`, MOVEMENT §3.5). The
+  user confirmed from game knowledge that it restrains the opponent so a
+  partner can attack. The user also confirmed that back `C-Up` (`129/130`) is a
+  shoulder carry for a partner's aerial move. Both are multi-man features. A
+  scan of all 5,789 GLBs found no walking or restraint back-hold clip. The
+  unreviewed lock-up family `11929–11950` classifies as back-hold turn-outs,
+  front-lock-up spins, a pick-up from the mat, and a front crouched tie-up
+  chain into the style-4 flurry moves `15456–15459`.
+- **Production defect found.** Five ordinary lock-up buttons (front
+  `C-Up`/`C-Right`, back `C-Down`/`C-Up`/`C-Right`), plus back-corner and
+  rope-lean `C-Down`, raised "Missing lock-up option". Production Singles
+  turns that into "Match interrupted" (MODE-D9). Humans can reach them with
+  the default mappings; the CPU never did.
+- **User decision BH-D2.** Every option without an implemented route is
+  ineligible in every session. `127/128` and `129/130` move to the multi-man
+  rules.
+- **Integration (`d7ddfd6d`).** `lockupOptionAvailable(hold, button,
+  hasCornerAnchor)` in `src/game/combat/grappleRules.ts` is the single
+  predicate for `projectLockupPick`/`lockupPick`, `PositionPairs.lockupOption`
+  and the CPU certificates and legal actions. `C-Up`/`C-Right` fall through to
+  A/B, and the defensive Grapples gap remains. A 20-case matrix checks:
+  - ordinary front `C-Down` (`11981/11982`) and `L` (`12074/12075`), and the
+    anchored front-corner `C-Down` (`11991/11992`, resisted `11993/11994`), stay
+    available;
+  - every other button in back, rope-lean and back-corner holds is ignored,
+    with `81/82` kept, no gap and one pick tick elapsed;
+  - front `C-Up`+A, front `C-Right`+B and back `C-Down`+A pick slots 1, 5 and
+    73.
+
+  The CPU keeps its certified whips, and the M10-08 traces are identical.
+- **Front `C-Up` (user-described).** With the D-pad toward nearby ropes, front
+  `C-Up` throws the defender out of the ring; from the floor, with the D-pad
+  toward the ring, it rolls them back in. The rope packet (`9e0b849a`,
+  `6e0ca45f`) identifies `11995/11996` (throw-out) and `11997/11998`
+  (roll-in). Both throw the receiver behind the thrower, so the thrower stands
+  with his back to the boundary. The user approved RT-D2: back to the boundary,
+  the D-pad toward it, and anchoring at 0.50 m inside the rope line or 0.65 m
+  outside the skirt. RT-D4: mid-ring front `C-Up` does nothing. Integration
+  was sent to the same worker as a follow-up.
+
+**Verification (`d7ddfd6d`).** Typecheck had 0 errors. Focused Vitest passed
+266/266 in 7 files. The full suite passed **1,236/1,236 in 70 files**
+(`201.37s`, including 110 identical-trace M10-08 replays and 529 directed
+Singles certificates). The temporary-output Vite 8.3.4 build produced 9,558
+modules and 292 JS chunks with tracked `dist/` untouched. Chromium rev 1254
+passed **49/49** development combat and **24/24** production cases (from
+`/tmp/vpg-bhd2-build` via `VPG_BUILD_DIR`) with zero retries or skips. The
+static audit (412 imports in 62 `src/game` files) was clean. On merge
+`f80d18cf`, typecheck and 153 focused tests passed again.
+
+**Next.** Integrate front `C-Up` (RT-D1..D5), then review the style-4 flurry
+`t0=5` evidence and the mid-rope whip launch.
+[Next work in order](../HANDOFF.md#next-work-in-order)

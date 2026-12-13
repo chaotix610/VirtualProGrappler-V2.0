@@ -250,8 +250,8 @@ area covers and what is still missing.
 
 ### Last verified
 
-On **2026-12-12** (BLEND-D9-D3, `fb6184d8`): `npm run typecheck`, a
-production build to a temporary folder, **1,212** unit tests (70 files),
+On **2026-12-12** (BH-D2, `d7ddfd6d` / `f80d18cf`): `npm run typecheck`, a
+production build to a temporary folder, **1,236** unit tests (70 files),
 **24** production Chromium/WebGL tests and **49** development combat/WebGL
 tests passed. Details are in the
 [handoff's validation notes](docs/HANDOFF.md#validation-and-session-notes).

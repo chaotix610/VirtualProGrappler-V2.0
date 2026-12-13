@@ -1,8 +1,9 @@
 # Project handoff
 
 Reviewed **2026-10-26** against the source, catalogs and test suite. Combined
-Wave 4 + Wave 5 release integration status was updated **2026-12-09**; the
-BLEND-D9-D3 slice and the test baseline were updated **2026-12-12**.
+Wave 4 + Wave 5 release integration status was updated **2026-12-09**. The
+BLEND-D9-D3 slice, BH-D2 lock-up options and the test baseline were updated
+**2026-12-12**.
 This is the current implementation and next-step guide. The combat specs define
 intended behavior; a rule appearing in a spec does not mean it is implemented.
 Historical test counts and checkpoints remain in the decision log and placement
@@ -31,6 +32,18 @@ pelvis there. Verified at **1,212/1,212 Vitest tests in 70 files**, **24/24**
 production and **49/49** development combat Chromium/WebGL cases.
 [D9-D3 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#42-blend-d9-d3-pin-kick-out-turns-and-timed-mat-release-rebase--2026-12-12) ·
 [Packet](animations/pin-kickout-turn-packet.md)
+
+**BH-D2 is merged as `f80d18cf` (2026-12-12).** The "rear-corner whip" does not
+exist. Back `C-Down` (`127/128`) restrains the opponent and back `C-Up`
+(`129/130`) is a shoulder carry, both for a partner's attack, so both belong to
+the multi-man rules ([packet](animations/back-hold-run-option-packet.md)). Front
+`C-Up`, `C-Right`, and every option without an implemented route are now
+ignored instead of ending Production Singles matches (`d7ddfd6d`). The front
+`C-Up` throw-out and roll-in are identified
+([packet](animations/rope-throw-roll-in-packet.md)) and in integration. The
+gate is **1,236/1,236 Vitest tests in 70 files**, **24/24** production and
+**49/49** development combat Chromium/WebGL cases.
+[BH-D2 checkpoint](combat/IMPLEMENTATION-DECISIONS.md#43-back-hold-options-and-bh-d2-lock-up-option-eligibility--2026-12-12)
 
 The Wave 3 baseline was **1,052 passing unit tests in 61 files** on 2026-11-29.
 **Packages A, B, C, D, E, G, H (Increments 1 & 2),
@@ -253,7 +266,10 @@ The dev server defaults to `http://localhost:8080`.
   the move. A rear reversal can lead to a live perch with normal climb-down
   control. C-Down from a true front corner launches the opposite-corner whip
   or plays the resisted start if the defender wins the roll.
-- **Expected strict gaps.** Rear-corner and mid-rope whip starts, style-4
+- **Ignored lock-up options (BH-D2).** Back `C-Down`/`C-Up`, front `C-Up`,
+  `C-Right`, and rope-lean or back-corner `C-Down` are skipped before the pick
+  priority. The hold continues and any move pressed with them wins.
+- **Expected strict gaps.** Style-4
   flurry `15460/15461` (`t0=5`), lock-up spins (`kinds 5/6/13`),
   `dazedCounter` (`50/51/53`), unreviewed ground/dive targets,
   apron grapple kinds `2/4/6`, states `58/59`, `60/61`, `89/90`, and `153` roll
@@ -335,7 +351,7 @@ TypeScript integration. Use an assigned Blender-enabled model for the remaining
 animation evidence.
 
 1. **Keep the combined Wave 4 + Wave 5 gate green.** Maintain the current
-   counts in [validation](#validation-and-session-notes) (**1,212** Vitest
+   counts in [validation](#validation-and-session-notes) (**1,236** Vitest
    tests across 70 files including 110 full 3,600-update M10-08 replays and
    529 directed roster certificates, **24/24** production Chromium cases, and
    **49/49** development combat Chromium cases). Preserve strict
@@ -348,8 +364,13 @@ animation evidence.
    triple-threat/handicap/cage/DQ/weapon rules.
 3. **Remaining source-evidence slices & stage assets.** BLEND-D9-D3 is done
    ([§42](combat/IMPLEMENTATION-DECISIONS.md#42-blend-d9-d3-pin-kick-out-turns-and-timed-mat-release-rebase--2026-12-12)).
-   Review the rear corner whip and the style-4 flurry `t0=5` contract before
-   opening those gates.
+   The rear-corner whip is resolved: there is no whip from behind, and the
+   back options are multi-man
+   ([§43](combat/IMPLEMENTATION-DECISIONS.md#43-back-hold-options-and-bh-d2-lock-up-option-eligibility--2026-12-12)).
+   Finish the front `C-Up` throw-out/roll-in integration
+   ([packet](animations/rope-throw-roll-in-packet.md)). Next, review the style-4
+   flurry `t0=5` contract, starting from the `11945–11950` crouched tie-up chain
+   into `15456–15459`, and the mid-rope (rope-lean) whip launch.
    Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
    kinds `2/4/6`, post crash `22`, lock-up spins (`kinds 5/6/13`), `dazedCounter`
    (`50/51/53`), `153` roll-away exit/travel design (`MATREC-D8`), broader
@@ -443,6 +464,15 @@ damage/chance tables. The dazed 500/200/300 row and type-7 quick-recovery
 probability remain approved provisional decisions.
 
 ## Current work and delegation
+
+**Lock-up options (2026-12-12).** Claude Opus 5.5 delivered the back-hold
+option packet (`a62cb485`, `b732870b`) and the front `C-Up` rope packet
+(`9e0b849a`, `6e0ca45f`). The user corrected the identities of back
+`C-Down`/`C-Up` and front `C-Up` from game knowledge. A Codex gpt-6.2-sol Orca
+worker in child worktree `bh-d2-lockup-options` integrated BH-D2 (`d7ddfd6d`,
+merged as `f80d18cf`) and is building the front `C-Up` throw-out/roll-in
+(RT-D1..D5).
+[§43](combat/IMPLEMENTATION-DECISIONS.md#43-back-hold-options-and-bh-d2-lock-up-option-eligibility--2026-12-12)
 
 **BLEND-D9-D3 (2026-12-12).** Claude Opus 5.5 delivered the Blender 5.0.1 and
 runtime packet ([pin-kickout-turn-packet.md](animations/pin-kickout-turn-packet.md),
@@ -610,6 +640,16 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**BH-D2, 2026-12-12**, at `d7ddfd6d` (merged as `f80d18cf`). Typecheck
+(`0` errors), **1,236/1,236 Vitest tests in 70 files** (`201.37s`, including
+110 identical-trace M10-08 replays and 529 directed Singles certificates), a
+temporary-output Vite 8.3.4 build (`/tmp/vpg-bhd2-build`, 9,558 modules, 292 JS
+chunks, tracked `dist/` untouched), **49/49 development combat** and **24/24
+production** Chromium/WebGL cases (zero retries/skips, Chromium rev 1254), and
+the static audit all passed. After the merge, typecheck and 153 focused tests
+passed again on `f80d18cf`.
+[BH-D2 details](combat/IMPLEMENTATION-DECISIONS.md#43-back-hold-options-and-bh-d2-lock-up-option-eligibility--2026-12-12)
 
 **BLEND-D9-D3, 2026-12-12**, at `fb6184d8` (packet `542283a3`). Typecheck
 (`0` errors), **1,212/1,212 Vitest tests in 70 files** (`175.33s`, including
