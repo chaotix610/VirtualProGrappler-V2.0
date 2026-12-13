@@ -13,6 +13,7 @@ import type { LocomotionAffordances } from "../locomotion";
 import type { LockupPhaseSnapshot } from "../grapples";
 import type { GroundSnapshot, PinSnapshot, SubmissionSnapshot } from "../mat";
 import type { Match } from "../Match";
+import { inTransition } from "../transitions";
 import { STATE } from "../types";
 import type { Wrestler } from "../Wrestler";
 import { legalActions, spacingOf } from "./actions";
@@ -84,6 +85,7 @@ function copyMemberView(m: MemberFacts): MemberView {
   return Object.freeze({
     index: m.index,
     available: m.available,
+    attackable: m.attackable,
     position: copyPoint(m.position),
     pelvis: copyPoint(m.pelvis),
     head: m.head ? copyPoint(m.head) : null,
@@ -228,7 +230,7 @@ export class PerceptionAdapter {
     const cond = ports.condition(w);
     if (!b) {
       return Object.freeze({
-        index: w.index, available: false, position: ZERO_POINT, pelvis: ZERO_POINT, head: null, feet: null, yaw: 0,
+        index: w.index, available: false, attackable: false, position: ZERO_POINT, pelvis: ZERO_POINT, head: null, feet: null, yaw: 0,
         surface: "other" as SurfaceView, baseSide: 0, touchedWalls: Object.freeze([]), leaf: w.state,
         posture: Object.freeze({ lying: false, faceDown: false, sitting: false }), cornerPose: false,
         health: cond.health, maxHealth: cond.maxHealth, bleeding: cond.bleeding, ko: cond.ko,
@@ -274,6 +276,7 @@ export class PerceptionAdapter {
     return Object.freeze({
       index: w.index,
       available: b.available,
+      attackable: b.available && !inTransition(w),
       position: copyPoint(b.position),
       pelvis,
       head,

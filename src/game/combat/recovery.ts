@@ -17,6 +17,7 @@ import { endState } from "./reactionRules";
 import type { StateRegistry } from "./stateRegistry";
 import { lyingEntryChance } from "./timerRules";
 import type { TimerCondition } from "./timerRules";
+import { STATE } from "./types";
 import type { Wrestler } from "./Wrestler";
 
 export interface RecoveryPlayback {
@@ -68,6 +69,7 @@ export interface RecoveryOptions {
   // UNVERIFIED: HFSM-BLUEPRINT §7.2: preflight the untraced success action before executing it once.
   readonly prepareLyingEntrySuccess: (w: Wrestler, match: Match) => (() => void) | null;
   readonly gettingUpTaunt?: (w: Wrestler, match: Match) => boolean;
+  readonly awaitsCounterContact?: (w: Wrestler, match: Match) => boolean;
   readonly missing: (w: Wrestler, gap: RecoveryGap, match: Match) => void;
   readonly afterUpdate?: (w: Wrestler, match: Match) => void;
 }
@@ -246,7 +248,8 @@ export class Recovery {
   private stunned(w: Wrestler, match: Match): void {
     const instance = this.instance(w);
     if (!this.initializeStun(w, instance, match)) return;
-    if (w.step === 0 && this.options.timers.snapshot(w).stun === 0) {
+    if (w.step === 0 && this.options.timers.snapshot(w).stun === 0
+      && (w.state === STATE.TREE_OF_WOE || !this.options.awaitsCounterContact?.(w, match))) {
       match.setState(w, w.state, 1);
       this.play(w, this.player(instance.stun!.recovering));
       // A rerun may observe the new phase but must not advance it on its starting update.

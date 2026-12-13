@@ -65,6 +65,8 @@ export interface VisibleFacts {
 export interface MemberFacts {
   readonly index: number;
   readonly available: boolean;
+  /** Available and out of a protected transition. Individual attacks still have their own target rules. */
+  readonly attackable: boolean;
   readonly position: Point3;
   readonly pelvis: Point3;
   readonly head: Point3 | null;

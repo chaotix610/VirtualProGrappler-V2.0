@@ -4,6 +4,7 @@ import type { RingGeometry, Vec2, Wall } from "./geometry";
 import type { ContactHold, GrabContact, LockupSetup } from "./grapples";
 import { LOCATION } from "./location";
 import type { PairPlacement } from "./pairedMoves";
+import { inTransition } from "./transitions";
 import { STATE } from "./types";
 import type { Wrestler } from "./Wrestler";
 
@@ -40,7 +41,7 @@ export function grabContacts(grabber: Wrestler, wrestlers: readonly Wrestler[], 
   for (const target of [...wrestlers].sort((a, b) => a.index - b.index)) {
     const other = target.body;
     if (target === grabber || !other?.available || !(other.loc.bits & targets) ||
-        target.engagement || target.posture.lying || !TARGET_STATES.has(target.state)) continue;
+        target.engagement || target.posture.lying || !TARGET_STATES.has(target.state) || inTransition(target)) continue;
     // UNVERIFIED: apron-lockup-m9-packet §8.4. Both sides of a cross-rope
     // grab must be on the same rope sector, excluding reach around a corner.
     const targetOnApron = other.loc.bits === LOCATION.APRON;
@@ -61,7 +62,7 @@ export function grabContacts(grabber: Wrestler, wrestlers: readonly Wrestler[], 
         (!rope || crossesRope(hand.point, joint, rope) || crossesRope(pelvis, hand.point, rope));
     }))) continue;
     // UNVERIFIED: back-corner-counter-packet §7.7–8. Mat-side stun selects
-    // the corner hold, including the code-7 entry and hit poses.
+    // the corner hold during the dazed loop and re-hit poses.
     const turnbuckle = body.loc.bits === LOCATION.RING && other.loc.bits === LOCATION.RING &&
       (target.state === STATE.ROPE_LEAN || target.state === STATE.CORNER_STUCK);
     contacts.push({

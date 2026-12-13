@@ -7,6 +7,7 @@
  */
 import type { Vec3 } from "./geometry";
 import { angleDifference, bearing, distance } from "./geometry";
+import { inTransition } from "./transitions";
 import type { Wrestler } from "./Wrestler";
 
 // UNVERIFIED: MOVE-SYSTEM §10.1: approved initial subset; two source exclusions are unnamed.
@@ -15,7 +16,7 @@ export const INITIAL_STRIKE_TARGET_STATES: ReadonlySet<number>=new Set([1,2,3,4,
 export function strikeCandidates(attacker: Wrestler, wrestlers: readonly Wrestler[],linkedTarget:Wrestler|null=null): readonly Wrestler[] {
   if(!attacker.body)throw new Error("Strike candidates require an attacker body");
   const body=attacker.body;
-  return wrestlers.filter(target=>target!==attacker && target.body?.available && !target.engagement
+  return wrestlers.filter(target=>target!==attacker && target.body?.available && !target.engagement && !inTransition(target)
     // MOVE-SYSTEM §6.4: a linked strike can hit its former paired receiver's standing stun.
     && (INITIAL_STRIKE_TARGET_STATES.has(target.state) || target===linkedTarget && [50,51].includes(target.state)) && (target.state===9 || !target.posture.lying)
     && (!(body.loc.bits&1) || Boolean(target.body.loc.bits&1))

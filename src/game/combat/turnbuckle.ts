@@ -11,6 +11,7 @@ import type { Match } from "./Match";
 import { endState } from "./reactionRules";
 import type { StateRegistry } from "./stateRegistry";
 import { diveStrikePoints, jointStrikeConnects } from "./strikeGeometry";
+import { inTransition } from "./transitions";
 import type { Wrestler } from "./Wrestler";
 import type { ActiveMoveIdentity, AnimationTiming } from "../../data/combat/types";
 
@@ -35,7 +36,7 @@ interface Climb {
 interface Dive {
   readonly move: AttackMove;
   readonly strikePoints: readonly number[];
-  readonly target: Wrestler;
+  readonly target: Wrestler | null;
   readonly direction: Vec2;
   readonly travel: number;
   readonly landingCode: 1 | 2 | 3;
@@ -169,7 +170,7 @@ export class Turnbuckle {
       }
       return true;
     }
-    if ((w.pad.down | w.pad.pressed) & BUTTON.B && target?.body?.loc.bits === LOCATION.FLOOR) {
+    if ((w.pad.down | w.pad.pressed) & BUTTON.B && target?.body?.loc.bits === LOCATION.FLOOR && !inTransition(target)) {
       if (this.options.apronStrike(w, match)) return true;
     }
     return this.options.apronTaunt(w, match);
@@ -279,7 +280,8 @@ export class Turnbuckle {
     this.play(w, clip.file, false, false);
     const player = b.animation!;
     this.dives.set(w, {
-      move, strikePoints: diveStrikePoints(move.record.strikePoints[0]), target, direction: heading(yaw), travel, landingCode,
+      move, strikePoints: diveStrikePoints(move.record.strikePoints[0]),
+      target: inTransition(target) ? null : target, direction: heading(yaw), travel, landingCode,
       startHeight: b.position.y + player.sample(flightStart)[0].y,
       endHeight: (landingCode === 2 ? 0 : MAT_HEIGHT) + (flightEnd === 255 ? 20 : player.sample(flightEnd)[0].y),
       flightStart, flightEnd, age: 0, hit: false, landed: false,
@@ -305,7 +307,7 @@ export class Turnbuckle {
       }
       b.position.y = Math.max(height, dive.endHeight) - player.joints[0].y;
       const target = dive.target;
-      if (!dive.hit && target.body?.available && !target.engagement && jointStrikeConnects(
+      if (!dive.hit && target?.body?.available && !target.engagement && !inTransition(target) && jointStrikeConnects(
         dive.strikePoints, b.joints, this.options.radii(w), target.body.joints, this.options.radii(target),
       )) {
         dive.hit = true;

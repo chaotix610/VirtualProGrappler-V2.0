@@ -14,6 +14,8 @@ import { Locomotion } from "../../src/game/combat/locomotion";
 import { Match } from "../../src/game/combat/Match";
 import { Reactions } from "../../src/game/combat/reactions";
 import { HIT } from "../../src/game/combat/reactionRules";
+import { strikeCandidates } from "../../src/game/combat/strikeGeometry";
+import { inTransition } from "../../src/game/combat/transitions";
 import { CORNER_STAGGER_STEP } from "../../src/game/combat/types";
 import { VirtualPad } from "../../src/game/VirtualController";
 
@@ -337,9 +339,11 @@ it.each([[7, 12056, 12058], [8, 12057, 12059]])("uses the code-%i corner loop an
   expect(distance(b.position, ringGeometry.corners[0])).toBeCloseTo(56.6);
   if (code === 7) {
     expect(file()).toBe(12052);
+    expect(inTransition(w)).toBe(true);
     step(14);
   }
   expect([file(), b.animation!.rootMotion]).toEqual([loop, false]);
+  expect(inTransition(w)).toBe(false);
   expect(motion.queuePositionalHit(w, false, () => false)).toBe(true);
   step();
   expect(file()).toBe(12050);
@@ -348,6 +352,7 @@ it.each([[7, 12056, 12058], [8, 12057, 12059]])("uses the code-%i corner loop an
   expire();
   step();
   expect(file()).toBe(exit);
+  expect(inTransition(w)).toBe(true);
   step(clips.get(exit).length - 1);
   expect(w.state).toBe(48);
 });
@@ -365,11 +370,11 @@ it("dispatches the 12060 corner stagger toward the ring center in state 53 befor
 });
 
 it.each([
-  { x: 0, z: 169, yaw: 180, behind: false, state: 23, file: 12147, hit: 12150 },
-  { x: 171, z: 171, yaw: 25, behind: true, state: 24, file: 12052, hit: 12050 },
+  { x: 0, z: 169, yaw: 180, behind: false, state: 23, file: 12147, loop: 12148, hit: 12150 },
+  { x: 171, z: 171, yaw: 25, behind: true, state: 24, file: 12052, loop: 12056, hit: 12050 },
 ])("routes a strike stagger into state $state and defers the positional hit's damage", route => {
   const { w, match, reactions, damage, step, file } = setup(1, { x: route.x, y: 90, z: route.z }, route.yaw);
-  const attacker = match.addWrestler({ state: 0 });
+  const attacker = match.addWrestler({ state: 1, body: { position: { x: 0, y: 90, z: 0 }, yaw: 0, speed: 2, movementStyle: 0 } });
   const rng = vi.spyOn(match.rng, "draw").mockReturnValue(100);
   const record = moveRecords.get(32)!;
   reactions.receive(attacker, w, HIT.STRONG, record, route.behind, match);
@@ -377,6 +382,10 @@ it.each([
   for (let i = 0; i < 20 && w.state === 53; i++) step();
   expect([w.state, file()]).toEqual([route.state, route.file]);
   expect(damage).toHaveBeenCalledTimes(1);
+  expect(strikeCandidates(attacker, match.wrestlers)).not.toContain(w);
+  for (let i = 0; i < 20 && file() === route.file; i++) step();
+  expect(file()).toBe(route.loop);
+  expect(strikeCandidates(attacker, match.wrestlers)).toContain(w);
   rng.mockReturnValue(0);
   reactions.receive(attacker, w, HIT.WEAK, record, false, match);
   expect(damage).toHaveBeenCalledTimes(1);

@@ -477,22 +477,28 @@ describe("M10-08 CPU Enablement Gate", () => {
       // 2. Voluntary run B (state 7), R evade (state 6), and L duck-around (state 3 step 4).
       {
         const rig = createCpuMatchRig({
-          seed: 42n,
+          seed: 42n, director: null,
           writers: [{ kind: "cpu", difficulty: "hard" }, { kind: "idle" }],
         });
         const [cpu, dummy] = rig.run.match.wrestlers;
-        cpu.body!.position.x = -120;
-        dummy.body!.position.x = 120;
-        cpu.body!.commitPose(true);
-        dummy.body!.commitPose(true);
         let sawRun = false, sawRunStrike = false;
-        for (let u = 0; u < 240; u++) {
+        for (let u = 0; u < 240 && !sawRunStrike; u++) {
+          // Keep a clear, eligible approach while the CPU decides whether to run.
+          if (!sawRun && cpu.state === STATE.STANDING) {
+            Object.assign(cpu.body!.position, { x: -120, y: MAT_HEIGHT, z: 0 });
+            Object.assign(dummy.body!.position, { x: 120, y: MAT_HEIGHT, z: 0 });
+            cpu.body!.yaw = 90;
+            dummy.body!.yaw = -90;
+            cpu.body!.commitPose(true);
+            dummy.body!.commitPose(true);
+          }
           await rig.stepOne();
           if (cpu.state === 3) sawRun = true;
           if (cpu.state === 7) sawRunStrike = true;
           expect(rig.run.runtime.namedGap()).toBeNull();
         }
-        expect(sawRun || sawRunStrike).toBe(true);
+        expect(sawRun).toBe(true);
+        expect(sawRunStrike).toBe(true);
       }
 
       // Voluntary run R evade (slot 208 -> state 6) and L evade (11850/11851 -> state 3 step 4) under incoming threat.
@@ -1092,7 +1098,7 @@ describe("M10-08 CPU Enablement Gate", () => {
       });
 
       const baseSelf = Object.freeze({
-        index: 0, available: true, position: { x: 0, y: 90, z: 0 }, pelvis: { x: 0, y: 110, z: 0 },
+        index: 0, available: true, attackable: true, position: { x: 0, y: 90, z: 0 }, pelvis: { x: 0, y: 110, z: 0 },
         head: { x: 0, y: 110, z: 40 }, feet: { x: 0, y: 110, z: -40 }, yaw: 0, surface: "ring" as const,
         baseSide: 0, touchedWalls: [] as number[], leaf: 1,
         posture: { lying: false, faceDown: false, sitting: false }, cornerPose: false,

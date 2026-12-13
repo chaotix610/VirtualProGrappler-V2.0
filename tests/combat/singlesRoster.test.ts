@@ -221,7 +221,7 @@ describe("singles roster resources and CPU certificates", () => {
   it("certifies all 529 directed actor/opponent pairs over each pair's startup union", () => {
     const fileSets = new Map(IDS.map(id => [id, strikeClipFiles([singlesRosterRecord(id).moveset], combatCatalog)]));
     const base = (index: number, z: number, yaw: number): MemberFacts => Object.freeze({
-      index, available: true, position: { x: 0, y: 90, z }, pelvis: { x: 0, y: 110, z },
+      index, available: true, attackable: true, position: { x: 0, y: 90, z }, pelvis: { x: 0, y: 110, z },
       head: { x: 0, y: 170, z }, feet: { x: 0, y: 90, z }, yaw, surface: "ring" as const,
       baseSide: 0, touchedWalls: [], leaf: 1,
       posture: { lying: false, faceDown: false, sitting: false }, cornerPose: false,
