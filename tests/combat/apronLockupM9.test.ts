@@ -279,16 +279,19 @@ function floorWhip(s: Fixture, x: number, z: number, yaw: number) {
 }
 
 it.each([
-  ["success", 0, true, false, false, 12003, 49, 50, 1],
-  ["failed roll", 999, true, false, false, 12603, 45, 49, 1],
-  ["profile lacks 0x2000", 0, false, false, false, 12603, 45, 49, 0],
-  ["whipper Special!", 0, true, true, false, 12603, 45, 49, 0],
-  ["held before the decision", 0, true, false, true, 12603, 45, 49, 0],
-] as const)("SC-D3 runs through the brick decision once for %s", (_label, roll, flag, special, stale, follow, length, exit, draws) => {
-  const s = setup(0, 1, flag, ringGeometryForArena({ skirt: "brick" })), w = s.receiver, b = body(w);
-  if (draws) s.draw.mockReturnValueOnce(roll);
+  ["full health", 128, 0xffffffff, true],
+  ["zero health", 0, 0, false],
+  ["one health", 1, 0x20000000, false],
+  ["just below the half-health threshold", 64, 0x7fffffff, true],
+  ["at the half-health threshold", 64, 0x80000000, false],
+  ["seed 7", 96, undefined, true],
+] as const)("SC-D3b rolls once by health on a staged brick impact for %s", (_label, health, roll, staysUp) => {
+  const s = setup(0, 1, false, ringGeometryForArena({ skirt: "brick" })), w = s.receiver, b = body(w);
+  const nextUint32 = vi.spyOn(s.match.rng, "nextUint32");
+  if (roll !== undefined) nextUint32.mockReturnValueOnce(roll);
+  s.preview.condition.set(w, { health, maxHealth: 128 });
   s.preview.spirit.set(w, { spirit: 31 });
-  if (special) s.preview.spirit.set(s.actor, { spirit: 100, mode: "special", timer: 180 });
+  s.preview.spirit.set(s.actor, { spirit: 100, mode: "special", timer: 180 });
   floorWhip(s, 0, 395, 180);
   const gap = () => b.pelvis.z - 280;
   for (let i = 0; i < 10 && gap() > 109 && w.state === 3; i++) s.tick();
@@ -298,14 +301,18 @@ it.each([
   expect(b.loc.bits).toBe(LOCATION.FLOOR);
   expect(gap()).toBeCloseTo(100);
   expect(inTransition(w)).toBe(true);
-  if (stale) s.pads[1].setInput("l", true);
   s.tick(11);
   expect([w.state, w.step, file(w), w.frame]).toEqual([21, 1, 12005, 11]);
-  s.pads[1].setInput("l", true);
+  expect(nextUint32).not.toHaveBeenCalled();
   s.tick();
+  const follow = staysUp ? 12003 : 12603, length = staysUp ? 49 : 45, exit = staysUp ? 50 : 49;
   expect([file(w), w.frame]).toEqual([follow, 0]);
   expect(inTransition(w)).toBe(true);
-  expect(s.draw).toHaveBeenCalledTimes(draws);
+  expect(nextUint32).toHaveBeenCalledTimes(1);
+  if (roll === undefined) {
+    expect(nextUint32).toHaveReturnedWith(2757016003);
+    expect(s.match.rng.stateHex).toBe("e63620b250c1f42a");
+  }
   for (let i = 0; i < length; i++) {
     s.tick();
     expect(Math.min(...b.joints.map(joint => joint.z))).toBeGreaterThanOrEqual(280 - 1e-6);
@@ -313,7 +320,8 @@ it.each([
   expect(w.state).toBe(exit);
   expect(inTransition(w)).toBe(false);
   expect([b.loc.bits, b.position.y]).toEqual([LOCATION.FLOOR, 0]);
-  expect(s.draw).toHaveBeenCalledTimes(draws + Number(exit === 49));
+  expect(nextUint32).toHaveBeenCalledTimes(1);
+  expect(s.draw).toHaveBeenCalledTimes(Number(exit === 49));
   if (exit === 50) {
     const duration = stunDuration({ type: 4 }, s.preview.condition.timerCondition(w));
     expect(s.preview.timers.snapshot(w).stun).toBe(duration - 1);
