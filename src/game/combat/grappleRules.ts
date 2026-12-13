@@ -19,9 +19,10 @@ export type LockupHold = Pick<Engagement["hold"], "strong" | "back" | "turnbuckl
   "defenderOnApron" | "attackerOnApron" | "specialAtGrab" | "specialRequested">;
 
 /** BH-D2: only lock-up options with an implemented route can be picked. */
-export function lockupOptionAvailable(hold: LockupHold, button: number, hasCornerAnchor: boolean): boolean {
+export function lockupOptionAvailable(hold: LockupHold, button: number, hasCornerAnchor: boolean, ropeThrowAvailable = false): boolean {
   if (hold.back || hold.attackerOnApron || hold.defenderOnApron) return false;
   if (hold.turnbuckle) return button === BUTTON.C_DOWN && hasCornerAnchor;
+  if (button === BUTTON.C_UP) return ropeThrowAvailable;
   return button === BUTTON.C_DOWN || button === BUTTON.L;
 }
 
@@ -50,10 +51,10 @@ export function lockupMoveChoice(pair: Engagement, pad: InputWords, defenderComp
 }
 
 /** VPG priority: finisher steal, then Run/L/C-Up/C-Right/A/B; R alone breaks off. */
-export function lockupPick(pair: Engagement, pad: InputWords, defenderCompanion: boolean): LockupPick {
+export function lockupPick(pair: Engagement, pad: InputWords, defenderCompanion: boolean, ropeThrowAvailable = false): LockupPick {
   const projection = projectLockupPick({
     hold: pair.hold, hasCornerAnchor: pair.corner !== null, recent: pad.recent, down: pad.down, tilted: pad.stick.tilted,
-    defenderCompanion, actorCapabilities: pair.actor.moveset?.capabilities ?? null,
+    defenderCompanion, ropeThrowAvailable, actorCapabilities: pair.actor.moveset?.capabilities ?? null,
   });
   // The live pick latches the Special! request; the projection itself never mutates.
   if (projection.specialRequested && !pair.hold.specialRequested) pair.hold.specialRequested = true;
@@ -77,6 +78,7 @@ export interface LockupMoveProjection {
 export interface LockupPickInput {
   readonly hold: LockupHold;
   readonly hasCornerAnchor: boolean;
+  readonly ropeThrowAvailable?: boolean;
   readonly recent: number;
   readonly down: number;
   readonly tilted: boolean;
@@ -126,7 +128,10 @@ export function projectLockupPick(input: LockupPickInput): LockupPickProjection 
   if ((recent & BUTTON.L) && lockupOptionAvailable(hold, BUTTON.L, input.hasCornerAnchor)) {
     return {kind:"option",button:BUTTON.L,actorState:62,receiverState:63,specialRequested};
   }
-  // BH-D2: C-Up and C-Right have no implemented routes and fall through to A/B.
+  if ((recent & BUTTON.C_UP) && lockupOptionAvailable(hold, BUTTON.C_UP, input.hasCornerAnchor, input.ropeThrowAvailable)) {
+    return {kind:"option",button:BUTTON.C_UP,actorState:81,receiverState:82,specialRequested};
+  }
+  // BH-D2: C-Right has no implemented route and falls through to A/B.
   if (move) return {kind:"move",...move,specialRequested};
   return {kind:"none",specialRequested};
 }

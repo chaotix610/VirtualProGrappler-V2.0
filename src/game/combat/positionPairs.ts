@@ -3,10 +3,10 @@ import type { ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
 import type { Engagement } from "./Engagement";
-import { bearing, distance, rotate, unit } from "./geometry";
-import type { RingGeometry } from "./geometry";
+import { angleDifference, bearing, distance, rotate, unit } from "./geometry";
+import type { RingGeometry, Wall } from "./geometry";
 import { lockupOptionAvailable } from "./grappleRules";
-import type { GrabContact } from "./grapples";
+import type { GrabContact, LockupOptionAction } from "./grapples";
 import { BUTTON } from "./input/buttons";
 import { LOCATION, MAT_HEIGHT } from "./location";
 import { diagonalCorner, dpadDirection } from "./locomotion";
@@ -15,11 +15,14 @@ import type { Match } from "./Match";
 import type { PairPlacement } from "./pairedMoves";
 import { endState } from "./reactionRules";
 import { effectiveReversalFrame } from "./reversalRules";
+import { STATE } from "./types";
 import type { Wrestler } from "./Wrestler";
 
 const APRON_PAIRS = new Map<number, readonly [number, number]>([
   [1, [11890, 11891]], [3, [13072, 13073]], [5, [12912, 12913]],
 ]);
+// UNVERIFIED: rope-throw-roll-in-packet RT-D1. No source leaf is traced.
+const ROPE_THROW_STEP = 4;
 
 interface PositionPair {
   readonly startedAt: number;
@@ -29,6 +32,7 @@ interface PositionPair {
   readonly move: AttackMove | null;
   readonly origin: [number, number];
   readonly blocked?: boolean;
+  readonly ropeThrow?: boolean;
   phase: "start" | "release";
 }
 
@@ -39,6 +43,8 @@ interface PositionPairOptions {
   readonly geometry: RingGeometry;
   readonly motion: Locomotion;
   readonly missing: (w: Wrestler, gap: string) => void;
+  readonly ropeThrowResources: (pair: Engagement, files: readonly number[]) => "loading" | "missing" | null;
+  readonly prepareRopeThrowLanding: (receiver: Wrestler) => void;
   readonly treeOfWoe: (w: Wrestler, strong: boolean) => void;
   readonly finishApron: (pair: Engagement, move: AttackMove | null, match: Match) => void;
 }
@@ -66,9 +72,39 @@ export class PositionPairs {
     }
   }
 
-  lockupOption(pair: Engagement, button: number, match: Match): (() => void) | null {
+  ropeThrowAvailable(pair: Engagement): boolean {
+    return this.ropeThrowWall(pair) !== undefined;
+  }
+
+  private ropeThrowWall(pair: Engagement): Wall | undefined {
+    const a = pair.actor.body, b = pair.receiver.body;
+    if (!a || !b || a.loc.bits !== b.loc.bits) return;
+    const floor = a.loc.bits === LOCATION.FLOOR;
+    if (!floor && a.loc.bits !== LOCATION.RING) return;
+    const walls = floor ? this.options.geometry.ringside?.walls ?? [] : this.options.geometry.walls;
+    const pelvis = a.pelvis, input = dpadDirection(pair.actor.pad.down);
+    return walls.find(({ a: point, normal, type, side }) => {
+      if (floor && (type !== 0x10 || side < 0)) return false;
+      const clearance = (pelvis.x - point.x) * normal.x + (pelvis.z - point.z) * normal.z;
+      // UNVERIFIED: rope-throw-roll-in-packet RT-D2. Keep the crossing clear of posts and skirt corners.
+      const lateral = pelvis.x * normal.z - pelvis.z * normal.x;
+      const rounding = 1e-8; // Preserve inclusive limits after rotation of world pelvis samples.
+      return clearance >= (floor ? 40 : 30) - rounding && clearance <= (floor ? 90 : 60) + rounding
+        && Math.abs(lateral) <= 200 + rounding
+        && Math.abs(angleDifference(bearing(normal), a.yaw)) <= 45
+        && input.x * normal.x + input.z * normal.z < 0;
+    });
+  }
+
+  lockupOption(pair: Engagement, button: number, match: Match): LockupOptionAction | null {
     const { actor, receiver, corner: cornerAnchor } = pair;
-    if (!lockupOptionAvailable(pair.hold, button, cornerAnchor !== null)) return null;
+    const wall = button === BUTTON.C_UP ? this.ropeThrowWall(pair) : undefined;
+    if (!lockupOptionAvailable(pair.hold, button, cornerAnchor !== null, wall !== undefined)) return null;
+    if (wall) {
+      const rollIn = actor.body!.loc.bits === LOCATION.FLOOR;
+      const files = rollIn ? [11997, 11998] as const : [11995, 11996] as const;
+      return () => this.options.ropeThrowResources(pair, files) ?? this.startRopeThrow(pair, match, wall, files, rollIn);
+    }
     if (pair.hold.turnbuckle && cornerAnchor !== null) {
       if (pair.reversal.reversed) {
         // UNVERIFIED: elevated-corner-whip-packet.md §6 PK-D9. Resisted/blocked corner whip 11993/11994 -> 48/48.
@@ -142,13 +178,20 @@ export class PositionPairs {
     existing?: Engagement, corner: number | null = null, reversalFrame: number | null = null, move: AttackMove | null = null,
     blocked = false,
   ): void {
-    const a = actor.body!, b = receiver.body!;
     const aPlayer = new AnimationPlayer(this.options.clips.get(actorFile), false, true);
     const bPlayer = new AnimationPlayer(this.options.clips.get(receiverFile), false, true);
     const placement = this.options.placement(receiverFile);
-    const offset = rotate(placement.translation, a.yaw);
     const pair = match.pair(actorState === 11 ? "whip" : actorState === 62 ? "option" : "apron",
       actor, actorState, receiver, receiverState, existing);
+    this.installPlayback(pair, aPlayer, bPlayer, placement);
+    pair.hold.whipMode = actorState === 11;
+    this.active.set(pair, { startedAt: match.tick, corner, reversalFrame, origin: [actor.body!.yaw, receiver.body!.yaw],
+      complete: [false, false], phase: "start", move, blocked });
+  }
+
+  private installPlayback(pair: Engagement, aPlayer: AnimationPlayer, bPlayer: AnimationPlayer, placement: PairPlacement): void {
+    const { actor, receiver } = pair, a = actor.body!, b = receiver.body!;
+    const offset = rotate(placement.translation, a.yaw);
     for (const w of [actor, receiver]) {
       w.body!.previousPosition = { ...w.body!.position };
       w.body!.previousYaw = w.body!.yaw;
@@ -168,12 +211,40 @@ export class PositionPairs {
     a.commitPose(true);
     b.commitPose(true);
     pair.move = null;
-    pair.hold.whipMode = actorState === 11;
-    this.active.set(pair, { startedAt: match.tick, corner, reversalFrame, origin: [a.yaw, b.yaw],
-      complete: [false, false], phase: "start", move, blocked });
   }
 
-  private update(w: Wrestler, match: Match): void {
+  private startRopeThrow(pair: Engagement, match: Match, wall: Wall, [actorFile, receiverFile]: readonly [number, number],
+    rollIn: boolean): "missing" | void {
+    let aPlayer: AnimationPlayer, bPlayer: AnimationPlayer, placement: PairPlacement;
+    try {
+      aPlayer = new AnimationPlayer(this.options.clips.get(actorFile), false, true);
+      bPlayer = new AnimationPlayer(this.options.clips.get(receiverFile), false, true);
+      this.options.clips.get(12519);
+      this.options.clips.get(12520);
+      placement = this.options.placement(receiverFile);
+      if (!placement) throw new Error(`Missing placement for ${receiverFile}`);
+    } catch {
+      this.options.missing(pair.actor, "lock-up rope throw playback");
+      return "missing";
+    }
+    const { actor, receiver } = pair, a = actor.body!, b = receiver.body!;
+    const pelvis = a.pelvis, { a: point, normal } = wall;
+    const clearance = (pelvis.x - point.x) * normal.x + (pelvis.z - point.z) * normal.z;
+    const shift = (rollIn ? 65 : 50) - clearance;
+    match.pair("option", actor, STATE.LOCKUP_ACTOR, receiver, STATE.LOCKUP_RECEIVER, pair);
+    a.yaw = bearing(normal);
+    a.animation = aPlayer;
+    a.rebasePelvis({ x: pelvis.x + shift * normal.x, z: pelvis.z + shift * normal.z });
+    this.installPlayback(pair, aPlayer, bPlayer, placement);
+    b.previousPosition = { ...b.position };
+    b.previousYaw = b.yaw;
+    match.setState(actor, actor.state, ROPE_THROW_STEP);
+    match.setState(receiver, receiver.state, ROPE_THROW_STEP);
+    this.active.set(pair, { startedAt: match.tick, corner: null, reversalFrame: null, origin: [a.yaw, b.yaw],
+      complete: [false, false], phase: "start", move: null, ropeThrow: true });
+  }
+
+  update(w: Wrestler, match: Match): void {
     const pair = w.engagement!, action = this.active.get(pair);
     if (!action) {
       this.options.missing(w, pair.kind === "apron" ? "shared ringside grapple kind selector" : "positional pair playback");
@@ -274,6 +345,24 @@ export class PositionPairs {
       w.setEndPosture(clip.endCode);
     }
     this.active.delete(pair);
+    if (action.ropeThrow) {
+      // RT-D3: the final advance is not drawn. Preserve the last committed world pelvis on each half.
+      const bodies = [actor.body!, receiver.body!];
+      const endpoints = bodies.map(body => body.pose[0]);
+      this.options.prepareRopeThrowLanding(receiver);
+      match.release(pair, STATE.BACK_TO_STANCE, STATE.LYING);
+      [actor, receiver].forEach((member, index) => {
+        const body = bodies[index];
+        body.rebasePelvis(endpoints[index]);
+        body.previousPosition = { ...body.position };
+        body.previousYaw = body.yaw;
+        body.loc.touched = [];
+        body.loc.updateSides(body.position, body.pelvis);
+        body.commitPose(true);
+        this.options.motion.prepareRopeThrowLanding(member);
+      });
+      return;
+    }
     if (pair.kind === "option") this.options.treeOfWoe(receiver, pair.hold.strong);
     else this.options.finishApron(pair, action.move, match);
     match.release(pair, endState(actor.lastEndCode!), endState(receiver.lastEndCode!));

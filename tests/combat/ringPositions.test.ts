@@ -8,11 +8,15 @@ import { COMBAT_MODEL_ROOT_SCALE } from "../../src/data/combat/skeleton";
 import { loadStrikeClips } from "../../src/data/combat/strikeClips";
 import type { StrikeClipLibrary } from "../../src/data/combat/strikeClips";
 import { AnimationPlayer } from "../../src/game/combat/animation";
+import { buildCapabilityCertificate, legalActions } from "../../src/game/combat/cpu/actions";
+import { PerceptionAdapter } from "../../src/game/combat/cpu/perception";
+import { MatchDirector } from "../../src/game/combat/director/MatchDirector";
 import { angleDifference, distance, heading, rotate } from "../../src/game/combat/geometry";
 import { LOCATION, MAT_HEIGHT } from "../../src/game/combat/location";
 import { Match } from "../../src/game/combat/Match";
 import type { Wrestler } from "../../src/game/combat/Wrestler";
 import { VirtualPad } from "../../src/game/VirtualController";
+import { createRuntimePerceptionPorts } from "../../src/ui/combat/matchBootstrap";
 import { StrikePreview } from "../../src/ui/combat/strikePreview";
 
 const roster = combatCatalog.wrestlers.slice(0, 2);
@@ -38,27 +42,34 @@ beforeAll(async () => {
   ]);
 });
 
-function setup(style = 0, reverseRoster = false, radius: number | ((w: Wrestler) => readonly number[]) = 0) {
+function setup(style = 0, reverseRoster = false, radius: number | ((w: Wrestler) => readonly number[]) = 0, directed = false) {
   const load = vi.fn(clips.load);
   const fixed = typeof radius === "number" ? Array(19).fill(radius) : null;
   const radii = fixed ? () => fixed : radius as (w: Wrestler) => readonly number[];
   const preview = new StrikePreview(clips, radii, file => clipDefinition(file).placement!, load);
-  const match = new Match({ seed: 42n, states: preview.motion.states, animation: preview.motion });
+  const director = directed ? new MatchDirector({ ports: { ko: () => false, namedGap: () => preview.namedGap() } }) : null;
+  const match = new Match({ seed: 42n, states: preview.motion.states, animation: preview.motion, director: director?.hooks });
   const pads = [new VirtualPad(), new VirtualPad()];
   const [actor, receiver] = (reverseRoster ? [...roster].reverse() : roster).map((entry, i) => match.addWrestler({
-    ...entry, source: pads[i], regions: preview.regions, state: 1,
+    ...entry, source: pads[i], regions: preview.regions, state: directed ? 0 : 1,
     body: { position: { x: 0, y: MAT_HEIGHT, z: i * 74 }, yaw: i * 180, speed: 2, movementStyle: style },
   }));
+  director?.launch(match);
   preview.motion.initializeFocus(match);
-  const tick = (n = 1) => { for (let i = 0; i < n; i++) match.update(); };
+  const tick = (n = 1) => {
+    for (let i = 0; i < n; i++) {
+      match.update();
+      director?.commit();
+    }
+  };
   const wait = async () => {
     for (let i = 0; i < 100 && preview.loadingMove; i++) {
       await new Promise(resolve => setTimeout(resolve, 2));
     }
     expect(preview.loadingMove).toBe(false);
   };
-  vi.spyOn(match.rng, "draw").mockReturnValue(999);
-  return { load, match, preview, actor, receiver, pads, tick, wait };
+  const draw = vi.spyOn(match.rng, "draw").mockReturnValue(999);
+  return { load, match, preview, actor, receiver, pads, tick, wait, director, draw };
 }
 type Fixture = ReturnType<typeof setup>;
 const file = (w: Wrestler) => w.body!.animation!.clip.file;
@@ -80,6 +91,149 @@ function surface(w: Wrestler, code: number, x: number, z: number, yaw: number) {
   w.body!.yaw = yaw;
   w.body!.loc.updateSides(w.body!.position, w.body!.pelvis);
 }
+
+const ropeSides = ["up", "right", "down", "left"] as const;
+
+function stageRopeHold(s: Fixture, floor: boolean, side: number, clearance: number, lateral = 0, yawOffset = 0) {
+  const pair = lock(s);
+  const outward = side * 90, yaw = outward + (floor ? 0 : 180) + yawOffset;
+  const actorPoint = rotate({ x: lateral, z: floor ? 280 + clearance : 230 - clearance, y: 0 }, outward);
+  const offset = rotate({ x: 0, y: 0, z: 74 }, yaw);
+  surface(s.actor, floor ? 2 : 1, actorPoint.x, actorPoint.z, yaw);
+  s.actor.body!.rebasePelvis(actorPoint);
+  surface(s.receiver, floor ? 2 : 1, actorPoint.x + offset.x, actorPoint.z + offset.z, yaw + 180);
+  for (const w of [s.actor, s.receiver]) w.body!.commitPose(true);
+  return pair;
+}
+
+function pressRopeOption(s: Fixture, floor: boolean, side: number, direction: "toward" | "away" | "none" = "toward") {
+  const key = ropeSides[(side + (floor === (direction === "toward") ? 2 : 0)) % 4];
+  if (direction !== "none") s.pads[0].setInput(key, true);
+  press(s, "cUp");
+  if (direction !== "none") s.pads[0].setInput(key, false);
+}
+
+describe.each([
+  { route: "throw-out", floor: false, min: 30, max: 60, anchor: 50, files: [11995, 11996], clocks: [46, 60], turn: -100 },
+  { route: "roll-in", floor: true, min: 40, max: 90, anchor: 65, files: [11997, 11998], clocks: [48, 54], turn: -71 },
+] as const)("RT $route", ({ route, floor, min, max, anchor, files, clocks, turn }) => {
+  const ignored: readonly {
+    label: string; distance?: "below" | "above"; yaw?: number; direction?: "away" | "none";
+    lateral?: number; mixed?: boolean; back?: boolean; turnbuckle?: boolean; apron?: boolean;
+  }[] = [
+    { label: "below the distance band", distance: "below" },
+    { label: "above the distance band", distance: "above" },
+    { label: "boundary in front", yaw: 180 },
+    { label: "boundary to the side", yaw: 90 },
+    { label: "D-pad away", direction: "away" },
+    { label: "neutral D-pad", direction: "none" },
+    { label: "lateral clearance beyond 200 cm", lateral: 201 },
+    { label: "mixed surfaces", mixed: true },
+    { label: "back hold", back: true },
+    { label: "rope or corner hold", turnbuckle: true },
+    { label: "apron hold", apron: true },
+  ];
+  it.each(ignored)("ignores C-Up with $label", ({ distance: band, yaw, direction, lateral, mixed, back, turnbuckle, apron }) => {
+    const s = setup();
+    const pair = stageRopeHold(s, floor, 0, band === "below" ? min - 1 : band === "above" ? max + 1 : anchor, lateral, yaw);
+    Object.assign(pair.hold, { back: back ?? false, turnbuckle: turnbuckle ?? false, defenderOnApron: apron ?? false });
+    if (mixed) s.receiver.body!.loc.applyCode(floor ? 1 : 2, s.receiver.body!.position);
+    pressRopeOption(s, floor, 0, direction);
+    expect(pair.kind).toBe("lockup");
+    expect(pair.pickTimer).toBe(149);
+    expect([s.actor.state, s.receiver.state, file(s.actor), file(s.receiver)]).toEqual([81, 82, 11905, 11906]);
+    expect(s.load).not.toHaveBeenCalled();
+    expect(s.preview.namedGap()).toBeNull();
+  });
+
+  it.each([0, 1, 2, 3])("anchors, plays both halves and rebases at side %i", async side => {
+    const s = setup(0, false, () => austinRadii), { actor, receiver } = s;
+    const pair = stageRopeHold(s, floor, side, side % 2 === 0 ? min : max, side % 2 === 0 ? 200 : -37, 45);
+    s.preview.condition.set(receiver, { health: 100 });
+    const oldPelvis = actor.body!.pelvis, locals = rotate(oldPelvis, -side * 90);
+    const position = { ...actor.body!.position };
+    pressRopeOption(s, floor, side);
+    expect(s.preview.loadingMove).toBe(true);
+    expect(actor.body!.position).toEqual(position);
+    expect(file(actor)).toBe(11905);
+    expect(pair.pickTimer).toBe(150);
+    await s.wait();
+    s.tick();
+    expect(s.load.mock.calls.flatMap(call => call[0])).toEqual(files);
+    expect([pair.kind, actor.state, receiver.state, actor.step, receiver.step]).toEqual(["option", 81, 82, 4, 4]);
+    expect([file(actor), file(receiver)]).toEqual(files);
+    const a = actor.body!, b = receiver.body!, yaw = side * 90 + (floor ? 0 : 180);
+    const expectedPelvis = rotate({ ...locals, z: floor ? 280 + anchor : 230 - anchor }, side * 90);
+    const offset = rotate({ x: 0, z: 74, y: 0 }, yaw);
+    expect(distance(a.pelvis, expectedPelvis)).toBeLessThan(1e-8);
+    expect(distance(b.position, { x: a.position.x + offset.x, z: a.position.z + offset.z })).toBeLessThan(1e-8);
+    expect(angleDifference(a.yaw, yaw)).toBeCloseTo(0, 8);
+    expect(angleDifference(b.yaw, yaw + 180)).toBeCloseTo(0, 8);
+
+    const facts = new PerceptionAdapter().snapshotFacts(actor, s.match, createRuntimePerceptionPorts(s.preview, null));
+    const cert = buildCapabilityCertificate({ key: "rope-throw", capabilities: new Set(), slotCertified: () => false,
+      frontWhip: true, lockupRelease: { front: true }, mash: { submissionCrawlSupported: false } });
+    expect(facts.engagement?.phase).toBe("other");
+    expect(legalActions(facts, cert)).toEqual([]);
+    const draws = s.draw.mock.calls.length;
+    press(s, "l", 1);
+    s.tick(clocks[0] - 1);
+    expect(actor.frame).toBe(clocks[0]);
+    const lastActor = a.pose[0];
+    s.tick(clocks[1] - clocks[0] - 1);
+    expect(actor.frame).toBe(clocks[0]);
+    expect(a.pose[0]).toEqual(lastActor);
+    expect([a.loc.bits, b.loc.bits]).toEqual(Array(2).fill(floor ? LOCATION.FLOOR : LOCATION.RING));
+    expect(receiver.frame).toBe(clocks[1] - 1);
+    expect(pair.pickTimer).toBe(150);
+    const endpoints = [a.pose[0], b.pose[0]];
+    s.tick();
+    expect(s.draw.mock.calls).toHaveLength(draws);
+    expect(s.match.engagements).toHaveLength(0);
+    expect([actor.state, receiver.state, file(actor), file(receiver)]).toEqual([48, 49, 12519, 12520]);
+    expect(receiver.posture).toMatchObject({ lying: true, faceDown: false });
+    expect([a.loc.bits, b.loc.bits]).toEqual(floor ? [LOCATION.FLOOR, LOCATION.RING] : [LOCATION.RING, LOCATION.FLOOR]);
+    expect([a.position.y, b.position.y]).toEqual(floor ? [0, MAT_HEIGHT] : [MAT_HEIGHT, 0]);
+    expect(angleDifference(a.yaw, yaw + 180)).toBeCloseTo(0, 8);
+    expect(angleDifference(b.yaw, yaw + 180 + turn)).toBeCloseTo(0, 8);
+    const seam = [a, b].map((body, index) => distance(body.pose[0], endpoints[index]));
+    for (const cm of seam) expect(cm).toBeLessThanOrEqual(0.5);
+    s.tick();
+    const nextTravel = [a, b].map((body, index) => distance(body.pose[0], endpoints[index]));
+    console.info(`RT ${route} side ${side} (cm), handoff ${seam.map(cm => cm.toFixed(6))}, next update ${nextTravel.map(cm => cm.toFixed(6))}`);
+    for (const cm of nextTravel) expect(cm).toBeLessThanOrEqual(4.000001);
+    expect(s.preview.namedGap()).toBeNull();
+  });
+});
+
+it("fails a missing rope throw asset before anchoring or leaving the lock-up", async () => {
+  const s = setup();
+  const pair = stageRopeHold(s, false, 0, 42, 36, -20);
+  const before = [s.actor, s.receiver].map(w => ({ ...w.body!.position }));
+  s.load.mockRejectedValueOnce(new Error("Failed to fetch the actor asset"));
+  pressRopeOption(s, false, 0);
+  await s.wait();
+  s.tick();
+  expect(s.preview.namedGap()).toMatchObject({ reason: "Missing lock-up rope throw animation", clip: 11995, error: "Failed to fetch the actor asset" });
+  expect(pair.kind).toBe("lockup");
+  expect(pair.pickTimer).toBe(150);
+  expect([s.actor, s.receiver].map(w => w.body!.position)).toEqual(before);
+});
+
+it("starts the directed count-out on the throw-out landing update", async () => {
+  const s = setup(0, false, 0, true);
+  stageRopeHold(s, false, 0, 50);
+  pressRopeOption(s, false, 0);
+  await s.wait();
+  s.tick(60);
+  expect(s.director!.snapshot().countOut).toMatchObject({ outside: [false, false], sequenceTicks: 0 });
+  expect(s.actor.engagement?.kind).toBe("option");
+  s.tick();
+  expect(s.receiver.state).toBe(49);
+  expect(s.director!.snapshot().countOut).toMatchObject({ outside: [false, true], sequenceTicks: 1 });
+  s.tick(29);
+  expect(s.director!.snapshot().countOut).toMatchObject({ count: 1, outside: [false, true], outsideTicks: [0, 30] });
+});
 
 it.each([0, 90, 180, 275])("re-bases both whip releases and hands 12 directly into 3 at yaw %i", yaw => {
   const s = setup(), { actor, receiver } = s;
@@ -361,7 +515,7 @@ it("sets a tree of woe from front lock-up L and hands off to loop, drop and lyin
 });
 
 it("leaves unplaced apron kinds, whip variants and rebound 11957 out of the clip map", () => {
-  for (const file of [13070, 13071, 13074, 13075, 12914, 12915, 11957, 11985, 11989, 11995, 12823]) {
+  for (const file of [13070, 13071, 13074, 13075, 12914, 12915, 11957, 11985, 11989, 11999, 12823]) {
     expect(clipGap(file)).not.toBeNull();
   }
   for (const kind of [2, 4, 6]) {

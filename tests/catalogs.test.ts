@@ -270,6 +270,8 @@ describe("combat and animation catalog integrity", () => {
       "front-turnbuckle-lock-up-actor-11913": "front-special-grapple-11913.glb",
       "elevated-corner-climb-front-target-12100": "unnamed-12100.glb",
       "elevated-corner-climb-back-target-12102": "unnamed-12102.glb",
+      "rope-throw-out-actor-11995": "unnamed-11995.glb",
+      "rope-roll-in-actor-11997": "reversal-11997.glb",
     };
     for (const animation of animations) {
       const filename = aliases[animation.id] ?? `${animation.id}.glb`;
@@ -279,6 +281,7 @@ describe("combat and animation catalog integrity", () => {
         !(animation.group === "shared" && (animation.directory === "unidentified/unnamed" ||
           animation.path === "unidentified/named-by-similarity/grappled-across-the-ropes.glb" ||
           animation.path === "unidentified/named-by-similarity/front-special-grapple-11913.glb" ||
+          animation.path === "unidentified/named-by-similarity/reversal-11997.glb" ||
           animation.path === "unidentified/named-by-similarity/front-headlock-12342.glb"))) {
         errors.push(`${animation.id}: directory/group mismatch`);
       }

@@ -304,8 +304,8 @@
     "shared/running/rope-rebounds": 6,
     "shared/running/running": 20,
     "shared/running/running-grapple": 1,
-    "unidentified/unnamed": 29,
-    "unidentified/named-by-similarity": 3,
+    "unidentified/unnamed": 30,
+    "unidentified/named-by-similarity": 4,
     "shared/standing/stances": 37,
     "shared/standing/turning": 2,
     "shared/standing/walking": 68,
@@ -5427,18 +5427,41 @@
       }
     },
     {
+      "id": "rope-throw-out-actor-11995",
+      "path": "unidentified/unnamed/unnamed-11995.glb",
+      "filename": "unnamed-11995.glb",
+      "name": "Throwing the opponent through the ropes",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 24,
+      "played_half_frames": 46,
+      "samples": 47,
+      "duration_seconds": 1.5333,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "irish-whip-target-11996",
+        "target_path": "shared/irish-whip/irish-whip-target-11996.glb"
+      }
+    },
+    {
       "id": "irish-whip-target-11996",
       "path": "shared/irish-whip/irish-whip-target-11996.glb",
       "filename": "irish-whip-target-11996.glb",
       "name": "Irish whip, target",
       "group": "shared",
       "directory": "shared/irish-whip",
-      "role": null,
+      "role": "target",
       "keyframes": 31,
       "played_half_frames": 60,
       "samples": 61,
       "duration_seconds": 2.0,
       "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "rope-throw-out-actor-11995",
+        "actor_path": "unidentified/unnamed/unnamed-11995.glb"
+      },
+      "placement": { "translation_m": [0, 0, 0.74], "yaw_degrees": 180, "rotation_xyzw": [0, 1, 0, 0], "status": "likely" },
       "identical_to": [
         {
           "id": "irish-whip-target-13037",
@@ -5447,18 +5470,41 @@
       ]
     },
     {
+      "id": "rope-roll-in-actor-11997",
+      "path": "unidentified/named-by-similarity/reversal-11997.glb",
+      "filename": "reversal-11997.glb",
+      "name": "Rolling the opponent into the ring",
+      "group": "shared",
+      "directory": "unidentified/named-by-similarity",
+      "role": "actor",
+      "keyframes": 25,
+      "played_half_frames": 48,
+      "samples": 49,
+      "duration_seconds": 1.6,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "irish-whip-target-11998",
+        "target_path": "shared/irish-whip/irish-whip-target-11998.glb"
+      }
+    },
+    {
       "id": "irish-whip-target-11998",
       "path": "shared/irish-whip/irish-whip-target-11998.glb",
       "filename": "irish-whip-target-11998.glb",
       "name": "Irish whip, target",
       "group": "shared",
       "directory": "shared/irish-whip",
-      "role": null,
+      "role": "target",
       "keyframes": 28,
       "played_half_frames": 54,
       "samples": 55,
       "duration_seconds": 1.8,
       "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "rope-roll-in-actor-11997",
+        "actor_path": "unidentified/named-by-similarity/reversal-11997.glb"
+      },
+      "placement": { "translation_m": [0, 0, 0.74], "yaw_degrees": 180, "rotation_xyzw": [0, 1, 0, 0], "status": "likely" },
       "identical_to": [
         {
           "id": "irish-whip-target-13039",

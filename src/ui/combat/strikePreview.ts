@@ -19,6 +19,7 @@ import type { HoldBits } from "@/game/combat/grapples";
 import { lockupPick } from "@/game/combat/grappleRules";
 import type { LockupMoveChoice } from "@/game/combat/grappleRules";
 import type { RegionHooks } from "@/game/combat/hooks";
+import { BUTTON } from "@/game/combat/input/buttons";
 import { Locomotion } from "@/game/combat/locomotion";
 import { PositionPairs } from "@/game/combat/positionPairs";
 import type { Match } from "@/game/combat/Match";
@@ -156,6 +157,7 @@ export class StrikePreview {
   private readonly moveLoads=new WeakMap<Engagement,{slot:number;result:"loading"|FrontClipGap|null}>();
   private readonly groundLoads=new WeakMap<Engagement,{result:"loading"|"missing"|null}>();
   private readonly positionalLoads = new Map<number, { status: "loading" | "ready" | "missing" }>();
+  private readonly ropeThrowLoads = new WeakMap<Engagement, "loading" | "missing" | null>();
   private readonly apronTaunts = new WeakMap<Wrestler, number>();
   private readonly treeStrength = new WeakMap<Wrestler, boolean>();
 
@@ -404,7 +406,8 @@ export class StrikePreview {
           rebaseStance:apron || pair.hold.back,
         };
       },
-      pick:pair=>lockupPick(pair,pair.actor.pad,this.spirit.isCompanion(pair.receiver)),
+      pick:pair=>lockupPick(pair,pair.actor.pad,this.spirit.isCompanion(pair.receiver),
+        Boolean(pair.actor.pad.recent & BUTTON.C_UP) && this.positionPairs.ropeThrowAvailable(pair)),
       grabResponse:(w,contact,m)=>this.reversals.grabResponse(w,contact,m),
       checkReversal:(defender,pair,m)=>this.reversals.checkLockupReversal(defender,pair,m),
       reversedMove:(pair,choice,m)=>this.reversals.reversedMove(pair,choice,m),
@@ -419,6 +422,7 @@ export class StrikePreview {
         };
       },
       option:(pair,pick,match)=>this.positionPairs.lockupOption(pair,pick.button,match),outsideSlot:()=>null,
+      updateOption:(w,m)=>this.positionPairs.update(w,m),
       carry:(pair,move,match)=>move.record.flags&0x1800 ? ()=>{match.pair("carry",pair.actor,89,pair.receiver,90,pair);} : null,
       ringsideGrab:(actor,contact,match)=>this.positionPairs.ringsideGrab(actor,contact,match),
       // UNVERIFIED: back-corner-counter-packet §7.7. Preserve the corner anchor while picking.
@@ -430,6 +434,8 @@ export class StrikePreview {
       afterUpdate:(w,m,boundary)=>{if(!this.grapples.pending(w))this.motion.physics(w,m,boundary);}});
     this.positionPairs = new PositionPairs({ motion:this.motion, geometry:ringGeometry, clips, catalog:combatCatalog, placement,
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
+      ropeThrowResources:(pair,files)=>this.preflightRopeThrow(pair,files),
+      prepareRopeThrowLanding:w=>this.recovery.prepareLyingWithoutEntryRoll(w),
       treeOfWoe:(w,strong)=>this.treeStrength.set(w,strong),
       finishApron:(pair,move,match)=>{
         if (move) {
@@ -535,6 +541,20 @@ export class StrikePreview {
       this.stageClips(request,new Map([[file,"missing" as const]]),gap=>{request.status=gap ?? "ready";});
     }
     return false;
+  }
+
+  private preflightRopeThrow(pair: Engagement, files: readonly number[]): "loading" | "missing" | null {
+    const status = this.ropeThrowLoads.get(pair);
+    if (status === undefined) {
+      this.ropeThrowLoads.set(pair,"loading");
+      this.stageClips(pair,new Map(files.map(file=>[file,"rope throw animation"] as const)), gap => {
+        this.ropeThrowLoads.set(pair,gap ? "missing" : null);
+      });
+      return "loading";
+    }
+    if (status === "missing") this.stop(pair.actor,"Missing lock-up rope throw animation");
+    if (status !== "loading") this.ropeThrowLoads.delete(pair);
+    return status;
   }
 
   selectionPending(w: Wrestler): boolean {

@@ -1162,6 +1162,64 @@ test("real South + Right crosses the SE apron corner and held Run climbs instead
   checkRuntime();
 });
 
+for (const rollIn of [false, true]) test(`real C-Up ${rollIn ? "rolls a floor opponent into the ring" : "throws an opponent through the ropes"}`, async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await control(page, 0);
+  await previewElement(page).evaluate(element => {
+    const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [actor, receiver] = match.wrestlers;
+    for (const [w, other, z, yaw] of [[actor, receiver, 197, 180], [receiver, actor, 52, 0]] as const) {
+      const b = w.body!;
+      Object.assign(b.position, { x: 0, z });
+      b.yaw = yaw;
+      b.focus = other;
+      b.loc.updateSides(b.position, b.pelvis);
+      b.commitPose(true);
+    }
+    refresh();
+  });
+  await tap(page, "Enter");
+  await stepUntil(page, players(page).nth(0), 81, 16);
+  await combatUpdates(page, 6);
+  await assertPair(page, [81, 82], [11905, 11906]);
+  if (rollIn) {
+    await previewElement(page).evaluate(element => {
+      const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+      // Stage a floor lock-up to exercise the pad selection and paired playback.
+      for (const [index, w] of match.wrestlers.slice(0, 2).entries()) {
+        const b = w.body!;
+        Object.assign(b.position, { x: 0, z: 345 + 74 * index });
+        b.loc.applyCode(2, b.position);
+        b.yaw = index * 180;
+        b.loc.updateSides(b.position, b.pelvis);
+        b.commitPose(true);
+      }
+      refresh();
+    });
+  } else {
+    await page.keyboard.down("ArrowUp");
+    try { await combatUpdates(page, 24); }
+    finally { await page.keyboard.up("ArrowUp"); }
+  }
+  const direction = rollIn ? "ArrowDown" : "ArrowUp";
+  await page.keyboard.down(direction);
+  try { await tap(page, "KeyI"); }
+  finally { await page.keyboard.up(direction); }
+  await combatUpdates(page, 1);
+  await assertPair(page, [81, 82], rollIn ? [11997, 11998] : [11995, 11996], 0);
+  const start = await Promise.all([combatPose(page, 0), combatPose(page, 1)]);
+  expect(start.map(body => [body.step, body.location])).toEqual(rollIn ? [[4, 4], [4, 4]] : [[4, 1], [4, 1]]);
+  await combatUpdates(page, rollIn ? 54 : 60);
+  await assertPair(page, [48, 49], [12519, 12520], 0);
+  const end = await Promise.all([combatPose(page, 0), combatPose(page, 1)]);
+  expect(end.map(body => [body.location, body.position.y])).toEqual(rollIn ? [[4, 0], [1, 90]] : [[1, 90], [4, 0]]);
+  expect(angleDifference(end[0].yaw, start[0].yaw + 180)).toBeCloseTo(0, 6);
+  expect(angleDifference(end[1].yaw, start[1].yaw + (rollIn ? -71 : -100))).toBeCloseTo(0, 6);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  checkRuntime();
+});
+
 for (const counter of [false, true]) test(`real Run selects an Irish whip and ${counter ? "B holds the first rope" : "rebound plays at the first rope"}`, async ({ page }) => {
   const checkRuntime = await loadPreview(page);
   if (counter) await page.getByRole("textbox", { name: "Match seed" }).fill("7");

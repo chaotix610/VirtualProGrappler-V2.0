@@ -76,7 +76,7 @@ describe("Package K catalog and selected-route preflight", () => {
       }
     }
     const whipReceiver = clipsById.get("irish-whip-target-11992")!;
-    const unusedReceiver = clipsById.get("irish-whip-target-11996")!;
+    const unusedReceiver = clipsById.get("irish-whip-target-12000")!;
     expect(validate({ ...unusedReceiver, role: "target", pair: whipReceiver.pair, placement: whipReceiver.placement })).toBe(false);
   });
 

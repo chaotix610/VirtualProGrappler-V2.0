@@ -91,6 +91,9 @@ const ringPositionFallbacks = new Map<number, {length:number;endCode:number;endT
   [12912,{length:47,endCode:1,endTurn:60.1}],[12913,{length:47,endCode:22,endTurn:0.7}],
   [11981,{length:28,endCode:0}],[11982,{length:28,endCode:0}],
   [11983,{length:25,endCode:1,endTurn:180}],[11984,{length:17,endCode:12}],
+  // UNVERIFIED: rope-throw-roll-in-packet RT-D1/D3. Baked half-frame clocks and fitted engine yaw.
+  [11995,{length:46,endCode:1,endTurn:180}],[11996,{length:60,endCode:46,endTurn:-100}],
+  [11997,{length:48,endCode:1,endTurn:180}],[11998,{length:54,endCode:46,endTurn:-71}],
   [12074,{length:64,endCode:1}],[12075,{length:64,endCode:10}],
   [12076,{length:44,endCode:10}],[12081,{length:28,endCode:21,endTurn:-155}],
   ...packageKFallbacks,
@@ -103,6 +106,8 @@ const engineLocationCodes: ReadonlyMap<number, number> = new Map([
   [11891, 2], [13073, 2], [12913, 2],
   // UNVERIFIED: apron-lockup-m9-packet §8.10, both selected falls land on the floor.
   [12143, 2], [12144, 2],
+  // UNVERIFIED: rope-throw-roll-in-packet RT-D3. Receiver lands on the destination surface.
+  [11996, 2], [11998, 1],
 ]);
 type MatFallback={length:number;endCode:number;endTurn?:number};
 // UNVERIFIED: Package G baked half-frames (no nm-engine-animations.csv row)
