@@ -57,6 +57,9 @@ Only the dazed loops and the dazed state `50` are attackable.
 
 ## 5. Decisions
 
+**User decision, 2026-12-13:** SC-D1 to SC-D4 approved as written. Integration goes to the single `src/` writer
+after transition protection (TP).
+
 - **SC-D1** clip choices in §3: `12603` for the brick fall; the rope-lean set
   for fixtures.
 - **SC-D2** whip into a ring corner ends in the front `24` dazed loop instead of
