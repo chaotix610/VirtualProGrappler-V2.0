@@ -40,7 +40,9 @@ python3 -I docs/animations/mid-rope-whip-packet/scripts/mid_rope.py docs/animati
    throw therefore stays within the clean-to-acceptable band. The two corners
    on the receiver's own rope would need about 90° and cannot be reached.
 
-## Decision requested
+## Decision
+
+**User decision, 2026-12-13:** MR-D1 approved as recommended.
 
 - **MR-D1.** **Recommended:**
   - `C-Down` from a rope-lean hold plays `11991/11992 → 11983/11984 →
