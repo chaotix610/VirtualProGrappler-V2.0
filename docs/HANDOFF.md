@@ -1,5 +1,44 @@
 # Project handoff
 
+## Start here: current state (2026-12-13)
+
+- **Branch.** All work through the Test of Strength lives on
+  `chaotix610/Coordination-of-Continued-Combat-System-Implementation`.
+  Its last code merge is `178353de` and its docs checkpoint is
+  [§49](combat/IMPLEMENTATION-DECISIONS.md#49-test-of-strength-integrated-and-the-live-state-map-flags--2026-12-13).
+  If `main` already contains that merge, start from `main`; otherwise check
+  out this branch. The worker branch `chaotix610/bh-d2-lockup-options` is
+  fully merged and carries nothing new.
+- **Gate.** **1,373/1,373 Vitest in 71 files** (110 M10-08 replays and 529
+  certificates), **24/24** production and **56/56** development combat
+  Chromium/WebGL. Tracked `dist/` is not regenerated (see the Git note in
+  [validation](#validation-and-session-notes)).
+- **Integrated this session** (decision log §42–§49):
+  - pin kick-out turns;
+  - lock-up option eligibility and the front `C-Up` throw-out and roll-in;
+  - floor lock-ups and the flurry fix;
+  - transition protection;
+  - surface collision types and the brick health roll;
+  - the mid-rope whip;
+  - the Test of Strength (a VPG feature).
+- **Engine map.** [state-diagram.html](combat/state-diagram.html), rebuilt
+  with `docs/combat/state-diagram/run_all.sh` after any state change.
+- **Workflow that worked.** Claude produces evidence packets
+  (`docs/animations/*-packet.md`, headless Blender 5.0.1) and specs, and gets
+  user decisions. A Codex gpt-6.2-sol Orca worker does the TypeScript
+  integration in a child worktree, with one local commit per task. The
+  coordinator reviews, merges with `--no-ff` and re-runs typecheck plus
+  Vitest. It runs the browser suites itself when the worker could not.
+- **Next.** Pick up [Next work, in order](#next-work-in-order) item 3:
+  - **Lock-up spins** (kinds `5/6/13`), whose clips are already classified
+    in the [back-hold packet](animations/back-hold-run-option-packet.md):
+    `11929/11930` and `11937/11938`.
+  - **Handling states** `58/59`, `60/61` and `89/90`.
+  - **Apron grapple kinds** `2/4/6`.
+  - **Post crash `22`, which needs a user decision.** Surface collision
+    types make ring posts `fixture` (lean back dazed), while No Mercy has a
+    separate post crash.
+
 Reviewed **2026-10-26** against the source, catalogs and test suite. Combined
 Wave 4 + Wave 5 release integration status was updated **2026-12-09**. The
 BLEND-D9-D3 slice, BH-D2 lock-up options and the test baseline were updated
@@ -191,8 +230,9 @@ Milestone 10 CPU AI ([CPU-SPEC.md](combat/CPU-SPEC.md)), Production Singles Mode
 ([PRODUCTION-SINGLES-CONTRACT.md](combat/PRODUCTION-SINGLES-CONTRACT.md)),
 Persistence S4 + S5-alpha ([PERSISTENCE-S4-S5-SPEC.md](settings/PERSISTENCE-S4-S5-SPEC.md)),
 the 19-bone AKI Character Editor + playable custom wrestlers, and Wave 5
-Package K + BLEND-D9 are integrated on
-`chaotix610/coordinate-project-implementation`.
+Package K + BLEND-D9 were integrated on
+`chaotix610/coordinate-project-implementation` and carried forward onto the
+current branch ([Start here](#start-here-current-state-2026-12-13)).
 Championship/Survival, full S5, and multi-man/tag/DQ/weapon rules remain future
 specs.
 
@@ -445,7 +485,8 @@ animation evidence.
    Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
    kinds `2/4/6`, post crash `22`, lock-up spins (`kinds 5/6/13`), `dazedCounter`
    (`50/51/53`), `153` roll-away exit/travel design (`MATREC-D8`), broader
-   ground/dive targets, kick-catch clip reconciliation, RAW far-barricade /
+   ground/dive targets (post crash `22` needs a user decision: SC makes ring
+   posts `fixture`), kick-catch clip reconciliation, RAW far-barricade /
    announce-table follow-up (`ARENA-D7`), and Royal Rumble asset gaps
    (`multi-stage-alignment-packet.md` §5: aisle walls / walkway).
 
