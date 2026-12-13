@@ -22,9 +22,11 @@ ROW_NOTES = {
     "p11941": "11941/11942 (= 11943/11944): from the mat into back-grapple receiver poses",
     "p11929": "Kind 5, 11929/11930: from front lock-up, roles swap (lock-up spin)",
     "p11937": "Kind 6, 11937/11938 (= 11939/11940): from front lock-up, roles swap (lock-up spin)",
-    "p11945": "11945/11946: from front lock-up into crouched tie-up (style-4 flurry chain)",
-    "p11947": "11947/11948: crouched tie-up loop, ends -> 15456/15458 flurry starts",
+    "p11945": "11945/11946: from front lock-up into crouched tie-up (unused Test of Strength entry)",
+    "p11947": "11947/11948: crouched tie-up loop, ends -> 15456/15458 Test of Strength moves",
     "p11949": "11949/11950: crouched tie-up long sequence, returns to the same crouch",
+    "p15456": "15456/15457 Double Wrist Arm Salto (record 735, category 30, never selected)",
+    "p15458": "15458/15459 Footwork Reversal Throw (record 736, category 30, never selected)",
 }
 
 

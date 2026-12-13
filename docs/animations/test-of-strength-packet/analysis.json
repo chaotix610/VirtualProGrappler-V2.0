@@ -1,0 +1,318 @@
+{
+ "slot_153": {
+  "slot_id": "test_of_strength",
+  "slot_display_name": "Test of Strength (Not Played)",
+  "trigger": "not_played",
+  "input": "No selector found",
+  "conditions": "stored, category 30 (Test of strength)",
+  "nm_categories": [
+   30
+  ]
+ },
+ "records": {
+  "735": {
+   "aki_key": "N1902-A",
+   "attacker_anim_file": "15456",
+   "receiver_anim_file": "15457",
+   "base_damage": "15",
+   "pin_chance": "3",
+   "own_spirit_gain": "7",
+   "their_spirit_change": "-5",
+   "flags_hex": "0x04002000",
+   "reversible": "0",
+   "reversal_styles": [
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  "736": {
+   "aki_key": "N1912-A",
+   "attacker_anim_file": "15458",
+   "receiver_anim_file": "15459",
+   "base_damage": "12",
+   "pin_chance": "1",
+   "own_spirit_gain": "7",
+   "their_spirit_change": "-5",
+   "flags_hex": "0x00002000",
+   "reversible": "0",
+   "reversal_styles": [
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  }
+ },
+ "master_ids": [
+  "4430",
+  "4440"
+ ],
+ "movesets_with_master": 0,
+ "moveset_rows_checked": 64308,
+ "timing": [
+  {
+   "record_index": "735",
+   "role": "attacker",
+   "anim_file": "15456",
+   "length_half_frames": "103",
+   "end_code": "20",
+   "location_after_t0_low": "0"
+  },
+  {
+   "record_index": "735",
+   "role": "receiver",
+   "anim_file": "15457",
+   "length_half_frames": "105",
+   "end_code": "20",
+   "location_after_t0_low": "0"
+  },
+  {
+   "record_index": "736",
+   "role": "attacker",
+   "anim_file": "15458",
+   "length_half_frames": "184",
+   "end_code": "2",
+   "location_after_t0_low": "0"
+  },
+  {
+   "record_index": "736",
+   "role": "receiver",
+   "anim_file": "15459",
+   "length_half_frames": "184",
+   "end_code": "28",
+   "location_after_t0_low": "0"
+  }
+ ],
+ "catalog": {
+  "11945": {
+   "path": "unidentified/unnamed/unnamed-11945.glb",
+   "name": null
+  },
+  "11946": {
+   "path": "unidentified/unnamed/unnamed-11946.glb",
+   "name": null
+  },
+  "11947": {
+   "path": "unidentified/unnamed/unnamed-11947.glb",
+   "name": null
+  },
+  "11948": {
+   "path": "unidentified/unnamed/unnamed-11948.glb",
+   "name": null
+  },
+  "11949": {
+   "path": "unidentified/unnamed/unnamed-11949.glb",
+   "name": null
+  },
+  "11950": {
+   "path": "unidentified/unnamed/unnamed-11950.glb",
+   "name": null
+  },
+  "15456": {
+   "path": "moves/grappling/test-of-strength/double-wrist-arm-salto.glb",
+   "name": "Double wrist arm salto"
+  },
+  "15457": {
+   "path": "moves/grappling/test-of-strength/double-wrist-arm-salto-target.glb",
+   "name": "Double wrist arm salto"
+  },
+  "15458": {
+   "path": "moves/grappling/test-of-strength/footwork-reversal-throw.glb",
+   "name": "Footwork reversal throw"
+  },
+  "15459": {
+   "path": "moves/grappling/test-of-strength/footwork-reversal-throw-target.glb",
+   "name": "Footwork reversal throw"
+  }
+ },
+ "chain_clip_mentions_in_reference_tables": {},
+ "chain_clips_in_engine_animation_table": [],
+ "chain_fits_cm": {
+  "11945": {
+   "from": [
+    [
+     11913,
+     3.52
+    ],
+    [
+     11905,
+     4.09
+    ],
+    [
+     15396,
+     4.39
+    ]
+   ],
+   "to": [
+    [
+     15456,
+     1.67
+    ],
+    [
+     15458,
+     1.72
+    ],
+    [
+     11947,
+     1.95
+    ]
+   ]
+  },
+  "11946": {
+   "from": [
+    [
+     11913,
+     3.42
+    ],
+    [
+     11905,
+     4.23
+    ],
+    [
+     15402,
+     4.35
+    ]
+   ],
+   "to": [
+    [
+     11948,
+     1.8
+    ],
+    [
+     15457,
+     1.94
+    ],
+    [
+     11950,
+     2.13
+    ]
+   ]
+  },
+  "11947": {
+   "from": [
+    [
+     11949,
+     1.18
+    ],
+    [
+     11945,
+     1.95
+    ],
+    [
+     11950,
+     8.64
+    ]
+   ],
+   "to": [
+    [
+     15456,
+     1.01
+    ],
+    [
+     11949,
+     1.47
+    ],
+    [
+     15458,
+     1.57
+    ]
+   ]
+  },
+  "11948": {
+   "from": [
+    [
+     11950,
+     1.14
+    ],
+    [
+     11946,
+     1.8
+    ],
+    [
+     11949,
+     8.84
+    ]
+   ],
+   "to": [
+    [
+     15457,
+     0.44
+    ],
+    [
+     11950,
+     1.36
+    ],
+    [
+     15459,
+     2.91
+    ]
+   ]
+  },
+  "11949": {
+   "from": [
+    [
+     11947,
+     1.47
+    ],
+    [
+     11945,
+     2.29
+    ],
+    [
+     11950,
+     8.33
+    ]
+   ],
+   "to": [
+    [
+     11947,
+     1.18
+    ],
+    [
+     15456,
+     1.27
+    ],
+    [
+     15458,
+     1.58
+    ]
+   ]
+  },
+  "11950": {
+   "from": [
+    [
+     11948,
+     1.36
+    ],
+    [
+     11946,
+     2.13
+    ],
+    [
+     11949,
+     8.25
+    ]
+   ],
+   "to": [
+    [
+     15457,
+     1.11
+    ],
+    [
+     11948,
+     1.14
+    ],
+    [
+     15459,
+     3.11
+    ]
+   ]
+  }
+ }
+}

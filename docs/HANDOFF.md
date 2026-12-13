@@ -417,8 +417,12 @@ animation evidence.
    ([§46](combat/IMPLEMENTATION-DECISIONS.md#46-transition-protection-integrated--2026-12-13)).
    Surface collision types (SC-D1..D4) are integrated
    ([§47](combat/IMPLEMENTATION-DECISIONS.md#47-surface-collision-types-integrated--2026-12-13)); the SC-D3b brick health
-   roll is queued. Next, review the `11945–11950` crouched tie-up chain into
-   `15456–15459` and the mid-rope (rope-lean) whip launch.
+   roll and the MR-D1 mid-rope whip
+   ([packet](animations/mid-rope-whip-packet.md), user-approved) are queued.
+   The `11945–11950` chain into `15456–15459` is unused Test of Strength
+   content that No Mercy never plays
+   ([packet](animations/test-of-strength-packet.md)); it closes as unused
+   unless the user asks for it as a new feature.
    Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
    kinds `2/4/6`, post crash `22`, lock-up spins (`kinds 5/6/13`), `dazedCounter`
    (`50/51/53`), `153` roll-away exit/travel design (`MATREC-D8`), broader

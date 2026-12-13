@@ -2343,6 +2343,16 @@ Worker commit `c1dc7871` (merged `f607141a`).
   retries. The worker stopped at its Codex usage limit during its own gate;
   Orca resumes it at 19:19 UTC with a queued note.
 
-**Next.** SC-D3b, then the mid-rope whip launch and the `11945–11950` tie-up
-chain evidence.
+**Follow-up evidence (same day).**
+- **Mid-rope whip (MR-D1)**, user-approved and queued
+  ([packet](../animations/mid-rope-whip-packet.md)). The corner whip chain
+  launches straight across from a rope lean; a far-corner diagonal rotates
+  the pair by at most 45°.
+- **Correction to §44.** The `11945–11950` chain feeds `15456–15459`. Those
+  are the Test of Strength moves (records 735/736, category 30, slot 153
+  "Not Played"), not the style-4 flurry. No Mercy never plays them, so the
+  item closes as unused content
+  ([packet](../animations/test-of-strength-packet.md)).
+
+**Next.** SC-D3b, then MR-D1.
 [Next work in order](../HANDOFF.md#next-work-in-order)

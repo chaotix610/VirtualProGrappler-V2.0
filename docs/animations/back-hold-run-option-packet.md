@@ -45,7 +45,9 @@ docs/animations/back-hold-run-option-packet/scripts/run_all.sh [work_dir]
 3. **None of the unreviewed lock-up-family clips is `127/128`.** `11929–11950`
    classify as back-hold turn-outs, front-lock-up spins, a pick-up from the
    mat, and a **front** crouched tie-up chain (`11945–11950`). That chain feeds
-   the style-4 flurry moves `15456–15459`, which is the next evidence slice.
+   `15456–15459`. *Correction 2026-12-13:* those are the unused Test of
+   Strength moves (records 735/736), not the style-4 flurry
+   ([Test of Strength packet](test-of-strength-packet.md)).
 4. **Today, five ordinary lock-up buttons end a production match.** In an
    ordinary hold, front `C-Up` and `C-Right` and back `C-Down`, `C-Up` and
    `C-Right` each stop the simulation with "Missing lock-up option". In
@@ -106,10 +108,11 @@ pair to the hold its actor starts from):
 | `11947/11948` | `11945`/`11949` end (1.2–2.0 cm) | Double Wrist Arm Salto `15456/15457` (1.0 / 0.4 cm) | Static crouched tie-up loop (closure 0.0 cm) |
 | `11949/11950` | `11947` end (1.5 cm) | `11947` again (1.2 cm), `15456`/`15458` | 194-sample tie-up exchange that returns to the crouch |
 
-The `11945–11950` chain sits between the front lock-up and the style-4 flurry
-moves (Double Wrist Arm Salto `15456/15457`, Footwork Reversal Throw
-`15458/15459`). It is carried forward as evidence for the style-4 flurry `t0=5`
-slice, not for `127/128`.
+The `11945–11950` chain sits between the front lock-up and the Test of
+Strength moves (Double Wrist Arm Salto `15456/15457`, Footwork Reversal Throw
+`15458/15459`). It is not `127/128`. *Correction 2026-12-13:* this packet first
+called them the style-4 flurry moves. No Mercy never plays the chain
+([Test of Strength packet](test-of-strength-packet.md)).
 
 ## 4. Current behavior
 
@@ -209,5 +212,6 @@ Single writer: `src/` and tests.
   (3.0 / 3.4 cm, Package K). Only the launch direction is undefined without a
   corner. Measure a straight-across launch and its rope rebound before opening
   it.
-- **Style-4 flurry `t0=5`.** Start from the `11945–11950` crouched tie-up chain
-  into `15456–15459` (§3).
+- **Style-4 flurry `t0=5`.** Resolved separately (record 639, `15460/15461`,
+  FX-D1). The `11945–11950` chain into `15456–15459` is unused Test of Strength
+  content ([Test of Strength packet](test-of-strength-packet.md)).

@@ -27,7 +27,8 @@ BLUE, RED = (0.25, 0.45, 1.0, 1.0), (1.0, 0.45, 0.3, 1.0)
 HOLD_PLACEMENT = {11909: ([0.0, 0.0, 0.47], 0.0), 11917: ([0.0, 0.0, 0.38], 0.0), 11905: ([0.0, 0.0, 0.74], 180.0)}
 # Pair -> (hold whose start the actor matches in survey.json, or ("chain", pair) / ("raw", None)).
 ANCHOR = {11933: ("back", None), 11935: ("back", None), 11929: ("front", None), 11937: ("front", None),
-          11945: ("front", None), 11947: ("chain", 11945), 11949: ("chain", 11945), 11941: ("raw", None)}
+          11945: ("front", None), 11947: ("chain", 11945), 11949: ("chain", 11945), 11941: ("raw", None),
+          15456: ("chain", 11945), 15458: ("chain", 11945)}
 
 
 def rot_y(v, deg):
