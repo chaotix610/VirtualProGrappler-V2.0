@@ -72,8 +72,15 @@ development combat Chromium/WebGL cases.
   or leaving the ropes, corner or a stun recovery can no longer be attacked.
   The gate is now **1,338/1,338 Vitest**, **24/24** production and **54/54**
   development combat Chromium/WebGL.
-- **In integration:** [surface collision types](combat/SURFACE-COLLISION-SPEC.md),
-  user-approved.
+- **Integrated:** [surface collision types](combat/SURFACE-COLLISION-SPEC.md),
+  merged as `f607141a` and verified by the coordinator at **1,344/1,344
+  Vitest**, **24/24** production and **54/54** development combat
+  Chromium/WebGL ([§47](combat/IMPLEMENTATION-DECISIONS.md#47-surface-collision-types-integrated--2026-12-13)).
+  - **Corner:** a whip into a ring corner now ends in the front-turnbuckle
+    dazed loop.
+  - **Ringside pieces:** they are `fixture`s; the wrestler leans back dazed.
+  - **Data:** arenas can override pieces to `brick`.
+  - **Queued:** the brick outcome becomes an automatic health roll (SC-D3b).
 - **New:** the engine's interactive [state map](combat/state-diagram.html).
 
 [§45](combat/IMPLEMENTATION-DECISIONS.md#45-floor-lock-ups-flurry-code-5-and-the-transition-surface-and-state-map-specs--2026-12-13)
@@ -386,7 +393,7 @@ TypeScript integration. Use an assigned Blender-enabled model for the remaining
 animation evidence.
 
 1. **Keep the combined Wave 4 + Wave 5 gate green.** Maintain the current
-   counts in [validation](#validation-and-session-notes) (**1,338** Vitest
+   counts in [validation](#validation-and-session-notes) (**1,344** Vitest
    tests across 70 files including 110 full 3,600-update M10-08 replays and
    529 directed roster certificates, **24/24** production Chromium cases, and
    **54/54** development combat Chromium cases). Preserve strict
@@ -408,7 +415,9 @@ animation evidence.
    ([§45](combat/IMPLEMENTATION-DECISIONS.md#45-floor-lock-ups-flurry-code-5-and-the-transition-surface-and-state-map-specs--2026-12-13)).
    Transition protection (TP-D1..D3) is integrated
    ([§46](combat/IMPLEMENTATION-DECISIONS.md#46-transition-protection-integrated--2026-12-13)).
-   **Surface collision types (SC-D1..D4) are approved and in integration.** Next, review the `11945–11950` crouched tie-up chain into
+   Surface collision types (SC-D1..D4) are integrated
+   ([§47](combat/IMPLEMENTATION-DECISIONS.md#47-surface-collision-types-integrated--2026-12-13)); the SC-D3b brick health
+   roll is queued. Next, review the `11945–11950` crouched tie-up chain into
    `15456–15459` and the mid-rope (rope-lean) whip launch.
    Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
    kinds `2/4/6`, post crash `22`, lock-up spins (`kinds 5/6/13`), `dazedCounter`
@@ -693,6 +702,17 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**Surface collision types (SC), 2026-12-13**, worker commit `c1dc7871`
+(merged `f607141a`). The worker hit its usage limit during its own gate, so
+the coordinator ran the whole gate on the merged tree:
+- typecheck clean;
+- **1,344/1,344 Vitest in 70 files** (2m18s);
+- temporary Vite build (`/tmp/vpg-coord-sc-build`);
+- **54/54 development combat** Chromium (9.7m) and **24/24 production**
+  Chromium (5.1m), run sequentially with zero retries.
+
+[§47](combat/IMPLEMENTATION-DECISIONS.md#47-surface-collision-types-integrated--2026-12-13)
 
 **Transition protection (TP), 2026-12-13**, `6ecf962a` (merged `1f56d39f`).
 Worker gate:

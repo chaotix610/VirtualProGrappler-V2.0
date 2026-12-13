@@ -2305,3 +2305,44 @@ Branch `chaotix610/Coordination-of-Continued-Combat-System-Implementation`.
 
 **Next.** Integrate surface collision types (SC-D1..D4).
 [Next work in order](../HANDOFF.md#next-work-in-order)
+
+## 47. Surface collision types integrated — 2026-12-13
+
+Worker commit `c1dc7871` (merged `f607141a`).
+[Spec](SURFACE-COLLISION-SPEC.md) ·
+[Packet](../animations/surface-collision-packet.md)
+
+- **Turnbuckle (SC-D2).** A forced (whipped) arrival plays the stop-and-turn
+  `12055` (state `25`). It then enters front `24` directly in the dazed loop
+  `12056` at the corner anchor, so the defender is attackable at once under
+  TP. A whip-corner counter that wins still clears the forced bit and returns
+  to stance.
+- **Fixture.**
+  - Barricades, steps, skirt, posts and the announce-table box default to
+    `fixture`.
+  - A whipped floor runner reaching one snaps yaw so his back faces it and
+    plays the rope-lean set `12147 → 12148 → 12149` through state `23`.
+  - A per-sample plane constraint keeps the body out of the fixture.
+  - The over-the-top rope-lean branch is disabled for fixtures.
+- **Brick.**
+  - Face-first `12005` with the Package J clearance.
+  - Success `12003 → 50`, failure `12603 → 49`. Brick posts trigger at
+    100 cm.
+  - The first integration reused the reversal-press and Spirit counter roll.
+    The user then chose an automatic health roll (SC-D3b,
+    `health / maxHealth`), queued to the worker.
+- **Data (SC-D4).**
+  - Walls carry `collision` and corners `turnbuckle`.
+  - Arenas and the save schema accept an optional `collision` map that
+    overrides `skirt`, `posts`, `steps`, `barricade` or `announceTable` to
+    `fixture` or `brick`, defaulting to `fixture`.
+  - No save-format version bump; older saves load unchanged.
+- **Verification (coordinator, on the merged tree).** Typecheck clean;
+  **1,344/1,344 Vitest in 70 files**; temporary Vite build; **54/54
+  development** and **24/24 production** Chromium, run sequentially with zero
+  retries. The worker stopped at its Codex usage limit during its own gate;
+  Orca resumes it at 19:19 UTC with a queued note.
+
+**Next.** SC-D3b, then the mid-rope whip launch and the `11945–11950` tie-up
+chain evidence.
+[Next work in order](../HANDOFF.md#next-work-in-order)
