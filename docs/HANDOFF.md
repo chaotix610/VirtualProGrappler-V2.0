@@ -80,7 +80,8 @@ development combat Chromium/WebGL cases.
     dazed loop.
   - **Ringside pieces:** they are `fixture`s; the wrestler leans back dazed.
   - **Data:** arenas can override pieces to `brick`.
-  - **Queued:** the brick outcome becomes an automatic health roll (SC-D3b).
+  - **Brick outcome (SC-D3b):** an automatic health roll, merged as
+    `02295031` (**1,345/1,345** Vitest).
 - **New:** the engine's interactive [state map](combat/state-diagram.html).
 
 [§45](combat/IMPLEMENTATION-DECISIONS.md#45-floor-lock-ups-flurry-code-5-and-the-transition-surface-and-state-map-specs--2026-12-13)
@@ -393,7 +394,7 @@ TypeScript integration. Use an assigned Blender-enabled model for the remaining
 animation evidence.
 
 1. **Keep the combined Wave 4 + Wave 5 gate green.** Maintain the current
-   counts in [validation](#validation-and-session-notes) (**1,344** Vitest
+   counts in [validation](#validation-and-session-notes) (**1,345** Vitest
    tests across 70 files including 110 full 3,600-update M10-08 replays and
    529 directed roster certificates, **24/24** production Chromium cases, and
    **54/54** development combat Chromium cases). Preserve strict
@@ -417,12 +418,14 @@ animation evidence.
    ([§46](combat/IMPLEMENTATION-DECISIONS.md#46-transition-protection-integrated--2026-12-13)).
    Surface collision types (SC-D1..D4) are integrated
    ([§47](combat/IMPLEMENTATION-DECISIONS.md#47-surface-collision-types-integrated--2026-12-13)); the SC-D3b brick health
-   roll and the MR-D1 mid-rope whip
-   ([packet](animations/mid-rope-whip-packet.md), user-approved) are queued.
+   roll is merged (`02295031`). The MR-D1 mid-rope whip
+   ([packet](animations/mid-rope-whip-packet.md), user-approved) is in
+   integration.
    The `11945–11950` chain into `15456–15459` is unused Test of Strength
    content that No Mercy never plays
-   ([packet](animations/test-of-strength-packet.md)); it closes as unused
-   unless the user asks for it as a new feature.
+   ([packet](animations/test-of-strength-packet.md)). The user asked for it as
+   a new VPG feature: the [spec](combat/TEST-OF-STRENGTH-SPEC.md) (TS-D1..D6)
+   awaits approval.
    Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
    kinds `2/4/6`, post crash `22`, lock-up spins (`kinds 5/6/13`), `dazedCounter`
    (`50/51/53`), `153` roll-away exit/travel design (`MATREC-D8`), broader
@@ -706,6 +709,16 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**SC-D3b brick health roll, 2026-12-13**, worker commit `e4549bb8` (merged
+`02295031`).
+- **Worker gate:** typecheck; **1,345/1,345 Vitest in 70 files**; temporary
+  build; **54/54 development** and **24/24 production** Chromium, run
+  sequentially.
+- **Replays:** all 110 M10-08 traces and 529 certificates are identical to
+  SC.
+- **Coordinator, on the merged tree:** typecheck clean and 1,345/1,345 Vitest.
+  The `src/` is identical to the worker's tested tree; only docs changed since.
 
 **Surface collision types (SC), 2026-12-13**, worker commit `c1dc7871`
 (merged `f607141a`). The worker hit its usage limit during its own gate, so
