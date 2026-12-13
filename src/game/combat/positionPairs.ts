@@ -3,6 +3,7 @@ import type { ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
 import type { Engagement } from "./Engagement";
+import { bothOnFloor } from "./frontLockup";
 import { angleDifference, bearing, distance, rotate, unit } from "./geometry";
 import type { RingGeometry, Wall } from "./geometry";
 import { lockupOptionAvailable } from "./grappleRules";
@@ -33,7 +34,16 @@ interface PositionPair {
   readonly origin: [number, number];
   readonly blocked?: boolean;
   readonly ropeThrow?: boolean;
+  readonly floorWhipYaw?: number | null;
   phase: "start" | "release";
+}
+
+interface PositionPairStart {
+  readonly corner?: number | null;
+  readonly reversalFrame?: number | null;
+  readonly move?: AttackMove | null;
+  readonly blocked?: boolean;
+  readonly floorWhipYaw?: number | null;
 }
 
 interface PositionPairOptions {
@@ -97,30 +107,33 @@ export class PositionPairs {
 
   lockupOption(pair: Engagement, button: number, match: Match): LockupOptionAction | null {
     const { actor, receiver, corner: cornerAnchor } = pair;
+    const floor = bothOnFloor(actor, receiver);
     const wall = button === BUTTON.C_UP ? this.ropeThrowWall(pair) : undefined;
-    if (!lockupOptionAvailable(pair.hold, button, cornerAnchor !== null, wall !== undefined)) return null;
+    if (!lockupOptionAvailable(pair.hold, button, { hasCornerAnchor: cornerAnchor !== null, ropeThrowAvailable: wall !== undefined, floor })) return null;
     if (wall) {
-      const rollIn = actor.body!.loc.bits === LOCATION.FLOOR;
-      const files = rollIn ? [11997, 11998] as const : [11995, 11996] as const;
-      return () => this.options.ropeThrowResources(pair, files) ?? this.startRopeThrow(pair, match, wall, files, rollIn);
+      const files = floor ? [11997, 11998] as const : [11995, 11996] as const;
+      return () => this.options.ropeThrowResources(pair, files) ?? this.startRopeThrow(pair, match, wall, files, floor);
     }
     if (pair.hold.turnbuckle && cornerAnchor !== null) {
       if (pair.reversal.reversed) {
         // UNVERIFIED: elevated-corner-whip-packet.md §6 PK-D9. Resisted/blocked corner whip 11993/11994 -> 48/48.
         return () => {
           pair.reversal.reversed = false;
-          this.start(actor, receiver, match, [11, 12], [11993, 11994], pair, null, null, null, true);
+          this.start(actor, receiver, match, [11, 12], [11993, 11994], pair, { blocked: true });
         };
       }
       // UNVERIFIED: elevated-corner-whip-packet.md §6 PK-D8. Front-corner whip 11991/11992 -> 11983/11984 -> 11839.
       const oppositeCorner = (cornerAnchor + 2) % 4;
-      return () => this.start(actor, receiver, match, [11, 12], [11991, 11992], pair, oppositeCorner, null);
+      return () => this.start(actor, receiver, match, [11, 12], [11991, 11992], pair, { corner: oppositeCorner });
     }
     if (button === BUTTON.C_DOWN) {
-      const corner = diagonalCorner(dpadDirection(actor.pad.down));
+      const direction = dpadDirection(actor.pad.down), diagonal = diagonalCorner(direction);
+      const corner = floor ? null : diagonal;
+      // FL-D2: Floor diagonals aim in world space. Only ring whips target corners.
+      const floorWhipYaw = floor && diagonal !== null ? bearing(direction) : null;
       // UNVERIFIED: Package H inc 2 D5, the start pair has no traced t9.
       const reversalFrame = pair.reversal.reversed ? effectiveReversalFrame(null) : null;
-      return () => this.startWhip(actor, receiver, match, pair, corner, reversalFrame);
+      return () => this.startWhip(actor, receiver, match, pair, { corner, reversalFrame, floorWhipYaw });
     }
     if (button !== BUTTON.L) return null;
     return () => {
@@ -136,28 +149,33 @@ export class PositionPairs {
   }
 
   private startWhip(actor: Wrestler, receiver: Wrestler, match: Match, pair: Engagement,
-    corner: number | null, reversalFrame: number | null): void {
+    plan: PositionPairStart): void {
+    const { corner = null, floorWhipYaw = null } = plan;
     if (corner !== null) {
       // UNVERIFIED: Package H inc 2. Aim a diagonal whip at the selected
       // corner before posing the pair so the release retains its heading.
       const point = this.options.geometry.corners[corner], from = actor.body!.position;
       actor.body!.yaw = bearing({ x: point.x - from.x, z: point.z - from.z }) + 180;
+    } else if (floorWhipYaw !== null) {
+      actor.body!.yaw = floorWhipYaw + 180;
     }
-    this.start(actor, receiver, match, [11, 12], [11981, 11982], pair, corner, reversalFrame);
+    this.start(actor, receiver, match, [11, 12], [11981, 11982], pair, plan);
   }
 
-  ringsideGrab(actor: Wrestler, contact: GrabContact, match: Match): boolean {
+  ringsideGrab(actor: Wrestler, contact: GrabContact, match: Match): boolean | "miss" {
     if (actor.body!.loc.bits !== LOCATION.FLOOR) return false;
     const receiver = contact.target;
+    // UNVERIFIED: floor-lockup-packet FL-D1. Same-floor contact uses the ordinary lock-up.
+    if (receiver.body!.loc.bits === LOCATION.FLOOR) return false;
     if (receiver.body!.loc.bits === LOCATION.APRON && receiver.state === 1 && actor.moveset) {
       const move = availableAttack(actor.moveset, 154, this.options.catalog);
       if (move) {
-        this.start(actor, receiver, match, [156, 157], [move.master.actorFile, move.master.receiverFile], undefined, null, null, move);
+        this.start(actor, receiver, match, [156, 157], [move.master.actorFile, move.master.receiverFile], undefined, { move });
         return true;
       }
     }
-    match.pair("apron", actor, 134, receiver, 135);
-    return true;
+    // FL-D5: The untraced 134/135 selectors are ordinary missed contact.
+    return "miss";
   }
 
   sharedApron(kind: number, actor: Wrestler, receiver: Wrestler, match: Match): boolean {
@@ -174,8 +192,7 @@ export class PositionPairs {
 
   private start(actor: Wrestler, receiver: Wrestler, match: Match,
     [actorState, receiverState]: readonly [number, number], [actorFile, receiverFile]: readonly [number, number],
-    existing?: Engagement, corner: number | null = null, reversalFrame: number | null = null, move: AttackMove | null = null,
-    blocked = false,
+    existing?: Engagement, { corner = null, reversalFrame = null, move = null, blocked = false, floorWhipYaw = null }: PositionPairStart = {},
   ): void {
     const aPlayer = new AnimationPlayer(this.options.clips.get(actorFile), false, true);
     const bPlayer = new AnimationPlayer(this.options.clips.get(receiverFile), false, true);
@@ -185,7 +202,7 @@ export class PositionPairs {
     this.installPlayback(pair, aPlayer, bPlayer, placement);
     pair.hold.whipMode = actorState === 11;
     this.active.set(pair, { startedAt: match.tick, corner, reversalFrame, origin: [actor.body!.yaw, receiver.body!.yaw],
-      complete: [false, false], phase: "start", move, blocked });
+      complete: [false, false], phase: "start", move, blocked, floorWhipYaw });
   }
 
   private installPlayback(pair: Engagement, aPlayer: AnimationPlayer, bPlayer: AnimationPlayer, placement: PairPlacement): void {
@@ -262,7 +279,8 @@ export class PositionPairs {
       w.frame = player.frame;
       action.complete[index] = player.done;
     }
-    b.loc.updateSides(b.position, b.pelvis);
+    if (pair.kind === "whip" && bothOnFloor(pair.actor, pair.receiver)) this.options.motion.physics(w, match, "shared");
+    else b.loc.updateSides(b.position, b.pelvis);
     if (actor) return;
     if (pair.kind === "whip") {
       this.updateWhip(pair, action, match);
@@ -297,7 +315,7 @@ export class PositionPairs {
       pair.reversal.reversed = false;
       pair.reversal.swapDone = true;
       pair.hold.swapped = !pair.hold.swapped;
-      this.startWhip(receiver, actor, match, pair, action.corner, null);
+      this.startWhip(receiver, actor, match, pair, { corner: action.corner, floorWhipYaw: action.floorWhipYaw });
       return;
     }
     if (action.phase === "start") {

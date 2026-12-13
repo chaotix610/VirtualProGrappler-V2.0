@@ -4,14 +4,19 @@ import { clipDefinition, clipGap } from "../../src/data/combat/animations";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { movementData, ringGeometry } from "../../src/data/combat/movement";
+import { singlesRosterRecord } from "../../src/data/combat/singlesRoster";
 import { COMBAT_MODEL_ROOT_SCALE } from "../../src/data/combat/skeleton";
 import { loadStrikeClips } from "../../src/data/combat/strikeClips";
 import type { StrikeClipLibrary } from "../../src/data/combat/strikeClips";
 import { AnimationPlayer } from "../../src/game/combat/animation";
+import { availableAttack } from "../../src/game/combat/attackSelection";
 import { buildCapabilityCertificate, legalActions } from "../../src/game/combat/cpu/actions";
+import { CpuController } from "../../src/game/combat/cpu/controller";
 import { PerceptionAdapter } from "../../src/game/combat/cpu/perception";
 import { MatchDirector } from "../../src/game/combat/director/MatchDirector";
-import { angleDifference, distance, heading, rotate } from "../../src/game/combat/geometry";
+import * as frontLockup from "../../src/game/combat/frontLockup";
+import { angleDifference, bearing, distance, heading, rotate } from "../../src/game/combat/geometry";
+import { BUTTON } from "../../src/game/combat/input/buttons";
 import { LOCATION, MAT_HEIGHT } from "../../src/game/combat/location";
 import { Match } from "../../src/game/combat/Match";
 import type { Wrestler } from "../../src/game/combat/Wrestler";
@@ -42,15 +47,20 @@ beforeAll(async () => {
   ]);
 });
 
-function setup(style = 0, reverseRoster = false, radius: number | ((w: Wrestler) => readonly number[]) = 0, directed = false) {
+function setup(style = 0, reverseRoster = false, radius: number | ((w: Wrestler) => readonly number[]) = 0, directed = false, actorId?: string) {
   const load = vi.fn(clips.load);
   const fixed = typeof radius === "number" ? Array(19).fill(radius) : null;
   const radii = fixed ? () => fixed : radius as (w: Wrestler) => readonly number[];
-  const preview = new StrikePreview(clips, radii, file => clipDefinition(file).placement!, load);
+  let preview: StrikePreview;
   const director = directed ? new MatchDirector({ ports: { ko: () => false, namedGap: () => preview.namedGap() } }) : null;
+  preview = new StrikePreview(clips, radii, file => clipDefinition(file).placement!, load, director ? {
+    directed: true, pinAllowed: director.pinAllowed, refereeCount: director.refereeCount,
+  } : {});
   const match = new Match({ seed: 42n, states: preview.motion.states, animation: preview.motion, director: director?.hooks });
   const pads = [new VirtualPad(), new VirtualPad()];
-  const [actor, receiver] = (reverseRoster ? [...roster].reverse() : roster).map((entry, i) => match.addWrestler({
+  const entries = actorId ? [combatCatalog.wrestlers.find(entry => entry.profile.id === actorId) ?? singlesRosterRecord(actorId), roster[1]]
+    : reverseRoster ? [...roster].reverse() : roster;
+  const [actor, receiver] = entries.map((entry, i) => match.addWrestler({
     ...entry, source: pads[i], regions: preview.regions, state: directed ? 0 : 1,
     body: { position: { x: 0, y: MAT_HEIGHT, z: i * 74 }, yaw: i * 180, speed: 2, movementStyle: style },
   }));
@@ -93,6 +103,286 @@ function surface(w: Wrestler, code: number, x: number, z: number, yaw: number) {
 }
 
 const ropeSides = ["up", "right", "down", "left"] as const;
+
+function placeFloorGrab(s: Fixture, side: number, { back = false, radial = 400, along = -33, direction = 90, separation = 66 } = {}) {
+  const outward = side * 90, yaw = outward + direction;
+  const position = rotate({ x: along, z: radial, y: 0 }, outward);
+  const aim = heading(yaw);
+  surface(s.actor, 2, position.x, position.z, yaw);
+  surface(s.receiver, 2, position.x + aim.x * separation, position.z + aim.z * separation, yaw + (back ? 0 : 180));
+  if (back) {
+    // A dazed defender keeps his facing until contact.
+    s.preview.condition.set(s.receiver, { health: 128 });
+    s.preview.timers.startStun(s.receiver, { type: 2 });
+    s.match.setState(s.receiver, 50);
+  }
+  for (const w of [s.actor, s.receiver]) w.body!.commitPose(true);
+}
+
+function grab(s: Fixture, strong = false) {
+  if (strong) {
+    s.pads[0].setInput("a", true);
+    s.tick(9);
+    s.pads[0].setInput("a", false);
+  } else press(s, "a");
+  for (let i = 0; i < 24 && s.actor.state === 80; i++) s.tick();
+  expect([s.actor.state, s.receiver.state], s.preview.handoffReason ?? "grab did not connect").toEqual([81, 82]);
+  return s.actor.engagement!;
+}
+
+function expectSurface(s: Fixture, surface: number, height: number) {
+  for (const w of [s.actor, s.receiver]) expect([w.body!.loc.bits, w.body!.position.y]).toEqual([surface, height]);
+}
+
+describe.each([false, true])("FL floor lock-up back=%s", back => {
+  it.each([0, 1, 2, 3])("uses the ordinary grab and release clocks in aisle %i", side => {
+    const s = setup(0, false, () => austinRadii);
+    placeFloorGrab(s, side, { back });
+    const pair = grab(s);
+    expect(s.match.tick).toBe(13);
+    expect(pair.hold).toMatchObject({ back, turnbuckle: false, attackerOnApron: false, defenderOnApron: false });
+    expect([file(s.actor), file(s.receiver)]).toEqual(back ? [11909, 11910] : [11905, 11906]);
+    expect(s.preview.grapples.lockupPhase(pair)?.phase).toBe("positioning");
+    s.tick(6);
+    expect(s.preview.grapples.lockupPhase(pair)?.phase).toBe("picking");
+    expect(pair.pickTimer).toBe(150);
+    expectSurface(s, LOCATION.FLOOR, 0);
+    expect(distance(s.actor.body!.position, s.receiver.body!.position)).toBeCloseTo(back ? 70 : 74);
+    expect(angleDifference(s.receiver.body!.yaw, s.actor.body!.yaw + (back ? 0 : 180))).toBeCloseTo(0);
+    if (side % 2 === 0) press(s, "r");
+    else {
+      pair.pickTimer = 1;
+      s.tick();
+    }
+    expect([file(s.actor), file(s.receiver)]).toEqual(back ? [11911, 11912] : [11907, 11908]);
+    s.tick(back ? 38 : 26);
+    expect([s.actor.state, s.receiver.state]).toEqual([48, 48]);
+    expectSurface(s, LOCATION.FLOOR, 0);
+    expect(s.preview.namedGap()).toBeNull();
+  });
+
+  it("ignores unsupported option inputs and lets A win with L held", async () => {
+    const s = setup();
+    placeFloorGrab(s, 0, { back });
+    const pair = grab(s);
+    s.tick(6);
+    const ignored = back ? ["l", "cUp", "cRight", "cDown"] as const : ["l", "cUp", "cRight"] as const;
+    for (const button of ignored) {
+      press(s, button);
+      expect(s.actor.engagement).toBe(pair);
+      expect(pair.kind).toBe("lockup");
+    }
+    expect(pair.pickTimer).toBe(150 - ignored.length);
+    s.pads[0].setInput("l", true);
+    press(s, "a");
+    s.pads[0].setInput("l", false);
+    await s.wait();
+    s.tick();
+    expect(pair.move?.move.slot).toBe(back ? 73 : 1);
+    for (let i = 0; i < 180 && s.actor.engagement; i++) s.tick();
+    expect([s.actor.state, s.receiver.state]).toEqual([48, 49]);
+    expectSurface(s, LOCATION.FLOOR, 0);
+    expect(s.preview.namedGap()).toBeNull();
+  });
+});
+
+it("FL-D5 skips unsupported floor-to-ring contact and finishes through the ordinary miss", () => {
+  const s = setup();
+  surface(s.actor, 2, 0, 318, 180);
+  surface(s.receiver, 1, 0, 218, 0);
+  // Supply a cross-surface contact to reach the routing decision even when the skirt blocks the lunge.
+  const contacts = vi.spyOn(frontLockup, "grabContacts").mockReturnValue([{ target: s.receiver, hold }]);
+  press(s, "a");
+  expect([s.actor.state, file(s.actor)]).toEqual([80, 11892]);
+  s.tick(21);
+  expect(contacts).toHaveBeenCalledTimes(2);
+  expect([s.actor.state, s.receiver.state, file(s.actor)]).toEqual([48, 1, 12519]);
+  expect(s.match.engagements).toHaveLength(0);
+  expect(s.preview.namedGap()).toBeNull();
+});
+
+it("FL-D1 walks the locked pair along the floor and keeps the directed count-out running", () => {
+  const s = setup(0, false, 0, true);
+  placeFloorGrab(s, 0);
+  const pair = grab(s);
+  s.tick(6);
+  const start = [s.actor, s.receiver].map(w => ({ ...w.body!.position }));
+  const before = s.director!.snapshot().countOut.sequenceTicks;
+  s.pads[0].setInput("right", true);
+  s.tick(10);
+  expect(s.actor.body!.position.x).toBeGreaterThan(start[0].x);
+  expect(s.actor.body!.position.x - start[0].x).toBeCloseTo(s.receiver.body!.position.x - start[1].x);
+  expect(s.actor.body!.position.z).toBeCloseTo(start[0].z);
+  expectSurface(s, LOCATION.FLOOR, 0);
+  expect(pair.pickTimer).toBe(140);
+  expect(s.director!.snapshot().countOut).toMatchObject({ outside: [true, true], sequenceTicks: before + 10 });
+  expect(s.preview.namedGap()).toBeNull();
+});
+
+it.each([false, true])("FL-D2 whips toward a floor wall with diagonal=%s", diagonal => {
+  const s = setup();
+  placeFloorGrab(s, 1, { direction: 180 });
+  const pair = grab(s);
+  s.tick(6);
+  const defaultYaw = s.receiver.body!.yaw;
+  if (diagonal) {
+    s.pads[0].setInput("up", true);
+    s.pads[0].setInput("right", true);
+  }
+  press(s, "cDown");
+  s.pads[0].setInput("up", false);
+  s.pads[0].setInput("right", false);
+  expect([s.actor.state, s.receiver.state, file(s.actor), file(s.receiver)]).toEqual([11, 12, 11981, 11982]);
+  s.tick(45);
+  const body = s.receiver.body!;
+  expect([pair.kind, s.receiver.state, file(s.receiver), body.run.corner]).toEqual(["whip", 3, 11839, null]);
+  expect(angleDifference(bearing(body.run.direction), diagonal ? 45 : defaultYaw)).toBeCloseTo(0);
+  expectSurface(s, LOCATION.FLOOR, 0);
+  for (let i = 0; i < 70 && s.receiver.state === 3; i++) s.tick();
+  expect([s.receiver.state, file(s.receiver)]).toEqual([21, 12005]);
+  expectSurface(s, LOCATION.FLOOR, 0);
+  expect(s.preview.namedGap()).toBeNull();
+});
+
+it("FL-D2 rolls in a normal floor grab using the existing C-Up gate", async () => {
+  const s = setup();
+  placeFloorGrab(s, 0, { direction: 0, radial: 313, along: 0, separation: 100 });
+  const pair = grab(s);
+  s.tick(6);
+  expect([s.actor.state, file(s.actor), pair.hold.back]).toEqual([81, 11905, false]);
+  expectSurface(s, LOCATION.FLOOR, 0);
+  pressRopeOption(s, true, 0);
+  expect(s.preview.loadingMove, JSON.stringify(s.actor.body!.pelvis)).toBe(true);
+  await s.wait();
+  s.tick();
+  expect([pair.kind, file(s.actor), file(s.receiver)]).toEqual(["option", 11997, 11998]);
+  s.tick(54);
+  expect([s.actor.state, s.receiver.state, file(s.actor), file(s.receiver)]).toEqual([48, 49, 12519, 12520]);
+  expect([s.actor.body!.loc.bits, s.receiver.body!.loc.bits]).toEqual([LOCATION.FLOOR, LOCATION.RING]);
+  expect([s.actor.body!.position.y, s.receiver.body!.position.y]).toEqual([0, MAT_HEIGHT]);
+  expect(s.preview.namedGap()).toBeNull();
+});
+
+it.each([false, true])("FL-D3 plays the owner's 287 substitution and its reversal (reversed=%s)", async reversed => {
+  const s = setup(0, false, 0, false, "undertaker");
+  placeFloorGrab(s, 0, { separation: 118 });
+  const pair = grab(s, true);
+  s.tick(6);
+  expect(pair.pickTimer).toBe(210);
+  pair.reversal.reversed = reversed;
+  expect(availableAttack(s.actor.moveset!, 35, combatCatalog)!.record.flags & 0x1800).not.toBe(0);
+  const substitute = availableAttack(s.actor.moveset!, 287, combatCatalog)!;
+  s.pads[0].setInput("up", true);
+  press(s, "a");
+  s.pads[0].setInput("up", false);
+  await s.wait();
+  s.tick();
+  expect(pair.move?.move.slot).toBe(287);
+  expect(pair.move?.owner).toBe(s.actor);
+  expect(file(s.actor)).toBe(substitute.master.actorFile);
+  if (reversed) {
+    for (let i = 0; i < 60 && pair.move?.move.slot === 287; i++) s.tick();
+    expect(pair.move?.move.slot).toBe(288);
+    expect(pair.move?.owner).toBe(s.actor);
+    expect(pair.actor).toBe(s.receiver);
+  }
+  expectSurface(s, LOCATION.FLOOR, 0);
+  expect(s.preview.namedGap()).toBeNull();
+});
+
+it("FL-D3 preserves the in-ring 89/90 route for a ropes/corner record", () => {
+  const s = setup(0, false, 0, false, "undertaker");
+  const pair = lock(s);
+  pair.hold.strong = true;
+  s.pads[0].setInput("up", true);
+  press(s, "a");
+  expect([s.actor.state, s.receiver.state, pair.kind]).toEqual([89, 90, "carry"]);
+  expect(s.load).not.toHaveBeenCalled();
+});
+
+it("FL-D6 lets a CPU defend the floor lock-up with its ordinary certified roll", async () => {
+  const s = setup();
+  placeFloorGrab(s, 0);
+  const adapter = new PerceptionAdapter(), ports = createRuntimePerceptionPorts(s.preview, null);
+  const certificate = buildCapabilityCertificate({ key: "floor-test", capabilities: new Set(), slotCertified: () => false,
+    grabs: { front: true, back: true }, lockupRelease: { front: true, back: true }, defense: { lockupRoll: true },
+    mash: { submissionCrawlSupported: false } });
+  const facts = () => adapter.snapshotFacts(s.receiver, s.match, ports);
+  expect(legalActions(facts(), certificate).some(action => action.cls === "grapple")).toBe(false);
+  const pair = grab(s);
+  const cpu = new CpuController({ wrestlerIndex: 1, matchSeed: 42n, difficulty: "hard" });
+  const geometry = s.preview.motion.navigationGeometry();
+  expect(legalActions(facts(), certificate).some(action => action.id === "counter:lockup")).toBe(true);
+  s.draw.mockReturnValueOnce(0);
+  for (let i = 0; i < 40 && !pair.reversal.rolled; i++) {
+    s.pads[1].setInput("l", Boolean(cpu.step(facts(), certificate, geometry).down & BUTTON.L));
+    s.tick();
+  }
+  expect(pair.reversal.rolled).toBe(true);
+  expect(pair.reversal.reversed).toBe(true);
+  expect(s.draw).toHaveBeenCalledTimes(1);
+  s.pads[1].setInput("l", false);
+  if (s.preview.grapples.lockupPhase(pair)?.phase === "positioning") s.tick(6);
+  press(s, "b");
+  await s.wait();
+  s.tick();
+  expect(pair.move?.move.slot).toBe(5);
+  for (let i = 0; i < 60 && !pair.reversal.swapDone; i++) s.tick();
+  expect(pair.reversal.swapDone).toBe(true);
+  expect(pair.actor).toBe(s.receiver);
+  expectSurface(s, LOCATION.FLOOR, 0);
+  expect(s.preview.namedGap()).toBeNull();
+});
+
+describe.each([
+  { actor: "edge", name: "DDT 03", wall: "skirt", radial: 326, direction: 90, strong: true, back: false, down: false, slot: 45 },
+  { actor: "buh-buh-ray-dudley", name: "Bulldog", wall: "barricade", radial: 484, direction: 270, strong: false, back: true, down: false, slot: 75 },
+  { actor: "d-lo-brown", name: "Running Powerbomb Pin", wall: "barricade", radial: 475, direction: 90, strong: true, back: false, down: true, slot: 60 },
+] as const)("FL-D4 $name near the $wall", ({ actor, name, wall, radial, direction, strong, back, down, slot }) => {
+  it("preserves pair placement and applies the shared floor wall correction", async () => {
+    const s = setup(0, false, () => austinRadii, true, actor);
+    placeFloorGrab(s, 1, { radial, direction, back });
+    const pair = s.preview.grapples.prepareLockup(s.actor, s.receiver, { ...hold, strong, back }, s.match)!();
+    s.tick(6);
+    if (down) s.pads[0].setInput("down", true);
+    press(s, "b");
+    s.pads[0].setInput("down", false);
+    await s.wait();
+    s.tick();
+    const move = pair.move!;
+    expect(move?.move.slot, s.preview.handoffReason ?? undefined).toBe(slot);
+    expect(move.move.record.name).toBe(name);
+    let updates = 0, peak = 0, total = 0, residual = 0;
+    const bodies = [s.actor.body!, s.receiver.body!];
+    const walls = new Set<number>();
+    while (pair.kind === "move" && s.actor.engagement === pair && updates < 180) {
+      const before = bodies.map(body => ({ ...body.position }));
+      s.tick();
+      updates++;
+      if (pair.kind !== "move" || !s.actor.engagement) break;
+      expectSurface(s, LOCATION.FLOOR, 0);
+      const pushes = bodies.map((body, i) => ({ x: body.previousPosition.x - before[i].x, z: body.previousPosition.z - before[i].z }));
+      expect(distance(pushes[0], pushes[1])).toBeLessThan(1e-8);
+      const correction = Math.hypot(pushes[0].x, pushes[0].z);
+      if (correction > 1e-6) for (const body of bodies) for (const id of body.loc.touched) walls.add(id);
+      peak = Math.max(peak, correction);
+      total += correction;
+      residual = Math.max(residual, pair.boundaryResidual);
+    }
+    console.info(`FL ${name} near ${wall}: peak=${peak.toFixed(3)} cm total=${total.toFixed(3)} cm residual=${residual.toFixed(3)} cm walls=${[...walls]}`);
+    expect(peak).toBeGreaterThan(0.01);
+    expect(updates).toBeLessThan(180);
+    if (down) {
+      expect([s.actor.state, s.receiver.state]).toEqual([68, 69]);
+      for (let i = 0; i < 90 && s.actor.engagement; i++) s.tick();
+      expect(s.match.engagements).toHaveLength(0);
+      expect(s.director!.snapshot().referee.count).toBe(0);
+      expect(s.director!.snapshot().countOut.outside).toEqual([true, true]);
+    }
+    expectSurface(s, LOCATION.FLOOR, 0);
+    expect(s.preview.namedGap()).toBeNull();
+  });
+});
 
 function stageRopeHold(s: Fixture, floor: boolean, side: number, clearance: number, lateral = 0, yawOffset = 0) {
   const pair = lock(s);

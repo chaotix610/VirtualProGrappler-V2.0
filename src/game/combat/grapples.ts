@@ -9,6 +9,7 @@ import { AnimationPlayer } from "./animation";
 import type { ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
+import { bothOnFloor } from "./frontLockup";
 import type { Engagement } from "./Engagement";
 import { distance, rotate } from "./geometry";
 import type { Vec2 } from "./geometry";
@@ -100,11 +101,12 @@ export interface GrappleOptions {
   readonly updateOption?: (w: Wrestler, match: Match) => void;
   /** MOVEMENT §3.7 stand-in: a shared translation at the attacker's walking speed. */
   readonly walkDelta: (pair: Engagement, match: Match) => Vec2 | null;
-  readonly outsideSlot: (pair: Engagement, choice: LockupMoveChoice, match: Match) => number | null;
+  readonly outsideSlot: (pair: Engagement, move: AttackMove, match: Match) => number | null;
   readonly carry?: (pair: Engagement, attack: AttackMove, match: Match) => (() => void) | null;
   readonly divertToStrike: (w: Wrestler, match: Match) => void;
   readonly groundGrapple?: (actor: Wrestler, target: Wrestler, match: Match) => boolean;
-  readonly ringsideGrab?: (actor: Wrestler, contact: GrabContact, match: Match) => boolean;
+  /** True commits a traced ringside pair, false continues ordinary contact, and "miss" skips the contact. */
+  readonly ringsideGrab?: (actor: Wrestler, contact: GrabContact, match: Match) => boolean | "miss";
   readonly missing: (w: Wrestler, gap: GrappleGap, match: Match) => void;
   readonly afterUpdate?: MotionUpdate;
 }
@@ -255,7 +257,9 @@ export class Grapples {
       for(const contact of contacts) {
         const target=contact.target;
         if(target===w || match.wrestlers[target.index]!==target || target.engagement || !target.body?.available)continue;
-        if(this.options.ringsideGrab?.(w,contact,match))return;
+        const ringside=this.options.ringsideGrab?.(w,contact,match);
+        if(ringside==="miss")continue;
+        if(ringside)return;
         const other=this.grabs.get(target);
         const exceptional=target.state===107 || [50,51,53].includes(target.state) &&
           (target.pad.pressAge(BUTTON.L)<3 || target.pad.pressAge(BUTTON.A)<3) ||
@@ -291,6 +295,7 @@ export class Grapples {
     }
     if(!lock)throw new Error("Missing lock-up clock");
     const actor=w===pair.actor,index=actor?0:1;
+    const lockBoundary=bothOnFloor(pair.actor,pair.receiver) ? "shared" : "sides";
     if(lock.phase==="releasing") {
       const body=w.body!;
       if(lock.immediateRelease) {
@@ -346,7 +351,7 @@ export class Grapples {
       if(actor)lock.positionAge++;
       this.advance(w);
       lock.setup.position(w,pair,lock.positionAge,match);
-      this.options.afterUpdate?.(w,match,"sides");
+      this.options.afterUpdate?.(w,match,lockBoundary);
       if(!actor && lock.positionAge===6)lock.phase="picking";
       return;
     }
@@ -385,7 +390,7 @@ export class Grapples {
     }
     this.advance(w);
     if(lock.walkTick===match.tick){w.body!.position.x+=lock.walk.x;w.body!.position.z+=lock.walk.z;}
-    this.options.afterUpdate?.(w,match,"sides");
+    this.options.afterUpdate?.(w,match,lockBoundary);
   }
 
   private applyOption(w: Wrestler, lock: Lockup, action: LockupOptionAction, match: Match): void {
@@ -404,7 +409,7 @@ export class Grapples {
     const apronTablePick=actorLocation===LOCATION.APRON && pair.receiver.body!.loc.bits===LOCATION.RING &&
       pair.hold.attackerOnApron && !pair.hold.defenderOnApron && !choice.stolen && move.slot>=149 && move.slot<=151;
     if(!(actorLocation&LOCATION.RING) && !apronTablePick) {
-      const slot=this.options.outsideSlot(pair,{...choice,slot:move.slot},match);
+      const slot=this.options.outsideSlot(pair,move,match);
       if(slot===null){this.missing(pair.actor,"outside substitution",match);return null;}
       move=lookup(slot);if(!move)return null;
     }
