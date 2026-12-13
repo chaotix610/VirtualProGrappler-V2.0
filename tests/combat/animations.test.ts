@@ -130,6 +130,20 @@ describe("locomotion animation data boundary", () => {
     }
   });
 
+  it("maps only the RT-D1 rope throw and roll-in halves to their baked clocks and endings", async () => {
+    for (const [file, length, endCode, endTurn, locationCode] of [
+      [11995, 46, 1, 180, null], [11996, 60, 46, -100, 2],
+      [11997, 48, 1, 180, null], [11998, 54, 46, -71, 1],
+    ] as const) {
+      const definition = clipDefinition(file);
+      expect(definition).toMatchObject({length, playedHalfFrames: length, endCode, endTurn, locationCode, timingSource: "ring-position-fallback"});
+      const clip = await loadClip(file);
+      expect(clip.frames).toHaveLength(length + 1);
+      expect(definition.placement).toEqual(file % 2 === 0 ? {translation:{x:0,y:0,z:74},yaw:180,status:"likely"} : null);
+    }
+    for (const file of [13036, 13037, 13038, 13039, 11999, 12000, 12823, 12824]) expect(clipGap(file)).toBe("identity");
+  });
+
   it("uses the embedded recovery identities and the manifest's narrow fallback clocks",async()=>{
     for(const [file,id,length,endCode,endTurn] of [
       [12202,"lying-on-the-mat-pose-25",42,44,0],[12227,"lying-on-the-mat-pose-26",42,45,0],

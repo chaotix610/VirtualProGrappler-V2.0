@@ -192,6 +192,7 @@ export class Locomotion {
   private readonly finishingWhip = new WeakSet<Wrestler>();
   private readonly apronCorners = new WeakMap<Wrestler, ApronCorner>();
   private readonly overTopFiles = new WeakMap<Wrestler, number>();
+  private readonly ropeThrowLandings = new WeakSet<Wrestler>();
   private actions:LocomotionActions={};
   private positions: PositionalActions = {};
   // UNVERIFIED: MOVEMENT §5.1: exact minimum-radius states are untraced.
@@ -406,6 +407,8 @@ export class Locomotion {
   }
 
   prepareWhipFollowThrough(w: Wrestler): void { this.finishingWhip.add(w); }
+
+  prepareRopeThrowLanding(w: Wrestler): void { this.ropeThrowLandings.add(w); }
 
   // UNVERIFIED: MOVEMENT §3.7: shared pair translation using the attacker's existing walk rules.
   lockupWalkDelta(actor:Wrestler,receiver:Wrestler):Vec2 {
@@ -1057,6 +1060,7 @@ export class Locomotion {
       b.position.x += push.x; b.position.z += push.z;
     }
     if (b.loc.bits === LOCATION.APRON) this.alignApron(b);
+    const landing = this.ropeThrowLandings.has(w) ? { ...b.position } : null;
     for (const wall of walls) {
       if (!(wall.location & b.loc.bits)) continue;
       const minimum=[1,2,3,4,5,48].includes(w.state)?this.minimumWallRadius:0;
@@ -1069,6 +1073,16 @@ export class Locomotion {
       }
     }
     if (floor) this.pushOffPosts(b);
+    if (landing) {
+      // UNVERIFIED: rope-throw-roll-in-packet RT-D3. Settle the existing wall/post correction
+      // over several updates when the rebased landing pose overlaps a boundary.
+      const correction = { x: b.position.x - landing.x, z: b.position.z - landing.z };
+      const depth = Math.hypot(correction.x, correction.z), limit = 4;
+      if (depth > limit) {
+        b.position.x = landing.x + correction.x * limit / depth;
+        b.position.z = landing.z + correction.z * limit / depth;
+      } else this.ropeThrowLandings.delete(w);
+    }
     if (b.loc.bits === LOCATION.RING && this.overTopContact(w, match, walls, travel)) {
       b.loc.updateSides(b.position, b.pelvis);
       return;

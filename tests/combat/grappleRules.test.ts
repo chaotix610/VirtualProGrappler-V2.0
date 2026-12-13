@@ -19,7 +19,7 @@ function input(buttons:readonly VirtualInput[],hold:Partial<LockupHold>={}) {
   const pair=new Engagement("lockup",actor,receiver);Object.assign(pair.hold,hold);
   for(const button of buttons)source.setInput(button,true);
   actor.sampleInput();
-  return {source,actor,receiver,pair,pick:(companion=false)=>lockupPick(pair,actor.pad,companion)};
+  return {source,actor,receiver,pair,pick:(companion=false,ropeThrow=false)=>lockupPick(pair,actor.pad,companion,ropeThrow)};
 }
 
 const front: LockupHold = {
@@ -73,6 +73,14 @@ describe("lock-up virtual-pad selection",()=>{
     expect(input(["a","cDown"],{back:true}).pick()).toMatchObject({kind:"move",choice:{slot:73}});
     expect(input(["a","l","cUp"],{back:true}).pick()).toMatchObject({kind:"move",choice:{slot:73}});
     expect(input(["a","l"],{back:true}).pick()).toMatchObject({kind:"move",choice:{slot:73}});
+  });
+
+  it("picks an eligible rope throw below finisher steal, C-Down and L, and above A/B",()=>{
+    expect(input(["a","b","cUp"],{strong:true,specialAtGrab:true}).pick(false,true)).toMatchObject({kind:"move",choice:{stolen:true}});
+    expect(input(["cDown","l","cUp","a"]).pick(false,true)).toMatchObject({kind:"option",button:BUTTON.C_DOWN});
+    expect(input(["l","cUp","a"]).pick(false,true)).toMatchObject({kind:"option",button:BUTTON.L});
+    expect(input(["cUp","a","b"]).pick(false,true)).toEqual({kind:"option",button:BUTTON.C_UP,actorState:81,receiverState:82});
+    expect(input(["cUp","a","b"]).pick()).toMatchObject({kind:"move",choice:{slot:1}});
   });
 
   it("breaks off only for R alone and gives an A press one update of grace",()=>{

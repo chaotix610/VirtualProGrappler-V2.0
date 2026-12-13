@@ -78,7 +78,7 @@
     "path": {
       "description": "Path of the GLB inside the export: directory + '/' + filename.",
       "type": "string",
-      "pattern": "^(?:(moves|shared)(/[a-z0-9][a-z0-9-]*)+/[a-z0-9][a-z0-9-]*|unidentified/unnamed/unnamed-[0-9]+|unidentified/named-by-similarity/(?:grappled-across-the-ropes|front-special-grapple-11913|front-headlock-12342))\\.glb$"
+      "pattern": "^(?:(moves|shared)(/[a-z0-9][a-z0-9-]*)+/[a-z0-9][a-z0-9-]*|unidentified/unnamed/unnamed-[0-9]+|unidentified/named-by-similarity/(?:grappled-across-the-ropes|front-special-grapple-11913|front-headlock-12342|reversal-11997))\\.glb$"
     },
     "move_id": {
       "description": "Must mirror the move_id pattern in moves.schema.json.",
@@ -436,11 +436,18 @@
                                 "not": { "required": ["placement"] }
                               },
                               "else": {
-                                "properties": { "role": { "const": null } },
-                                "allOf": [
-                                  { "not": { "required": ["pair"] } },
-                                  { "not": { "required": ["placement"] } }
-                                ]
+                                "if": { "properties": { "id": { "enum": [
+                                  "rope-throw-out-actor-11995", "irish-whip-target-11996",
+                                  "rope-roll-in-actor-11997", "irish-whip-target-11998"
+                                ] } } },
+                                "then": { "$ref": "#/$defs/shared_rope_throw_pair" },
+                                "else": {
+                                  "properties": { "role": { "const": null } },
+                                  "allOf": [
+                                    { "not": { "required": ["pair"] } },
+                                    { "not": { "required": ["placement"] } }
+                                  ]
+                                }
                               }
                             }
                           }
@@ -469,6 +476,10 @@
               { "properties": {
                 "id": { "const": "front-headlock-12342" },
                 "path": { "const": "unidentified/named-by-similarity/front-headlock-12342.glb" }
+              } },
+              { "properties": {
+                "id": { "const": "rope-roll-in-actor-11997" },
+                "path": { "const": "unidentified/named-by-similarity/reversal-11997.glb" }
               } }
             ]
           }
@@ -541,6 +552,26 @@
       "if": { "properties": { "id": { "const": "irish-whip-target-11994" } } },
       "then": { "properties": { "placement": { "properties": { "status": { "const": "hypothesis" } } } } },
       "else": { "properties": { "placement": { "properties": { "status": { "const": "likely" } } } } }
+    },
+    "shared_rope_throw_pair": {
+      "description": "RT-D1 reviewed rope throw-out and roll-in halves. Receivers start at the front lock-up placement.",
+      "required": ["pair"],
+      "if": { "properties": { "id": { "enum": ["irish-whip-target-11996", "irish-whip-target-11998"] } } },
+      "then": {
+        "required": ["placement"],
+        "properties": {
+          "role": { "const": "target" },
+          "placement": {
+            "properties": {
+              "translation_m": { "const": [0, 0, 0.74] },
+              "yaw_degrees": { "const": 180 },
+              "status": { "const": "likely" }
+            },
+            "not": { "required": ["raw"] }
+          }
+        }
+      },
+      "else": { "properties": { "role": { "const": "actor" } } }
     },
     "shared_increment_2_pair": {
       "description": "Approved Package H Increment 2 shared pairs. Inferred placements have no source raw bytes.",

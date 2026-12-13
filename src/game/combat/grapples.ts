@@ -42,6 +42,7 @@ export interface LockupClimb {
   readonly actor: LockupPlayback;
   readonly receiver: LockupPlayback;
 }
+export type LockupOptionAction = () => "loading" | "missing" | void;
 export type LockupRelease =
   | {
     readonly immediate?: false;
@@ -95,7 +96,8 @@ export interface GrappleOptions {
   readonly moveResources?: (pair: Engagement, choice: LockupMoveChoice, attack: AttackMove) => "loading" | GrappleGap | null;
   /** Optional committed setup/climb phase inside 81/82 before launching 85/86 (Package K). */
   readonly moveSetup?: (pair: Engagement, choice: LockupMoveChoice, attack: AttackMove) => LockupClimb | null;
-  readonly option: (pair: Engagement, pick: Extract<LockupPick, {kind:"option"}>, match: Match) => (() => void) | null;
+  readonly option: (pair: Engagement, pick: Extract<LockupPick, {kind:"option"}>, match: Match) => LockupOptionAction | null;
+  readonly updateOption?: (w: Wrestler, match: Match) => void;
   /** MOVEMENT §3.7 stand-in: a shared translation at the attacker's walking speed. */
   readonly walkDelta: (pair: Engagement, match: Match) => Vec2 | null;
   readonly outsideSlot: (pair: Engagement, choice: LockupMoveChoice, match: Match) => number | null;
@@ -119,6 +121,7 @@ interface Lockup {
   positionAge: number;
   phase: "positioning" | "picking" | "setup" | "releasing";
   pendingChoice: LockupMoveChoice | null;
+  pendingOption: LockupOptionAction | null;
   setupStartedAt: number;
   setupDone: [boolean, boolean];
   setupAction: (() => void) | null;
@@ -215,7 +218,7 @@ export class Grapples {
       pair.corner=setup.corner??null;
       pair.move=null;pair.pickTimer=lockupPickDuration(hold.strong,this.options.special(receiver));
       const alreadyUpdated=[actor,receiver].some(w=>this.processedAt.get(w)===match.tick || this.options.moves.hasUpdated(w,match.tick));
-      this.locks.set(pair,{setup,createdAt:alreadyUpdated?match.tick:-1,positionAge:0,phase:"positioning",pendingChoice:null,
+      this.locks.set(pair,{setup,createdAt:alreadyUpdated?match.tick:-1,positionAge:0,phase:"positioning",pendingChoice:null,pendingOption:null,
         setupStartedAt:-1,setupDone:[false,false],setupAction:null,immediateRelease:null,
         releaseDone:[false,false],releaseFollowThrough:[undefined,undefined],rebaseStance:false,walk:{x:0,z:0},walkTick:-1});
       setup.onEnter?.();
@@ -281,6 +284,11 @@ export class Grapples {
   private locked(w: Wrestler, match: Match): void {
     if(!this.once(w,match))return;
     const pair=w.engagement!,lock=this.locks.get(pair);
+    if(pair.kind==="option") {
+      if(!this.options.updateOption){this.missing(w,"lock-up option",match);return;}
+      this.options.updateOption(w,match);
+      return;
+    }
     if(!lock)throw new Error("Missing lock-up clock");
     const actor=w===pair.actor,index=actor?0:1;
     if(lock.phase==="releasing") {
@@ -330,7 +338,7 @@ export class Grapples {
       return;
     }
     if(!actor) {
-      if(lock.pendingChoice || this.pending(pair.actor))return;
+      if(lock.pendingChoice || lock.pendingOption || this.pending(pair.actor))return;
       this.options.checkReversal(w,pair,match);
     }
     if(lock.phase==="positioning") {
@@ -344,6 +352,10 @@ export class Grapples {
     }
     if(actor) {
       this.gaps.delete(w);
+      if(lock.pendingOption) {
+        this.applyOption(w,lock,lock.pendingOption,match);
+        return;
+      }
       const revision=w.stateRevision;
       if(pair.pickTimer===0){this.beginRelease(pair,lock,match);return;}
       const pick=lock.pendingChoice ? {kind:"move",choice:lock.pendingChoice} as const : this.options.pick(pair,match);
@@ -351,7 +363,8 @@ export class Grapples {
       if(pick.kind==="option") {
         const action=this.options.option(pair,pick,match);
         if(!action){this.missing(w,"lock-up option",match);return;}
-        action();return;
+        this.applyOption(w,lock,action,match);
+        return;
       }
       if(pick.kind==="move") {
         const action=this.prepareMove(pair,lock,pick.choice,match);
@@ -373,6 +386,12 @@ export class Grapples {
     this.advance(w);
     if(lock.walkTick===match.tick){w.body!.position.x+=lock.walk.x;w.body!.position.z+=lock.walk.z;}
     this.options.afterUpdate?.(w,match,"sides");
+  }
+
+  private applyOption(w: Wrestler, lock: Lockup, action: LockupOptionAction, match: Match): void {
+    const result=action();
+    lock.pendingOption=result==="loading" ? action : null;
+    if(result==="missing")this.missing(w,"lock-up option",match);
   }
 
   private prepareMove(pair: Engagement, lock: Lockup, choice: LockupMoveChoice, match: Match): (() => void) | "loading" | null {
