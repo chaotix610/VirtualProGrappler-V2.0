@@ -23,10 +23,19 @@ docs/animations/back-hold-run-option-packet/scripts/run_all.sh [work_dir]
 
 1. **There is no rear-corner whip in the source.** `C-Down` (Run) from any
    back hold, in the corner or not, is the **back-hold Run option, states
-   `127/128`**, not an Irish whip. The source tables give its mechanics only in
-   part. The actor walks the held opponent at the slow-walk speed (1.5 u/upd,
-   flag `0x20`) and can return to `81/82`. The receiver mashes and has a type-5
-   stun. No animation file is traced for either state.
+   `127/128`**, not an Irish whip. **The user confirmed (2026-12-12) that it
+   restrains the opponent so another wrestler can attack them.** The source
+   tables agree with that. The actor can walk at the slow-walk speed
+   (1.5 u/upd, flag `0x20`), presumably to bring the opponent to a partner,
+   and the state can return to `81/82`. The receiver mashes against a type-5
+   stun. No animation file is traced for either state, which suggests the
+   back-hold loop keeps playing. **The user also confirmed two related lock-up
+   options.** Back `C-Up` (`129/130`) lifts the opponent onto the shoulders for
+   a partner's aerial move, such as the Doomsday Device. Front `C-Up` throws a
+   defender near the ropes out of the ring, with the D-pad held toward those
+   ropes. From the floor near the ring, with the D-pad held toward the ring, it
+   rolls the defender back in. HFSM-BLUEPRINT §5's "C-Up: tag and partner
+   logic" is therefore incomplete.
 2. **No animation exists for it.** An exhaustive scan of all 5,789 GLBs found
    200 clips that start within 6 cm of a back-hold or back-corner-hold half.
    Only 9 of them loop. Apart from the two approved static hold loops, none is
@@ -55,6 +64,9 @@ docs/animations/back-hold-run-option-packet/scripts/run_all.sh [work_dir]
 | `127` moves at the slow walk, flag `0x20`, **1.5 u/upd** (0.45 m/s) | `nm-movement.csv` row 21, [MOVEMENT §3.5](../combat/MOVEMENT.md) | Confirmed |
 | Type 5 stun: `(200 + AttackerSpirit/2 − Spirit/4 − Health) / 2`; 0 in Special! | [HFSM-BLUEPRINT §7.1](../combat/HFSM-BLUEPRINT.md) | Confirmed formula; VPG Special! decision |
 | The `127/128` exit rule, the effect of a mash, walking direction control, and rope or corner behavior | none | **Not traced** |
+| `127/128` restrains the opponent for a partner's attack | user, 2026-12-12 | **User-confirmed game behavior** |
+| Back `C-Up` = `129/130` shoulder carry for a partner's aerial (e.g. Doomsday Device); the receiver's setter targets include `95/96` (chained back grapple) | user, 2026-12-12; `nm-player-states.csv` rows 129/130 | **User-confirmed**; animation untraced |
+| Front `C-Up` + D-pad toward the near ropes throws the defender out of the ring; from the floor, + D-pad toward the ring rolls them back in | user, 2026-12-12 | **User-confirmed**; no source state is named. Candidate receiver clips: falling over the top rope kinds 3–9 (`12145–12152`, `12908–12911`) and rolling under the ropes kinds 1–6 (`11852–11857`, `13018/13019`); throwing-actor clips unidentified |
 
 The type-5 stun is 0 for a fresh receiver (Health 255, Spirit 50, attacker
 Spirit 50). It is 42 updates at Health 128 and 74 at Health 64.
@@ -120,14 +132,23 @@ all four C-buttons.
 
 ## 5. Decisions
 
+**User decision, 2026-12-12:** BH-D1 as recommended, with the corrected identities in §1–§2. BH-D2 as
+recommended: every unbuilt lock-up option is ineligible in every session. BH-D3: `127/128` and `129/130` are not
+built for singles and move to the multi-man rules. Front `C-Up` gets its own evidence slice. Integration goes to the
+single `src/` writer (Codex gpt-6.2-sol) under §6.
+
 - **BH-D1: record the identity.** **Recommended:** rename the backlog item
-  "rear-corner whip" to "back-hold Run option `127/128` (no clip; exit, mash and
-  direction rules untraced)". Keep the Package K conclusion that no back-corner
-  whip exists. Alternative: none. The source tables and the scan agree.
+  "rear-corner whip" to "back-hold restraint `127/128` for a partner's attack
+  (multi-man; no clip; exit and mash rules untraced)". Add "back-hold shoulder
+  carry `129/130` (multi-man)" and "front `C-Up` throw out of / roll into the
+  ring (singles; needs an evidence slice)". Keep the Package K conclusion that
+  no back-corner whip exists. Alternative: none. The source tables, the scan
+  and the user's game knowledge agree.
 - **BH-D2: unimplemented lock-up options in play.** These are back `C-Down`
-  (`127/128`), `C-Up` (back `129/130`, and front tag logic, which singles
-  lacks), `C-Right` (`208/209`, mapping untraced), and corner or rope-lean
-  `C-Down` without a reviewed route.
+  (restraint `127/128`, multi-man), back `C-Up` (shoulder carry `129/130`,
+  multi-man), front `C-Up` (throw-out/roll-in, singles, not yet built),
+  `C-Right` (`208/209`, mapping untraced), and corner or rope-lean `C-Down`
+  without a reviewed route.
   - **Recommended:** make each one ineligible before the priority decision,
     as back-hold `L` already is. The button is ignored, a move or another
     eligible option pressed with it wins, and the hold and its pick timer
@@ -172,6 +193,16 @@ Single writer: `src/` and tests.
   Singles certificates), a temporary-output Vite build, and both Chromium suites.
 
 ## 7. Carried forward
+
+- **Front `C-Up` throw-out and roll-in (singles).** Identify the throwing and
+  rolling actor clips, pair them with the receiver falls (`12145–12152`,
+  `12908–12911`) and rolls (`11852–11857`, `13018/13019`), and measure rope
+  contact, placement and the D-pad direction gate. Until that slice lands it
+  falls under BH-D2.
+- **Multi-man options.** Restraint `127/128`, shoulder carry `129/130` and
+  their partner attacks, including the Doomsday Device and the
+  `moves/double-team/` family, belong to the multi-man rules specification
+  (handoff next-work item 2).
 
 - **Mid-rope whip.** A rope-lean (state `23`) receiver uses the front corner
   lock-up `11913/11914`, and the corner whip `11991/11992` starts from that pose
