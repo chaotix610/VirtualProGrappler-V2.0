@@ -11,6 +11,11 @@ import { STATE } from "./types";
 import type { StateDef, StateId, SuperstateDef } from "./types";
 
 const EMPTY_STATES = new Set([83, 84, 87, 88, 162]);
+const VPG_STATES: ReadonlySet<number> = new Set([
+  STATE.STRENGTH_ENTRY_ACTOR, STATE.STRENGTH_ENTRY_RECEIVER,
+  STATE.STRENGTH_STRUGGLE_ACTOR, STATE.STRENGTH_STRUGGLE_RECEIVER,
+  STATE.STRENGTH_EXCHANGE_ACTOR, STATE.STRENGTH_EXCHANGE_RECEIVER,
+]);
 const GROUPS = [
   "Match", "Match.Taunting", "Control", "Control.Defending", "Control.Approach",
   "Moving", "Moving.Running", "Moving.Whipped", "Moving.RingTransit", "Moving.Turnbuckle",
@@ -49,8 +54,9 @@ export class StateRegistry {
   }
 
   define(definition: StateDef): this {
-    if (!Number.isInteger(definition.id) || definition.id < 0 || definition.id > 210 || EMPTY_STATES.has(definition.id)) {
-      throw new RangeError(`Not a No Mercy leaf state: ${definition.id}`);
+    if (!VPG_STATES.has(definition.id) &&
+        (!Number.isInteger(definition.id) || definition.id < 0 || definition.id > 210 || EMPTY_STATES.has(definition.id))) {
+      throw new RangeError(`Not an allocated leaf state: ${definition.id}`);
     }
     if (this.leaves.has(definition.id)) throw new Error(`Duplicate state: ${definition.id}`);
     if (!this.parents.has(definition.parent)) throw new Error(`Unknown parent: ${definition.parent}`);

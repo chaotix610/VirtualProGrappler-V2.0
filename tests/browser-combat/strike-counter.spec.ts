@@ -9,9 +9,13 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Match } from "../../src/game/combat/Match";
 import { angleDifference, bearing, distance } from "../../src/game/combat/geometry";
 import type { StrikePreview } from "../../src/ui/combat/strikePreview";
+import type { CombatDebugScene } from "../../src/renderer/CombatDebugScene";
 
 interface PreviewElement extends HTMLElement {
-  __vueParentComponent: { setupState: { match: Match; refresh: () => void; strikePreview: StrikePreview } };
+  __vueParentComponent: {
+    setupState: { match: Match; refresh: () => void; strikePreview: StrikePreview };
+    exposed: { getCombatRenderer: () => ReturnType<CombatDebugScene["developmentReadback"]> };
+  };
 }
 
 const stepButton = (page: Page) => page.getByRole("button", { name: "Step one update", exact: true });
@@ -824,6 +828,50 @@ for (const resisted of [false, true]) {
     checkRuntime();
   });
 }
+
+test("real C-Right and B mash win Test of Strength against CPU and play the Salto", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await page.getByLabel("Match input mode").selectOption("two");
+  await expect(players(page)).toHaveCount(2);
+  await expect(stepButton(page)).toBeEnabled();
+  const p2Control = page.getByRole("combobox", { name: "P2 control", exact: true });
+  await p2Control.selectOption("idle");
+  await walk(page, "ArrowRight", 11);
+  await tap(page, "Enter");
+  await combatUpdates(page, 18);
+  await assertPair(page, [81, 82], [11905, 11906]);
+  expect((await cornerPair(page)).phase).toBe("picking");
+  await p2Control.selectOption("cpu");
+  await page.getByLabel("P2 difficulty").selectOption("easy");
+  await tap(page, "KeyL");
+  await expect(stepButton(page)).toBeEnabled();
+  await step(page);
+  await assertPair(page, [1000, 1001], [11945, 11946], 0);
+  await combatUpdates(page, 48);
+  await assertPair(page, [1002, 1003], [11947, 11948], 0);
+  const meter = page.getByLabel("Test of Strength", { exact: true });
+  await expect(meter).toBeVisible();
+  await expect(meter).toHaveAttribute("aria-valuetext", "Even");
+  await combatUpdates(page, 1);
+  await expect(meter).toHaveAttribute("aria-valuetext", "P2 +8.0");
+  for (let press = 0; press < 24 && (await combatPose(page, 0)).state === 1002; press++) {
+    await tap(page, "Escape");
+    if ((await combatPose(page, 0)).state === 1002) await combatUpdates(page, 2);
+  }
+  await assertPair(page, [85, 86], [15456, 15457], 0);
+  const blended = await previewElement(page).evaluate(element => {
+    const renderer = (element as PreviewElement).__vueParentComponent.exposed.getCombatRenderer()!;
+    renderer.render(.5);
+    return renderer.inspect().map(rig => rig.blending);
+  });
+  expect(blended).toEqual([true, true]);
+  await expect(meter).toHaveCount(0);
+  await untilCornerEnds(page, 110);
+  await assertPair(page, [49, 49]);
+  expect((await cornerPair(page)).members.map(w => w.endCode)).toEqual([20, 20]);
+  await expect(page.getByText(/Preview paused:/)).toHaveCount(0);
+  checkRuntime();
+});
 
 test("real mid-rope grab and diagonal C-Down whip to the far turnbuckle", async ({ page }) => {
   const checkRuntime = await loadPreview(page);

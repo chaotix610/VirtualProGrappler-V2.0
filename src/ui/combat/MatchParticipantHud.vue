@@ -22,6 +22,7 @@
         :aria-label="`${participant.name} Spirit / Attitude`"
         :aria-valuetext="`${participant.attitude.spirit} of 100 · ${modes[participant.attitude.mode]}`" />
       <div class="meter-caption"><span>Spirit / Attitude</span><span>{{ participant.attitude.spirit }} / 100</span></div>
+      <TestOfStrengthMeter v-if="participant.testOfStrength?.actor === participant.index" :contest="participant.testOfStrength" />
     </article>
   </div>
 </template>
@@ -32,6 +33,7 @@ export type { HudDirectorSnapshot, HudParticipantSnapshot } from "./matchSession
 
 <script setup lang="ts">
 import type { HudDirectorSnapshot, HudParticipantSnapshot } from "./matchSession";
+import TestOfStrengthMeter from "./TestOfStrengthMeter.vue";
 defineProps<{ participants: readonly HudParticipantSnapshot[]; director?: HudDirectorSnapshot | null }>();
 const modes = { normal: "Normal", empty: "Empty", full: "Full", special: "Special!" } as const;
 </script>

@@ -23,7 +23,7 @@ interface BoundarySample {
 
 export type EngagementKind = "grab" | "lockup" | "move" | "whip" | "whipCatch" |
   "pin" | "submission" | "carry" | "counter" | "ground" | "handling" | "apron" |
-  "turnbuckle" | "chained" | "option";
+  "turnbuckle" | "chained" | "option" | "testOfStrength";
 
 /** Shared pair ownership, hold/reversal flags and clocks; members dispatch in their own turns. */
 export class Engagement {

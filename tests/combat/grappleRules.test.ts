@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { grappleDirection, grabTiming, inGrabWindow, lockupMoveSlot, lockupOptionAvailable, lockupPick, lockupPickDuration } from "../../src/game/combat/grappleRules";
 import type { GrappleDirection, LockupHold } from "../../src/game/combat/grappleRules";
 import { BUTTON } from "../../src/game/combat/input/buttons";
+import { STATE } from "../../src/game/combat/types";
 import { Engagement } from "../../src/game/combat/Engagement";
 import { Wrestler } from "../../src/game/combat/Wrestler";
 import { VirtualPad } from "../../src/game/VirtualController";
@@ -47,8 +48,8 @@ describe("lock-up virtual-pad selection",()=>{
   it.each([
     [["a","b","cRight","cUp","l","cDown"],"option",BUTTON.C_DOWN,11,12],
     [["a","b","cRight","cUp","l"],"option",BUTTON.L,62,63],
-    [["a","b","cRight","cUp"],"move",null,1,null],
-    [["a","b","cRight"],"move",null,1,null],
+    [["a","b","cRight","cUp"],"option",BUTTON.C_RIGHT,STATE.STRENGTH_ENTRY_ACTOR,STATE.STRENGTH_ENTRY_RECEIVER],
+    [["a","b","cRight"],"option",BUTTON.C_RIGHT,STATE.STRENGTH_ENTRY_ACTOR,STATE.STRENGTH_ENTRY_RECEIVER],
     [["a","b"],"move",null,1,null],
     [["b"],"move",null,5,null],
   ] as const)("prioritizes simultaneous %j",(buttons,kind,button,actorState,receiverState)=>{
@@ -98,6 +99,7 @@ describe("lock-up virtual-pad selection",()=>{
     expect(input(["cDown","l","cUp","a"]).pick(false,true)).toMatchObject({kind:"option",button:BUTTON.C_DOWN});
     expect(input(["l","cUp","a"]).pick(false,true)).toMatchObject({kind:"option",button:BUTTON.L});
     expect(input(["cUp","a","b"]).pick(false,true)).toEqual({kind:"option",button:BUTTON.C_UP,actorState:81,receiverState:82});
+    expect(input(["cUp","cRight","b"]).pick(false,true)).toMatchObject({kind:"option",button:BUTTON.C_UP});
     expect(input(["cUp","a","b"]).pick()).toMatchObject({kind:"move",choice:{slot:1}});
   });
 

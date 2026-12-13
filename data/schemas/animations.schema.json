@@ -442,11 +442,17 @@
                                 ] } } },
                                 "then": { "$ref": "#/$defs/shared_rope_throw_pair" },
                                 "else": {
-                                  "properties": { "role": { "const": null } },
-                                  "allOf": [
-                                    { "not": { "required": ["pair"] } },
-                                    { "not": { "required": ["placement"] } }
-                                  ]
+                                  "if": { "properties": { "id": { "enum": [
+                                    "unnamed-11945", "unnamed-11946", "unnamed-11947", "unnamed-11948", "unnamed-11949", "unnamed-11950"
+                                  ] } } },
+                                  "then": { "$ref": "#/$defs/shared_test_of_strength_pair" },
+                                  "else": {
+                                    "properties": { "role": { "const": null } },
+                                    "allOf": [
+                                      { "not": { "required": ["pair"] } },
+                                      { "not": { "required": ["placement"] } }
+                                    ]
+                                  }
                                 }
                               }
                             }
@@ -483,6 +489,10 @@
               } }
             ]
           }
+        },
+        {
+          "if": { "properties": { "id": { "enum": ["double-wrist-arm-salto-target", "footwork-reversal-throw-target"] } } },
+          "then": { "required": ["placement"], "properties": { "placement": { "$ref": "#/$defs/test_of_strength_fit" } } }
         },
         {
           "description": "A target animation always names its actor; only targets carry a placement.",
@@ -572,6 +582,64 @@
         }
       },
       "else": { "properties": { "role": { "const": "actor" } } }
+    },
+    "test_of_strength_fit": {
+      "description": "VPG design TS-D1 and TS-D4. The shared front fit applies to each receiver.",
+      "properties": {
+        "translation_m": { "const": [-0.007, 0, 0.728] },
+        "yaw_degrees": { "const": -178.1 },
+        "status": { "const": "likely" }
+      },
+      "not": { "required": ["raw"] }
+    },
+    "shared_test_of_strength_pair": {
+      "description": "VPG design TS-D1–D3. Entry, struggle and exchange pairs use the existing unnamed GLBs.",
+      "required": ["pair"],
+      "properties": {
+        "directory": { "const": "unidentified/unnamed" },
+        "placement": { "$ref": "#/$defs/test_of_strength_fit" }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "id": { "const": "unnamed-11945" }, "path": { "const": "unidentified/unnamed/unnamed-11945.glb" }, "role": { "const": "actor" },
+            "pair": { "properties": { "target_id": { "const": "unnamed-11946" }, "target_path": { "const": "unidentified/unnamed/unnamed-11946.glb" } } }
+          }
+        },
+        {
+          "required": ["placement"],
+          "properties": {
+            "id": { "const": "unnamed-11946" }, "path": { "const": "unidentified/unnamed/unnamed-11946.glb" }, "role": { "const": "target" },
+            "pair": { "properties": { "actor_id": { "const": "unnamed-11945" }, "actor_path": { "const": "unidentified/unnamed/unnamed-11945.glb" } } }
+          }
+        },
+        {
+          "properties": {
+            "id": { "const": "unnamed-11947" }, "path": { "const": "unidentified/unnamed/unnamed-11947.glb" }, "role": { "const": "actor" },
+            "pair": { "properties": { "target_id": { "const": "unnamed-11948" }, "target_path": { "const": "unidentified/unnamed/unnamed-11948.glb" } } }
+          }
+        },
+        {
+          "required": ["placement"],
+          "properties": {
+            "id": { "const": "unnamed-11948" }, "path": { "const": "unidentified/unnamed/unnamed-11948.glb" }, "role": { "const": "target" },
+            "pair": { "properties": { "actor_id": { "const": "unnamed-11947" }, "actor_path": { "const": "unidentified/unnamed/unnamed-11947.glb" } } }
+          }
+        },
+        {
+          "properties": {
+            "id": { "const": "unnamed-11949" }, "path": { "const": "unidentified/unnamed/unnamed-11949.glb" }, "role": { "const": "actor" },
+            "pair": { "properties": { "target_id": { "const": "unnamed-11950" }, "target_path": { "const": "unidentified/unnamed/unnamed-11950.glb" } } }
+          }
+        },
+        {
+          "required": ["placement"],
+          "properties": {
+            "id": { "const": "unnamed-11950" }, "path": { "const": "unidentified/unnamed/unnamed-11950.glb" }, "role": { "const": "target" },
+            "pair": { "properties": { "actor_id": { "const": "unnamed-11949" }, "actor_path": { "const": "unidentified/unnamed/unnamed-11949.glb" } } }
+          }
+        }
+      ]
     },
     "shared_increment_2_pair": {
       "description": "Approved Package H Increment 2 shared pairs. Inferred placements have no source raw bytes.",

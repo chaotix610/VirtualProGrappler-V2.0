@@ -106,6 +106,7 @@
         <p v-if="row.condition" class="motion">{{ row.condition }}<br />{{ row.joints }}</p>
         <p v-if="row.recoveryTimer" class="motion">{{ row.recoveryTimer }}</p>
         <p v-if="row.matTimer" class="motion">{{ row.matTimer }}</p>
+        <TestOfStrengthMeter v-if="row.testOfStrength?.actor === row.index" :contest="row.testOfStrength" />
         <dl>
           <dt>Down</dt><dd>{{ row.down }}</dd>
           <dt>Pressed</dt><dd>{{ row.pressed }}</dd>
@@ -182,6 +183,7 @@ import type { AnimationClip } from "@/game/combat/animation";
 import type { RingGeometry } from "@/game/combat/geometry";
 import type { combatCatalog as CombatCatalog } from "@/data/combat/catalog";
 import type { StrikePreview } from "./combat/strikePreview";
+import TestOfStrengthMeter from "./combat/TestOfStrengthMeter.vue";
 import {
   buildHostCapabilityCertificate, createRuntimePerceptionPorts,
   type createMatch, type MatchModels, type ModelSwap, type PreparedMatch,
@@ -329,6 +331,7 @@ function snapshot() {
         : timers && (w.state === 50 || w.state === 51) ? `Stun timer ${timers.stun}` : '',
       matTimer: w.state === 69 && pin ? `Pin ${pin.phase} · timer ${pin.remaining}`
         : w.state === 73 && submission ? `Submission timer ${submission.remaining}` : '',
+      testOfStrength: probe?.testOfStrength.snapshot(w) ?? null,
       canCover: probe?.canStartSandboxPin(w) ?? false,
       canReleaseCover: w.state === 68 && pin?.phase === "hold",
       down: hex(w.pad.down), pressed: hex(w.pad.pressed), recent: hex(w.pad.recent),

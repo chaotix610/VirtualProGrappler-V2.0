@@ -10,6 +10,7 @@ import { BUTTON } from "../input/buttons";
 import { EMPTY_PAD } from "../input/inputWords";
 import type { PadSnapshot } from "../input/inputWords";
 import type { NavigationGeometry } from "../locomotion";
+import { MAT_MASH_INTERVAL } from "../matRules";
 import { SeededRng } from "../rng";
 import { GRAB_REACH } from "./actions";
 import { INITIAL_NAVIGATION_STATE, stepNavigation } from "./navigation";
@@ -26,7 +27,7 @@ export const DEFAULT_CPU_DIFFICULTY: CpuDifficulty = "normal";
 export const TAUNT_COOLDOWN_UPDATES = 90;
 export const SAFE_TAUNT_DISTANCE = 220;
 export const THREAT_TIMEOUT_UPDATES = 30;
-export const MIN_MASH_INTERVAL = 3;
+export const MIN_MASH_INTERVAL = MAT_MASH_INTERVAL;
 
 /** M10-05 policy table: 30 Hz updates or per-thousand probabilities. */
 export const CPU_PRESETS: Readonly<Record<CpuDifficulty, CpuPreset>> = Object.freeze({

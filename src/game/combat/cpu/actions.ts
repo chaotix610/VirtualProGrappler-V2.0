@@ -332,7 +332,10 @@ export function legalActions(facts: PerceptionFacts, certificate: CapabilityCert
 
   if (engagement) {
     const role = engagement.actorIndex === self.index ? "actor" : "receiver";
-    if (role === "actor" && leaf === 81 && engagement.phase === "picking") {
+    // VPG design: TEST-OF-STRENGTH-SPEC TS-D5. Mash A for Footwork; no entry action is certified.
+    if (engagement.kind === "testOfStrength" && engagement.phase === "hold") {
+      actions.push(action("mash:testOfStrength", "mash", gesture("tap", BUTTON.A), [leaf], "mash:testOfStrength", [leaf]));
+    } else if (role === "actor" && leaf === 81 && engagement.phase === "picking") {
       const variant = lockupVariantOf(engagement.variant);
       const strong = engagement.variant.strong;
       const apronActor = variant === "apron" && self.surface === "apron";

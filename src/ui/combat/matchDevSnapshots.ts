@@ -28,9 +28,11 @@ export function readGameplay({ match, runtime }: MatchRun) {
     const body = w.body!;
     const pair = w.engagement;
     const pad = w.pad;
+    const testOfStrength = runtime.testOfStrength.snapshot(w);
     return Object.freeze({
       index: w.index,
       name: participantLabel(w.profile!),
+      ...(testOfStrength ? { testOfStrength } : {}),
       input: Object.freeze({
         down: pad.down, pressed: pad.pressed, recent: pad.recent, stick: pad.stick,
         decisions: Object.freeze(Object.fromEntries(Object.entries(BUTTON).map(([name, bit]) => {

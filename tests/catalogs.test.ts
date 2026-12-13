@@ -76,6 +76,22 @@ describe("combat and animation catalog integrity", () => {
     expect(validate({ ...duplicate, role: "target", pair: target.pair, placement: target.placement })).toBe(false);
     expect(validate({ ...duplicate, role: "actor" })).toBe(false);
   });
+  it("keeps Test of Strength pairs on their authored clips and front fit", () => {
+    const ajv = new Ajv2020({ strict: false });
+    ajv.addSchema(animationSchema);
+    const validate = ajv.getSchema(`${animationSchema.$id}#/$defs/animation`)!;
+    const ids = ["unnamed-11946", "unnamed-11948", "unnamed-11950", "double-wrist-arm-salto-target", "footwork-reversal-throw-target"];
+    for (const id of ids) {
+      const target = animationsFile.animations.find(clip => clip.id === id)!;
+      expect(validate(target)).toBe(true);
+      expect(validate({ ...target, placement: undefined })).toBe(false);
+      expect(validate({ ...target, placement: { ...target.placement, yaw_degrees: 180 } })).toBe(false);
+      expect(validate({ ...target, placement: { ...target.placement, raw: { turn_units: 0, distance_units: 0 } } })).toBe(false);
+      if (id.startsWith("unnamed-")) {
+        expect(validate({ ...target, pair: { actor_id: "unnamed-11950", actor_path: "unidentified/unnamed/unnamed-11950.glb" } })).toBe(false);
+      }
+    }
+  });
   it("limits Package I shared placement to the seven approved receivers and forbids raw metadata", () => {
     const ajv = new Ajv2020({ strict: false });
     ajv.addSchema(animationSchema);

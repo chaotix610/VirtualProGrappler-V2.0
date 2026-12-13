@@ -14,7 +14,11 @@ import { STATE } from "./types";
 
 // PK-D7: elevated corner clips whose actor finishes lying on the mat (endCode 20/47)
 // or perched on the top turnbuckle (endCode 9, locationCode 4).
-const ELEVATED_ACTOR_LYING_FILES: ReadonlySet<number> = new Set([15598, 15600, 15678, 15606]);
+const ACTOR_LYING_FILES: ReadonlySet<number> = new Set([
+  15598, 15600, 15678, 15606,
+  // VPG design: TEST-OF-STRENGTH-SPEC TS-D4. The Salto downs both wrestlers.
+  15456,
+]);
 const ELEVATED_ACTOR_PERCH_FILES: ReadonlySet<number> = new Set([15718, 15704]);
 
 export class ContinuationResolutionError extends Error {
@@ -75,6 +79,6 @@ export function attackEnding(moveset:ResolvedMoveset,attack:AttackMove,actorEndC
     return { kind: "release", actorState: STATE.TURNBUCKLE_CLIMB, receiverState: endState(receiverEndCode) };
   }
   const actorState = endState(actorEndCode);
-  const landsLying = (slot === 146 || slot === 152 || ELEVATED_ACTOR_LYING_FILES.has(attack.master.actorFile)) && actorState === 49;
+  const landsLying = (slot === 146 || slot === 152 || ACTOR_LYING_FILES.has(attack.master.actorFile)) && actorState === 49;
   return { kind: "release", actorState: record.noReturnToStance || landsLying ? actorState : 48, receiverState: endState(receiverEndCode) };
 }
