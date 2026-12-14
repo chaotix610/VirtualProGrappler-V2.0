@@ -10,6 +10,7 @@ import { combatCatalog } from "../../src/data/combat/catalog";
 import { AnimationPlayer } from "../../src/game/combat/animation";
 import type { AnimationClip, ClipLibrary } from "../../src/game/combat/animation";
 import type { AttackCatalog } from "../../src/game/combat/attackSelection";
+import type { CarryPlan } from "../../src/game/combat/carries";
 import { Grapples } from "../../src/game/combat/grapples";
 import type { GrabContact, HoldBits, LockupPick } from "../../src/game/combat/grapples";
 import { frontLockupPosition, grabContacts, inRingHold } from "../../src/game/combat/frontLockup";
@@ -27,7 +28,8 @@ const hold:HoldBits={strong:false,back:false,turnbuckle:false,defenderOnApron:fa
 const contact=(target:Wrestler):GrabContact=>({target,hold:{back:false,turnbuckle:false,defenderOnApron:false,attackerOnApron:false}});
 
 // Explicit contact/positioning/release fixtures isolate the state clocks; none is a production default.
-function setup(settings:{giant?:boolean;unavailable?:boolean;reversible?:boolean;endLockup?:boolean}={}) {
+function setup(settings:{giant?:boolean;unavailable?:boolean;reversible?:boolean;endLockup?:boolean}={},
+  hooks:Partial<ConstructorParameters<typeof Grapples>[0]>={}) {
   const states=new StateRegistry(),specials=new Set<number>();
   const roster=[combatCatalog.wrestlers[0],settings.giant?combatCatalog.wrestlers.find(w=>w.profile.id==="andre-the-giant")!:combatCatalog.wrestlers[1],combatCatalog.wrestlers[2]];
   const records=new Map(combatCatalog.records);
@@ -63,7 +65,7 @@ function setup(settings:{giant?:boolean;unavailable?:boolean;reversible?:boolean
     release:()=>releaseReady?{actor:{file:11737,loop:false,rootMotion:false},receiver:{file:11738,loop:false,rootMotion:false}}:null,
     pick:pair=>overridePick??lockupPick(pair,pair.actor.pad,false),grabResponse:()=>response,
     checkReversal:reversal,reversedMove:()=>reversed,option:()=>option,walkDelta:()=>({x:0,z:6}),outsideSlot:()=>outside,
-    divertToStrike:(w,m)=>{divert();m.setState(w,34);},missing});
+    divertToStrike:(w,m)=>{divert();m.setState(w,34);},missing,...hooks});
   const match=new Match({seed:42n,states}),pads=roster.map(()=>new VirtualPad());
   const players=roster.map((data,index)=>{
     const slots=new Map(data.moveset.slots),capabilities=new Set(data.moveset.capabilities);
@@ -230,6 +232,46 @@ describe("lock-up positioning, timers and moves",()=>{
     const s=setup({reversible:true}),pair=s.enter();pair.reversal.reversed=true;s.ticks(6);s.pads[0].setInput("a",true);s.match.update();
     expect(s.grapples.pending(s.players[0])).toBe("lock-up reversal");expect(pair.move).toBeNull();
     s.reversed(()=>s.match.release(pair,48,48));s.match.update();expect(s.players[0].state).toBe(48);expect(s.damage).not.toHaveBeenCalled();
+  });
+
+  // HANDLING-STATES-SPEC HS-D3/HS-D4: a 0x1800 pick no longer short-circuits; its plan joins the preflight.
+  it("resolves the carry plan, then preflights and rolls the reversal before starting the lift",()=>{
+    const order:string[]=[];
+    const plan={definition:{record:188},continuation:{slot:297}} as unknown as CarryPlan;
+    let resources:"loading"|null="loading";
+    const carry=vi.fn(()=>{order.push("carry");return plan;});
+    const moveResources=vi.fn((..._args:Parameters<NonNullable<ConstructorParameters<typeof Grapples>[0]["moveResources"]>>)=>{
+      order.push("resources");return resources;
+    });
+    const s=setup({reversible:true},{carry,moveResources}),pair=s.enter();
+    const prepare=vi.spyOn(s.moves,"prepare");
+    s.ticks(6);s.pads[0].setInput("a",true);s.match.update();
+    expect(order).toEqual(["carry","resources"]);
+    expect(carry.mock.calls[0].slice(1)).toEqual([expect.objectContaining({slot:1}),s.players[0]]);
+    expect(moveResources.mock.calls[0][3]).toBe(plan);
+    // "loading" keeps the pick latched with nothing started.
+    expect([s.players[0].state,pair.move,prepare.mock.calls.length]).toEqual([81,null,0]);
+    // The reversal still wins over the plan: a reversed lift never carries.
+    resources=null;pair.reversal.reversed=true;
+    s.reversed(()=>s.match.release(pair,48,48));s.match.update();
+    expect(s.players[0].state).toBe(48);expect(prepare).not.toHaveBeenCalled();
+  });
+
+  it("hands an un-reversed carry plan to the ordinary 85/86 move start",()=>{
+    const plan={definition:{record:188},continuation:{slot:297}} as unknown as CarryPlan;
+    const s=setup({},{carry:()=>plan,moveResources:()=>null}),pair=s.enter();
+    const prepare=vi.spyOn(s.moves,"prepare").mockReturnValue(()=>pair);
+    s.ticks(6);s.pads[0].setInput("a",true);s.match.update();
+    expect(prepare).toHaveBeenCalledTimes(1);
+    expect(prepare.mock.calls[0].slice(5)).toEqual([85,86,pair,"move",null,plan]);
+  });
+
+  it("names the carry gap before any preflight when the plan is missing",()=>{
+    const moveResources=vi.fn(()=>null);
+    const s=setup({},{carry:()=>"missing",moveResources}),pair=s.enter();
+    s.ticks(6);s.pads[0].setInput("a",true);s.match.update();
+    expect(s.grapples.pending(s.players[0])).toBe("lock-up carry playback");
+    expect(moveResources).not.toHaveBeenCalled();expect(pair.move).toBeNull();expect(s.players[0].state).toBe(81);
   });
 
   it("sends Run plus a still-held A to the option owner before selecting a move",()=>{

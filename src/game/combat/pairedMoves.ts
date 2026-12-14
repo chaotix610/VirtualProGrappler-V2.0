@@ -9,12 +9,13 @@ import { AnimationPlayer } from "./animation";
 import type { AnimationClip, ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
+import type { CarryPlan } from "./carries";
 import type { Engagement, EngagementKind, MotionUpdate } from "./Engagement";
 import { rotate } from "./geometry";
 import type { Vec3 } from "./geometry";
 import { LOCATION } from "./location";
 import type { Match } from "./Match";
-import { moveEnding } from "./moveEndings";
+import { attackEnding, moveEnding } from "./moveEndings";
 import type { MoveEnding } from "./moveEndings";
 import type { Wrestler } from "./Wrestler";
 
@@ -34,11 +35,15 @@ export interface PairedMove {
   readonly crossRope?:boolean;
   readonly anchored?:boolean;
   readonly blendEntry?:boolean;
+  /** HANDLING-STATES-SPEC §4: the carry loop and finish that follow an un-reversed lift. */
+  readonly continuation?:CarryPlan;
   readonly lastTick:[number,number];
   readonly complete:[boolean,boolean];
   frame:number;
   finished:boolean;
   endingBlocked?:boolean;
+  /** HANDLING-STATES-SPEC HS-D11: set once the carried move's effects are applied. */
+  effectsApplied?:boolean;
 }
 export interface PairedMoveOptions {
   readonly catalog:AttackCatalog;
@@ -53,6 +58,8 @@ export interface PairedMoveOptions {
   readonly locationCode?:(clip:AnimationClip)=>number;
   /** Horizontally re-base the reversing actor's world pelvis before placing receiver (PK-D5 User A4). */
   readonly rebaseActorRoot?:(actorFile:number)=>boolean;
+  /** HANDLING-STATES-SPEC §4: hands a finished lift to the carry; required for a move with a continuation. */
+  readonly continueCarry?:(move:PairedMove,match:Match)=>void;
   readonly afterUpdate:MotionUpdate;
 }
 
@@ -79,6 +86,7 @@ export class PairedMoves {
     existing?:Engagement,
     kind:EngagementKind="counter",
     swap:PendingMoveSwap|null=null,
+    continuation?:CarryPlan,
   ):()=>Engagement {
     if(!owner.moveset || !actor.body || !receiver.body)throw new Error("Paired moves require a moveset and two bodies");
     for(const w of [owner,actor,receiver])if(match.wrestlers[w.index]!==w)throw new Error("Move members belong to another match");
@@ -86,6 +94,7 @@ export class PairedMoves {
     if(existing && (!match.engagements.includes(existing) || ![existing.a,existing.b].includes(actor) || ![existing.a,existing.b].includes(receiver)))throw new Error("Cannot reuse another engagement");
     if((actor.engagement && actor.engagement!==existing) || (receiver.engagement && receiver.engagement!==existing))throw new Error("Release the previous engagement first");
     if(swap && (!Number.isInteger(swap.swapFrame) || swap.swapFrame<1))throw new RangeError("Reversal swap frame must be >= 1");
+    if(continuation && (swap || !this.options.continueCarry))throw new Error("A carry continuation needs an un-reversed move and a carry hook");
     const move=typeof selection==="number"?availableAttack(owner.moveset,selection,this.options.catalog):selection;
     if(!move)throw new Error(`Counter slot ${selection} is unavailable`);
     const {slot}=move;
@@ -100,7 +109,8 @@ export class PairedMoves {
       const anchored=Boolean(existing?.hold.turnbuckle || existing?.hold.attackerOnApron || existing?.hold.defenderOnApron);
       // VPG design: TEST-OF-STRENGTH-SPEC TS-D4. Publish the finish against the last committed contest pose.
       const blendEntry=existing?.kind==="testOfStrength";
-      const instance:PairedMove={owner,move,actor,receiver,actorClip,receiverClip,swap,crossRope,anchored,blendEntry,lastTick:[-1,-1],complete:[false,false],frame:0,finished:false};
+      const instance:PairedMove={owner,move,actor,receiver,actorClip,receiverClip,swap,crossRope,anchored,blendEntry,
+        ...(continuation ? {continuation} : {}),lastTick:[-1,-1],complete:[false,false],frame:0,finished:false};
       instance.lastTick[0]=this.processedAt.get(actor)??-1;
       instance.lastTick[1]=this.processedAt.get(receiver)??-1;
       // PK-D5 (User A4): horizontally re-base reversing defender pelvis before placing attacker.
@@ -169,9 +179,40 @@ export class PairedMoves {
     const move=this.active.get(w);if(!move)throw new Error("No active paired move");return move;
   }
 
+  /**
+   * HANDLING-STATES-SPEC §5, HS-D10/HS-D11: end a carried move once, after its arrival finish, through the
+   * ordinary paired-move route with the finish clips' turns and the carry's end codes.
+   * Returns false when the destination is not ready; nothing has changed then.
+   */
+  completeCarry(move:PairedMove,clips:readonly [AnimationClip,AnimationClip],endCodes:{readonly actor:number;readonly receiver:number},match:Match):boolean {
+    const pair=move.actor.engagement;
+    if(!move.continuation || !move.finished)throw new Error("Only a handed-over carry can complete");
+    if(move.effectsApplied)throw new Error("Carry effects were already applied");
+    if(!pair || pair!==move.receiver.engagement || pair.move)throw new Error("Carry ownership changed during playback");
+    const end=attackEnding(move.owner.moveset!,move.move,endCodes.actor,endCodes.receiver,this.options.catalog);
+    const transition=this.options.prepareEnd(move,end,match);
+    if(!transition)return false;
+    move.effectsApplied=true;
+    this.applyEnding(move.actor,clips[0],endCodes.actor);
+    this.applyEnding(move.receiver,clips[1],endCodes.receiver);
+    this.options.damage(move,match);
+    if(end.kind==="release" || end.kind==="strike")this.options.receiverEnd(move,end.receiverState,match);
+    if(move.actor.engagement!==pair || move.receiver.engagement!==pair)throw new Error("Move effect hooks must preserve engagement ownership");
+    transition();
+    if(move.actor.engagement===pair)throw new Error("Carry completion must release the pair");
+    return true;
+  }
+
   private finish(move:PairedMove,match:Match):void {
     const pair=move.actor.engagement;
     if(!pair || pair!==move.receiver.engagement || pair.move!==move)throw new Error("Paired move ownership changed during playback");
+    if(move.continuation) {
+      // HANDLING-STATES-SPEC §4: the lift applies no ending or effects; the carry keeps this instance.
+      move.finished=true;
+      this.options.continueCarry!(move,match);
+      if(move.actor.engagement===pair && pair.move===move)throw new Error("Carry handoff must replace the finished move");
+      return;
+    }
     const end=moveEnding(move,this.options.catalog),transition=this.options.prepareEnd(move,end,match);
     if(!transition) {
       move.endingBlocked=true;
@@ -189,10 +230,10 @@ export class PairedMoves {
     if(move.actor.engagement===pair && pair.move===move)throw new Error("Move completion must release or replace the finished move");
   }
 
-  private applyEnding(w: Wrestler, clip: AnimationClip): void {
+  private applyEnding(w: Wrestler, clip: AnimationClip, endCode = clip.endCode): void {
     const body=w.body!;
     body.yaw+=clip.endTurn;
     body.loc.applyCode(this.options.locationCode?.(clip) ?? clip.locationCode ?? 0,body.position);
-    w.setEndPosture(clip.endCode);
+    w.setEndPosture(endCode);
   }
 }

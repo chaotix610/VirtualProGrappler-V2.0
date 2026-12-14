@@ -20,6 +20,9 @@ export function inTransition(w: Wrestler): boolean {
     case STATE.LOCKUP_SPIN_RECEIVER:
     case STATE.DAZED_SPIN_ACTOR:
     case STATE.DAZED_SPIN_RECEIVER:
+    // VPG design: HANDLING-STATES-SPEC HS-D12
+    case STATE.CARRYING:
+    case STATE.CARRIED:
     // VPG design: TEST-OF-STRENGTH-SPEC TS-D6.
     case STATE.STRENGTH_ENTRY_ACTOR:
     case STATE.STRENGTH_ENTRY_RECEIVER:

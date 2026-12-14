@@ -9,6 +9,7 @@ import { AnimationPlayer } from "./animation";
 import type { ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
+import type { CarryPlan } from "./carries";
 import { bothOnFloor } from "./frontLockup";
 import type { Engagement } from "./Engagement";
 import { distance, rotate } from "./geometry";
@@ -79,7 +80,7 @@ export interface LockupPhaseSnapshot {
 }
 export type GrappleGap = "grab contact" | "grab response" | "lock-up setup" | "lock-up release" |
   "lock-up option" | "lock-up walking" | "outside substitution" | "lock-up move" | "lock-up reversal" |
-  "lock-up continuation" | "lock-up spin re-entry" | "pin playback" | "ground grapple";
+  "lock-up continuation" | "lock-up spin re-entry" | "lock-up carry playback" | "pin playback" | "ground grapple";
 
 export interface GrappleOptions {
   readonly states: StateRegistry;
@@ -96,8 +97,11 @@ export interface GrappleOptions {
   readonly grabResponse: (grabber: Wrestler, contact: GrabContact, match: Match) => (() => void) | false | null;
   readonly checkReversal: (defender: Wrestler, pair: Engagement, match: Match) => void;
   readonly reversedMove: (pair: Engagement, choice: LockupMoveChoice, match: Match) => (() => void) | false | null;
-  /** A loading pick stays latched, with its reversal roll and pick timer held. */
-  readonly moveResources?: (pair: Engagement, choice: LockupMoveChoice, attack: AttackMove) => "loading" | GrappleGap | null;
+  /**
+   * A loading pick stays latched, with its reversal roll and pick timer held. A carry plan adds its loop
+   * and finish pairs to the lift (HANDLING-STATES-SPEC HS-D4).
+   */
+  readonly moveResources?: (pair: Engagement, choice: LockupMoveChoice, attack: AttackMove, carry?: CarryPlan) => "loading" | GrappleGap | null;
   /** Optional committed setup/climb phase inside 81/82 before launching 85/86 (Package K). */
   readonly moveSetup?: (pair: Engagement, choice: LockupMoveChoice, attack: AttackMove) => LockupClimb | null;
   readonly option: (pair: Engagement, pick: Extract<LockupPick, {kind:"option"}>, match: Match) => LockupOptionAction | null;
@@ -105,7 +109,11 @@ export interface GrappleOptions {
   /** MOVEMENT §3.7 stand-in: a shared translation at the attacker's walking speed. */
   readonly walkDelta: (pair: Engagement, match: Match) => Vec2 | null;
   readonly outsideSlot: (pair: Engagement, move: AttackMove, match: Match) => number | null;
-  readonly carry?: (pair: Engagement, attack: AttackMove, match: Match) => (() => void) | null;
+  /**
+   * HANDLING-STATES-SPEC §3: null for a record without 0x1800; "missing" for one without a CARRIES entry or
+   * an owner continuation slot; otherwise the loop and finish that follow the lift.
+   */
+  readonly carry?: (pair: Engagement, attack: AttackMove, owner: Wrestler) => CarryPlan | "missing" | null;
   readonly divertToStrike: (w: Wrestler, match: Match) => void;
   readonly groundGrapple?: (actor: Wrestler, target: Wrestler, match: Match) => boolean;
   /** True commits a traced ringside pair, false continues ordinary contact, and "miss" skips the contact. */
@@ -419,19 +427,21 @@ export class Grapples {
       move=lookup(slot);if(!move)return null;
     }
     const selected={...choice,slot:move.slot};
-    const carry=this.options.carry?.(pair,move,match);
-    if(carry)return carry;
-    const resourceGap=this.options.moveResources?.(pair,selected,move);
+    // HANDLING-STATES-SPEC HS-D3/HS-D4: the carry plan joins the preflight; the reversal still comes first.
+    const plan=this.options.carry?.(pair,move,choice.owner) ?? null;
+    if(plan==="missing"){this.missing(pair.actor,"lock-up carry playback",match);return null;}
+    const resourceGap=this.options.moveResources?.(pair,selected,move,plan ?? undefined);
     if(resourceGap==="loading")return resourceGap;
     if(resourceGap){this.missing(pair.actor,resourceGap,match);return null;}
     let startMove: (() => void) | null = null;
     if(pair.reversal.reversed && move.record.reversible) {
+      // The reversal record has no 0x1800, so a reversed lift drops the plan.
       const action=this.options.reversedMove(pair,selected,match);
       if(action===null){this.missing(pair.actor,"lock-up reversal",match);return null;}
       if(action)startMove=action;
     }
     if(!startMove) {
-      const start=this.options.moves.prepare(choice.owner,move.slot,pair.actor,pair.receiver,match,85,86,pair,"move");
+      const start=this.options.moves.prepare(choice.owner,move.slot,pair.actor,pair.receiver,match,85,86,pair,"move",null,plan ?? undefined);
       startMove=()=>{pair.reversal.reversed=false;start();};
     }
     const setupClimb=this.options.moveSetup?.(pair,selected,move) ?? null;

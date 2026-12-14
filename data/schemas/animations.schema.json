@@ -351,9 +351,16 @@
           "description": "Move animations list their moves, categories, and wrestlers and always have a role.",
           "if": { "properties": { "group": { "const": "moves" } }, "required": ["group"] },
           "then": {
-            "required": ["moves", "category_ids", "wrestlers"],
+            "required": ["category_ids", "wrestlers"],
             "properties": { "role": { "enum": ["actor", "target"] } },
-            "not": { "required": ["shared_by_all_wrestlers"] }
+            "not": { "required": ["shared_by_all_wrestlers"] },
+            "if": { "properties": { "id": { "enum": [
+              "rope-drop-clothesline-part-3", "rope-drop-clothesline-part-3-target",
+              "running-knee-strike-part-3", "running-knee-strike-part-3-target",
+              "somersault-kick-front-strong-part-3", "somersault-kick-front-strong-part-3-target"
+            ] } }, "required": ["id"] },
+            "then": { "$ref": "#/$defs/carry_finish_pair" },
+            "else": { "required": ["moves"] }
           }
         },
         {
@@ -741,6 +748,251 @@
           "properties": {
             "id": { "const": "unnamed-11950" }, "path": { "const": "unidentified/unnamed/unnamed-11950.glb" }, "role": { "const": "target" },
             "pair": { "properties": { "actor_id": { "const": "unnamed-11949" }, "actor_path": { "const": "unidentified/unnamed/unnamed-11949.glb" } } }
+          }
+        }
+      ]
+    },
+    "carry_finish_pair": {
+      "description": "HANDLING-STATES-SPEC HS-D9: the six approved 89/90 carry arrival finishes (loop files + 2 / + 3). No move record or timing row names them, so they list no moves; receivers carry the fitted HS-D5 loop placement without raw bytes.",
+      "not": {
+        "required": [
+          "moves"
+        ]
+      },
+      "properties": {
+        "category_ids": {
+          "const": [
+            2
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "pair"
+          ],
+          "properties": {
+            "id": {
+              "const": "rope-drop-clothesline-part-3"
+            },
+            "path": {
+              "const": "unidentified/unnamed/unnamed-13479.glb"
+            },
+            "directory": {
+              "const": "unidentified/unnamed"
+            },
+            "role": {
+              "const": "actor"
+            },
+            "pair": {
+              "properties": {
+                "target_id": {
+                  "const": "rope-drop-clothesline-part-3-target"
+                },
+                "target_path": {
+                  "const": "unidentified/unnamed/unnamed-13480.glb"
+                }
+              }
+            }
+          },
+          "not": {
+            "required": [
+              "placement"
+            ]
+          }
+        },
+        {
+          "required": [
+            "pair",
+            "placement"
+          ],
+          "properties": {
+            "id": {
+              "const": "rope-drop-clothesline-part-3-target"
+            },
+            "path": {
+              "const": "unidentified/unnamed/unnamed-13480.glb"
+            },
+            "directory": {
+              "const": "unidentified/unnamed"
+            },
+            "role": {
+              "const": "target"
+            },
+            "pair": {
+              "properties": {
+                "actor_id": {
+                  "const": "rope-drop-clothesline-part-3"
+                },
+                "actor_path": {
+                  "const": "unidentified/unnamed/unnamed-13479.glb"
+                }
+              }
+            },
+            "placement": {
+              "properties": {
+                "status": {
+                  "const": "likely"
+                }
+              },
+              "not": {
+                "required": [
+                  "raw"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "pair"
+          ],
+          "properties": {
+            "id": {
+              "const": "running-knee-strike-part-3"
+            },
+            "path": {
+              "const": "unidentified/unnamed/unnamed-13469.glb"
+            },
+            "directory": {
+              "const": "unidentified/unnamed"
+            },
+            "role": {
+              "const": "actor"
+            },
+            "pair": {
+              "properties": {
+                "target_id": {
+                  "const": "running-knee-strike-part-3-target"
+                },
+                "target_path": {
+                  "const": "unidentified/unnamed/unnamed-13470.glb"
+                }
+              }
+            }
+          },
+          "not": {
+            "required": [
+              "placement"
+            ]
+          }
+        },
+        {
+          "required": [
+            "pair",
+            "placement"
+          ],
+          "properties": {
+            "id": {
+              "const": "running-knee-strike-part-3-target"
+            },
+            "path": {
+              "const": "unidentified/unnamed/unnamed-13470.glb"
+            },
+            "directory": {
+              "const": "unidentified/unnamed"
+            },
+            "role": {
+              "const": "target"
+            },
+            "pair": {
+              "properties": {
+                "actor_id": {
+                  "const": "running-knee-strike-part-3"
+                },
+                "actor_path": {
+                  "const": "unidentified/unnamed/unnamed-13469.glb"
+                }
+              }
+            },
+            "placement": {
+              "properties": {
+                "status": {
+                  "const": "likely"
+                }
+              },
+              "not": {
+                "required": [
+                  "raw"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "pair"
+          ],
+          "properties": {
+            "id": {
+              "const": "somersault-kick-front-strong-part-3"
+            },
+            "path": {
+              "const": "unidentified/unnamed/unnamed-13489.glb"
+            },
+            "directory": {
+              "const": "unidentified/unnamed"
+            },
+            "role": {
+              "const": "actor"
+            },
+            "pair": {
+              "properties": {
+                "target_id": {
+                  "const": "somersault-kick-front-strong-part-3-target"
+                },
+                "target_path": {
+                  "const": "unidentified/unnamed/unnamed-13490.glb"
+                }
+              }
+            }
+          },
+          "not": {
+            "required": [
+              "placement"
+            ]
+          }
+        },
+        {
+          "required": [
+            "pair",
+            "placement"
+          ],
+          "properties": {
+            "id": {
+              "const": "somersault-kick-front-strong-part-3-target"
+            },
+            "path": {
+              "const": "unidentified/unnamed/unnamed-13490.glb"
+            },
+            "directory": {
+              "const": "unidentified/unnamed"
+            },
+            "role": {
+              "const": "target"
+            },
+            "pair": {
+              "properties": {
+                "actor_id": {
+                  "const": "somersault-kick-front-strong-part-3"
+                },
+                "actor_path": {
+                  "const": "unidentified/unnamed/unnamed-13489.glb"
+                }
+              }
+            },
+            "placement": {
+              "properties": {
+                "status": {
+                  "const": "likely"
+                }
+              },
+              "not": {
+                "required": [
+                  "raw"
+                ]
+              }
+            }
           }
         }
       ]

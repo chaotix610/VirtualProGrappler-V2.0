@@ -61,6 +61,8 @@ export interface StrikeCombatOptions {
   readonly preparePerchRelease?:(move:PairedMove,end:ReleaseEnding,match:Match)=>(()=>void)|null;
   readonly locationCode?:PairedMoveOptions["locationCode"];
   readonly rebaseActorRoot?:PairedMoveOptions["rebaseActorRoot"];
+  /** HANDLING-STATES-SPEC §4: carry handoff for a finished, un-reversed lift. */
+  readonly continueCarry?:PairedMoveOptions["continueCarry"];
 }
 
 /** Composes milestone 4 without implementing the later damage, Spirit or mat regions. */
@@ -77,7 +79,7 @@ export class StrikeCombat {
       positionalHit:(w,stagger,applyDamage)=>options.motion.queuePositionalHit(w,stagger,applyDamage)});
     this.counters=new StrikeCounters({states,clips:options.clips,catalog:options.catalog,placement:options.placement,damage:options.pairedDamage,
       receiverEnd:options.receiverEnd,afterUpdate,special:w=>options.condition(w).special,
-      locationCode:options.locationCode,rebaseActorRoot:options.rebaseActorRoot,
+      locationCode:options.locationCode,rebaseActorRoot:options.rebaseActorRoot,continueCarry:options.continueCarry,
       prepareEnd:(move,end,match)=>{
         const pair=move.actor.engagement!;
         if(end.kind==="release") {

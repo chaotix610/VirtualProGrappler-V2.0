@@ -14,6 +14,8 @@ import { participantLabel, readGameplay } from "@/ui/combat/matchDevSnapshots";
 import { StrikePreview } from "@/ui/combat/strikePreview";
 import { bytes, loadFixture } from "./matchDevHarness";
 import { CombatModelResources } from "@/data/combat/hitRadii";
+import { singlesRosterRecord } from "@/data/combat/singlesRoster";
+import { VirtualPad } from "@/game/VirtualController";
 
 const austinModel = "assets/characters/models/steve_austin.glb";
 const akiModel = "assets/characters/models/aki_man.glb";
@@ -87,6 +89,40 @@ it("uses the same 90 leaves and clip selection as the preview with separate muta
   expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(455);
   expect(first.director).toBeNull();
   expect(four.director).toBeNull();
+});
+
+// HANDLING-STATES-SPEC §6: the host runtime (Match Dev Tool and Production Singles) loads and plays a carry.
+it("stages Big Boss Man's carry on demand and plays it to 48/49 with one paired effect", async () => {
+  const { fixture, prepared } = loaded;
+  const boss = singlesRosterRecord("big-boss-man");
+  const pads = [new VirtualPad(), new VirtualPad()];
+  const rows = fixture.participants.map((row, index) => ({
+    ...row, ...(index === 0 ? { profile: boss.profile, moveset: boss.moveset } : {}), source: pads[index],
+    setup: { ...row.setup, position: { x: 0, y: 90, z: index * 74 }, yaw: index * 180 },
+  }));
+  const run = createMatch(prepared, rows, 42n);
+  const [actor, receiver] = run.match.wrestlers;
+  vi.spyOn(run.match.rng, "draw").mockReturnValue(999);
+  const strong = { strong: true, back: false, turnbuckle: false, defenderOnApron: false, attackerOnApron: false,
+    specialAtGrab: false, specialRequested: false, swapped: false, whipMode: false };
+  run.runtime.grapples.prepareLockup(actor, receiver, strong, run.match)!();
+  for (let i = 0; i < 6; i++) run.match.update();
+  pads[0].setInput("up", true);
+  pads[0].setInput("a", true);
+  pads[0].setInput("a", false);
+  run.match.update();
+  pads[0].setInput("up", false);
+  expect(run.runtime.loadingMove).toBe(true);
+  for (let i = 0; i < 500 && run.runtime.loadingMove; i++) await new Promise(resolve => setTimeout(resolve, 2));
+  expect(run.runtime.loadingMove).toBe(false);
+  const seen = new Set<string>();
+  for (let i = 0; i < 400 && actor.state !== 48; i++) {
+    run.match.update();
+    seen.add(`${actor.state}/${receiver.state}`);
+  }
+  expect([...seen]).toEqual(["85/86", "89/90", "48/49"]);
+  expect(run.runtime.pairedEffects).toBe(1);
+  expect(run.runtime.namedGap()).toBeNull();
 });
 
 it("wires opt-in MatchDirector with pre-bell holds, directed 74/75 release, and MATREC-D7 no-gap submission crawl", async () => {

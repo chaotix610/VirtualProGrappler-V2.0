@@ -80,8 +80,9 @@ export class PositionPairs {
       options.motion.states.define({ id, name, paired: true, parent: id >= 134 ? "Engaged.Apron" : "Engaged.LockUpOptions",
         update: (w, m) => this.update(w, m) });
     }
+    // HANDLING-STATES-SPEC HS-D14: 58/59 and 60/61 stay gaps; Carries owns 89/90.
     for (const [ids, gap] of [
-      [[58, 59], "carry playback"], [[60, 61], "untraced corner pair"], [[89, 90], "lock-up carry playback"],
+      [[58, 59], "carry playback"], [[60, 61], "untraced corner pair"],
     ] as const) {
       for (const id of ids) options.motion.states.define({ id, name: gap, paired: true, parent: "Engaged.Handling",
         update: w => options.missing(w, gap) });

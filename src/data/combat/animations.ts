@@ -109,6 +109,13 @@ const ringPositionFallbacks = new Map<number, {length:number;endCode:number;endT
   [12076,{length:44,endCode:10}],[12081,{length:28,endCode:21,endTurn:-155}],
   ...packageKFallbacks,
 ]);
+// UNVERIFIED: HANDLING-STATES-SPEC HS-D10. The six carry arrival finishes have no timing row:
+// length = samples - 1, end codes from the nearest end-code clip (handling-states-packet §3.5), no end turn.
+const carryFinishFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn:number}>=new Map([
+  [13479,{length:46,endCode:0,endTurn:0}],[13480,{length:60,endCode:24,endTurn:0}],
+  [13469,{length:42,endCode:0,endTurn:0}],[13470,{length:42,endCode:46,endTurn:0}],
+  [13489,{length:54,endCode:0,endTurn:0}],[13490,{length:40,endCode:3,endTurn:0}],
+]);
 // UNVERIFIED: Package H inc 1 inferred surface transition.
 const engineLocationCodes: ReadonlyMap<number, number> = new Map([
   [12110, 3], [12120, 3], [12111, 2], [12128, 2], [12121, 1], [12122, 1], [11853, 1],
@@ -197,7 +204,7 @@ export interface ClipDefinition {
   readonly endCode:number;
   readonly endTurn:number;
   readonly locationCode:number|null;
-  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback"|"mat-fallback"|"ring-position-fallback";
+  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback"|"mat-fallback"|"ring-position-fallback"|"carry-fallback";
   readonly events:AnimationTiming|null;
   readonly placement:{ readonly translation:Vec3; readonly yaw:number; readonly status:string }|null;
 }
@@ -206,7 +213,7 @@ export interface ClipDefinition {
 export function clipGap(file:number):"identity"|"timing"|null {
   if (!identities.has(file)) return "identity";
   return animationTimings.has(file) || engineTiming.has(file) || grabFallbacks.has(file) || lockupFallbacks.has(file)
-    || recoveryFallbacks.has(file) || matFallbacks.has(file) || ringPositionFallbacks.has(file) ? null : "timing";
+    || recoveryFallbacks.has(file) || matFallbacks.has(file) || ringPositionFallbacks.has(file) || carryFinishFallbacks.has(file) ? null : "timing";
 }
 
 export function clipDefinition(file:number):ClipDefinition {
@@ -219,7 +226,8 @@ export function clipDefinition(file:number):ClipDefinition {
   const mat=matFallbacks.get(file);
   const ringPosition=ringPositionFallbacks.get(file);
   const lockup=lockupFallbacks.get(file);
-  const fallback=grabFallbacks.get(file) ?? lockup ?? recovery ?? mat ?? ringPosition;
+  const carry=carryFinishFallbacks.get(file);
+  const fallback=grabFallbacks.get(file) ?? lockup ?? recovery ?? mat ?? ringPosition ?? carry;
   const p=clip.placement;
   return Object.freeze({
     file,id,path:`assets/animations/${clip.path}`,playedHalfFrames:clip.played_half_frames,
@@ -227,9 +235,9 @@ export function clipDefinition(file:number):ClipDefinition {
     endCode:moveTiming?.endCode ?? (engine ? csvNumber(engine,"end_code") : fallback!.endCode),
     // Engine CSV turns use the opposite sign to glTF +Y yaw (§6, recovery source packet).
     // Convert Package G's authored radian constants to the simulation's degree yaw.
-    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : lockup?.endTurn ?? recovery?.endTurn ?? ringPosition?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
+    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : lockup?.endTurn ?? recovery?.endTurn ?? ringPosition?.endTurn ?? carry?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
     locationCode:moveTiming?.locationCode ?? engineLocationCodes.get(file) ?? null,
-    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : ringPosition ? "ring-position-fallback" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockupFallbacks.has(file) ? "lockup-fallback" : "grab-fallback",
+    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : ringPosition ? "ring-position-fallback" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockupFallbacks.has(file) ? "lockup-fallback" : carry ? "carry-fallback" : "grab-fallback",
     events:moveTiming ?? null,
     placement:p ? Object.freeze({translation:Object.freeze({x:p.translation_m[0]*100,y:p.translation_m[1]*100,z:p.translation_m[2]*100}),yaw:p.yaw_degrees,status:p.status}) : null,
   });

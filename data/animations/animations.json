@@ -304,7 +304,7 @@
     "shared/running/rope-rebounds": 6,
     "shared/running/running": 20,
     "shared/running/running-grapple": 1,
-    "unidentified/unnamed": 38,
+    "unidentified/unnamed": 44,
     "unidentified/named-by-similarity": 4,
     "shared/standing/stances": 37,
     "shared/standing/turning": 2,
@@ -34008,23 +34008,88 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.63
+          0.258,
+          0.0,
+          -0.584
         ],
-        "yaw_degrees": 180.0,
+        "yaw_degrees": -176.26,
         "rotation_xyzw": [
           0,
-          1.0,
+          -0.999467,
           0,
-          0.0
+          0.032632
         ],
-        "raw": {
-          "turn_units": 512,
-          "distance_units": 63
-        },
-        "status": "inferred from category (front grapple)"
+        "status": "likely"
       }
+    },
+    {
+      "id": "running-knee-strike-part-3",
+      "path": "unidentified/unnamed/unnamed-13469.glb",
+      "filename": "unnamed-13469.glb",
+      "name": "Running Knee Strike, part 3 (arrival)",
+      "group": "moves",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 22,
+      "played_half_frames": 42,
+      "samples": 43,
+      "duration_seconds": 1.4,
+      "category_ids": [
+        2
+      ],
+      "wrestlers": [
+        "BRADSHAW",
+        "VAL VENIS"
+      ],
+      "pair": {
+        "target_id": "running-knee-strike-part-3-target",
+        "target_path": "unidentified/unnamed/unnamed-13470.glb"
+      },
+      "notes": [
+        "Running Knee Strike carry arrival finish (loop files + 2 / + 3; no record or timing row). UNVERIFIED placement and timing: HANDLING-STATES-SPEC HS-D9, HS-D5, HS-D10."
+      ]
+    },
+    {
+      "id": "running-knee-strike-part-3-target",
+      "path": "unidentified/unnamed/unnamed-13470.glb",
+      "filename": "unnamed-13470.glb",
+      "name": "Running Knee Strike, part 3 (arrival) (target)",
+      "group": "moves",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 22,
+      "played_half_frames": 42,
+      "samples": 43,
+      "duration_seconds": 1.4,
+      "category_ids": [
+        2
+      ],
+      "wrestlers": [
+        "BRADSHAW",
+        "VAL VENIS"
+      ],
+      "pair": {
+        "actor_id": "running-knee-strike-part-3",
+        "actor_path": "unidentified/unnamed/unnamed-13469.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.258,
+          0.0,
+          -0.584
+        ],
+        "yaw_degrees": -176.26,
+        "rotation_xyzw": [
+          0,
+          -0.999467,
+          0,
+          0.032632
+        ],
+        "status": "likely"
+      },
+      "notes": [
+        "Running Knee Strike carry arrival finish (loop files + 2 / + 3; no record or timing row). UNVERIFIED placement and timing: HANDLING-STATES-SPEC HS-D9, HS-D5, HS-D10."
+      ]
     },
     {
       "id": "rope-drop-clothesline",
@@ -34282,23 +34347,132 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.63
+          -0.252,
+          0.0,
+          -0.22
         ],
-        "yaw_degrees": 180.0,
+        "yaw_degrees": 176.48,
         "rotation_xyzw": [
           0,
-          1.0,
+          0.999528,
           0,
-          0.0
+          0.030713
         ],
-        "raw": {
-          "turn_units": 512,
-          "distance_units": 63
-        },
-        "status": "inferred from category (front grapple)"
+        "status": "likely"
       }
+    },
+    {
+      "id": "rope-drop-clothesline-part-3",
+      "path": "unidentified/unnamed/unnamed-13479.glb",
+      "filename": "unnamed-13479.glb",
+      "name": "Rope Drop Clothesline, part 3 (arrival)",
+      "group": "moves",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 24,
+      "played_half_frames": 46,
+      "samples": 47,
+      "duration_seconds": 1.5333,
+      "category_ids": [
+        2
+      ],
+      "wrestlers": [
+        "ANDRE THE GIANT",
+        "BIG BOSS MAN",
+        "BUH BUH RAY DUDLEY",
+        "CACTUS JACK",
+        "D'LO BROWN",
+        "D-VON DUDLEY",
+        "GODFATHER",
+        "GRAND MASTER SEXAY",
+        "HARDCORE HOLLY",
+        "HO",
+        "IVORY",
+        "JACQUELINE",
+        "KEN SHAMROCK",
+        "MANKIND",
+        "MICK FOLEY",
+        "RIKISHI",
+        "SHAWN MICHAELS",
+        "STEVEN RICHARDS",
+        "TEST",
+        "THE GOODFATHER",
+        "TRIPLE H",
+        "UNDERTAKER",
+        "VAL VENIS",
+        "VISCERA"
+      ],
+      "pair": {
+        "target_id": "rope-drop-clothesline-part-3-target",
+        "target_path": "unidentified/unnamed/unnamed-13480.glb"
+      },
+      "notes": [
+        "Rope Drop Clothesline carry arrival finish (loop files + 2 / + 3; no record or timing row). UNVERIFIED placement and timing: HANDLING-STATES-SPEC HS-D9, HS-D5, HS-D10."
+      ]
+    },
+    {
+      "id": "rope-drop-clothesline-part-3-target",
+      "path": "unidentified/unnamed/unnamed-13480.glb",
+      "filename": "unnamed-13480.glb",
+      "name": "Rope Drop Clothesline, part 3 (arrival) (target)",
+      "group": "moves",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 31,
+      "played_half_frames": 60,
+      "samples": 61,
+      "duration_seconds": 2.0,
+      "category_ids": [
+        2
+      ],
+      "wrestlers": [
+        "ANDRE THE GIANT",
+        "BIG BOSS MAN",
+        "BUH BUH RAY DUDLEY",
+        "CACTUS JACK",
+        "D'LO BROWN",
+        "D-VON DUDLEY",
+        "GODFATHER",
+        "GRAND MASTER SEXAY",
+        "HARDCORE HOLLY",
+        "HO",
+        "IVORY",
+        "JACQUELINE",
+        "KEN SHAMROCK",
+        "MANKIND",
+        "MICK FOLEY",
+        "RIKISHI",
+        "SHAWN MICHAELS",
+        "STEVEN RICHARDS",
+        "TEST",
+        "THE GOODFATHER",
+        "TRIPLE H",
+        "UNDERTAKER",
+        "VAL VENIS",
+        "VISCERA"
+      ],
+      "pair": {
+        "actor_id": "rope-drop-clothesline-part-3",
+        "actor_path": "unidentified/unnamed/unnamed-13479.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.252,
+          0.0,
+          -0.22
+        ],
+        "yaw_degrees": 176.48,
+        "rotation_xyzw": [
+          0,
+          0.999528,
+          0,
+          0.030713
+        ],
+        "status": "likely"
+      },
+      "notes": [
+        "Rope Drop Clothesline carry arrival finish (loop files + 2 / + 3; no record or timing row). UNVERIFIED placement and timing: HANDLING-STATES-SPEC HS-D9, HS-D5, HS-D10."
+      ]
     },
     {
       "id": "somersault-kick-front-strong",
@@ -34468,23 +34642,88 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.63
+          -0.022,
+          0.0,
+          -1.613
         ],
-        "yaw_degrees": 180.0,
+        "yaw_degrees": -170.36,
         "rotation_xyzw": [
           0,
-          1.0,
+          -0.996464,
           0,
-          0.0
+          0.084026
         ],
-        "raw": {
-          "turn_units": 512,
-          "distance_units": 63
-        },
-        "status": "inferred from category (front grapple)"
+        "status": "likely"
       }
+    },
+    {
+      "id": "somersault-kick-front-strong-part-3",
+      "path": "unidentified/unnamed/unnamed-13489.glb",
+      "filename": "unnamed-13489.glb",
+      "name": "Somersault Kick, part 3 (arrival)",
+      "group": "moves",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 28,
+      "played_half_frames": 54,
+      "samples": 55,
+      "duration_seconds": 1.8,
+      "category_ids": [
+        2
+      ],
+      "wrestlers": [
+        "ESSA RIOS",
+        "STEPHANIE McMAHON"
+      ],
+      "pair": {
+        "target_id": "somersault-kick-front-strong-part-3-target",
+        "target_path": "unidentified/unnamed/unnamed-13490.glb"
+      },
+      "notes": [
+        "Somersault Kick carry arrival finish (loop files + 2 / + 3; no record or timing row). UNVERIFIED placement and timing: HANDLING-STATES-SPEC HS-D9, HS-D5, HS-D10."
+      ]
+    },
+    {
+      "id": "somersault-kick-front-strong-part-3-target",
+      "path": "unidentified/unnamed/unnamed-13490.glb",
+      "filename": "unnamed-13490.glb",
+      "name": "Somersault Kick, part 3 (arrival) (target)",
+      "group": "moves",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 21,
+      "played_half_frames": 40,
+      "samples": 41,
+      "duration_seconds": 1.3333,
+      "category_ids": [
+        2
+      ],
+      "wrestlers": [
+        "ESSA RIOS",
+        "STEPHANIE McMAHON"
+      ],
+      "pair": {
+        "actor_id": "somersault-kick-front-strong-part-3",
+        "actor_path": "unidentified/unnamed/unnamed-13489.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.022,
+          0.0,
+          -1.613
+        ],
+        "yaw_degrees": -170.36,
+        "rotation_xyzw": [
+          0,
+          -0.996464,
+          0,
+          0.084026
+        ],
+        "status": "likely"
+      },
+      "notes": [
+        "Somersault Kick carry arrival finish (loop files + 2 / + 3; no record or timing row). UNVERIFIED placement and timing: HANDLING-STATES-SPEC HS-D9, HS-D5, HS-D10."
+      ]
     },
     {
       "id": "judo-front-slam",

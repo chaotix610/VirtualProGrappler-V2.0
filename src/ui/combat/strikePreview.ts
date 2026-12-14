@@ -37,6 +37,8 @@ import { runningAt } from "@/game/combat/strikeGeometry";
 import { Taunts } from "@/game/combat/taunts";
 import { TestOfStrength } from "@/game/combat/testOfStrength";
 import { LockupSpins } from "@/game/combat/lockupSpins";
+import { Carries } from "@/game/combat/carries";
+import type { CarryPlan } from "@/game/combat/carries";
 import { Turnbuckle } from "@/game/combat/turnbuckle";
 import { STATE } from "@/game/combat/types";
 import type { Wrestler } from "@/game/combat/Wrestler";
@@ -53,6 +55,7 @@ import { canonicalLyingCandidates, directedMatReleasePlayback, groundDragPlaybac
 import type { ActiveMoveIdentity } from "@/data/combat/types";
 import { movementData, ringGeometry } from "@/data/combat/movement";
 import { strengthFinishes } from "@/data/combat/testOfStrength";
+import { CARRIES, CARRY_TIMEOUT_UPDATES } from "@/data/combat/carries";
 
 // UNVERIFIED: HFSM-BLUEPRINT §5.3 and back-corner-counter-packet §7.1–2, 7–9.
 // Each hold selects its reviewed shared loop and optional paired release.
@@ -142,6 +145,7 @@ export class StrikePreview {
   readonly positionPairs: PositionPairs;
   readonly testOfStrength: TestOfStrength;
   readonly lockupSpins: LockupSpins;
+  readonly carries: Carries;
   readonly turnbuckle: Turnbuckle;
   readonly directed: boolean;
   handoff:number|null=null;
@@ -160,7 +164,7 @@ export class StrikePreview {
   private readonly clipFailures = new WeakMap<object, ClipFailure>();
   private readonly selectedMoves = new WeakMap<Engagement, ActiveMoveIdentity>();
   private readonly loadingMoves=new Set<object>();
-  private readonly moveLoads=new WeakMap<Engagement,{slot:number;result:"loading"|FrontClipGap|null}>();
+  private readonly moveLoads=new WeakMap<Engagement,{slot:number;result:"loading"|FrontClipGap|"lock-up carry playback"|null}>();
   private readonly groundLoads=new WeakMap<Engagement,{result:"loading"|"missing"|null}>();
   private readonly positionalLoads = new Map<number, { status: "loading" | "ready" | "missing" }>();
   private readonly optionLoads = new WeakMap<Engagement, "loading" | "missing" | null>();
@@ -271,6 +275,8 @@ export class StrikePreview {
       strikeDamage:(target,hit,match)=>{this.strikeEffects++;return this.hit("strike", () => this.condition.applyStrikeHit(target,hit,match));},
       pairedDamage:(move,match)=>{this.pairedEffects++;this.hit("paired", () => this.condition.applyPairedHit(move,match));},
       receiverEnd:move=>this.timers.startStun(move.receiver,{type:2}),reactionEnd:w=>this.timers.startStun(w,{type:2}),
+      // HANDLING-STATES-SPEC HS-D4: a finished 0x1800 lift hands its pair to the carry loop.
+      continueCarry:(move,m)=>this.carries.start(move,m),
       freshCut:w=>{this.freshCuts++;this.condition.markBleeding(w);},
       blockSpirit:(w,_amount,match)=>{
         this.blockEffects++;this.condition.blockSpirit(w);
@@ -376,6 +382,12 @@ export class StrikePreview {
       states: this.motion.states, clips, placement, moves: this.combat.counters.moves,
       finishes: strengthFinishes, healthRatio: w => this.condition.healthRatio(w),
     });
+    this.carries = new Carries({
+      states: this.motion.states, clips, geometry, movement: movementData, moves: this.combat.counters.moves,
+      timeoutUpdates: CARRY_TIMEOUT_UPDATES,
+      missing: (w, gap) => this.stop(w, `Missing ${gap}`),
+      afterUpdate: (w, m, boundary) => this.motion.physics(w, m, boundary),
+    });
     this.grapples=new Grapples({states:this.motion.states,clips,catalog:combatCatalog,moves:this.combat.counters.moves,
       special:w=>this.spirit.snapshot(w).special,
       contacts:(w,m)=>grabContacts(w,m.wrestlers,geometry),
@@ -442,7 +454,7 @@ export class StrikePreview {
       grabResponse:(w,contact,m)=>this.reversals.grabResponse(w,contact,m),
       checkReversal:(defender,pair,m)=>this.reversals.checkLockupReversal(defender,pair,m),
       reversedMove:(pair,choice,m)=>this.reversals.reversedMove(pair,choice,m),
-      moveResources:(pair,choice,attack)=>this.preflightMove(pair,choice,attack),
+      moveResources:(pair,choice,attack,carry)=>this.preflightMove(pair,choice,attack,carry),
       moveSetup:(pair,_choice,attack)=>{
         const route=elevatedCornerStart(attack.master.actorFile,attack.record.flags);
         if(!route || !pair.hold.turnbuckle || pair.corner===null || route.side!==(pair.hold.back?"back":"front"))return null;
@@ -460,7 +472,18 @@ export class StrikePreview {
       // MOVE-SYSTEM §4.4 / FL-D3: Keep normal floor picks and substitute slot 287 for ropes/corner records.
       outsideSlot:(pair,move)=>bothOnFloor(pair.actor,pair.receiver) ? (move.record.flags&0x1800 ? 287 : move.slot) : null,
       updateOption:(w,m)=>this.positionPairs.update(w,m),
-      carry:(pair,move,match)=>move.record.flags&0x1800 ? ()=>{match.pair("carry",pair.actor,89,pair.receiver,90,pair);} : null,
+      // HANDLING-STATES-SPEC HS-D4: the owner's continuation slot names the carry loop record.
+      carry:(_pair,move,owner)=>{
+        if(!(move.record.flags&0x1800))return null;
+        const definition=CARRIES.get(move.record.id),moveset=owner.moveset;
+        const slot=moveset?.slots.get(move.slot)?.continuationSlot;
+        const continuation=definition && moveset && slot!=null ? availableAttack(moveset,slot,combatCatalog) : null;
+        if(!definition || !continuation || continuation.record.id!==definition.continuationRecord
+          || continuation.master.actorFile!==definition.loop[0] || continuation.master.receiverFile!==definition.loop[1]) {
+          return "missing";
+        }
+        return {definition,continuation};
+      },
       ringsideGrab:(actor,contact,match)=>this.positionPairs.ringsideGrab(actor,contact,match),
       // UNVERIFIED: back-corner-counter-packet §7.7. Preserve the corner anchor while picking.
       walkDelta:pair=>{
@@ -535,7 +558,7 @@ export class StrikePreview {
 
   activeMove(w: Wrestler): ActiveMoveIdentity | null {
     const pair = w.engagement;
-    const paired = pair?.move;
+    const paired = pair?.move ?? this.carries.move(w);
     return paired ? this.moveIdentity(paired.owner, paired.move)
       : this.mat.activeMove(w) ?? this.combat.strikes.activeMove(w)
         ?? this.turnbuckle.activeMove(w) ?? this.taunts.activeMove(w)
@@ -637,7 +660,8 @@ export class StrikePreview {
     return "loading";
   }
 
-  private preflightMove(pair:Engagement,choice:LockupMoveChoice,attack:AttackMove):"loading"|FrontClipGap|null {
+  private preflightMove(pair:Engagement,choice:LockupMoveChoice,attack:AttackMove,carry?:CarryPlan)
+    :"loading"|FrontClipGap|"lock-up carry playback"|null {
     this.selectedMoves.set(pair, this.moveIdentity(choice.owner, attack));
     const current=this.moveLoads.get(pair);
     if(current?.slot===choice.slot) {
@@ -654,12 +678,20 @@ export class StrikePreview {
     const ending=(actor:Wrestler,receiver:Wrestler)=>({
       actorMoveset:actor.moveset!, receiverIsGiant:receiver.profile?.weightClass===GIANT_WEIGHT_CLASS,
     });
-    const files=new Map<number,FrontClipGap>();
+    const files=new Map<number,FrontClipGap|"lock-up carry playback">();
     const moveset=choice.owner.moveset!;
     if(reversal?.kind!=="immediate") {
-      const original=frontGrappleClips(moveset,attack,combatCatalog,"lock-up move",reversal?null:ending(pair.actor,pair.receiver));
+      // HANDLING-STATES-SPEC HS-D4/HS-D10: a carry ends through its finish, so only the lift pair is planned here.
+      const original=frontGrappleClips(moveset,attack,combatCatalog,"lock-up move",reversal || carry?null:ending(pair.actor,pair.receiver));
       if("gap" in original)return original.gap;
       for(const [file,gap] of original.files)files.set(file,gap);
+      if(carry && !reversal) {
+        const {loop,finish}=carry.definition;
+        for(const file of [...loop,...finish]) {
+          if(clipGap(file))return "lock-up carry playback";
+          files.set(file,"lock-up carry playback");
+        }
+      }
     }
     if(reversal) {
       const owner=reversal.kind==="immediate"?pair.receiver.moveset!:moveset;
@@ -671,7 +703,7 @@ export class StrikePreview {
     }
     // Every selection stages for one update, including a warm cache. Match time
     // is paused between those updates while the browser fetches the selected files.
-    const request:{slot:number;result:"loading"|FrontClipGap|null}={slot:choice.slot,result:"loading"};
+    const request:{slot:number;result:"loading"|FrontClipGap|"lock-up carry playback"|null}={slot:choice.slot,result:"loading"};
     this.clipFailures.delete(pair);
     this.moveLoads.set(pair,request);
     this.stageClips(pair,files,gap=>{request.result=gap;});

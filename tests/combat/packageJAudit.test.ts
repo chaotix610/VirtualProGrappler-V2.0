@@ -125,7 +125,8 @@ describe("Package J grapple resource audit", () => {
     expect(carry.map(row => [rowKey(row), row.master, row.record, row.carryFlags, row.actorFile, row.receiverFile,
       row.allocatedContinuation, row.parentSlot, row.placement, row.ending, row.gaps])).toEqual([
       ["undertaker:35", 960, 188, 0x800, 13475, 13476, 297, null, "likely", "release", ["continuation rule"]],
-      ["undertaker:297", 961, 189, 0x800, 13477, 13478, null, 35, "inferred from category (front grapple)", null, []],
+      // HANDLING-STATES-SPEC HS-D5: the fitted loop placement replaced the category default.
+      ["undertaker:297", 961, 189, 0x800, 13477, 13478, null, 35, "likely", null, []],
     ]);
     for (const row of carry) {
       const timing = { length: row.slot === 35 ? 48 : 30, endCode: 0, endTurn: 0, locationCode: 0, t16: 0 };
