@@ -523,7 +523,7 @@ it("pauses and reverses a corner leg and gives held Run priority at the endpoint
   expect([12093, 12094]).toContain(file(climb.actor));
 });
 
-it("keeps the additional handling paths and unused animation identities deferred", () => {
+it("keeps the additional handling paths and unused animation identities deferred", async () => {
   const s = setup(2);
   const leaves = Array.from({ length: 211 }, (_, i) => i).filter(id => {
     try { s.match.states.get(id); return true; } catch { return false; }
@@ -546,6 +546,12 @@ it("keeps the additional handling paths and unused animation identities deferred
   s.tick(6);
   s.pads[0].setInput("up", true);
   s.tap("a");
+  s.pads[0].setInput("up", false);
+  // HANDLING-STATES-SPEC HS-D3/HS-D4: the carry lift is an ordinary 85/86 move after its six clips load.
+  await s.settleMove();
+  expect([s.actor.state, s.receiver.state, s.preview.pairedEffects]).toEqual([85, 86, 0]);
+  expect(s.actor.engagement?.move?.continuation?.definition.record).toBe(188);
+  for (let i = 0; i < 60 && s.actor.state === 85; i++) s.tick();
   expect([s.actor.state, s.receiver.state, s.preview.pairedEffects]).toEqual([89, 90, 0]);
   expect(s.actor.engagement?.move).toBeNull();
 });

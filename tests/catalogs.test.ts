@@ -313,12 +313,21 @@ describe("combat and animation catalog integrity", () => {
       "elevated-corner-climb-back-target-12102": "unnamed-12102.glb",
       "rope-throw-out-actor-11995": "unnamed-11995.glb",
       "rope-roll-in-actor-11997": "reversal-11997.glb",
+      // HANDLING-STATES-SPEC HS-D9: the carry arrival finishes keep their unnamed GLBs.
+      "running-knee-strike-part-3": "unnamed-13469.glb",
+      "running-knee-strike-part-3-target": "unnamed-13470.glb",
+      "rope-drop-clothesline-part-3": "unnamed-13479.glb",
+      "rope-drop-clothesline-part-3-target": "unnamed-13480.glb",
+      "somersault-kick-front-strong-part-3": "unnamed-13489.glb",
+      "somersault-kick-front-strong-part-3-target": "unnamed-13490.glb",
     };
+    const carryFinishes = new Set([13469, 13470, 13479, 13480, 13489, 13490].map(file => `unnamed-${file}.glb`));
     for (const animation of animations) {
       const filename = aliases[animation.id] ?? `${animation.id}.glb`;
       if (animation.filename !== filename) errors.push(`${animation.id}: filename mismatch`);
       if (animation.path !== `${animation.directory}/${animation.filename}`) errors.push(`${animation.id}: path mismatch`);
       if (!animation.directory.startsWith(`${animation.group}/`) &&
+        !(animation.group === "moves" && animation.directory === "unidentified/unnamed" && carryFinishes.has(animation.filename)) &&
         !(animation.group === "shared" && (animation.directory === "unidentified/unnamed" ||
           animation.path === "unidentified/named-by-similarity/grappled-across-the-ropes.glb" ||
           animation.path === "unidentified/named-by-similarity/front-special-grapple-11913.glb" ||

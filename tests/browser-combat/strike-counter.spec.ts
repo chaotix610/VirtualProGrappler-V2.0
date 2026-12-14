@@ -935,6 +935,69 @@ test("real standing C-Left spins a dazed opponent and preserves the stun countdo
   checkRuntime();
 });
 
+// HANDLING-STATES-SPEC §9: Big Boss Man's Rope Drop Clothesline lifts in 85/86, carries in 89/90 and lands 48/49.
+test("real strong front grab and Up carry Big Boss Man's Rope Drop Clothesline through 89/90 to 48/49", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await page.getByLabel("Match input mode").selectOption("two");
+  await expect(players(page)).toHaveCount(2);
+  await expect(stepButton(page)).toBeEnabled();
+  await page.getByRole("combobox", { name: "P2 control", exact: true }).selectOption("idle");
+  // The Sandbox selects models only, so P1 takes Big Boss Man's own profile and moveset here.
+  await previewElement(page).evaluate(async element => {
+    const module = "/src/data/combat/singlesRoster.ts";
+    const { singlesRosterRecord } = await import(/* @vite-ignore */ module);
+    const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const boss = singlesRosterRecord("big-boss-man");
+    Object.assign(match.wrestlers[0], { profile: boss.profile, moveset: boss.moveset });
+    refresh();
+  });
+  const carry = () => previewElement(page).evaluate(element => {
+    const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [actor, receiver] = match.wrestlers;
+    return {
+      states: [actor.state, receiver.state], files: [actor.body!.animation!.clip.file, receiver.body!.animation!.clip.file],
+      phase: strikePreview.carries.snapshot(actor)?.phase ?? null, health: strikePreview.condition.snapshot(receiver).health,
+      effects: strikePreview.pairedEffects, gap: strikePreview.handoffReason,
+    };
+  });
+  const rock = players(page).nth(0);
+  await walk(page, "ArrowRight", 17);
+  await walk(page, "Enter", 8);
+  await expect(state(rock)).toHaveText("80");
+  await stepUntil(page, rock, 81, 40);
+  await assertPair(page, [81, 82], [11905, 11906], 0);
+  await combatUpdates(page, 6);
+  await assertPair(page, [81, 82], [11905, 11906], 6);
+  const start = await carry();
+
+  await page.keyboard.down("ArrowUp");
+  try { await tap(page, "Enter"); }
+  finally { await page.keyboard.up("ArrowUp"); }
+  await expect(stepButton(page)).toBeEnabled();
+  await step(page);
+  await assertPair(page, [85, 86], [13475, 13476]);
+
+  const trace = [await carry()];
+  for (let i = 0; i < 300 && trace.at(-1)!.states[0] !== 48; i++) {
+    await combatUpdates(page, 1);
+    trace.push(await carry());
+  }
+  const phases = trace.map(row => `${row.states.join("/")} ${row.files.join("/")}${row.phase ? ` ${row.phase}` : ""}`)
+    .filter((row, i, rows) => i === 0 || rows[i - 1] !== row);
+  expect(phases).toEqual([
+    "85/86 13475/13476", "89/90 13477/13478 loop", "89/90 13479/13480 finish", "48/49 12519/12881",
+  ]);
+  await assertPair(page, [48, 49], [12519, 12881]);
+  // HS-D11: the receiver's HP drops once, at the finish, through one paired effect.
+  const drops = trace.filter((row, i) => row.health < (i === 0 ? start.health : trace[i - 1].health));
+  expect(drops).toHaveLength(1);
+  expect(drops[0].states).toEqual([48, 49]);
+  expect([start.effects, trace.at(-1)!.effects]).toEqual([0, 1]);
+  expect(trace.every(row => row.gap === null)).toBe(true);
+  await expect(page.getByText(/Preview paused:/)).toHaveCount(0);
+  checkRuntime();
+});
+
 test("real mid-rope grab and diagonal C-Down whip to the far turnbuckle", async ({ page }) => {
   const checkRuntime = await loadPreview(page);
   await reset(page);

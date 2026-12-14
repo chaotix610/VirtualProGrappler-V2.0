@@ -326,6 +326,23 @@ describe("shared match resources", () => {
     expect(loaded.clips.get(extra).file).toBe(extra);
   }, 60_000);
 
+  // HANDLING-STATES-SPEC HS-D4: Production Singles stages every carry pair on demand, outside the startup union.
+  it("loads Big Boss Man's carry lift, loop and finish on demand", async () => {
+    const boss = singlesRosterRecord("big-boss-man");
+    const loaded = await loadMatchResources({ movesets: [boss.moveset], modelPaths: [model], bytes });
+    const lift = availableAttack(boss.moveset, 35, combatCatalog)!;
+    const loop = availableAttack(boss.moveset, boss.moveset.slots.get(35)!.continuationSlot!, combatCatalog)!;
+    const files = [lift.master.actorFile, lift.master.receiverFile, loop.master.actorFile, loop.master.receiverFile, 13479, 13480];
+    expect(files).toEqual([13475, 13476, 13477, 13478, 13479, 13480]);
+    for (const file of files) {
+      expect(clipGap(file)).toBeNull();
+      expect(resolveAsset(clipDefinition(file).path), String(file)).toBeTruthy();
+      expect(() => loaded.clips.get(file)).toThrow(/not loaded for this match/);
+    }
+    await loaded.clips.load(files);
+    for (const file of files) expect(loaded.clips.get(file).frames).toHaveLength(clipDefinition(file).playedHalfFrames + 1);
+  }, 60_000);
+
   it("rejects with the abort reason and ignores late bytes", async () => {
     const controller = new AbortController();
     let release!: () => void;

@@ -442,14 +442,21 @@ it.each([false, true])("FL-D3 plays the owner's 287 substitution and its reversa
   expect(s.preview.namedGap()).toBeNull();
 });
 
-it("FL-D3 preserves the in-ring 89/90 route for a ropes/corner record", () => {
+it("FL-D3 preserves the in-ring 89/90 route for a ropes/corner record", async () => {
   const s = setup(0, false, 0, false, "undertaker");
   const pair = lock(s);
   pair.hold.strong = true;
   s.pads[0].setInput("up", true);
   press(s, "a");
+  s.pads[0].setInput("up", false);
+  // HANDLING-STATES-SPEC HS-D4: the lift, loop and finish pairs are staged before the lift starts.
+  for (const file of [13475, 13476, 13477, 13478, 13479, 13480]) expect(s.load).toHaveBeenCalledWith([file]);
+  await s.wait();
+  s.tick();
+  expect([s.actor.state, s.receiver.state, pair.kind, pair.move?.move.slot]).toEqual([85, 86, "move", 35]);
+  for (let i = 0; i < 60 && s.actor.state === 85; i++) s.tick();
   expect([s.actor.state, s.receiver.state, pair.kind]).toEqual([89, 90, "carry"]);
-  expect(s.load).not.toHaveBeenCalled();
+  expect(s.preview.carries.snapshot(s.actor)?.record).toBe(188);
 });
 
 it("FL-D6 lets a CPU defend the floor lock-up with its ordinary certified roll", async () => {

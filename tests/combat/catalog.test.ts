@@ -26,8 +26,14 @@ describe("normalized combat data", () => {
     expect(combatCatalog.reversalVariants.get(87)).toEqual({record:87,reversible:true,styles:[1,0,1,0,0,0]});
   });
 
-  it("joins 3113 move files by record and role alongside the 484 explicit identities", () => {
-    expect(moveFileMappingCount).toBe(3113); expect(animationFileIds.size).toBe(3113+484);
+  it("joins 3113 move files by record and role alongside the 490 explicit identities", () => {
+    expect(moveFileMappingCount).toBe(3113); expect(animationFileIds.size).toBe(3113+490);
+    // HANDLING-STATES-SPEC HS-D9: the six carry arrival finishes are explicit identities.
+    expect([13469,13470,13479,13480,13489,13490].map(file=>clipDefinition(file).id)).toEqual([
+      "running-knee-strike-part-3","running-knee-strike-part-3-target",
+      "rope-drop-clothesline-part-3","rope-drop-clothesline-part-3-target",
+      "somersault-kick-front-strong-part-3","somersault-kick-front-strong-part-3-target",
+    ]);
     expect(clipDefinition(13201)).toMatchObject({id:"headlock-and-punch",path:"assets/animations/moves/grappling/front-grapple/headlock-and-punch.glb"});
     expect(clipDefinition(13202).id).toBe("headlock-and-punch-target");
     const target=clipDefinition(13202);

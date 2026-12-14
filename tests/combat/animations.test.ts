@@ -160,6 +160,26 @@ describe("locomotion animation data boundary", () => {
     for (const file of [11939, 11940]) expect(clipGap(file)).toBe("identity");
   });
 
+  // UNVERIFIED: HANDLING-STATES-SPEC HS-D10. Samples − 1, nearest end-code clip, no end turn.
+  it("gives the six carry arrival finishes their unverified stand-in clocks and end codes", async () => {
+    const finishes = [
+      [13479, "rope-drop-clothesline-part-3", 46, 0], [13480, "rope-drop-clothesline-part-3-target", 60, 24],
+      [13469, "running-knee-strike-part-3", 42, 0], [13470, "running-knee-strike-part-3-target", 42, 46],
+      [13489, "somersault-kick-front-strong-part-3", 54, 0], [13490, "somersault-kick-front-strong-part-3-target", 40, 3],
+    ] as const;
+    for (const [file, id, length, endCode] of finishes) {
+      expect(clipGap(file)).toBeNull();
+      expect(clipDefinition(file)).toMatchObject({
+        file, id, path: `assets/animations/unidentified/unnamed/unnamed-${file}.glb`,
+        length, playedHalfFrames: length, endCode, endTurn: 0, timingSource: "carry-fallback",
+      });
+      expect((await loadClip(file)).frames).toHaveLength(length + 1);
+    }
+    for (const [file] of finishes.filter(([file]) => file % 2 === 0)) {
+      expect(clipDefinition(file).placement?.status).toBe("likely");
+    }
+  });
+
   it("uses the post crash source clock and the reviewed kind-4 apron fallback", async () => {
     expect(clipDefinition(12625)).toMatchObject({
       path: "assets/animations/shared/hit-reactions/knocked-flat-kind-2.glb",

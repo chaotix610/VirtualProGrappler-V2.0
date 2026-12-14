@@ -64,6 +64,19 @@ it("resolves the authored players, their shared donor, and exactly 410 distinct 
   expect(fixture.startupClipFiles.every(file => resources.clips.get(file).localChannels?.length)).toBe(true);
 });
 
+// HANDLING-STATES-SPEC HS-D4: the Match Dev Tool stages a carry's lift, loop and finish pairs on demand.
+it("loads the carry lift, loop and finish clips on demand", async () => {
+  const files = [13475, 13476, 13477, 13478, 13479, 13480, 13465, 13466, 13467, 13468, 13469, 13470,
+    13485, 13486, 13487, 13488, 13489, 13490];
+  for (const file of files) expect(fixture.startupClipFiles).not.toContain(file);
+  await resources.clips.load(files);
+  for (const file of files) {
+    const clip = resources.clips.get(file);
+    expect(clip.frames, String(file)).toHaveLength(clipDefinition(file).playedHalfFrames + 1);
+    expect(clip.localChannels?.length, String(file)).toBe(clip.frames.length);
+  }
+});
+
 it("prepares one frozen normalized hit-radius vector per authored model path (CHAR-D3)", () => {
   const [austinRow, akiRow] = fixture.participants;
   expect(fixture.hitRadii).toEqual({ mode: "normalized", rootScale: 0.01 });
