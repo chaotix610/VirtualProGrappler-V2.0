@@ -1,47 +1,52 @@
 # Project handoff
 
-## Start here: current state (2026-12-13)
+## Start here: current state (2026-12-14)
 
-- **Branch.** All work through the Test of Strength lives on
-  `chaotix610/Coordination-of-Continued-Combat-System-Implementation`.
-  Its last code merge is `178353de` and its docs checkpoint is
-  [§49](combat/IMPLEMENTATION-DECISIONS.md#49-test-of-strength-integrated-and-the-live-state-map-flags--2026-12-13).
-  If `main` already contains that merge, start from `main`; otherwise check
-  out this branch. The worker branch `chaotix610/bh-d2-lockup-options` is
-  fully merged and carries nothing new.
-- **Gate.** **1,373/1,373 Vitest in 71 files** (110 M10-08 replays and 529
-  certificates), **24/24** production and **56/56** development combat
-  Chromium/WebGL. Tracked `dist/` is not regenerated (see the Git note in
-  [validation](#validation-and-session-notes)).
-- **Integrated this session** (decision log §42–§49):
-  - pin kick-out turns;
-  - lock-up option eligibility and the front `C-Up` throw-out and roll-in;
-  - floor lock-ups and the flurry fix;
-  - transition protection;
-  - surface collision types and the brick health roll;
-  - the mid-rope whip;
-  - the Test of Strength (a VPG feature).
+- **Branch.** Item-3 combat integration lives on `main` (latest code merge
+  `6874606f`, docs checkpoint
+  [§50](combat/IMPLEMENTATION-DECISIONS.md#50-item-3-combat-slices-integrated-apron-grapple-34-post-crash-22-lock-up-spins--dazed-spin-151152-and-handling-carries-8990--2026-12-14)).
+- **Gate.** **1,465/1,465 Vitest in 77 files** (including 110 M10-08 replays
+  and 529 Singles certificates), **24/24** production and **62/62**
+  development combat Chromium/WebGL. Tracked `dist/` is untouched (see the Git
+  note in [validation](#validation-and-session-notes)).
+- **Integrated on 2026-12-14 (decision log §50, Orca Run `run_d3ff291b959c`):**
+  - **Apron grapple selectors (`AG-D1..D6`):** floor→ring standing grabs enter
+    `134/135` via kind `3` (facing ≤ 60°) or kind `4` (`13074/13075`); kinds
+    `2/5/6` remain unwired;
+  - **Post crash `22` (`PC-D1..D6` Option A, amending SC-D4):** `"post"`
+    collision default on ring posts (`PostCollision`) → state `22` (`12625` =
+    `12603`, 55 u trigger, run yaw, lying `49`);
+  - **Lock-up spins (`kinds 5/6/13`) & Dazed spin (`151/152`) (`SP-D1..D7`):**
+    VPG states `1006/1007` via `C-Left` on ring/floor front & back lock-ups
+    (including reversal role swaps) and `151/152` on standing `C-Left` vs
+    `state 50` (kind-5 stand-in);
+  - **Handling carries (`89/90`) (`HS-D1..D14`):** playable `0x1800` records
+    `188`, `190` and `206` across all 8 roster owners, with 6-clip preflight &
+    `t9` reversal before carry, loop travel, arrival finishes, and exact-once
+    effects (`58/59` and `60/61` kept deferred).
 - **Engine map.** [state-diagram.html](combat/state-diagram.html), rebuilt
-  with `docs/combat/state-diagram/run_all.sh` after any state change.
+  with `docs/combat/state-diagram/run_all.sh` (**214 states, 90 implemented,
+  759 edges, 32 pairs**).
 - **Interactive HFSM Editor (dev-only).** [HFSM-EDITOR.md](combat/HFSM-EDITOR.md):
   structured JSON HFSM model (`data/hfsm/wrestler-core.hfsm.json`), validator,
   deterministic runtime + `StateRegistry` bridge (`src/game/hfsm/`), dev Vite
   persistence (`tools/vite-hfsm-editor.mjs`), and visual editor (`?hfsm=1`).
-- **Workflow that worked.** Claude produces evidence packets
-  (`docs/animations/*-packet.md`, headless Blender 5.0.1) and specs, and gets
-  user decisions. A Codex gpt-6.2-sol Orca worker does the TypeScript
-  integration in a child worktree, with one local commit per task. The
-  coordinator reviews, merges with `--no-ff` and re-runs typecheck plus
-  Vitest. It runs the browser suites itself when the worker could not.
+- **Workflow.** Claude (Opus 5.5) produces Blender 5.0.1 evidence packets
+  (`docs/animations/*-packet.md`) and specs, and can also run TypeScript
+  integration in an Orca child worktree (`impl-handling-carries`); Codex
+  (gpt-6.2-sol) or Claude integrates one local commit per task, and the
+  coordinator reviews, merges with `--no-ff`, rebuilds the state map, and
+  verifies the merged gate.
 - **Next.** Pick up [Next work, in order](#next-work-in-order) item 3:
-  - **Lock-up spins** (kinds `5/6/13`), whose clips are already classified
-    in the [back-hold packet](animations/back-hold-run-option-packet.md):
-    `11929/11930` and `11937/11938`.
-  - **Handling states** `58/59`, `60/61` and `89/90`.
-  - **Apron grapple kinds** `2/4/6`.
-  - **Post crash `22`, which needs a user decision.** Surface collision
-    types make ring posts `fixture` (lean back dazed), while No Mercy has a
-    separate post crash.
+  - **`dazedCounter` (`50/51/53`)** and **`153` roll-away exit/travel
+    (`MATREC-D8`)**;
+  - **Broader ground & dive targets** and **kick-catch clip reconciliation**;
+  - **RAW far-barricade / announce-table follow-up (`ARENA-D7`)** and **Royal
+    Rumble aisle walls / walkway gaps**;
+  - Note: handling corner pairs **`58/59` and `60/61`** remain deferred unless
+    future source traces uncover clips/selectors; giant slot `159` (`17159`)
+    still lacks a catalog placement when carrying a giant defender.
+  - Or **Item 2:** Championship / Survival modes, full S5, and multi-man rules.
 
 Reviewed **2026-10-26** against the source, catalogs and test suite. Combined
 Wave 4 + Wave 5 release integration status was updated **2026-12-09**. The
@@ -372,20 +377,22 @@ The dev server defaults to `http://localhost:8080`.
 - **Ignored lock-up options (BH-D2).** Back `C-Down`/`C-Up`, front `C-Up`,
   `C-Right`, and rope-lean or back-corner `C-Down` are skipped before the pick
   priority. The hold continues and any move pressed with them wins.
-- **Expected strict gaps.** Lock-up spins (`kinds 5/6/13`),
-  `dazedCounter` (`50/51/53`), unreviewed ground/dive targets,
-  apron grapple kinds `2/4/6`, states `58/59`, `60/61`, `89/90`, and `153` roll
+- **Expected strict gaps.** `dazedCounter` (`50/51/53`), unreviewed
+  ground/dive targets, deferred corner handling (`58/59`, `60/61`), untraced
+  apron grapple kind `2` and non-standing cross-surface contacts, unassigned
+  carry records (`158/335/727`), giant slot `159` (`17159`), and `153` roll
   entry still report explicit named gaps and pause the preview. Reset restarts
   the probe. Fixture alignment/playback in tests is never a production fallback.
 
-The strike preview registers these **79 leaves**, verified by constructing its registry:
+The strike preview registers these **90 leaves**, verified by the live registry dump:
 
 ```text
-0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 21, 23, 24, 25, 26, 27, 28, 32, 34,
+0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 21, 22, 23, 24, 25, 26, 27, 28, 32, 34,
 35, 36, 37, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 58, 59, 60, 61,
 62, 63, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 85,
 86, 89, 90, 100, 101, 105, 106, 107, 108, 109, 110, 111, 112, 117, 121,
-122, 123, 134, 135, 153, 155, 156, 157
+122, 123, 134, 135, 151, 152, 153, 155, 156, 157, 1000, 1001, 1002, 1003,
+1004, 1005, 1006, 1007
 ```
 
 Registration does not imply every branch is complete: undirected `StrikePreview`
@@ -453,10 +460,10 @@ TypeScript integration. Use an assigned Blender-enabled model for the remaining
 animation evidence.
 
 1. **Keep the combined Wave 4 + Wave 5 gate green.** Maintain the current
-   counts in [validation](#validation-and-session-notes) (**1,373** Vitest
-   tests across 71 files including 110 full 3,600-update M10-08 replays and
+   counts in [validation](#validation-and-session-notes) (**1,465** Vitest
+   tests across 77 files including 110 full 3,600-update M10-08 replays and
    529 directed roster certificates, **24/24** production Chromium cases, and
-   **56/56** development combat Chromium cases). Preserve strict
+   **62/62** development combat Chromium cases). Preserve strict
    missing-placement checks, zero forbidden `src/game/combat/` imports, zero
    `grappleResources.ts` production callers, zero `legacy/aki_man_2x.glb`
    runtime refs, and the lazy production entry graph.
@@ -486,13 +493,18 @@ animation evidence.
    a new VPG feature: the [spec](combat/TEST-OF-STRENGTH-SPEC.md) (TS-D1..D6)
    is integrated (`178353de`,
    [§49](combat/IMPLEMENTATION-DECISIONS.md#49-test-of-strength-integrated-and-the-live-state-map-flags--2026-12-13)).
-   Continue with handling states (`58/59`, `60/61`, `89/90`), apron grapple
-   kinds `2/4/6`, post crash `22`, lock-up spins (`kinds 5/6/13`), `dazedCounter`
-   (`50/51/53`), `153` roll-away exit/travel design (`MATREC-D8`), broader
-   ground/dive targets (post crash `22` needs a user decision: SC makes ring
-   posts `fixture`), kick-catch clip reconciliation, RAW far-barricade /
-   announce-table follow-up (`ARENA-D7`), and Royal Rumble asset gaps
-   (`multi-stage-alignment-packet.md` §5: aisle walls / walkway).
+   **Item-3 integration (`2026-12-14`, [§50](combat/IMPLEMENTATION-DECISIONS.md#50-item-3-combat-slices-integrated-apron-grapple-34-post-crash-22-lock-up-spins--dazed-spin-151152-and-handling-carries-8990--2026-12-14)):**
+   apron grapple kind `3/4` selectors (`AG-D1..D6`; kinds `2/5/6` closed as
+   untraced/duplicates) and post crash `22` (`PC-D1..D6` Option A, amending
+   SC-D4) are integrated (`53e26ec7`); lock-up spins (`kinds 5/6/13` via VPG
+   `1006/1007`) and dazed spin (`151/152` stand-in) are integrated (`49525476`);
+   and playable `89/90` carries (`188/190/206`) are integrated (`6874606f`),
+   while `58/59` and `60/61` stay deferred pending source clips (`HS-D14`).
+   Continue with `dazedCounter` (`50/51/53`), `153` roll-away exit/travel
+   design (`MATREC-D8`), broader ground/dive targets, kick-catch clip
+   reconciliation, RAW far-barricade / announce-table follow-up (`ARENA-D7`),
+   and Royal Rumble asset gaps (`multi-stage-alignment-packet.md` §5: aisle
+   walls / walkway).
 
 Do not re-ask settled decisions: front diagonals use Up/Down priority; finisher
 steal precedes **Run → L → C-Up → C-Right → A → B**; positioning gets six full
@@ -770,6 +782,33 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**Item-3 combat integration (Tasks 1–3 under Orca Run `run_d3ff291b959c`), 2026-12-14.**
+- **Task 1 — Apron grapple 3/4 & Post crash 22 (`AG-D1..D6`, `PC-D1..D6`):**
+  Codex worker commit `0ce8a9b6` (merged `53e26ec7`). Worker gate: typecheck
+  clean, **1,401/1,401 Vitest in 75 files**, temporary Vite build, **59/59
+  development** and **24/24 production** Chromium, 110 M10-08 & 529 Singles
+  certificates green. Coordinator re-ran typecheck and 1,401/1,401 Vitest on `53e26ec7`.
+- **Task 2 — Lock-up spins (`5/6/13`) & Dazed spin (`151/152`) (`SP-D1..D7`):**
+  Codex worker commit `7803e2e9` (merged `49525476`). Worker gate: typecheck
+  clean, **1,420/1,420 Vitest in 76 files**, temporary Vite build, **61/61
+  development** and **24/24 production** Chromium, byte-identical 110 M10-08
+  traces & 529 Singles certificates. Coordinator re-ran typecheck and
+  1,420/1,420 Vitest on `49525476`.
+- **Task 3 — Handling carries `89/90` (`188/190/206`, `HS-D1..D14`):**
+  Claude Opus 5.5 worker commit `223cf2e0` (merged `6874606f`). Worker gate:
+  typecheck clean, **1,465/1,465 Vitest in 77 files** (`carries.test.ts` 38
+  tests), static audits clean, temporary Vite build (0 dev chunks), **62/62
+  development** and **24/24 production** Chromium, byte-identical 110 M10-08
+  replay & 529 Singles certificate hashes.
+- **Evidence packets & audit (`run_d3ff291b959c`):** all four headless
+  Blender 5.0.1 / contract audit docs merged prior (`696d12d9`, `003eefa3`,
+  `8453dddd`, `d9acebef`).
+- **State map:** rebuilt (`docs/combat/state-diagram/run_all.sh`): **214 states
+  (90 implemented), 759 edges, 32 pairs**.
+- **Final coordinator verification on `main`:** typecheck clean, **1,465/1,465
+  Vitest in 77 files**, temporary Vite build (`/tmp/vpg-final-item3-build`),
+  static invariants clean, tracked `dist/` untouched.
 
 **TS Test of Strength, 2026-12-13**, worker commit `2cc16abd` (merged
 `178353de`).

@@ -298,11 +298,13 @@ and candidate order remain required inputs, rather than invented defaults.
 - **Run** (C‑Down) → Irish whip. A strong grab makes a strong whip.
 - **L** (front only) → corner hang (pair 62 / 63).
 
-**Package H Increment 2 D1–D4 [Unverified].** Slot 154 uses record 746
+**Package H Increment 2 D1–D4 [Unverified] & AG-D1 (2026-12-14) [VPG design].** Slot 154 uses record 746
 and plays 16870/16871 from the floor and apron surfaces. Kind 1 uses
-11890/11891 on the slot-219 counter path. Kinds 3 and 5 have reviewed
-playback from the ring to the floor. Their gameplay selectors and every
-placement for kinds 2, 4 and 6 remain open.
+11890/11891 on the slot-219 counter path. Under AG-D1 ([APRON-AND-POST22-DECISIONS.md](APRON-AND-POST22-DECISIONS.md#ag-d1--floor--ring-selector-kind-3-when-the-receiver-faces-the-grabber-kind-4-otherwise)),
+a standing floor grab on a standing (`state 1`) in-ring opponent enters `134/135`
+using kind 3 (`13072/13073`) when the receiver faces the grabber (within 60°) and
+kind 4 (`13074/13075`) otherwise. Kinds 5 and 6 (mid-motion duplicates) and kind 2
+(untraced front kick `13067`) stay unwired.
 
 ---
 
@@ -347,8 +349,10 @@ retained runtime-end-flag discrepancy and current handoff implementation.
 |the guarder standing in one particular area (location bit 8)|no counter|
 |the attacker in 7 (except slot 204), 8, 32, 34, 35, 38, 39 or 191, playing a kick (174 / 175)|the **catch**, 105 / 106|
 |the same, playing 107–109|102 / 103|
-|the same, playing 73 or 219|134 / 135|
+|the same, playing 219|134 / 135|
 |the same, anything else|the punch counter, **100 / 101**|
+
+*(Doc correction AG-D6, 2026-12-14: an earlier table line listed "73 or 219"; slot 73 is Back grapple weak, not a strike, so only slot 219 enters 134/135.)*
 
 - **From behind**, a guarder gets nothing and the strike lands. A target who isn't guarding but is in the dazed-counter path (50 / 51 / 53) **rolls away** instead (state 104: 28 updates, 1.9 m, a 150° turn, then back to stance).
 - **Not counterable**: 36 (strike at a runner, slot 205) and 37 (recovering attack). A fresh guard just **blocks** them. **[Confirmed]**

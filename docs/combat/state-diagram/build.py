@@ -41,16 +41,20 @@ PARTIAL_LABELS = {10: "except the perch phase", 50: "recovery step", 51: "recove
 CLIP_PARTIAL = {23: "entry and exit clips", 24: "entry and exit clips"}
 # VPG-only states (no No Mercy row): spec, documented links (source, target) and engagement pairs.
 TOS = "VPG design: docs/combat/TEST-OF-STRENGTH-SPEC.md (TS-D6). A VPG feature; No Mercy stores but never plays it."
+SPIN = "VPG design: docs/combat/LOCKUP-SPINS-SPEC.md (SP-D2/SP-D3/SP-D7). Front and back C-Left lock-up spins."
 VPG_STATES = {
     1000: TOS, 1001: TOS, 1002: TOS, 1003: TOS, 1004: TOS, 1005: TOS,
+    1006: SPIN, 1007: SPIN,
 }
 VPG_LINKS = [
     (81, 1000), (82, 1001), (1000, 1002), (1001, 1003),           # front lock-up C-Right -> entry -> struggle
     (1002, 1004), (1003, 1005), (1002, 1005), (1003, 1004),       # stalemate: the leader plays the exchange actor
     (1002, 85), (1003, 86), (1002, 86), (1003, 85),               # a struggle win: the winner plays the finish actor
     (1004, 85), (1005, 86),                                       # the exchange leader wins
+    (81, 1006), (82, 1007), (1006, 81), (1007, 82), (1006, 82), (1007, 81),  # front/back C-Left spins -> re-enter lock-up
+    (1, 151), (50, 152), (151, 48), (152, 50),                    # dazed spin (SP-D5 stand-in): actor 48->1, target stays 50
 ]
-VPG_PAIRS = [[1000, 1001], [1002, 1003], [1004, 1005]]
+VPG_PAIRS = [[1000, 1001], [1002, 1003], [1004, 1005], [1006, 1007], [151, 152]]
 EMPTY = {83, 84, 87, 88, 162}
 
 

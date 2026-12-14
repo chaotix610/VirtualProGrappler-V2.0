@@ -4,8 +4,7 @@ Written **2026-12-14** on top of `4d45596c`. The evidence is in
 [apron-grapple-and-post-crash-packet](../animations/apron-grapple-and-post-crash-packet.md)
 (Blender 5.0.1 headless; `scripts/run_all.sh` reproduces it in about 90 s).
 
-**Status: approved, 2026-12-14 (AG-D1..AG-D6 and PC-D1..PC-D6 Option A approved as recommended).** After approval, Codex
-integrates the contract in §3. Every stand-in without a source row keeps an `UNVERIFIED` marker in code
+**Status: integrated, 2026-12-14 (AG-D1..AG-D6 and PC-D1..PC-D6 Option A approved as recommended; commit `0ce8a9b6`, merged `53e26ec7`).** Every stand-in without a source row keeps an `UNVERIFIED` marker in code
 that cites this file and the decision number.
 
 ## 1. Apron grapple decisions (AG)

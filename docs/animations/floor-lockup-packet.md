@@ -107,6 +107,9 @@ CPU follows in a later increment. Integration goes to the single `src/` writer (
   in-ring opponent resolves as an ordinary miss, the approved miss-to-48 rule,
   until the `134/135` kind 3/5 selectors are traced. Kinds 4/6 stay unmapped.
   Slot 154 (opponent standing on the apron) is unchanged.
+  *(Update 2026-12-14, AG-D1/AG-D2: standing floor grabs at a standing (`state 1`)
+  in-ring opponent now enter `134/135` via kind 3 facing ≤ 60° or kind 4 back/side-on;
+  non-standing cross-surface contacts remain misses.)*
 - **FL-D6: CPU.** **Recommended:** humans first. The CPU's certificates keep
   floor grabs unadvertised until a later increment certifies floor lock-ups
   (as Package K staged CPU activation), so the M10-08 traces stay identical.

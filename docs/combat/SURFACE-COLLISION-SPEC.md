@@ -24,7 +24,8 @@ areas only need their surfaces tagged.
 |---|---|---|
 | `ropes` | ring ropes (4 sides) | North, south, east or west whips run into the ropes, rebound (state `4`) and run back. **Existing behavior.** |
 | `turnbuckle` | the 4 ring corners | Diagonal whips run straight to the corner. On contact the wrestler turns around and stops standing in the corner, facing the ring, in the **front turnbuckle defender** position (front state `24`). That position allows the front turnbuckle strikes and grapples. |
-| `fixture` | barricades, ring steps, ring skirt / apron edge, ring posts, announce table (user decision 2026-12-13) | The wrestler turns and hits the surface with his **back**, then stands there **dazed** for a time that depends on his health. |
+| `fixture` | barricades, ring steps, ring skirt / apron edge, announce table (SC-D4; posts moved to `post` by PC-D1) | The wrestler turns and hits the surface with his **back**, then stands there **dazed** for a time that depends on his health. |
+| `post` | ring posts (default, PC-D1) | Within **55** units, the runner keeps his run yaw and enters state **`22`** (`12625` = `12603`, no counter, 45 updates), ending **lying face up (`49`)**. Per-arena `collision.posts` overrides allow `"fixture"` or `"brick"`. |
 | `brick` | none yet (future arena walls, e.g. backstage) | The wrestler hits the surface **face first**. Depending on health he either stands there **dazed** or falls backwards to the ground, face up. |
 
 ## 3. Behavior per type (evidence-based proposal)
@@ -45,11 +46,12 @@ Only the dazed loops and the dazed state `50` are attackable.
 ## 4. Data model
 
 - Every wall or surface in the arena geometry gets a `collision` field:
-  `"ropes" | "turnbuckle" | "fixture" | "brick"`.
+  `"ropes" | "turnbuckle" | "fixture" | "brick" | "post"` (`"post"` valid on ring posts only, `PostCollision`).
 - Built-in defaults:
   - rope walls are `ropes`;
   - ring corners are `turnbuckle`;
-  - skirt, posts, steps, barricades and the announce-table box are `fixture`.
+  - ring posts are `post`;
+  - skirt, steps, barricades and the announce-table box are `fixture`.
 - The Arena Editor can later expose the field per piece. A saved arena without
   the field gets the defaults, following the usual migration rules.
 - Engine code reads the type through the existing plain-TS geometry boundary.
@@ -74,3 +76,9 @@ dazed (`12005 → 12003 → 50`) with probability `health / maxHealth`, otherwis
 No button press is needed. This replaces the reversal-press and Spirit counter roll that the first SC integration
 reused (`c1dc7871`). The amendment adds one RNG draw per brick impact. No bundled arena has brick surfaces, so current
 replays are unaffected. Corner and rope whip counters are unchanged.
+
+**Amendment PC-D1..PC-D6, user decision 2026-12-14.** Ring posts default to a dedicated `"post"` collision value
+([APRON-AND-POST22-DECISIONS.md](APRON-AND-POST22-DECISIONS.md#2-post-crash-decisions-pc)), amending SC-D4.
+A whipped floor runner within 55 units enters transition-protected state `22` (`WHIPPED_POST_CRASH`) keeping his run yaw
+(no rebase), plays `12625` (file-map alias to `knocked-flat-kind-2`, 45 updates, no counter), and ends lying face up (`49`).
+Per-arena `collision.posts` overrides still permit `"fixture"` or `"brick"`.

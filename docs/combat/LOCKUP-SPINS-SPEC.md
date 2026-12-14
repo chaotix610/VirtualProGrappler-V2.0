@@ -1,7 +1,6 @@
 # Lock-up spins and dazed spin spec
 
-**Status: approved, 2026-12-14 (SP-D1..D7 approved as recommended).** Ready for
-integrated. Evidence:
+**Status: integrated, 2026-12-14 (SP-D1..D7 approved as recommended; commit `7803e2e9`, merged `49525476`).** Evidence:
 [lock-up spins packet](../animations/lockup-spins-packet.md) (headless Blender
 5.0.1, `analysis.json`, three contact sheets).
 
