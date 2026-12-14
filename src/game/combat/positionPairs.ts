@@ -20,7 +20,7 @@ import { STATE } from "./types";
 import type { Wrestler } from "./Wrestler";
 
 const APRON_PAIRS = new Map<number, readonly [number, number]>([
-  [1, [11890, 11891]], [3, [13072, 13073]], [5, [12912, 12913]],
+  [1, [11890, 11891]], [3, [13072, 13073]], [4, [13074, 13075]], [5, [12912, 12913]],
 ]);
 // UNVERIFIED: rope-throw-roll-in-packet RT-D1. No source leaf is traced.
 const ROPE_THROW_STEP = 4;
@@ -195,7 +195,15 @@ export class PositionPairs {
         return true;
       }
     }
-    // FL-D5: The untraced 134/135 selectors are ordinary missed contact.
+    // UNVERIFIED: APRON-AND-POST22-DECISIONS AG-D1. REVERSALS §4.2 sends ring receivers to 134/135;
+    // the source kind selector is untraced. Facing the grabber -> kind 3, otherwise kind 4.
+    if (receiver.body!.loc.bits === LOCATION.RING && receiver.state === 1) {
+      const toActor = bearing({ x: actor.body!.pelvis.x - receiver.body!.pelvis.x,
+        z: actor.body!.pelvis.z - receiver.body!.pelvis.z });
+      const kind = Math.abs(angleDifference(receiver.body!.yaw, toActor)) <= 60 ? 3 : 4;
+      return this.sharedApron(kind, actor, receiver, match);
+    }
+    // FL-D5: Other cross-surface contacts are ordinary misses.
     return "miss";
   }
 

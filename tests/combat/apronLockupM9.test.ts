@@ -343,12 +343,37 @@ it("uses 100 u for solid wall contact, preserves the distinct 55 u post conditio
 
   const post = setup();
   floorWhip(post, 247, -307, 0);
-  const pelvis = body(post.receiver).pelvis;
+  const runner = post.receiver, runnerBody = body(runner);
+  const position = { ...runnerBody.position }, yaw = runnerBody.yaw;
+  const nextUint32 = vi.spyOn(post.match.rng, "nextUint32");
   post.preview.motion.physics(post.receiver, post.match);
   expect(post.preview.handoffReason).toBeNull();
-  expect([post.receiver.state, file(post.receiver)]).toEqual([23, 12147]);
+  expect([runner.state, file(runner), runner.frame, runnerBody.position, runnerBody.yaw]).toEqual([22, 12625, 0, position, yaw]);
+  post.pads[1].setInput("l", true);
+  for (let i = 0; i < 44; i++) {
+    expect(inTransition(runner)).toBe(true);
+    post.tick();
+  }
+  expect([runner.state, runner.frame, inTransition(runner)]).toEqual([22, 44, true]);
+  expect(nextUint32).not.toHaveBeenCalled();
+  expect(post.draw).not.toHaveBeenCalled();
+  post.tick();
+  expect([runner.state, file(runner), runner.lastEndCode, runnerBody.loc.bits, runnerBody.position.y]).toEqual([49, 12520, 46, LOCATION.FLOOR, 0]);
+  expect(runner.posture).toEqual({ lying: true, faceDown: false, sitting: false });
+  expect(runnerBody.run.bits & 0x20).toBe(0);
+  expect(inTransition(runner)).toBe(false);
+
+  const fixturePost = setup(0, 1, false, ringGeometryForArena({ posts: "fixture" }));
+  floorWhip(fixturePost, 247, -307, 0);
+  const pelvis = body(fixturePost.receiver).pelvis;
+  fixturePost.preview.motion.physics(fixturePost.receiver, fixturePost.match);
   const postPoint = ringGeometry.ringside!.posts.find(point => point.x > 0 && point.z < 0)!;
-  expectFixtureLean(post, postPoint, unit({ x: pelvis.x - postPoint.x, z: pelvis.z - postPoint.z }));
+  expectFixtureLean(fixturePost, postPoint, unit({ x: pelvis.x - postPoint.x, z: pelvis.z - postPoint.z }));
+
+  const brickPost = setup(0, 1, false, ringGeometryForArena({ posts: "brick" }));
+  floorWhip(brickPost, 247, -357, 0);
+  brickPost.preview.motion.physics(brickPost.receiver, brickPost.match);
+  expect([brickPost.receiver.state, file(brickPost.receiver)]).toEqual([21, 12005]);
 
   const voluntary = setup();
   place(voluntary.receiver, 2, 0, 358, 180);
@@ -503,7 +528,8 @@ it("keeps the additional handling paths and unused animation identities deferred
   const leaves = Array.from({ length: 211 }, (_, i) => i).filter(id => {
     try { s.match.states.get(id); return true; } catch { return false; }
   });
-  expect(leaves).toHaveLength(79);
+  expect(leaves).toHaveLength(80);
+  expect(s.match.states.get(22)).toMatchObject({ parent: "Moving.Whipped" });
   for (const id of [58, 59, 60, 61, 89, 90]) expect(s.match.states.get(id).parent).toBe("Engaged.Handling");
   expect(s.actor.moveset!.slots.get(35)?.continuationSlot).toBe(297);
   for (const file of [12006, 12007, 12910, 16829, 16830, 16845, 16846, 16851, 16852]) {

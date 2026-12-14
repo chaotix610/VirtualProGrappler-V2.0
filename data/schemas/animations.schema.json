@@ -380,9 +380,11 @@
                       "grappled-across-the-ropes",
                       "grappled-from-the-apron-kind-1",
                       "grappled-from-the-apron-kind-3",
+                      "grappled-from-the-apron-kind-4",
                       "grappled-from-the-apron-kind-5",
                       "grappling-from-the-apron-kind-1",
                       "grappling-from-the-apron-kind-3",
+                      "grappling-from-the-apron-kind-4",
                       "grappling-from-the-apron-kind-5",
                       "hanging-the-target-upside-down-in-the-corner",
                       "hung-upside-down-in-the-corner",
@@ -642,8 +644,29 @@
       ]
     },
     "shared_increment_2_pair": {
-      "description": "Approved Package H Increment 2 shared pairs. Inferred placements have no source raw bytes.",
+      "description": "Approved Package H Increment 2 shared pairs and the AG-D2 kind-4 pair. Inferred placements have no source raw bytes.",
       "oneOf": [
+        {
+          "required": ["pair"],
+          "properties": {
+            "id": {"const": "grappling-from-the-apron-kind-4"},
+            "path": {"const": "shared/apron/grapples/grappling-from-the-apron-kind-4.glb"},
+            "directory": {"const": "shared/apron/grapples"},
+            "role": {"const": "actor"},
+            "pair": {"properties": {"target_id": {"const": "grappled-from-the-apron-kind-4"}, "target_path": {"const": "shared/apron/grapples/grappled-from-the-apron-kind-4.glb"}}}
+          }
+        },
+        {
+          "required": ["pair", "placement"],
+          "properties": {
+            "id": {"const": "grappled-from-the-apron-kind-4"},
+            "path": {"const": "shared/apron/grapples/grappled-from-the-apron-kind-4.glb"},
+            "directory": {"const": "shared/apron/grapples"},
+            "role": {"const": "target"},
+            "pair": {"properties": {"actor_id": {"const": "grappling-from-the-apron-kind-4"}, "actor_path": {"const": "shared/apron/grapples/grappling-from-the-apron-kind-4.glb"}}},
+            "placement": {"properties": {"status": {"const": "hypothesis"}}, "not": {"required": ["raw"]}}
+          }
+        },
         {
           "required": ["pair"],
           "properties": {

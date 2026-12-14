@@ -14,6 +14,7 @@ export function inTransition(w: Wrestler): boolean {
     case STATE.OVER_TOP_ROPE:
     case STATE.WHIP_CORNER_TURN:
     case STATE.WHIPPED_WALL_CRASH:
+    case STATE.WHIPPED_POST_CRASH:
     // VPG design: TEST-OF-STRENGTH-SPEC TS-D6.
     case STATE.STRENGTH_ENTRY_ACTOR:
     case STATE.STRENGTH_ENTRY_RECEIVER:

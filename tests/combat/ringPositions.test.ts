@@ -336,17 +336,19 @@ describe.each([false, true])("FL floor lock-up back=%s", back => {
   });
 });
 
-it("FL-D5 skips unsupported floor-to-ring contact and finishes through the ordinary miss", () => {
+it("FL-D5 skips floor-to-ring contact with a dazed receiver and finishes through the ordinary miss", () => {
   const s = setup();
   surface(s.actor, 2, 0, 318, 180);
   surface(s.receiver, 1, 0, 218, 0);
+  s.preview.timers.startStun(s.receiver, { type: 4 });
+  s.match.setState(s.receiver, 50);
   // Supply a cross-surface contact to reach the routing decision even when the skirt blocks the lunge.
   const contacts = vi.spyOn(frontLockup, "grabContacts").mockReturnValue([{ target: s.receiver, hold }]);
   press(s, "a");
   expect([s.actor.state, file(s.actor)]).toEqual([80, 11892]);
   s.tick(21);
   expect(contacts).toHaveBeenCalledTimes(2);
-  expect([s.actor.state, s.receiver.state, file(s.actor)]).toEqual([48, 1, 12519]);
+  expect([s.actor.state, s.receiver.state, file(s.actor)]).toEqual([48, 50, 12519]);
   expect(s.match.engagements).toHaveLength(0);
   expect(s.preview.namedGap()).toBeNull();
 });
@@ -913,8 +915,9 @@ it("loads apron taunt 234 and apron dive 271 on demand and finishes the dive on 
   expect([w.state, b.position.y, b.loc.bits]).toEqual([49, 0, LOCATION.FLOOR]);
 });
 
-it.each([[1, 11890, 11891, 3, 51], [3, 13072, 13073, 1, 49], [5, 12912, 12913, 1, 49]] as const)(
-  "plays shared apron grapple kind %i using the receiver's starting surface", (kind, aFile, bFile, surfaceCode, next) => {
+it.each([[1, 11890, 11891, 3, 51, LOCATION.FLOOR], [3, 13072, 13073, 1, 49, LOCATION.FLOOR],
+  [4, 13074, 13075, 1, 49, LOCATION.RING], [5, 12912, 12913, 1, 49, LOCATION.FLOOR]] as const)(
+  "plays shared apron grapple kind %i using the receiver's starting surface", (kind, aFile, bFile, surfaceCode, next, landing) => {
     const s = setup(), { actor, receiver } = s;
     surface(actor, 2, 20, 335, 180);
     surface(receiver, surfaceCode, 0, 200, 0);
@@ -926,9 +929,31 @@ it.each([[1, 11890, 11891, 3, 51], [3, 13072, 13073, 1, 49], [5, 12912, 12913, 1
     expect(receiver.body!.position.z - actor.body!.position.z).toBeCloseTo(offset.z);
     expect(angleDifference(receiver.body!.yaw, actor.body!.yaw + placement.yaw)).toBeCloseTo(0);
     s.tick(clipDefinition(bFile).length + 1);
-    expect([receiver.state, receiver.body!.position.y, receiver.body!.loc.bits]).toEqual([next, 0, LOCATION.FLOOR]);
+    const height = landing === LOCATION.RING ? MAT_HEIGHT : 0;
+    expect([receiver.state, receiver.body!.position.y, receiver.body!.loc.bits]).toEqual([next, height, landing]);
+    expect(receiver.posture.faceDown).toBe(kind === 4);
   },
 );
+
+it.each([[0, 13072, 13073], [90, 13074, 13075], [180, 13074, 13075]] as const)(
+  "selects the floor-to-ring grapple with the receiver facing %i degrees", (yaw, actorFile, receiverFile) => {
+    const s = setup(), { actor, receiver } = s;
+    surface(actor, 2, 0, 350, 180);
+    surface(receiver, 1, 0, 210, yaw);
+    expect(s.preview.positionPairs.ringsideGrab(actor, { target: receiver, hold }, s.match)).toBe(true);
+    expect([actor.state, receiver.state, file(actor), file(receiver)]).toEqual([134, 135, actorFile, receiverFile]);
+    expect(s.load).not.toHaveBeenCalled();
+    expect(s.preview.namedGap()).toBeNull();
+  },
+);
+
+it("keeps same-floor grab contact available to the ordinary lock-up", () => {
+  const s = setup(), { actor, receiver } = s;
+  surface(actor, 2, 0, 350, 180);
+  surface(receiver, 2, 0, 420, 0);
+  expect(s.preview.positionPairs.ringsideGrab(actor, { target: receiver, hold }, s.match)).toBe(false);
+  expect(s.match.engagements).toHaveLength(0);
+});
 
 it("uses the real grab window for fixed slot 154 and lands both on the floor", () => {
   const s = setup(), { actor, receiver } = s;
@@ -974,10 +999,10 @@ it("sets a tree of woe from front lock-up L and hands off to loop, drop and lyin
 });
 
 it("leaves unplaced apron kinds, whip variants and rebound 11957 out of the clip map", () => {
-  for (const file of [13070, 13071, 13074, 13075, 12914, 12915, 11957, 11985, 11989, 11999, 12823]) {
+  for (const file of [13070, 13071, 12914, 12915, 11957, 11985, 11989, 11999, 12823]) {
     expect(clipGap(file)).not.toBeNull();
   }
-  for (const kind of [2, 4, 6]) {
+  for (const kind of [2, 6]) {
     const s = setup();
     expect(s.preview.positionPairs.sharedApron(kind, s.actor, s.receiver, s.match)).toBe(false);
     expect(s.preview.handoffReason).toBe(`Missing shared apron grapple kind ${kind}`);

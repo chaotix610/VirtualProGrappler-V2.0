@@ -92,6 +92,8 @@ export const packageKFiles:readonly number[]=Object.freeze([...packageKFallbacks
 const ringPositionFallbacks = new Map<number, {length:number;endCode:number;endTurn?:number}>([
   [11890,{length:38,endCode:1}],[11891,{length:44,endCode:3}],
   [13072,{length:54,endCode:1}],[13073,{length:54,endCode:22}],
+  // UNVERIFIED: APRON-AND-POST22-DECISIONS AG-D2
+  [13074,{length:26,endCode:1}],[13075,{length:26,endCode:23}],
   [12912,{length:47,endCode:1,endTurn:60.1}],[12913,{length:47,endCode:22,endTurn:0.7}],
   [11981,{length:28,endCode:0}],[11982,{length:28,endCode:0}],
   [11983,{length:25,endCode:1,endTurn:180}],[11984,{length:17,endCode:12}],
@@ -178,7 +180,7 @@ export const locomotionFiles:readonly number[]=Object.freeze([
   12084,12085,12086,12087,12089,12090,12092,12093,12094,12095,12096,12097,12098,
   11909,11910,11911,11912,11913,11914,11917,11918,11919,11920,
   11902,11903,11921,11922,11923,11924,11925,11926,11927,11928,12559,
-  12003,12004,12005,12143,12144,
+  12003,12004,12005,12143,12144,12625,
 ]);
 
 export interface ClipDefinition {

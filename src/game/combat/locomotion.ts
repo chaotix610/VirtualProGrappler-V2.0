@@ -269,6 +269,12 @@ export class Locomotion {
         this.body(w).run.bits &= ~0x20;
         this.whips.delete(w);
       } });
+    // UNVERIFIED: APRON-AND-POST22-DECISIONS PC-D1/PC-D6. nm-movement "ring post radius" -> 22 [Confirmed];
+    // engine row 12625 (45 updates, end 46 -> 49) [Confirmed]; handler 0x8010e9ac untraced.
+    this.define({ id: STATE.WHIPPED_POST_CRASH, name: "whipped into a ring post", parent: "Moving.Whipped",
+      enter: w => this.play(w, 12625, false, true, true),
+      update: (w, m) => this.postCrash(w, m),
+      exit: w => { this.body(w).run.bits &= ~0x20; this.whips.delete(w); } });
     this.define({ id: STATE.WHIP_CORNER_TURN, name: "whip corner stop and turn", parent: "Moving.Whipped",
       enter: w => this.play(w, 12055, false, true, true),
       update: (w, m) => {
@@ -488,7 +494,8 @@ export class Locomotion {
       const b = this.body(w);
       b.previousPosition = { ...b.position }; b.previousYaw = b.yaw;
       update(w, m);
-      if (w.state !== definition.id && (definition.id === STATE.OVER_TOP_ROPE || definition.id === STATE.WHIPPED_WALL_CRASH)) {
+      if (w.state !== definition.id && (definition.id === STATE.OVER_TOP_ROPE
+        || definition.id === STATE.WHIPPED_WALL_CRASH || definition.id === STATE.WHIPPED_POST_CRASH)) {
         b.loc.updateSides(b.position, b.pelvis);
         return;
       }
@@ -970,6 +977,10 @@ export class Locomotion {
     const post = b.loc.bits === LOCATION.FLOOR && this.geometry.ringside?.posts.find(post =>
       distance(post, pelvis) <= (post.collision === "brick" ? 100 : 55) && toward(post) >= 0);
     if (post) {
+      if (post.collision === "post") {
+        this.startPostCrash(w, match);
+        return true;
+      }
       const away = { x: pelvis.x - post.x, z: pelvis.z - post.z };
       const normal = length(away) ? unit(away) : { x: -direction.x, z: -direction.z };
       this.startSolidImpact(w, match, post.collision, { point: post, normal });
@@ -993,6 +1004,21 @@ export class Locomotion {
     this.startSolidImpact(w, match, contact.collision, { point: contact.a, normal: contact.normal });
     b.loc.touch(contact.id);
     return true;
+  }
+
+  private startPostCrash(w: Wrestler, match: Match): void {
+    this.clips.get(12625);
+    // PC-D3: The fall retraces the run-up with the runner's existing position and heading.
+    match.setState(w, STATE.WHIPPED_POST_CRASH);
+  }
+
+  private postCrash(w: Wrestler, match: Match): void {
+    if (!this.advance(w)) return;
+    const b = this.body(w), endpoint = b.pelvis, next = endState(b.animation!.clip.endCode);
+    match.states.get(next);
+    this.endTurn(w);
+    match.setState(w, next);
+    b.rebasePelvis(endpoint);
   }
 
   private startSolidImpact(w: Wrestler, match: Match, collision: SolidCollision, plane: SurfacePlane): void {

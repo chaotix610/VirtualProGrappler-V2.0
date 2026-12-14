@@ -8,10 +8,12 @@
 /** Game units and world axes: +y up, +z north; yaw 0 faces north. */
 export interface Vec2 { x: number; z: number }
 export interface Vec3 extends Vec2 { y: number }
-export type SurfaceCollision = "ropes" | "turnbuckle" | "fixture" | "brick";
+export type SurfaceCollision = "ropes" | "turnbuckle" | "fixture" | "brick" | "post";
 export type SolidCollision = Extract<SurfaceCollision, "fixture" | "brick">;
+// UNVERIFIED: APRON-AND-POST22-DECISIONS PC-D5. VPG collision value for ring posts only.
+export type PostCollision = SolidCollision | "post";
 export interface RingCorner extends Vec3 { readonly collision: "turnbuckle" }
-export interface RingPost extends Vec2 { readonly collision: SolidCollision }
+export interface RingPost extends Vec2 { readonly collision: PostCollision }
 export interface Wall {
   readonly id: number;
   readonly side: number;
@@ -24,7 +26,7 @@ export interface Wall {
   readonly location: number;
   readonly type: number;
   readonly flags: number;
-  readonly collision: Exclude<SurfaceCollision, "turnbuckle">;
+  readonly collision: Exclude<SurfaceCollision, "turnbuckle" | "post">;
 }
 export interface RingGeometry {
   readonly corners: readonly RingCorner[];

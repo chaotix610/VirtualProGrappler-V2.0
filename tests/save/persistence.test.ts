@@ -48,12 +48,12 @@ function coordinator(repository = new MemoryRepository(), writer = true, legacy?
 }
 
 describe("IndexedDB save transactions", () => {
-  it("loads legacy arenas with collision defaults and round-trips optional ringside overrides", async () => {
+  it.each(["fixture", "brick", "post"] as const)("loads legacy arenas and round-trips a %s post override", async posts => {
     const repository = await IndexedDbRepository.open({ factory: new IDBFactory() }); repositories.push(repository);
     const { workspace } = firstWorkspace();
     const legacy = custom();
     const staged = { ...cloneArena(legacy, "brick_arena", "Brick Arena"),
-      collision: { barricade: "brick", posts: "fixture" } as const };
+      collision: { barricade: "brick", posts } as const };
     workspace.saves[0].arenas.push(legacy, draftToJson(staged));
     workspace.saves[0].drafts.push({ ...draft(), draft: staged });
     validateWorkspace(workspace);
@@ -62,14 +62,16 @@ describe("IndexedDB save transactions", () => {
     expect(loaded.schemaVersion).toBe(workspace.schemaVersion);
     const [old, arena] = loaded.saves[0].arenas;
     expect(ringGeometryForArena(old.collision)).toBe(ringGeometry);
+    expect(ringGeometryForArena(old.collision).ringside!.posts.every(post => post.collision === "post")).toBe(true);
     expect(arena.collision).toEqual(staged.collision);
     expect(loaded.saves[0].drafts[0].draft.collision).toEqual(staged.collision);
     const geometry = ringGeometryForArena(arena.collision);
     expect(geometry.ringside!.walls.filter(wall => wall.collision === "brick").length).toBeGreaterThan(0);
     expect(geometry.ringside!.walls.filter(wall => wall.collision === "brick").every(wall => wall.type === 8 && wall.flags !== 0x1d9)).toBe(true);
-    expect(geometry.ringside!.posts.every(post => post.collision === "fixture")).toBe(true);
+    expect(geometry.ringside!.posts.every(post => post.collision === posts)).toBe(true);
     expect(geometry.walls).toBe(ringGeometry.walls);
     expect(() => validateArena({ ...arena, collision: { barricade: "invalid" } })).toThrow("Arena");
+    expect(() => validateArena({ ...arena, collision: { barricade: "post" } })).toThrow("Arena");
   });
 
   it("creates a workspace, reloads it and rejects stale writes", async () => {

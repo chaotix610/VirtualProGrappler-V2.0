@@ -17,7 +17,8 @@ describe("ring geometry and location (MOVEMENT §§1–2)", () => {
     ]);
     expect(new Set(ringGeometry.corners.map(corner => corner.collision))).toEqual(new Set(["turnbuckle"]));
     expect(new Set(ringGeometry.walls.map(wall => wall.collision))).toEqual(new Set(["ropes"]));
-    expect(new Set([...ringGeometry.ringside!.walls, ...ringGeometry.ringside!.posts].map(piece => piece.collision))).toEqual(new Set(["fixture"]));
+    expect(new Set(ringGeometry.ringside!.walls.map(wall => wall.collision))).toEqual(new Set(["fixture"]));
+    expect(new Set(ringGeometry.ringside!.posts.map(post => post.collision))).toEqual(new Set(["post"]));
     expect(ringGeometry.walls.map(wall => [wall.side, wall.type, wall.flags, wall.yMin, wall.yMax])).toEqual([
       [0, 0x802, 0x94, 90, 220], [1, 0x102, 0x94, 90, 220], [2, 0x402, 0x94, 90, 220], [3, 0x202, 0x94, 90, 220],
     ]);
