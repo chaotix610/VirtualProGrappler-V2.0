@@ -125,7 +125,7 @@ describe("locomotion animation data boundary", () => {
       expect(clipDefinition(file).placement).toEqual({translation:{x:0,y:0,z:74},yaw:180,status:"likely"});
       expect(catalog.animations.find(entry=>entry.id===clipDefinition(file).id)?.placement).not.toHaveProperty("raw");
     }
-    for(const file of [11915,11916,11929,11940,12006,12007,12438,12910]) {
+    for(const file of [11915,11916,11939,11940,12006,12007,12438,12910]) {
       expect(clipGap(file)).toBe("identity");
     }
   });
@@ -142,6 +142,22 @@ describe("locomotion animation data boundary", () => {
       expect(definition.placement).toEqual(file % 2 === 0 ? {translation:{x:0,y:0,z:74},yaw:180,status:"likely"} : null);
     }
     for (const file of [13036, 13037, 13038, 13039, 11999, 12000, 12823, 12824]) expect(clipGap(file)).toBe("identity");
+  });
+
+  it("resolves the eight SP-D1 files with authored clocks and turns, keeping kind-6 duplicates unmapped", async () => {
+    const variants = [
+      [11929, 11930, 20, 109.5, -70.5],
+      [11933, 11934, 30, -0.3, -178.6],
+      [11935, 11936, 26, 0.5, -179.9],
+      [11937, 11938, 20, -70, 104],
+    ] as const;
+    for (const [actor, receiver, length, actorTurn, receiverTurn] of variants) {
+      for (const [file, turn] of [[actor, actorTurn], [receiver, receiverTurn]] as const) {
+        expect(clipDefinition(file)).toMatchObject({ length, endCode: 0, endTurn: turn, timingSource: "lockup-fallback" });
+        expect((await loadClip(file)).frames).toHaveLength(length + 1);
+      }
+    }
+    for (const file of [11939, 11940]) expect(clipGap(file)).toBe("identity");
   });
 
   it("uses the post crash source clock and the reviewed kind-4 apron fallback", async () => {

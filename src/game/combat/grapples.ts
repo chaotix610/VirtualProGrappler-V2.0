@@ -79,7 +79,7 @@ export interface LockupPhaseSnapshot {
 }
 export type GrappleGap = "grab contact" | "grab response" | "lock-up setup" | "lock-up release" |
   "lock-up option" | "lock-up walking" | "outside substitution" | "lock-up move" | "lock-up reversal" |
-  "lock-up continuation" | "pin playback" | "ground grapple";
+  "lock-up continuation" | "lock-up spin re-entry" | "pin playback" | "ground grapple";
 
 export interface GrappleOptions {
   readonly states: StateRegistry;
@@ -208,12 +208,13 @@ export class Grapples {
     return true;
   }
 
-  prepareLockup(actor: Wrestler, receiver: Wrestler, hold: Readonly<HoldBits>, match: Match, existing?: Engagement): (() => Engagement) | null {
+  prepareLockup(actor: Wrestler, receiver: Wrestler, hold: Readonly<HoldBits>, match: Match, existing?: Engagement,
+    setupGap: "lock-up setup" | "lock-up spin re-entry" = "lock-up setup"): (() => Engagement) | null {
     this.assertReady(actor);this.assertReady(receiver);
     for(const w of [actor,receiver])if(match.wrestlers[w.index]!==w)throw new Error("Lock-up members belong to another match");
     if(actor===receiver || (actor.engagement && actor.engagement!==existing) || (receiver.engagement && receiver.engagement!==existing))throw new Error("Lock-up requires two available members");
     const setup=this.options.lockup(actor,receiver,hold,match);
-    if(!setup){this.missing(actor,"lock-up setup",match);return null;}
+    if(!setup){this.missing(actor,setupGap,match);return null;}
     this.player(setup.actor);this.player(setup.receiver);
     return ()=>{
       this.prepared.set(actor,{setup,actor});this.prepared.set(receiver,{setup,actor});

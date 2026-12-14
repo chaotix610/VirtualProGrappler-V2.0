@@ -55,7 +55,7 @@ it.each([false, true])("builds two actual-pair CPU writers with isolated streams
   }
 });
 
-it("uses the same 80 reference leaves and clip selection as the preview with separate mutable matches", () => {
+it("uses the same 90 leaves and clip selection as the preview with separate mutable matches", () => {
   const { fixture, prepared } = loaded;
   const rows = fixture.participants.map(row => ({ ...row, source: UNCONNECTED_PAD }));
   const first = createMatch(prepared, rows, 42n);
@@ -69,12 +69,12 @@ it("uses the same 80 reference leaves and clip selection as the preview with sep
   expect(second.match.tick).toBe(0);
 
   const sandbox = new StrikePreview(prepared.clips, w => first.models.radii(w.index), prepared.placement, prepared.clips.load);
-  const registered = (run: StrikePreview) => Array.from({ length: 211 }, (_, id) => {
+  const registered = (run: StrikePreview) => [...Array.from({ length: 211 }, (_, id) => id), ...Array.from({ length: 8 }, (_, offset) => 1000 + offset)].map(id => {
     try { return run.motion.states.get(id).name; }
     catch { return ""; }
   });
   expect(registered(first.runtime)).toEqual(registered(sandbox));
-  expect(registered(sandbox).filter(Boolean)).toHaveLength(80);
+  expect(registered(sandbox).filter(Boolean)).toHaveLength(90);
   expect(sandbox.sandboxRefereeCount).toBeNull();
   const referenceRows = combatCatalog.wrestlers.slice(0, 4);
   const four = createMatch(prepared, referenceRows.map((row, index) => ({
@@ -83,8 +83,8 @@ it("uses the same 80 reference leaves and clip selection as the preview with sep
   })), 42n);
   expect(four.match.wrestlers.map(w => w.profile)).toEqual(referenceRows.map(row => row.profile));
   expect(fixture.startupClipFiles).toEqual(strikeClipFiles(rows.map(row => row.moveset), combatCatalog));
-  expect(fixture.startupClipFiles).toHaveLength(402);
-  expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(447);
+  expect(fixture.startupClipFiles).toHaveLength(410);
+  expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(455);
   expect(first.director).toBeNull();
   expect(four.director).toBeNull();
 });

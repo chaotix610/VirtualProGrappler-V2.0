@@ -29,6 +29,10 @@ export interface MatInputActions {
   readonly rollover?: (w: Wrestler, match: Match) => boolean;
 }
 
+export interface HandlingInputActions {
+  readonly dazedSpin?: (w: Wrestler, match: Match) => boolean;
+}
+
 /** Blueprint §6: a milestone-4 extension of the existing locomotion handlers. */
 export class StrikeInput {
   constructor(
@@ -39,6 +43,7 @@ export class StrikeInput {
     private readonly taunt?:StandingTauntActions,
     private readonly defense?:DefenseActions,
     private readonly mat?:MatInputActions,
+    private readonly handling?:HandlingInputActions,
   ) {
     motion.setActions({standing:(w,m)=>this.standing(w,m),running:(w,m)=>this.running(w,m),blockedCollision:w=>guard.restartBlock(w)});
   }
@@ -48,7 +53,8 @@ export class StrikeInput {
     if(w.pad.pressed&BUTTON.A && this.grab?.(w,match))return true;
     if((w.pad.down|w.pad.pressed)&BUTTON.B)return this.strikes.requestStanding(w,match);
     if(w.pad.pressed&BUTTON.L && this.defense?.grappleBlock?.(w,match))return true;
-    if(w.pad.pressed&BUTTON.C_LEFT && this.mat?.rollover?.(w,match))return true;
+    // VPG design: LOCKUP-SPINS-SPEC SP-D5.
+    if(w.pad.pressed&BUTTON.C_LEFT && (this.handling?.dazedSpin?.(w,match) || this.mat?.rollover?.(w,match)))return true;
     if(this.taunt?.standing?.(w,match))return true;
     return false;
   }

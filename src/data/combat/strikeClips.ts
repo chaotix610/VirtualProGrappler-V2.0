@@ -23,6 +23,8 @@ const recoveryFiles=[
   12076,12081, // Tree of woe loop and drop, 52.
 ];
 const sharedFiles=[...locomotionFiles,...packageKFiles,11858,11859,11877,11878,11879,11880,11881,11882,11892,11893,11905,11906,11907,11908,
+  // VPG design: LOCKUP-SPINS-SPEC SP-D5/SP-D6. Standing spins and the floor fit need samples at pick time.
+  11929,11930,11933,11934,11935,11936,11937,11938,
   11981,11982,11983,11984,12074,12075,11890,11891,13072,13073,13074,13075,12912,12913,16870,16871,
   11746,11747,11748,11749,...Array.from({length:24},(_,i)=>11797+i),
   ...Array.from({length:6},(_,i)=>11863+i),...Array.from({length:6},(_,i)=>11870+i),

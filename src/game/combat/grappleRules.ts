@@ -25,10 +25,14 @@ interface LockupOptionContext {
   readonly hasRopeAnchor?: boolean;
   readonly ropeThrowAvailable?: boolean;
   readonly floor?: boolean;
+  readonly spinFits?: boolean;
 }
 
 /** BH-D2: only lock-up options with an implemented route can be picked. */
 export function lockupOptionAvailable(hold: LockupHold, button: number, context: LockupOptionContext): boolean {
+  // VPG design: LOCKUP-SPINS-SPEC SP-D2/SP-D3/SP-D6.
+  if (button === BUTTON.C_LEFT) return !hold.turnbuckle && !hold.attackerOnApron && !hold.defenderOnApron
+    && context.spinFits !== false;
   if (hold.back || hold.attackerOnApron || hold.defenderOnApron) return false;
   if (hold.turnbuckle) return button === BUTTON.C_DOWN && !context.floor && Boolean(context.hasCornerAnchor || context.hasRopeAnchor);
   if (button === BUTTON.C_UP) return Boolean(context.ropeThrowAvailable);
@@ -60,12 +64,13 @@ export function lockupMoveChoice(pair: Engagement, pad: InputWords, defenderComp
   return move && {owner:move.owner === "receiver" ? pair.receiver : pair.actor,slot:move.slot,stolen:move.stolen};
 }
 
-/** VPG priority: finisher steal, then Run/L/C-Up/C-Right/A/B; R alone breaks off. */
-export function lockupPick(pair: Engagement, pad: InputWords, defenderCompanion: boolean, ropeThrowAvailable = false): LockupPick {
+/** VPG priority: finisher steal, then Run/L/C-Up/C-Right/C-Left/A/B; R alone breaks off. */
+export function lockupPick(pair: Engagement, pad: InputWords, defenderCompanion: boolean, ropeThrowAvailable = false,
+  spinFits?: boolean): LockupPick {
   const projection = projectLockupPick({
     hold: pair.hold, hasCornerAnchor: pair.corner !== null, recent: pad.recent, down: pad.down, tilted: pad.stick.tilted,
     hasRopeAnchor: pair.ropeLeanSide !== null,
-    defenderCompanion, ropeThrowAvailable, floor: bothOnFloor(pair.actor, pair.receiver),
+    defenderCompanion, ropeThrowAvailable, spinFits, floor: bothOnFloor(pair.actor, pair.receiver),
     actorCapabilities: pair.actor.moveset?.capabilities ?? null,
   });
   // The live pick latches the Special! request; the projection itself never mutates.
@@ -145,6 +150,11 @@ export function projectLockupPick(input: LockupPickInput): LockupPickProjection 
   if ((recent & BUTTON.C_RIGHT) && lockupOptionAvailable(hold, BUTTON.C_RIGHT, input)) {
     return {kind:"option",button:BUTTON.C_RIGHT,actorState:STATE.STRENGTH_ENTRY_ACTOR,
       receiverState:STATE.STRENGTH_ENTRY_RECEIVER,specialRequested};
+  }
+  // VPG design: LOCKUP-SPINS-SPEC SP-D2/SP-D3.
+  if ((recent & BUTTON.C_LEFT) && lockupOptionAvailable(hold, BUTTON.C_LEFT, input)) {
+    return {kind:"option",button:BUTTON.C_LEFT,actorState:STATE.LOCKUP_SPIN_ACTOR,
+      receiverState:STATE.LOCKUP_SPIN_RECEIVER,specialRequested};
   }
   if (move) return {kind:"move",...move,specialRequested};
   return {kind:"none",specialRequested};

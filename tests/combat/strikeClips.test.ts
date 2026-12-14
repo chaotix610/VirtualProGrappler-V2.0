@@ -265,7 +265,7 @@ describe("strike preview data boundary",()=>{
     expect(files).toContain(15022);expect(files).toContain(15023);
     for(const file of [11905,11906,11907,11908,11909,11910,11911,11912,11913,11914,11917,11918,11919,11920])expect(files).toContain(file);
     for(const file of [11902,11903,11921,11922,11923,11924,11925,11926,11927,11928,12003,12004,12005,12076,12081,12143,12144,12559])expect(files).toContain(file);
-    for(const file of [11915,11916,11929,11940,13201,13202,12135,12172,12558,16566,16643,17144,17147,17153])expect(files).not.toContain(file);
+    for(const file of [11915,11916,11939,11940,13201,13202,12135,12172,12558,16566,16643,17144,17147,17153])expect(files).not.toContain(file);
     for(const moveset of movesets)for(const slot of [...tauntSlots,...evasionSlots]) {
       const move=availableAttack(moveset,slot,combatCatalog);
       if(move)expect(clips.get(move.master.actorFile).file).toBe(move.master.actorFile);

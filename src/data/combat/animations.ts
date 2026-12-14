@@ -66,6 +66,11 @@ const lockupFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn?:
   [11923,{length:16,endCode:1,endTurn:0}],[11924,{length:33,endCode:1,endTurn:0}],
   [11925,{length:30,endCode:0}],[11926,{length:30,endCode:0}],
   [11927,{length:40,endCode:1,endTurn:0}],[11928,{length:34,endCode:1,endTurn:0}],
+  // VPG design: LOCKUP-SPINS-SPEC SP-D1. Played half-frame clocks and measured engine end turns.
+  [11929,{length:20,endCode:0,endTurn:109.5}],[11930,{length:20,endCode:0,endTurn:-70.5}],
+  [11937,{length:20,endCode:0,endTurn:-70.0}],[11938,{length:20,endCode:0,endTurn:104.0}],
+  [11933,{length:30,endCode:0,endTurn:-0.3}],[11934,{length:30,endCode:0,endTurn:-178.6}],
+  [11935,{length:26,endCode:0,endTurn:0.5}],[11936,{length:26,endCode:0,endTurn:-179.9}],
   // VPG design: TEST-OF-STRENGTH-SPEC TS-D1–D3. Baked half-frame clocks.
   [11945,{length:48,endCode:0}],[11946,{length:48,endCode:0}],
   [11947,{length:50,endCode:0}],[11948,{length:50,endCode:0}],

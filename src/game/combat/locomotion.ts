@@ -25,7 +25,8 @@ import type { Wrestler } from "./Wrestler";
 
 // A solo handler can create one of these phases mid-turn. Only its new
 // paired handler can submit a sample for the shared boundary transaction.
-const SHARED_BOUNDARY_STATES = new Set([54, 55, 68, 69, 70, 71, 72, 73, 74, 75, 81, 82, 85, 86, 100, 101, 105, 106, 108, 109]);
+const SHARED_BOUNDARY_STATES = new Set([54, 55, 68, 69, 70, 71, 72, 73, 74, 75, 81, 82, 85, 86, 100, 101, 105, 106, 108, 109,
+  STATE.DAZED_SPIN_ACTOR, STATE.DAZED_SPIN_RECEIVER]);
 
 export interface MovementData {
   readonly toward: readonly number[];

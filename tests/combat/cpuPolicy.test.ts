@@ -448,6 +448,7 @@ describe("M10-03 — Perception freezing, hidden-field exclusion & capability ce
       ["front", false, BUTTON.C_DOWN, [11, 12]], ["front", true, BUTTON.C_DOWN, [11, 12]],
       ["corner", false, BUTTON.C_DOWN, [11, 12]], ["corner", true, BUTTON.C_DOWN, [11, 12]],
     ]);
+    expect(certificate.lockupPicks.every(pick => !(pick.button & BUTTON.C_LEFT))).toBe(true);
 
     for (const [back, corner, apron, anchor, expected] of [
       [false, false, false, null, "pick:front:whip"], [true, false, false, null, null],

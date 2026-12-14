@@ -36,6 +36,7 @@ import { StrikeCombat } from "@/game/combat/strikeCombat";
 import { runningAt } from "@/game/combat/strikeGeometry";
 import { Taunts } from "@/game/combat/taunts";
 import { TestOfStrength } from "@/game/combat/testOfStrength";
+import { LockupSpins } from "@/game/combat/lockupSpins";
 import { Turnbuckle } from "@/game/combat/turnbuckle";
 import { STATE } from "@/game/combat/types";
 import type { Wrestler } from "@/game/combat/Wrestler";
@@ -140,6 +141,7 @@ export class StrikePreview {
   readonly mat:Mat;
   readonly positionPairs: PositionPairs;
   readonly testOfStrength: TestOfStrength;
+  readonly lockupSpins: LockupSpins;
   readonly turnbuckle: Turnbuckle;
   readonly directed: boolean;
   handoff:number|null=null;
@@ -264,6 +266,7 @@ export class StrikePreview {
         runningEvadeL:(w,m)=>this.reversals.requestRunningEvadeL(w,m),
       },
       mat:{rollover:(w,m)=>this.mat.requestRollover(w,m)},
+      handling:{dazedSpin:(w,m)=>this.lockupSpins.startDazed(w,m)},
       gettingUpTaunt:(w,m)=>this.taunts.requestGettingUp(w,m),
       strikeDamage:(target,hit,match)=>{this.strikeEffects++;return this.hit("strike", () => this.condition.applyStrikeHit(target,hit,match));},
       pairedDamage:(move,match)=>{this.pairedEffects++;this.hit("paired", () => this.condition.applyPairedHit(move,match));},
@@ -392,7 +395,13 @@ export class StrikePreview {
         if ("followThrough" in files && files.followThrough !== undefined) preflight.push(files.followThrough);
         try { for(const file of preflight)clips.get(file); }
         catch { return null; }
-        const position=apron ? apronLockupPosition(actor,receiver,hold,placement,geometry)
+        let spinPosition: ReturnType<typeof frontLockupPosition> | undefined;
+        // VPG design: LOCKUP-SPINS-SPEC SP-D4. Capture the interpolation origins after the new loop is rebased.
+        const reenteringSpin = actor.state === STATE.LOCKUP_SPIN_ACTOR || actor.state === STATE.LOCKUP_SPIN_RECEIVER;
+        const position= reenteringSpin ? (w: Wrestler, pair: Engagement, progress: number, match: Match) => {
+          spinPosition ??= frontLockupPosition(actor,receiver,placement,geometry);
+          spinPosition(w,pair,progress,match);
+        } : apron ? apronLockupPosition(actor,receiver,hold,placement,geometry)
           : (hold.turnbuckle?cornerLockupPosition:frontLockupPosition)(actor,receiver,placement,geometry);
         if (!position) return null;
         const wasStunned=receiver.state===STATE.CORNER_STUCK || receiver.state===STATE.ROPE_LEAN;
@@ -423,8 +432,13 @@ export class StrikePreview {
           rebaseStance:apron || pair.hold.back,
         };
       },
-      pick:pair=>lockupPick(pair,pair.actor.pad,this.spirit.isCompanion(pair.receiver),
-        Boolean(pair.actor.pad.recent & BUTTON.C_UP) && this.positionPairs.ropeThrowAvailable(pair)),
+      pick:pair=>{
+        const { pad } = pair.actor;
+        const ropeThrow = Boolean(pad.recent & BUTTON.C_UP) && this.positionPairs.ropeThrowAvailable(pair);
+        const spinFits = pad.recent & BUTTON.C_LEFT && !pair.hold.turnbuckle && bothOnFloor(pair.actor,pair.receiver)
+          ? this.lockupSpins.fits(pair) : undefined;
+        return lockupPick(pair,pad,this.spirit.isCompanion(pair.receiver),ropeThrow,spinFits);
+      },
       grabResponse:(w,contact,m)=>this.reversals.grabResponse(w,contact,m),
       checkReversal:(defender,pair,m)=>this.reversals.checkLockupReversal(defender,pair,m),
       reversedMove:(pair,choice,m)=>this.reversals.reversedMove(pair,choice,m),
@@ -440,7 +454,9 @@ export class StrikePreview {
       },
       option:(pair,pick,match)=>pick.button===BUTTON.C_RIGHT
         ? ()=>this.preflightOption(pair,this.testOfStrength.files,"Test of Strength animation") ?? this.testOfStrength.start(pair,match)
-        : this.positionPairs.lockupOption(pair,pick.button,match),
+        : pick.button===BUTTON.C_LEFT
+          ? ()=>this.preflightOption(pair,this.lockupSpins.files,"spin animation") ?? this.lockupSpins.start(pair,match)
+          : this.positionPairs.lockupOption(pair,pick.button,match),
       // MOVE-SYSTEM §4.4 / FL-D3: Keep normal floor picks and substitute slot 287 for ropes/corner records.
       outsideSlot:(pair,move)=>bothOnFloor(pair.actor,pair.receiver) ? (move.record.flags&0x1800 ? 287 : move.slot) : null,
       updateOption:(w,m)=>this.positionPairs.update(w,m),
@@ -457,6 +473,7 @@ export class StrikePreview {
       groundGrapple:(actor,target,m)=>this.mat.requestGroundGrapple(actor,target,m),
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
       afterUpdate:(w,m,boundary)=>{if(!this.grapples.pending(w))this.motion.physics(w,m,boundary);}});
+    this.lockupSpins = new LockupSpins({ states: this.motion.states, clips, placement, geometry, grapples: this.grapples });
     this.positionPairs = new PositionPairs({ motion:this.motion, geometry, clips, catalog:combatCatalog, placement,
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
       ropeThrowResources:(pair,files)=>this.preflightOption(pair,files,"rope throw animation"),

@@ -92,6 +92,15 @@ it("TS-D1 allows only standing front ring and floor holds", () => {
   }
 });
 
+it("protects both paired members of the lock-up and dazed spins under SP-D7", () => {
+  const h = setup();
+  for (const leaf of [STATE.LOCKUP_SPIN_ACTOR, STATE.LOCKUP_SPIN_RECEIVER, STATE.DAZED_SPIN_ACTOR, STATE.DAZED_SPIN_RECEIVER]) {
+    h.actor.commitState(leaf, 0);
+    expect(inTransition(h.actor)).toBe(true);
+    expect(h.match.states.get(leaf).paired).toBe(true);
+  }
+});
+
 it("plays the entry into a closed struggle loop with the front fit and TP protection", async () => {
   const h = setup(), spot = { ...h.actor.body!.position };
   const from = h.members.map(w => w.body!.pose);
