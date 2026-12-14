@@ -25,8 +25,9 @@ yet.
    2. [Control Mapper](#control-mapper)
    3. [Arena Viewer](#arena-viewer)
    4. [Arena Editor](#arena-editor)
-   5. [Save Data](#save-data)
-   6. [Development Tools](#development-tools)
+   5. [Character Editor](#character-editor)
+   6. [Save Data](#save-data)
+   7. [Development Tools](#development-tools)
 6. [Development Commands](#development-commands)
 7. [Further Reading](#further-reading)
 
@@ -59,14 +60,15 @@ possible.
 ├── src/                  Application and game-engine source code
 │   ├── audio/            Menu and match music and sound cues
 │   ├── data/             Data loading, catalogs, the asset registry and save storage
-│   ├── game/             Input routing, virtual controllers and the combat engine
+│   ├── game/             Input routing, virtual controllers, the combat engine, and the declarative HFSM runtime/bridge
 │   ├── renderer/         Babylon.js arena, character and match scenes
-│   └── ui/               Vue screens: menus, match setup, matches and Commissioner tools
+│   └── ui/               Vue screens: menus, match setup, matches, Commissioner tools, and dev HFSM editor
 ├── data/                 JSON definitions and schemas used by the application
 │   ├── animations/       Animation catalog and file map
 │   ├── characters/       Authored wrestler profiles
 │   ├── combat/           Moves, move slots, and combat configuration
 │   ├── environments/     Stages, arenas, and props
+│   ├── hfsm/             Declarative HFSM JSON models for the visual HFSM editor and runtime bridge
 │   ├── reference/        Temporary No Mercy research inputs (roster and CSVs; do not edit)
 │   ├── schemas/          JSON Schema files for validating data
 │   ├── settings/         Default controls and application settings
@@ -89,10 +91,10 @@ possible.
 │   ├── IMPLEMENTATION-PLAN.md  Work packages, waves and backlog
 │   └── resource-layout.md      Where data and asset files go
 ├── reference/            Create-a-Wrestler proof of concept (reference only, not built)
-├── tests/                Vitest unit tests (audio, characters, combat, renderer, save, ui)
+├── tests/                Vitest unit tests (audio, characters, combat, hfsm, renderer, save, ui)
 │   ├── browser/          Playwright production-build tests
 │   └── browser-combat/   Playwright development combat/WebGL gate
-├── tools/                Vite plugins and the character rig rebuild tool
+├── tools/                Vite plugins (creator assets, arena and HFSM dev persistence) and the character rig rebuild tool
 ├── dist/                 Generated production build (do not edit)
 ├── index.html            Vite application entry HTML
 ├── package.json          npm scripts and dependencies
@@ -158,11 +160,16 @@ Things to know:
   build skips `source/` folders.
 - Filenames must not contain `#`.
 - Wrestler models must match `assets/characters/models/steve_austin.glb`: the
-  same armature, scale and animation set.
+  same armature, scale and animation set (see the
+  [skinned-renderer rig packet](docs/characters/skinned-renderer-rig-packet.md)).
   [tools/rebuild-character-on-austin-rig.mjs](tools/rebuild-character-on-austin-rig.mjs)
-  moves a model from the older 0.022-scale AKI rig onto it. A model file alone
-  does not add a wrestler to Singles; the roster is the `SINGLES_INVENTORY`
-  list in [src/data/combat/singlesRoster.ts](src/data/combat/singlesRoster.ts).
+  moves a model from the older 0.022-scale AKI rig onto it (documented in the
+  [AKI Man rig rebuild guide](docs/characters/aki-man-rebuild.md)). A model file
+  alone does not add a wrestler to Singles; the roster is the
+  `SINGLES_INVENTORY` list in
+  [src/data/combat/singlesRoster.ts](src/data/combat/singlesRoster.ts).
+- Animation clips follow the [animation guide](docs/animations/README.md) and
+  catalog schemas under `data/schemas/`.
 - New arena definitions saved as `data/environments/arenas/<id>.json` are found
   automatically.
 - `assets/characters/creator/` holds the modular creator library. A Vite plugin
@@ -176,51 +183,80 @@ The [resource layout guide](docs/resource-layout.md) has the full conventions.
 
 ## Current State
 
-Reviewed **2026-12-09**. Start a working session with the
+Reviewed **2026-12-14**. Start a working session with the
 [project handoff](docs/HANDOFF.md): milestone status, verified baseline, file
 map, known gaps and the next steps in order.
 
-Waves 1–5 are integrated: Production Singles across all 23 bundled skinned
-wrestlers plus custom and edited wrestlers from the **Character Editor**
-(19-bone AKI modular rig, live preview and full moveset editor), shared
-configuration menus, per-save wrestler and Exhibition progress storage
-(Workspace v5 / `.vpg` Format v4), and Packages A–K + `BLEND-D9` combat
-continuity (elevated corner climbs/moves/reversals, front-corner break-off,
-front-corner whips, shared paired boundary push-out and lying-transition
-fixes). [Wave 4 + Wave 5 integration checkpoint](docs/combat/IMPLEMENTATION-DECISIONS.md#41-wave-4--wave-5-release-integration--2026-12-09)
+Waves 1–5 and the Item-3 combat slices are integrated on `main`: Production
+Singles across all 23 bundled skinned wrestlers plus custom and edited wrestlers
+from the **Character Editor** (19-bone AKI modular rig, live preview and full
+moveset editor), shared configuration menus, per-save wrestler and Exhibition
+progress storage (Workspace v5 / `.vpg` Format v4), Packages A–K + `BLEND-D9`
+combat continuity, transition protection, surface collision types, mid-rope
+whips, Test of Strength, apron grapple `3/4` selectors, ring-post crash `22`,
+lock-up spins (`5/6/13`) + dazed spin (`151/152`), playable `89/90` carries, and
+a dev-only interactive **HFSM Editor**.
+[Decision log §50](docs/combat/IMPLEMENTATION-DECISIONS.md#50-item-3-combat-slices-integrated-apron-grapple-34-post-crash-22-lock-up-spins--dazed-spin-151152-and-handling-carries-8990--2026-12-14) ·
+[Wave 4 + Wave 5 integration checkpoint](docs/combat/IMPLEMENTATION-DECISIONS.md#41-wave-4--wave-5-release-integration--2026-12-09)
 
 ### Playable
 
 - **Production Singles** (`Multi Play → Exhibition` and
-  `Single Play → Single Match`): 1 vs. 1 matches with all **23 bundled skinned
-  wrestlers** plus created and edited wrestlers from the Character Editor,
-  including mirror matches, with a 3D roster preview.
-- P1 human against a CPU (`Easy / Normal / Hard`), a second controller, or
-  **CPU vs. CPU** watch mode.
+  `Single Play → Single Match`, [contract](docs/combat/PRODUCTION-SINGLES-CONTRACT.md)):
+  1 vs. 1 matches with all **23 bundled skinned wrestlers** plus created and
+  edited wrestlers from the Character Editor, including mirror matches, with a
+  3D roster preview.
+- P1 human against a CPU (`Easy / Normal / Hard`, [CPU spec](docs/combat/CPU-SPEC.md)),
+  a second controller, or **CPU vs. CPU** watch mode.
 - All **9 bundled arenas** across the `RAW is WAR`, `Royal Rumble` and
   `Monday Nitro` stages, plus custom arenas saved from Arena Editor.
 - Match rules: Pinfall, Submission, Count-out (`10 / 20 / Off`), KO, Time
   Limit, Rope Break, Pre-Bell Intro and Winner Taunt.
-- A referee that runs the match clock, pin counts, count-outs, and KO,
-  time-limit and draw results, with bell and count audio.
+- An authoritative [Match Director](docs/combat/MATCH-DIRECTOR-SPEC.md) referee
+  that runs the match clock, pin counts, count-outs, and KO, time-limit and
+  draw results, with bell and count audio.
 - Pause, controller rejoin, camera and audio controls during matches.
 
 ### Combat engine
 
 The engine runs on a fixed 30 Hz tick with a seeded random number generator
-and a hierarchical state machine (79 registered states). It covers:
+and a hierarchical state machine (**90 registered leaves** across 214 total
+states, 759 edges and 32 pairs in the [state map](docs/combat/state-diagram.html);
+see the [combat guide](docs/combat/COMBAT.md) and
+[HFSM blueprint](docs/combat/HFSM-BLUEPRINT.md)). It covers:
 
-- movement in the ring, on the apron and on the floor, including entering and
-  leaving the ring, slide-ins and over-the-top-rope falls;
-- weak, strong and running strikes, guarding and strike counters;
-- front, back, corner and apron lock-ups with their moves, reversals and grab
-  counters;
-- Irish whips, corners, turnbuckle climbs, dives, taunts and the tree of woe;
+- movement in the ring, on the apron and on the floor, including `C-Up`
+  ring/apron/floor transits, slide-ins, corner climbs/dives, and
+  over-the-top-rope falls;
+- weak, strong and running strikes, guarding and strike counters (including
+  `100/101` → `72/73` handoff and style-4 corner flurry reversal `15460/15461`,
+  [flurry packet](docs/animations/flurry-t0-5-packet.md));
+- front, back, corner, floor ([packet](docs/animations/floor-lockup-packet.md)),
+  and apron lock-ups with moves, reversals, grab counters (`107 → 108/109`),
+  option eligibility (`BH-D2`), front `C-Up` rope throw-out / floor roll-in
+  ([packet](docs/animations/rope-throw-roll-in-packet.md)), **Test of Strength**
+  (`1000–1005`, [spec](docs/combat/TEST-OF-STRENGTH-SPEC.md)), and **lock-up spins**
+  (`kinds 5/6/13` via VPG `1006/1007`) + **standing dazed spin** (`151/152`,
+  [spec](docs/combat/LOCKUP-SPINS-SPEC.md));
+- **Irish whips**, corners, mid-rope whips ([packet](docs/animations/mid-rope-whip-packet.md)),
+  turnbuckle climbs, dives, taunts, tree of woe, **surface collision types**
+  (`ropes` / `turnbuckle` / `fixture` / `brick` health roll / `"post"` ring-post
+  crash `22`; [surface spec](docs/combat/SURFACE-COLLISION-SPEC.md),
+  [post-22 & apron decisions](docs/combat/APRON-AND-POST22-DECISIONS.md)),
+  **floor→ring apron grapple selectors** (`134/135` kinds `3/4`), and playable
+  **`89/90` carries** (`188/190/206`, [handling spec](docs/combat/HANDLING-STATES-SPEC.md));
+- [transition protection](docs/combat/TRANSITION-PROTECTION-AUDIT.md) across
+  get-ups, rollovers, transits, climbs, spins, Test of Strength, carries, and
+  surface impacts;
 - damage, joints, Spirit and Special!, bleeding, KO, stuns and get-ups;
-- ground grapples, dragging, rollovers, pins and submissions.
+- ground grapples, dragging (`groundDrag`), rollovers, pins (with kick-out turns
+  and timed-release pelvis rebase,
+  [kick-out packet](docs/animations/pin-kickout-turn-packet.md)) and submissions.
 
-When a move variant or animation placement has no reviewed source, the game
-stops with a named gap instead of guessing. The
+Deferred or gated areas stay explicit rather than guessing: corner handling
+pairs `58/59` and `60/61` remain deferred pending source clips, and unassigned
+carry records (`158/335/727`), giant slot `159` (`17159`), apron kind `2`, and
+untraced dazed counters/ground/dive targets still report named gaps. The
 [handoff's milestone table](docs/HANDOFF.md#what-runs) lists what each combat
 area covers and what is still missing.
 
@@ -250,21 +286,27 @@ area covers and what is still missing.
 
 ### Last verified
 
-On **2026-12-13** (Test of Strength, `178353de`): `npm run typecheck`, a
-production build to a temporary folder, **1,373** unit tests (71 files), **24**
-production Chromium/WebGL tests and **56** development combat/WebGL tests
-passed. Details are in the
+On **2026-12-14** (Item-3 integration closure, `828a3c97` / §50):
+`npm run typecheck`, a production build to a temporary folder (`9,567` modules,
+`6,203` manifest entries, zero dev-only chunks, tracked `dist/` untouched), and
+**1,465** unit tests across **77** files (including 110 M10-08 replays and 529
+Singles certificates) passed on `main`; **24/24** production Chromium/WebGL
+tests and **62/62** development combat/WebGL tests passed on the final Task-3
+merge tree (`223cf2e0` / `6874606f`). Details are in the
 [handoff's validation notes](docs/HANDOFF.md#validation-and-session-notes).
 
 ## Menus and Tools
 
 ### Game Menus
 
-The main menu is data-driven from `data/ui/main-menu.json`. It has four entries:
+The main menu is data-driven from `data/ui/main-menu.json` and styled with the
+shared Retropix menu system ([Configuration Menus](docs/ui/configuration-menus.md)).
+It has four entries:
 
 - **Multi Play**: **Exhibition** opens Match Setup, where Single Match is
-  playable and Tag, Triple Threat, Handicap and Cage are marked Planned. The
-  other Multi Play events are listed but not built.
+  playable ([Production Singles contract](docs/combat/PRODUCTION-SINGLES-CONTRACT.md))
+  and Tag, Triple Threat, Handicap and Cage are marked Planned. The other Multi
+  Play events are listed but not built.
 - **Single Play**: **Single Match** is playable. Championship and Survival are
   marked Planned.
 - **Commissioner**: Options (Save Data), Arena Viewer, Arena Editor, Character
@@ -280,10 +322,11 @@ gamepad, and the mouse can select visible items.
 ### Control Mapper
 
 Commissioner > Controls opens an interactive Nintendo 64-style controller
-layout and a list of every bindable control for players P1–P4. P1 uses
-keyboard and mouse by default; P2–P4 use gamepads. Select a controller button
-from the diagram or list, then press the key, mouse input, gamepad button, or
-control-stick direction that should activate it.
+layout and a list of every bindable control for players P1–P4
+([Local Multiplayer contract](docs/settings/MULTIPLAYER-CONTROLS-CONTRACT.md)).
+P1 uses keyboard and mouse by default; P2–P4 use gamepads. Select a controller
+button from the diagram or list, then press the key, mouse input, gamepad
+button, or control-stick direction that should activate it.
 
 The mapper detects conflicts before replacing an existing binding. Bindings
 save automatically in the browser, so they remain when the app is reopened.
@@ -294,10 +337,13 @@ download the current mapping, and **Back** to return to Commissioner.
 
 Commissioner > Arena Viewer lists the bundled arenas from
 `data/environments/arenas` together with the selected save's custom arenas,
-and shows a preview image for the selected arena. Choose an arena to load its
-Babylon.js scene. Once loaded, use W/A/S/D or the mapped stick and C-button
-directions to orbit the camera, and I/K or the mapped camera controls to zoom.
-Press the mapped B input to close the 3D view and return to the arena list.
+and shows a preview image for the selected arena
+([RAW alignment packet](docs/animations/raw-arena-alignment-packet.md) ·
+[multi-stage alignment packet](docs/animations/multi-stage-alignment-packet.md)).
+Choose an arena to load its Babylon.js scene. Once loaded, use W/A/S/D or the
+mapped stick and C-button directions to orbit the camera, and I/K or the mapped
+camera controls to zoom. Press the mapped B input to close the 3D view and
+return to the arena list.
 
 The viewer loads the Babylon.js scene only after an arena is opened. If an
 arena has incomplete or incompatible resources, warnings are shown in the
@@ -332,25 +378,43 @@ repository authoring through `saveRepositoryArena` in `src/data/arenaStore.ts`.
 Saving in the game never writes source files. Repository authors must avoid
 introducing bundled IDs that collide with existing user records.
 
+### Character Editor
+
+Commissioner > Character Editor builds and customizes playable wrestlers on the
+**19-bone AKI modular rig** (`assets/characters/creator/`,
+[skinned-renderer rig packet](docs/characters/skinned-renderer-rig-packet.md)).
+It includes:
+
+- modular look, body, face, hair and attire customization;
+- a 30-point stat budget and wrestler profile fields;
+- a full moveset slot editor backed by a live 3D Form L preview stage;
+- `.glb` export for edited/created character geometry; and
+- per-save custom wrestler and bundled-wrestler edit storage (Workspace v5 /
+  `.vpg` Format v4, [S4/S5 persistence spec](docs/settings/PERSISTENCE-S4-S5-SPEC.md)),
+  making created and edited wrestlers selectable in Production Singles.
+
 ### Save Data
 
 Commissioner > Options > Save Data manages the local saves stored in the
 browser. Use it to create, switch, rename and delete saves; delete custom
-arenas; import and delete imported images; view Exhibition records; and
-download or restore `.vpg` backups.
+arenas and custom wrestlers; import and delete imported images; view Exhibition
+W-L-D summaries and the last 50 match results; and download or restore `.vpg`
+backups.
 
 An image cannot be deleted while an arena or the recovery draft uses it.
-Backups carry the whole image library, so a restore needs none of the original
-files. Restore creates a new local save by default and leaves global controls
-and audio alone unless you choose to apply them. Only one browser tab writes
-to storage at a time; other tabs, or a browser with storage blocked, run a
-labeled temporary session that can still export a backup. See the
-[storage contract](docs/settings/save-storage.md) and
-[save-system plan](docs/settings/save-file-plan.md).
+Backups carry the whole image library, created/edited wrestlers and Exhibition
+progress, so a restore needs none of the original files. Restore creates a new
+local save by default and leaves global controls and audio alone unless you
+choose to apply them. Only one browser tab writes to storage at a time; other
+tabs, or a browser with storage blocked, run a labeled temporary session that
+can still export a backup. See the
+[storage contract](docs/settings/save-storage.md),
+[save-system plan](docs/settings/save-file-plan.md), and
+[S4/S5 persistence spec](docs/settings/PERSISTENCE-S4-S5-SPEC.md).
 
 ### Development Tools
 
-Two tools run only under `npm run dev` and are left out of production builds.
+Three tools run only under `npm run dev` and are left out of production builds:
 
 - **Match Dev Tool** (the extra main-menu entry, or `?match=1`): Steve Austin
   (P1) against AKI Man (P2) in the RAW is WAR arena. The opponent can be idle,
@@ -365,6 +429,12 @@ Two tools run only under `npm run dev` and are left out of production builds.
   full combat state machine with The Rock, Steve Austin, Undertaker and Kane.
   Seed reset, pause and single-step controls show the tick order and pad
   inputs, and overlays draw the skeleton, hit bounds and focus lines.
+- **Interactive HFSM Editor** (the **HFSM editor** shortcut on the dev main
+  menu, or `?hfsm=1`): visual editor, static validator, deterministic simulator,
+  and `StateRegistry` compiler bridge backed by structured JSON assets in
+  `data/hfsm/*.hfsm.json` (with dev Vite write persistence via
+  `tools/vite-hfsm-editor.mjs` and client-side Export/Import JSON fallback).
+  [HFSM Editor guide](docs/combat/HFSM-EDITOR.md)
 
 ## Development Commands
 
@@ -387,25 +457,95 @@ limited memory, run the full unit suite with `npx vitest run --maxWorkers=2`.
 `node_modules/` is ignored by Git, so test and dev-server caches there never
 show up as changes.
 
-Vitest runs in Node and covers controls, catalogs, the combat engine, CPU and
-referee rules, character rigs, save storage and migration, image import and
-backup validation. The production Playwright tests check real browser storage,
-menus, saves, imported textures, backup and restore, Singles matches and
-Exhibition records. The combat Playwright tests serve the development sandbox
-and check real input, paired move placement, skinned-character alignment and
-stops on missing data.
+Vitest runs in Node and covers controls, catalogs, the combat engine, the
+declarative HFSM runtime/bridge (`npx vitest run tests/hfsm/`), CPU and referee
+rules, character rigs, save storage and migration, image import and backup
+validation. The production Playwright tests check real browser storage, menus,
+saves, imported textures, backup and restore, Singles matches and Exhibition
+records. The combat Playwright tests serve the development runtime (`?combat=1`,
+`?match=1`, `?hfsm=1`) and check real input, paired move placement,
+skinned-character alignment, HFSM Editor workflows and stops on missing data.
 
 ## Further Reading
 
-- [Project handoff](docs/HANDOFF.md): status, file map and next steps.
-- [Code tour](docs/CODE-TOUR.md): a guided reading of the source.
-- [Implementation plan](docs/IMPLEMENTATION-PLAN.md): work packages and backlog.
-- [HFSM blueprint](docs/combat/HFSM-BLUEPRINT.md) and the
-  [implementation decisions](docs/combat/IMPLEMENTATION-DECISIONS.md): the
-  combat design and its settled rules.
-- [State map](docs/combat/state-diagram.html): an interactive diagram of every
-  engine state, its group, its implementation status and how states connect.
-  Open the file in a browser.
-- [Animation guide](docs/animations/README.md): animation catalog and
-  Blender evidence packets.
-- [Resource layout](docs/resource-layout.md): where data and asset files go.
+### Start Here & Architecture
+
+- [Code tour](docs/CODE-TOUR.md): guided reading of the source tree, tick flow,
+  rendering, UI and persistence.
+- [Project handoff](docs/HANDOFF.md): current state, verified gate, file map,
+  and next steps in order.
+- [Implementation plan](docs/IMPLEMENTATION-PLAN.md): work packages, waves and
+  remaining backlog.
+- [Resource layout](docs/resource-layout.md): where `data/` definitions, schemas
+  and `assets/` media files go, and how to add new assets.
+
+### Combat Engine & Gameplay Specs
+
+- [Combat guide](docs/combat/COMBAT.md): plain-language overview of how VPG
+  combat works and why.
+- [HFSM blueprint](docs/combat/HFSM-BLUEPRINT.md) and
+  [State map](docs/combat/state-diagram.html) (open in a browser; rebuild with
+  `docs/combat/state-diagram/run_all.sh`): the 30 Hz state architecture and an
+  interactive map of all 214 engine states (90 implemented).
+- [Implementation decisions](docs/combat/IMPLEMENTATION-DECISIONS.md): settled
+  design rules, open questions, and dated checkpoints §§5–50.
+- Core subsystem specs: [Move system](docs/combat/MOVE-SYSTEM.md),
+  [Move-slot overview](docs/combat/move-slot-overview.md),
+  [Movement](docs/combat/MOVEMENT.md),
+  [Damage system](docs/combat/DAMAGE-SYSTEM.md),
+  [Parameters](docs/combat/PARAMETERS.md), and
+  [Reversals](docs/combat/REVERSALS.md).
+- Director & AI: [CPU spec](docs/combat/CPU-SPEC.md) (M10 perception,
+  legality certificates and policy) and
+  [Match Director spec](docs/combat/MATCH-DIRECTOR-SPEC.md) (1v1 referee,
+  clock, counts and win conditions).
+- Integrated Item-3 & safety specs:
+  [Transition protection audit](docs/combat/TRANSITION-PROTECTION-AUDIT.md)
+  ([integration report](docs/combat/transition-protection/integration-report.md)),
+  [Surface collision spec](docs/combat/SURFACE-COLLISION-SPEC.md),
+  [Test of Strength spec](docs/combat/TEST-OF-STRENGTH-SPEC.md),
+  [Lock-up spins spec](docs/combat/LOCKUP-SPINS-SPEC.md),
+  [Handling states spec](docs/combat/HANDLING-STATES-SPEC.md), and
+  [Apron grapple & post-22 decisions](docs/combat/APRON-AND-POST22-DECISIONS.md).
+
+### Modes, Menus, Controls, Saves & Dev Tools
+
+- [Production Singles contract](docs/combat/PRODUCTION-SINGLES-CONTRACT.md):
+  match setup, rules UI, pause/rejoin/recovery, and roster/arena loading.
+- [Configuration menus](docs/ui/configuration-menus.md): shared Retropix menu
+  architecture and screen conventions.
+- [Multiplayer controls contract](docs/settings/MULTIPLAYER-CONTROLS-CONTRACT.md):
+  P1–P4 `InputRouter`, device routing, conflict checks and Control Mapper.
+- Persistence & backups: [Save-system plan](docs/settings/save-file-plan.md),
+  [Storage contract](docs/settings/save-storage.md), and
+  [Persistence S4/S5 spec](docs/settings/PERSISTENCE-S4-S5-SPEC.md).
+- Developer tools: [Match Dev Tool contract](docs/combat/MATCH-DEV-TOOL-CONTRACT.md)
+  and [Interactive HFSM Editor guide](docs/combat/HFSM-EDITOR.md).
+
+### Characters, Rigging, Arenas & Animation Evidence
+
+- [Animation guide](docs/animations/README.md): animation catalog, schemas,
+  paired move structure and index of Blender evidence packets.
+- Characters & rendering:
+  [Skinned-renderer audit](docs/combat/SKINNED-RENDERER-AUDIT.md),
+  [Skinned-renderer rig packet](docs/characters/skinned-renderer-rig-packet.md),
+  [AKI Man rig rebuild](docs/characters/aki-man-rebuild.md),
+  [Character cleanup plan](docs/characters/character-cleanup-plan.md),
+  [CHAR-02 hit radii audit](docs/combat/CHAR02-HIT-RADII-AUDIT.md), and
+  [BLEND-D9 continuity triage](docs/combat/BLEND-D9-CONTINUITY-TRIAGE.md).
+- Arena & placement evidence:
+  [RAW arena alignment packet](docs/animations/raw-arena-alignment-packet.md),
+  [Multi-stage alignment packet](docs/animations/multi-stage-alignment-packet.md),
+  [Strike counter placement review](docs/animations/strike-counter-placement-review.md),
+  and recent evidence packets ([pin kick-out turns](docs/animations/pin-kickout-turn-packet.md),
+  [back-hold options](docs/animations/back-hold-run-option-packet.md),
+  [rope throw & roll-in](docs/animations/rope-throw-roll-in-packet.md),
+  [floor lock-ups](docs/animations/floor-lockup-packet.md),
+  [corner flurry t0=5](docs/animations/flurry-t0-5-packet.md),
+  [surface collisions](docs/animations/surface-collision-packet.md),
+  [mid-rope whip](docs/animations/mid-rope-whip-packet.md),
+  [Test of Strength](docs/animations/test-of-strength-packet.md),
+  [lock-up spins](docs/animations/lockup-spins-packet.md),
+  [handling states](docs/animations/handling-states-packet.md),
+  [apron grapples & post crash 22](docs/animations/apron-grapple-and-post-crash-packet.md),
+  [Item-3 contract audit](docs/combat/ITEM3-CONTRACT-AUDIT.md)).
