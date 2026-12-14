@@ -59,43 +59,83 @@ possible.
 .
 ├── src/                  Application and game-engine source code
 │   ├── audio/            Menu and match music and sound cues
-│   ├── data/             Data loading, catalogs, the asset registry and save storage
-│   ├── game/             Input routing, virtual controllers, the combat engine, and the declarative HFSM runtime/bridge
+│   ├── data/             Data loading, catalogs, asset registry and save storage
+│   │   ├── characters/   Authored character definitions and creator data
+│   │   ├── combat/       Catalogs, moveset resolution, carries and hit radii
+│   │   └── save/         IndexedDB repository, migrations, images and .vpg backups
+│   ├── game/             Input routing, virtual controllers, combat engine and HFSM
+│   │   ├── combat/       Plain-TS 30 Hz combat simulation
+│   │   │   ├── cpu/      Milestone 10 CPU perception, certificates and policy
+│   │   │   ├── director/ Match Director officiating (clock, counts, rules)
+│   │   │   └── input/    Button bitmasks and virtual pad input words
+│   │   └── hfsm/         Declarative HFSM model, validator, runtime and bridge
 │   ├── renderer/         Babylon.js arena, character and match scenes
-│   └── ui/               Vue screens: menus, match setup, matches, Commissioner tools, and dev HFSM editor
+│   │   └── character/    Modular 19-bone AKI character composer and rig builder
+│   └── ui/               Vue screens: menus, match setup, matches and tools
+│       ├── combat/       Match bootstrap, HUD, pause, Dev Outputs and Sandbox
+│       ├── configuration-menus/  Shared Retropix menu components
+│       └── hfsm/         Visual HFSM editor UI components (dev-only)
 ├── data/                 JSON definitions and schemas used by the application
 │   ├── animations/       Animation catalog and file map
 │   ├── characters/       Authored wrestler profiles
 │   ├── combat/           Moves, move slots, and combat configuration
 │   ├── environments/     Stages, arenas, and props
-│   ├── hfsm/             Declarative HFSM JSON models for the visual HFSM editor and runtime bridge
-│   ├── reference/        Temporary No Mercy research inputs (roster and CSVs; do not edit)
+│   │   ├── arenas/       Bundled arena JSON definitions
+│   │   └── props/        Shared prop definitions
+│   ├── hfsm/             Declarative HFSM JSON models for editor and bridge
+│   ├── reference/        Temporary No Mercy research inputs (do not edit)
+│   │   └── no-mercy/     Reference roster JSON and exported CSV tables
 │   ├── schemas/          JSON Schema files for validating data
 │   ├── settings/         Default controls and application settings
 │   └── ui/               Menu and interface definitions
-├── assets/               Runtime media: models, textures, audio, fonts and animations
-│   ├── animations/       Move, shared, and unidentified animation clips (GLB)
-│   ├── characters/       Roster models (models/) and the modular creator library (creator/)
-│   ├── combat/           Reserved for combat resources (empty)
+├── assets/               Runtime media: models, textures, audio, fonts and clips
+│   ├── animations/       Animation clips (GLB)
+│   │   ├── moves/        Move-record clips by category
+│   │   ├── shared/       Shared engine locomotion, lock-up and transit clips
+│   │   └── unidentified/ Unclassified source GLBs
+│   ├── characters/       Character models and modular parts
+│   │   ├── creator/      19-bone AKI modular creator library
+│   │   └── models/       23 playable roster GLBs (plus legacy/ test fixtures)
+│   ├── combat/           Reserved for combat resources (.gitkeep)
 │   ├── environments/     Arena, ring, stage, and prop resources
-│   ├── settings/         Reserved for settings resources (empty)
-│   └── ui/               Fonts, menu audio, controller textures, and artwork
+│   │   ├── arenas/       Arena models, textures and stage assets
+│   │   └── props/        3D prop models and textures
+│   ├── settings/         Reserved for settings resources (.gitkeep)
+│   └── ui/               UI fonts, audio and textures
+│       ├── audio/        Menu and match music and sound effects
+│       ├── fonts/        Bundled UI fonts
+│       └── textures/     Menu artwork and controller diagrams
 ├── docs/                 Design notes and implementation documentation
 │   ├── animations/       Animation guide and Blender source-evidence packets
 │   ├── characters/       Character rig rebuild and skinned-renderer packets
-│   ├── combat/           Combat specifications, contracts and the decision log
+│   ├── combat/           Combat specifications, contracts and decision log
 │   ├── settings/         Save-system plan, storage contract and controls contract
 │   ├── ui/               Shared configuration menu kit
 │   ├── CODE-TOUR.md      Guided reading of the source
 │   ├── HANDOFF.md        Current status and next steps
 │   ├── IMPLEMENTATION-PLAN.md  Work packages, waves and backlog
 │   └── resource-layout.md      Where data and asset files go
-├── reference/            Create-a-Wrestler proof of concept (reference only, not built)
-├── tests/                Vitest unit tests (audio, characters, combat, hfsm, renderer, save, ui)
-│   ├── browser/          Playwright production-build tests
-│   └── browser-combat/   Playwright development combat/WebGL gate
-├── tools/                Vite plugins (creator assets, arena and HFSM dev persistence) and the character rig rebuild tool
+├── reference/            Reference proof-of-concept prototypes (not built)
+│   └── create-a-wrestler-poc/  Create-a-Wrestler proof of concept
+├── tests/                Vitest and Playwright test suites
+│   ├── audio/            Menu and match audio cue unit tests
+│   ├── browser/          Playwright production-build browser tests
+│   ├── browser-combat/   Playwright development combat/WebGL gate
+│   ├── characters/       Character look, creator and rig tests
+│   ├── combat/           Combat engine, CPU, director and catalog tests
+│   ├── hfsm/             Declarative HFSM model, runtime and bridge tests
+│   ├── renderer/         Babylon scene, alignment and pose-blending tests
+│   ├── save/             Save repository, backups and image import tests
+│   └── ui/               Menu, Match Setup and production UI unit tests
+├── tools/                Developer tooling and Vite dev plugins
+│   ├── rebuild-character-on-austin-rig.mjs  0.022-scale to Austin-rig rebuild tool
+│   ├── vite-arena-editor.mjs   Dev-only /__arena-editor persistence plugin
+│   ├── vite-creator-assets.mjs Creator asset serving and build copy plugin
+│   └── vite-hfsm-editor.mjs    Dev-only HFSM JSON persistence plugin
 ├── dist/                 Generated production build (do not edit)
+├── AGENTS.md             Agent session, Blender and toolchain instructions
+├── CLAUDE.md             Claude session instructions (kept in sync)
+├── GEMINI.md             Gemini session instructions (kept in sync)
 ├── index.html            Vite application entry HTML
 ├── package.json          npm scripts and dependencies
 ├── vite.config.ts        Vite configuration
