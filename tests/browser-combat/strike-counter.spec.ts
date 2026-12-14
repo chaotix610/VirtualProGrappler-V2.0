@@ -873,6 +873,68 @@ test("real C-Right and B mash win Test of Strength against CPU and play the Salt
   checkRuntime();
 });
 
+test("real C-Left chains a front lock-up spin into a back lock-up spin", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await page.getByLabel("Match input mode").selectOption("two");
+  await expect(players(page)).toHaveCount(2);
+  await expect(stepButton(page)).toBeEnabled();
+  await page.getByRole("combobox", { name: "P2 control", exact: true }).selectOption("idle");
+  await walk(page, "ArrowRight", 11);
+  await tap(page, "Enter");
+  await combatUpdates(page, 18);
+  await assertPair(page, [81, 82], [11905, 11906]);
+  expect((await cornerPair(page)).phase).toBe("picking");
+
+  await tap(page, "KeyJ");
+  await expect(stepButton(page)).toBeEnabled();
+  await step(page);
+  await assertPair(page, [1006, 1007], [11929, 11930], 0);
+  await combatUpdates(page, 26);
+  await assertPair(page, [81, 82], [11909, 11910]);
+  expect((await cornerPair(page)).phase).toBe("picking");
+
+  await tap(page, "KeyJ");
+  await expect(stepButton(page)).toBeEnabled();
+  await step(page);
+  await assertPair(page, [1006, 1007], [11933, 11934], 0);
+  await combatUpdates(page, 36);
+  await assertPair(page, [81, 82], [11905, 11906]);
+  expect((await cornerPair(page)).phase).toBe("picking");
+  await expect(page.getByText(/Preview paused:/)).toHaveCount(0);
+  checkRuntime();
+});
+
+test("real standing C-Left spins a dazed opponent and preserves the stun countdown", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await page.getByLabel("Match input mode").selectOption("two");
+  await expect(players(page)).toHaveCount(2);
+  await expect(stepButton(page)).toBeEnabled();
+  await page.getByRole("combobox", { name: "P2 control", exact: true }).selectOption("idle");
+  const stunAtPress = await previewElement(page).evaluate(element => {
+    const { match, refresh, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [actor, receiver] = match.wrestlers;
+    actor.body!.focus = receiver;
+    actor.body!.yaw = 0;
+    receiver.body!.yaw = 180;
+    actor.body!.rebasePelvis({ x: 0, z: -37 });
+    receiver.body!.rebasePelvis({ x: 0, z: 37 });
+    strikePreview.condition.set(receiver, { health: 100 });
+    strikePreview.timers.startStun(receiver, { type: 4 });
+    match.setState(receiver, 50);
+    refresh();
+    return strikePreview.timers.snapshot(receiver).stun;
+  });
+  await tap(page, "KeyJ");
+  await assertPair(page, [151, 152], [11929, 11930], 0);
+  await combatUpdates(page, 20);
+  await assertPair(page, [48, 50]);
+  expect((await combatPose(page, 1)).stun).toBe(stunAtPress - 21);
+  await combatUpdates(page, 1);
+  await assertPair(page, [1, 50]);
+  await expect(page.getByText(/Preview paused:/)).toHaveCount(0);
+  checkRuntime();
+});
+
 test("real mid-rope grab and diagonal C-Down whip to the far turnbuckle", async ({ page }) => {
   const checkRuntime = await loadPreview(page);
   await reset(page);

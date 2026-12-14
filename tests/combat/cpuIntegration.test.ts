@@ -386,6 +386,9 @@ describe("M10-08 CPU Enablement Gate", () => {
     // Undirected Sandbox disables 74/75 pin-hold mashing and pin-ending routes when no referee count is active.
     expect(sandboxCert.mash.pinHold).toBe(false);
     expect(sandboxCert.mash.submissionCrawlSupported).toBe(false);
+    for (const certificate of [directedCert, sandboxCert]) {
+      expect(certificate.lockupPicks.every(pick => !(pick.button & BUTTON.C_LEFT))).toBe(true);
+    }
     // Head Pound (face up, head -> slot 236 on Austin has unreviewed hold continuation) must NEVER be certified!
     for (const opener of directedCert.groundOpeners) {
       const attack = availableAttack(austin.moveset, opener.slot, combatCatalog)!;

@@ -304,7 +304,7 @@
     "shared/running/rope-rebounds": 6,
     "shared/running/running": 20,
     "shared/running/running-grapple": 1,
-    "unidentified/unnamed": 36,
+    "unidentified/unnamed": 38,
     "unidentified/named-by-similarity": 4,
     "shared/standing/stances": 37,
     "shared/standing/turning": 2,
@@ -4605,12 +4605,16 @@
       "name": "Lock-up, actor, kind 5",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 11,
       "played_half_frames": 20,
       "samples": 21,
       "duration_seconds": 0.6667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "lock-up-target-kind-5",
+        "target_path": "shared/grappling/lock-up/lock-up-target-kind-5.glb"
+      }
     },
     {
       "id": "lock-up-target-kind-5",
@@ -4619,12 +4623,31 @@
       "name": "Lock-up, target, kind 5",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "target",
       "keyframes": 11,
       "played_half_frames": 20,
       "samples": 21,
       "duration_seconds": 0.6667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "lock-up-actor-kind-5",
+        "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-5.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.154,
+          0,
+          0.69
+        ],
+        "yaw_degrees": -179.5,
+        "rotation_xyzw": [
+          0,
+          -0.9999904807,
+          0,
+          0.0043633093
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "getting-up-11931",
@@ -4673,12 +4696,16 @@
       "name": "Lock-up, actor, kind 13",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 16,
       "played_half_frames": 30,
       "samples": 31,
-      "duration_seconds": 1.0,
-      "shared_by_all_wrestlers": true
+      "duration_seconds": 1,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "lock-up-target-kind-13",
+        "target_path": "shared/grappling/lock-up/lock-up-target-kind-13.glb"
+      }
     },
     {
       "id": "lock-up-target-kind-13",
@@ -4687,12 +4714,82 @@
       "name": "Lock-up, target, kind 13",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "target",
       "keyframes": 16,
       "played_half_frames": 30,
       "samples": 31,
-      "duration_seconds": 1.0,
-      "shared_by_all_wrestlers": true
+      "duration_seconds": 1,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "lock-up-actor-kind-13",
+        "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-13.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.01,
+          0,
+          0.311
+        ],
+        "yaw_degrees": 2.1,
+        "rotation_xyzw": [
+          0,
+          0.0183249314,
+          0,
+          0.9998320843
+        ],
+        "status": "hypothesis"
+      }
+    },
+    {
+      "id": "unnamed-11935",
+      "path": "unidentified/unnamed/unnamed-11935.glb",
+      "filename": "unnamed-11935.glb",
+      "name": "Lock-up spin, back to front, turn-out (actor)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "actor",
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "samples": 27,
+      "duration_seconds": 0.8667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "unnamed-11936",
+        "target_path": "unidentified/unnamed/unnamed-11936.glb"
+      }
+    },
+    {
+      "id": "unnamed-11936",
+      "path": "unidentified/unnamed/unnamed-11936.glb",
+      "filename": "unnamed-11936.glb",
+      "name": "Lock-up spin, back to front, turn-out (target)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": "target",
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "samples": 27,
+      "duration_seconds": 0.8667,
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "unnamed-11935",
+        "actor_path": "unidentified/unnamed/unnamed-11935.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.002,
+          0,
+          0.297
+        ],
+        "yaw_degrees": 3.2,
+        "rotation_xyzw": [
+          0,
+          0.0279216387,
+          0,
+          0.999610115
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "lock-up-actor-kind-6",
@@ -4701,7 +4798,7 @@
       "name": "Lock-up, actor, kind 6",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 11,
       "played_half_frames": 20,
       "samples": 21,
@@ -4712,7 +4809,11 @@
           "id": "lock-up-11939",
           "path": "shared/grappling/lock-up/lock-up-11939.glb"
         }
-      ]
+      ],
+      "pair": {
+        "target_id": "lock-up-target-kind-6",
+        "target_path": "shared/grappling/lock-up/lock-up-target-kind-6.glb"
+      }
     },
     {
       "id": "lock-up-target-kind-6",
@@ -4721,7 +4822,7 @@
       "name": "Lock-up, target, kind 6",
       "group": "shared",
       "directory": "shared/grappling/lock-up",
-      "role": null,
+      "role": "target",
       "keyframes": 11,
       "played_half_frames": 20,
       "samples": 21,
@@ -4732,7 +4833,26 @@
           "id": "lock-up-11940",
           "path": "shared/grappling/lock-up/lock-up-11940.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "lock-up-actor-kind-6",
+        "actor_path": "shared/grappling/lock-up/lock-up-actor-kind-6.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.224,
+          0,
+          0.656
+        ],
+        "yaw_degrees": -175.2,
+        "rotation_xyzw": [
+          0,
+          -0.9991228301,
+          0,
+          0.0418756537
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "lock-up-11939",

@@ -92,6 +92,31 @@ describe("combat and animation catalog integrity", () => {
       }
     }
   });
+
+  it("limits the lock-up spin schema to the eight paired clips and four inferred placements", () => {
+    const ajv = new Ajv2020({ strict: false });
+    ajv.addSchema(animationSchema);
+    const validate = ajv.getSchema(`${animationSchema.$id}#/$defs/animation`)!;
+    const clip = (file: number) => animationsFile.animations.find(entry =>
+      entry.id === animationMap.animations.find(animation => animation.file === file)!.clipId)!;
+    const pairs = [
+      [11929, 11930, [0.154, 0, 0.69], -179.5, [0, -0.9999904807, 0, 0.0043633093], "likely"],
+      [11933, 11934, [0.01, 0, 0.311], 2.1, [0, 0.0183249314, 0, 0.9998320843], "hypothesis"],
+      [11935, 11936, [0.002, 0, 0.297], 3.2, [0, 0.0279216387, 0, 0.999610115], "hypothesis"],
+      [11937, 11938, [0.224, 0, 0.656], -175.2, [0, -0.9991228301, 0, 0.0418756537], "likely"],
+    ] as const;
+    for (const [a, b, translation, yaw, rotation, status] of pairs) {
+      const actor = clip(a), target = clip(b);
+      expect(validate(actor)).toBe(true);
+      expect(validate(target)).toBe(true);
+      expect(actor.pair).toEqual({ target_id: target.id, target_path: target.path });
+      expect(target.pair).toEqual({ actor_id: actor.id, actor_path: actor.path });
+      expect(target.placement).toEqual({ translation_m: translation, yaw_degrees: yaw, rotation_xyzw: rotation, status });
+      expect(validate({ ...target, placement: { ...target.placement, raw: { turn_units: 0, distance_units: 0 } } })).toBe(false);
+      expect(validate({ ...target, placement: undefined })).toBe(false);
+      expect(validate({ ...actor, placement: target.placement })).toBe(false);
+    }
+  });
   it("limits Package I shared placement to the seven approved receivers and forbids raw metadata", () => {
     const ajv = new Ajv2020({ strict: false });
     ajv.addSchema(animationSchema);

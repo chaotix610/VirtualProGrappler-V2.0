@@ -16,7 +16,7 @@ import { Reactions } from "./reactions";
 import type { ReactionOptions } from "./reactions";
 import { StrikeCounters } from "./strikeCounters";
 import { StrikeInput } from "./strikeInput";
-import type { DefenseActions, MatInputActions, StandingTauntActions } from "./strikeInput";
+import type { DefenseActions, HandlingInputActions, MatInputActions, StandingTauntActions } from "./strikeInput";
 import { Strikes } from "./strikes";
 import type { StrikeOptions } from "./strikes";
 import type { Wrestler } from "./Wrestler";
@@ -51,6 +51,7 @@ export interface StrikeCombatOptions {
   readonly taunt?:StandingTauntActions;
   readonly defense?:DefenseActions;
   readonly mat?:MatInputActions;
+  readonly handling?:HandlingInputActions;
   readonly gettingUpTaunt?:ReactionOptions["gettingUpTaunt"];
   /** Milestone 8 owns hold playback, pin/wrench/escape timers and submission resolution. */
   readonly prepareHold:(move:PairedMove,end:HoldEnding,match:Match)=>(()=>void)|null;
@@ -92,6 +93,6 @@ export class StrikeCombat {
     this.strikes=new Strikes({states,clips:options.clips,catalog:options.catalog,timings:options.timings,reactions:this.reactions,guard:this.guard,radii:options.radii,
       guardStatus:w=>({...options.condition(w),companion:options.companion(w),location:w.body!.loc.bits}),
       counter:this.counters.counter.bind(this.counters),apronCounter:options.apronCounter,tauntSpirit:options.tauntSpirit,afterUpdate});
-    this.input=new StrikeInput(options.motion,this.strikes,this.guard,options.grab,options.taunt,options.defense,options.mat);
+    this.input=new StrikeInput(options.motion,this.strikes,this.guard,options.grab,options.taunt,options.defense,options.mat,options.handling);
   }
 }

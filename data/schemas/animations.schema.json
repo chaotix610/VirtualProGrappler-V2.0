@@ -449,11 +449,20 @@
                                   ] } } },
                                   "then": { "$ref": "#/$defs/shared_test_of_strength_pair" },
                                   "else": {
-                                    "properties": { "role": { "const": null } },
-                                    "allOf": [
-                                      { "not": { "required": ["pair"] } },
-                                      { "not": { "required": ["placement"] } }
-                                    ]
+                                    "if": { "properties": { "id": { "enum": [
+                                      "lock-up-actor-kind-5", "lock-up-target-kind-5",
+                                      "lock-up-actor-kind-13", "lock-up-target-kind-13",
+                                      "unnamed-11935", "unnamed-11936",
+                                      "lock-up-actor-kind-6", "lock-up-target-kind-6"
+                                    ] } } },
+                                    "then": { "$ref": "#/$defs/shared_lockup_spin_pair" },
+                                    "else": {
+                                      "properties": { "role": { "const": null } },
+                                      "allOf": [
+                                        { "not": { "required": ["pair"] } },
+                                        { "not": { "required": ["placement"] } }
+                                      ]
+                                    }
                                   }
                                 }
                               }
@@ -593,6 +602,99 @@
         "status": { "const": "likely" }
       },
       "not": { "required": ["raw"] }
+    },
+    "shared_lockup_spin_pair": {
+      "description": "The four approved SP-D1 pairs with inferred receiver placements.",
+      "oneOf": [
+        {
+          "required": ["pair"],
+          "properties": {
+            "id": {"const":"lock-up-actor-kind-5"},
+            "path": {"const":"shared/grappling/lock-up/lock-up-actor-kind-5.glb"},
+            "directory": {"const":"shared/grappling/lock-up"},
+            "role": {"const":"actor"},
+            "pair": {"properties":{"target_id":{"const":"lock-up-target-kind-5"},"target_path":{"const":"shared/grappling/lock-up/lock-up-target-kind-5.glb"}}}
+          },
+          "not": {"required":["placement"]}
+        },
+        {
+          "required": ["pair","placement"],
+          "properties": {
+            "id": {"const":"lock-up-target-kind-5"},
+            "path": {"const":"shared/grappling/lock-up/lock-up-target-kind-5.glb"},
+            "directory": {"const":"shared/grappling/lock-up"},
+            "role": {"const":"target"},
+            "pair": {"properties":{"actor_id":{"const":"lock-up-actor-kind-5"},"actor_path":{"const":"shared/grappling/lock-up/lock-up-actor-kind-5.glb"}}},
+            "placement": {"properties":{"status":{"const":"likely"}},"not":{"required":["raw"]}}
+          }
+        },
+        {
+          "required": ["pair"],
+          "properties": {
+            "id": {"const":"lock-up-actor-kind-13"},
+            "path": {"const":"shared/grappling/lock-up/lock-up-actor-kind-13.glb"},
+            "directory": {"const":"shared/grappling/lock-up"},
+            "role": {"const":"actor"},
+            "pair": {"properties":{"target_id":{"const":"lock-up-target-kind-13"},"target_path":{"const":"shared/grappling/lock-up/lock-up-target-kind-13.glb"}}}
+          },
+          "not": {"required":["placement"]}
+        },
+        {
+          "required": ["pair","placement"],
+          "properties": {
+            "id": {"const":"lock-up-target-kind-13"},
+            "path": {"const":"shared/grappling/lock-up/lock-up-target-kind-13.glb"},
+            "directory": {"const":"shared/grappling/lock-up"},
+            "role": {"const":"target"},
+            "pair": {"properties":{"actor_id":{"const":"lock-up-actor-kind-13"},"actor_path":{"const":"shared/grappling/lock-up/lock-up-actor-kind-13.glb"}}},
+            "placement": {"properties":{"status":{"const":"hypothesis"}},"not":{"required":["raw"]}}
+          }
+        },
+        {
+          "required": ["pair"],
+          "properties": {
+            "id": {"const":"unnamed-11935"},
+            "path": {"const":"unidentified/unnamed/unnamed-11935.glb"},
+            "directory": {"const":"unidentified/unnamed"},
+            "role": {"const":"actor"},
+            "pair": {"properties":{"target_id":{"const":"unnamed-11936"},"target_path":{"const":"unidentified/unnamed/unnamed-11936.glb"}}}
+          },
+          "not": {"required":["placement"]}
+        },
+        {
+          "required": ["pair","placement"],
+          "properties": {
+            "id": {"const":"unnamed-11936"},
+            "path": {"const":"unidentified/unnamed/unnamed-11936.glb"},
+            "directory": {"const":"unidentified/unnamed"},
+            "role": {"const":"target"},
+            "pair": {"properties":{"actor_id":{"const":"unnamed-11935"},"actor_path":{"const":"unidentified/unnamed/unnamed-11935.glb"}}},
+            "placement": {"properties":{"status":{"const":"hypothesis"}},"not":{"required":["raw"]}}
+          }
+        },
+        {
+          "required": ["pair"],
+          "properties": {
+            "id": {"const":"lock-up-actor-kind-6"},
+            "path": {"const":"shared/grappling/lock-up/lock-up-actor-kind-6.glb"},
+            "directory": {"const":"shared/grappling/lock-up"},
+            "role": {"const":"actor"},
+            "pair": {"properties":{"target_id":{"const":"lock-up-target-kind-6"},"target_path":{"const":"shared/grappling/lock-up/lock-up-target-kind-6.glb"}}}
+          },
+          "not": {"required":["placement"]}
+        },
+        {
+          "required": ["pair","placement"],
+          "properties": {
+            "id": {"const":"lock-up-target-kind-6"},
+            "path": {"const":"shared/grappling/lock-up/lock-up-target-kind-6.glb"},
+            "directory": {"const":"shared/grappling/lock-up"},
+            "role": {"const":"target"},
+            "pair": {"properties":{"actor_id":{"const":"lock-up-actor-kind-6"},"actor_path":{"const":"shared/grappling/lock-up/lock-up-actor-kind-6.glb"}}},
+            "placement": {"properties":{"status":{"const":"likely"}},"not":{"required":["raw"]}}
+          }
+        }
+      ]
     },
     "shared_test_of_strength_pair": {
       "description": "VPG design TS-D1–D3. Entry, struggle and exchange pairs use the existing unnamed GLBs.",

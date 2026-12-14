@@ -6,7 +6,7 @@
  * module participates in the larger data → rules → presentation pipeline.
  */
 import { describe, expect, it } from "vitest";
-import { grappleDirection, grabTiming, inGrabWindow, lockupMoveSlot, lockupOptionAvailable, lockupPick, lockupPickDuration } from "../../src/game/combat/grappleRules";
+import { grappleDirection, grabTiming, inGrabWindow, lockupMoveSlot, lockupOptionAvailable, lockupPick, lockupPickDuration, projectLockupPick } from "../../src/game/combat/grappleRules";
 import type { GrappleDirection, LockupHold } from "../../src/game/combat/grappleRules";
 import { BUTTON } from "../../src/game/combat/input/buttons";
 import { STATE } from "../../src/game/combat/types";
@@ -50,6 +50,8 @@ describe("lock-up virtual-pad selection",()=>{
     [["a","b","cRight","cUp","l"],"option",BUTTON.L,62,63],
     [["a","b","cRight","cUp"],"option",BUTTON.C_RIGHT,STATE.STRENGTH_ENTRY_ACTOR,STATE.STRENGTH_ENTRY_RECEIVER],
     [["a","b","cRight"],"option",BUTTON.C_RIGHT,STATE.STRENGTH_ENTRY_ACTOR,STATE.STRENGTH_ENTRY_RECEIVER],
+    [["cLeft","cRight","a","b"],"option",BUTTON.C_RIGHT,STATE.STRENGTH_ENTRY_ACTOR,STATE.STRENGTH_ENTRY_RECEIVER],
+    [["cLeft","a","b"],"option",BUTTON.C_LEFT,STATE.LOCKUP_SPIN_ACTOR,STATE.LOCKUP_SPIN_RECEIVER],
     [["a","b"],"move",null,1,null],
     [["b"],"move",null,5,null],
   ] as const)("prioritizes simultaneous %j",(buttons,kind,button,actorState,receiverState)=>{
@@ -74,6 +76,23 @@ describe("lock-up virtual-pad selection",()=>{
     expect(input(["a","cDown"],{back:true}).pick()).toMatchObject({kind:"move",choice:{slot:73}});
     expect(input(["a","l","cUp"],{back:true}).pick()).toMatchObject({kind:"move",choice:{slot:73}});
     expect(input(["a","l"],{back:true}).pick()).toMatchObject({kind:"move",choice:{slot:73}});
+  });
+
+  it("projects spins only for ordinary front and back holds with room", () => {
+    const context = { hasCornerAnchor: false, actorCapabilities: null, recent: BUTTON.C_LEFT, down: 0,
+      tilted: false, defenderCompanion: false };
+    for (const back of [false, true]) for (const floor of [false, true]) {
+      const hold = { ...front, back };
+      expect(projectLockupPick({ ...context, hold, floor })).toMatchObject({
+        kind: "option", button: BUTTON.C_LEFT, actorState: STATE.LOCKUP_SPIN_ACTOR, receiverState: STATE.LOCKUP_SPIN_RECEIVER,
+      });
+    }
+    for (const hold of [{ turnbuckle: true }, { attackerOnApron: true }, { defenderOnApron: true }]) {
+      expect(lockupOptionAvailable({ ...front, ...hold }, BUTTON.C_LEFT, { hasCornerAnchor: true })).toBe(false);
+      expect(lockupOptionAvailable({ ...front, ...hold }, BUTTON.C_LEFT, { hasCornerAnchor: false, hasRopeAnchor: true })).toBe(false);
+    }
+    expect(projectLockupPick({ ...context, hold: front, floor: true, spinFits: false, recent: BUTTON.C_LEFT | BUTTON.A }))
+      .toMatchObject({ kind: "move", slot: 1 });
   });
 
   it("MR-D1 permits C-Down in front ring holds with a corner or rope-lean anchor",()=>{

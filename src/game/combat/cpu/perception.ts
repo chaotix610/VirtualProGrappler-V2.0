@@ -68,6 +68,8 @@ const RECOVERY_LEAVES = new Set<number>([
 ]);
 const TRANSIT_LEAVES = new Set<number>([
   STATE.LEAVE_RING, STATE.ENTER_RING, STATE.OVER_TOP_ROPE, STATE.SLIDE_IN,
+  // VPG design: LOCKUP-SPINS-SPEC SP-D7.
+  STATE.LOCKUP_SPIN_ACTOR, STATE.LOCKUP_SPIN_RECEIVER, STATE.DAZED_SPIN_ACTOR, STATE.DAZED_SPIN_RECEIVER,
 ]);
 
 export function surfaceOfLocationBits(bits: number): SurfaceView {
