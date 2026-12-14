@@ -1,6 +1,6 @@
 # Handling states spec (58/59, 60/61, 89/90)
 
-**Status: draft, 2026-12-14. Awaiting the user's approval of HS-D1..HS-D14.** Evidence:
+**Status: approved, 2026-12-14 (HS-D1..HS-D14 approved as recommended).** Evidence:
 [handling-states-packet.md](../animations/handling-states-packet.md) (§ numbers below refer to it), with
 `analysis.json` and `proposed-catalog-manifest.json` beside it. Every number here is reproduced by
 `docs/animations/handling-states-packet/scripts/run_all.sh`.
