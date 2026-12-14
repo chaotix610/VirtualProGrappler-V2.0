@@ -5,6 +5,7 @@
   <div v-else-if="ended" class="session-screen"><h1>Session ended</h1><button @click="ended = false">Return to Main Menu</button></div>
   <CombatSandbox v-else-if="development && combatOpen" @back="combatOpen = false" />
   <MatchDevTool v-else-if="development && matchOpen" @exit="closeMatch" />
+  <HfsmEditor v-else-if="development && hfsmOpen" @back="closeHfsm" />
   <div v-else-if="screenFailure" ref="failurePanel" class="session-screen screen-failure" role="alertdialog" aria-modal="true"
     aria-labelledby="screen-failure-title" aria-describedby="screen-failure-message">
     <h1 id="screen-failure-title">{{ screenFailure === 'match' ? 'Match unavailable' : 'Match Setup unavailable' }}</h1>
@@ -25,7 +26,10 @@
   <template v-else>
     <MainMenu :initial-route="menuRoute" @exit="exitOpen = true" @open-match-dev-tool="development && (matchOpen = true)"
       @open-singles="openSingles" />
-    <button v-if="development" class="combat-shortcut" @click="combatOpen = true">Combat sandbox</button>
+    <div v-if="development" class="dev-shortcuts">
+      <button class="combat-shortcut" @click="hfsmOpen = true">HFSM editor</button>
+      <button class="combat-shortcut" @click="combatOpen = true">Combat sandbox</button>
+    </div>
   </template>
   <div v-if="saves.status.ready && (saves.status.mode === 'temporary' || saves.status.error)" class="storage-status" role="status">
     {{ saves.status.mode === 'temporary' ? 'Temporary session — download a backup from Options → Save Data before leaving.' : 'Local save needs attention — open Options → Save Data to retry or export.' }}
@@ -82,18 +86,22 @@ export default defineComponent({
     ...(import.meta.env.DEV ? {
       CombatSandbox: defineAsyncComponent(() => import("./CombatSandbox.vue")),
       MatchDevTool: defineAsyncComponent(() => import("./MatchDevTool.vue")),
+      HfsmEditor: defineAsyncComponent(() => import("./HfsmEditor.vue")),
     } : {}),
   },
   data() {
     const params = new URLSearchParams(window.location.search);
     const combat = import.meta.env.DEV && params.get("combat") === "1";
+    const match = import.meta.env.DEV && !combat && params.get("match") === "1";
+    const hfsm = import.meta.env.DEV && !combat && !match && params.get("hfsm") === "1";
     return {
       saves: markRaw(saves),
       exitOpen: false,
       ended: false,
       development: import.meta.env.DEV,
       combatOpen: combat,
-      matchOpen: import.meta.env.DEV && !combat && params.get("match") === "1",
+      matchOpen: match,
+      hfsmOpen: hfsm,
       screen: "menu" as AppScreen,
       singlesOrigin: null as SinglesOrigin | null,
       /** The draft of the last launch attempt; Setup reopens with it and the match plays it. */
@@ -139,6 +147,14 @@ export default defineComponent({
       const url = new URL(window.location.href);
       if (url.searchParams.has("match", "1")) {
         url.searchParams.delete("match", "1");
+        window.history.replaceState(window.history.state, "", url);
+      }
+    },
+    closeHfsm() {
+      this.hfsmOpen = false;
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("hfsm", "1")) {
+        url.searchParams.delete("hfsm", "1");
         window.history.replaceState(window.history.state, "", url);
       }
     },
@@ -219,11 +235,15 @@ export default defineComponent({
 .screen-failure__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
 .storage-status { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: .35rem .75rem; background: #503421; color: #fff1dd; text-align: center; font-size: .85rem; pointer-events: none; }
 .production-match ~ .storage-status { top: auto; bottom: 0; }
-.combat-shortcut {
+.dev-shortcuts {
   position: fixed;
   right: 1rem;
   bottom: 1rem;
   z-index: 20;
+  display: flex;
+  gap: .5rem;
+}
+.combat-shortcut {
   border: 1px solid #685637;
   border-radius: .35rem;
   background: #171d27;

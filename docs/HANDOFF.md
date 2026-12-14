@@ -23,6 +23,10 @@
   - the Test of Strength (a VPG feature).
 - **Engine map.** [state-diagram.html](combat/state-diagram.html), rebuilt
   with `docs/combat/state-diagram/run_all.sh` after any state change.
+- **Interactive HFSM Editor (dev-only).** [HFSM-EDITOR.md](combat/HFSM-EDITOR.md):
+  structured JSON HFSM model (`data/hfsm/wrestler-core.hfsm.json`), validator,
+  deterministic runtime + `StateRegistry` bridge (`src/game/hfsm/`), dev Vite
+  persistence (`tools/vite-hfsm-editor.mjs`), and visual editor (`?hfsm=1`).
 - **Workflow that worked.** Claude produces evidence packets
   (`docs/animations/*-packet.md`, headless Blender 5.0.1) and specs, and gets
   user decisions. A Codex gpt-6.2-sol Orca worker does the TypeScript

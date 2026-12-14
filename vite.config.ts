@@ -8,9 +8,10 @@ import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { arenaEditorPlugin } from "./tools/vite-arena-editor.mjs";
 import { creatorAssetsPlugin } from "./tools/vite-creator-assets.mjs";
+import { hfsmEditorPlugin } from "./tools/vite-hfsm-editor.mjs";
 
 export default defineConfig({
-  plugins: [vue(), arenaEditorPlugin(), creatorAssetsPlugin()],
+  plugins: [vue(), arenaEditorPlugin(), creatorAssetsPlugin(), hfsmEditorPlugin()],
   publicDir: false,
   resolve: {
     alias: {

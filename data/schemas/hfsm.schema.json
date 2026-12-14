@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vpg-engine.local/schemas/hfsm.schema.json",
+  "title": "VPG Engine — Structured HFSM Definition",
+  "description": "Single-source-of-truth Hierarchical Finite State Machine definition backing both the visual editor and runtime execution.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "initialStateId", "states", "transitions"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": {
+      "description": "HFSM asset schema version. Current version is 1.",
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "description": "Stable machine identifier used for filenames and lookups.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "name": {
+      "description": "Human-readable machine title.",
+      "type": "string",
+      "minLength": 1
+    },
+    "description": { "type": "string" },
+    "registryId": {
+      "description": "Identifier of the behavior registry supplying events, guards, and actions.",
+      "type": "string",
+      "minLength": 1
+    },
+    "initialStateId": {
+      "description": "Stable ID of the root initial state.",
+      "type": "string",
+      "minLength": 1
+    },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/stateNode" }
+    },
+    "transitions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/transition" }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z_][A-Za-z0-9_.:-]*$"
+    },
+    "layout": {
+      "type": "object",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "minimum": 60 },
+        "height": { "type": "number", "minimum": 32 }
+      }
+    },
+    "stateNode": {
+      "type": "object",
+      "required": ["id", "label", "kind", "parentId", "layout"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "label": { "type": "string" },
+        "kind": { "type": "string", "enum": ["leaf", "group"] },
+        "parentId": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/identifier" }
+          ]
+        },
+        "initialStateId": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/identifier" }
+          ]
+        },
+        "onEnter": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "onExit": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "onUpdate": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "numericId": {
+          "description": "Optional VPG numeric leaf StateId binding for StateRegistry compilation.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "paired": {
+          "description": "Optional VPG paired-engagement flag for StateRegistry metadata.",
+          "type": "boolean"
+        },
+        "description": { "type": "string" },
+        "layout": { "$ref": "#/$defs/layout" }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "required": ["id", "sourceId", "targetId", "event"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "sourceId": { "$ref": "#/$defs/identifier" },
+        "targetId": { "$ref": "#/$defs/identifier" },
+        "event": { "$ref": "#/$defs/identifier" },
+        "label": { "type": "string" },
+        "guard": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/identifier" }
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "priority": { "type": "integer" },
+        "description": { "type": "string" }
+      }
+    }
+  }
+}

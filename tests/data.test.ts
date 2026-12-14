@@ -28,6 +28,7 @@ describe("authored project data", () => {
     ["combat/moves.json", "moves.schema.json"],
     ["combat/move-slots.json", "move-slots.schema.json"],
     ["animations/animations.json", "animations.schema.json"],
+    ["hfsm/wrestler-core.hfsm.json", "hfsm.schema.json"],
   ])("validates %s against its schema", (file, schema) => {
     const schemaData = readJson(`schemas/${schema}`);
     const validator = schemaData.$schema.includes("draft-07")

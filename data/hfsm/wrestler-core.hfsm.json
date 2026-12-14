@@ -1,0 +1,298 @@
+{
+  "$schema": "../schemas/hfsm.schema.json",
+  "schemaVersion": 1,
+  "id": "wrestler-core",
+  "name": "Wrestler Core HFSM",
+  "description": "Illustrative wrestling state machine demonstrating nested Standing substates, grapple/move flow, stun/downed recovery, and separation of gameplay events from animation notifies.",
+  "registryId": "wrestler-core",
+  "initialStateId": "standing",
+  "states": [
+    {
+      "id": "standing",
+      "label": "Standing",
+      "kind": "group",
+      "parentId": null,
+      "layout": {
+        "x": 40,
+        "y": 40,
+        "width": 520,
+        "height": 230
+      },
+      "initialStateId": "standing_neutral",
+      "onEnter": [
+        "enterStanding"
+      ],
+      "description": "Free-to-act standing superstate grouping Neutral, Moving, and Attacking."
+    },
+    {
+      "id": "standing_neutral",
+      "label": "Neutral",
+      "kind": "leaf",
+      "parentId": "standing",
+      "layout": {
+        "x": 70,
+        "y": 100,
+        "width": 140,
+        "height": 54
+      },
+      "onEnter": [
+        "clearVelocity"
+      ],
+      "numericId": 1,
+      "description": "Idle standing stance awaiting movement, strike, or grapple."
+    },
+    {
+      "id": "standing_moving",
+      "label": "Moving",
+      "kind": "leaf",
+      "parentId": "standing",
+      "layout": {
+        "x": 235,
+        "y": 190,
+        "width": 140,
+        "height": 54
+      },
+      "onEnter": [
+        "startMovement"
+      ],
+      "onExit": [
+        "stopMovement"
+      ],
+      "numericId": 3,
+      "description": "Walking or running locomotion while maintaining standing control."
+    },
+    {
+      "id": "standing_attacking",
+      "label": "Attacking",
+      "kind": "leaf",
+      "parentId": "standing",
+      "layout": {
+        "x": 395,
+        "y": 100,
+        "width": 140,
+        "height": 54
+      },
+      "onEnter": [
+        "startAttack"
+      ],
+      "onExit": [
+        "finishAttack"
+      ],
+      "numericId": 34,
+      "description": "Executing a standing strike until animation completion or interruption."
+    },
+    {
+      "id": "grappled",
+      "label": "Grappled",
+      "kind": "leaf",
+      "parentId": null,
+      "layout": {
+        "x": 650,
+        "y": 70,
+        "width": 170,
+        "height": 58
+      },
+      "onEnter": [
+        "enterGrapple"
+      ],
+      "onExit": [
+        "exitGrapple"
+      ],
+      "numericId": 81,
+      "paired": true,
+      "description": "Engaged in a grapple lock-up awaiting move selection or break-off."
+    },
+    {
+      "id": "executing_move",
+      "label": "ExecutingMove",
+      "kind": "leaf",
+      "parentId": null,
+      "layout": {
+        "x": 650,
+        "y": 210,
+        "width": 170,
+        "height": 58
+      },
+      "onEnter": [
+        "startMoveExecution"
+      ],
+      "onExit": [
+        "endMoveExecution"
+      ],
+      "numericId": 85,
+      "paired": true,
+      "description": "Playing a selected grapple move until its animation completion notify."
+    },
+    {
+      "id": "stunned",
+      "label": "Stunned",
+      "kind": "leaf",
+      "parentId": null,
+      "layout": {
+        "x": 80,
+        "y": 355,
+        "width": 165,
+        "height": 58
+      },
+      "onEnter": [
+        "applyStun"
+      ],
+      "onUpdate": [
+        "tickStun"
+      ],
+      "numericId": 50,
+      "description": "Dazed standing stun that recovers on timer expiry or drops on knockdown."
+    },
+    {
+      "id": "downed",
+      "label": "Downed",
+      "kind": "leaf",
+      "parentId": null,
+      "layout": {
+        "x": 360,
+        "y": 355,
+        "width": 165,
+        "height": 58
+      },
+      "onEnter": [
+        "enterDowned"
+      ],
+      "numericId": 49,
+      "description": "Lying on the mat awaiting get-up eligibility and input."
+    },
+    {
+      "id": "recovering",
+      "label": "Recovering",
+      "kind": "leaf",
+      "parentId": null,
+      "layout": {
+        "x": 650,
+        "y": 355,
+        "width": 170,
+        "height": 58
+      },
+      "onEnter": [
+        "startRecovery"
+      ],
+      "onExit": [
+        "finishRecovery"
+      ],
+      "numericId": 79,
+      "description": "Protected get-up recovery animation returning to Standing."
+    }
+  ],
+  "transitions": [
+    {
+      "id": "tr_neutral_to_moving",
+      "sourceId": "standing_neutral",
+      "targetId": "standing_moving",
+      "event": "MOVE_INPUT",
+      "label": "Move"
+    },
+    {
+      "id": "tr_moving_to_neutral",
+      "sourceId": "standing_moving",
+      "targetId": "standing_neutral",
+      "event": "STOP_INPUT",
+      "label": "Stop"
+    },
+    {
+      "id": "tr_neutral_to_attacking",
+      "sourceId": "standing_neutral",
+      "targetId": "standing_attacking",
+      "event": "ATTACK_INPUT",
+      "label": "Strike",
+      "guard": "hasStamina"
+    },
+    {
+      "id": "tr_moving_to_attacking",
+      "sourceId": "standing_moving",
+      "targetId": "standing_attacking",
+      "event": "ATTACK_INPUT",
+      "label": "Running Strike",
+      "guard": "hasStamina"
+    },
+    {
+      "id": "tr_attacking_to_neutral",
+      "sourceId": "standing_attacking",
+      "targetId": "standing_neutral",
+      "event": "ANIM_ATTACK_END",
+      "label": "Attack Done"
+    },
+    {
+      "id": "tr_standing_to_grappled",
+      "sourceId": "standing",
+      "targetId": "grappled",
+      "event": "GRAPPLE_CONNECTED",
+      "label": "Lock-Up",
+      "guard": "isNotProtected"
+    },
+    {
+      "id": "tr_standing_to_stunned",
+      "sourceId": "standing",
+      "targetId": "stunned",
+      "event": "TAKE_HEAVY_HIT",
+      "label": "Heavy Hit",
+      "guard": "isNotProtected"
+    },
+    {
+      "id": "tr_standing_to_downed",
+      "sourceId": "standing",
+      "targetId": "downed",
+      "event": "KNOCKDOWN",
+      "label": "Knockdown",
+      "guard": "isNotProtected"
+    },
+    {
+      "id": "tr_grappled_to_executing",
+      "sourceId": "grappled",
+      "targetId": "executing_move",
+      "event": "MOVE_SELECTED",
+      "label": "Execute Move",
+      "guard": "hasMoveSelected"
+    },
+    {
+      "id": "tr_grappled_to_standing",
+      "sourceId": "grappled",
+      "targetId": "standing",
+      "event": "GRAPPLE_BROKEN",
+      "label": "Break-Off"
+    },
+    {
+      "id": "tr_executing_to_standing",
+      "sourceId": "executing_move",
+      "targetId": "standing",
+      "event": "ANIM_MOVE_END",
+      "label": "Move Complete"
+    },
+    {
+      "id": "tr_stunned_to_standing",
+      "sourceId": "stunned",
+      "targetId": "standing",
+      "event": "STUN_RECOVERED",
+      "label": "Shake Off"
+    },
+    {
+      "id": "tr_stunned_to_downed",
+      "sourceId": "stunned",
+      "targetId": "downed",
+      "event": "KNOCKDOWN",
+      "label": "Drop"
+    },
+    {
+      "id": "tr_downed_to_recovering",
+      "sourceId": "downed",
+      "targetId": "recovering",
+      "event": "GET_UP_INPUT",
+      "label": "Get Up",
+      "guard": "isGroundedReady"
+    },
+    {
+      "id": "tr_recovering_to_standing",
+      "sourceId": "recovering",
+      "targetId": "standing",
+      "event": "ANIM_RECOVER_END",
+      "label": "Recovered"
+    }
+  ]
+}
