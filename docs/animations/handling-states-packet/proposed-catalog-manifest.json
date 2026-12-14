@@ -1,0 +1,329 @@
+{
+  "packet": "handling-states-packet",
+  "applied": false,
+  "contains_raw_fields": false,
+  "new_catalog_entries": [
+    {
+      "file": 13479,
+      "id": "rope-drop-clothesline-part-3",
+      "path": "unidentified/unnamed/unnamed-13479.glb",
+      "role": "actor",
+      "samples": 47,
+      "played_half_frames": 46,
+      "name": "Rope Drop Clothesline, part 3 (arrival)",
+      "pair": {
+        "actor_file": 13479,
+        "target_file": 13480
+      },
+      "description": "Rope Drop Clothesline carry arrival finish (loop files + 2 / + 3; no record or timing row)",
+      "decision": "HS-D9"
+    },
+    {
+      "file": 13480,
+      "id": "rope-drop-clothesline-part-3-target",
+      "path": "unidentified/unnamed/unnamed-13480.glb",
+      "role": "target",
+      "samples": 61,
+      "played_half_frames": 60,
+      "name": "Rope Drop Clothesline, part 3 (arrival) (target)",
+      "pair": {
+        "actor_file": 13479,
+        "target_file": 13480
+      },
+      "description": "Rope Drop Clothesline carry arrival finish (loop files + 2 / + 3; no record or timing row)",
+      "decision": "HS-D9"
+    },
+    {
+      "file": 13469,
+      "id": "running-knee-strike-part-3",
+      "path": "unidentified/unnamed/unnamed-13469.glb",
+      "role": "actor",
+      "samples": 43,
+      "played_half_frames": 42,
+      "name": "Running Knee Strike, part 3 (arrival)",
+      "pair": {
+        "actor_file": 13469,
+        "target_file": 13470
+      },
+      "description": "Running Knee Strike carry arrival finish (loop files + 2 / + 3; no record or timing row)",
+      "decision": "HS-D9"
+    },
+    {
+      "file": 13470,
+      "id": "running-knee-strike-part-3-target",
+      "path": "unidentified/unnamed/unnamed-13470.glb",
+      "role": "target",
+      "samples": 43,
+      "played_half_frames": 42,
+      "name": "Running Knee Strike, part 3 (arrival) (target)",
+      "pair": {
+        "actor_file": 13469,
+        "target_file": 13470
+      },
+      "description": "Running Knee Strike carry arrival finish (loop files + 2 / + 3; no record or timing row)",
+      "decision": "HS-D9"
+    },
+    {
+      "file": 13489,
+      "id": "somersault-kick-front-strong-part-3",
+      "path": "unidentified/unnamed/unnamed-13489.glb",
+      "role": "actor",
+      "samples": 55,
+      "played_half_frames": 54,
+      "name": "Somersault Kick, part 3 (arrival)",
+      "pair": {
+        "actor_file": 13489,
+        "target_file": 13490
+      },
+      "description": "Somersault Kick carry arrival finish (loop files + 2 / + 3; no record or timing row)",
+      "decision": "HS-D9"
+    },
+    {
+      "file": 13490,
+      "id": "somersault-kick-front-strong-part-3-target",
+      "path": "unidentified/unnamed/unnamed-13490.glb",
+      "role": "target",
+      "samples": 41,
+      "played_half_frames": 40,
+      "name": "Somersault Kick, part 3 (arrival) (target)",
+      "pair": {
+        "actor_file": 13489,
+        "target_file": 13490
+      },
+      "description": "Somersault Kick carry arrival finish (loop files + 2 / + 3; no record or timing row)",
+      "decision": "HS-D9"
+    }
+  ],
+  "file_map_additions": [
+    {
+      "file": 13479,
+      "clipId": "rope-drop-clothesline-part-3",
+      "already_in_file_map": false,
+      "decision": "HS-D9"
+    },
+    {
+      "file": 13480,
+      "clipId": "rope-drop-clothesline-part-3-target",
+      "already_in_file_map": false,
+      "decision": "HS-D9"
+    },
+    {
+      "file": 13469,
+      "clipId": "running-knee-strike-part-3",
+      "already_in_file_map": false,
+      "decision": "HS-D9"
+    },
+    {
+      "file": 13470,
+      "clipId": "running-knee-strike-part-3-target",
+      "already_in_file_map": false,
+      "decision": "HS-D9"
+    },
+    {
+      "file": 13489,
+      "clipId": "somersault-kick-front-strong-part-3",
+      "already_in_file_map": false,
+      "decision": "HS-D9"
+    },
+    {
+      "file": 13490,
+      "clipId": "somersault-kick-front-strong-part-3-target",
+      "already_in_file_map": false,
+      "decision": "HS-D9"
+    }
+  ],
+  "proposed_placements": [
+    {
+      "file": 13478,
+      "clipId": "rope-drop-clothesline-part-2-target",
+      "role": "carry_loop_receiver",
+      "replaces": "[0, 0, 0.63] / 180 inferred from category (front grapple)",
+      "placement": {
+        "translation_m": [
+          -0.252,
+          0.0,
+          -0.22
+        ],
+        "yaw_degrees": 176.48,
+        "rotation_xyzw": [
+          0,
+          0.999528,
+          0,
+          0.030713
+        ],
+        "status": "likely",
+        "basis": "Fitted from the lift's last sample (0.98 cm residual); handling-states-packet \u00a73.2"
+      },
+      "decision": "HS-D5"
+    },
+    {
+      "file": 13480,
+      "clipId": "rope-drop-clothesline-part-3-target",
+      "role": "carry_finish_receiver",
+      "placement": {
+        "translation_m": [
+          -0.252,
+          0.0,
+          -0.22
+        ],
+        "yaw_degrees": 176.48,
+        "rotation_xyzw": [
+          0,
+          0.999528,
+          0,
+          0.030713
+        ],
+        "status": "likely",
+        "basis": "Fitted from the lift's last sample (0.98 cm residual); handling-states-packet \u00a73.2; the family's finish shares the loop frame (five families: 0.9-4.6 cm, <= 6.7 deg)"
+      },
+      "decision": "HS-D5"
+    },
+    {
+      "file": 13468,
+      "clipId": "running-knee-strike-part-2-target",
+      "role": "carry_loop_receiver",
+      "replaces": "[0, 0, 0.63] / 180 inferred from category (front grapple)",
+      "placement": {
+        "translation_m": [
+          0.258,
+          0.0,
+          -0.584
+        ],
+        "yaw_degrees": -176.26,
+        "rotation_xyzw": [
+          0,
+          -0.999467,
+          0,
+          0.032632
+        ],
+        "status": "likely",
+        "basis": "Fitted from the lift's last sample (4.9 cm residual); handling-states-packet \u00a73.2"
+      },
+      "decision": "HS-D5"
+    },
+    {
+      "file": 13470,
+      "clipId": "running-knee-strike-part-3-target",
+      "role": "carry_finish_receiver",
+      "placement": {
+        "translation_m": [
+          0.258,
+          0.0,
+          -0.584
+        ],
+        "yaw_degrees": -176.26,
+        "rotation_xyzw": [
+          0,
+          -0.999467,
+          0,
+          0.032632
+        ],
+        "status": "likely",
+        "basis": "Fitted from the lift's last sample (4.9 cm residual); handling-states-packet \u00a73.2; the family's finish shares the loop frame (five families: 0.9-4.6 cm, <= 6.7 deg)"
+      },
+      "decision": "HS-D5"
+    },
+    {
+      "file": 13488,
+      "clipId": "somersault-kick-front-strong-part-2-target",
+      "role": "carry_loop_receiver",
+      "replaces": "[0, 0, 0.63] / 180 inferred from category (front grapple)",
+      "placement": {
+        "translation_m": [
+          -0.022,
+          0.0,
+          -1.613
+        ],
+        "yaw_degrees": -170.36,
+        "rotation_xyzw": [
+          0,
+          -0.996464,
+          0,
+          0.084026
+        ],
+        "status": "likely",
+        "basis": "Fitted from the lift's last sample (7.58 cm residual); handling-states-packet \u00a73.2"
+      },
+      "decision": "HS-D5"
+    },
+    {
+      "file": 13490,
+      "clipId": "somersault-kick-front-strong-part-3-target",
+      "role": "carry_finish_receiver",
+      "placement": {
+        "translation_m": [
+          -0.022,
+          0.0,
+          -1.613
+        ],
+        "yaw_degrees": -170.36,
+        "rotation_xyzw": [
+          0,
+          -0.996464,
+          0,
+          0.084026
+        ],
+        "status": "likely",
+        "basis": "Fitted from the lift's last sample (7.58 cm residual); handling-states-packet \u00a73.2; the family's finish shares the loop frame (five families: 0.9-4.6 cm, <= 6.7 deg)"
+      },
+      "decision": "HS-D5"
+    }
+  ],
+  "unverified_timing_standins": [
+    {
+      "file": 13479,
+      "length": 46,
+      "endCode": 0,
+      "endTurn": 0,
+      "status": "UNVERIFIED",
+      "decision": "HS-D10",
+      "note": "no CSV row; end pose nearest 12519 (1.3 cm) -> state 48"
+    },
+    {
+      "file": 13480,
+      "length": 60,
+      "endCode": 24,
+      "endTurn": 0,
+      "status": "UNVERIFIED",
+      "decision": "HS-D10",
+      "note": "no CSV row; end pose nearest 12881 (20.9 cm) -> state 49"
+    },
+    {
+      "file": 13469,
+      "length": 42,
+      "endCode": 0,
+      "endTurn": 0,
+      "status": "UNVERIFIED",
+      "decision": "HS-D10",
+      "note": "no CSV row; end pose nearest 12519 (1.0 cm) -> state 48"
+    },
+    {
+      "file": 13470,
+      "length": 42,
+      "endCode": 46,
+      "endTurn": 0,
+      "status": "UNVERIFIED",
+      "decision": "HS-D10",
+      "note": "no CSV row; end pose nearest 12520 (11.3 cm) -> state 49"
+    },
+    {
+      "file": 13489,
+      "length": 54,
+      "endCode": 0,
+      "endTurn": 0,
+      "status": "UNVERIFIED",
+      "decision": "HS-D10",
+      "note": "no CSV row; end pose nearest 12519 (2.1 cm) -> state 48"
+    },
+    {
+      "file": 13490,
+      "length": 40,
+      "endCode": 3,
+      "endTurn": 0,
+      "status": "UNVERIFIED",
+      "decision": "HS-D10",
+      "note": "no CSV row; end pose nearest 12562 (3.3 cm) -> state 51"
+    }
+  ],
+  "note": "Lift and loop clips stay loaded through the move record-role joins (records 188/189, 190/191, 206/207); only the arrival finishes need catalog identities."
+}
