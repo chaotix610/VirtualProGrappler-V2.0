@@ -234,8 +234,11 @@ for the boundary behavior too.
 ## The reference Create-A-Wrestler tool
 
 [`reference/create-a-wrestler-poc/js/main.js`](../reference/create-a-wrestler-poc/js/main.js)
-is a self-contained reference implementation, not the live Vue application.
-It demonstrates a future wrestler composer:
+is the archived standalone prototype that preceded the live Vue Character Editor
+([`src/ui/CharacterEditor.vue`](../src/ui/CharacterEditor.vue),
+[`src/data/characters/`](../src/data/characters/), and
+[`src/renderer/character/`](../src/renderer/character/)). It is excluded from
+the Vite bundle and illustrates the prototype modular composer layout:
 
 - `data.js` owns roster records and browser storage;
 - `look.js` and `rom-look.js` turn a wrestler into an asset recipe;

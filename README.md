@@ -115,8 +115,8 @@ possible.
 │   ├── HANDOFF.md        Current status and next steps
 │   ├── IMPLEMENTATION-PLAN.md  Work packages, waves and backlog
 │   └── resource-layout.md      Where data and asset files go
-├── reference/            Reference proof-of-concept prototypes (not built)
-│   └── create-a-wrestler-poc/  Create-a-Wrestler proof of concept
+├── reference/            Archived standalone prototypes (excluded from Vite build)
+│   └── create-a-wrestler-poc/  Early Create-a-Wrestler prototype (superseded by Character Editor)
 ├── tests/                Vitest and Playwright test suites
 │   ├── audio/            Menu and match audio cue unit tests
 │   ├── browser/          Playwright production-build browser tests
@@ -150,8 +150,11 @@ possible.
 JSON. `assets/` contains the files those definitions reference, such as
 textures, audio, models, and animations. The app is built from `src/`, while
 `docs/` records the conventions and design work behind the data and systems.
-The combat engine under `src/game/combat/` is plain TypeScript with no
-Babylon.js, Vue, browser or CSV dependencies.
+`reference/create-a-wrestler-poc/` is an archived standalone prototype excluded
+from the Vite bundle, whereas the live **Character Editor** is implemented in
+`src/ui/CharacterEditor.vue`, `src/data/characters/`, and
+`src/renderer/character/`. The combat engine under `src/game/combat/` is plain
+TypeScript with no Babylon.js, Vue, browser or CSV dependencies.
 
 `dist/` is the generated production build and `node_modules/` contains npm
 dependencies; neither is source code that should be edited directly.
@@ -422,12 +425,15 @@ introducing bundled IDs that collide with existing user records.
 
 Commissioner > Character Editor builds and customizes playable wrestlers on the
 **19-bone AKI modular rig** (`assets/characters/creator/`,
-[skinned-renderer rig packet](docs/characters/skinned-renderer-rig-packet.md)).
-It includes:
+[skinned-renderer rig packet](docs/characters/skinned-renderer-rig-packet.md)),
+superseding the archived `reference/create-a-wrestler-poc/` prototype. It
+provides six editor sections (`Profile`, `Appearance`, `Moves`,
+`Fighting Style`, `Parameter`, `Ally / Enemy`), including:
 
-- modular look, body, face, hair and attire customization;
-- a 30-point stat budget and wrestler profile fields;
-- a full moveset slot editor backed by a live 3D Form L preview stage;
+- wrestler identity, `Profile` fields, `Fighting Style`, `Ally / Enemy`
+  relationships, and a 30-point `Parameter` stat budget;
+- modular `Appearance` customization (body, head, face, hair, attire and gear);
+- a full `Moves` slot editor backed by a live 3D Form L preview stage;
 - `.glb` export for edited/created character geometry; and
 - per-save custom wrestler and bundled-wrestler edit storage (Workspace v5 /
   `.vpg` Format v4, [S4/S5 persistence spec](docs/settings/PERSISTENCE-S4-S5-SPEC.md)),

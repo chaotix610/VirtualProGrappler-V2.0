@@ -104,8 +104,11 @@ the [save-system plan](settings/save-file-plan.md) and
 `src/data/save/`. Custom arenas, recovery drafts and imported texture images
 are separate from bundled repository resources: an imported image is named
 `user-image:<sha256>` in a save's arena and never appears under `assets/`.
-Created wrestlers follow with Create-a-Wrestler. See the
-[handoff roadmap](HANDOFF.md#persistence-roadmap) for when each slice lands.
+Created and edited wrestlers from **Character Editor** are stored per save in
+IndexedDB and portable `.vpg` Format v4 backups (Workspace v5,
+[PERSISTENCE-S4-S5-SPEC.md](settings/PERSISTENCE-S4-S5-SPEC.md)), while bundled
+modular creator assets live under `assets/characters/creator/`. See
+[HANDOFF.md](HANDOFF.md#what-runs) for the current feature status.
 
 Run `npm test` for all catalog schemas, arena discovery and asset resolution,
 combat/animation references, animation GLB existence, and timing metadata checks. Run `npm run build` to check types and production asset bundling.
