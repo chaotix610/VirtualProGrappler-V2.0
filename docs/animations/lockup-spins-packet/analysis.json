@@ -1,0 +1,7056 @@
+{
+ "packet": "docs/animations/lockup-spins-packet.md",
+ "generated_by": "docs/animations/lockup-spins-packet/scripts/run_all.sh",
+ "blender": "5.0.1",
+ "conventions": {
+  "units": "metres, +Y up, clip faces +Z; engine yaw = geometry.ts rotate()",
+  "placement": "receiver clip frame at actor + rotate(t, actorYaw), facing actorYaw + yaw",
+  "end_turn": "engine-yaw turn applied to the next state's pose that reproduces the clip's final pose (lockupFallbacks endTurn, degrees)",
+  "fit_cm": "mean joint distance over 19 joints after pelvis alignment and best yaw (pose) or rigid pair fit (seam)"
+ },
+ "summary": {
+  "identity": "Kinds 5/6/13 and 11939/11940 are cataloged (shared/grappling/lock-up) with no placement and no file-map entry; 11935/11936 are uncataloged (unidentified/unnamed). No reference-table animation column and no engine-animation row names any of them.",
+  "duplicates": "11937/11938 are joint-identical to 11939/11940; kind 5 equals kind 6 with the file roles swapped (11930 ~ 11937 and 11929 ~ 11938, under 1 cm).",
+  "kind5": "Front -> back: the actor file starts in stance 12519 (0.0 cm), the receiver file in the front lock-up attacker's reach; the actor file ends as the back-hold actor (turn +109.5 deg). End seams 0.85/1.99 cm.",
+  "kind6": "Same motion, roles swapped: the receiver file goes behind and ends as the back-hold actor (turn +104.0 deg). End seams 2.41/2.49 cm.",
+  "kind13": "Back -> front, the attacker keeps control and turns the receiver round (-220.4 deg); worst seam at the compromise placement 4.58 cm.",
+  "turnout_11935": "Back -> front with roles swapped (the back-hold receiver turns out and becomes the front attacker); worst seam 3.1 cm.",
+  "start_mismatch": "Kinds 5/6 do not start from a settled front lock-up: the goer starts unclinched, about 10.5 cm from the hold receiver, so entering from the 81/82 loop costs a 6-13 cm start seam.",
+  "dazed_151_152": "No clip in the 5,789-GLB scan starts and ends dazed with a turn (class C is empty), so the 151/152 animation is not identified. Source facts: C-Left, opponent dazed (50) within 85 -> 151/152 (HFSM-BLUEPRINT 6.1, Confirmed section); 151/152 handlers untraced; 152's only static setter target is 50; 151's (81/82) is shared by 64 states.",
+  "overlap": {
+   "kind5": {
+    "frames_with_overlap": "21/21",
+    "max_tri_pairs": 184
+   },
+   "kind6": {
+    "frames_with_overlap": "21/21",
+    "max_tri_pairs": 208
+   },
+   "kind13": {
+    "frames_with_overlap": "14/31",
+    "max_tri_pairs": 139
+   },
+   "turnout_11935": {
+    "frames_with_overlap": "26/27",
+    "max_tri_pairs": 201
+   },
+   "hold_front": {
+    "frames_with_overlap": "31/31",
+    "max_tri_pairs": 213
+   },
+   "hold_back": {
+    "frames_with_overlap": "31/31",
+    "max_tri_pairs": 123
+   }
+  }
+ },
+ "recommended": {
+  "kind5": {
+   "files": [
+    11929,
+    11930
+   ],
+   "placement": {
+    "translation_m": [
+     0.154,
+     0.0,
+     0.69
+    ],
+    "yaw_deg": -179.5,
+    "basis": "end fit (pair lands on the next hold)",
+    "status": "likely"
+   },
+   "starts_from": {
+    "hold": "front",
+    "swapped": true,
+    "cost_cm": 11.69,
+    "actor_file_cm": 10.56,
+    "receiver_file_cm": 1.13,
+    "meaning": "actor file plays front.receiver, receiver file plays front.actor"
+   },
+   "ends_in": {
+    "hold": "back",
+    "swapped": false,
+    "cost_cm": 1.99,
+    "actor_file_cm": 0.67,
+    "receiver_file_cm": 1.32,
+    "meaning": "actor file plays back.actor, receiver file plays back.receiver"
+   },
+   "start_seam_cm": {
+    "loop_frame": 0,
+    "actor_file_cm": 13.07,
+    "receiver_file_cm": 6.14
+   },
+   "start_seam_alt_roles_cm": {
+    "loop_frame": 0,
+    "actor_file_cm": 12.98,
+    "receiver_file_cm": 10.74
+   },
+   "end_seam_cm": {
+    "hold_yaw_in_actor_file_frame": 110.4,
+    "hold_origin_in_actor_file_frame_m": [
+     -0.216,
+     0.0,
+     0.898
+    ],
+    "actor_file_seam_cm": 0.85,
+    "receiver_file_seam_cm": 1.99,
+    "actor_file_pelvis_jump_cm": 0.87,
+    "receiver_file_pelvis_jump_cm": 0.82
+   },
+   "lockup_fallbacks": {
+    "11929": {
+     "length": 20,
+     "endCode": 0,
+     "endTurn": 109.5
+    },
+    "11930": {
+     "length": 20,
+     "endCode": 0,
+     "endTurn": -70.5
+    }
+   }
+  },
+  "kind6": {
+   "files": [
+    11937,
+    11938
+   ],
+   "placement": {
+    "translation_m": [
+     0.224,
+     0.0,
+     0.656
+    ],
+    "yaw_deg": -175.2,
+    "basis": "end fit (pair lands on the next hold)",
+    "status": "likely"
+   },
+   "starts_from": {
+    "hold": "front",
+    "swapped": false,
+    "cost_cm": 11.89,
+    "actor_file_cm": 1.88,
+    "receiver_file_cm": 10.02,
+    "meaning": "actor file plays front.actor, receiver file plays front.receiver"
+   },
+   "ends_in": {
+    "hold": "back",
+    "swapped": true,
+    "cost_cm": 3.66,
+    "actor_file_cm": 1.64,
+    "receiver_file_cm": 2.02,
+    "meaning": "actor file plays back.receiver, receiver file plays back.actor"
+   },
+   "start_seam_cm": {
+    "loop_frame": 0,
+    "actor_file_cm": 8.38,
+    "receiver_file_cm": 13.32
+   },
+   "start_seam_alt_roles_cm": {
+    "loop_frame": 0,
+    "actor_file_cm": 12.61,
+    "receiver_file_cm": 13.61
+   },
+   "end_seam_cm": {
+    "hold_yaw_in_actor_file_frame": -70.1,
+    "hold_origin_in_actor_file_frame_m": [
+     0.374,
+     0.0,
+     -0.201
+    ],
+    "actor_file_seam_cm": 2.41,
+    "receiver_file_seam_cm": 2.49,
+    "actor_file_pelvis_jump_cm": 0.84,
+    "receiver_file_pelvis_jump_cm": 1.16
+   },
+   "lockup_fallbacks": {
+    "11937": {
+     "length": 20,
+     "endCode": 0,
+     "endTurn": -70.0
+    },
+    "11938": {
+     "length": 20,
+     "endCode": 0,
+     "endTurn": 104.0
+    }
+   }
+  },
+  "kind13": {
+   "files": [
+    11933,
+    11934
+   ],
+   "placement": {
+    "translation_m": [
+     0.01,
+     0.0,
+     0.311
+    ],
+    "yaw_deg": 2.1,
+    "basis": "start/end compromise, lambda 0.5",
+    "status": "hypothesis"
+   },
+   "starts_from": {
+    "hold": "back",
+    "swapped": false,
+    "cost_cm": 5.6,
+    "actor_file_cm": 3.09,
+    "receiver_file_cm": 2.51,
+    "meaning": "actor file plays back.actor, receiver file plays back.receiver"
+   },
+   "ends_in": {
+    "hold": "front",
+    "swapped": false,
+    "cost_cm": 2.34,
+    "actor_file_cm": 1.36,
+    "receiver_file_cm": 0.98,
+    "meaning": "actor file plays front.actor, receiver file plays front.receiver"
+   },
+   "start_seam_cm": {
+    "actor_file_cm": 4.58,
+    "receiver_file_cm": 4.28
+   },
+   "start_seam_alt_roles_cm": {
+    "loop_frame": 12,
+    "actor_file_cm": 36.5,
+    "receiver_file_cm": 36.71
+   },
+   "end_seam_cm": {
+    "actor_file_seam_cm": 4.36,
+    "receiver_file_seam_cm": 4.47
+   },
+   "lockup_fallbacks": {
+    "11933": {
+     "length": 30,
+     "endCode": 0,
+     "endTurn": -0.3
+    },
+    "11934": {
+     "length": 30,
+     "endCode": 0,
+     "endTurn": -178.6
+    }
+   }
+  },
+  "turnout_11935": {
+   "files": [
+    11935,
+    11936
+   ],
+   "placement": {
+    "translation_m": [
+     0.002,
+     0.0,
+     0.297
+    ],
+    "yaw_deg": 3.2,
+    "basis": "start/end compromise, lambda 0.5",
+    "status": "hypothesis"
+   },
+   "starts_from": {
+    "hold": "back",
+    "swapped": false,
+    "cost_cm": 2.38,
+    "actor_file_cm": 1.11,
+    "receiver_file_cm": 1.27,
+    "meaning": "actor file plays back.actor, receiver file plays back.receiver"
+   },
+   "ends_in": {
+    "hold": "front",
+    "swapped": true,
+    "cost_cm": 2.13,
+    "actor_file_cm": 1.01,
+    "receiver_file_cm": 1.12,
+    "meaning": "actor file plays front.receiver, receiver file plays front.actor"
+   },
+   "start_seam_cm": {
+    "actor_file_cm": 2.99,
+    "receiver_file_cm": 2.91
+   },
+   "start_seam_alt_roles_cm": {
+    "loop_frame": 12,
+    "actor_file_cm": 38.01,
+    "receiver_file_cm": 37.95
+   },
+   "end_seam_cm": {
+    "actor_file_seam_cm": 2.94,
+    "receiver_file_seam_cm": 3.1
+   },
+   "lockup_fallbacks": {
+    "11935": {
+     "length": 26,
+     "endCode": 0,
+     "endTurn": 0.5
+    },
+    "11936": {
+     "length": 26,
+     "endCode": 0,
+     "endTurn": -179.9
+    }
+   }
+  }
+ },
+ "identity": {
+  "11929": {
+   "path": "shared/grappling/lock-up/lock-up-actor-kind-5.glb",
+   "name": "Lock-up, actor, kind 5",
+   "played_half_frames": 20,
+   "bytes": 92168,
+   "sha1": "9e9fc9a04c469b2b94570af81513884ac09bfb81",
+   "catalog_id": "lock-up-actor-kind-5",
+   "catalog_name": "Lock-up, actor, kind 5",
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "11930": {
+   "path": "shared/grappling/lock-up/lock-up-target-kind-5.glb",
+   "name": "Lock-up, target, kind 5",
+   "played_half_frames": 20,
+   "bytes": 92168,
+   "sha1": "c207f33289a0da00cdd078cd1fe88474cd6a32fb",
+   "catalog_id": "lock-up-target-kind-5",
+   "catalog_name": "Lock-up, target, kind 5",
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "11931": {
+   "path": "shared/ground/getting-up/getting-up-11931.glb",
+   "name": "Getting up",
+   "played_half_frames": 80,
+   "bytes": 115692,
+   "sha1": "0b66612b79805b2acb258fb2631df2dd84545ae2",
+   "catalog_id": "getting-up-11931",
+   "catalog_name": "Getting up",
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "11932": {
+   "path": "shared/ground/getting-up/getting-up-11932.glb",
+   "name": "Getting up",
+   "played_half_frames": 10,
+   "bytes": 88228,
+   "sha1": "f8ca727b77213d6914492e9e7619b6960e2d0e08",
+   "catalog_id": "getting-up-11932",
+   "catalog_name": "Getting up",
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "11933": {
+   "path": "shared/grappling/lock-up/lock-up-actor-kind-13.glb",
+   "name": "Lock-up, actor, kind 13",
+   "played_half_frames": 30,
+   "bytes": 96072,
+   "sha1": "cb8cf45f7146855e365c7fae149cb043c746d5ba",
+   "catalog_id": "lock-up-actor-kind-13",
+   "catalog_name": "Lock-up, actor, kind 13",
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "11934": {
+   "path": "shared/grappling/lock-up/lock-up-target-kind-13.glb",
+   "name": "Lock-up, target, kind 13",
+   "played_half_frames": 30,
+   "bytes": 96076,
+   "sha1": "f399e0f23e58973563cdb2de8f32aeed55f64774",
+   "catalog_id": "lock-up-target-kind-13",
+   "catalog_name": "Lock-up, target, kind 13",
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "11935": {
+   "path": "unidentified/unnamed/unnamed-11935.glb",
+   "name": "Unnamed 11935",
+   "played_half_frames": 26,
+   "bytes": 94500,
+   "sha1": "f0baf307987b9e9078bf48b2123d50b9695115da",
+   "catalog_id": null,
+   "catalog_name": null,
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "11936": {
+   "path": "unidentified/unnamed/unnamed-11936.glb",
+   "name": "Unnamed 11936",
+   "played_half_frames": 26,
+   "bytes": 94500,
+   "sha1": "df9b9d26acdb021cd1560c4ca944b45102247dc8",
+   "catalog_id": null,
+   "catalog_name": null,
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "11937": {
+   "path": "shared/grappling/lock-up/lock-up-actor-kind-6.glb",
+   "name": "Lock-up, actor, kind 6",
+   "played_half_frames": 20,
+   "bytes": 92168,
+   "sha1": "139f13b43e4cd712b3950d0201d71dd903925b73",
+   "catalog_id": "lock-up-actor-kind-6",
+   "catalog_name": "Lock-up, actor, kind 6",
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "11938": {
+   "path": "shared/grappling/lock-up/lock-up-target-kind-6.glb",
+   "name": "Lock-up, target, kind 6",
+   "played_half_frames": 20,
+   "bytes": 92168,
+   "sha1": "e1796311d44f39dc09dc0a105a77f5c089d0292c",
+   "catalog_id": "lock-up-target-kind-6",
+   "catalog_name": "Lock-up, target, kind 6",
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "11939": {
+   "path": "shared/grappling/lock-up/lock-up-11939.glb",
+   "name": "Lock-up",
+   "played_half_frames": 20,
+   "bytes": 92144,
+   "sha1": "50dec2ab019855afecf6a8206698d59869cb5a98",
+   "catalog_id": "lock-up-11939",
+   "catalog_name": "Lock-up",
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "11940": {
+   "path": "shared/grappling/lock-up/lock-up-11940.glb",
+   "name": "Lock-up",
+   "played_half_frames": 20,
+   "bytes": 92144,
+   "sha1": "6bf06c5ae9c5f600c9547ac1627d258f5e6b9dc0",
+   "catalog_id": "lock-up-11940",
+   "catalog_name": "Lock-up",
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "11941": {
+   "path": "unidentified/unnamed/unnamed-11941.glb",
+   "name": "Unnamed 11941",
+   "played_half_frames": 36,
+   "bytes": 98420,
+   "sha1": "172cac5dc8b2a871790dd42906353b1f0fb8e622",
+   "catalog_id": null,
+   "catalog_name": null,
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "11942": {
+   "path": "unidentified/unnamed/unnamed-11942.glb",
+   "name": "Unnamed 11942",
+   "played_half_frames": 36,
+   "bytes": 98420,
+   "sha1": "23ed2e21eae568e58e193ab30db0dc5f7b993381",
+   "catalog_id": null,
+   "catalog_name": null,
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "11943": {
+   "path": "unidentified/unnamed/unnamed-11943.glb",
+   "name": "Unnamed 11943",
+   "played_half_frames": 36,
+   "bytes": 98420,
+   "sha1": "007df2fad1402c657958c04cf7c8cc59fa3b2a96",
+   "catalog_id": null,
+   "catalog_name": null,
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "11944": {
+   "path": "unidentified/unnamed/unnamed-11944.glb",
+   "name": "Unnamed 11944",
+   "played_half_frames": 36,
+   "bytes": 98420,
+   "sha1": "72952b6d03bca87b011fa5b397a571fde86aad36",
+   "catalog_id": null,
+   "catalog_name": null,
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "12437": {
+   "path": "unidentified/unnamed/unnamed-12437.glb",
+   "name": "Unnamed 12437",
+   "played_half_frames": 19,
+   "bytes": 91756,
+   "sha1": "b9355a79fef251de3acaf6b07495cc9051f79082",
+   "catalog_id": null,
+   "catalog_name": null,
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "12438": {
+   "path": "shared/grappling/lock-up/lock-up-12438.glb",
+   "name": "Lock-up",
+   "played_half_frames": 30,
+   "bytes": 96048,
+   "sha1": "c4ac8cda8f84632c80b38143a73358e6e99458b7",
+   "catalog_id": "lock-up-12438",
+   "catalog_name": "Lock-up",
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  },
+  "12439": {
+   "path": "unidentified/unnamed/unnamed-12439.glb",
+   "name": "Unnamed 12439",
+   "played_half_frames": 30,
+   "bytes": 96052,
+   "sha1": "31f5f96e997afcf8c27785e3c21665b76ea7788d",
+   "catalog_id": null,
+   "catalog_name": null,
+   "catalog_placement": null,
+   "in_file_map": false,
+   "file_map_clip": null
+  }
+ },
+ "duplicates": {
+  "11929": {
+   "joint_identical": [],
+   "near_identical_cm": [
+    [
+     11940,
+     0.779
+    ],
+    [
+     11938,
+     0.779
+    ]
+   ]
+  },
+  "11930": {
+   "joint_identical": [],
+   "near_identical_cm": [
+    [
+     11939,
+     0.388
+    ],
+    [
+     11937,
+     0.388
+    ]
+   ]
+  },
+  "11933": {
+   "joint_identical": [],
+   "near_identical_cm": []
+  },
+  "11934": {
+   "joint_identical": [],
+   "near_identical_cm": []
+  },
+  "11935": {
+   "joint_identical": [],
+   "near_identical_cm": []
+  },
+  "11936": {
+   "joint_identical": [],
+   "near_identical_cm": []
+  },
+  "11937": {
+   "joint_identical": [
+    11939
+   ],
+   "near_identical_cm": [
+    [
+     11930,
+     0.388
+    ]
+   ]
+  },
+  "11938": {
+   "joint_identical": [
+    11940
+   ],
+   "near_identical_cm": [
+    [
+     11929,
+     0.779
+    ]
+   ]
+  },
+  "11939": {
+   "joint_identical": [
+    11937
+   ],
+   "near_identical_cm": [
+    [
+     11930,
+     0.388
+    ]
+   ]
+  },
+  "11940": {
+   "joint_identical": [
+    11938
+   ],
+   "near_identical_cm": [
+    [
+     11929,
+     0.779
+    ]
+   ]
+  }
+ },
+ "reference_tables": {
+  "mentions": {
+   "11930": {
+    "nm-master-moves.csv column master_id": 1,
+    "nm-master-moves.csv column family_base": 2,
+    "nm-resolved-movesets.csv column master_id": 24
+   },
+   "11931": {
+    "nm-master-moves.csv column master_id": 1,
+    "nm-resolved-movesets.csv column master_id": 24
+   },
+   "11940": {
+    "nm-master-moves.csv column master_id": 1,
+    "nm-master-moves.csv column family_base": 2,
+    "nm-resolved-movesets.csv column master_id": 100
+   },
+   "11941": {
+    "nm-master-moves.csv column master_id": 1,
+    "nm-resolved-movesets.csv column master_id": 100
+   }
+  },
+  "engine_animation_rows": []
+ },
+ "holds": {
+  "front": {
+   "actor": 11905,
+   "receiver": 11906,
+   "t": [
+    0.0,
+    0.0,
+    0.74
+   ],
+   "yaw": 180.0,
+   "label": "front lock-up 81/82",
+   "pelvis_spacing_cm": 74.0,
+   "loop_closure_cm": [
+    0.97,
+    0.68
+   ]
+  },
+  "back": {
+   "actor": 11909,
+   "receiver": 11910,
+   "t": [
+    0.0,
+    0.0,
+    0.7
+   ],
+   "yaw": 0.0,
+   "label": "back lock-up 81/82",
+   "pelvis_spacing_cm": 41.0,
+   "loop_closure_cm": [
+    1.37,
+    1.28
+   ]
+  },
+  "front_corner": {
+   "actor": 11913,
+   "receiver": 11914,
+   "t": [
+    0.0,
+    0.0,
+    0.7
+   ],
+   "yaw": 180.0,
+   "label": "front corner lock-up (receiver 23/24)",
+   "pelvis_spacing_cm": 74.0,
+   "loop_closure_cm": [
+    0.59,
+    0.33
+   ]
+  },
+  "back_corner": {
+   "actor": 11917,
+   "receiver": 11918,
+   "t": [
+    0.0,
+    0.0,
+    0.38
+   ],
+   "yaw": 0.0,
+   "label": "back corner lock-up (receiver 24)",
+   "pelvis_spacing_cm": 38.0,
+   "loop_closure_cm": [
+    0.37,
+    0.6
+   ]
+  }
+ },
+ "floor_baseline_cm": {
+  "11905": {
+   "lowest_vertex_cm_min": -0.79,
+   "lowest_vertex_cm_max": 0.58
+  },
+  "11906": {
+   "lowest_vertex_cm_min": -1.27,
+   "lowest_vertex_cm_max": 0.36
+  },
+  "11909": {
+   "lowest_vertex_cm_min": -0.86,
+   "lowest_vertex_cm_max": 0.37
+  },
+  "11910": {
+   "lowest_vertex_cm_min": -1.68,
+   "lowest_vertex_cm_max": 0.15
+  },
+  "11913": {
+   "lowest_vertex_cm_min": -0.97,
+   "lowest_vertex_cm_max": 0.77
+  },
+  "11914": {
+   "lowest_vertex_cm_min": -0.91,
+   "lowest_vertex_cm_max": -0.06
+  },
+  "11917": {
+   "lowest_vertex_cm_min": -0.45,
+   "lowest_vertex_cm_max": 0.23
+  },
+  "11918": {
+   "lowest_vertex_cm_min": -0.42,
+   "lowest_vertex_cm_max": 0.09
+  },
+  "12519": {
+   "lowest_vertex_cm_min": -0.21,
+   "lowest_vertex_cm_max": -0.21
+  },
+  "12556": {
+   "lowest_vertex_cm_min": -0.93,
+   "lowest_vertex_cm_max": 0.29
+  },
+  "11737": {
+   "lowest_vertex_cm_min": -0.99,
+   "lowest_vertex_cm_max": 0.03
+  }
+ },
+ "pairs": {
+  "kind5": {
+   "pair": {
+    "pelvis_spacing_cm": {
+     "start": 70.7,
+     "min": 40.5,
+     "max": 70.7,
+     "end": 41.9
+    },
+    "closest_joints_cm_min": 2.6,
+    "midpoint_drift_m": [
+     -0.1,
+     0.475
+    ],
+    "midpoint_drift_xz_m": 0.485
+   },
+   "actor_file": 11929,
+   "receiver_file": 11930,
+   "paths": [
+    "shared/grappling/lock-up/lock-up-actor-kind-5.glb",
+    "shared/grappling/lock-up/lock-up-target-kind-5.glb"
+   ],
+   "samples": [
+    21,
+    21
+   ],
+   "played_half_frames": [
+    20,
+    20
+   ],
+   "duration_s": [
+    0.67,
+    0.67
+   ],
+   "halves": {
+    "actor_file": {
+     "start_top": [
+      {
+       "ref": "stance_12519",
+       "file": 12519,
+       "cm": 0.0,
+       "yaw": 0.0,
+       "best_loop_frame": 0,
+       "best_cm": 0.0,
+       "best_yaw": 0.0
+      },
+      {
+       "ref": "countering_grab_11858",
+       "file": 11858,
+       "cm": 2.46,
+       "yaw": -2.7,
+       "best_loop_frame": 16,
+       "best_cm": 1.44,
+       "best_yaw": -0.8
+      },
+      {
+       "ref": "grab_weak_contact_11892",
+       "file": 11892,
+       "cm": 11.88,
+       "yaw": -1.6,
+       "best_loop_frame": 1,
+       "best_cm": 10.23,
+       "best_yaw": -1.9
+      },
+      {
+       "ref": "front.receiver",
+       "file": 11906,
+       "cm": 10.83,
+       "yaw": -5.7,
+       "best_loop_frame": 22,
+       "best_cm": 10.56,
+       "best_yaw": -11.0
+      },
+      {
+       "ref": "grab_strong_contact_11893",
+       "file": 11893,
+       "cm": 11.94,
+       "yaw": -0.7,
+       "best_loop_frame": 1,
+       "best_cm": 11.06,
+       "best_yaw": -3.8
+      },
+      {
+       "ref": "grab_countered_11859",
+       "file": 11859,
+       "cm": 11.61,
+       "yaw": -2.7,
+       "best_loop_frame": 1,
+       "best_cm": 11.53,
+       "best_yaw": -6.7
+      }
+     ],
+     "end_top": [
+      {
+       "ref": "back.actor",
+       "file": 11909,
+       "cm": 1.05,
+       "yaw": 109.5,
+       "best_loop_frame": 30,
+       "best_cm": 0.67,
+       "best_yaw": 111.4
+      },
+      {
+       "ref": "back_corner.actor",
+       "file": 11917,
+       "cm": 6.94,
+       "yaw": 117.5,
+       "best_loop_frame": 0,
+       "best_cm": 6.94,
+       "best_yaw": 117.5
+      },
+      {
+       "ref": "back_corner.receiver",
+       "file": 11918,
+       "cm": 13.72,
+       "yaw": 123.8,
+       "best_loop_frame": 9,
+       "best_cm": 12.13,
+       "best_yaw": 122.9
+      },
+      {
+       "ref": "dazed_12556",
+       "file": 12556,
+       "cm": 14.57,
+       "yaw": 109.9,
+       "best_loop_frame": 49,
+       "best_cm": 13.1,
+       "best_yaw": 94.8
+      }
+     ],
+     "facing_deg": {
+      "start": -46.2,
+      "end": 90.7,
+      "net_rotation": 136.8
+     },
+     "pelvis_travel_m": [
+      -0.22,
+      -0.12,
+      0.89
+     ],
+     "pelvis_travel_xz_m": 0.917,
+     "pelvis_path_xz_m": 1.005,
+     "pelvis_y_m": [
+      0.9,
+      0.78,
+      0.78
+     ],
+     "loop_closure_cm": 48.94
+    },
+    "receiver_file": {
+     "start_top": [
+      {
+       "ref": "front.actor",
+       "file": 11905,
+       "cm": 1.52,
+       "yaw": 0.8,
+       "best_loop_frame": 30,
+       "best_cm": 1.13,
+       "best_yaw": 0.4
+      },
+      {
+       "ref": "grab_countered_11859",
+       "file": 11859,
+       "cm": 2.42,
+       "yaw": -0.8,
+       "best_loop_frame": 0,
+       "best_cm": 2.42,
+       "best_yaw": -0.8
+      },
+      {
+       "ref": "front_corner.actor",
+       "file": 11913,
+       "cm": 3.46,
+       "yaw": -2.5,
+       "best_loop_frame": 29,
+       "best_cm": 3.11,
+       "best_yaw": -2.4
+      },
+      {
+       "ref": "grab_strong_contact_11893",
+       "file": 11893,
+       "cm": 3.76,
+       "yaw": 1.1,
+       "best_loop_frame": 0,
+       "best_cm": 3.76,
+       "best_yaw": 1.1
+      },
+      {
+       "ref": "grab_weak_contact_11892",
+       "file": 11892,
+       "cm": 4.21,
+       "yaw": -0.4,
+       "best_loop_frame": 1,
+       "best_cm": 3.81,
+       "best_yaw": -0.5
+      },
+      {
+       "ref": "front.receiver",
+       "file": 11906,
+       "cm": 7.63,
+       "yaw": -3.9,
+       "best_loop_frame": 28,
+       "best_cm": 7.57,
+       "best_yaw": -4.6
+      }
+     ],
+     "end_top": [
+      {
+       "ref": "back.receiver",
+       "file": 11910,
+       "cm": 1.7,
+       "yaw": -70.5,
+       "best_loop_frame": 29,
+       "best_cm": 1.32,
+       "best_yaw": -68.7
+      },
+      {
+       "ref": "back.actor",
+       "file": 11909,
+       "cm": 14.91,
+       "yaw": -68.0,
+       "best_loop_frame": 24,
+       "best_cm": 14.07,
+       "best_yaw": -61.0
+      },
+      {
+       "ref": "dazed_12556",
+       "file": 12556,
+       "cm": 14.19,
+       "yaw": -67.6,
+       "best_loop_frame": 52,
+       "best_cm": 14.16,
+       "best_yaw": -72.6
+      },
+      {
+       "ref": "back_corner.actor",
+       "file": 11917,
+       "cm": 17.44,
+       "yaw": -58.9,
+       "best_loop_frame": 22,
+       "best_cm": 17.34,
+       "best_yaw": -58.2
+      }
+     ],
+     "facing_deg": {
+      "start": -22.6,
+      "end": -73.6,
+      "net_rotation": -50.9
+     },
+     "pelvis_travel_m": [
+      -0.02,
+      -0.07,
+      -0.06
+     ],
+     "pelvis_travel_xz_m": 0.063,
+     "pelvis_path_xz_m": 0.082,
+     "pelvis_y_m": [
+      0.88,
+      0.81,
+      0.81
+     ],
+     "loop_closure_cm": 35.01
+    }
+   },
+   "start_roles": {
+    "hold": "front",
+    "swapped": true,
+    "cost_cm": 11.69,
+    "actor_file_cm": 10.56,
+    "receiver_file_cm": 1.13,
+    "meaning": "actor file plays front.receiver, receiver file plays front.actor"
+   },
+   "end_roles": {
+    "hold": "back",
+    "swapped": false,
+    "cost_cm": 1.99,
+    "actor_file_cm": 0.67,
+    "receiver_file_cm": 1.32,
+    "meaning": "actor file plays back.actor, receiver file plays back.receiver"
+   },
+   "placement_from_start": {
+    "t_m": [
+     -0.061,
+     0.0,
+     0.694
+    ],
+    "yaw_deg": 172.2,
+    "actor_file_residual_cm": 10.76,
+    "receiver_file_residual_cm": 1.53,
+    "actor_file_to_hold": {
+     "yaw_deg": -173.0,
+     "t_m": [
+      0.024,
+      0.0,
+      0.695
+     ]
+    }
+   },
+   "placement_from_end": {
+    "t_m": [
+     0.154,
+     0.0,
+     0.69
+    ],
+    "yaw_deg": -179.5,
+    "actor_file_residual_cm": 0.85,
+    "receiver_file_residual_cm": 1.99,
+    "actor_file_to_hold": {
+     "yaw_deg": -110.4,
+     "t_m": [
+      0.766,
+      0.0,
+      0.515
+     ]
+    }
+   },
+   "end_turns_deg": {
+    "actor_file": {
+     "next": "back.actor",
+     "fit_cm": 1.05,
+     "end_turn": 109.5,
+     "vs_stance_12519": {
+      "fit_cm": 16.25,
+      "end_turn": 126.2
+     }
+    },
+    "receiver_file": {
+     "next": "back.receiver",
+     "fit_cm": 1.7,
+     "end_turn": -70.5,
+     "vs_stance_12519": {
+      "fit_cm": 20.55,
+      "end_turn": -47.3
+     }
+    }
+   },
+   "start_seam_at_end_placement": {
+    "loop_frames": 31,
+    "frame0": {
+     "actor_file_cm": 13.07,
+     "receiver_file_cm": 6.14
+    },
+    "best": {
+     "loop_frame": 0,
+     "actor_file_cm": 13.07,
+     "receiver_file_cm": 6.14
+    },
+    "worst": {
+     "loop_frame": 14,
+     "actor_file_cm": 16.57,
+     "receiver_file_cm": 11.18
+    }
+   },
+   "end_seam": {
+    "pair_fit": {
+     "hold_yaw_in_actor_file_frame": 110.4,
+     "hold_origin_in_actor_file_frame_m": [
+      -0.216,
+      0.0,
+      0.898
+     ],
+     "actor_file_seam_cm": 0.85,
+     "receiver_file_seam_cm": 1.99,
+     "actor_file_pelvis_jump_cm": 0.87,
+     "receiver_file_pelvis_jump_cm": 0.82
+    },
+    "actor_anchored": {
+     "new_hold_actor": "actor file",
+     "new_actor_seam_cm": 0.85,
+     "new_receiver_seam_cm": 1.99,
+     "new_receiver_pelvis_jump_cm": 0.8,
+     "new_receiver_yaw_change_deg": -0.0
+    }
+   },
+   "end_seam_at_start_placement": {
+    "pair_fit": {
+     "hold_yaw_in_actor_file_frame": 110.5,
+     "hold_origin_in_actor_file_frame_m": [
+      -0.324,
+      0.0,
+      0.917
+     ],
+     "actor_file_seam_cm": 10.98,
+     "receiver_file_seam_cm": 11.28,
+     "actor_file_pelvis_jump_cm": 10.73,
+     "receiver_file_pelvis_jump_cm": 11.1
+    },
+    "actor_anchored": {
+     "new_hold_actor": "actor file",
+     "new_actor_seam_cm": 0.85,
+     "new_receiver_seam_cm": 22.09,
+     "new_receiver_pelvis_jump_cm": 21.77,
+     "new_receiver_yaw_change_deg": 8.3
+    }
+   },
+   "start_seam_alt_roles": {
+    "loop_frames": 31,
+    "frame0": {
+     "actor_file_cm": 12.98,
+     "receiver_file_cm": 10.74
+    },
+    "best": {
+     "loop_frame": 0,
+     "actor_file_cm": 12.98,
+     "receiver_file_cm": 10.74
+    },
+    "worst": {
+     "loop_frame": 14,
+     "actor_file_cm": 15.0,
+     "receiver_file_cm": 15.65
+    }
+   },
+   "placement_scan": [
+    {
+     "lambda": 0.0,
+     "t_m": [
+      -0.061,
+      0.0,
+      0.694
+     ],
+     "yaw_deg": 172.2,
+     "start_cm": [
+      10.76,
+      1.18
+     ],
+     "end_cm": [
+      10.98,
+      11.28
+     ],
+     "worst_cm": 11.28
+    },
+    {
+     "lambda": 0.05,
+     "t_m": [
+      -0.05,
+      0.0,
+      0.694
+     ],
+     "yaw_deg": 172.6,
+     "start_cm": [
+      10.76,
+      1.3
+     ],
+     "end_cm": [
+      10.43,
+      10.73
+     ],
+     "worst_cm": 10.76
+    },
+    {
+     "lambda": 0.1,
+     "t_m": [
+      -0.039,
+      0.0,
+      0.694
+     ],
+     "yaw_deg": 173.0,
+     "start_cm": [
+      10.77,
+      1.47
+     ],
+     "end_cm": [
+      9.88,
+      10.17
+     ],
+     "worst_cm": 10.77
+    },
+    {
+     "lambda": 0.15,
+     "t_m": [
+      -0.029,
+      0.0,
+      0.693
+     ],
+     "yaw_deg": 173.4,
+     "start_cm": [
+      10.8,
+      1.67
+     ],
+     "end_cm": [
+      9.33,
+      9.62
+     ],
+     "worst_cm": 10.8
+    },
+    {
+     "lambda": 0.2,
+     "t_m": [
+      -0.018,
+      0.0,
+      0.693
+     ],
+     "yaw_deg": 173.9,
+     "start_cm": [
+      10.85,
+      1.89
+     ],
+     "end_cm": [
+      8.78,
+      9.07
+     ],
+     "worst_cm": 10.85
+    },
+    {
+     "lambda": 0.25,
+     "t_m": [
+      -0.007,
+      0.0,
+      0.693
+     ],
+     "yaw_deg": 174.3,
+     "start_cm": [
+      10.91,
+      2.12
+     ],
+     "end_cm": [
+      8.23,
+      8.53
+     ],
+     "worst_cm": 10.91
+    },
+    {
+     "lambda": 0.3,
+     "t_m": [
+      0.004,
+      0.0,
+      0.693
+     ],
+     "yaw_deg": 174.7,
+     "start_cm": [
+      10.99,
+      2.36
+     ],
+     "end_cm": [
+      7.68,
+      7.98
+     ],
+     "worst_cm": 10.99
+    },
+    {
+     "lambda": 0.35,
+     "t_m": [
+      0.014,
+      0.0,
+      0.693
+     ],
+     "yaw_deg": 175.1,
+     "start_cm": [
+      11.08,
+      2.61
+     ],
+     "end_cm": [
+      7.14,
+      7.44
+     ],
+     "worst_cm": 11.08
+    },
+    {
+     "lambda": 0.4,
+     "t_m": [
+      0.025,
+      0.0,
+      0.692
+     ],
+     "yaw_deg": 175.5,
+     "start_cm": [
+      11.14,
+      2.89
+     ],
+     "end_cm": [
+      6.59,
+      6.9
+     ],
+     "worst_cm": 11.14
+    },
+    {
+     "lambda": 0.45,
+     "t_m": [
+      0.036,
+      0.0,
+      0.692
+     ],
+     "yaw_deg": 175.9,
+     "start_cm": [
+      11.25,
+      3.13
+     ],
+     "end_cm": [
+      6.05,
+      6.36
+     ],
+     "worst_cm": 11.25
+    },
+    {
+     "lambda": 0.5,
+     "t_m": [
+      0.046,
+      0.0,
+      0.692
+     ],
+     "yaw_deg": 176.3,
+     "start_cm": [
+      11.37,
+      3.39
+     ],
+     "end_cm": [
+      5.5,
+      5.84
+     ],
+     "worst_cm": 11.37
+    },
+    {
+     "lambda": 0.55,
+     "t_m": [
+      0.057,
+      0.0,
+      0.692
+     ],
+     "yaw_deg": 176.8,
+     "start_cm": [
+      11.51,
+      3.65
+     ],
+     "end_cm": [
+      4.96,
+      5.31
+     ],
+     "worst_cm": 11.51
+    },
+    {
+     "lambda": 0.6,
+     "t_m": [
+      0.068,
+      0.0,
+      0.692
+     ],
+     "yaw_deg": 177.2,
+     "start_cm": [
+      11.65,
+      3.91
+     ],
+     "end_cm": [
+      4.42,
+      4.81
+     ],
+     "worst_cm": 11.65
+    },
+    {
+     "lambda": 0.65,
+     "t_m": [
+      0.079,
+      0.0,
+      0.691
+     ],
+     "yaw_deg": 177.6,
+     "start_cm": [
+      11.8,
+      4.18
+     ],
+     "end_cm": [
+      3.88,
+      4.32
+     ],
+     "worst_cm": 11.8
+    },
+    {
+     "lambda": 0.7,
+     "t_m": [
+      0.09,
+      0.0,
+      0.691
+     ],
+     "yaw_deg": 178.0,
+     "start_cm": [
+      11.96,
+      4.45
+     ],
+     "end_cm": [
+      3.34,
+      3.85
+     ],
+     "worst_cm": 11.96
+    },
+    {
+     "lambda": 0.75,
+     "t_m": [
+      0.1,
+      0.0,
+      0.691
+     ],
+     "yaw_deg": 178.4,
+     "start_cm": [
+      12.13,
+      4.72
+     ],
+     "end_cm": [
+      2.81,
+      3.4
+     ],
+     "worst_cm": 12.13
+    },
+    {
+     "lambda": 0.8,
+     "t_m": [
+      0.111,
+      0.0,
+      0.691
+     ],
+     "yaw_deg": 178.8,
+     "start_cm": [
+      12.31,
+      5.0
+     ],
+     "end_cm": [
+      2.29,
+      2.99
+     ],
+     "worst_cm": 12.31
+    },
+    {
+     "lambda": 0.85,
+     "t_m": [
+      0.122,
+      0.0,
+      0.691
+     ],
+     "yaw_deg": 179.3,
+     "start_cm": [
+      12.49,
+      5.28
+     ],
+     "end_cm": [
+      1.77,
+      2.62
+     ],
+     "worst_cm": 12.49
+    },
+    {
+     "lambda": 0.9,
+     "t_m": [
+      0.133,
+      0.0,
+      0.69
+     ],
+     "yaw_deg": 179.7,
+     "start_cm": [
+      12.67,
+      5.56
+     ],
+     "end_cm": [
+      1.28,
+      2.31
+     ],
+     "worst_cm": 12.67
+    },
+    {
+     "lambda": 0.95,
+     "t_m": [
+      0.143,
+      0.0,
+      0.69
+     ],
+     "yaw_deg": 180.1,
+     "start_cm": [
+      12.87,
+      5.85
+     ],
+     "end_cm": [
+      0.94,
+      2.09
+     ],
+     "worst_cm": 12.87
+    },
+    {
+     "lambda": 1.0,
+     "t_m": [
+      0.154,
+      0.0,
+      0.69
+     ],
+     "yaw_deg": 180.5,
+     "start_cm": [
+      13.07,
+      6.14
+     ],
+     "end_cm": [
+      0.85,
+      1.99
+     ],
+     "worst_cm": 13.07
+    }
+   ],
+   "placement_compromise": {
+    "lambda": 0.05,
+    "t_m": [
+     -0.05,
+     0.0,
+     0.694
+    ],
+    "yaw_deg": 172.6,
+    "start_cm": [
+     10.76,
+     1.3
+    ],
+    "end_cm": [
+     10.43,
+     10.73
+    ],
+    "worst_cm": 10.76
+   },
+   "clearance": {
+    "floor": {
+     "actor_file": {
+      "lowest_vertex_cm_min": -8.17,
+      "frame": 9,
+      "lowest_vertex_cm_max": 1.2
+     },
+     "receiver_file": {
+      "lowest_vertex_cm_min": -4.27,
+      "frame": 10,
+      "lowest_vertex_cm_max": 0.54
+     }
+    },
+    "reach_from_start_midpoint_m": {
+     "max": 1.131
+    },
+    "starting_hold_reach_m": {
+     "max": 0.848
+    },
+    "extra_reach_beyond_hold_m": {
+     "max": 0.718,
+     "bearing_rel_actor_facing_deg": 1.2,
+     "by_bearing": {
+      "46": 0.21,
+      "68": 0.061,
+      "91": 0.077,
+      "113": 0.057,
+      "136": -0.048,
+      "158": -0.024,
+      "-178": 0.035,
+      "-156": -0.024,
+      "-133": -0.019,
+      "-111": -0.01,
+      "-88": -0.006,
+      "-66": 0.026,
+      "-43": 0.27,
+      "-21": 0.551,
+      "1": 0.718,
+      "23": 0.475
+     }
+    }
+   }
+  },
+  "kind6": {
+   "pair": {
+    "pelvis_spacing_cm": {
+     "start": 68.3,
+     "min": 40.4,
+     "max": 68.3,
+     "end": 41.5
+    },
+    "closest_joints_cm_min": 2.7,
+    "midpoint_drift_m": [
+     0.065,
+     -0.448
+    ],
+    "midpoint_drift_xz_m": 0.453
+   },
+   "actor_file": 11937,
+   "receiver_file": 11938,
+   "paths": [
+    "shared/grappling/lock-up/lock-up-actor-kind-6.glb",
+    "shared/grappling/lock-up/lock-up-target-kind-6.glb"
+   ],
+   "samples": [
+    21,
+    21
+   ],
+   "played_half_frames": [
+    20,
+    20
+   ],
+   "duration_s": [
+    0.67,
+    0.67
+   ],
+   "halves": {
+    "actor_file": {
+     "start_top": [
+      {
+       "ref": "front.actor",
+       "file": 11905,
+       "cm": 1.92,
+       "yaw": 0.8,
+       "best_loop_frame": 30,
+       "best_cm": 1.88,
+       "best_yaw": 0.4
+      },
+      {
+       "ref": "grab_countered_11859",
+       "file": 11859,
+       "cm": 2.61,
+       "yaw": -0.8,
+       "best_loop_frame": 0,
+       "best_cm": 2.61,
+       "best_yaw": -0.8
+      },
+      {
+       "ref": "grab_weak_contact_11892",
+       "file": 11892,
+       "cm": 4.18,
+       "yaw": -0.4,
+       "best_loop_frame": 1,
+       "best_cm": 3.29,
+       "best_yaw": -0.5
+      },
+      {
+       "ref": "front_corner.actor",
+       "file": 11913,
+       "cm": 3.52,
+       "yaw": -2.6,
+       "best_loop_frame": 30,
+       "best_cm": 3.45,
+       "best_yaw": -2.6
+      },
+      {
+       "ref": "grab_strong_contact_11893",
+       "file": 11893,
+       "cm": 4.23,
+       "yaw": 1.1,
+       "best_loop_frame": 1,
+       "best_cm": 4.04,
+       "best_yaw": -2.4
+      },
+      {
+       "ref": "front.receiver",
+       "file": 11906,
+       "cm": 7.59,
+       "yaw": -3.9,
+       "best_loop_frame": 28,
+       "best_cm": 7.57,
+       "best_yaw": -4.7
+      }
+     ],
+     "end_top": [
+      {
+       "ref": "back.receiver",
+       "file": 11910,
+       "cm": 2.04,
+       "yaw": -70.0,
+       "best_loop_frame": 29,
+       "best_cm": 1.64,
+       "best_yaw": -68.3
+      },
+      {
+       "ref": "back.actor",
+       "file": 11909,
+       "cm": 14.61,
+       "yaw": -67.3,
+       "best_loop_frame": 24,
+       "best_cm": 13.74,
+       "best_yaw": -60.3
+      },
+      {
+       "ref": "dazed_12556",
+       "file": 12556,
+       "cm": 14.07,
+       "yaw": -67.1,
+       "best_loop_frame": 52,
+       "best_cm": 14.0,
+       "best_yaw": -72.0
+      },
+      {
+       "ref": "back_corner.actor",
+       "file": 11917,
+       "cm": 17.19,
+       "yaw": -58.1,
+       "best_loop_frame": 22,
+       "best_cm": 17.08,
+       "best_yaw": -57.5
+      }
+     ],
+     "facing_deg": {
+      "start": -21.6,
+      "end": -73.0,
+      "net_rotation": -51.4
+     },
+     "pelvis_travel_m": [
+      -0.02,
+      -0.08,
+      -0.06
+     ],
+     "pelvis_travel_xz_m": 0.063,
+     "pelvis_path_xz_m": 0.082,
+     "pelvis_y_m": [
+      0.89,
+      0.81,
+      0.81
+     ],
+     "loop_closure_cm": 34.41
+    },
+    "receiver_file": {
+     "start_top": [
+      {
+       "ref": "stance_12519",
+       "file": 12519,
+       "cm": 1.41,
+       "yaw": 1.5,
+       "best_loop_frame": 0,
+       "best_cm": 1.41,
+       "best_yaw": 1.5
+      },
+      {
+       "ref": "countering_grab_11858",
+       "file": 11858,
+       "cm": 1.76,
+       "yaw": -1.1,
+       "best_loop_frame": 16,
+       "best_cm": 1.76,
+       "best_yaw": 0.8
+      },
+      {
+       "ref": "grab_weak_contact_11892",
+       "file": 11892,
+       "cm": 11.34,
+       "yaw": -0.1,
+       "best_loop_frame": 1,
+       "best_cm": 9.89,
+       "best_yaw": -0.4
+      },
+      {
+       "ref": "front.receiver",
+       "file": 11906,
+       "cm": 10.19,
+       "yaw": -4.2,
+       "best_loop_frame": 22,
+       "best_cm": 10.02,
+       "best_yaw": -9.5
+      },
+      {
+       "ref": "grab_strong_contact_11893",
+       "file": 11893,
+       "cm": 11.3,
+       "yaw": 0.8,
+       "best_loop_frame": 1,
+       "best_cm": 10.56,
+       "best_yaw": -2.4
+      },
+      {
+       "ref": "grab_countered_11859",
+       "file": 11859,
+       "cm": 11.04,
+       "yaw": -1.2,
+       "best_loop_frame": 1,
+       "best_cm": 11.01,
+       "best_yaw": -5.1
+      }
+     ],
+     "end_top": [
+      {
+       "ref": "back.actor",
+       "file": 11909,
+       "cm": 2.22,
+       "yaw": 104.0,
+       "best_loop_frame": 30,
+       "best_cm": 2.02,
+       "best_yaw": 105.8
+      },
+      {
+       "ref": "back_corner.actor",
+       "file": 11917,
+       "cm": 6.99,
+       "yaw": 112.0,
+       "best_loop_frame": 18,
+       "best_cm": 6.95,
+       "best_yaw": 112.1
+      },
+      {
+       "ref": "back_corner.receiver",
+       "file": 11918,
+       "cm": 13.47,
+       "yaw": 117.7,
+       "best_loop_frame": 9,
+       "best_cm": 11.57,
+       "best_yaw": 116.9
+      },
+      {
+       "ref": "dazed_12556",
+       "file": 12556,
+       "cm": 14.72,
+       "yaw": 104.0,
+       "best_loop_frame": 49,
+       "best_cm": 12.92,
+       "best_yaw": 88.6
+      }
+     ],
+     "facing_deg": {
+      "start": -41.6,
+      "end": 82.3,
+      "net_rotation": 123.9
+     },
+     "pelvis_travel_m": [
+      -0.22,
+      -0.1,
+      0.82
+     ],
+     "pelvis_travel_xz_m": 0.849,
+     "pelvis_path_xz_m": 0.935,
+     "pelvis_y_m": [
+      0.89,
+      0.79,
+      0.79
+     ],
+     "loop_closure_cm": 47.64
+    }
+   },
+   "start_roles": {
+    "hold": "front",
+    "swapped": false,
+    "cost_cm": 11.89,
+    "actor_file_cm": 1.88,
+    "receiver_file_cm": 10.02,
+    "meaning": "actor file plays front.actor, receiver file plays front.receiver"
+   },
+   "end_roles": {
+    "hold": "back",
+    "swapped": true,
+    "cost_cm": 3.66,
+    "actor_file_cm": 1.64,
+    "receiver_file_cm": 2.02,
+    "meaning": "actor file plays back.receiver, receiver file plays back.actor"
+   },
+   "placement_from_start": {
+    "t_m": [
+     0.029,
+     0.0,
+     0.704
+    ],
+    "yaw_deg": -174.2,
+    "actor_file_residual_cm": 2.25,
+    "receiver_file_residual_cm": 10.18,
+    "actor_file_to_hold": {
+     "yaw_deg": -0.9,
+     "t_m": [
+      0.001,
+      0.0,
+      0.001
+     ]
+    }
+   },
+   "placement_from_end": {
+    "t_m": [
+     0.224,
+     0.0,
+     0.656
+    ],
+    "yaw_deg": -175.2,
+    "actor_file_residual_cm": 2.41,
+    "receiver_file_residual_cm": 2.49,
+    "actor_file_to_hold": {
+     "yaw_deg": 70.1,
+     "t_m": [
+      0.062,
+      0.0,
+      0.42
+     ]
+    }
+   },
+   "end_turns_deg": {
+    "actor_file": {
+     "next": "back.receiver",
+     "fit_cm": 2.04,
+     "end_turn": -70.0,
+     "vs_stance_12519": {
+      "fit_cm": 20.24,
+      "end_turn": -46.7
+     }
+    },
+    "receiver_file": {
+     "next": "back.actor",
+     "fit_cm": 2.22,
+     "end_turn": 104.0,
+     "vs_stance_12519": {
+      "fit_cm": 15.07,
+      "end_turn": 120.8
+     }
+    }
+   },
+   "start_seam_at_end_placement": {
+    "loop_frames": 31,
+    "frame0": {
+     "actor_file_cm": 8.38,
+     "receiver_file_cm": 13.32
+    },
+    "best": {
+     "loop_frame": 0,
+     "actor_file_cm": 8.38,
+     "receiver_file_cm": 13.32
+    },
+    "worst": {
+     "loop_frame": 14,
+     "actor_file_cm": 12.03,
+     "receiver_file_cm": 16.33
+    }
+   },
+   "end_seam": {
+    "pair_fit": {
+     "hold_yaw_in_actor_file_frame": -70.1,
+     "hold_origin_in_actor_file_frame_m": [
+      0.374,
+      0.0,
+      -0.201
+     ],
+     "actor_file_seam_cm": 2.41,
+     "receiver_file_seam_cm": 2.49,
+     "actor_file_pelvis_jump_cm": 0.84,
+     "receiver_file_pelvis_jump_cm": 1.16
+    },
+    "actor_anchored": {
+     "new_hold_actor": "receiver file",
+     "new_actor_seam_cm": 2.49,
+     "new_receiver_seam_cm": 2.41,
+     "new_receiver_pelvis_jump_cm": 0.81,
+     "new_receiver_yaw_change_deg": -0.6
+    }
+   },
+   "end_seam_at_start_placement": {
+    "pair_fit": {
+     "hold_yaw_in_actor_file_frame": -68.2,
+     "hold_origin_in_actor_file_frame_m": [
+      0.265,
+      0.0,
+      -0.19
+     ],
+     "actor_file_seam_cm": 10.94,
+     "receiver_file_seam_cm": 10.95,
+     "actor_file_pelvis_jump_cm": 9.88,
+     "receiver_file_pelvis_jump_cm": 11.04
+    },
+    "actor_anchored": {
+     "new_hold_actor": "receiver file",
+     "new_actor_seam_cm": 2.49,
+     "new_receiver_seam_cm": 21.55,
+     "new_receiver_pelvis_jump_cm": 20.59,
+     "new_receiver_yaw_change_deg": 0.4
+    }
+   },
+   "start_seam_alt_roles": {
+    "loop_frames": 31,
+    "frame0": {
+     "actor_file_cm": 12.61,
+     "receiver_file_cm": 13.61
+    },
+    "best": {
+     "loop_frame": 0,
+     "actor_file_cm": 12.61,
+     "receiver_file_cm": 13.61
+    },
+    "worst": {
+     "loop_frame": 14,
+     "actor_file_cm": 17.57,
+     "receiver_file_cm": 15.24
+    }
+   },
+   "placement_scan": [
+    {
+     "lambda": 0.0,
+     "t_m": [
+      0.029,
+      0.0,
+      0.704
+     ],
+     "yaw_deg": -174.2,
+     "start_cm": [
+      1.96,
+      10.07
+     ],
+     "end_cm": [
+      10.94,
+      10.95
+     ],
+     "worst_cm": 10.95
+    },
+    {
+     "lambda": 0.05,
+     "t_m": [
+      0.039,
+      0.0,
+      0.702
+     ],
+     "yaw_deg": -174.2,
+     "start_cm": [
+      2.08,
+      10.08
+     ],
+     "end_cm": [
+      10.42,
+      10.43
+     ],
+     "worst_cm": 10.43
+    },
+    {
+     "lambda": 0.1,
+     "t_m": [
+      0.049,
+      0.0,
+      0.699
+     ],
+     "yaw_deg": -174.3,
+     "start_cm": [
+      2.16,
+      10.21
+     ],
+     "end_cm": [
+      9.9,
+      9.91
+     ],
+     "worst_cm": 10.21
+    },
+    {
+     "lambda": 0.15,
+     "t_m": [
+      0.058,
+      0.0,
+      0.697
+     ],
+     "yaw_deg": -174.3,
+     "start_cm": [
+      2.38,
+      10.25
+     ],
+     "end_cm": [
+      9.38,
+      9.39
+     ],
+     "worst_cm": 10.25
+    },
+    {
+     "lambda": 0.2,
+     "t_m": [
+      0.068,
+      0.0,
+      0.694
+     ],
+     "yaw_deg": -174.4,
+     "start_cm": [
+      2.64,
+      10.32
+     ],
+     "end_cm": [
+      8.86,
+      8.88
+     ],
+     "worst_cm": 10.32
+    },
+    {
+     "lambda": 0.25,
+     "t_m": [
+      0.078,
+      0.0,
+      0.692
+     ],
+     "yaw_deg": -174.4,
+     "start_cm": [
+      2.92,
+      10.41
+     ],
+     "end_cm": [
+      8.35,
+      8.36
+     ],
+     "worst_cm": 10.41
+    },
+    {
+     "lambda": 0.3,
+     "t_m": [
+      0.088,
+      0.0,
+      0.69
+     ],
+     "yaw_deg": -174.5,
+     "start_cm": [
+      3.24,
+      10.52
+     ],
+     "end_cm": [
+      7.84,
+      7.85
+     ],
+     "worst_cm": 10.52
+    },
+    {
+     "lambda": 0.35,
+     "t_m": [
+      0.097,
+      0.0,
+      0.687
+     ],
+     "yaw_deg": -174.5,
+     "start_cm": [
+      3.56,
+      10.66
+     ],
+     "end_cm": [
+      7.33,
+      7.34
+     ],
+     "worst_cm": 10.66
+    },
+    {
+     "lambda": 0.4,
+     "t_m": [
+      0.107,
+      0.0,
+      0.685
+     ],
+     "yaw_deg": -174.6,
+     "start_cm": [
+      3.9,
+      10.8
+     ],
+     "end_cm": [
+      6.82,
+      6.84
+     ],
+     "worst_cm": 10.8
+    },
+    {
+     "lambda": 0.45,
+     "t_m": [
+      0.117,
+      0.0,
+      0.682
+     ],
+     "yaw_deg": -174.6,
+     "start_cm": [
+      4.31,
+      10.9
+     ],
+     "end_cm": [
+      6.32,
+      6.34
+     ],
+     "worst_cm": 10.9
+    },
+    {
+     "lambda": 0.5,
+     "t_m": [
+      0.127,
+      0.0,
+      0.68
+     ],
+     "yaw_deg": -174.7,
+     "start_cm": [
+      4.65,
+      11.07
+     ],
+     "end_cm": [
+      5.83,
+      5.85
+     ],
+     "worst_cm": 11.07
+    },
+    {
+     "lambda": 0.55,
+     "t_m": [
+      0.136,
+      0.0,
+      0.678
+     ],
+     "yaw_deg": -174.8,
+     "start_cm": [
+      5.0,
+      11.25
+     ],
+     "end_cm": [
+      5.34,
+      5.36
+     ],
+     "worst_cm": 11.25
+    },
+    {
+     "lambda": 0.6,
+     "t_m": [
+      0.146,
+      0.0,
+      0.675
+     ],
+     "yaw_deg": -174.8,
+     "start_cm": [
+      5.36,
+      11.45
+     ],
+     "end_cm": [
+      4.87,
+      4.89
+     ],
+     "worst_cm": 11.45
+    },
+    {
+     "lambda": 0.65,
+     "t_m": [
+      0.156,
+      0.0,
+      0.673
+     ],
+     "yaw_deg": -174.8,
+     "start_cm": [
+      5.72,
+      11.65
+     ],
+     "end_cm": [
+      4.41,
+      4.43
+     ],
+     "worst_cm": 11.65
+    },
+    {
+     "lambda": 0.7,
+     "t_m": [
+      0.166,
+      0.0,
+      0.67
+     ],
+     "yaw_deg": -174.9,
+     "start_cm": [
+      6.09,
+      11.87
+     ],
+     "end_cm": [
+      3.97,
+      4.0
+     ],
+     "worst_cm": 11.87
+    },
+    {
+     "lambda": 0.75,
+     "t_m": [
+      0.175,
+      0.0,
+      0.668
+     ],
+     "yaw_deg": -174.9,
+     "start_cm": [
+      6.47,
+      12.09
+     ],
+     "end_cm": [
+      3.56,
+      3.6
+     ],
+     "worst_cm": 12.09
+    },
+    {
+     "lambda": 0.8,
+     "t_m": [
+      0.185,
+      0.0,
+      0.666
+     ],
+     "yaw_deg": -175.0,
+     "start_cm": [
+      6.84,
+      12.32
+     ],
+     "end_cm": [
+      3.19,
+      3.23
+     ],
+     "worst_cm": 12.32
+    },
+    {
+     "lambda": 0.85,
+     "t_m": [
+      0.195,
+      0.0,
+      0.663
+     ],
+     "yaw_deg": -175.0,
+     "start_cm": [
+      7.22,
+      12.56
+     ],
+     "end_cm": [
+      2.87,
+      2.91
+     ],
+     "worst_cm": 12.56
+    },
+    {
+     "lambda": 0.9,
+     "t_m": [
+      0.205,
+      0.0,
+      0.661
+     ],
+     "yaw_deg": -175.1,
+     "start_cm": [
+      7.61,
+      12.81
+     ],
+     "end_cm": [
+      2.61,
+      2.67
+     ],
+     "worst_cm": 12.81
+    },
+    {
+     "lambda": 0.95,
+     "t_m": [
+      0.214,
+      0.0,
+      0.658
+     ],
+     "yaw_deg": -175.1,
+     "start_cm": [
+      7.99,
+      13.06
+     ],
+     "end_cm": [
+      2.44,
+      2.52
+     ],
+     "worst_cm": 13.06
+    },
+    {
+     "lambda": 1.0,
+     "t_m": [
+      0.224,
+      0.0,
+      0.656
+     ],
+     "yaw_deg": -175.2,
+     "start_cm": [
+      8.38,
+      13.32
+     ],
+     "end_cm": [
+      2.41,
+      2.49
+     ],
+     "worst_cm": 13.32
+    }
+   ],
+   "placement_compromise": {
+    "lambda": 0.1,
+    "t_m": [
+     0.049,
+     0.0,
+     0.699
+    ],
+    "yaw_deg": -174.3,
+    "start_cm": [
+     2.16,
+     10.21
+    ],
+    "end_cm": [
+     9.9,
+     9.91
+    ],
+    "worst_cm": 10.21
+   },
+   "clearance": {
+    "floor": {
+     "actor_file": {
+      "lowest_vertex_cm_min": -4.27,
+      "frame": 10,
+      "lowest_vertex_cm_max": 0.54
+     },
+     "receiver_file": {
+      "lowest_vertex_cm_min": -8.17,
+      "frame": 9,
+      "lowest_vertex_cm_max": 1.2
+     }
+    },
+    "reach_from_start_midpoint_m": {
+     "max": 1.132
+    },
+    "starting_hold_reach_m": {
+     "max": 0.853
+    },
+    "extra_reach_beyond_hold_m": {
+     "max": 0.736,
+     "bearing_rel_actor_facing_deg": 156.6,
+     "by_bearing": {
+      "21": -0.02,
+      "44": -0.005,
+      "66": 0.007,
+      "89": 0.026,
+      "111": 0.228,
+      "134": 0.506,
+      "156": 0.736,
+      "179": 0.543,
+      "-158": 0.269,
+      "-135": 0.05,
+      "-113": 0.064,
+      "-90": 0.055,
+      "-68": -0.038,
+      "-45": -0.023,
+      "-23": 0.067,
+      "0": -0.034
+     }
+    }
+   }
+  },
+  "kind6_dup": {
+   "pair": {
+    "pelvis_spacing_cm": {
+     "start": 68.3,
+     "min": 40.4,
+     "max": 68.3,
+     "end": 41.5
+    },
+    "closest_joints_cm_min": 2.7,
+    "midpoint_drift_m": [
+     0.065,
+     -0.448
+    ],
+    "midpoint_drift_xz_m": 0.453
+   },
+   "actor_file": 11939,
+   "receiver_file": 11940,
+   "paths": [
+    "shared/grappling/lock-up/lock-up-11939.glb",
+    "shared/grappling/lock-up/lock-up-11940.glb"
+   ],
+   "samples": [
+    21,
+    21
+   ],
+   "played_half_frames": [
+    20,
+    20
+   ],
+   "duration_s": [
+    0.67,
+    0.67
+   ],
+   "halves": {
+    "actor_file": {
+     "start_top": [
+      {
+       "ref": "front.actor",
+       "file": 11905,
+       "cm": 1.92,
+       "yaw": 0.8,
+       "best_loop_frame": 30,
+       "best_cm": 1.88,
+       "best_yaw": 0.4
+      },
+      {
+       "ref": "grab_countered_11859",
+       "file": 11859,
+       "cm": 2.61,
+       "yaw": -0.8,
+       "best_loop_frame": 0,
+       "best_cm": 2.61,
+       "best_yaw": -0.8
+      },
+      {
+       "ref": "grab_weak_contact_11892",
+       "file": 11892,
+       "cm": 4.18,
+       "yaw": -0.4,
+       "best_loop_frame": 1,
+       "best_cm": 3.29,
+       "best_yaw": -0.5
+      },
+      {
+       "ref": "front_corner.actor",
+       "file": 11913,
+       "cm": 3.52,
+       "yaw": -2.6,
+       "best_loop_frame": 30,
+       "best_cm": 3.45,
+       "best_yaw": -2.6
+      },
+      {
+       "ref": "grab_strong_contact_11893",
+       "file": 11893,
+       "cm": 4.23,
+       "yaw": 1.1,
+       "best_loop_frame": 1,
+       "best_cm": 4.04,
+       "best_yaw": -2.4
+      },
+      {
+       "ref": "front.receiver",
+       "file": 11906,
+       "cm": 7.59,
+       "yaw": -3.9,
+       "best_loop_frame": 28,
+       "best_cm": 7.57,
+       "best_yaw": -4.7
+      }
+     ],
+     "end_top": [
+      {
+       "ref": "back.receiver",
+       "file": 11910,
+       "cm": 2.04,
+       "yaw": -70.0,
+       "best_loop_frame": 29,
+       "best_cm": 1.64,
+       "best_yaw": -68.3
+      },
+      {
+       "ref": "back.actor",
+       "file": 11909,
+       "cm": 14.61,
+       "yaw": -67.3,
+       "best_loop_frame": 24,
+       "best_cm": 13.74,
+       "best_yaw": -60.3
+      },
+      {
+       "ref": "dazed_12556",
+       "file": 12556,
+       "cm": 14.07,
+       "yaw": -67.1,
+       "best_loop_frame": 52,
+       "best_cm": 14.0,
+       "best_yaw": -72.0
+      },
+      {
+       "ref": "back_corner.actor",
+       "file": 11917,
+       "cm": 17.19,
+       "yaw": -58.1,
+       "best_loop_frame": 22,
+       "best_cm": 17.08,
+       "best_yaw": -57.5
+      }
+     ],
+     "facing_deg": {
+      "start": -21.6,
+      "end": -73.0,
+      "net_rotation": -51.4
+     },
+     "pelvis_travel_m": [
+      -0.02,
+      -0.08,
+      -0.06
+     ],
+     "pelvis_travel_xz_m": 0.063,
+     "pelvis_path_xz_m": 0.082,
+     "pelvis_y_m": [
+      0.89,
+      0.81,
+      0.81
+     ],
+     "loop_closure_cm": 34.41
+    },
+    "receiver_file": {
+     "start_top": [
+      {
+       "ref": "stance_12519",
+       "file": 12519,
+       "cm": 1.41,
+       "yaw": 1.5,
+       "best_loop_frame": 0,
+       "best_cm": 1.41,
+       "best_yaw": 1.5
+      },
+      {
+       "ref": "countering_grab_11858",
+       "file": 11858,
+       "cm": 1.76,
+       "yaw": -1.1,
+       "best_loop_frame": 16,
+       "best_cm": 1.76,
+       "best_yaw": 0.8
+      },
+      {
+       "ref": "grab_weak_contact_11892",
+       "file": 11892,
+       "cm": 11.34,
+       "yaw": -0.1,
+       "best_loop_frame": 1,
+       "best_cm": 9.89,
+       "best_yaw": -0.4
+      },
+      {
+       "ref": "front.receiver",
+       "file": 11906,
+       "cm": 10.19,
+       "yaw": -4.2,
+       "best_loop_frame": 22,
+       "best_cm": 10.02,
+       "best_yaw": -9.5
+      },
+      {
+       "ref": "grab_strong_contact_11893",
+       "file": 11893,
+       "cm": 11.3,
+       "yaw": 0.8,
+       "best_loop_frame": 1,
+       "best_cm": 10.56,
+       "best_yaw": -2.4
+      },
+      {
+       "ref": "grab_countered_11859",
+       "file": 11859,
+       "cm": 11.04,
+       "yaw": -1.2,
+       "best_loop_frame": 1,
+       "best_cm": 11.01,
+       "best_yaw": -5.1
+      }
+     ],
+     "end_top": [
+      {
+       "ref": "back.actor",
+       "file": 11909,
+       "cm": 2.22,
+       "yaw": 104.0,
+       "best_loop_frame": 30,
+       "best_cm": 2.02,
+       "best_yaw": 105.8
+      },
+      {
+       "ref": "back_corner.actor",
+       "file": 11917,
+       "cm": 6.99,
+       "yaw": 112.0,
+       "best_loop_frame": 18,
+       "best_cm": 6.95,
+       "best_yaw": 112.1
+      },
+      {
+       "ref": "back_corner.receiver",
+       "file": 11918,
+       "cm": 13.47,
+       "yaw": 117.7,
+       "best_loop_frame": 9,
+       "best_cm": 11.57,
+       "best_yaw": 116.9
+      },
+      {
+       "ref": "dazed_12556",
+       "file": 12556,
+       "cm": 14.72,
+       "yaw": 104.0,
+       "best_loop_frame": 49,
+       "best_cm": 12.92,
+       "best_yaw": 88.6
+      }
+     ],
+     "facing_deg": {
+      "start": -41.6,
+      "end": 82.3,
+      "net_rotation": 123.9
+     },
+     "pelvis_travel_m": [
+      -0.22,
+      -0.1,
+      0.82
+     ],
+     "pelvis_travel_xz_m": 0.849,
+     "pelvis_path_xz_m": 0.935,
+     "pelvis_y_m": [
+      0.89,
+      0.79,
+      0.79
+     ],
+     "loop_closure_cm": 47.64
+    }
+   },
+   "start_roles": {
+    "hold": "front",
+    "swapped": false,
+    "cost_cm": 11.89,
+    "actor_file_cm": 1.88,
+    "receiver_file_cm": 10.02,
+    "meaning": "actor file plays front.actor, receiver file plays front.receiver"
+   },
+   "end_roles": {
+    "hold": "back",
+    "swapped": true,
+    "cost_cm": 3.66,
+    "actor_file_cm": 1.64,
+    "receiver_file_cm": 2.02,
+    "meaning": "actor file plays back.receiver, receiver file plays back.actor"
+   },
+   "placement_from_start": {
+    "t_m": [
+     0.029,
+     0.0,
+     0.704
+    ],
+    "yaw_deg": -174.2,
+    "actor_file_residual_cm": 2.25,
+    "receiver_file_residual_cm": 10.18,
+    "actor_file_to_hold": {
+     "yaw_deg": -0.9,
+     "t_m": [
+      0.001,
+      0.0,
+      0.001
+     ]
+    }
+   },
+   "placement_from_end": {
+    "t_m": [
+     0.224,
+     0.0,
+     0.656
+    ],
+    "yaw_deg": -175.2,
+    "actor_file_residual_cm": 2.41,
+    "receiver_file_residual_cm": 2.49,
+    "actor_file_to_hold": {
+     "yaw_deg": 70.1,
+     "t_m": [
+      0.062,
+      0.0,
+      0.42
+     ]
+    }
+   },
+   "end_turns_deg": {
+    "actor_file": {
+     "next": "back.receiver",
+     "fit_cm": 2.04,
+     "end_turn": -70.0,
+     "vs_stance_12519": {
+      "fit_cm": 20.24,
+      "end_turn": -46.7
+     }
+    },
+    "receiver_file": {
+     "next": "back.actor",
+     "fit_cm": 2.22,
+     "end_turn": 104.0,
+     "vs_stance_12519": {
+      "fit_cm": 15.07,
+      "end_turn": 120.8
+     }
+    }
+   },
+   "start_seam_at_end_placement": {
+    "loop_frames": 31,
+    "frame0": {
+     "actor_file_cm": 8.38,
+     "receiver_file_cm": 13.32
+    },
+    "best": {
+     "loop_frame": 0,
+     "actor_file_cm": 8.38,
+     "receiver_file_cm": 13.32
+    },
+    "worst": {
+     "loop_frame": 14,
+     "actor_file_cm": 12.03,
+     "receiver_file_cm": 16.33
+    }
+   },
+   "end_seam": {
+    "pair_fit": {
+     "hold_yaw_in_actor_file_frame": -70.1,
+     "hold_origin_in_actor_file_frame_m": [
+      0.374,
+      0.0,
+      -0.201
+     ],
+     "actor_file_seam_cm": 2.41,
+     "receiver_file_seam_cm": 2.49,
+     "actor_file_pelvis_jump_cm": 0.84,
+     "receiver_file_pelvis_jump_cm": 1.16
+    },
+    "actor_anchored": {
+     "new_hold_actor": "receiver file",
+     "new_actor_seam_cm": 2.49,
+     "new_receiver_seam_cm": 2.41,
+     "new_receiver_pelvis_jump_cm": 0.81,
+     "new_receiver_yaw_change_deg": -0.6
+    }
+   },
+   "end_seam_at_start_placement": {
+    "pair_fit": {
+     "hold_yaw_in_actor_file_frame": -68.2,
+     "hold_origin_in_actor_file_frame_m": [
+      0.265,
+      0.0,
+      -0.19
+     ],
+     "actor_file_seam_cm": 10.94,
+     "receiver_file_seam_cm": 10.95,
+     "actor_file_pelvis_jump_cm": 9.88,
+     "receiver_file_pelvis_jump_cm": 11.04
+    },
+    "actor_anchored": {
+     "new_hold_actor": "receiver file",
+     "new_actor_seam_cm": 2.49,
+     "new_receiver_seam_cm": 21.55,
+     "new_receiver_pelvis_jump_cm": 20.59,
+     "new_receiver_yaw_change_deg": 0.4
+    }
+   },
+   "start_seam_alt_roles": {
+    "loop_frames": 31,
+    "frame0": {
+     "actor_file_cm": 12.61,
+     "receiver_file_cm": 13.61
+    },
+    "best": {
+     "loop_frame": 0,
+     "actor_file_cm": 12.61,
+     "receiver_file_cm": 13.61
+    },
+    "worst": {
+     "loop_frame": 14,
+     "actor_file_cm": 17.57,
+     "receiver_file_cm": 15.24
+    }
+   },
+   "placement_scan": [
+    {
+     "lambda": 0.0,
+     "t_m": [
+      0.029,
+      0.0,
+      0.704
+     ],
+     "yaw_deg": -174.2,
+     "start_cm": [
+      1.96,
+      10.07
+     ],
+     "end_cm": [
+      10.94,
+      10.95
+     ],
+     "worst_cm": 10.95
+    },
+    {
+     "lambda": 0.05,
+     "t_m": [
+      0.039,
+      0.0,
+      0.702
+     ],
+     "yaw_deg": -174.2,
+     "start_cm": [
+      2.08,
+      10.08
+     ],
+     "end_cm": [
+      10.42,
+      10.43
+     ],
+     "worst_cm": 10.43
+    },
+    {
+     "lambda": 0.1,
+     "t_m": [
+      0.049,
+      0.0,
+      0.699
+     ],
+     "yaw_deg": -174.3,
+     "start_cm": [
+      2.16,
+      10.21
+     ],
+     "end_cm": [
+      9.9,
+      9.91
+     ],
+     "worst_cm": 10.21
+    },
+    {
+     "lambda": 0.15,
+     "t_m": [
+      0.058,
+      0.0,
+      0.697
+     ],
+     "yaw_deg": -174.3,
+     "start_cm": [
+      2.38,
+      10.25
+     ],
+     "end_cm": [
+      9.38,
+      9.39
+     ],
+     "worst_cm": 10.25
+    },
+    {
+     "lambda": 0.2,
+     "t_m": [
+      0.068,
+      0.0,
+      0.694
+     ],
+     "yaw_deg": -174.4,
+     "start_cm": [
+      2.64,
+      10.32
+     ],
+     "end_cm": [
+      8.86,
+      8.88
+     ],
+     "worst_cm": 10.32
+    },
+    {
+     "lambda": 0.25,
+     "t_m": [
+      0.078,
+      0.0,
+      0.692
+     ],
+     "yaw_deg": -174.4,
+     "start_cm": [
+      2.92,
+      10.41
+     ],
+     "end_cm": [
+      8.35,
+      8.36
+     ],
+     "worst_cm": 10.41
+    },
+    {
+     "lambda": 0.3,
+     "t_m": [
+      0.088,
+      0.0,
+      0.69
+     ],
+     "yaw_deg": -174.5,
+     "start_cm": [
+      3.24,
+      10.52
+     ],
+     "end_cm": [
+      7.84,
+      7.85
+     ],
+     "worst_cm": 10.52
+    },
+    {
+     "lambda": 0.35,
+     "t_m": [
+      0.097,
+      0.0,
+      0.687
+     ],
+     "yaw_deg": -174.5,
+     "start_cm": [
+      3.56,
+      10.66
+     ],
+     "end_cm": [
+      7.33,
+      7.34
+     ],
+     "worst_cm": 10.66
+    },
+    {
+     "lambda": 0.4,
+     "t_m": [
+      0.107,
+      0.0,
+      0.685
+     ],
+     "yaw_deg": -174.6,
+     "start_cm": [
+      3.9,
+      10.8
+     ],
+     "end_cm": [
+      6.82,
+      6.84
+     ],
+     "worst_cm": 10.8
+    },
+    {
+     "lambda": 0.45,
+     "t_m": [
+      0.117,
+      0.0,
+      0.682
+     ],
+     "yaw_deg": -174.6,
+     "start_cm": [
+      4.31,
+      10.9
+     ],
+     "end_cm": [
+      6.32,
+      6.34
+     ],
+     "worst_cm": 10.9
+    },
+    {
+     "lambda": 0.5,
+     "t_m": [
+      0.127,
+      0.0,
+      0.68
+     ],
+     "yaw_deg": -174.7,
+     "start_cm": [
+      4.65,
+      11.07
+     ],
+     "end_cm": [
+      5.83,
+      5.85
+     ],
+     "worst_cm": 11.07
+    },
+    {
+     "lambda": 0.55,
+     "t_m": [
+      0.136,
+      0.0,
+      0.678
+     ],
+     "yaw_deg": -174.8,
+     "start_cm": [
+      5.0,
+      11.25
+     ],
+     "end_cm": [
+      5.34,
+      5.36
+     ],
+     "worst_cm": 11.25
+    },
+    {
+     "lambda": 0.6,
+     "t_m": [
+      0.146,
+      0.0,
+      0.675
+     ],
+     "yaw_deg": -174.8,
+     "start_cm": [
+      5.36,
+      11.45
+     ],
+     "end_cm": [
+      4.87,
+      4.89
+     ],
+     "worst_cm": 11.45
+    },
+    {
+     "lambda": 0.65,
+     "t_m": [
+      0.156,
+      0.0,
+      0.673
+     ],
+     "yaw_deg": -174.8,
+     "start_cm": [
+      5.72,
+      11.65
+     ],
+     "end_cm": [
+      4.41,
+      4.43
+     ],
+     "worst_cm": 11.65
+    },
+    {
+     "lambda": 0.7,
+     "t_m": [
+      0.166,
+      0.0,
+      0.67
+     ],
+     "yaw_deg": -174.9,
+     "start_cm": [
+      6.09,
+      11.87
+     ],
+     "end_cm": [
+      3.97,
+      4.0
+     ],
+     "worst_cm": 11.87
+    },
+    {
+     "lambda": 0.75,
+     "t_m": [
+      0.175,
+      0.0,
+      0.668
+     ],
+     "yaw_deg": -174.9,
+     "start_cm": [
+      6.47,
+      12.09
+     ],
+     "end_cm": [
+      3.56,
+      3.6
+     ],
+     "worst_cm": 12.09
+    },
+    {
+     "lambda": 0.8,
+     "t_m": [
+      0.185,
+      0.0,
+      0.666
+     ],
+     "yaw_deg": -175.0,
+     "start_cm": [
+      6.84,
+      12.32
+     ],
+     "end_cm": [
+      3.19,
+      3.23
+     ],
+     "worst_cm": 12.32
+    },
+    {
+     "lambda": 0.85,
+     "t_m": [
+      0.195,
+      0.0,
+      0.663
+     ],
+     "yaw_deg": -175.0,
+     "start_cm": [
+      7.22,
+      12.56
+     ],
+     "end_cm": [
+      2.87,
+      2.91
+     ],
+     "worst_cm": 12.56
+    },
+    {
+     "lambda": 0.9,
+     "t_m": [
+      0.205,
+      0.0,
+      0.661
+     ],
+     "yaw_deg": -175.1,
+     "start_cm": [
+      7.61,
+      12.81
+     ],
+     "end_cm": [
+      2.61,
+      2.67
+     ],
+     "worst_cm": 12.81
+    },
+    {
+     "lambda": 0.95,
+     "t_m": [
+      0.214,
+      0.0,
+      0.658
+     ],
+     "yaw_deg": -175.1,
+     "start_cm": [
+      7.99,
+      13.06
+     ],
+     "end_cm": [
+      2.44,
+      2.52
+     ],
+     "worst_cm": 13.06
+    },
+    {
+     "lambda": 1.0,
+     "t_m": [
+      0.224,
+      0.0,
+      0.656
+     ],
+     "yaw_deg": -175.2,
+     "start_cm": [
+      8.38,
+      13.32
+     ],
+     "end_cm": [
+      2.41,
+      2.49
+     ],
+     "worst_cm": 13.32
+    }
+   ],
+   "placement_compromise": {
+    "lambda": 0.1,
+    "t_m": [
+     0.049,
+     0.0,
+     0.699
+    ],
+    "yaw_deg": -174.3,
+    "start_cm": [
+     2.16,
+     10.21
+    ],
+    "end_cm": [
+     9.9,
+     9.91
+    ],
+    "worst_cm": 10.21
+   },
+   "clearance": {
+    "floor": {
+     "actor_file": {
+      "lowest_vertex_cm_min": -4.27,
+      "frame": 10,
+      "lowest_vertex_cm_max": 0.54
+     },
+     "receiver_file": {
+      "lowest_vertex_cm_min": -8.17,
+      "frame": 9,
+      "lowest_vertex_cm_max": 1.2
+     }
+    },
+    "reach_from_start_midpoint_m": {
+     "max": 1.132
+    },
+    "starting_hold_reach_m": {
+     "max": 0.853
+    },
+    "extra_reach_beyond_hold_m": {
+     "max": 0.736,
+     "bearing_rel_actor_facing_deg": 156.6,
+     "by_bearing": {
+      "21": -0.02,
+      "44": -0.005,
+      "66": 0.007,
+      "89": 0.026,
+      "111": 0.228,
+      "134": 0.506,
+      "156": 0.736,
+      "179": 0.543,
+      "-158": 0.269,
+      "-135": 0.05,
+      "-113": 0.064,
+      "-90": 0.055,
+      "-68": -0.038,
+      "-45": -0.023,
+      "-23": 0.067,
+      "0": -0.034
+     }
+    }
+   }
+  },
+  "kind13": {
+   "pair": {
+    "pelvis_spacing_cm": {
+     "start": 29.1,
+     "min": 29.1,
+     "max": 98.4,
+     "end": 72.9
+    },
+    "closest_joints_cm_min": 2.5,
+    "midpoint_drift_m": [
+     -0.391,
+     0.209
+    ],
+    "midpoint_drift_xz_m": 0.443
+   },
+   "actor_file": 11933,
+   "receiver_file": 11934,
+   "paths": [
+    "shared/grappling/lock-up/lock-up-actor-kind-13.glb",
+    "shared/grappling/lock-up/lock-up-target-kind-13.glb"
+   ],
+   "samples": [
+    31,
+    31
+   ],
+   "played_half_frames": [
+    30,
+    30
+   ],
+   "duration_s": [
+    1.0,
+    1.0
+   ],
+   "halves": {
+    "actor_file": {
+     "start_top": [
+      {
+       "ref": "back.actor",
+       "file": 11909,
+       "cm": 3.3,
+       "yaw": 0.3,
+       "best_loop_frame": 2,
+       "best_cm": 3.09,
+       "best_yaw": -1.0
+      },
+      {
+       "ref": "back_corner.actor",
+       "file": 11917,
+       "cm": 8.23,
+       "yaw": 8.4,
+       "best_loop_frame": 16,
+       "best_cm": 7.72,
+       "best_yaw": 7.9
+      },
+      {
+       "ref": "grab_countered_11859",
+       "file": 11859,
+       "cm": 17.82,
+       "yaw": 14.4,
+       "best_loop_frame": 15,
+       "best_cm": 10.43,
+       "best_yaw": -3.1
+      },
+      {
+       "ref": "back_corner.receiver",
+       "file": 11918,
+       "cm": 12.44,
+       "yaw": 14.9,
+       "best_loop_frame": 10,
+       "best_cm": 11.07,
+       "best_yaw": 14.2
+      },
+      {
+       "ref": "dazed_12556",
+       "file": 12556,
+       "cm": 15.05,
+       "yaw": 0.1,
+       "best_loop_frame": 49,
+       "best_cm": 13.53,
+       "best_yaw": -15.6
+      },
+      {
+       "ref": "grab_strong_contact_11893",
+       "file": 11893,
+       "cm": 18.91,
+       "yaw": 16.4,
+       "best_loop_frame": 1,
+       "best_cm": 14.37,
+       "best_yaw": 13.0
+      }
+     ],
+     "end_top": [
+      {
+       "ref": "front.actor",
+       "file": 11905,
+       "cm": 1.39,
+       "yaw": -0.3,
+       "best_loop_frame": 30,
+       "best_cm": 1.36,
+       "best_yaw": -0.7
+      },
+      {
+       "ref": "front_corner.actor",
+       "file": 11913,
+       "cm": 4.29,
+       "yaw": -3.6,
+       "best_loop_frame": 29,
+       "best_cm": 4.22,
+       "best_yaw": -3.5
+      },
+      {
+       "ref": "front.receiver",
+       "file": 11906,
+       "cm": 7.6,
+       "yaw": -4.9,
+       "best_loop_frame": 28,
+       "best_cm": 7.58,
+       "best_yaw": -5.6
+      },
+      {
+       "ref": "stance_12519",
+       "file": 12519,
+       "cm": 11.24,
+       "yaw": 0.7,
+       "best_loop_frame": 0,
+       "best_cm": 11.24,
+       "best_yaw": 0.7
+      }
+     ],
+     "facing_deg": {
+      "start": -25.8,
+      "end": -18.9,
+      "net_rotation": 7.0
+     },
+     "pelvis_travel_m": [
+      -0.39,
+      0.1,
+      -0.01
+     ],
+     "pelvis_travel_xz_m": 0.39,
+     "pelvis_path_xz_m": 0.894,
+     "pelvis_y_m": [
+      0.78,
+      0.78,
+      0.88
+     ],
+     "loop_closure_cm": 18.26
+    },
+    "receiver_file": {
+     "start_top": [
+      {
+       "ref": "back.receiver",
+       "file": 11910,
+       "cm": 2.61,
+       "yaw": -5.4,
+       "best_loop_frame": 30,
+       "best_cm": 2.51,
+       "best_yaw": -4.4
+      },
+      {
+       "ref": "grab_countered_11859",
+       "file": 11859,
+       "cm": 26.77,
+       "yaw": 11.2,
+       "best_loop_frame": 16,
+       "best_cm": 13.75,
+       "best_yaw": -5.4
+      },
+      {
+       "ref": "dazed_12556",
+       "file": 12556,
+       "cm": 13.95,
+       "yaw": -2.7,
+       "best_loop_frame": 0,
+       "best_cm": 13.95,
+       "best_yaw": -2.7
+      },
+      {
+       "ref": "back.actor",
+       "file": 11909,
+       "cm": 15.71,
+       "yaw": -3.3,
+       "best_loop_frame": 24,
+       "best_cm": 14.88,
+       "best_yaw": 4.0
+      },
+      {
+       "ref": "standing_11737",
+       "file": 11737,
+       "cm": 18.9,
+       "yaw": 4.0,
+       "best_loop_frame": 16,
+       "best_cm": 17.68,
+       "best_yaw": 1.2
+      },
+      {
+       "ref": "back_corner.actor",
+       "file": 11917,
+       "cm": 18.0,
+       "yaw": 5.7,
+       "best_loop_frame": 22,
+       "best_cm": 17.92,
+       "best_yaw": 6.3
+      }
+     ],
+     "end_top": [
+      {
+       "ref": "front.receiver",
+       "file": 11906,
+       "cm": 1.1,
+       "yaw": -178.6,
+       "best_loop_frame": 30,
+       "best_cm": 0.98,
+       "best_yaw": -178.9
+      },
+      {
+       "ref": "front.actor",
+       "file": 11905,
+       "cm": 7.85,
+       "yaw": -173.9,
+       "best_loop_frame": 30,
+       "best_cm": 7.82,
+       "best_yaw": -174.2
+      },
+      {
+       "ref": "front_corner.actor",
+       "file": 11913,
+       "cm": 8.56,
+       "yaw": -177.1,
+       "best_loop_frame": 22,
+       "best_cm": 7.92,
+       "best_yaw": -176.5
+      },
+      {
+       "ref": "stance_12519",
+       "file": 12519,
+       "cm": 10.64,
+       "yaw": -173.0,
+       "best_loop_frame": 0,
+       "best_cm": 10.64,
+       "best_yaw": -173.0
+      }
+     ],
+     "facing_deg": {
+      "start": -3.4,
+      "end": -223.9,
+      "net_rotation": -220.4
+     },
+     "pelvis_travel_m": [
+      -0.39,
+      0.02,
+      0.43
+     ],
+     "pelvis_travel_xz_m": 0.581,
+     "pelvis_path_xz_m": 0.642,
+     "pelvis_y_m": [
+      0.8,
+      0.8,
+      0.82
+     ],
+     "loop_closure_cm": 58.63
+    }
+   },
+   "start_roles": {
+    "hold": "back",
+    "swapped": false,
+    "cost_cm": 5.6,
+    "actor_file_cm": 3.09,
+    "receiver_file_cm": 2.51,
+    "meaning": "actor file plays back.actor, receiver file plays back.receiver"
+   },
+   "end_roles": {
+    "hold": "front",
+    "swapped": false,
+    "cost_cm": 2.34,
+    "actor_file_cm": 1.36,
+    "receiver_file_cm": 0.98,
+    "meaning": "actor file plays front.actor, receiver file plays front.receiver"
+   },
+   "placement_from_start": {
+    "t_m": [
+     0.011,
+     0.0,
+     0.381
+    ],
+    "yaw_deg": 4.4,
+    "actor_file_residual_cm": 3.38,
+    "receiver_file_residual_cm": 2.43,
+    "actor_file_to_hold": {
+     "yaw_deg": -0.5,
+     "t_m": [
+      0.002,
+      0.0,
+      0.012
+     ]
+    }
+   },
+   "placement_from_end": {
+    "t_m": [
+     0.01,
+     0.0,
+     0.241
+    ],
+    "yaw_deg": -0.3,
+    "actor_file_residual_cm": 1.07,
+    "receiver_file_residual_cm": 0.95,
+    "actor_file_to_hold": {
+     "yaw_deg": -0.4,
+     "t_m": [
+      0.396,
+      0.0,
+      0.043
+     ]
+    }
+   },
+   "end_turns_deg": {
+    "actor_file": {
+     "next": "front.actor",
+     "fit_cm": 1.39,
+     "end_turn": -0.3,
+     "vs_stance_12519": {
+      "fit_cm": 11.24,
+      "end_turn": 0.7
+     }
+    },
+    "receiver_file": {
+     "next": "front.receiver",
+     "fit_cm": 1.1,
+     "end_turn": -178.6,
+     "vs_stance_12519": {
+      "fit_cm": 10.64,
+      "end_turn": -173.0
+     }
+    }
+   },
+   "start_seam_at_end_placement": {
+    "loop_frames": 31,
+    "frame0": {
+     "actor_file_cm": 7.95,
+     "receiver_file_cm": 7.46
+    },
+    "best": {
+     "loop_frame": 2,
+     "actor_file_cm": 7.68,
+     "receiver_file_cm": 7.45
+    },
+    "worst": {
+     "loop_frame": 20,
+     "actor_file_cm": 8.79,
+     "receiver_file_cm": 9.38
+    }
+   },
+   "end_seam": {
+    "pair_fit": {
+     "hold_yaw_in_actor_file_frame": 0.4,
+     "hold_origin_in_actor_file_frame_m": [
+      -0.396,
+      0.0,
+      -0.04
+     ],
+     "actor_file_seam_cm": 1.07,
+     "receiver_file_seam_cm": 0.95,
+     "actor_file_pelvis_jump_cm": 1.14,
+     "receiver_file_pelvis_jump_cm": 0.84
+    },
+    "actor_anchored": {
+     "new_hold_actor": "actor file",
+     "new_actor_seam_cm": 1.07,
+     "new_receiver_seam_cm": 0.95,
+     "new_receiver_pelvis_jump_cm": 0.83,
+     "new_receiver_yaw_change_deg": -1.6
+    }
+   },
+   "end_seam_at_start_placement": {
+    "pair_fit": {
+     "hold_yaw_in_actor_file_frame": 0.9,
+     "hold_origin_in_actor_file_frame_m": [
+      -0.387,
+      0.0,
+      0.044
+     ],
+     "actor_file_seam_cm": 8.58,
+     "receiver_file_seam_cm": 8.75,
+     "actor_file_pelvis_jump_cm": 7.45,
+     "receiver_file_pelvis_jump_cm": 9.11
+    },
+    "actor_anchored": {
+     "new_hold_actor": "actor file",
+     "new_actor_seam_cm": 1.07,
+     "new_receiver_seam_cm": 17.15,
+     "new_receiver_pelvis_jump_cm": 17.6,
+     "new_receiver_yaw_change_deg": -6.3
+    }
+   },
+   "start_seam_alt_roles": {
+    "loop_frames": 31,
+    "frame0": {
+     "actor_file_cm": 36.89,
+     "receiver_file_cm": 37.16
+    },
+    "best": {
+     "loop_frame": 12,
+     "actor_file_cm": 36.5,
+     "receiver_file_cm": 36.71
+    },
+    "worst": {
+     "loop_frame": 24,
+     "actor_file_cm": 36.94,
+     "receiver_file_cm": 37.24
+    }
+   },
+   "placement_scan": [
+    {
+     "lambda": 0.0,
+     "t_m": [
+      0.011,
+      0.0,
+      0.381
+     ],
+     "yaw_deg": 4.4,
+     "start_cm": [
+      3.39,
+      2.43
+     ],
+     "end_cm": [
+      8.58,
+      8.75
+     ],
+     "worst_cm": 8.75
+    },
+    {
+     "lambda": 0.05,
+     "t_m": [
+      0.011,
+      0.0,
+      0.374
+     ],
+     "yaw_deg": 4.2,
+     "start_cm": [
+      3.32,
+      2.41
+     ],
+     "end_cm": [
+      8.15,
+      8.32
+     ],
+     "worst_cm": 8.32
+    },
+    {
+     "lambda": 0.1,
+     "t_m": [
+      0.011,
+      0.0,
+      0.367
+     ],
+     "yaw_deg": 3.9,
+     "start_cm": [
+      3.28,
+      2.44
+     ],
+     "end_cm": [
+      7.73,
+      7.89
+     ],
+     "worst_cm": 7.89
+    },
+    {
+     "lambda": 0.15,
+     "t_m": [
+      0.011,
+      0.0,
+      0.36
+     ],
+     "yaw_deg": 3.7,
+     "start_cm": [
+      3.31,
+      2.51
+     ],
+     "end_cm": [
+      7.31,
+      7.46
+     ],
+     "worst_cm": 7.46
+    },
+    {
+     "lambda": 0.2,
+     "t_m": [
+      0.011,
+      0.0,
+      0.353
+     ],
+     "yaw_deg": 3.5,
+     "start_cm": [
+      3.4,
+      2.66
+     ],
+     "end_cm": [
+      6.89,
+      7.03
+     ],
+     "worst_cm": 7.03
+    },
+    {
+     "lambda": 0.25,
+     "t_m": [
+      0.011,
+      0.0,
+      0.346
+     ],
+     "yaw_deg": 3.2,
+     "start_cm": [
+      3.42,
+      2.99
+     ],
+     "end_cm": [
+      6.46,
+      6.6
+     ],
+     "worst_cm": 6.6
+    },
+    {
+     "lambda": 0.3,
+     "t_m": [
+      0.011,
+      0.0,
+      0.339
+     ],
+     "yaw_deg": 3.0,
+     "start_cm": [
+      3.62,
+      3.19
+     ],
+     "end_cm": [
+      6.04,
+      6.18
+     ],
+     "worst_cm": 6.18
+    },
+    {
+     "lambda": 0.35,
+     "t_m": [
+      0.011,
+      0.0,
+      0.332
+     ],
+     "yaw_deg": 2.8,
+     "start_cm": [
+      3.77,
+      3.5
+     ],
+     "end_cm": [
+      5.62,
+      5.75
+     ],
+     "worst_cm": 5.75
+    },
+    {
+     "lambda": 0.4,
+     "t_m": [
+      0.011,
+      0.0,
+      0.325
+     ],
+     "yaw_deg": 2.5,
+     "start_cm": [
+      4.02,
+      3.74
+     ],
+     "end_cm": [
+      5.2,
+      5.32
+     ],
+     "worst_cm": 5.32
+    },
+    {
+     "lambda": 0.45,
+     "t_m": [
+      0.011,
+      0.0,
+      0.318
+     ],
+     "yaw_deg": 2.3,
+     "start_cm": [
+      4.3,
+      4.0
+     ],
+     "end_cm": [
+      4.78,
+      4.89
+     ],
+     "worst_cm": 4.89
+    },
+    {
+     "lambda": 0.5,
+     "t_m": [
+      0.01,
+      0.0,
+      0.311
+     ],
+     "yaw_deg": 2.1,
+     "start_cm": [
+      4.58,
+      4.28
+     ],
+     "end_cm": [
+      4.36,
+      4.47
+     ],
+     "worst_cm": 4.58
+    },
+    {
+     "lambda": 0.55,
+     "t_m": [
+      0.01,
+      0.0,
+      0.304
+     ],
+     "yaw_deg": 1.8,
+     "start_cm": [
+      4.88,
+      4.56
+     ],
+     "end_cm": [
+      3.94,
+      4.04
+     ],
+     "worst_cm": 4.88
+    },
+    {
+     "lambda": 0.6,
+     "t_m": [
+      0.01,
+      0.0,
+      0.297
+     ],
+     "yaw_deg": 1.6,
+     "start_cm": [
+      5.18,
+      4.86
+     ],
+     "end_cm": [
+      3.52,
+      3.62
+     ],
+     "worst_cm": 5.18
+    },
+    {
+     "lambda": 0.65,
+     "t_m": [
+      0.01,
+      0.0,
+      0.29
+     ],
+     "yaw_deg": 1.3,
+     "start_cm": [
+      5.49,
+      5.16
+     ],
+     "end_cm": [
+      3.11,
+      3.2
+     ],
+     "worst_cm": 5.49
+    },
+    {
+     "lambda": 0.7,
+     "t_m": [
+      0.01,
+      0.0,
+      0.283
+     ],
+     "yaw_deg": 1.1,
+     "start_cm": [
+      5.81,
+      5.47
+     ],
+     "end_cm": [
+      2.7,
+      2.79
+     ],
+     "worst_cm": 5.81
+    },
+    {
+     "lambda": 0.75,
+     "t_m": [
+      0.01,
+      0.0,
+      0.276
+     ],
+     "yaw_deg": 0.9,
+     "start_cm": [
+      6.07,
+      5.85
+     ],
+     "end_cm": [
+      2.3,
+      2.38
+     ],
+     "worst_cm": 6.07
+    },
+    {
+     "lambda": 0.8,
+     "t_m": [
+      0.01,
+      0.0,
+      0.269
+     ],
+     "yaw_deg": 0.6,
+     "start_cm": [
+      6.38,
+      6.16
+     ],
+     "end_cm": [
+      1.91,
+      1.99
+     ],
+     "worst_cm": 6.38
+    },
+    {
+     "lambda": 0.85,
+     "t_m": [
+      0.01,
+      0.0,
+      0.262
+     ],
+     "yaw_deg": 0.4,
+     "start_cm": [
+      6.7,
+      6.48
+     ],
+     "end_cm": [
+      1.57,
+      1.62
+     ],
+     "worst_cm": 6.7
+    },
+    {
+     "lambda": 0.9,
+     "t_m": [
+      0.01,
+      0.0,
+      0.255
+     ],
+     "yaw_deg": 0.2,
+     "start_cm": [
+      7.03,
+      6.8
+     ],
+     "end_cm": [
+      1.29,
+      1.29
+     ],
+     "worst_cm": 7.03
+    },
+    {
+     "lambda": 0.95,
+     "t_m": [
+      0.01,
+      0.0,
+      0.248
+     ],
+     "yaw_deg": -0.1,
+     "start_cm": [
+      7.35,
+      7.12
+     ],
+     "end_cm": [
+      1.11,
+      1.04
+     ],
+     "worst_cm": 7.35
+    },
+    {
+     "lambda": 1.0,
+     "t_m": [
+      0.01,
+      0.0,
+      0.241
+     ],
+     "yaw_deg": -0.3,
+     "start_cm": [
+      7.68,
+      7.45
+     ],
+     "end_cm": [
+      1.07,
+      0.95
+     ],
+     "worst_cm": 7.68
+    }
+   ],
+   "placement_compromise": {
+    "lambda": 0.5,
+    "t_m": [
+     0.01,
+     0.0,
+     0.311
+    ],
+    "yaw_deg": 2.1,
+    "start_cm": [
+     4.58,
+     4.28
+    ],
+    "end_cm": [
+     4.36,
+     4.47
+    ],
+    "worst_cm": 4.58
+   },
+   "clearance": {
+    "floor": {
+     "actor_file": {
+      "lowest_vertex_cm_min": -2.53,
+      "frame": 28,
+      "lowest_vertex_cm_max": -0.1
+     },
+     "receiver_file": {
+      "lowest_vertex_cm_min": -6.48,
+      "frame": 15,
+      "lowest_vertex_cm_max": -0.95
+     }
+    },
+    "reach_from_start_midpoint_m": {
+     "max": 1.116
+    },
+    "starting_hold_reach_m": {
+     "max": 0.854
+    },
+    "extra_reach_beyond_hold_m": {
+     "max": 0.531,
+     "bearing_rel_actor_facing_deg": -86.7,
+     "by_bearing": {
+      "25": 0.092,
+      "48": -0.025,
+      "70": -0.046,
+      "93": -0.023,
+      "115": -0.032,
+      "138": 0.221,
+      "160": 0.336,
+      "-176": 0.371,
+      "-154": 0.348,
+      "-131": 0.486,
+      "-109": 0.531,
+      "-86": 0.531,
+      "-64": 0.466,
+      "-41": 0.317,
+      "-19": 0.296,
+      "3": 0.24
+     }
+    }
+   }
+  },
+  "turnout_11935": {
+   "pair": {
+    "pelvis_spacing_cm": {
+     "start": 28.9,
+     "min": 28.9,
+     "max": 108.9,
+     "end": 72.9
+    },
+    "closest_joints_cm_min": 4.6,
+    "midpoint_drift_m": [
+     0.005,
+     0.19
+    ],
+    "midpoint_drift_xz_m": 0.19
+   },
+   "actor_file": 11935,
+   "receiver_file": 11936,
+   "paths": [
+    "unidentified/unnamed/unnamed-11935.glb",
+    "unidentified/unnamed/unnamed-11936.glb"
+   ],
+   "samples": [
+    27,
+    27
+   ],
+   "played_half_frames": [
+    26,
+    26
+   ],
+   "duration_s": [
+    0.87,
+    0.87
+   ],
+   "halves": {
+    "actor_file": {
+     "start_top": [
+      {
+       "ref": "back.actor",
+       "file": 11909,
+       "cm": 1.11,
+       "yaw": -0.7,
+       "best_loop_frame": 0,
+       "best_cm": 1.11,
+       "best_yaw": -0.7
+      },
+      {
+       "ref": "back_corner.actor",
+       "file": 11917,
+       "cm": 6.73,
+       "yaw": 7.2,
+       "best_loop_frame": 0,
+       "best_cm": 6.73,
+       "best_yaw": 7.2
+      },
+      {
+       "ref": "grab_countered_11859",
+       "file": 11859,
+       "cm": 18.58,
+       "yaw": 13.2,
+       "best_loop_frame": 15,
+       "best_cm": 11.78,
+       "best_yaw": -3.1
+      },
+      {
+       "ref": "back_corner.receiver",
+       "file": 11918,
+       "cm": 13.73,
+       "yaw": 13.7,
+       "best_loop_frame": 9,
+       "best_cm": 12.03,
+       "best_yaw": 12.7
+      },
+      {
+       "ref": "dazed_12556",
+       "file": 12556,
+       "cm": 14.71,
+       "yaw": -0.3,
+       "best_loop_frame": 49,
+       "best_cm": 12.95,
+       "best_yaw": -15.7
+      },
+      {
+       "ref": "back.receiver",
+       "file": 11910,
+       "cm": 15.84,
+       "yaw": -3.6,
+       "best_loop_frame": 22,
+       "best_cm": 15.09,
+       "best_yaw": -7.9
+      }
+     ],
+     "end_top": [
+      {
+       "ref": "front.receiver",
+       "file": 11906,
+       "cm": 1.04,
+       "yaw": 0.5,
+       "best_loop_frame": 30,
+       "best_cm": 1.01,
+       "best_yaw": 0.2
+      },
+      {
+       "ref": "front.actor",
+       "file": 11905,
+       "cm": 7.81,
+       "yaw": 5.2,
+       "best_loop_frame": 30,
+       "best_cm": 7.77,
+       "best_yaw": 4.8
+      },
+      {
+       "ref": "front_corner.actor",
+       "file": 11913,
+       "cm": 8.48,
+       "yaw": 1.9,
+       "best_loop_frame": 22,
+       "best_cm": 7.94,
+       "best_yaw": 2.6
+      },
+      {
+       "ref": "stance_12519",
+       "file": 12519,
+       "cm": 10.36,
+       "yaw": 6.2,
+       "best_loop_frame": 0,
+       "best_cm": 10.36,
+       "best_yaw": 6.2
+      }
+     ],
+     "facing_deg": {
+      "start": -23.6,
+      "end": -41.5,
+      "net_rotation": -17.9
+     },
+     "pelvis_travel_m": [
+      0.0,
+      0.04,
+      -0.03
+     ],
+     "pelvis_travel_xz_m": 0.03,
+     "pelvis_path_xz_m": 0.356,
+     "pelvis_y_m": [
+      0.78,
+      0.7,
+      0.82
+     ],
+     "loop_closure_cm": 20.02
+    },
+    "receiver_file": {
+     "start_top": [
+      {
+       "ref": "back.receiver",
+       "file": 11910,
+       "cm": 1.33,
+       "yaw": -6.9,
+       "best_loop_frame": 1,
+       "best_cm": 1.27,
+       "best_yaw": -7.2
+      },
+      {
+       "ref": "grab_countered_11859",
+       "file": 11859,
+       "cm": 26.16,
+       "yaw": 10.8,
+       "best_loop_frame": 16,
+       "best_cm": 12.57,
+       "best_yaw": -6.7
+      },
+      {
+       "ref": "back.actor",
+       "file": 11909,
+       "cm": 15.15,
+       "yaw": -3.9,
+       "best_loop_frame": 24,
+       "best_cm": 14.18,
+       "best_yaw": 3.2
+      },
+      {
+       "ref": "dazed_12556",
+       "file": 12556,
+       "cm": 14.72,
+       "yaw": -3.8,
+       "best_loop_frame": 52,
+       "best_cm": 14.59,
+       "best_yaw": -8.8
+      },
+      {
+       "ref": "back_corner.actor",
+       "file": 11917,
+       "cm": 17.67,
+       "yaw": 5.6,
+       "best_loop_frame": 18,
+       "best_cm": 17.52,
+       "best_yaw": 6.2
+      },
+      {
+       "ref": "standing_11737",
+       "file": 11737,
+       "cm": 19.63,
+       "yaw": 1.7,
+       "best_loop_frame": 10,
+       "best_cm": 18.03,
+       "best_yaw": -0.9
+      }
+     ],
+     "end_top": [
+      {
+       "ref": "front.actor",
+       "file": 11905,
+       "cm": 1.12,
+       "yaw": -179.9,
+       "best_loop_frame": 0,
+       "best_cm": 1.12,
+       "best_yaw": -179.9
+      },
+      {
+       "ref": "front_corner.actor",
+       "file": 11913,
+       "cm": 4.21,
+       "yaw": 176.9,
+       "best_loop_frame": 30,
+       "best_cm": 4.16,
+       "best_yaw": 176.8
+      },
+      {
+       "ref": "front.receiver",
+       "file": 11906,
+       "cm": 7.61,
+       "yaw": 175.5,
+       "best_loop_frame": 28,
+       "best_cm": 7.59,
+       "best_yaw": 174.8
+      },
+      {
+       "ref": "stance_12519",
+       "file": 12519,
+       "cm": 11.2,
+       "yaw": -179.0,
+       "best_loop_frame": 0,
+       "best_cm": 11.2,
+       "best_yaw": -179.0
+      }
+     ],
+     "facing_deg": {
+      "start": -12.2,
+      "end": -203.1,
+      "net_rotation": -190.9
+     },
+     "pelvis_travel_m": [
+      0.01,
+      0.08,
+      0.41
+     ],
+     "pelvis_travel_xz_m": 0.41,
+     "pelvis_path_xz_m": 1.033,
+     "pelvis_y_m": [
+      0.8,
+      0.8,
+      0.88
+     ],
+     "loop_closure_cm": 60.62
+    }
+   },
+   "start_roles": {
+    "hold": "back",
+    "swapped": false,
+    "cost_cm": 2.38,
+    "actor_file_cm": 1.11,
+    "receiver_file_cm": 1.27,
+    "meaning": "actor file plays back.actor, receiver file plays back.receiver"
+   },
+   "end_roles": {
+    "hold": "front",
+    "swapped": true,
+    "cost_cm": 2.13,
+    "actor_file_cm": 1.01,
+    "receiver_file_cm": 1.12,
+    "meaning": "actor file plays front.receiver, receiver file plays front.actor"
+   },
+   "placement_from_start": {
+    "t_m": [
+     -0.003,
+     0.0,
+     0.355
+    ],
+    "yaw_deg": 6.3,
+    "actor_file_residual_cm": 0.99,
+    "receiver_file_residual_cm": 1.33,
+    "actor_file_to_hold": {
+     "yaw_deg": 1.0,
+     "t_m": [
+      -0.002,
+      0.0,
+      0.005
+     ]
+    }
+   },
+   "placement_from_end": {
+    "t_m": [
+     0.007,
+     0.0,
+     0.239
+    ],
+    "yaw_deg": 0.1,
+    "actor_file_residual_cm": 0.9,
+    "receiver_file_residual_cm": 1.16,
+    "actor_file_to_hold": {
+     "yaw_deg": 179.7,
+     "t_m": [
+      0.004,
+      0.0,
+      0.705
+     ]
+    }
+   },
+   "end_turns_deg": {
+    "actor_file": {
+     "next": "front.receiver",
+     "fit_cm": 1.04,
+     "end_turn": 0.5,
+     "vs_stance_12519": {
+      "fit_cm": 10.36,
+      "end_turn": 6.2
+     }
+    },
+    "receiver_file": {
+     "next": "front.actor",
+     "fit_cm": 1.12,
+     "end_turn": -179.9,
+     "vs_stance_12519": {
+      "fit_cm": 11.2,
+      "end_turn": -179.0
+     }
+    }
+   },
+   "start_seam_at_end_placement": {
+    "loop_frames": 31,
+    "frame0": {
+     "actor_file_cm": 6.0,
+     "receiver_file_cm": 5.94
+    },
+    "best": {
+     "loop_frame": 30,
+     "actor_file_cm": 5.91,
+     "receiver_file_cm": 5.79
+    },
+    "worst": {
+     "loop_frame": 20,
+     "actor_file_cm": 7.44,
+     "receiver_file_cm": 7.31
+    }
+   },
+   "end_seam": {
+    "pair_fit": {
+     "hold_yaw_in_actor_file_frame": -179.7,
+     "hold_origin_in_actor_file_frame_m": [
+      0.007,
+      0.0,
+      0.705
+     ],
+     "actor_file_seam_cm": 0.9,
+     "receiver_file_seam_cm": 1.16,
+     "actor_file_pelvis_jump_cm": 0.64,
+     "receiver_file_pelvis_jump_cm": 0.59
+    },
+    "actor_anchored": {
+     "new_hold_actor": "receiver file",
+     "new_actor_seam_cm": 1.16,
+     "new_receiver_seam_cm": 0.9,
+     "new_receiver_pelvis_jump_cm": 0.63,
+     "new_receiver_yaw_change_deg": -4.4
+    }
+   },
+   "end_seam_at_start_placement": {
+    "pair_fit": {
+     "hold_yaw_in_actor_file_frame": -178.1,
+     "hold_origin_in_actor_file_frame_m": [
+      0.027,
+      0.0,
+      0.759
+     ],
+     "actor_file_seam_cm": 5.67,
+     "receiver_file_seam_cm": 5.97,
+     "actor_file_pelvis_jump_cm": 4.94,
+     "receiver_file_pelvis_jump_cm": 5.7
+    },
+    "actor_anchored": {
+     "new_hold_actor": "receiver file",
+     "new_actor_seam_cm": 1.16,
+     "new_receiver_seam_cm": 12.6,
+     "new_receiver_pelvis_jump_cm": 11.84,
+     "new_receiver_yaw_change_deg": 1.8
+    }
+   },
+   "start_seam_alt_roles": {
+    "loop_frames": 31,
+    "frame0": {
+     "actor_file_cm": 38.35,
+     "receiver_file_cm": 38.51
+    },
+    "best": {
+     "loop_frame": 12,
+     "actor_file_cm": 38.01,
+     "receiver_file_cm": 37.95
+    },
+    "worst": {
+     "loop_frame": 24,
+     "actor_file_cm": 38.33,
+     "receiver_file_cm": 38.53
+    }
+   },
+   "placement_scan": [
+    {
+     "lambda": 0.0,
+     "t_m": [
+      -0.003,
+      0.0,
+      0.355
+     ],
+     "yaw_deg": 6.3,
+     "start_cm": [
+      0.99,
+      1.33
+     ],
+     "end_cm": [
+      5.67,
+      5.97
+     ],
+     "worst_cm": 5.97
+    },
+    {
+     "lambda": 0.05,
+     "t_m": [
+      -0.003,
+      0.0,
+      0.349
+     ],
+     "yaw_deg": 6.0,
+     "start_cm": [
+      0.98,
+      1.36
+     ],
+     "end_cm": [
+      5.4,
+      5.69
+     ],
+     "worst_cm": 5.69
+    },
+    {
+     "lambda": 0.1,
+     "t_m": [
+      -0.002,
+      0.0,
+      0.343
+     ],
+     "yaw_deg": 5.7,
+     "start_cm": [
+      1.05,
+      1.38
+     ],
+     "end_cm": [
+      5.13,
+      5.4
+     ],
+     "worst_cm": 5.4
+    },
+    {
+     "lambda": 0.15,
+     "t_m": [
+      -0.001,
+      0.0,
+      0.338
+     ],
+     "yaw_deg": 5.4,
+     "start_cm": [
+      1.21,
+      1.44
+     ],
+     "end_cm": [
+      4.85,
+      5.11
+     ],
+     "worst_cm": 5.11
+    },
+    {
+     "lambda": 0.2,
+     "t_m": [
+      -0.001,
+      0.0,
+      0.332
+     ],
+     "yaw_deg": 5.1,
+     "start_cm": [
+      1.41,
+      1.54
+     ],
+     "end_cm": [
+      4.58,
+      4.82
+     ],
+     "worst_cm": 4.82
+    },
+    {
+     "lambda": 0.25,
+     "t_m": [
+      -0.001,
+      0.0,
+      0.326
+     ],
+     "yaw_deg": 4.8,
+     "start_cm": [
+      1.64,
+      1.69
+     ],
+     "end_cm": [
+      4.3,
+      4.53
+     ],
+     "worst_cm": 4.53
+    },
+    {
+     "lambda": 0.3,
+     "t_m": [
+      0.0,
+      0.0,
+      0.32
+     ],
+     "yaw_deg": 4.4,
+     "start_cm": [
+      1.89,
+      1.89
+     ],
+     "end_cm": [
+      4.03,
+      4.24
+     ],
+     "worst_cm": 4.24
+    },
+    {
+     "lambda": 0.35,
+     "t_m": [
+      0.001,
+      0.0,
+      0.314
+     ],
+     "yaw_deg": 4.1,
+     "start_cm": [
+      2.16,
+      2.12
+     ],
+     "end_cm": [
+      3.76,
+      3.96
+     ],
+     "worst_cm": 3.96
+    },
+    {
+     "lambda": 0.4,
+     "t_m": [
+      0.001,
+      0.0,
+      0.309
+     ],
+     "yaw_deg": 3.8,
+     "start_cm": [
+      2.43,
+      2.37
+     ],
+     "end_cm": [
+      3.48,
+      3.67
+     ],
+     "worst_cm": 3.67
+    },
+    {
+     "lambda": 0.45,
+     "t_m": [
+      0.002,
+      0.0,
+      0.303
+     ],
+     "yaw_deg": 3.5,
+     "start_cm": [
+      2.71,
+      2.64
+     ],
+     "end_cm": [
+      3.21,
+      3.39
+     ],
+     "worst_cm": 3.39
+    },
+    {
+     "lambda": 0.5,
+     "t_m": [
+      0.002,
+      0.0,
+      0.297
+     ],
+     "yaw_deg": 3.2,
+     "start_cm": [
+      2.99,
+      2.91
+     ],
+     "end_cm": [
+      2.94,
+      3.1
+     ],
+     "worst_cm": 3.1
+    },
+    {
+     "lambda": 0.55,
+     "t_m": [
+      0.003,
+      0.0,
+      0.291
+     ],
+     "yaw_deg": 2.9,
+     "start_cm": [
+      3.27,
+      3.19
+     ],
+     "end_cm": [
+      2.67,
+      2.82
+     ],
+     "worst_cm": 3.27
+    },
+    {
+     "lambda": 0.6,
+     "t_m": [
+      0.003,
+      0.0,
+      0.285
+     ],
+     "yaw_deg": 2.6,
+     "start_cm": [
+      3.56,
+      3.47
+     ],
+     "end_cm": [
+      2.4,
+      2.55
+     ],
+     "worst_cm": 3.56
+    },
+    {
+     "lambda": 0.65,
+     "t_m": [
+      0.004,
+      0.0,
+      0.28
+     ],
+     "yaw_deg": 2.3,
+     "start_cm": [
+      3.85,
+      3.76
+     ],
+     "end_cm": [
+      2.14,
+      2.27
+     ],
+     "worst_cm": 3.85
+    },
+    {
+     "lambda": 0.7,
+     "t_m": [
+      0.004,
+      0.0,
+      0.274
+     ],
+     "yaw_deg": 2.0,
+     "start_cm": [
+      4.14,
+      4.04
+     ],
+     "end_cm": [
+      1.88,
+      2.0
+     ],
+     "worst_cm": 4.14
+    },
+    {
+     "lambda": 0.75,
+     "t_m": [
+      0.004,
+      0.0,
+      0.268
+     ],
+     "yaw_deg": 1.7,
+     "start_cm": [
+      4.43,
+      4.33
+     ],
+     "end_cm": [
+      1.64,
+      1.74
+     ],
+     "worst_cm": 4.43
+    },
+    {
+     "lambda": 0.8,
+     "t_m": [
+      0.005,
+      0.0,
+      0.262
+     ],
+     "yaw_deg": 1.3,
+     "start_cm": [
+      4.73,
+      4.62
+     ],
+     "end_cm": [
+      1.42,
+      1.5
+     ],
+     "worst_cm": 4.73
+    },
+    {
+     "lambda": 0.85,
+     "t_m": [
+      0.006,
+      0.0,
+      0.256
+     ],
+     "yaw_deg": 1.0,
+     "start_cm": [
+      5.02,
+      4.91
+     ],
+     "end_cm": [
+      1.22,
+      1.28
+     ],
+     "worst_cm": 5.02
+    },
+    {
+     "lambda": 0.9,
+     "t_m": [
+      0.006,
+      0.0,
+      0.251
+     ],
+     "yaw_deg": 0.7,
+     "start_cm": [
+      5.32,
+      5.2
+     ],
+     "end_cm": [
+      1.04,
+      1.14
+     ],
+     "worst_cm": 5.32
+    },
+    {
+     "lambda": 0.95,
+     "t_m": [
+      0.007,
+      0.0,
+      0.245
+     ],
+     "yaw_deg": 0.4,
+     "start_cm": [
+      5.61,
+      5.49
+     ],
+     "end_cm": [
+      0.93,
+      1.11
+     ],
+     "worst_cm": 5.61
+    },
+    {
+     "lambda": 1.0,
+     "t_m": [
+      0.007,
+      0.0,
+      0.239
+     ],
+     "yaw_deg": 0.1,
+     "start_cm": [
+      5.91,
+      5.79
+     ],
+     "end_cm": [
+      0.9,
+      1.16
+     ],
+     "worst_cm": 5.91
+    }
+   ],
+   "placement_compromise": {
+    "lambda": 0.5,
+    "t_m": [
+     0.002,
+     0.0,
+     0.297
+    ],
+    "yaw_deg": 3.2,
+    "start_cm": [
+     2.99,
+     2.91
+    ],
+    "end_cm": [
+     2.94,
+     3.1
+    ],
+    "worst_cm": 3.1
+   },
+   "clearance": {
+    "floor": {
+     "actor_file": {
+      "lowest_vertex_cm_min": -3.76,
+      "frame": 16,
+      "lowest_vertex_cm_max": -0.45
+     },
+     "receiver_file": {
+      "lowest_vertex_cm_min": -3.5,
+      "frame": 14,
+      "lowest_vertex_cm_max": 0.69
+     }
+    },
+    "reach_from_start_midpoint_m": {
+     "max": 1.583
+    },
+    "starting_hold_reach_m": {
+     "max": 0.853
+    },
+    "extra_reach_beyond_hold_m": {
+     "max": 0.74,
+     "bearing_rel_actor_facing_deg": 23.6,
+     "by_bearing": {
+      "23": 0.74,
+      "46": 0.579,
+      "68": 0.335,
+      "91": 0.182,
+      "113": 0.134,
+      "136": 0.088,
+      "158": 0.102,
+      "-178": 0.096,
+      "-156": 0.127,
+      "-133": 0.15,
+      "-111": 0.251,
+      "-88": 0.309,
+      "-66": 0.231,
+      "-43": 0.31,
+      "-21": 0.49,
+      "1": 0.713
+     }
+    }
+   }
+  }
+ },
+ "overlap": {
+  "triangles_per_body": 790,
+  "by_pair": {
+   "kind5": {
+    "frames": 21,
+    "frames_with_overlap": 21,
+    "max_tri_pairs": 184,
+    "mean_tri_pairs": 103.1,
+    "per_frame_tri_pairs": [
+     140,
+     160,
+     152,
+     173,
+     184,
+     156,
+     130,
+     111,
+     78,
+     66,
+     66,
+     77,
+     68,
+     45,
+     44,
+     53,
+     29,
+     43,
+     130,
+     146,
+     114
+    ],
+    "actor_lowest_above_floor_cm_min": -8.17,
+    "actor_receiver_centroid_xz_cm": [
+     39.9,
+     39.32,
+     38.8,
+     38.0,
+     37.43,
+     37.4,
+     37.8,
+     38.27,
+     39.1,
+     39.75,
+     42.97,
+     48.05,
+     52.9,
+     54.94,
+     56.51,
+     50.75,
+     46.46,
+     43.34,
+     42.48,
+     43.39,
+     45.76
+    ]
+   },
+   "kind6": {
+    "frames": 21,
+    "frames_with_overlap": 21,
+    "max_tri_pairs": 208,
+    "mean_tri_pairs": 107.0,
+    "per_frame_tri_pairs": [
+     185,
+     186,
+     206,
+     208,
+     193,
+     175,
+     134,
+     106,
+     75,
+     60,
+     79,
+     73,
+     48,
+     45,
+     33,
+     42,
+     28,
+     29,
+     118,
+     120,
+     105
+    ],
+    "actor_lowest_above_floor_cm_min": -4.27,
+    "actor_receiver_centroid_xz_cm": [
+     41.02,
+     40.35,
+     39.72,
+     39.08,
+     38.61,
+     38.4,
+     38.55,
+     39.23,
+     40.24,
+     41.65,
+     45.2,
+     50.34,
+     54.95,
+     56.65,
+     57.83,
+     52.2,
+     47.94,
+     44.46,
+     43.44,
+     44.25,
+     45.53
+    ]
+   },
+   "kind13": {
+    "frames": 31,
+    "frames_with_overlap": 14,
+    "max_tri_pairs": 139,
+    "mean_tri_pairs": 22.6,
+    "per_frame_tri_pairs": [
+     119,
+     82,
+     33,
+     18,
+     18,
+     13,
+     30,
+     35,
+     80,
+     36,
+     33,
+     10,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     54,
+     139
+    ],
+    "actor_lowest_above_floor_cm_min": -2.53,
+    "actor_receiver_centroid_xz_cm": [
+     38.33,
+     40.46,
+     41.81,
+     41.56,
+     42.87,
+     47.02,
+     51.43,
+     53.64,
+     55.8,
+     55.8,
+     54.79,
+     56.11,
+     57.81,
+     59.39,
+     61.73,
+     63.8,
+     66.94,
+     70.64,
+     74.95,
+     77.42,
+     80.11,
+     80.95,
+     81.89,
+     75.11,
+     69.96,
+     65.78,
+     62.82,
+     55.79,
+     49.25,
+     44.34,
+     40.97
+    ]
+   },
+   "turnout_11935": {
+    "frames": 27,
+    "frames_with_overlap": 26,
+    "max_tri_pairs": 201,
+    "mean_tri_pairs": 88.5,
+    "per_frame_tri_pairs": [
+     200,
+     80,
+     61,
+     63,
+     61,
+     53,
+     64,
+     51,
+     77,
+     156,
+     180,
+     175,
+     201,
+     143,
+     141,
+     69,
+     85,
+     53,
+     68,
+     28,
+     0,
+     81,
+     26,
+     29,
+     55,
+     21,
+     169
+    ],
+    "actor_lowest_above_floor_cm_min": -3.76,
+    "actor_receiver_centroid_xz_cm": [
+     40.07,
+     46.27,
+     52.02,
+     56.06,
+     59.37,
+     59.36,
+     60.07,
+     57.71,
+     55.48,
+     47.93,
+     41.4,
+     37.96,
+     36.93,
+     36.47,
+     36.99,
+     37.95,
+     41.13,
+     45.99,
+     51.1,
+     55.21,
+     58.98,
+     54.43,
+     50.43,
+     45.35,
+     41.15,
+     38.07,
+     37.97
+    ]
+   },
+   "hold_front": {
+    "frames": 31,
+    "frames_with_overlap": 31,
+    "max_tri_pairs": 213,
+    "mean_tri_pairs": 175.9,
+    "per_frame_tri_pairs": [
+     120,
+     121,
+     146,
+     149,
+     171,
+     175,
+     211,
+     201,
+     203,
+     189,
+     211,
+     213,
+     198,
+     195,
+     194,
+     177,
+     186,
+     191,
+     211,
+     192,
+     172,
+     192,
+     175,
+     176,
+     182,
+     167,
+     154,
+     144,
+     129,
+     152,
+     155
+    ],
+    "actor_lowest_above_floor_cm_min": -0.79,
+    "actor_receiver_centroid_xz_cm": [
+     32.63,
+     31.99,
+     31.33,
+     30.7,
+     30.06,
+     30.05,
+     30.05,
+     29.94,
+     29.77,
+     30.23,
+     30.63,
+     30.52,
+     30.34,
+     30.16,
+     29.91,
+     30.2,
+     30.5,
+     30.6,
+     30.69,
+     30.1,
+     29.5,
+     30.1,
+     30.69,
+     30.99,
+     31.3,
+     31.3,
+     31.34,
+     31.5,
+     31.69,
+     32.1,
+     32.53
+    ]
+   },
+   "hold_back": {
+    "frames": 31,
+    "frames_with_overlap": 31,
+    "max_tri_pairs": 123,
+    "mean_tri_pairs": 106.0,
+    "per_frame_tri_pairs": [
+     102,
+     95,
+     95,
+     99,
+     103,
+     107,
+     123,
+     122,
+     114,
+     118,
+     113,
+     109,
+     111,
+     115,
+     107,
+     112,
+     102,
+     103,
+     107,
+     111,
+     104,
+     105,
+     105,
+     95,
+     77,
+     86,
+     94,
+     105,
+     112,
+     120,
+     114
+    ],
+    "actor_lowest_above_floor_cm_min": -0.86,
+    "actor_receiver_centroid_xz_cm": [
+     45.98,
+     45.75,
+     45.54,
+     45.53,
+     45.52,
+     45.31,
+     45.09,
+     45.05,
+     45.0,
+     45.01,
+     45.02,
+     44.94,
+     44.85,
+     45.3,
+     45.75,
+     45.31,
+     44.86,
+     44.9,
+     44.94,
+     44.95,
+     44.97,
+     44.98,
+     45.01,
+     45.32,
+     45.68,
+     45.75,
+     45.82,
+     45.81,
+     45.82,
+     45.69,
+     45.56
+    ]
+   }
+  }
+ },
+ "scan": {
+  "glbs_scanned": 5789,
+  "decoded": 5789,
+  "failures": [],
+  "reference_poses": 352,
+  "counts": {
+   "A": 16,
+   "B": 3,
+   "C": 0,
+   "D": 2,
+   "E": 6
+  },
+  "classes": {
+   "A": [
+    {
+     "file": 14768,
+     "path": "moves/grappling/counters/counter-grapple-target.glb",
+     "samples": 35,
+     "facing_rotation_deg": 22.7,
+     "pelvis_travel_xz_m": 0.19,
+     "start": {
+      "hold": [
+       "hold:back.actor",
+       2.34,
+       1.8
+      ],
+      "dazed": [
+       "dazed:12556",
+       13.12,
+       -11.8
+      ],
+      "stance": [
+       "stance:11737",
+       16.2
+      ],
+      "grab": [
+       "grab:11893",
+       15.6
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back.receiver",
+       1.13,
+       -0.5
+      ],
+      "dazed": [
+       "dazed:12557",
+       14.57,
+       -0.9
+      ]
+     },
+     "hold_turn_deg": -2.2
+    },
+    {
+     "file": 14767,
+     "path": "moves/grappling/counters/counter-grapple.glb",
+     "samples": 35,
+     "facing_rotation_deg": 342.4,
+     "pelvis_travel_xz_m": 0.71,
+     "start": {
+      "hold": [
+       "hold:back.receiver",
+       2.77,
+       0.3
+      ],
+      "dazed": [
+       "dazed:12557",
+       14.13,
+       0.7
+      ],
+      "stance": [
+       "stance:11737",
+       19.25
+      ],
+      "grab": [
+       "grab:11893",
+       24.91
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back.actor",
+       0.98,
+       -0.6
+      ],
+      "dazed": [
+       "dazed:12556",
+       13.33,
+       -12.3
+      ]
+     },
+     "hold_turn_deg": -0.8
+    },
+    {
+     "file": 15701,
+     "path": "moves/turnbuckle/back-grapple/super-back-drop-turnbuckle-back-reversal-target.glb",
+     "samples": 27,
+     "facing_rotation_deg": -26.9,
+     "pelvis_travel_xz_m": 0.38,
+     "start": {
+      "hold": [
+       "hold:back_corner.actor",
+       1.14,
+       0.4
+      ],
+      "dazed": [
+       "dazed:12556",
+       11.65,
+       -32.3
+      ],
+      "stance": [
+       "stance:12519",
+       12.56
+      ],
+      "grab": [
+       "grab:11892",
+       12.31
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back.actor",
+       0.96,
+       -0.2
+      ],
+      "dazed": [
+       "dazed:12556",
+       13.02,
+       -14.6
+      ]
+     },
+     "hold_turn_deg": -0.6
+    },
+    {
+     "file": 15700,
+     "path": "moves/turnbuckle/back-grapple/super-back-drop-turnbuckle-back-reversal.glb",
+     "samples": 27,
+     "facing_rotation_deg": -4.0,
+     "pelvis_travel_xz_m": 0.43,
+     "start": {
+      "hold": [
+       "hold:back_corner.receiver",
+       1.6,
+       -1.1
+      ],
+      "dazed": [
+       "dazed:12558",
+       11.9,
+       -28.2
+      ],
+      "stance": [
+       "stance:12519",
+       14.48
+      ],
+      "grab": [
+       "grab:11892",
+       12.28
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back.receiver",
+       1.16,
+       0.2
+      ],
+      "dazed": [
+       "dazed:12557",
+       14.27,
+       -1.3
+      ]
+     },
+     "hold_turn_deg": 1.3
+    },
+    {
+     "file": 15461,
+     "path": "moves/turnbuckle/front-grapple/flury-reversal-2-of-4-target.glb",
+     "samples": 43,
+     "facing_rotation_deg": 202.6,
+     "pelvis_travel_xz_m": 0.66,
+     "start": {
+      "hold": [
+       "hold:front_corner.actor",
+       1.65,
+       0.7
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.35,
+       -26.5
+      ],
+      "stance": [
+       "stance:12519",
+       12.64
+      ],
+      "grab": [
+       "grab:11893",
+       4.06
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:front_corner.receiver",
+       0.99,
+       -179.4
+      ],
+      "dazed": [
+       "dazed:12558",
+       19.54,
+       169.4
+      ]
+     },
+     "hold_turn_deg": 179.9
+    },
+    {
+     "file": 11939,
+     "path": "shared/grappling/lock-up/lock-up-11939.glb",
+     "samples": 21,
+     "facing_rotation_deg": -51.4,
+     "pelvis_travel_xz_m": 0.063,
+     "start": {
+      "hold": [
+       "hold:front.actor",
+       1.88,
+       0.4
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.2,
+       -29.7
+      ],
+      "stance": [
+       "stance:12519",
+       11.49
+      ],
+      "grab": [
+       "grab:11892",
+       3.29
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back.receiver",
+       1.64,
+       -68.3
+      ],
+      "dazed": [
+       "dazed:12557",
+       13.79,
+       -70.6
+      ]
+     },
+     "hold_turn_deg": -68.7
+    },
+    {
+     "file": 11933,
+     "path": "shared/grappling/lock-up/lock-up-actor-kind-13.glb",
+     "samples": 31,
+     "facing_rotation_deg": 7.0,
+     "pelvis_travel_xz_m": 0.39,
+     "start": {
+      "hold": [
+       "hold:back.actor",
+       3.09,
+       -1.0
+      ],
+      "dazed": [
+       "dazed:12556",
+       13.53,
+       -15.6
+      ],
+      "stance": [
+       "stance:12519",
+       15.34
+      ],
+      "grab": [
+       "grab:11893",
+       14.37
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:front.actor",
+       1.36,
+       -0.7
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.52,
+       -30.7
+      ]
+     },
+     "hold_turn_deg": 0.3
+    },
+    {
+     "file": 11937,
+     "path": "shared/grappling/lock-up/lock-up-actor-kind-6.glb",
+     "samples": 21,
+     "facing_rotation_deg": -51.4,
+     "pelvis_travel_xz_m": 0.063,
+     "start": {
+      "hold": [
+       "hold:front.actor",
+       1.88,
+       0.4
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.2,
+       -29.7
+      ],
+      "stance": [
+       "stance:12519",
+       11.49
+      ],
+      "grab": [
+       "grab:11892",
+       3.29
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back.receiver",
+       1.64,
+       -68.3
+      ],
+      "dazed": [
+       "dazed:12557",
+       13.79,
+       -70.6
+      ]
+     },
+     "hold_turn_deg": -68.7
+    },
+    {
+     "file": 11934,
+     "path": "shared/grappling/lock-up/lock-up-target-kind-13.glb",
+     "samples": 31,
+     "facing_rotation_deg": -220.4,
+     "pelvis_travel_xz_m": 0.581,
+     "start": {
+      "hold": [
+       "hold:back.receiver",
+       2.51,
+       -4.4
+      ],
+      "dazed": [
+       "dazed:12557",
+       13.79,
+       -6.4
+      ],
+      "stance": [
+       "stance:11737",
+       17.68
+      ],
+      "grab": [
+       "grab:11892",
+       24.04
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:front.receiver",
+       0.98,
+       -178.9
+      ],
+      "dazed": [
+       "dazed:12558",
+       19.08,
+       156.3
+      ]
+     },
+     "hold_turn_deg": -174.6
+    },
+    {
+     "file": 11930,
+     "path": "shared/grappling/lock-up/lock-up-target-kind-5.glb",
+     "samples": 21,
+     "facing_rotation_deg": -50.9,
+     "pelvis_travel_xz_m": 0.063,
+     "start": {
+      "hold": [
+       "hold:front.actor",
+       1.13,
+       0.4
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.68,
+       -29.6
+      ],
+      "stance": [
+       "stance:12519",
+       11.99
+      ],
+      "grab": [
+       "grab:11893",
+       3.76
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back.receiver",
+       1.32,
+       -68.7
+      ],
+      "dazed": [
+       "dazed:12557",
+       13.83,
+       -71.2
+      ]
+     },
+     "hold_turn_deg": -69.2
+    },
+    {
+     "file": 12083,
+     "path": "unidentified/identical-to-known/reversal-12083-target.glb",
+     "samples": 43,
+     "facing_rotation_deg": 202.6,
+     "pelvis_travel_xz_m": 0.66,
+     "start": {
+      "hold": [
+       "hold:front_corner.actor",
+       1.65,
+       0.7
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.35,
+       -26.5
+      ],
+      "stance": [
+       "stance:12519",
+       12.64
+      ],
+      "grab": [
+       "grab:11893",
+       4.06
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:front_corner.receiver",
+       0.99,
+       -179.4
+      ],
+      "dazed": [
+       "dazed:12558",
+       19.54,
+       169.4
+      ]
+     },
+     "hold_turn_deg": 179.9
+    },
+    {
+     "file": 15595,
+     "path": "unidentified/identical-to-known/reversal-15595-target.glb",
+     "samples": 43,
+     "facing_rotation_deg": 202.6,
+     "pelvis_travel_xz_m": 0.66,
+     "start": {
+      "hold": [
+       "hold:front_corner.actor",
+       1.65,
+       0.7
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.35,
+       -26.5
+      ],
+      "stance": [
+       "stance:12519",
+       12.64
+      ],
+      "grab": [
+       "grab:11893",
+       4.06
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:front_corner.receiver",
+       0.99,
+       -179.4
+      ],
+      "dazed": [
+       "dazed:12558",
+       19.54,
+       169.4
+      ]
+     },
+     "hold_turn_deg": 179.9
+    },
+    {
+     "file": 11935,
+     "path": "unidentified/unnamed/unnamed-11935.glb",
+     "samples": 27,
+     "facing_rotation_deg": -17.9,
+     "pelvis_travel_xz_m": 0.03,
+     "start": {
+      "hold": [
+       "hold:back.actor",
+       1.11,
+       -0.7
+      ],
+      "dazed": [
+       "dazed:12556",
+       12.95,
+       -15.7
+      ],
+      "stance": [
+       "stance:12519",
+       15.51
+      ],
+      "grab": [
+       "grab:11893",
+       15.35
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:front.receiver",
+       1.01,
+       0.2
+      ],
+      "dazed": [
+       "dazed:12558",
+       18.74,
+       -24.7
+      ]
+     },
+     "hold_turn_deg": 0.9
+    },
+    {
+     "file": 11936,
+     "path": "unidentified/unnamed/unnamed-11936.glb",
+     "samples": 27,
+     "facing_rotation_deg": -190.9,
+     "pelvis_travel_xz_m": 0.41,
+     "start": {
+      "hold": [
+       "hold:back.receiver",
+       1.27,
+       -7.2
+      ],
+      "dazed": [
+       "dazed:12557",
+       14.31,
+       -7.3
+      ],
+      "stance": [
+       "stance:11737",
+       18.03
+      ],
+      "grab": [
+       "grab:11893",
+       23.33
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:front.actor",
+       1.12,
+       -179.9
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.66,
+       149.8
+      ]
+     },
+     "hold_turn_deg": -172.7
+    },
+    {
+     "file": 12071,
+     "path": "unidentified/unnamed/unnamed-12071.glb",
+     "samples": 37,
+     "facing_rotation_deg": 178.4,
+     "pelvis_travel_xz_m": 0.15,
+     "start": {
+      "hold": [
+       "hold:front_corner.receiver",
+       0.64,
+       -0.0
+      ],
+      "dazed": [
+       "dazed:12558",
+       19.58,
+       -11.3
+      ],
+      "stance": [
+       "stance:12519",
+       15.76
+      ],
+      "grab": [
+       "grab:11893",
+       16.31
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back_corner.receiver",
+       1.43,
+       179.3
+      ],
+      "dazed": [
+       "dazed:12558",
+       11.95,
+       152.1
+      ]
+     },
+     "hold_turn_deg": 179.3
+    },
+    {
+     "file": 12073,
+     "path": "unidentified/unnamed/unnamed-12073.glb",
+     "samples": 39,
+     "facing_rotation_deg": 173.5,
+     "pelvis_travel_xz_m": 0.16,
+     "start": {
+      "hold": [
+       "hold:back_corner.receiver",
+       1.4,
+       -2.0
+      ],
+      "dazed": [
+       "dazed:12558",
+       12.52,
+       -29.6
+      ],
+      "stance": [
+       "stance:12519",
+       15.81
+      ],
+      "grab": [
+       "grab:11892",
+       13.59
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:front_corner.receiver",
+       1.77,
+       178.9
+      ],
+      "dazed": [
+       "dazed:12558",
+       19.42,
+       167.4
+      ]
+     },
+     "hold_turn_deg": -179.1
+    }
+   ],
+   "B": [
+    {
+     "file": 11940,
+     "path": "shared/grappling/lock-up/lock-up-11940.glb",
+     "samples": 21,
+     "facing_rotation_deg": 123.9,
+     "pelvis_travel_xz_m": 0.849,
+     "start": {
+      "hold": [
+       "hold:front.receiver",
+       10.02,
+       -9.5
+      ],
+      "dazed": [
+       "dazed:12558",
+       13.95,
+       -32.0
+      ],
+      "stance": [
+       "stance:12519",
+       1.41
+      ],
+      "grab": [
+       "grab:11892",
+       9.89
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back.actor",
+       2.02,
+       105.8
+      ],
+      "dazed": [
+       "dazed:12556",
+       12.92,
+       88.6
+      ]
+     }
+    },
+    {
+     "file": 11929,
+     "path": "shared/grappling/lock-up/lock-up-actor-kind-5.glb",
+     "samples": 21,
+     "facing_rotation_deg": 136.8,
+     "pelvis_travel_xz_m": 0.917,
+     "start": {
+      "hold": [
+       "hold:front.receiver",
+       10.56,
+       -11.0
+      ],
+      "dazed": [
+       "dazed:12558",
+       13.72,
+       -34.2
+      ],
+      "stance": [
+       "stance:12519",
+       0.0
+      ],
+      "grab": [
+       "grab:11892",
+       10.23
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back.actor",
+       0.67,
+       111.4
+      ],
+      "dazed": [
+       "dazed:12556",
+       13.1,
+       94.8
+      ]
+     }
+    },
+    {
+     "file": 11938,
+     "path": "shared/grappling/lock-up/lock-up-target-kind-6.glb",
+     "samples": 21,
+     "facing_rotation_deg": 123.9,
+     "pelvis_travel_xz_m": 0.849,
+     "start": {
+      "hold": [
+       "hold:front.receiver",
+       10.02,
+       -9.5
+      ],
+      "dazed": [
+       "dazed:12558",
+       13.95,
+       -32.0
+      ],
+      "stance": [
+       "stance:12519",
+       1.41
+      ],
+      "grab": [
+       "grab:11892",
+       9.89
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back.actor",
+       2.02,
+       105.8
+      ],
+      "dazed": [
+       "dazed:12556",
+       12.92,
+       88.6
+      ]
+     }
+    }
+   ],
+   "C": [],
+   "D": [
+    {
+     "file": 12067,
+     "path": "unidentified/unnamed/unnamed-12067.glb",
+     "samples": 31,
+     "facing_rotation_deg": -2.4,
+     "pelvis_travel_xz_m": 0.17,
+     "start": {
+      "hold": [
+       "hold:front_corner.receiver",
+       0.68,
+       0.5
+      ],
+      "dazed": [
+       "dazed:12558",
+       19.53,
+       -10.6
+      ],
+      "stance": [
+       "stance:12519",
+       15.76
+      ],
+      "grab": [
+       "grab:11893",
+       16.33
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back.actor",
+       14.07,
+       4.9
+      ],
+      "dazed": [
+       "dazed:12556",
+       1.71,
+       0.5
+      ]
+     },
+     "partner_-1": {
+      "file": 12066,
+      "start": {
+       "hold": [
+        "hold:front.receiver",
+        10.4,
+        -9.8
+       ],
+       "dazed": [
+        "dazed:12558",
+        13.72,
+        -32.8
+       ],
+       "stance": [
+        "stance:12519",
+        0.96
+       ],
+       "grab": [
+        "grab:11892",
+        9.97
+       ]
+      },
+      "end": {
+       "hold": [
+        "hold:front.receiver",
+        9.97,
+        -9.9
+       ],
+       "dazed": [
+        "dazed:12558",
+        13.82,
+        -32.6
+       ]
+      }
+     },
+     "partner_+1": {
+      "file": 12068,
+      "start": {
+       "hold": [
+        "hold:front.receiver",
+        10.56,
+        -11.0
+       ],
+       "dazed": [
+        "dazed:12558",
+        13.72,
+        -34.2
+       ],
+       "stance": [
+        "stance:12519",
+        0.0
+       ],
+       "grab": [
+        "grab:11892",
+        10.23
+       ]
+      },
+      "end": {
+       "hold": [
+        "hold:front.receiver",
+        10.24,
+        -8.7
+       ],
+       "dazed": [
+        "dazed:12558",
+        13.74,
+        -31.6
+       ]
+      }
+     }
+    },
+    {
+     "file": 12069,
+     "path": "unidentified/unnamed/unnamed-12069.glb",
+     "samples": 33,
+     "facing_rotation_deg": -6.9,
+     "pelvis_travel_xz_m": 0.18,
+     "start": {
+      "hold": [
+       "hold:back_corner.receiver",
+       1.4,
+       -2.0
+      ],
+      "dazed": [
+       "dazed:12558",
+       12.52,
+       -29.6
+      ],
+      "stance": [
+       "stance:12519",
+       15.81
+      ],
+      "grab": [
+       "grab:11892",
+       13.59
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back.actor",
+       13.13,
+       7.6
+      ],
+      "dazed": [
+       "dazed:12556",
+       1.13,
+       -0.6
+      ]
+     },
+     "partner_-1": {
+      "file": 12068,
+      "start": {
+       "hold": [
+        "hold:front.receiver",
+        10.56,
+        -11.0
+       ],
+       "dazed": [
+        "dazed:12558",
+        13.72,
+        -34.2
+       ],
+       "stance": [
+        "stance:12519",
+        0.0
+       ],
+       "grab": [
+        "grab:11892",
+        10.23
+       ]
+      },
+      "end": {
+       "hold": [
+        "hold:front.receiver",
+        10.24,
+        -8.7
+       ],
+       "dazed": [
+        "dazed:12558",
+        13.74,
+        -31.6
+       ]
+      }
+     },
+     "partner_+1": {
+      "file": 12070,
+      "start": {
+       "hold": [
+        "hold:front.receiver",
+        10.56,
+        -11.0
+       ],
+       "dazed": [
+        "dazed:12558",
+        13.72,
+        -34.2
+       ],
+       "stance": [
+        "stance:12519",
+        0.0
+       ],
+       "grab": [
+        "grab:11892",
+        10.23
+       ]
+      },
+      "end": {
+       "hold": [
+        "hold:front.receiver",
+        10.15,
+        -9.3
+       ],
+       "dazed": [
+        "dazed:12558",
+        13.63,
+        -31.6
+       ]
+      }
+     }
+    }
+   ],
+   "E": [
+    {
+     "file": 14993,
+     "path": "moves/irish-whip/grapples/front-special-grapple-irish-whip-special.glb",
+     "samples": 7,
+     "facing_rotation_deg": 0.0,
+     "pelvis_travel_xz_m": 0.0,
+     "start": {
+      "hold": [
+       "hold:front.actor",
+       1.81,
+       -0.6
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.43,
+       -30.9
+      ],
+      "stance": [
+       "stance:12519",
+       10.88
+      ],
+      "grab": [
+       "grab:11893",
+       3.49
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:front.actor",
+       1.81,
+       -0.6
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.43,
+       -30.9
+      ]
+     }
+    },
+    {
+     "file": 11939,
+     "path": "shared/grappling/lock-up/lock-up-11939.glb",
+     "samples": 21,
+     "facing_rotation_deg": -51.4,
+     "pelvis_travel_xz_m": 0.063,
+     "start": {
+      "hold": [
+       "hold:front.actor",
+       1.88,
+       0.4
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.2,
+       -29.7
+      ],
+      "stance": [
+       "stance:12519",
+       11.49
+      ],
+      "grab": [
+       "grab:11892",
+       3.29
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back.receiver",
+       1.64,
+       -68.3
+      ],
+      "dazed": [
+       "dazed:12557",
+       13.79,
+       -70.6
+      ]
+     }
+    },
+    {
+     "file": 11937,
+     "path": "shared/grappling/lock-up/lock-up-actor-kind-6.glb",
+     "samples": 21,
+     "facing_rotation_deg": -51.4,
+     "pelvis_travel_xz_m": 0.063,
+     "start": {
+      "hold": [
+       "hold:front.actor",
+       1.88,
+       0.4
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.2,
+       -29.7
+      ],
+      "stance": [
+       "stance:12519",
+       11.49
+      ],
+      "grab": [
+       "grab:11892",
+       3.29
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back.receiver",
+       1.64,
+       -68.3
+      ],
+      "dazed": [
+       "dazed:12557",
+       13.79,
+       -70.6
+      ]
+     }
+    },
+    {
+     "file": 11905,
+     "path": "shared/grappling/lock-up/lock-up-actor.glb",
+     "samples": 31,
+     "facing_rotation_deg": -1.7,
+     "pelvis_travel_xz_m": 0.0,
+     "start": {
+      "hold": [
+       "hold:front.actor",
+       0.0,
+       0.0
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.61,
+       -30.0
+      ],
+      "stance": [
+       "stance:12519",
+       11.63
+      ],
+      "grab": [
+       "grab:11892",
+       3.48
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:front.actor",
+       0.0,
+       0.0
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.7,
+       -30.0
+      ]
+     }
+    },
+    {
+     "file": 11930,
+     "path": "shared/grappling/lock-up/lock-up-target-kind-5.glb",
+     "samples": 21,
+     "facing_rotation_deg": -50.9,
+     "pelvis_travel_xz_m": 0.063,
+     "start": {
+      "hold": [
+       "hold:front.actor",
+       1.13,
+       0.4
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.68,
+       -29.6
+      ],
+      "stance": [
+       "stance:12519",
+       11.99
+      ],
+      "grab": [
+       "grab:11893",
+       3.76
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:back.receiver",
+       1.32,
+       -68.7
+      ],
+      "dazed": [
+       "dazed:12557",
+       13.83,
+       -71.2
+      ]
+     }
+    },
+    {
+     "file": 11913,
+     "path": "unidentified/named-by-similarity/front-special-grapple-11913.glb",
+     "samples": 31,
+     "facing_rotation_deg": -1.0,
+     "pelvis_travel_xz_m": 0.0,
+     "start": {
+      "hold": [
+       "hold:front_corner.actor",
+       0.0,
+       0.0
+      ],
+      "dazed": [
+       "dazed:12558",
+       16.87,
+       -26.5
+      ],
+      "stance": [
+       "stance:12519",
+       12.69
+      ],
+      "grab": [
+       "grab:11892",
+       3.61
+      ]
+     },
+     "end": {
+      "hold": [
+       "hold:front_corner.actor",
+       0.0,
+       0.0
+      ],
+      "dazed": [
+       "dazed:12558",
+       17.1,
+       -26.5
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "source": {
+  "player_states": {
+   "1": {
+    "handler": "0x800e5eb8",
+    "label": "standing / walking (normal control)",
+    "role": "self",
+    "accepts_input": "A held\u219280/70; B held\u219234/97/41; R held\u219276/56/58/64; L held\u2192107/60/64; Run(C-Down) held\u21923/158; stick\u219227",
+    "entered_from": "48 back to stance, most endings",
+    "leaves_to": "3,9,27,34,56,58,64,70,76,80,110,111,158,\u2026",
+    "timing_rule": "HP regen every 60 (90 bleeding) updates; spirit drift every 120 updates; +0xCE knockdown count reset each update",
+    "tag": "Confirmed",
+    "static_setter_targets": "2 3 9 10 27 33 60 61 64 65 70 71 76 80 110 111 115 140 141 146 147 148 149 150 158 164 168 169 170 198 199 200 202 204",
+    "sample_animations": "",
+    "notes": "locomotion 0x80131E08; standing chain 0x8013D8BC..0x8013F538"
+   },
+   "48": {
+    "handler": "0x800e7ca0",
+    "label": "back to stance",
+    "role": "self",
+    "accepts_input": "\u2014",
+    "entered_from": "end of any move (actor), end codes 0,1,2,13,49",
+    "leaves_to": "1",
+    "timing_rule": "anim",
+    "tag": "Confirmed",
+    "static_setter_targets": "1 10 51 78 79 80 177",
+    "sample_animations": "",
+    "notes": ""
+   },
+   "50": {
+    "handler": "0x800e848c",
+    "label": "dazed on the feet",
+    "role": "self",
+    "accepts_input": "mash; R/L/A just pressed \u2192 dazed counter rolls 12/13",
+    "entered_from": "end code 4",
+    "leaves_to": "1",
+    "timing_rule": "stun type 2",
+    "tag": "Confirmed",
+    "static_setter_targets": "81 82 198 202",
+    "sample_animations": "Dazed on the feet, kind 3",
+    "notes": ""
+   },
+   "51": {
+    "handler": "0x800e866c",
+    "label": "doubled over after a move",
+    "role": "self",
+    "accepts_input": "mash; counter roll 15",
+    "entered_from": "end code 3",
+    "leaves_to": "1",
+    "timing_rule": "stun type 2",
+    "tag": "Confirmed",
+    "static_setter_targets": "1",
+    "sample_animations": "Doubled over after a move, straightening up",
+    "notes": ""
+   },
+   "53": {
+    "handler": "0x800e873c",
+    "label": "staggering backward",
+    "role": "self",
+    "accepts_input": "R pressed <3 \u2192 counter roll 14",
+    "entered_from": "hits",
+    "leaves_to": "\u2014",
+    "timing_rule": "\u2014",
+    "tag": "Confirmed",
+    "static_setter_targets": "23 24 112 193",
+    "sample_animations": "",
+    "notes": ""
+   },
+   "80": {
+    "handler": "0x80125900",
+    "label": "grapple attempt",
+    "role": "actor",
+    "accepts_input": "A tap/hold (8 updates); B involved \u2192 34",
+    "entered_from": "1",
+    "leaves_to": "81/82 lock-up, 85/86 whip/running grapple, 108/109 countered, 131\u2013133 double team",
+    "timing_rule": "weak attempt 22 upd (grab 13\u201314), strong 34 (grab 20\u201321)",
+    "tag": "Confirmed",
+    "static_setter_targets": "34 64 65 81 82 91 92 108 109 131 132 133 198 202",
+    "sample_animations": "",
+    "notes": ""
+   },
+   "81": {
+    "handler": "0x80127390",
+    "label": "lock-up, attacker",
+    "role": "actor",
+    "accepts_input": "A/B/L/C-Up/C-Down/C-Right pick; stick (special); R alone releases; D-pad \u22657 walks",
+    "entered_from": "80",
+    "leaves_to": "85 move, 11 whip, 62 corner, 127/129 back options, release",
+    "timing_rule": "6 settle + B2 = 210 strong / 150 weak / 90 (defender in Special!)",
+    "tag": "Confirmed",
+    "static_setter_targets": "1 13 14 15 16 24 52 85 127 128",
+    "sample_animations": "",
+    "notes": ""
+   },
+   "82": {
+    "handler": "0x801278c4",
+    "label": "lock-up, defender",
+    "role": "receiver",
+    "accepts_input": "A/B/L/R first press \u2192 reversal roll (type 1)",
+    "entered_from": "80",
+    "leaves_to": "86 receiver, 85 own counter (back/apron), swapped 81",
+    "timing_rule": "until attacker picks",
+    "tag": "Confirmed",
+    "static_setter_targets": "81 82 85 86",
+    "sample_animations": "",
+    "notes": ""
+   },
+   "85": {
+    "handler": "0x800e8f1c",
+    "label": "performing a move (actor)",
+    "role": "actor",
+    "accepts_input": "\u2014",
+    "entered_from": "81, counters",
+    "leaves_to": "48 (or end code), link chain",
+    "timing_rule": "anim length; hit at end; role swap at reversal frame t9",
+    "tag": "Confirmed",
+    "static_setter_targets": "81 82 89 90",
+    "sample_animations": "",
+    "notes": ""
+   },
+   "86": {
+    "handler": "0x800e9174",
+    "label": "receiving a move",
+    "role": "receiver",
+    "accepts_input": "\u2014",
+    "entered_from": "82, counters",
+    "leaves_to": "end code state; stun type 2",
+    "timing_rule": "anim length",
+    "tag": "Confirmed",
+    "static_setter_targets": "1 24 52 85 86",
+    "sample_animations": "",
+    "notes": ""
+   },
+   "107": {
+    "handler": "0x800ea3cc",
+    "label": "blocking a grapple attempt (L)",
+    "role": "self",
+    "accepts_input": "L held (0x8013EB58 chain from standing)",
+    "entered_from": "1",
+    "leaves_to": "108/109 if a grab connects while B2\u22644 (B2 counts up from 0); else 48",
+    "timing_rule": "anim 11877/11878 (0x2E65/0x2E66)",
+    "tag": "Confirmed",
+    "static_setter_targets": "81 82",
+    "sample_animations": "Blocking a grapple attempt, kind 2",
+    "notes": ""
+   },
+   "108": {
+    "handler": "0x800ea474",
+    "label": "countering a grapple attempt",
+    "role": "actor",
+    "accepts_input": "\u2014",
+    "entered_from": "80 connect",
+    "leaves_to": "\u2014",
+    "timing_rule": "\u2014",
+    "tag": "Confirmed",
+    "static_setter_targets": "81 82",
+    "sample_animations": "Countering a grapple attempt",
+    "notes": ""
+   },
+   "109": {
+    "handler": "0x800ea4f0",
+    "label": "grapple attempt countered",
+    "role": "receiver",
+    "accepts_input": "\u2014",
+    "entered_from": "80",
+    "leaves_to": "\u2014",
+    "timing_rule": "\u2014",
+    "tag": "Confirmed",
+    "static_setter_targets": "81 82",
+    "sample_animations": "",
+    "notes": ""
+   },
+   "127": {
+    "handler": "0x80119e00",
+    "label": "back hold Run option, actor",
+    "role": "actor",
+    "accepts_input": "\u2014",
+    "entered_from": "81 back + Run",
+    "leaves_to": "\u2014",
+    "timing_rule": "\u2014",
+    "tag": "Confirmed",
+    "static_setter_targets": "81 82",
+    "sample_animations": "",
+    "notes": ""
+   },
+   "128": {
+    "handler": "0x8011a06c",
+    "label": "back hold Run option, receiver",
+    "role": "receiver",
+    "accepts_input": "mash",
+    "entered_from": "82",
+    "leaves_to": "\u2014",
+    "timing_rule": "stun type 5",
+    "tag": "Confirmed",
+    "static_setter_targets": "",
+    "sample_animations": "",
+    "notes": ""
+   },
+   "129": {
+    "handler": "0x80125190",
+    "label": "back hold C-Up option, actor",
+    "role": "actor",
+    "accepts_input": "type 10 roll",
+    "entered_from": "81 back + C-Up",
+    "leaves_to": "\u2014",
+    "timing_rule": "\u2014",
+    "tag": "Confirmed",
+    "static_setter_targets": "",
+    "sample_animations": "",
+    "notes": ""
+   },
+   "130": {
+    "handler": "0x801254c4",
+    "label": "back hold C-Up option, receiver",
+    "role": "receiver",
+    "accepts_input": "\u2014",
+    "entered_from": "82",
+    "leaves_to": "\u2014",
+    "timing_rule": "\u2014",
+    "tag": "Confirmed",
+    "static_setter_targets": "95 96",
+    "sample_animations": "",
+    "notes": ""
+   },
+   "151": {
+    "handler": "0x800eaae4",
+    "label": "untraced",
+    "role": "",
+    "accepts_input": "",
+    "entered_from": "",
+    "leaves_to": "",
+    "timing_rule": "",
+    "tag": "Unverified",
+    "static_setter_targets": "81 82",
+    "sample_animations": "",
+    "notes": ""
+   },
+   "152": {
+    "handler": "0x800eac40",
+    "label": "untraced",
+    "role": "",
+    "accepts_input": "",
+    "entered_from": "",
+    "leaves_to": "",
+    "timing_rule": "",
+    "tag": "Unverified",
+    "static_setter_targets": "50",
+    "sample_animations": "",
+    "notes": ""
+   },
+   "208": {
+    "handler": "0x8011c9cc",
+    "label": "Run-in-lock-up option (pair 208/209), actor",
+    "role": "actor",
+    "accepts_input": "\u2014",
+    "entered_from": "81 Run when 0x8011C5AC==2",
+    "leaves_to": "\u2014",
+    "timing_rule": "\u2014",
+    "tag": "Confirmed",
+    "static_setter_targets": "190",
+    "sample_animations": "",
+    "notes": ""
+   },
+   "209": {
+    "handler": "0x8011cc08",
+    "label": "Run-in-lock-up option, receiver",
+    "role": "receiver",
+    "accepts_input": "\u2014",
+    "entered_from": "82",
+    "leaves_to": "\u2014",
+    "timing_rule": "\u2014",
+    "tag": "Confirmed",
+    "static_setter_targets": "",
+    "sample_animations": "Against the cage wall, the one driven",
+    "notes": ""
+   }
+  },
+  "states_with_setter_targets_81_82": [
+   "2",
+   "6",
+   "13",
+   "14",
+   "15",
+   "16",
+   "21",
+   "22",
+   "23",
+   "25",
+   "28",
+   "52",
+   "54",
+   "58",
+   "59",
+   "60",
+   "61",
+   "62",
+   "64",
+   "65",
+   "91",
+   "92",
+   "101",
+   "102",
+   "103",
+   "104",
+   "105",
+   "107",
+   "108",
+   "109",
+   "127",
+   "131",
+   "132",
+   "133",
+   "134",
+   "135",
+   "136",
+   "137",
+   "138",
+   "139",
+   "141",
+   "142",
+   "143",
+   "144",
+   "145",
+   "148",
+   "151",
+   "156",
+   "157",
+   "158",
+   "161",
+   "169",
+   "171",
+   "179",
+   "180",
+   "181",
+   "182",
+   "188",
+   "190",
+   "199",
+   "200",
+   "203",
+   "205",
+   "206"
+  ],
+  "states_with_setter_target_50": [
+   "152"
+  ],
+  "slot_map_c_left_rows": [],
+  "movement_rows": [
+   ": {\"category\": \"walk\", \"item\": \"dazed push\", \"condition\": \"walking into a state-50 opponent\", \"value_units\": \"0.5\", \"unit\": \"factor (both move)\", \"value_metric\": \"\", \"game_value_or_angle_units\": \"angle "
+  ],
+  "spec_lines": {
+   "HFSM-BLUEPRINT": [
+    "docs/combat/HFSM-BLUEPRINT.md:187: \u2502   \u2502                          60 / 61 C\u2011Left on a cornered opponent, 151 / 152 spinning a dazed one",
+    "docs/combat/HFSM-BLUEPRINT.md:434: 3. Run, R, A, B, L, C\u2011Left, C\u2011Up.",
+    "docs/combat/HFSM-BLUEPRINT.md:448: |**C\u2011Left**|opponent stuck in the corner, within 120|60 / 61|",
+    "docs/combat/HFSM-BLUEPRINT.md:449: |**C\u2011Left**|opponent dazed (50), within 85|spin him: 151 / 152; he stays dazed|",
+    "docs/combat/HFSM-BLUEPRINT.md:450: |**C\u2011Left**|opponent lying, within 100|roll him over: 54 / 55|",
+    "docs/combat/HFSM-BLUEPRINT.md:560: - While holding C\u2011Left, the actor drags him instead of picking.",
+    "docs/combat/HFSM-BLUEPRINT.md:899: starts the kneeling ground setup, and C-Left requests a rollover. Package G"
+   ],
+   "REVERSALS": [
+    "docs/combat/REVERSALS.md:403: ### 7.2 Dazed Counters [Confirmed]",
+    "docs/combat/REVERSALS.md:405: While dazed (50), doubled over (51) or staggering (53), a press of R, L or A made under 3 updates ago and still held allows a roll:",
+    "docs/combat/REVERSALS.md:414: - What each success plays was not traced. **[Unverified]**"
+   ],
+   "MOVEMENT": [
+    "docs/combat/MOVEMENT.md:194: - **Pushing a dazed opponent**: walking into a dazed (50) opponent moves at **half speed** and carries him along. This applies when the walk direction is within 2\u00b0 of the bearing to him and the walker faces him within 22.6\u00b0. [Confirmed]",
+    "docs/combat/MOVEMENT.md:472: Its animations end lying (dazed for two of them) after 0.7\u20132.1 m of travel. [Data]"
+   ],
+   "PACKAGE-I-CONTRACT-AUDIT": [],
+   "back-corner-counter-packet": [
+    "docs/animations/back-corner-counter-packet.md:361: | `11929/11930` kind 5 | front lock-up (actor f0 33.0 cm from `11905`) | `[\u22120.002, 0.768]` / \u2212178.1\u00b0 (12.2 cm) | actor = `11909` pose (1.6 cm), target = `11910` pose (4.0 cm): **actor spins behind** | actor +109.0\u00b0, target \u221267.7\u00b0 | 102 (11/",
+    "docs/animations/back-corner-counter-packet.md:362: | `11937/11938` kind 6 (= `11939/11940`) | front lock-up (actor 5.0 cm) | `[0.026, 0.707]` / \u2212172.2\u00b0 (18.8 cm) | actor = `11910` pose (4.7 cm), target = `11909` pose (5.4 cm): **target spins behind** (roles swap) | target +104.8\u00b0, actor \u221268",
+    "docs/animations/back-corner-counter-packet.md:363: | `11933/11934` kind 13 | back lock-up (actor 10.3 cm from `11909`) | `[0.003, 0.393]` / 5.2\u00b0 (4.8 cm) | actor = `11905` pose (3.0 cm), target = `11906` pose at \u2212177.7\u00b0 (2.4 cm): **back \u2192 front** | actor \u2248 0\u00b0, target \u2248 180\u00b0 | 0 contact at `",
+    "docs/animations/back-corner-counter-packet.md:643: 6. **Spin transitions stay deferred.**"
+   ],
+   "back-hold-run-option-packet": [
+    "docs/animations/back-hold-run-option-packet.md:102: | `11933/11934` kind 13 | back hold (actor 3.2 cm, receiver fit 2.4 cm) | front-move start poses (0.9 cm) | Back-hold turn-out (prior release candidate) |",
+    "docs/animations/back-hold-run-option-packet.md:103: | `11935/11936` | back hold (1.2 / 1.3 cm) | front-move start poses (1.0 cm) | Back-hold turn-out (prior release candidate) |",
+    "docs/animations/back-hold-run-option-packet.md:104: | `11929/11930` kind 5 | front lock-up (`11930` \u2190 `11905` end, 1.1 cm) | crouch, 10\u201315 cm from pick-up approaches | Front lock-up spin (listed gap, kinds 5/6/13) |",
+    "docs/animations/back-hold-run-option-packet.md:105: | `11937/11938` kind 6 (= `11939/11940`) | front lock-up (actor 1.9 cm, receiver at 0.71 m / \u2212177\u00b0) | crouch, 10\u201314 cm | Front lock-up spin |"
+   ]
+  },
+  "runtime_lines": {
+   "grappleRules.lockupOptionAvailable": [
+    "src/game/combat/grappleRules.ts:33: if (hold.turnbuckle) return button === BUTTON.C_DOWN && !context.floor && Boolean(context.hasCornerAnchor || context.hasRopeAnchor);",
+    "src/game/combat/grappleRules.ts:34: if (button === BUTTON.C_UP) return Boolean(context.ropeThrowAvailable);",
+    "src/game/combat/grappleRules.ts:36: return button === BUTTON.C_DOWN || button === BUTTON.C_RIGHT || (button === BUTTON.L && !context.floor);",
+    "src/game/combat/grappleRules.ts:135: if ((recent & BUTTON.C_DOWN) && lockupOptionAvailable(hold, BUTTON.C_DOWN, input)) {",
+    "src/game/combat/grappleRules.ts:138: if ((recent & BUTTON.L) && lockupOptionAvailable(hold, BUTTON.L, input)) {",
+    "src/game/combat/grappleRules.ts:141: if ((recent & BUTTON.C_UP) && lockupOptionAvailable(hold, BUTTON.C_UP, input)) {",
+    "src/game/combat/grappleRules.ts:145: if ((recent & BUTTON.C_RIGHT) && lockupOptionAvailable(hold, BUTTON.C_RIGHT, input)) {"
+   ],
+   "grappleRules.projectLockupPick_options": [
+    "src/game/combat/grappleRules.ts:135: if ((recent & BUTTON.C_DOWN) && lockupOptionAvailable(hold, BUTTON.C_DOWN, input)) {",
+    "src/game/combat/grappleRules.ts:138: if ((recent & BUTTON.L) && lockupOptionAvailable(hold, BUTTON.L, input)) {",
+    "src/game/combat/grappleRules.ts:141: if ((recent & BUTTON.C_UP) && lockupOptionAvailable(hold, BUTTON.C_UP, input)) {",
+    "src/game/combat/grappleRules.ts:145: if ((recent & BUTTON.C_RIGHT) && lockupOptionAvailable(hold, BUTTON.C_RIGHT, input)) {"
+   ],
+   "strikeInput.standing_C_LEFT": [
+    "src/game/combat/strikeInput.ts:51: if(w.pad.pressed&BUTTON.C_LEFT && this.mat?.rollover?.(w,match))return true;"
+   ],
+   "strikePreview.option_dispatch": [
+    "src/ui/combat/strikePreview.ts:441: option:(pair,pick,match)=>pick.button===BUTTON.C_RIGHT"
+   ],
+   "frontLockup.TARGET_STATES": [
+    "src/game/combat/frontLockup.ts:11: const TARGET_STATES: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, STATE.ROPE_LEAN, STATE.CORNER_STUCK,",
+    "src/game/combat/frontLockup.ts:44: target.engagement || target.posture.lying || !TARGET_STATES.has(target.state) || inTransition(target)) continue;"
+   ],
+   "default_keyboard_cLeft": [
+    "data/settings/control-mappings.json:22: \"cLeft\": [\"KeyJ\"],"
+   ],
+   "types.VPG_states": [
+    "src/game/combat/types.ts:33: STRENGTH_ENTRY_ACTOR: 1000, STRENGTH_ENTRY_RECEIVER: 1001,",
+    "src/game/combat/types.ts:34: STRENGTH_STRUGGLE_ACTOR: 1002, STRENGTH_STRUGGLE_RECEIVER: 1003,",
+    "src/game/combat/types.ts:35: STRENGTH_EXCHANGE_ACTOR: 1004, STRENGTH_EXCHANGE_RECEIVER: 1005,"
+   ]
+  }
+ }
+}
