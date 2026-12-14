@@ -4,7 +4,8 @@ import { Matrix, Mesh, NullEngine, Scene, Vector3, VertexBuffer } from "@babylon
 import { beforeAll, describe, expect, it } from "vitest";
 import { AKI_SKELETON_LINKS, computeAkiRigLayout, skinModularMeshToAki } from "@/data/characters/akiRig";
 import {
-  applyCostumeFieldValues, CharacterLookBook, decodePngRgba,
+  applyCostumeFieldValues, CharacterLookBook, composeSlots, decodeIndexedPng, decodePngRgba,
+  filesForPlan, paletteBytes, pictureOf, tileRgba,
   type CharacterManifest, type WrestlerDocument,
 } from "@/data/characters/characterLook";
 import { clipLoader } from "@/data/combat/animations";
@@ -168,6 +169,69 @@ describe("native AKI skin", () => {
       if (torsoBase.rgba[i] !== torsoRecolored.rgba[i] || torsoBase.rgba[i + 2] !== torsoRecolored.rgba[i + 2]) upperDiff++;
     }
     expect(upperDiff).toBeGreaterThan(2000);
+  });
+
+  it("matches The Rock upper-leg 4x HD skin tone to his 1x N64 palette and surrounding limbs", async () => {
+    expect(manifest.pictures[10728]?.hd).toMatchObject({ source: "extracted", baseSkin: 4 });
+
+    const rock = await json<WrestlerDocument>("wrestlers/the-rock.json");
+    const book = new CharacterLookBook(manifest);
+    const recipe = book.recipe(rock.look.costumes[0]);
+    const needed = filesForPlan(manifest, recipe.plan);
+    const { palettes: palHex } = await json<{ palettes: Record<string, string> }>("palettes.json");
+    const palettes = new Map(Object.entries(palHex).map(([id, hex]) => [Number(id), paletteBytes(hex)]));
+    const pics = new Map(await Promise.all(needed.pictures.map(async id => {
+      const entry = manifest.pictures[id]!;
+      return [id, pictureOf(entry, await decodeIndexedPng(Uint8Array.from(await creatorBytes(entry.src))))] as const;
+    })));
+    const tiles1x = composeSlots(manifest, recipe.plan, {
+      picture: id => pics.get(id)!,
+      palette: id => palettes.get(id)!,
+    });
+    const parts4x = (await new CharacterComposer(manifest, creatorBytes).buildParts(recipe)).parts;
+
+    const meanSkinRgb = (slot: number) => {
+      const t1 = tiles1x[slot]!;
+      const p4 = parts4x.find(part => part.slot === slot)!;
+      const rgba1 = tileRgba(t1);
+      let r1 = 0, g1 = 0, b1 = 0, n1 = 0;
+      let r4 = 0, g4 = 0, b4 = 0, n4 = 0;
+      for (let y = 0; y < t1.height; y++) {
+        for (let x = 0; x < t1.width; x++) {
+          const idx = t1.indices[y * t1.width + x];
+          if (idx <= 0 || idx >= 16) continue;
+          const off1 = (y * t1.width + x) * 4;
+          if (rgba1[off1 + 3] > 128) {
+            r1 += rgba1[off1]; g1 += rgba1[off1 + 1]; b1 += rgba1[off1 + 2]; n1++;
+          }
+          for (let dy = 0; dy < 4; dy++) {
+            for (let dx = 0; dx < 4; dx++) {
+              const off4 = ((y * 4 + dy) * p4.width + (x * 4 + dx)) * 4;
+              if (p4.rgba[off4 + 3] > 128) {
+                r4 += p4.rgba[off4]; g4 += p4.rgba[off4 + 1]; b4 += p4.rgba[off4 + 2]; n4++;
+              }
+            }
+          }
+        }
+      }
+      return {
+        rgb1: [r1 / n1, g1 / n1, b1 / n1] as const,
+        rgb4: [r4 / n4, g4 / n4, b4 / n4] as const,
+      };
+    };
+
+    const dist = (a: readonly [number, number, number], b: readonly [number, number, number]) =>
+      Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+    const leftUpper = meanSkinRgb(7);
+    const rightUpper = meanSkinRgb(14);
+    const leftLower = meanSkinRgb(6);
+    const leftUpperArm = meanSkinRgb(12);
+
+    expect(dist(leftUpper.rgb4, leftUpper.rgb1)).toBeLessThan(15);
+    expect(dist(rightUpper.rgb4, rightUpper.rgb1)).toBeLessThan(15);
+    expect(dist(leftUpper.rgb4, leftLower.rgb4)).toBeLessThan(20);
+    expect(dist(leftUpper.rgb4, leftUpperArm.rgb4)).toBeLessThan(20);
   });
 
   it.each(["default", "steve-austin"])("compiles %s for combat radii and Form L in Babylon", async id => {

@@ -872,7 +872,7 @@ def main() -> None:
 
     raw_img_cache: dict[pathlib.Path, np.ndarray] = {}
     observations: dict[int, list[Observation]] = defaultdict(list)
-    seen_obs_dedup: set[tuple[int, str, str, int, int]] = set()  # (pid, key, rel, slot, offset)
+    seen_obs_dedup: set[tuple[Any, ...]] = set()  # (pid, exact, key, rel, slot, offset, meta)
     matched_new_keys: set[str] = set()
     matched_non_rice: set[str] = set()
 
@@ -895,7 +895,13 @@ def main() -> None:
             rows = min(tile.height - dst_y0, ph - src_y0)
             if rows <= 0:
                 continue
-            dedup = (pid, item.key or item.rel, item.rel, tile.slot, off)
+            meta_key = (
+                linfo.get("channelKind"),
+                linfo.get("baseSkin"),
+                linfo.get("baseHair"),
+                tuple(linfo.get("baseColours") or ()),
+            )
+            dedup = (pid, exact, item.key or item.rel, item.rel, tile.slot, off, meta_key)
             if dedup in seen_obs_dedup:
                 continue
             seen_obs_dedup.add(dedup)
@@ -1052,15 +1058,17 @@ def main() -> None:
     # Order observations cleanly: Universal shared first -> exact non-CAW -> highest unoccluded -> lowest structural error
     def rank_fn(obs: Observation) -> tuple[Any, ...]:
         cov_bucket = int(round(obs.unoccluded_frac * 20))
-        if obs.is_universal and obs.unoccluded_frac >= 0.70:
+        if obs.exact and obs.is_universal and obs.unoccluded_frac >= 0.70:
             tier = 0
-        elif not obs.is_caw and obs.exact and obs.unoccluded_frac >= 0.85:
+        elif obs.exact and not obs.is_caw and obs.unoccluded_frac >= 0.85:
             tier = 1
-        elif not obs.is_caw:
+        elif obs.exact and not obs.is_caw:
             tier = 2
-        else:
+        elif obs.exact:
             tier = 3
-        return (tier, -cov_bucket, 0 if obs.exact else 1, round(obs.struct_err, 4), obs.file.rel)
+        else:
+            tier = 4
+        return (0 if obs.exact else 1, tier, -cov_bucket, round(obs.struct_err, 4), obs.file.rel)
 
     # Helper to compute N64 1x RGBA for a pid under an observation's exact meta
     def render_pid_n64_1x(pid: int, meta: dict[str, Any]) -> np.ndarray:
@@ -1120,6 +1128,9 @@ def main() -> None:
         is_neck = "neck" in roles
 
         if obs_list and not is_neck:
+            exact_obs = [o for o in obs_list if o.exact]
+            if exact_obs:
+                obs_list = exact_obs
             obs_list.sort(key=rank_fn)
             primary = obs_list[0]
             out_hd = np.zeros((h4, w4, 4), dtype=np.uint8)
