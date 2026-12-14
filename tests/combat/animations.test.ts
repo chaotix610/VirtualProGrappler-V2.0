@@ -144,6 +144,21 @@ describe("locomotion animation data boundary", () => {
     for (const file of [13036, 13037, 13038, 13039, 11999, 12000, 12823, 12824]) expect(clipGap(file)).toBe("identity");
   });
 
+  it("uses the post crash source clock and the reviewed kind-4 apron fallback", async () => {
+    expect(clipDefinition(12625)).toMatchObject({
+      path: "assets/animations/shared/hit-reactions/knocked-flat-kind-2.glb",
+      timingSource: "engine-csv", length: 45, endCode: 46,
+    });
+    expect(clips.get(12625).frames).toEqual((await loadClip(12603)).frames);
+    expect(clipDefinition(13074)).toMatchObject({
+      timingSource: "ring-position-fallback", length: 26, endCode: 1, endTurn: 0, locationCode: null,
+    });
+    expect(clipDefinition(13075)).toMatchObject({
+      timingSource: "ring-position-fallback", length: 26, endCode: 23, endTurn: 0, locationCode: null,
+      placement: { translation: { x: -20, y: 90, z: 140 }, yaw: 345, status: "hypothesis" },
+    });
+  });
+
   it("uses the embedded recovery identities and the manifest's narrow fallback clocks",async()=>{
     for(const [file,id,length,endCode,endTurn] of [
       [12202,"lying-on-the-mat-pose-25",42,44,0],[12227,"lying-on-the-mat-pose-26",42,45,0],
@@ -250,7 +265,7 @@ describe("locomotion animation data boundary", () => {
   it("validates the explicit map and loads locomotion entries as 19 numeric joints", () => {
     expect(new Ajv().validate(schema, fileMap)).toBe(true);
     expect(new Set(fileMap.animations.map(entry => entry.file)).size).toBe(fileMap.animations.length);
-    expect(new Set(locomotionFiles).size).toBe(129);
+    expect(new Set(locomotionFiles).size).toBe(130);
     for (const file of locomotionFiles) {
       const clip = clips.get(file);
       expect(clip.id).toBe(fileMap.animations.find(entry=>entry.file===file)!.clipId); expect(clip.frames.length).toBe(clip.playedHalfFrames + 1);

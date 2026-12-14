@@ -55,7 +55,7 @@ it.each([false, true])("builds two actual-pair CPU writers with isolated streams
   }
 });
 
-it("uses the same 79 leaves and clip selection as the preview with separate mutable matches", () => {
+it("uses the same 80 reference leaves and clip selection as the preview with separate mutable matches", () => {
   const { fixture, prepared } = loaded;
   const rows = fixture.participants.map(row => ({ ...row, source: UNCONNECTED_PAD }));
   const first = createMatch(prepared, rows, 42n);
@@ -74,7 +74,7 @@ it("uses the same 79 leaves and clip selection as the preview with separate muta
     catch { return ""; }
   });
   expect(registered(first.runtime)).toEqual(registered(sandbox));
-  expect(registered(sandbox).filter(Boolean)).toHaveLength(79);
+  expect(registered(sandbox).filter(Boolean)).toHaveLength(80);
   expect(sandbox.sandboxRefereeCount).toBeNull();
   const referenceRows = combatCatalog.wrestlers.slice(0, 4);
   const four = createMatch(prepared, referenceRows.map((row, index) => ({
@@ -83,8 +83,8 @@ it("uses the same 79 leaves and clip selection as the preview with separate muta
   })), 42n);
   expect(four.match.wrestlers.map(w => w.profile)).toEqual(referenceRows.map(row => row.profile));
   expect(fixture.startupClipFiles).toEqual(strikeClipFiles(rows.map(row => row.moveset), combatCatalog));
-  expect(fixture.startupClipFiles).toHaveLength(399);
-  expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(444);
+  expect(fixture.startupClipFiles).toHaveLength(402);
+  expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(447);
   expect(first.director).toBeNull();
   expect(four.director).toBeNull();
 });

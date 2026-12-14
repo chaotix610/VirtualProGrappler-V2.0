@@ -1550,6 +1550,34 @@ test("real corner Run climbs to a perch, taunts, dives and can cancel back into 
   checkRuntime();
 });
 
+test("real ringside A pulls a facing ring opponent down to the floor with kind 3", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await control(page, 0);
+  await previewElement(page).evaluate(element => {
+    const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [actor, receiver] = match.wrestlers;
+    for (const [w, z, yaw, surface] of [[actor, 285, 180, 2], [receiver, 200, 0, 1]] as const) {
+      const body = w.body!;
+      Object.assign(body.position, { x: 0, z });
+      body.loc.applyCode(surface, body.position);
+      body.yaw = yaw;
+      body.loc.updateSides(body.position, body.pelvis);
+      body.commitPose(true);
+    }
+    refresh();
+  });
+  await tap(page, "Enter");
+  await assertPair(page, [80, 1], [11892, 11737]);
+  await stepUntil(page, players(page).nth(0), 134, 14);
+  await assertPair(page, [134, 135], [13072, 13073], 0);
+  await combatUpdates(page, 54);
+  await assertPair(page, [48, 49]);
+  expect((await combatPose(page, 1)).location).toBe(4);
+  expect((await combatPose(page, 1)).endCode).toBe(22);
+  checkRuntime();
+});
+
 test("real ringside A grabs a standing apron opponent with slot 154 down to the floor", async ({ page }) => {
   const checkRuntime = await loadPreview(page);
   await reset(page);

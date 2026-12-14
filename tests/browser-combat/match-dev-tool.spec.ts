@@ -390,7 +390,7 @@ test("freezes gameplay at Start and keeps HUD, all developer panels and both aud
   await expect(fixture).toContainText("raw_is_war");
   await expect(fixture).toContainText("steve-austin");
   await expect(fixture).toContainText("157");
-  await expect(fixture).toContainText('"selectedClips": 399');
+  await expect(fixture).toContainText('"selectedClips": 402');
   await expect(fixture).toContainText("Normalized per model · 0.01 m/unit");
   await expect(fixture).toContainText(austinModelPath);
   await expect(fixture).toContainText(akiModelPath);
@@ -403,6 +403,62 @@ test("freezes gameplay at Start and keeps HUD, all developer panels and both aud
 
 const root = (page: Page) => page.locator("main.match-tool");
 const advance = (page: Page, updates = 0) => page.evaluate(count => Reflect.get(window, "advanceMatch")(count), updates);
+
+test("real floor whip hits the c1 post in RAW is WAR and leaves the runner face up", async ({ page }) => {
+  const checkErrors = watchErrors(page);
+  await launch(page);
+  await root(page).evaluate(element => {
+    const { session } = (element as MatchElement).__vueParentComponent.setupState;
+    const frame = session.frame.bind(session);
+    let time = performance.now();
+    session.frame = () => {};
+    Object.assign(window, { advanceMatch: (ticks: number) => frame(time += ticks * (1000 / 30)) });
+
+    const { match, runtime } = session.run;
+    const [actor, receiver] = match.wrestlers;
+    // Stage a diagonal floor lock-up with a run-up toward the step-free c1 post.
+    for (const [w, x, yaw] of [[actor, 423, 315], [receiver, 371, 135]] as const) {
+      const body = w.body!;
+      Object.assign(body.position, { x, z: -x });
+      body.loc.applyCode(2, body.position);
+      body.yaw = yaw;
+      body.loc.updateSides(body.position, body.pelvis);
+      body.commitPose(true);
+    }
+    const enter = runtime.grapples.prepareLockup(actor, receiver, {
+      strong: false, back: false, turnbuckle: false, defenderOnApron: false, attackerOnApron: false,
+      specialAtGrab: false, specialRequested: false, swapped: false, whipMode: false,
+    }, match);
+    if (!enter) throw new Error("Could not stage the floor lock-up");
+    enter();
+  });
+  const receiver = async () => (await snapshots(page))!.gameplay!.participants[1];
+  await advance(page);
+  await advance(page, 7);
+  await page.keyboard.down("ArrowUp");
+  await page.keyboard.down("ArrowLeft");
+  try {
+    await page.keyboard.press("KeyK");
+    await advance(page, 1);
+  } finally {
+    await page.keyboard.up("ArrowLeft");
+    await page.keyboard.up("ArrowUp");
+  }
+  expect((await receiver()).state).toMatchObject({ leaf: 12, clip: 11982 });
+  for (let i = 0; i < 75 && (await receiver()).state.leaf !== 22; i++) await advance(page, 1);
+  const impact = await receiver();
+  expect(impact.state).toMatchObject({ leaf: 22, clip: 12625, frame: 0 });
+  expect(impact.spatial).toMatchObject({ location: "floor", y: 0 });
+  expect(impact.spatial.yaw).toBeCloseTo(-45);
+  expect(Math.hypot(impact.spatial.x - 280, impact.spatial.z + 280)).toBeLessThan(60);
+  await advance(page, 44);
+  expect((await receiver()).state).toMatchObject({ leaf: 22, clip: 12625, frame: 44 });
+  await advance(page, 1);
+  expect((await receiver()).state).toMatchObject({ leaf: 49, clip: 12520 });
+  expect((await receiver()).spatial).toMatchObject({ location: "floor", y: 0 });
+  expect((await snapshots(page))?.blockReason).toBeNull();
+  checkErrors();
+});
 
 test("commits authored pinfall and submission results, prefers named gaps and replays a reset identically", async ({ page }) => {
   const checkErrors = watchErrors(page);

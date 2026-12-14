@@ -8,7 +8,7 @@
 import movementText from "#data/reference/no-mercy/nm-movement.csv?raw";
 import geometryText from "#data/reference/no-mercy/nm-ring-geometry.csv?raw";
 import { unit } from "@/game/combat/geometry";
-import type { RingGeometry, SolidCollision, Vec2, Wall } from "@/game/combat/geometry";
+import type { PostCollision, RingGeometry, SolidCollision, Vec2, Wall } from "@/game/combat/geometry";
 import type { MovementData } from "@/game/combat/locomotion";
 import { LOCATION, MAT_HEIGHT } from "@/game/combat/location";
 import { csvNumber, researchCsv } from "./researchCsv";
@@ -55,11 +55,11 @@ const walls: Wall[] = normals.map((normal, side) => {
   });
 });
 
-type FixturePiece = "skirt" | "posts" | "steps" | "barricade" | "announceTable";
-export type ArenaCollisionOverrides = Readonly<Partial<Record<FixturePiece, SolidCollision>>>;
+type WallPiece = "skirt" | "steps" | "barricade" | "announceTable";
+export type ArenaCollisionOverrides = Readonly<Partial<Record<WallPiece, SolidCollision>> & { posts?: PostCollision }>;
 const floorWalls: Wall[] = [];
-const wallPieces: FixturePiece[] = [];
-function floorWall(piece: FixturePiece, a: Vec2, b: Vec2, normal: Vec2, band: readonly [number, number],
+const wallPieces: WallPiece[] = [];
+function floorWall(piece: WallPiece, a: Vec2, b: Vec2, normal: Vec2, band: readonly [number, number],
   type: number, flags: number, side = -1): void {
   wallPieces.push(piece);
   floorWalls.push(Object.freeze({
@@ -88,7 +88,7 @@ normals.forEach((inward, side) => {
 });
 const post = feature("ring posts");
 const posts = [1, -1].flatMap(x => [1, -1].map(z =>
-  Object.freeze({ x: x * csvNumber(post, "x_max"), z: z * csvNumber(post, "z_max"), collision: "fixture" as const })));
+  Object.freeze({ x: x * csvNumber(post, "x_max"), z: z * csvNumber(post, "z_max"), collision: "post" as const })));
 
 // Steps have an XZ outline and a climbable face in the CSV. Increment 1 treats
 // them as planar obstacles while their heights and the climb playback are open.

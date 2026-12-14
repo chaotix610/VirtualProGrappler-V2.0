@@ -16943,12 +16943,16 @@
       "name": "Grappling from the apron, kind 4",
       "group": "shared",
       "directory": "shared/apron/grapples",
-      "role": null,
+      "role": "actor",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
       "duration_seconds": 0.8667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "grappled-from-the-apron-kind-4",
+        "target_path": "shared/apron/grapples/grappled-from-the-apron-kind-4.glb"
+      }
     },
     {
       "id": "grappled-from-the-apron-kind-4",
@@ -16957,12 +16961,22 @@
       "name": "Grappled from the apron, kind 4",
       "group": "shared",
       "directory": "shared/apron/grapples",
-      "role": null,
+      "role": "target",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
       "duration_seconds": 0.8667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "grappling-from-the-apron-kind-4",
+        "actor_path": "shared/apron/grapples/grappling-from-the-apron-kind-4.glb"
+      },
+      "placement": {
+        "translation_m": [-0.2, 0.9, 1.4],
+        "yaw_degrees": 345.0,
+        "rotation_xyzw": [0, 0.1305261922, 0, -0.9914448614],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "chop-02-weak-arm-strike",
