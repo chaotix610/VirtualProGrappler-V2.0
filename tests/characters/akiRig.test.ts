@@ -1,8 +1,12 @@
 import { readFile } from "node:fs/promises";
+import { deflateSync } from "node:zlib";
 import { Matrix, Mesh, NullEngine, Scene, Vector3, VertexBuffer } from "@babylonjs/core";
 import { beforeAll, describe, expect, it } from "vitest";
 import { AKI_SKELETON_LINKS, computeAkiRigLayout, skinModularMeshToAki } from "@/data/characters/akiRig";
-import { CharacterLookBook, type CharacterManifest, type WrestlerDocument } from "@/data/characters/characterLook";
+import {
+  applyCostumeFieldValues, CharacterLookBook, decodePngRgba,
+  type CharacterManifest, type WrestlerDocument,
+} from "@/data/characters/characterLook";
 import { clipLoader } from "@/data/combat/animations";
 import { numericHitRadii } from "@/data/combat/hitRadii";
 import { COMBAT_MODEL_ROOT_SCALE, jointParents, modelBoneNames } from "@/data/combat/skeleton";
@@ -63,8 +67,107 @@ describe("native AKI skin", () => {
     const { parts, problems } = await new CharacterComposer(manifest, creatorBytes).buildParts(recipe);
     expect(problems).toEqual([]);
     const hat = parts.find(part => part.slot === manifest.tables.hats.slot);
-    expect(hat).toMatchObject({ source: 10218, width: 32, height: 64 });
+    expect(hat).toMatchObject({ source: 10218, logicalWidth: 32, logicalHeight: 64, width: 128, height: 256 });
     expect(hat!.rgba.some((value, index) => index % 4 === 3 && value === 255)).toBe(true);
+  });
+
+  it("decodes 1/2/4/8-bit indexed (PLTE+tRNS) and truecolour RGB/RGBA PNGs", async () => {
+    const crcTable = Uint32Array.from({ length: 256 }, (_, value) => {
+      for (let bit = 0; bit < 8; bit++) value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+      return value;
+    });
+    const chunk = (type: string, body: Uint8Array) => {
+      const out = new Uint8Array(body.length + 12);
+      const view = new DataView(out.buffer);
+      view.setUint32(0, body.length);
+      out.set(Buffer.from(type, "ascii"), 4);
+      out.set(body, 8);
+      let crc = 0xffffffff;
+      for (const byte of out.subarray(4, 8 + body.length)) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
+      view.setUint32(8 + body.length, crc ^ 0xffffffff);
+      return out;
+    };
+    const buildPng = (w: number, h: number, depth: number, colorType: number, scanlines: Uint8Array, plte?: number[], trns?: number[]) => {
+      const ihdr = new Uint8Array(13);
+      const view = new DataView(ihdr.buffer);
+      view.setUint32(0, w);
+      view.setUint32(4, h);
+      ihdr[8] = depth;
+      ihdr[9] = colorType;
+      const chunks = [Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr)];
+      if (plte) chunks.push(chunk("PLTE", Uint8Array.from(plte)));
+      if (trns) chunks.push(chunk("tRNS", Uint8Array.from(trns)));
+      chunks.push(chunk("IDAT", Uint8Array.from(deflateSync(scanlines))));
+      chunks.push(chunk("IEND", new Uint8Array()));
+      return Buffer.concat(chunks);
+    };
+
+    // 1-bit 2x1 indexed with tRNS (transparent index 0, opaque green index 1)
+    const p1 = await decodePngRgba(buildPng(2, 1, 1, 3, Uint8Array.from([0, 0x40]), [0, 0, 0, 20, 200, 30], [0, 255]));
+    expect(Array.from(p1.rgba)).toEqual([0, 0, 0, 0, 20, 200, 30, 255]);
+
+    // 2-bit 4x1 indexed with PLTE+tRNS
+    const p2 = await decodePngRgba(buildPng(4, 1, 2, 3, Uint8Array.from([0, 0b00_01_10_11]), [0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255], [0]));
+    expect(Array.from(p2.rgba)).toEqual([0, 0, 0, 0, 255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255]);
+
+    // 4-bit 2x1 indexed with Sub filter (=1)
+    const p4 = await decodePngRgba(buildPng(2, 1, 4, 3, Uint8Array.from([0, 0x12]), [0, 0, 0, 10, 20, 30, 40, 50, 60], [0, 255]));
+    expect(Array.from(p4.rgba)).toEqual([10, 20, 30, 255, 40, 50, 60, 255]);
+
+    // 8-bit 2x1 indexed + 8-bit 1x1 RGB + 8-bit 1x1 RGBA
+    const p8 = await decodePngRgba(buildPng(2, 1, 8, 3, Uint8Array.from([1, 2, 0]), [0, 0, 0, 1, 2, 3, 11, 22, 33], [0, 100]));
+    expect(Array.from(p8.rgba)).toEqual([11, 22, 33, 255, 11, 22, 33, 255]);
+    const prgb = await decodePngRgba(buildPng(1, 1, 8, 2, Uint8Array.from([0, 9, 80, 70])));
+    expect(Array.from(prgb.rgba)).toEqual([9, 80, 70, 255]);
+    const prgba = await decodePngRgba(buildPng(1, 1, 8, 6, Uint8Array.from([0, 9, 80, 70, 128])));
+    expect(Array.from(prgba.rgba)).toEqual([9, 80, 70, 128]);
+  });
+
+  it("composes 4x HD tiles across wrestlers while preserving logical UV space and recoloring dynamically", async () => {
+    const composer = new CharacterComposer(manifest, creatorBytes);
+    const book = new CharacterLookBook(manifest);
+
+    for (const wid of ["steve-austin", "the-rock", "kane", "trish-stratus", "default"]) {
+      const wrestler = await json<WrestlerDocument>(`wrestlers/${wid}.json`);
+      const recipe = book.recipe(wrestler.look.costumes[0]);
+      const { parts, problems } = await composer.buildParts(recipe);
+      expect(problems).toEqual([]);
+      expect(parts.length).toBeGreaterThanOrEqual(19);
+      for (const part of parts) {
+        expect(part.width).toBe(part.logicalWidth * 4);
+        expect(part.height).toBe(part.logicalHeight * 4);
+        expect(part.rgba.length).toBe(part.width * part.height * 4);
+      }
+      // Neck 8042 should be synthesized at 32x32 and head/face at 128x256
+      expect(parts.find(p => p.slot === 4)).toMatchObject({ width: 32, height: 32, logicalWidth: 8, logicalHeight: 8 });
+      expect(parts.find(p => p.slot === 20)).toMatchObject({ width: 128, height: 256, logicalWidth: 32, logicalHeight: 64 });
+    }
+
+    // Verify UV normalization stays anchored to logical N64 texels (2..3 range)
+    const austin = await json<WrestlerDocument>("wrestlers/steve-austin.json");
+    const baseCostume = austin.look.costumes[0];
+    const baseParts = (await composer.buildParts(book.recipe(baseCostume))).parts;
+    const faceBase = baseParts.find(p => p.slot === 20)!;
+    expect(faceBase.uvs.every(v => v >= 2 && v <= 3)).toBe(true);
+
+    // Verify dynamic recoloring shifts skin & upper attire pixels without modifying fixed eye pixels
+    const recolored = applyCostumeFieldValues(book, baseCostume, { skin_color: 6, upper_attire: 35, upper_attire_color_1: 12 });
+    const recoloredParts = (await composer.buildParts(book.recipe(recolored))).parts;
+    const faceRecolored = recoloredParts.find(p => p.slot === 20)!;
+    const torsoBase = baseParts.find(p => p.slot === 3)!;
+    const torsoRecolored = recoloredParts.find(p => p.slot === 3)!;
+
+    let faceDiff = 0;
+    for (let i = 0; i < faceBase.rgba.length; i += 4) {
+      if (faceBase.rgba[i] !== faceRecolored.rgba[i] || faceBase.rgba[i + 1] !== faceRecolored.rgba[i + 1]) faceDiff++;
+    }
+    expect(faceDiff).toBeGreaterThan(1000);
+    // Notice Austin's sclera pixel area in 4x face must retain its bright off-white fixed palette color
+    let upperDiff = 0;
+    for (let i = 0; i < torsoBase.rgba.length; i += 4) {
+      if (torsoBase.rgba[i] !== torsoRecolored.rgba[i] || torsoBase.rgba[i + 2] !== torsoRecolored.rgba[i + 2]) upperDiff++;
+    }
+    expect(upperDiff).toBeGreaterThan(2000);
   });
 
   it.each(["default", "steve-austin"])("compiles %s for combat radii and Form L in Babylon", async id => {

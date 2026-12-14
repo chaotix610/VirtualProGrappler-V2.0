@@ -1,8 +1,9 @@
 import { buildAkiCharacterGlb, type AkiGlbOptions, type AkiGlbPart } from "@/data/characters/akiGlbExport";
 import { computeAkiRigLayout, skinModularMeshToAki } from "@/data/characters/akiRig";
 import {
-  composeSlots, decodeIndexedPng, filesForPlan, paletteBytes, pictureOf, tileRgba,
-  type CharacterManifest, type ComposedTile, type CostumePlan, type CostumeRecipe, type PicturePayload,
+  composeHdSlots, decodeIndexedPng, decodePngRgba, filesForPlan, paletteBytes, pictureOf, tileRgba,
+  type CharacterManifest, type ComposedTile, type CostumePlan, type CostumeRecipe,
+  type HdPicturePayload, type PicturePayload,
 } from "@/data/characters/characterLook";
 import { creatorAssetUrl } from "@/data/characters/creatorAssets";
 
@@ -27,6 +28,8 @@ export interface ComposedCharacterPart extends Omit<AkiGlbPart, "pngBytes"> {
   readonly source: number;
   readonly width: number;
   readonly height: number;
+  readonly logicalWidth: number;
+  readonly logicalHeight: number;
   readonly rgba: Uint8ClampedArray;
   readonly matricesIndices: Float32Array;
 }
@@ -142,6 +145,7 @@ function cached<K, V>(cache: Map<K, Promise<V>>, key: K, load: () => Promise<V>)
 /** Lazily loads asset data and composes dressed AKI slots without a renderer. */
 export class CharacterComposer {
   private readonly pictures = new Map<number, Promise<PicturePayload>>();
+  private readonly hdPictures = new Map<number, Promise<HdPicturePayload | undefined>>();
   private readonly palettes = new Map<string, Promise<Map<number, Uint8Array>>>();
   private readonly geometry = new Map<string, Promise<ReadonlyMap<string, PartGeometry>>>();
 
@@ -164,33 +168,58 @@ export class CharacterComposer {
     });
   }
 
+  private loadHdPicture(id: number): Promise<HdPicturePayload | undefined> {
+    const entry = this.manifest.pictures[id];
+    const hdMeta = entry?.hd;
+    if (!hdMeta) return Promise.resolve(undefined);
+    return cached(this.hdPictures, id, async () => {
+      const bytes = await this.fetchBytes(hdMeta.src);
+      const decoded = await decodePngRgba(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
+      return {
+        width: decoded.width,
+        height: decoded.height,
+        rgba: decoded.rgba,
+        baseSkin: hdMeta.baseSkin,
+        baseHair: hdMeta.baseHair,
+        baseColours: hdMeta.baseColours,
+      };
+    });
+  }
+
   async compose(plan: CostumePlan): Promise<ComposedSlotResult> {
     const needed = filesForPlan(this.manifest, plan);
     const problems = new Set<string>();
     const loaded = new Map<number, PicturePayload>();
+    const hdLoaded = new Map<number, HdPicturePayload>();
     const [palettes] = await Promise.all([
       this.loadPalettes(),
       Promise.all(needed.pictures.map(async id => {
-        try {
-          loaded.set(id, await this.loadPicture(id));
-        } catch (error) {
-          problems.add(error instanceof Error ? error.message : String(error));
-        }
+        const [picRes, hdRes] = await Promise.allSettled([this.loadPicture(id), this.loadHdPicture(id)]);
+        if (picRes.status === "fulfilled") loaded.set(id, picRes.value);
+        else problems.add(picRes.reason instanceof Error ? picRes.reason.message : String(picRes.reason));
+        if (hdRes.status === "fulfilled" && hdRes.value) hdLoaded.set(id, hdRes.value);
+        else if (hdRes.status === "rejected") problems.add(hdRes.reason instanceof Error ? hdRes.reason.message : String(hdRes.reason));
       })),
     ]);
 
     const empty: PicturePayload = { width: 0, height: 0, eightBit: true, payload: new Uint8Array() };
-    const tiles = composeSlots(this.manifest, plan, {
-      picture: id => loaded.get(id) ?? empty,
-      palette: id => {
-        const palette = palettes.get(id);
-        if (palette) return palette;
-        problems.add(`Palette ${id} is missing from ${this.manifest.palettes}`);
-        return new Uint8Array();
+    const tiles = composeHdSlots(
+      this.manifest,
+      plan,
+      {
+        picture: id => loaded.get(id) ?? empty,
+        tryPalette: id => palettes.get(id),
+        palette: id => {
+          const palette = palettes.get(id);
+          if (palette) return palette;
+          problems.add(`Palette ${id} is missing from ${this.manifest.palettes}`);
+          return new Uint8Array();
+        },
       },
-    });
+      { hdPicture: id => hdLoaded.get(id) },
+    );
     return {
-      tiles: Object.fromEntries(Object.entries(tiles).map(([slot, tile]) => [slot, { ...tile, rgba: tileRgba(tile) }])),
+      tiles: Object.fromEntries(Object.entries(tiles).map(([slot, tile]) => [slot, { ...tile, rgba: tile.rgba ?? tileRgba(tile) }])),
       problems: [...problems].sort(),
     };
   }
@@ -207,18 +236,21 @@ export class CharacterComposer {
     const [{ tiles, problems }, dressed] = await Promise.all([this.compose(recipe.plan), geometry]);
     const parts = dressed.map(({ slot, bone, model, entry, geometry }): ComposedCharacterPart => {
       const tile = tiles[slot];
-      if (!tile?.width || !tile.height) throw new Error(`Missing composed texture for slot ${slot}: ${problems.join("; ")}`);
+      const pw = tile?.pixelWidth ?? tile?.width ?? 0;
+      const ph = tile?.pixelHeight ?? tile?.height ?? 0;
+      if (!pw || !ph) throw new Error(`Missing composed texture for slot ${slot}: ${problems.join("; ")}`);
       const { positions, normals, jointsUint8, matricesIndices, matricesWeights } = skinModularMeshToAki({
         positions: geometry.positions, normals: geometry.normals, partBone: bone,
         influence: entry.influence, seams: this.manifest.skeleton.seams,
       });
-      // The creator GLBs store UVs in texels. The two-tile offset preserves mirror parity.
+      // The creator GLBs store UVs in logical N64 texels. The two-tile offset preserves mirror parity.
       const uvs = geometry.uvs.map((value, index) => 2 + value / (index % 2 ? tile.height : tile.width));
       const [wrapU, wrapV] = this.manifest.pictures[tile.source]?.wrap ?? ["repeat", "repeat"];
       return {
         slot, model, source: tile.source, name: this.manifest.slots.names[slot] ?? `slot_${slot}`,
         positions, normals, indices: geometry.indices, uvs, jointsUint8, matricesIndices, weights: matricesWeights,
-        width: tile.width, height: tile.height, rgba: tile.rgba, wrapU, wrapV,
+        width: pw, height: ph, logicalWidth: tile.width, logicalHeight: tile.height,
+        rgba: tile.rgba, wrapU, wrapV,
       };
     });
     return { parts, problems };
