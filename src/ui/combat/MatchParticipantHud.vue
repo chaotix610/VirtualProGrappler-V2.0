@@ -141,8 +141,8 @@ const hudEntries = computed(() =>
   display: inline-flex;
   align-items: baseline;
   gap: 0.4rem;
-  background: #101217eb;
-  border-top: 2px solid #d09662;
+  background: rgba(4, 20, 26, 0.88);
+  border-top: 2px solid #00fefc;
   padding: 0.3rem 0.65rem;
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
@@ -167,7 +167,7 @@ const hudEntries = computed(() =>
 
 .spirit-hud-slot {
   position: absolute;
-  width: clamp(13.5rem, 26vw, 24rem);
+  width: clamp(8.1rem, 15.6vw, 14.4rem);
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -216,7 +216,7 @@ const hudEntries = computed(() =>
 
 @media (max-width: 640px) {
   .spirit-hud-slot {
-    width: min(46vw, 14rem);
+    width: clamp(7.2rem, 28vw, 8.4rem);
   }
 }
 </style>

@@ -81,11 +81,11 @@ const slotList = computed(() => props.slots.map(slot => `P${slot.slot + 1}`).joi
 </script>
 
 <style scoped>
-.choices { display: grid; gap: .5rem; }
-.choices button { display: flex; justify-content: space-between; gap: 1rem; text-align: left; }
-.field { display: grid; gap: .3rem; }
-.rejoin { margin-bottom: .9rem; display: grid; gap: .5rem; }
+.choices { display: grid; gap: .55rem; }
+.choices button { display: flex; justify-content: space-between; align-items: center; gap: 1rem; text-align: left; }
+.field { display: grid; gap: .4rem; }
+.rejoin { margin-bottom: .9rem; display: grid; gap: .55rem; }
 .rejoin p { margin: 0; }
-.rejoin-slot { display: grid; gap: .35rem; padding: .5rem; border: 1px solid #4b3f3a; }
-.device-status { color: #e6dcdf; }
+.rejoin-slot { display: grid; gap: .4rem; padding: .6rem; border: 2px solid rgba(1, 253, 255, 0.55); background: rgba(0, 62, 70, 0.35); }
+.device-status { color: #b8ffff; }
 </style>

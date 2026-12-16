@@ -112,6 +112,20 @@ export function resolveSpiritHudLevel(spirit: number, mode: SpiritMode, health?:
   return spiritHudLevelByNumber(-(1 + drop));
 }
 
+export interface SpiritBarAreaBg {
+  readonly fill: string;
+  readonly opacity: number;
+}
+
+/** Background fill for the Spirit Bar Area: solid arcade red for Finisher, blue for Danger/Losing It, else player HUD color at 45% opacity. */
+export function spiritBarAreaBackground(level: SpiritHudLevel, color: HudColor): SpiritBarAreaBg {
+  if (level.kind === "flash") {
+    if (level.theme === "finisher") return Object.freeze({ fill: "#e61900", opacity: 0.95 });
+    return Object.freeze({ fill: "#0029f0", opacity: 0.95 });
+  }
+  return Object.freeze({ fill: color.fill, opacity: 0.45 });
+}
+
 /**
  * Randomly assign HUD colors to `count` participants, exhausting all five
  * colors before any color is repeated.

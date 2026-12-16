@@ -123,23 +123,25 @@
 
     <ConfigControllerBar :hints="controllerHints" />
 
-    <!-- Conflict confirmation modal (Configuration Menus lavender-bordered dialog). -->
+    <!-- Conflict confirmation modal (cyber-HUD dialog frame). -->
     <div v-if="conflict" class="modal">
       <div class="modal__box" role="dialog" aria-modal="true" aria-label="Replace existing binding?">
-        <p class="modal__text">Replace existing binding?</p>
-        <p class="modal__detail">
-          On P{{ conflict.slot + 1 }}, <strong>{{ friendlyKey(conflict.binding) }}</strong> is bound to
-          <strong>{{ label(conflict.owner) }}</strong>. Move it to <strong>{{ label(conflict.control) }}</strong>?
-          <template v-if="ownerWouldBeUnbound">{{ label(conflict.owner) }} will become unbound.</template>
-        </p>
-        <div class="modal__actions">
-          <ConfigMenuBar data-replace-binding variant="category" active @click="confirmConflict">
-            Replace
-          </ConfigMenuBar>
-          <ConfigMenuBar variant="category" @click="cancelConflict">
-            Cancel
-          </ConfigMenuBar>
-        </div>
+        <MatchHudDialogFrame variant="hud">
+          <p class="modal__text">Replace existing binding?</p>
+          <p class="modal__detail">
+            On P{{ conflict.slot + 1 }}, <strong>{{ friendlyKey(conflict.binding) }}</strong> is bound to
+            <strong>{{ label(conflict.owner) }}</strong>. Move it to <strong>{{ label(conflict.control) }}</strong>?
+            <template v-if="ownerWouldBeUnbound">{{ label(conflict.owner) }} will become unbound.</template>
+          </p>
+          <div class="modal__actions">
+            <ConfigMenuBar data-replace-binding variant="category" active @click="confirmConflict">
+              Replace
+            </ConfigMenuBar>
+            <ConfigMenuBar variant="category" @click="cancelConflict">
+              Cancel
+            </ConfigMenuBar>
+          </div>
+        </MatchHudDialogFrame>
       </div>
     </div>
   </ConfigScreenShell>
@@ -163,6 +165,7 @@ import { loadControllerIcons, type ControllerHintItem } from "./controllerIcons"
 import {
   ConfigBreadcrumbHeader, ConfigControllerBar, ConfigMenuBar, ConfigScreenShell, PurpleGridBooth,
 } from "./configuration-menus";
+import MatchHudDialogFrame from "./combat/MatchHudDialogFrame.vue";
 import { nextNavigationTarget, type NavigationDirection } from "./spatialNavigation";
 
 const controllerImage = requireAsset("assets/ui/textures/controller/n64-controller.svg");
@@ -218,7 +221,7 @@ interface Conflict extends Candidate { readonly owner: PadControl }
 
 export default defineComponent({
   name: "ControlMapper",
-  components: { ConfigBreadcrumbHeader, ConfigControllerBar, ConfigMenuBar, ConfigScreenShell, PurpleGridBooth },
+  components: { ConfigBreadcrumbHeader, ConfigControllerBar, ConfigMenuBar, ConfigScreenShell, PurpleGridBooth, MatchHudDialogFrame },
   emits: ["back"],
 
   data() {
@@ -891,43 +894,35 @@ export default defineComponent({
   z-index: 30;
   display: grid;
   place-items: center;
-  background: rgba(6, 4, 18, 0.78);
+  background: rgba(4, 10, 14, 0.78);
+  padding: 1rem;
 }
 
 .modal__box {
-  width: min(92vw, 30rem);
-  padding: 1.25rem 1.35rem;
-  background: var(--vpg-cfg-modal-bg);
-  border: 4px solid var(--vpg-cfg-frame-border);
-  box-shadow: 0 0 32px rgba(176, 118, 255, 0.45);
-}
-
-.modal__text {
-  margin: 0 0 0.65rem;
-  color: var(--vpg-cfg-accent-lime);
-  font-family: var(--vpg-font-cfg-display);
-  font-size: 1.2rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  width: min(94vw, 36rem);
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .modal__detail {
   margin: 0 0 1.15rem;
-  color: var(--vpg-cfg-text);
-  font-family: var(--vpg-font-pixel);
-  font-size: 0.9rem;
-  line-height: 1.5;
+  color: #d8ffff;
+  font-size: 0.72rem;
+  line-height: 1.65;
 }
 
 .modal__detail strong {
-  color: var(--vpg-cfg-frame-border);
+  color: #fafd71;
   font-weight: 400;
 }
 
 .modal__actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
+  gap: 0.75rem;
+  padding: 0.25rem;
 }
 
 .modal__button {

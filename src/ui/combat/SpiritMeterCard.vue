@@ -18,12 +18,12 @@
         </clipPath>
       </defs>
 
-      <!-- Spirit Bar Area background (matching HUD color at 45% opacity) -->
+      <!-- Spirit Bar Area background (red for Finisher, blue for Danger/Losing It, else player HUD color at 45% opacity) -->
       <path
         class="spirit-bar-area-bg"
         :d="SPIRIT_HUD_SVG.barAreaPath"
-        :fill="color.fill"
-        fill-opacity="0.45"
+        :fill="barAreaBg.fill"
+        :fill-opacity="barAreaBg.opacity"
       />
 
       <!-- Fluctuating Spirit Bar fill (Levels -8..-1 and 1..18) -->
@@ -84,7 +84,7 @@ let nextClipId = 0;
 import { computed } from "vue";
 import type { SpiritMode } from "@/game/combat/spirit";
 import {
-  nameFontSizeFor, SPIRIT_HUD_SVG, type HudColor, type SpiritHudLevel,
+  nameFontSizeFor, SPIRIT_HUD_SVG, spiritBarAreaBackground, type HudColor, type SpiritHudLevel,
 } from "./spiritMeterHud";
 
 const props = defineProps<{
@@ -99,6 +99,7 @@ const props = defineProps<{
 const clipId = `spirit-bar-clip-${++nextClipId}`;
 const displayName = computed(() => props.name.trim().toUpperCase());
 const nameFontSize = computed(() => nameFontSizeFor(displayName.value));
+const barAreaBg = computed(() => spiritBarAreaBackground(props.level, props.color));
 
 const barStyle = computed(() => {
   if (props.level.kind !== "bar") return undefined;
@@ -181,6 +182,7 @@ const barStyle = computed(() => {
   justify-content: center;
   pointer-events: none;
   overflow: visible;
+  z-index: 2;
 }
 
 /* ---------- Shared flashing-title base (docs/ui/spirit-meter-hud.md) ---------- */
@@ -192,11 +194,13 @@ const barStyle = computed(() => {
 .flashing span {
   display: block;
   font-family: "Bungee", "VPG Impact", Impact, sans-serif;
-  font-size: clamp(1rem, 10.6cqw, 4rem);
+  font-size: clamp(1.25rem, 21.2cqw, 6rem);
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.0625em;
   white-space: nowrap;
+  transform: scaleX(0.8);
+  transform-origin: center;
 
   background-image: var(--g-main);
   color: transparent;
@@ -207,8 +211,13 @@ const barStyle = computed(() => {
   animation: flashing-cycle 3.667s step-end infinite;
 }
 
+.danger span {
+  transform: scaleX(0.92);
+}
+
 .losing-it span {
-  font-size: clamp(0.88rem, 9.2cqw, 3.5rem);
+  font-size: clamp(1.1rem, 18.4cqw, 5.2rem);
+  transform: scaleX(0.8);
 }
 
 /* One keyframe set drives every theme; each theme supplies its own colours */

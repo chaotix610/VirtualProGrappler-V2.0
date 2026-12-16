@@ -17,51 +17,56 @@
 
     <div v-if="view.screen !== 'running'" v-show="!view.confirmingExit" class="match-shade"
       :class="{ 'match-shade--orbit': view.deck === 'camera' && view.presentation.orbit }">
-      <section ref="underlying" class="match-dialog" role="dialog" aria-modal="true" aria-labelledby="match-dialog-title">
-        <MatchDevPause v-if="view.screen === 'paused'" :view="view" :session="session" :devices="devices" />
-        <template v-else>
-          <h1 id="match-dialog-title" :role="view.screen === 'loading' ? 'status' : undefined">{{ screenTitle }}</h1>
-          <p v-if="view.screen === 'error'" role="alert" class="diagnostic">{{ view.error }}</p>
-          <dl v-if="view.result">
-            <dt>Kind</dt><dd>{{ finishKindLabel(view.result.kind) }}</dd>
-            <template v-if="view.result.winnerName !== null && view.result.loserName !== null">
-              <dt>Winner</dt><dd>{{ view.result.winnerName }}</dd>
-              <dt>Loser</dt><dd>{{ view.result.loserName }}</dd>
-            </template>
-            <template v-else>
-              <dt>Draw</dt><dd>{{ drawReasonLabel(view.result.drawReason) }}</dd>
-            </template>
-            <dt>Time</dt><dd>{{ view.result.clock }}</dd>
-            <dt>Tick</dt><dd>{{ view.result.tick }}</dd>
-          </dl>
-          <template v-if="view.diagnostic">
-            <p role="alert" class="diagnostic">{{ view.diagnostic.reason }}</p>
-            <dl>
-              <dt>Tick</dt><dd>{{ view.diagnostic.tick }}</dd>
-              <dt>Participant</dt><dd>{{ diagnosticParticipant }}</dd>
-              <dt>State / Frame</dt><dd>{{ view.diagnostic.state ?? 'Unavailable' }} / {{ view.diagnostic.frame ?? 'Unavailable' }}</dd>
-              <dt>Slot / Master / Record</dt><dd>{{ diagnosticMove }}</dd>
-              <dt>Clip</dt><dd>{{ view.diagnostic.clip ?? 'Unavailable' }}</dd>
-              <template v-if="view.diagnostic.path"><dt>File</dt><dd>{{ view.diagnostic.path }}</dd></template>
-              <template v-if="view.diagnostic.dependency"><dt>Dependency</dt><dd>{{ view.diagnostic.dependency }}</dd></template>
+      <section ref="underlying" class="match-dialog" :class="`match-dialog--${view.screen}`"
+        role="dialog" aria-modal="true" aria-labelledby="match-dialog-title">
+        <MatchHudDialogFrame :variant="view.screen === 'paused' ? 'pause' : 'hud'" badge="CONTROLLER 1">
+          <MatchDevPause v-if="view.screen === 'paused'" :view="view" :session="session" :devices="devices" />
+          <template v-else>
+            <h1 id="match-dialog-title" :role="view.screen === 'loading' ? 'status' : undefined">{{ screenTitle }}</h1>
+            <p v-if="view.screen === 'error'" role="alert" class="diagnostic">{{ view.error }}</p>
+            <dl v-if="view.result">
+              <dt>Kind</dt><dd>{{ finishKindLabel(view.result.kind) }}</dd>
+              <template v-if="view.result.winnerName !== null && view.result.loserName !== null">
+                <dt>Winner</dt><dd>{{ view.result.winnerName }}</dd>
+                <dt>Loser</dt><dd>{{ view.result.loserName }}</dd>
+              </template>
+              <template v-else>
+                <dt>Draw</dt><dd>{{ drawReasonLabel(view.result.drawReason) }}</dd>
+              </template>
+              <dt>Time</dt><dd>{{ view.result.clock }}</dd>
+              <dt>Tick</dt><dd>{{ view.result.tick }}</dd>
             </dl>
-            <p v-if="view.diagnostic.error" class="diagnostic">{{ view.diagnostic.error }}</p>
+            <template v-if="view.diagnostic">
+              <p role="alert" class="diagnostic">{{ view.diagnostic.reason }}</p>
+              <dl>
+                <dt>Tick</dt><dd>{{ view.diagnostic.tick }}</dd>
+                <dt>Participant</dt><dd>{{ diagnosticParticipant }}</dd>
+                <dt>State / Frame</dt><dd>{{ view.diagnostic.state ?? 'Unavailable' }} / {{ view.diagnostic.frame ?? 'Unavailable' }}</dd>
+                <dt>Slot / Master / Record</dt><dd>{{ diagnosticMove }}</dd>
+                <dt>Clip</dt><dd>{{ view.diagnostic.clip ?? 'Unavailable' }}</dd>
+                <template v-if="view.diagnostic.path"><dt>File</dt><dd>{{ view.diagnostic.path }}</dd></template>
+                <template v-if="view.diagnostic.dependency"><dt>Dependency</dt><dd>{{ view.diagnostic.dependency }}</dd></template>
+              </dl>
+              <p v-if="view.diagnostic.error" class="diagnostic">{{ view.diagnostic.error }}</p>
+            </template>
+            <div class="dialog-actions">
+              <button v-if="view.screen === 'result' || view.screen === 'gap'" data-initial @click="session.reset()">Reset match</button>
+              <button :data-initial="view.screen === 'loading' || view.screen === 'error' ? '' : undefined" @click="session.requestExit()">Exit</button>
+            </div>
           </template>
-          <div class="dialog-actions">
-            <button v-if="view.screen === 'result' || view.screen === 'gap'" data-initial @click="session.reset()">Reset match</button>
-            <button :data-initial="view.screen === 'loading' || view.screen === 'error' ? '' : undefined" @click="session.requestExit()">Exit</button>
-          </div>
-        </template>
+        </MatchHudDialogFrame>
       </section>
     </div>
 
     <div v-if="view.confirmingExit" class="match-shade">
-      <section ref="confirmation" class="match-dialog" role="alertdialog" aria-modal="true" aria-labelledby="match-exit-title">
-        <h1 id="match-exit-title">Exit match?</h1>
-        <div class="dialog-actions">
-          <button @click="confirmExit">Yes</button>
-          <button data-initial @click="session.cancelExit()">No</button>
-        </div>
+      <section ref="confirmation" class="match-dialog match-dialog--confirm" role="alertdialog" aria-modal="true" aria-labelledby="match-exit-title">
+        <MatchHudDialogFrame variant="hud">
+          <h1 id="match-exit-title">Exit match?</h1>
+          <div class="dialog-actions">
+            <button @click="confirmExit">Yes</button>
+            <button data-initial @click="session.cancelExit()">No</button>
+          </div>
+        </MatchHudDialogFrame>
       </section>
     </div>
   </main>
@@ -77,6 +82,7 @@ import type { DrawReason, MatchFinish } from "@/game/combat/director/types";
 import type { CombatModelResources } from "@/data/combat/hitRadii";
 import type { MatchArenaScene } from "@/renderer/MatchArenaScene";
 import MatchDevPause from "./combat/MatchDevPause.vue";
+import MatchHudDialogFrame from "./combat/MatchHudDialogFrame.vue";
 import MatchParticipantHud from "./combat/MatchParticipantHud.vue";
 import MatchDevOutputs from "./combat/MatchDevOutputs.vue";
 import { describeDevice } from "./combat/matchDevInput";
@@ -372,21 +378,14 @@ onBeforeUnmount(dispose);
 .match-canvas { display: block; width: 100%; height: 100%; }
 .match-interface { position: absolute; inset: max(.85rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(.85rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); pointer-events: none; }
 .match-tools { position: absolute; top: 2.85rem; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; align-items: center; }
-.match-tools button { pointer-events: auto; }
-.match-tools p { background: #14151c; padding: .4rem .65rem; margin: 0; }
+.match-tools button { pointer-events: auto; font-family: "Press Start 2P", var(--vpg-font-pixel, monospace); font-size: .72rem; text-transform: uppercase; color: #ffffff; background: rgba(4, 20, 26, 0.85); border: 2px solid #00fefc; padding: .42rem .75rem; cursor: pointer; }
+.match-tools button:hover, .match-tools button:focus-visible { background: rgba(50, 242, 148, 0.45); border-color: #32f294; outline: 2px solid #fafd71; outline-offset: 2px; }
+.match-tools p { background: rgba(4, 20, 26, 0.88); border-top: 2px solid #00fefc; padding: .4rem .65rem; margin: 0; font-family: "Press Start 2P", var(--vpg-font-pixel, monospace); font-size: .65rem; }
 .outputs-position { position: absolute; right: max(1rem, env(safe-area-inset-right)); top: 9rem; bottom: max(1rem, env(safe-area-inset-bottom)); max-width: calc(100% - 2rem); pointer-events: none; }
-.match-shade { position: absolute; inset: 0; display: grid; place-items: center; background: #0a0a10ad; padding: 1rem; }
+.match-shade { position: absolute; inset: 0; display: grid; place-items: center; background: #040a0ead; padding: 1rem; }
 .match-shade--orbit { pointer-events: none; }
-.match-dialog { box-sizing: border-box; width: min(100%, 29rem); max-height: 100%; overflow: auto; padding: 1.2rem; border: 1px solid #70513a; border-top: 3px solid #e2a46b; background: #15161e; box-shadow: 0 12px 48px #0009; pointer-events: auto; }
-.match-dialog h1 { margin: 0 0 .9rem; font-size: clamp(1.3rem, 4vw, 1.9rem); }
-.match-dialog dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem .85rem; }
-.match-dialog dt { color: #c9bcc1; }
-.match-dialog dd { margin: 0; overflow-wrap: anywhere; }
-.dialog-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
-.diagnostic { color: #ffd4aa; overflow-wrap: anywhere; }
-.match-tool :deep(button), .match-tool :deep(select) { font: inherit; border: 1px solid #66564e; color: inherit; background: #242530; padding: .5rem .75rem; }
-.match-tool :deep(button:not(:disabled)), .match-tool :deep(select) { cursor: pointer; }
-.match-tool :deep(button:disabled) { color: #aaa5ad; }
-.match-tool :deep(button:focus-visible), .match-tool :deep(select:focus-visible) { outline: 2px solid #ffc184; outline-offset: -1px; }
-.match-tool :deep(button:hover:not(:disabled)) { background: #37313b; }
+.match-dialog { box-sizing: border-box; width: min(100%, 36rem); max-height: 100%; padding: 0; border: none; background: transparent; box-shadow: none; pointer-events: auto; }
+.match-dialog--paused { width: min(100%, 31rem); }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.15rem; }
+.diagnostic { color: #fafd71; overflow-wrap: anywhere; }
 </style>

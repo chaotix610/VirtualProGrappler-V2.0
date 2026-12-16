@@ -111,10 +111,10 @@ function chooseCamera(event: Event) {
 </script>
 
 <style scoped>
-.choices { display: grid; gap: .4rem; }
+.choices { display: grid; gap: .5rem; }
 .choices button { display: flex; justify-content: space-between; align-items: center; gap: .7rem; text-align: left; }
-.choices button span { font-size: .85em; color: #ffd19b; }
-.device-status { margin: .25rem 0; color: #f0d3ac; overflow-wrap: anywhere; }
-.device-select { display: grid; gap: .4rem; padding: .3rem 0; }
+.choices button span { font-size: .85em; color: #fafd71; }
+.device-status { margin: .25rem 0; color: #b8ffff; overflow-wrap: anywhere; }
+.device-select { display: grid; gap: .4rem; padding: .35rem .75rem; }
 .device-select select { max-width: 100%; }
 </style>

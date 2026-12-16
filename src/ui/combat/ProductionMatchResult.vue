@@ -51,11 +51,11 @@ const messages = SAVE_MESSAGES;
 </script>
 
 <style scoped>
-.result-summary { display: grid; grid-template-columns: max-content 1fr; gap: .4rem .85rem; margin: 0 0 .9rem; }
-.result-summary dt { color: #c9bcc1; }
-.result-summary dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; }
-.save-note { margin: .4rem 0; color: #d9cfd3; font-size: .9rem; }
-.save-failure { margin: .5rem 0; padding: .6rem .75rem; border: 1px solid #b0643c; background: #2c1a14; color: #ffd4aa; }
-.save-failure p { margin: 0 0 .5rem; }
-.dialog-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.result-summary { display: grid; grid-template-columns: max-content 1fr; gap: .55rem 1rem; margin: 0 0 .95rem; }
+.result-summary dt { color: #7df9f8; }
+.result-summary dd { margin: 0; overflow-wrap: anywhere; font-weight: 400; color: #ffffff; }
+.save-note { margin: .45rem 0; color: #b8ffff; font-size: .72rem; }
+.save-failure { margin: .55rem 0; padding: .65rem .8rem; border: 2px solid #ff6b6b; background: rgba(88, 16, 16, 0.7); color: #ffe2d2; }
+.save-failure p { margin: 0 0 .55rem; }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.1rem; }
 </style>

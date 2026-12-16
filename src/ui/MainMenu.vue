@@ -57,24 +57,26 @@
       <!-- Instructions panel, toggled with Z. -->
       <div v-if="showInstructions && active" class="modal" @click="showInstructions = false">
         <div class="modal__box" @click.stop>
-          <h2 class="modal__title">{{ active.instructions.title }}</h2>
-          <template v-for="(block, i) in active.instructions.blocks" :key="i">
-            <p v-if="block.type === 'paragraph'" class="modal__paragraph">
-              {{ block.text }}
+          <MatchHudDialogFrame variant="hud">
+            <h2 class="modal__title">{{ active.instructions.title }}</h2>
+            <template v-for="(block, i) in active.instructions.blocks" :key="i">
+              <p v-if="block.type === 'paragraph'" class="modal__paragraph">
+                {{ block.text }}
+              </p>
+              <dl v-else class="modal__list">
+                <template v-for="entry in block.items" :key="entry.term">
+                  <dt>{{ entry.term }}</dt>
+                  <dd>{{ entry.definition }}</dd>
+                </template>
+              </dl>
+            </template>
+            <p class="modal__close">
+              <img class="menu__hint-icon" :src="menuIcons.z" alt="Z button" />
+              or
+              <img class="menu__hint-icon" :src="menuIcons.b" alt="B button" />
+              to close
             </p>
-            <dl v-else class="modal__list">
-              <template v-for="entry in block.items" :key="entry.term">
-                <dt>{{ entry.term }}</dt>
-                <dd>{{ entry.definition }}</dd>
-              </template>
-            </dl>
-          </template>
-          <p class="modal__close">
-            <img class="menu__hint-icon" :src="menuIcons.z" alt="Z button" />
-            or
-            <img class="menu__hint-icon" :src="menuIcons.b" alt="B button" />
-            to close
-          </p>
+          </MatchHudDialogFrame>
         </div>
       </div>
     </template>
@@ -96,6 +98,7 @@ import { isMenuDown, isMenuUp, type VirtualInput } from "@/game/VirtualControlle
 import { inputRouter } from "@/game/InputRouter";
 import { acquireAudioLease, type AudioLease } from "@/audio/menuAudio";
 import ControlMapper from "./ControlMapper.vue";
+import MatchHudDialogFrame from "./combat/MatchHudDialogFrame.vue";
 import SceneLoading from "./SceneLoading.vue";
 import dPadIcon from "../../assets/ui/textures/controller/ButtonIcon-N64-D-Pad.svg";
 import aIcon from "../../assets/ui/textures/controller/ButtonIcon-N64-A.svg";
@@ -166,7 +169,7 @@ const matchDevItem: MenuItem = {
 export default defineComponent({
   name: "MainMenu",
 
-  components: { ControlMapper, ArenaViewer, ArenaEditor, CharacterEditor, SaveData },
+  components: { ControlMapper, ArenaViewer, ArenaEditor, CharacterEditor, SaveData, MatchHudDialogFrame },
   props: {
     /** Reopen this submenu with the item focused (keyboard focus included), as when returning from Match Setup. */
     initialRoute: { type: Object as PropType<MenuReturnRoute | null>, default: null },
@@ -503,54 +506,45 @@ export default defineComponent({
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(6, 8, 12, 0.82);
+  background: rgba(4, 10, 14, 0.78);
+  padding: 1rem;
 }
 
 .modal__box {
-  width: min(90%, 32rem);
-  max-height: 80vh;
-  overflow-y: auto;
-  padding: 1.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 0.5rem;
-  background: #141a24;
-}
-
-.modal__title {
-  margin: 0 0 0.9rem;
-  font-family: var(--vpg-font-body);
-  font-size: 1.2rem;
-  letter-spacing: 0.08em;
-  color: var(--vpg-item-color-active);
+  width: min(94%, 38rem);
+  max-height: 85vh;
+  padding: 0;
+  border: none;
+  background: transparent;
 }
 
 .modal__paragraph {
-  margin: 0 0 0.8rem;
-  font-size: 0.88rem;
-  line-height: 1.55;
+  margin: 0 0 0.85rem;
+  font-size: 0.74rem;
+  line-height: 1.65;
 }
 
 .modal__list {
-  margin: 0 0 0.8rem;
+  margin: 0 0 0.85rem;
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0.3rem 1rem;
-  font-size: 0.88rem;
+  gap: 0.45rem 1rem;
+  font-size: 0.72rem;
 }
 
 .modal__list dt {
-  font-weight: 600;
+  color: #7df9f8;
 }
 
 .modal__list dd {
   margin: 0;
-  opacity: 0.8;
+  color: #ffffff;
 }
 
 .modal__close {
-  margin: 0.5rem 0 0;
-  font-size: 0.75rem;
-  opacity: 0.6;
+  margin: 0.65rem 0 0;
+  font-size: 0.68rem;
+  color: #b8ffff;
 }
 
 kbd {

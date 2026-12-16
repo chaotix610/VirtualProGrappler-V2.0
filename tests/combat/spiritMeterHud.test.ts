@@ -9,6 +9,7 @@ import {
   resolveSpiritHudLevel,
   SPIRIT_HUD_LEVELS,
   SPIRIT_HUD_SVG,
+  spiritBarAreaBackground,
   spiritHudLevelByNumber,
 } from "../../src/ui/combat/spiritMeterHud";
 
@@ -146,5 +147,25 @@ describe("Spirit Meter HUD rules (docs/ui/spirit-meter-hud.md)", () => {
     const longSize = nameFontSizeFor("IRON CYCLONE");
     expect(longSize).toBeLessThan(SPIRIT_HUD_SVG.namePosition.baseFontSize);
     expect(longSize * "IRON CYCLONE".length).toBeLessThanOrEqual(SPIRIT_HUD_SVG.namePosition.maxWidth + 0.001);
+  });
+
+  it("uses red background for Finisher, blue for Danger and Losing It, and 45% HUD color for bar levels", () => {
+    const teal = HUD_COLORS[1];
+    expect(spiritBarAreaBackground(spiritHudLevelByNumber(1), teal)).toEqual({
+      fill: teal.fill,
+      opacity: 0.45,
+    });
+    expect(spiritBarAreaBackground(spiritHudLevelByNumber(19), teal)).toEqual({
+      fill: "#e61900",
+      opacity: 0.95,
+    });
+    expect(spiritBarAreaBackground(spiritHudLevelByNumber(-9), teal)).toEqual({
+      fill: "#0029f0",
+      opacity: 0.95,
+    });
+    expect(spiritBarAreaBackground(spiritHudLevelByNumber(-10), teal)).toEqual({
+      fill: "#0029f0",
+      opacity: 0.95,
+    });
   });
 });
