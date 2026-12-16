@@ -78,7 +78,7 @@
     "path": {
       "description": "Path of the GLB inside the export: directory + '/' + filename.",
       "type": "string",
-      "pattern": "^(?:(moves|shared)(/[a-z0-9][a-z0-9-]*)+/[a-z0-9][a-z0-9-]*|unidentified/unnamed/unnamed-[0-9]+|unidentified/named-by-similarity/(?:grappled-across-the-ropes|front-special-grapple-11913|front-headlock-12342|reversal-11997))\\.glb$"
+      "pattern": "^(?:(moves|shared)(/[a-z0-9][a-z0-9-]*)+/[a-z0-9][a-z0-9-]*|unidentified/unnamed/unnamed-[0-9]+|unidentified/named-by-similarity/(?:grappled-across-the-ropes|front-special-grapple-11913|front-headlock-12342|reversal-11997|roll-11887))\\.glb$"
     },
     "move_id": {
       "description": "Must mirror the move_id pattern in moves.schema.json.",
@@ -504,6 +504,11 @@
               { "properties": {
                 "id": { "const": "rope-roll-in-actor-11997" },
                 "path": { "const": "unidentified/named-by-similarity/reversal-11997.glb" }
+              } },
+              { "properties": {
+                "id": { "const": "roll-away-dodge-11887" },
+                "path": { "const": "unidentified/named-by-similarity/roll-11887.glb" },
+                "filename": { "const": "roll-11887.glb" }
               } }
             ]
           }

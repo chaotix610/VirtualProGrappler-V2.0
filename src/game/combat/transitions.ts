@@ -15,6 +15,7 @@ export function inTransition(w: Wrestler): boolean {
     case STATE.WHIP_CORNER_TURN:
     case STATE.WHIPPED_WALL_CRASH:
     case STATE.WHIPPED_POST_CRASH:
+    case STATE.ROLL_AWAY:
     // VPG design: LOCKUP-SPINS-SPEC SP-D7.
     case STATE.LOCKUP_SPIN_ACTOR:
     case STATE.LOCKUP_SPIN_RECEIVER:

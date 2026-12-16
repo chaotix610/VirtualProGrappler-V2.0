@@ -262,6 +262,8 @@ describe("strike preview data boundary",()=>{
     const files=strikeClipFiles(movesets,combatCatalog);
     expect(files).not.toContain(15257);expect(files).not.toContain(15295);
     expect(files).toContain(12544);expect(files).toContain(12168);expect(files).toContain(11878);expect(files).toContain(11858);expect(files).toContain(11859);
+    expect(strikeClipFiles([],combatCatalog)).toContain(11887);
+    expect(clips.get(11887)).toMatchObject({id:"roll-away-dodge-11887",length:28});
     expect(files).toContain(15022);expect(files).toContain(15023);
     for(const file of [11905,11906,11907,11908,11909,11910,11911,11912,11913,11914,11917,11918,11919,11920])expect(files).toContain(file);
     for(const file of [11902,11903,11921,11922,11923,11924,11925,11926,11927,11928,12003,12004,12005,12076,12081,12143,12144,12559])expect(files).toContain(file);

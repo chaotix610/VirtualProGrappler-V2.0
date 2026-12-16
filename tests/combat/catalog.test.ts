@@ -26,8 +26,13 @@ describe("normalized combat data", () => {
     expect(combatCatalog.reversalVariants.get(87)).toEqual({record:87,reversible:true,styles:[1,0,1,0,0,0]});
   });
 
-  it("joins 3113 move files by record and role alongside the 490 explicit identities", () => {
-    expect(moveFileMappingCount).toBe(3113); expect(animationFileIds.size).toBe(3113+490);
+  it("joins 3113 move files by record and role alongside the 491 explicit identities", () => {
+    expect(moveFileMappingCount).toBe(3113); expect(animationFileIds.size).toBe(3113+491);
+    expect(animationFileIds.get(11887)).toBe("roll-away-dodge-11887");
+    expect(clipDefinition(11887)).toMatchObject({
+      id: "roll-away-dodge-11887", length: 28, endCode: 2, endTurn: -149.765625,
+      playedHalfFrames: 28, timingSource: "engine-csv",
+    });
     // HANDLING-STATES-SPEC HS-D9: the six carry arrival finishes are explicit identities.
     expect([13469,13470,13479,13480,13489,13490].map(file=>clipDefinition(file).id)).toEqual([
       "running-knee-strike-part-3","running-knee-strike-part-3-target",

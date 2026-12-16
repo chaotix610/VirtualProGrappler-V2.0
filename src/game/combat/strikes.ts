@@ -46,6 +46,7 @@ export interface StrikeOptions {
   readonly guardStatus:(w:Wrestler)=>Omit<GuardDefender,"age">;
   readonly counter:(attacker:Wrestler,defender:Wrestler,answer:Exclude<GuardAnswer,{kind:"hit"}|{kind:"block"}>,match:Match)=>void;
   readonly apronCounter?:(defender:Wrestler,attacker:Wrestler,match:Match)=>boolean;
+  readonly dazedStrike?:(attacker:Wrestler,target:Wrestler,behind:boolean,match:Match)=>boolean;
   readonly tauntSpirit?:(target:Wrestler,amount:-10,match:Match)=>void;
   readonly afterUpdate:(w:Wrestler,match:Match)=>void;
 }
@@ -197,6 +198,8 @@ export class Strikes {
       if(answer.kind==="block"){this.options.guard.block(target,match);return;}
       if(answer.kind!=="hit"){this.options.counter(w,target,answer,match);return;}
     }
+    // UNVERIFIED: DAZED-COUNTER-SPEC DC-D5. Keep the attack connected and skip the hit effects.
+    if((target.state===50 || target.state===51 || target.state===53) && this.options.dazedStrike?.(w,target,behind,match))return;
     this.options.reactions.receive(w,target,instance.flags,record,behind,match,0,slot);
   }
 }

@@ -8,8 +8,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Match } from "../../src/game/combat/Match";
 import { angleDifference, bearing, distance } from "../../src/game/combat/geometry";
+import { SeededRng } from "../../src/game/combat/rng";
 import type { StrikePreview } from "../../src/ui/combat/strikePreview";
 import type { CombatDebugScene } from "../../src/renderer/CombatDebugScene";
+import { addGamepads, gamepadInput } from "../gamepadMock";
 
 interface PreviewElement extends HTMLElement {
   __vueParentComponent: {
@@ -931,6 +933,109 @@ test("real standing C-Left spins a dazed opponent and preserves the stun countdo
   expect((await combatPose(page, 1)).stun).toBe(stunAtPress - 21);
   await combatUpdates(page, 1);
   await assertPair(page, [1, 50]);
+  await expect(page.getByText(/Preview paused:/)).toHaveCount(0);
+  checkRuntime();
+});
+
+test("real gamepad R dodges a rear strike while staggering", async ({ page }) => {
+  await addGamepads(page, [{ index: 1, id: "Counter Pad" }]);
+  const checkRuntime = await loadPreview(page);
+  await page.getByLabel("Match input mode").selectOption("two");
+  await expect(players(page)).toHaveCount(2);
+  await page.getByLabel("P2 Assigned Device").selectOption({ label: "Gamepad #2 · Counter Pad" });
+  await page.getByRole("textbox", { name: "Match seed" }).fill("7");
+  await reset(page);
+
+  const stageRearStrike = () => previewElement(page).evaluate(async element => {
+    const catalogPath = "/src/data/combat/catalog.ts";
+    const { combatCatalog } = await import(/* @vite-ignore */ catalogPath);
+    const { match, refresh, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [actor, target] = match.wrestlers;
+    actor.body!.focus = target;
+    actor.body!.yaw = target.body!.yaw = 0;
+    match.reactToStrike(target, {
+      attacker: actor, slot: 172, flags: 1, resultFlags: 0, size: "stagger", file: 12543,
+      damagePending: false, freshCut: false, quickRecoveryRolled: false, record: combatCatalog.records.get(1535)!,
+    });
+    // Start outside the close-range B selection, then place the kick at contact range during wind-up.
+    Object.assign(actor.body!.position, { x: 0, z: -142 });
+    target.body!.rebasePelvis({ x: 0, z: 0 });
+    strikePreview.condition.set(target, { health: 100 });
+    strikePreview.timers.startStun(target, { type: 4 });
+    refresh();
+  });
+  const snapshot = () => previewElement(page).evaluate(element => {
+    const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [actor, target] = match.wrestlers;
+    const strikes = strikePreview.combat.strikes;
+    const attack = strikes.activeMove(actor) ? strikes.instance(actor) : null;
+    return {
+      rng: match.rng.stateHex, effects: strikePreview.strikeEffects,
+      health: strikePreview.condition.snapshot(target).health, stun: strikePreview.timers.snapshot(target).stun,
+      state: target.state, file: target.body!.animation!.clip.file, frame: target.frame,
+      position: { ...target.body!.position }, yaw: target.body!.yaw,
+      framesToContact: attack && attack.timing.windowBegin - actor.frame,
+      connected: attack?.connected ?? false,
+    };
+  });
+  const windUpStrike = async () => {
+    await tap(page, "Escape");
+    const slot = await previewElement(page).evaluate(element => {
+      const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+      const [actor] = match.wrestlers;
+      Object.assign(actor.body!.position, { x: 0, z: -83 });
+      return strikePreview.combat.strikes.instance(actor).move.slot;
+    });
+    expect(slot).toBe(174);
+    const ready = await snapshot();
+    expect(ready.framesToContact).toBeGreaterThanOrEqual(2);
+    // Give P2 one sample before the first hit-window update regardless of turn order.
+    await combatUpdates(page, ready.framesToContact! - 2);
+    expect((await snapshot()).connected).toBe(false);
+  };
+  const finishContact = async () => {
+    let current = await snapshot();
+    for (let i = 0; i < 4 && !current.connected; i++) {
+      await combatUpdates(page, 1);
+      current = await snapshot();
+    }
+    expect(current.connected).toBe(true);
+    return current;
+  };
+
+  const expectedRng = new SeededRng(7n);
+  await stageRearStrike();
+  await windUpStrike();
+  const before = await snapshot();
+  expect(before).toMatchObject({ state: 53, rng: expectedRng.stateHex, health: 100 });
+  expect(expectedRng.roll(500)).toBe(true);
+  await gamepadInput(page, 1, { buttons: { 5: 1 } });
+  const dodge = await finishContact();
+  expect(dodge).toMatchObject({ state: 104, file: 11887, rng: expectedRng.stateHex, health: 100, stun: 0, effects: 0 });
+  await gamepadInput(page, 1, { buttons: { 5: 0 } });
+  await combatUpdates(page, 27 - dodge.frame);
+  expect(await snapshot()).toMatchObject({ state: 104, frame: 27 });
+  await combatUpdates(page, 1);
+  const finish = await snapshot();
+  expect(finish).toMatchObject({ state: 48, file: 12519, rng: expectedRng.stateHex, health: 100, effects: 0 });
+  expect(Math.abs(distance(dodge.position, finish.position) - 219.2)).toBeLessThan(5);
+  expect(angleDifference(finish.yaw, dodge.yaw - 149.765625)).toBeCloseTo(0, 6);
+  await combatUpdates(page, 1);
+  expect((await snapshot()).state).toBe(1);
+  await stepUntil(page, players(page).nth(0), 1, 30);
+
+  await stageRearStrike();
+  await windUpStrike();
+  expect((await snapshot()).rng).toBe(expectedRng.stateHex);
+  // The ordinary reaction consumes its own draw. Released R adds no counter draw.
+  expectedRng.draw();
+  expect(await finishContact()).toMatchObject({ rng: expectedRng.stateHex });
+  await combatUpdates(page, 1);
+  const hit = await snapshot();
+  expect([45, 53]).toContain(hit.state);
+  expect(hit.effects).toBe(1);
+  expect(hit.health).toBeLessThan(100);
+  expect(hit.rng).toBe(expectedRng.stateHex);
   await expect(page.getByText(/Preview paused:/)).toHaveCount(0);
   checkRuntime();
 });

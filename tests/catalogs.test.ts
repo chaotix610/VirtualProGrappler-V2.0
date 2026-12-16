@@ -76,6 +76,21 @@ describe("combat and animation catalog integrity", () => {
     expect(validate({ ...duplicate, role: "target", pair: target.pair, placement: target.placement })).toBe(false);
     expect(validate({ ...duplicate, role: "actor" })).toBe(false);
   });
+
+  it("accepts the exact shared roll-away dodge identity at its original path", () => {
+    const ajv = new Ajv2020({ strict: false });
+    ajv.addSchema(animationSchema);
+    const validate = ajv.getSchema(`${animationSchema.$id}#/$defs/animation`)!;
+    const { clipId } = animationMap.animations.find(({ file }) => file === 11887)!;
+    expect(clipId).toBe("roll-away-dodge-11887");
+    const rollAway = animationsById.get(clipId)!;
+    expect(validate(rollAway)).toBe(true);
+    expect(rollAway).toMatchObject({ role: null, samples: 29, played_half_frames: 28, duration_seconds: 0.9333 });
+    expect(validate({ ...rollAway, id: "roll-away-dodge-11888" })).toBe(false);
+    expect(validate({ ...rollAway, filename: "roll-11888.glb" })).toBe(false);
+    expect(validate({ ...rollAway, path: "unidentified/named-by-similarity/roll-11888.glb" })).toBe(false);
+    expect(validate({ ...rollAway, path: "unidentified/named-by-similarity/reversal-11997.glb" })).toBe(false);
+  });
   it("keeps Test of Strength pairs on their authored clips and front fit", () => {
     const ajv = new Ajv2020({ strict: false });
     ajv.addSchema(animationSchema);
@@ -308,6 +323,7 @@ describe("combat and animation catalog integrity", () => {
   it("has consistent animation paths and existing GLB files", () => {
     const errors: string[] = [];
     const aliases: Readonly<Record<string, string>> = {
+      "roll-away-dodge-11887": "roll-11887.glb",
       "front-turnbuckle-lock-up-actor-11913": "front-special-grapple-11913.glb",
       "elevated-corner-climb-front-target-12100": "unnamed-12100.glb",
       "elevated-corner-climb-back-target-12102": "unnamed-12102.glb",
@@ -332,7 +348,8 @@ describe("combat and animation catalog integrity", () => {
           animation.path === "unidentified/named-by-similarity/grappled-across-the-ropes.glb" ||
           animation.path === "unidentified/named-by-similarity/front-special-grapple-11913.glb" ||
           animation.path === "unidentified/named-by-similarity/reversal-11997.glb" ||
-          animation.path === "unidentified/named-by-similarity/front-headlock-12342.glb"))) {
+          animation.path === "unidentified/named-by-similarity/front-headlock-12342.glb" ||
+          animation.path === "unidentified/named-by-similarity/roll-11887.glb"))) {
         errors.push(`${animation.id}: directory/group mismatch`);
       }
       // The schema prohibits traversal; check disk presence independently of
