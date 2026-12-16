@@ -22,7 +22,7 @@ const recoveryFiles=[
   12153,12158,12220,12245,12157, // Get-up phases, 79 (12153 is also used by 78).
   12076,12081, // Tree of woe loop and drop, 52.
 ];
-const sharedFiles=[...locomotionFiles,...packageKFiles,11858,11859,11877,11878,11879,11880,11881,11882,11892,11893,11905,11906,11907,11908,
+const sharedFiles=[...locomotionFiles,...packageKFiles,11858,11859,11877,11878,11879,11880,11881,11882,11887,11892,11893,11905,11906,11907,11908,
   // VPG design: LOCKUP-SPINS-SPEC SP-D5/SP-D6. Standing spins and the floor fit need samples at pick time.
   11929,11930,11933,11934,11935,11936,11937,11938,
   11981,11982,11983,11984,12074,12075,11890,11891,13072,13073,13074,13075,12912,12913,16870,16871,

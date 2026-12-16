@@ -47,6 +47,7 @@ export interface StrikeCombatOptions {
   readonly blockSpirit:GuardOptions["blockSpirit"];
   readonly tauntSpirit?:StrikeOptions["tauntSpirit"];
   readonly apronCounter?:StrikeOptions["apronCounter"];
+  readonly dazedStrike?:StrikeOptions["dazedStrike"];
   readonly grab?:(w:Wrestler,match:Match)=>boolean;
   readonly taunt?:StandingTauntActions;
   readonly defense?:DefenseActions;
@@ -94,7 +95,8 @@ export class StrikeCombat {
       }});
     this.strikes=new Strikes({states,clips:options.clips,catalog:options.catalog,timings:options.timings,reactions:this.reactions,guard:this.guard,radii:options.radii,
       guardStatus:w=>({...options.condition(w),companion:options.companion(w),location:w.body!.loc.bits}),
-      counter:this.counters.counter.bind(this.counters),apronCounter:options.apronCounter,tauntSpirit:options.tauntSpirit,afterUpdate});
+      counter:this.counters.counter.bind(this.counters),apronCounter:options.apronCounter,dazedStrike:options.dazedStrike,
+      tauntSpirit:options.tauntSpirit,afterUpdate});
     this.input=new StrikeInput(options.motion,this.strikes,this.guard,options.grab,options.taunt,options.defense,options.mat,options.handling);
   }
 }

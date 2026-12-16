@@ -305,7 +305,7 @@
     "shared/running/running": 20,
     "shared/running/running-grapple": 1,
     "unidentified/unnamed": 44,
-    "unidentified/named-by-similarity": 4,
+    "unidentified/named-by-similarity": 5,
     "shared/standing/stances": 37,
     "shared/standing/turning": 2,
     "shared/standing/walking": 68,
@@ -4240,6 +4240,23 @@
         ],
         "status": "likely"
       }
+    },
+    {
+      "id": "roll-away-dodge-11887",
+      "path": "unidentified/named-by-similarity/roll-11887.glb",
+      "filename": "roll-11887.glb",
+      "name": "Roll #1 (roll-away dodge)",
+      "group": "shared",
+      "directory": "unidentified/named-by-similarity",
+      "role": null,
+      "keyframes": 15,
+      "played_half_frames": 28,
+      "samples": 29,
+      "duration_seconds": 0.9333,
+      "shared_by_all_wrestlers": true,
+      "notes": [
+        "UNVERIFIED: dazed-counter-packet DC-D1. Engine CSV 11887 'Roll #1' (state 104 roll-away dodge); the slot-208 Roll 15320 turned +10 deg."
+      ]
     },
     {
       "id": "front-turnbuckle-lock-up-actor-11913",

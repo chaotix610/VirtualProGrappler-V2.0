@@ -18,10 +18,13 @@ import { DIRECT_CHAIN_SLOTS } from "./grappleRules";
 import type { LockupMoveChoice } from "./grappleRules";
 import type { GrabContact, Grapples, HoldBits } from "./grapples";
 import { BUTTON } from "./input/buttons";
+import { LOCATION } from "./location";
 import type { Match } from "./Match";
 import type { PairedMove, PairedMoves, PairPlacement, PendingMoveSwap } from "./pairedMoves";
 import { endState } from "./reactionRules";
 import {
+  dazedButton,
+  dazedCounterChance,
   effectiveReversalFrame,
   GIANT_WEIGHT_CLASS,
   giantReversalChance,
@@ -41,7 +44,6 @@ import type { MotionUpdate } from "./Engagement";
 export type ReversalGap =
   | "grapple block"
   | "grab counter"
-  | "dazed counter"
   | "running evade"
   | "lock-up reversal"
   | "chained grapple";
@@ -74,7 +76,7 @@ export interface ReversalsOptions {
   readonly blockPlayback: (w: Wrestler, match: Match) => { readonly file: number } | null;
   readonly grabCounter: (grabber: Wrestler, contact: GrabContact, match: Match) => GrabCounterPlan | null;
   readonly grabCounterEnd?: (actor: Wrestler, receiver: Wrestler, receiverNext: number, match: Match) => void;
-  readonly dazedCounter?: (grabber: Wrestler, contact: GrabContact, match: Match) => (() => void) | false | null;
+  readonly dazedCounterStart?: (target: Wrestler, match: Match) => void;
   readonly runningEvadeL?: (w: Wrestler, match: Match) => (() => void) | null;
   readonly evadeComplete?: (w: Wrestler, record: MoveRecord, match: Match) => void;
   readonly missing?: (w: Wrestler, gap: ReversalGap, match: Match) => void;
@@ -101,9 +103,10 @@ const CHAINED_WEAK_BACK: readonly number[] = Object.freeze([73, 74, 75, 76]);
 const CHAINED_STRONG_BACK: readonly number[] = Object.freeze([77, 78, 79, 80]);
 const CHAINED_TURNBUCKLE_FRONT: ReadonlySet<number> = new Set([108, 113, 118, 123]);
 
-/** REVERSALS §§2–4, 7.5: lock-up rolls/resolution, grapple defense 107 -> 108/109, role swaps, chained giant rolls and state 6 evade. */
+/** REVERSALS §§2–4, 6, 7.2, 7.5: lock-up reversals, grapple defense, role swaps, chained giant rolls and evasion. */
 export class Reversals {
   private readonly evades = new WeakMap<Wrestler, AttackMove>();
+  private readonly rollAways = new WeakSet<Wrestler>();
   private readonly blocks = new WeakMap<Wrestler, GrappleBlockState>();
   private readonly preparedBlocks = new WeakMap<Wrestler, GrappleBlockState>();
   private readonly counters = new WeakMap<Wrestler, ActiveGrabCounter>();
@@ -128,6 +131,25 @@ export class Reversals {
       },
       exit: w => {
         this.evades.delete(w);
+        this.gaps.delete(w);
+      },
+    });
+
+    options.states.define({
+      id: STATE.ROLL_AWAY,
+      name: "roll-away dodge",
+      parent: "Reacting",
+      enter: w => {
+        if (!this.rollAways.has(w) || !w.body) throw new Error("Enter state 104 through Reversals.dazedStrike");
+        w.body.animation = new AnimationPlayer(options.clips.get(11887), false, true);
+        w.frame = 0;
+      },
+      update: (w, m) => {
+        this.updateRollAway(w, m);
+        options.afterUpdate?.(w, m);
+      },
+      exit: w => {
+        this.rollAways.delete(w);
         this.gaps.delete(w);
       },
     });
@@ -364,11 +386,32 @@ export class Reversals {
     };
   }
 
+  dazedStrike(_attacker: Wrestler, target: Wrestler, behind: boolean, match: Match): boolean {
+    const { state, body, pad } = target;
+    if ((state !== STATE.DAZED && state !== STATE.DOUBLED_OVER && state !== STATE.STAGGERING) || !body?.available) return false;
+    if (!behind) return false;
+    // VPG design: DAZED-COUNTER-SPEC DC-D6.
+    if (body.loc.bits !== LOCATION.RING && body.loc.bits !== LOCATION.FLOOR) return false;
+    if (this.options.companion(target)) return false;
+    if (!dazedButton(pad, BUTTON.R) && !dazedButton(pad, BUTTON.L) && !dazedButton(pad, BUTTON.A)) return false;
+    if (!match.rng.roll(dazedCounterChance(state))) return false;
+
+    // VPG design: DAZED-COUNTER-SPEC DC-D7.
+    this.options.dazedCounterStart?.(target, match);
+    // UNVERIFIED: DAZED-COUNTER-SPEC DC-D5. The dodge interrupts the outgoing stagger.
+    target.strikeReaction = null;
+    this.gaps.delete(target);
+    this.rollAways.add(target);
+    match.setState(target, STATE.ROLL_AWAY);
+    return true;
+  }
+
   /** Blueprint §5.2 & REVERSALS §§3.6, 4.1, 7.2: exceptional grab responses in priority order. */
   grabResponse(grabber: Wrestler, contact: GrabContact, match: Match): (() => void) | false | null {
-    const target = contact.target;
+    const { target } = contact;
+    const state = target.state;
 
-    if (target.state === STATE.GRAPPLE_BLOCK) {
+    if (state === STATE.GRAPPLE_BLOCK) {
       if (!inRingHold(grabber, target, contact.hold)) return false;
       // UNVERIFIED: back-corner-counter-packet §7.13. Rear contact bypasses a standing block.
       if (contact.hold.back || !this.isInCounterWindow(target, match)) return false;
@@ -384,14 +427,41 @@ export class Reversals {
       };
     }
 
-    if (
-      [STATE.DAZED, STATE.DOUBLED_OVER, STATE.STAGGERING].includes(target.state as 50 | 51 | 53)
-      && (target.pad.pressAge(BUTTON.L) < 3 || target.pad.pressAge(BUTTON.A) < 3)
-    ) {
+    if (state === STATE.DAZED || state === STATE.DOUBLED_OVER || state === STATE.STAGGERING) {
       if (this.options.companion(target)) return false;
-      const dazed = this.options.dazedCounter?.(grabber, contact, match) ?? null;
-      if (dazed === null) this.reportGap(grabber, "dazed counter", match);
-      return dazed;
+      if (dazedButton(target.pad, BUTTON.L)) {
+        const plan = this.options.grabCounter(grabber, contact, match);
+        if (plan && this.canStartGrabCounter(plan)) {
+          if (!match.rng.roll(dazedCounterChance(state))) return false;
+          return () => {
+            this.options.dazedCounterStart?.(target, match);
+            this.gaps.delete(grabber);
+            this.gaps.delete(target);
+            this.startGrabCounter(target, grabber, plan, match);
+          };
+        }
+      }
+      if (!dazedButton(target.pad, BUTTON.A)) return false;
+      // UNVERIFIED: DAZED-COUNTER-SPEC DC-D4.
+      if (!match.rng.roll(dazedCounterChance(state))) return false;
+      const swappedHold: HoldBits = {
+        strong: false,
+        back: false,
+        turnbuckle: contact.hold.turnbuckle,
+        defenderOnApron: contact.hold.attackerOnApron,
+        attackerOnApron: contact.hold.defenderOnApron,
+        specialAtGrab: this.options.condition(target).special,
+        specialRequested: false,
+        swapped: true,
+        whipMode: false,
+      };
+      const start = this.options.grapples().prepareLockup(target, grabber, swappedHold, match);
+      return start ? () => {
+        this.options.dazedCounterStart?.(target, match);
+        this.gaps.delete(grabber);
+        this.gaps.delete(target);
+        start();
+      } : null;
     }
 
     const grapples = this.options.grapples();
@@ -691,6 +761,15 @@ export class Reversals {
       this.options.evadeComplete?.(w, move.record, match);
       match.setState(w, endState(clip.endCode));
     }
+  }
+
+  private updateRollAway(w: Wrestler, match: Match): void {
+    if (!this.once(w, match) || !this.advanceSolo(w)) return;
+    const body = w.body!, clip = body.animation!.clip;
+    body.yaw += clip.endTurn;
+    body.loc.applyCode(clip.locationCode ?? 0, body.position);
+    w.setEndPosture(clip.endCode);
+    match.setState(w, endState(clip.endCode));
   }
 
   private advanceSolo(w: Wrestler): boolean {

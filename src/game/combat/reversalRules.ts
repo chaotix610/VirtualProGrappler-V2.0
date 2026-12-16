@@ -8,12 +8,25 @@
 import type { ReversalVariantRow } from "../../data/combat/types";
 import type { Engagement } from "./Engagement";
 import { BUTTON } from "./input/buttons";
+import type { InputWords } from "./input/inputWords";
 
 export const GIANT_WEIGHT_CLASS = 0x1000;
 /** move-slots.json slot 208: ring/floor/table/box surfaces (+0x82 & 0x3C5), excluding apron/turnbuckle/cage. */
 export const RING_AREA_EVADE_MASK = 0x3c5;
 export const REVERSAL_BUTTON_MASK = BUTTON.A | BUTTON.B | BUTTON.L | BUTTON.R;
 export const GRAPPLE_BLOCK_WINDOW_MAX_AGE = 4;
+
+// UNVERIFIED: DAZED-COUNTER-SPEC DC-D3.
+export const DAZED_COUNTER_CHANCE = { 50: 700, 51: 600, 53: 500 } as const;
+
+export function dazedCounterChance(state: 50 | 51 | 53): number {
+  return DAZED_COUNTER_CHANCE[state];
+}
+
+/** REVERSALS §7.2: the recently pressed counter button must still be held at contact. */
+export function dazedButton(pad: InputWords, button: number): boolean {
+  return pad.pressAge(button) < 3 && (pad.down & button) !== 0;
+}
 
 /** VPG design: special-requested grapple choices do not reverse even when both wrestlers are in Special!. */
 export const SPECIAL_GRAPPLE_SLOTS: ReadonlySet<number> = new Set([70, 81, 128, 138, 147, 151]);

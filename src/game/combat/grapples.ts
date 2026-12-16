@@ -21,6 +21,7 @@ import { BUTTON, DPAD } from "./input/buttons";
 import { LOCATION } from "./location";
 import type { Match } from "./Match";
 import type { PairedMoves } from "./pairedMoves";
+import { dazedButton } from "./reversalRules";
 import type { StateRegistry } from "./stateRegistry";
 import { inTransition } from "./transitions";
 import type { Wrestler } from "./Wrestler";
@@ -275,7 +276,7 @@ export class Grapples {
         if(ringside)return;
         const other=this.grabs.get(target);
         const exceptional=target.state===107 || [50,51,53].includes(target.state) &&
-          (target.pad.pressAge(BUTTON.L)<3 || target.pad.pressAge(BUTTON.A)<3) ||
+          (dazedButton(target.pad,BUTTON.L) || dazedButton(target.pad,BUTTON.A)) ||
           target.state===80 && target.step===4 && other?.windowAt!==null && other?.windowAt!==undefined && match.tick-other.windowAt<3;
         if(exceptional) {
           const response=this.options.grabResponse(w,contact,match);

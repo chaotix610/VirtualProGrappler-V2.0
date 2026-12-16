@@ -262,6 +262,7 @@ export class StrikePreview {
     this.combat=new StrikeCombat({motion:this.motion,clips,catalog:combatCatalog,timings:combatCatalog.timings,placement,
       radii,
       condition:timerCondition,injury:w=>this.condition.injury(w),companion:()=>false,
+      dazedStrike:(a,t,behind,m)=>this.reversals.dazedStrike(a,t,behind,m),
       grab:(w,m)=>this.grapples.request(w,m),
       taunt:{corner:(w,m)=>this.taunts.requestCorner(w,m),standing:(w,m)=>this.taunts.requestStanding(w,m)},
       defense:{
@@ -373,6 +374,7 @@ export class StrikePreview {
       grabCounterEnd:(_actor,receiver,receiverNext)=>{
         if(receiverNext===50 || receiverNext===51)this.timers.startStun(receiver,{type:2});
       },
+      dazedCounterStart:w=>this.timers.clearStun(w),
       evadeComplete:(w,record)=>this.condition.completeEvade(w,record),
       runningEvadeL:(w,m)=>this.motion.prepareRunningDuck(w,m),
       missing:(w,gap)=>this.stop(w,`Missing ${gap}`),
