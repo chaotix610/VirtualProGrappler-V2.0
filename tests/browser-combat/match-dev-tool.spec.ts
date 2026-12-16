@@ -355,6 +355,22 @@ test("freezes gameplay at Start and keeps HUD, all developer panels and both aud
   await launch(page);
   await expect(page.getByRole("meter", { name: "AUSTIN Spirit / Attitude" })).toHaveAttribute("value", "50");
   await expect(page.getByRole("meter", { name: "AKI MAN Spirit / Attitude" })).toHaveAttribute("value", "50");
+  const hudSlots = page.locator(".spirit-hud-slot");
+  await expect(hudSlots).toHaveCount(2);
+  await expect(hudSlots.nth(0)).toHaveAttribute("data-corner", "bottom-left");
+  await expect(hudSlots.nth(1)).toHaveAttribute("data-corner", "bottom-right");
+  await expect(hudSlots.nth(0)).toHaveAttribute("data-spirit-level", "1");
+  await expect(hudSlots.nth(1)).toHaveAttribute("data-spirit-level", "1");
+  await expect(hudSlots.nth(0).locator(".spirit-hud-name")).toHaveText("AUSTIN");
+  await expect(hudSlots.nth(1).locator(".spirit-hud-name")).toHaveText("AKI MAN");
+  await expect(hudSlots.nth(0).locator(".spirit-hud-controller")).toHaveText("1");
+  await expect(hudSlots.nth(1).locator(".spirit-hud-controller")).toHaveText("2");
+  await expect(hudSlots.nth(0).locator(".spirit-bar-fill")).toHaveAttribute("fill", "#67E504");
+  const hudColors = [
+    await hudSlots.nth(0).getAttribute("data-hud-color"),
+    await hudSlots.nth(1).getAttribute("data-hud-color"),
+  ];
+  expect(hudColors[0]).not.toBe(hudColors[1]);
   await expect(page.getByLabel("Match clock")).toContainText(/\d{2}:\d{2}/);
   await page.keyboard.down("Escape");
   await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[0].state.leaf,

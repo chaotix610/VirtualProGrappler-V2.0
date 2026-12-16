@@ -4,7 +4,7 @@
     <canvas ref="canvas" class="match-canvas" :aria-label="canvasLabel" />
 
     <div v-if="hudVisible" class="match-interface" :inert="view.screen !== 'running'">
-      <MatchParticipantHud :participants="view.participants" :director="view.director" />
+      <MatchParticipantHud :participants="view.participants" :director="view.director" :match-key="view.runId ?? ''" />
       <div class="match-tools">
         <button v-if="view.screen === 'running'" ref="pauseButton" type="button" @click="pause">Pause</button>
         <p v-if="view.loadingMove" class="match-status" role="status">Loading selected animation…</p>
@@ -620,8 +620,8 @@ onBeforeUnmount(dispose);
 <style scoped>
 .production-match { position: absolute; inset: 0; background: #0d0e13; color: #f8f3ed; color-scheme: dark; font-family: var(--vpg-font-body); }
 .match-canvas { display: block; width: 100%; height: 100%; }
-.match-interface { position: absolute; inset: max(.85rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) auto max(1rem, env(safe-area-inset-left)); pointer-events: none; }
-.match-tools { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .65rem; }
+.match-interface { position: absolute; inset: max(.85rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(.85rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); pointer-events: none; }
+.match-tools { position: absolute; top: 2.85rem; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; align-items: center; }
 .match-tools button { pointer-events: auto; }
 .match-status { background: #14151c; padding: .4rem .65rem; margin: 0; }
 .match-shade { position: absolute; inset: 0; display: grid; place-items: center; background: #0a0a10ad; padding: 1rem; }

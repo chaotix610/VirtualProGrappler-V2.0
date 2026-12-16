@@ -28,6 +28,8 @@ export interface HudParticipantSnapshot {
   readonly index: number;
   readonly name: string;
   readonly writer?: SinglesMatchWriter["kind"];
+  readonly controllerSlot?: number;
+  readonly health?: number;
   readonly attitude: Readonly<{ spirit: number; mode: SpiritMode }>;
   readonly testOfStrength?: StrengthSnapshot;
 }
@@ -246,10 +248,18 @@ function readDirector(snapshot: DirectorSnapshot): MatchDirectorView {
 function readParticipants(run: MatchRun, writers: SinglesWriterLayout): readonly HudParticipantSnapshot[] {
   return Object.freeze(run.match.wrestlers.map(w => {
     const { spirit, mode } = run.runtime.spirit.snapshot(w);
+    const { health } = run.runtime.condition.snapshot(w);
+    const writer = writers[w.index];
     const testOfStrength = run.runtime.testOfStrength.snapshot(w);
-    return Object.freeze({ index: w.index, name: participantLabel(w.profile!), writer: writers[w.index].kind,
+    return Object.freeze({
+      index: w.index,
+      name: participantLabel(w.profile!),
+      writer: writer.kind,
+      ...(writer.kind === "human" ? { controllerSlot: writer.slot } : {}),
+      health,
       ...(testOfStrength ? { testOfStrength } : {}),
-      attitude: Object.freeze({ spirit, mode }) });
+      attitude: Object.freeze({ spirit, mode }),
+    });
   }));
 }
 

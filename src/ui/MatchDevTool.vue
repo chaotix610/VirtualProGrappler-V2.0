@@ -3,7 +3,7 @@
     <canvas ref="canvas" class="match-canvas" aria-label="RAW is WAR match" />
 
     <div v-if="view.gameplay" class="match-interface" :inert="view.screen !== 'running'">
-      <MatchParticipantHud v-if="view.presentation.hud" :participants="view.gameplay.participants" :director="view.director" />
+      <MatchParticipantHud v-if="view.presentation.hud" :participants="hudParticipants" :director="view.director" :match-key="view.generation" />
       <div class="match-tools">
         <button v-if="view.screen === 'running'" ref="pauseButton" @click="session.pause()">Pause</button>
         <p v-if="view.blockReason === 'Loading selected animation'" role="status">Loading selected animation…</p>
@@ -157,6 +157,17 @@ const diagnosticMove = computed(() => {
   const move = view.value.diagnostic?.move;
   return [move?.slot, move?.master, move?.record].map(value => value ?? "Unavailable").join(" / ");
 });
+const hudParticipants = computed(() =>
+  (view.value.gameplay?.participants ?? []).map((participant) => {
+    const isCpu = participant.index > 0 && view.value.opponent === "cpu";
+    return {
+      ...participant,
+      writer: isCpu ? ("cpu" as const) : ("human" as const),
+      ...(isCpu ? {} : { controllerSlot: participant.index }),
+      health: participant.condition.health,
+    };
+  }),
+);
 
 const modal = () => view.value.confirmingExit ? confirmation.value : underlying.value;
 const fields = () => [...(modal()?.querySelectorAll<HTMLElement>("button:not(:disabled), select:not(:disabled)") ?? [])];
@@ -359,8 +370,8 @@ onBeforeUnmount(dispose);
 <style scoped>
 .match-tool { position: absolute; inset: 0; background: #0d0e13; color: #f8f3ed; color-scheme: dark; }
 .match-canvas { display: block; width: 100%; height: 100%; }
-.match-interface { position: absolute; inset: max(.85rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) auto max(1rem, env(safe-area-inset-left)); pointer-events: none; }
-.match-tools { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .65rem; }
+.match-interface { position: absolute; inset: max(.85rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(.85rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); pointer-events: none; }
+.match-tools { position: absolute; top: 2.85rem; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; align-items: center; }
 .match-tools button { pointer-events: auto; }
 .match-tools p { background: #14151c; padding: .4rem .65rem; margin: 0; }
 .outputs-position { position: absolute; right: max(1rem, env(safe-area-inset-right)); top: 9rem; bottom: max(1rem, env(safe-area-inset-bottom)); max-width: calc(100% - 2rem); pointer-events: none; }

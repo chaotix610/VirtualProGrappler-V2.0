@@ -783,6 +783,22 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
 
 ## Validation and session notes
 
+**Spirit Meter HUD (`chaotix610/Spirit-Meter-HUD`), 2026-12-15.**
+- Implemented the SVG Spirit Meter HUD from `docs/ui/spirit-meter-hud.md` across
+  both `ProductionMatch.vue` and `MatchDevTool.vue`: pure rules module
+  (`src/ui/combat/spiritMeterHud.ts`), SVG card with 29-level (`-10..19`)
+  fluctuating bar and CSS `Bungee` flashing `FINISHER` / `DANGER` / `LOSING IT`
+  states (`src/ui/combat/SpiritMeterCard.vue`), 5-color non-repeating random
+  palette, local `Press Start 2P` font (`src/ui/global.css`), controller badges
+  (`1`–`4` or `C` for CPU), and 4-corner layout (`1P/C` bottom-left, `2P/C`
+  bottom-right, `3P/C` top-left, `4P/C` top-right) in
+  `src/ui/combat/MatchParticipantHud.vue`.
+- Verified: `npm run typecheck` clean, **1,473/1,473 Vitest in 78 files**
+  (including `tests/combat/spiritMeterHud.test.ts`), temporary Vite build
+  clean (tracked `dist/` untouched), **7/7** `match-dev-tool.spec.ts` dev
+  Chromium tests, and **5/5** `singles-match.spec.ts` + `character-editor.spec.ts`
+  production Chromium tests (plus visual screenshot checks).
+
 **Item-3 combat integration (Tasks 1–3 under Orca Run `run_d3ff291b959c`), 2026-12-14.**
 - **Task 1 — Apron grapple 3/4 & Post crash 22 (`AG-D1..D6`, `PC-D1..D6`):**
   Codex worker commit `0ce8a9b6` (merged `53e26ec7`). Worker gate: typecheck
