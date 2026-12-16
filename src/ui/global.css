@@ -197,3 +197,11 @@
   .arena-booth .preview-stage { padding: 0.45rem 0.6rem 2.6rem; }
   .arena-booth .preview { width: min(100%, 19rem); border-width: 2px; }
 }
+
+select[data-menu-editing="true"],
+input[data-menu-editing="true"] {
+  background: var(--vpg-cfg-bar-typing) !important;
+  color: #071324 !important;
+  outline: 2px solid var(--vpg-cfg-accent-lime) !important;
+  outline-offset: 2px;
+}

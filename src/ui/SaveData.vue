@@ -147,9 +147,9 @@ import {
 } from "./configuration-menus";
 
 const controllerHints: readonly ControllerHintItem[] = [
-  { icons: ["dPad"], label: "Move / change" },
-  { icons: ["a"], label: "Use" },
-  { icons: ["b"], label: "Finish typing / back" },
+  { icons: ["dPad"], label: "Move" },
+  { icons: ["a"], label: "Use / edit" },
+  { icons: ["b"], label: "Done / back" },
 ];
 
 const emit = defineEmits<{ back: [] }>();

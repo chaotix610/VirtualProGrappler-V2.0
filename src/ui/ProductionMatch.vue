@@ -84,7 +84,8 @@ import { saves } from "@/data/save/runtime";
 import type { MatchCompletionCommitRequest } from "@/data/save/progress";
 import { acquireImageUrls, type ImageUrls } from "@/data/userImages";
 import { inputRouter, type RoutedMenuInput } from "@/game/InputRouter";
-import { isMenuDown, isMenuUp } from "@/game/VirtualController";
+import { menuDirection } from "@/game/VirtualController";
+import { nextSpatialElement } from "./spatialNavigation";
 import type { Wrestler } from "@/game/combat/Wrestler";
 import type { MatchArenaScene, MatchPoseOverride } from "@/renderer/MatchArenaScene";
 import { prepareMatch } from "./combat/matchBootstrap";
@@ -103,7 +104,7 @@ import {
 import {
   describeSlotDevice, isArenaLaunchError, resolveSinglesLaunch, type ResolvedSinglesLaunch, type SinglesSetupDraft,
 } from "./combat/singlesSetup";
-import { assignedDeviceValue, deviceOptions, selectDevice } from "./menuForm";
+import { assignedDeviceValue, deviceOptions, selectDevice, stepSelectOption } from "./menuForm";
 
 type Dialog = "loading" | "paused" | "result" | "recovery";
 type Confirmable = "restart" | "setup" | "main-menu";
@@ -483,7 +484,16 @@ const modal = () => confirming.value ? confirmPanel.value : dialogPanel.value;
 const fields = () => [...(modal()?.querySelectorAll<HTMLElement>("button:not(:disabled), select:not(:disabled)") ?? [])];
 const focusInitial = () => (modal()?.querySelector<HTMLElement>("[data-initial]:not(:disabled)") ?? fields()[0])?.focus();
 
+let editingSelect: HTMLSelectElement | null = null;
+
+function clearEditingSelect(): void {
+  if (!editingSelect) return;
+  delete editingSelect.dataset.menuEditing;
+  editingSelect = null;
+}
+
 watch(() => [dialog.value, confirming.value] as const, async (next, previous) => {
+  clearEditingSelect();
   await nextTick();
   if (disposed) return;
   if (!next[1] && previous?.[1]) {
@@ -502,15 +512,8 @@ watch(() => [dialog.value, confirming.value] as const, async (next, previous) =>
 
 function keepModalFocus(event: FocusEvent): void {
   const panel = modal();
+  if (editingSelect && event.target !== editingSelect) clearEditingSelect();
   if (panel && event.target instanceof Node && !panel.contains(event.target)) focusInitial();
-}
-
-function focusField(direction: number): void {
-  const choices = fields();
-  if (!choices.length) return;
-  const current = choices.indexOf(document.activeElement as HTMLElement);
-  const next = current < 0 ? (direction > 0 ? 0 : choices.length - 1) : (current + direction + choices.length) % choices.length;
-  choices[next]?.focus();
 }
 
 /** B / Escape: cancel a confirmation, resume a pause or cancel loading. Results and recovery need an explicit choice. */
@@ -525,29 +528,44 @@ function back(): boolean {
 function onMenuInput({ input, event }: RoutedMenuInput): boolean {
   if (disposed || (!dialog.value && !confirming.value)) return false;
   if (!event) void audio.retry();
+  const choices = fields();
+  const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  if (editingSelect && editingSelect === active && choices.includes(editingSelect)) {
+    if (input === "a" || input === "b") {
+      clearEditingSelect();
+      audio.playMenuCue(input === "b" ? "back" : "toggle");
+      return true;
+    }
+    const dir = menuDirection(input);
+    if (dir) {
+      if (stepSelectOption(editingSelect, dir === "left" || dir === "up" ? -1 : 1)) audio.playMenuCue("toggle");
+      return true;
+    }
+    return false;
+  }
+  clearEditingSelect();
   if (input === "b") {
     if (back()) audio.playMenuCue("back");
     return true;
   }
-  if (isMenuUp(input) || isMenuDown(input)) {
-    audio.playMenuCue("move");
-    focusField(isMenuDown(input) ? 1 : -1);
+  const dir = menuDirection(input);
+  if (dir) {
+    const next = nextSpatialElement(choices, active, dir, { wrapVertical: true });
+    if (next && next !== active) {
+      next.focus({ preventScroll: true });
+      next.scrollIntoView({ block: "nearest", inline: "nearest" });
+      audio.playMenuCue("move");
+    }
     return true;
   }
-  const active = document.activeElement;
-  if (input === "a" && active instanceof HTMLButtonElement && fields().includes(active)) {
-    active.click();
-    return true;
-  }
-  if (active instanceof HTMLSelectElement && fields().includes(active)
-    && ["left", "right", "stickLeft", "stickRight"].includes(input)) {
-    const delta = input === "left" || input === "stickLeft" ? -1 : 1;
-    let index = active.selectedIndex + delta;
-    while (active.options[index]?.disabled) index += delta;
-    if (!active.options[index]) return true;
-    active.selectedIndex = index;
-    active.dispatchEvent(new Event("change", { bubbles: true }));
+  if (input === "a" && active instanceof HTMLSelectElement && choices.includes(active)) {
+    editingSelect = active;
+    editingSelect.dataset.menuEditing = "true";
     audio.playMenuCue("toggle");
+    return true;
+  }
+  if (input === "a" && active instanceof HTMLButtonElement && choices.includes(active)) {
+    active.click();
     return true;
   }
   return false;
@@ -558,10 +576,20 @@ function onKeyboard(event: KeyboardEvent): void {
   if (event.key === "Escape" && !event.repeat) {
     event.preventDefault();
     event.stopPropagation();
+    if (editingSelect) {
+      clearEditingSelect();
+      audio.playMenuCue("back");
+      return;
+    }
     if (back()) audio.playMenuCue("back");
   } else if (event.key === "Tab" && modal()) {
     event.preventDefault();
-    focusField(event.shiftKey ? -1 : 1);
+    const choices = fields();
+    if (!choices.length) return;
+    const current = choices.indexOf(document.activeElement as HTMLElement);
+    const step = event.shiftKey ? -1 : 1;
+    const next = current < 0 ? (step > 0 ? 0 : choices.length - 1) : (current + step + choices.length) % choices.length;
+    choices[next]?.focus({ preventScroll: true });
   }
 }
 
@@ -572,7 +600,10 @@ function onClickCue(event: MouseEvent): void {
   audio.playMenuCue(label === "Cancel" || label === "Resume" ? "back" : "select");
 }
 
-function retryAudio(event: Event): void { if (event.isTrusted) void audio.retry(); }
+function retryAudio(event: Event): void {
+  if (event.type === "pointerdown") clearEditingSelect();
+  if (event.isTrusted) void audio.retry();
+}
 function visibility(): void { session?.setForeground(focused && !document.hidden); }
 function onBlur(): void { focused = false; visibility(); }
 function onFocus(): void { focused = true; visibility(); }
@@ -604,6 +635,7 @@ onMounted(() => {
 function dispose(): void {
   if (disposed) return;
   disposed = true;
+  clearEditingSelect();
   cancelAnimationFrame(frameId);
   window.removeEventListener("keydown", retryAudio, true);
   window.removeEventListener("pointerdown", retryAudio, true);

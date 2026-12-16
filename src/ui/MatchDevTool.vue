@@ -76,7 +76,9 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { acquireAudioLease } from "@/audio/menuAudio";
 import { inputRouter, type RoutedMenuInput } from "@/game/InputRouter";
-import { isMenuDown, isMenuUp } from "@/game/VirtualController";
+import { menuDirection } from "@/game/VirtualController";
+import { nextSpatialElement } from "./spatialNavigation";
+import { stepSelectOption } from "./menuForm";
 import type { CpuDifficulty } from "@/game/combat/cpu/types";
 import type { DrawReason, MatchFinish } from "@/game/combat/director/types";
 import type { CombatModelResources } from "@/data/combat/hitRadii";
@@ -178,8 +180,17 @@ const hudParticipants = computed(() =>
 const modal = () => view.value.confirmingExit ? confirmation.value : underlying.value;
 const fields = () => [...(modal()?.querySelectorAll<HTMLElement>("button:not(:disabled), select:not(:disabled)") ?? [])];
 const focusInitial = () => (modal()?.querySelector<HTMLElement>("[data-initial]") ?? fields()[0])?.focus();
+let editingSelect: HTMLSelectElement | null = null;
+
+function clearEditingSelect() {
+  if (!editingSelect) return;
+  delete editingSelect.dataset.menuEditing;
+  editingSelect = null;
+}
+
 watch(() => [view.value.screen, view.value.deck, view.value.confirmingExit] as const, async (next, previous) => {
   if (next.every((value, index) => value === previous?.[index])) return;
+  clearEditingSelect();
   if (next[2] && !previous?.[2]) focusBeforeExit = document.activeElement as HTMLElement;
   await nextTick();
   if (signalController.signal.aborted) return;
@@ -201,6 +212,7 @@ watch(() => [view.value.screen, view.value.deck, view.value.confirmingExit] as c
 
 function keepModalFocus(event: FocusEvent) {
   const dialog = modal();
+  if (editingSelect && event.target !== editingSelect) clearEditingSelect();
   if (dialog?.offsetParent && event.target instanceof Node && !dialog.contains(event.target)) focusInitial();
 }
 
@@ -213,39 +225,51 @@ function back() {
   else session.requestExit();
 }
 
-function focusField(direction: number) {
-  const choices = fields();
-  if (!choices.length) return;
-  const current = choices.indexOf(document.activeElement as HTMLElement);
-  const next = current < 0 ? (direction > 0 ? 0 : choices.length - 1)
-    : (current + direction + choices.length) % choices.length;
-  choices[next]?.focus();
-}
-
 function onMenuInput({ input, event }: RoutedMenuInput): boolean {
   if (view.value.screen === "running") return false;
   if (!event) void audio.retry();
+  const choices = fields();
+  const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  if (editingSelect && editingSelect === active && choices.includes(editingSelect)) {
+    if (input === "a" || input === "b") {
+      clearEditingSelect();
+      audio.playMenuCue(input === "b" ? "back" : "toggle");
+      return true;
+    }
+    const dir = menuDirection(input);
+    if (dir) {
+      if (stepSelectOption(editingSelect, dir === "left" || dir === "up" ? -1 : 1)) audio.playMenuCue("toggle");
+      return true;
+    }
+    return false;
+  }
+  clearEditingSelect();
   if (input === "b") {
     audio.playMenuCue("back");
     back();
-  } else if (isMenuUp(input) || isMenuDown(input)) {
-    audio.playMenuCue("move");
-    focusField(isMenuDown(input) ? 1 : -1);
-  } else if (input === "a" && document.activeElement instanceof HTMLButtonElement && fields().includes(document.activeElement)) {
-    document.activeElement.click();
-  } else if (document.activeElement instanceof HTMLSelectElement &&
-    ["left", "right", "stickLeft", "stickRight"].includes(input)) {
-    const select = document.activeElement;
-    const delta = input === "left" || input === "stickLeft" ? -1 : 1;
-    let index = select.selectedIndex + delta;
-    while (select.options[index]?.disabled) index += delta;
-    if (!select.options[index]) return true;
-    select.selectedIndex = index;
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-  } else {
-    return false;
+    return true;
   }
-  return true;
+  const dir = menuDirection(input);
+  if (dir) {
+    const next = nextSpatialElement(choices, active, dir, { wrapVertical: true });
+    if (next && next !== active) {
+      next.focus({ preventScroll: true });
+      next.scrollIntoView({ block: "nearest", inline: "nearest" });
+      audio.playMenuCue("move");
+    }
+    return true;
+  }
+  if (input === "a" && active instanceof HTMLSelectElement && choices.includes(active)) {
+    editingSelect = active;
+    editingSelect.dataset.menuEditing = "true";
+    audio.playMenuCue("toggle");
+    return true;
+  }
+  if (input === "a" && active instanceof HTMLButtonElement && choices.includes(active)) {
+    active.click();
+    return true;
+  }
+  return false;
 }
 
 function onKeyboard(event: KeyboardEvent) {
@@ -253,11 +277,21 @@ function onKeyboard(event: KeyboardEvent) {
   if (event.key === "Escape" && !event.repeat) {
     event.preventDefault();
     event.stopPropagation();
+    if (editingSelect) {
+      clearEditingSelect();
+      audio.playMenuCue("back");
+      return;
+    }
     audio.playMenuCue("back");
     back();
   } else if (event.key === "Tab" && modal()) {
     event.preventDefault();
-    focusField(event.shiftKey ? -1 : 1);
+    const choices = fields();
+    if (!choices.length) return;
+    const current = choices.indexOf(document.activeElement as HTMLElement);
+    const step = event.shiftKey ? -1 : 1;
+    const next = current < 0 ? (step > 0 ? 0 : choices.length - 1) : (current + step + choices.length) % choices.length;
+    choices[next]?.focus({ preventScroll: true });
   }
 }
 
@@ -266,7 +300,10 @@ function onClickCue(event: MouseEvent) {
   if (button) audio.playMenuCue(button.textContent?.trim() === "Back" || button.textContent?.trim() === "No" ? "back" : "select");
 }
 
-function retryAudio(event: Event) { if (event.isTrusted) void audio.retry(); }
+function retryAudio(event: Event) {
+  if (event.type === "pointerdown") clearEditingSelect();
+  if (event.isTrusted) void audio.retry();
+}
 
 function visibility() { session.setForeground(focused && !document.hidden); }
 function blur() { focused = false; visibility(); }
@@ -347,6 +384,7 @@ onMounted(() => {
 
 function dispose() {
   if (signalController.signal.aborted) return;
+  clearEditingSelect();
   cancelAnimationFrame(frameId);
   window.removeEventListener("keydown", retryAudio, true);
   window.removeEventListener("pointerdown", retryAudio, true);

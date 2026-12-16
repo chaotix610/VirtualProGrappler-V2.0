@@ -129,29 +129,69 @@ test("Single Play restores focus, and Controller 2 requires explicit rejoin befo
   await expect(selected(page, "Pre-Bell Intro")).toHaveText("30 ticks");
 
   await expect(picker(page, "P1 Wrestler")).toBeFocused();
-  for (const label of ["P1 Controller", "P1 Device", "P2 Wrestler", "P2 Controller"]) {
+  for (const label of ["P1 Controller", "P1 Device"]) {
     await page.keyboard.press("ArrowDown");
     await expect(picker(page, label)).toBeFocused();
   }
+  await page.keyboard.press("ArrowRight");
+  await expect(picker(page, "P2 Device")).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(picker(page, "P1 Device")).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(picker(page, "P1 Controller")).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(picker(page, "P1 Wrestler")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(picker(page, "P2 Wrestler")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(button(page, "Preview P1")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(button(page, "Preview P2")).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(button(page, "Preview P1")).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(picker(page, "P2 Wrestler")).toBeFocused();
+
+  await page.keyboard.press("ArrowDown");
+  await expect(picker(page, "P2 Controller")).toBeFocused();
   await expect(picker(page, "P2 Controller").locator("option").filter({ hasText: "Controller 2" })).toBeDisabled();
+  await page.keyboard.press("Enter");
+  await expect(picker(page, "P2 Controller")).toHaveAttribute("data-menu-editing", "true");
   await page.keyboard.press("ArrowRight");
   await expect(selected(page, "P2 Controller")).toHaveText("CPU");
+  await page.keyboard.press("Enter");
+  await expect(picker(page, "P2 Controller")).not.toHaveAttribute("data-menu-editing", "true");
   await page.keyboard.press("ArrowDown");
   await expect(picker(page, "P2 CPU Difficulty")).toBeFocused();
+  await page.keyboard.press("Enter");
   await page.keyboard.press("ArrowRight");
   await expect(selected(page, "P2 CPU Difficulty")).toHaveText("Hard");
   await page.keyboard.press("ArrowLeft");
   await expect(selected(page, "P2 CPU Difficulty")).toHaveText("Normal");
+  await page.keyboard.press("Escape");
+  await expect(picker(page, "P2 CPU Difficulty")).toBeFocused();
+  await expect(picker(page, "P2 CPU Difficulty")).not.toHaveAttribute("data-menu-editing", "true");
   await page.keyboard.press("ArrowUp");
   await expect(picker(page, "P2 Controller")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(picker(page, "P2 CPU Difficulty")).toBeFocused();
-  for (const label of ["P2 Device", "Preview P1", "Preview P2", "Arena", "Pinfall", "Submission", "Count-out", "KO",
-    "Time Limit", "Rope Break", "Pre-Bell Intro", "Winner Taunt", "Start Match", "Back"]) {
-    await page.keyboard.press("ArrowDown");
-    const field = page.getByLabel(label, { exact: true }).or(button(page, label));
-    await expect(field).toBeFocused();
-  }
+
+  // Exercise 2D navigation in Rules and Setup Actions without Up/Down jumping sideways on [Start Match] [Back]
+  await picker(page, "Pinfall").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(picker(page, "Submission")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(picker(page, "Count-out")).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(picker(page, "Submission")).toBeFocused();
+
+  await button(page, "Start Match").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(button(page, "Back")).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(button(page, "Start Match")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(button(page, "Back")).toBeFocused();
   await button(page, "Back").click();
   await expect(singlePlay).toBeVisible();
   await expect(button(page, "Single Match")).toBeFocused();
@@ -163,7 +203,20 @@ test("Single Play restores focus, and Controller 2 requires explicit rejoin befo
   await expectRunning(page);
   await expect(page.getByLabel("Participant HUD").getByRole("heading").nth(1)).toHaveText(/^P2 · CPU\s*AKI MAN$/);
   await expectWebGLFrame(page);
-  await pauseAndExit(page, "Main Menu");
+  await button(page, "Pause").click();
+  await page.getByRole("dialog", { name: "Match paused", exact: true }).getByRole("button", { name: "Exit to Main Menu", exact: true }).click();
+  const exitConfirm = page.getByRole("alertdialog", { name: "Exit to Main Menu?" });
+  await expect(exitConfirm.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(exitConfirm.getByRole("button", { name: "Confirm", exact: true })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(exitConfirm.getByRole("button", { name: "Confirm", exact: true })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(exitConfirm.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(exitConfirm.getByRole("button", { name: "Confirm", exact: true })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expectMainMenu(page);
 
   await assignPadTwo(page);
   await openSingles(page, "Exhibition");
@@ -318,6 +371,19 @@ test("production ignores dev flags and recovers from an aborted wrestler model w
   await button(page, "Start Match").click();
   await expectRunning(page);
   await expectWebGLFrame(page);
-  await pauseAndExit(page, "Main Menu");
+  await button(page, "Pause").click();
+  await page.getByRole("dialog", { name: "Match paused", exact: true }).getByRole("button", { name: "Exit to Main Menu", exact: true }).click();
+  const exitConfirm = page.getByRole("alertdialog", { name: "Exit to Main Menu?" });
+  await expect(exitConfirm.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(exitConfirm.getByRole("button", { name: "Confirm", exact: true })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(exitConfirm.getByRole("button", { name: "Confirm", exact: true })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(exitConfirm.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(exitConfirm.getByRole("button", { name: "Confirm", exact: true })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expectMainMenu(page);
   expect(errors).toEqual([]);
 });

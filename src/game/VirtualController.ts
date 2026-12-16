@@ -137,6 +137,25 @@ export function isMenuDown(input: VirtualInput): boolean {
   return input === "down" || input === "stickDown";
 }
 
+/** Whether an input moves a menu cursor left, from either stick or d-pad. */
+export function isMenuLeft(input: VirtualInput): boolean {
+  return input === "left" || input === "stickLeft";
+}
+
+/** Whether an input moves a menu cursor right, from either stick or d-pad. */
+export function isMenuRight(input: VirtualInput): boolean {
+  return input === "right" || input === "stickRight";
+}
+
+/** Converts any D-pad or stick virtual input into a 2D menu direction. */
+export function menuDirection(input: VirtualInput): "up" | "down" | "left" | "right" | null {
+  if (isMenuUp(input)) return "up";
+  if (isMenuDown(input)) return "down";
+  if (isMenuLeft(input)) return "left";
+  if (isMenuRight(input)) return "right";
+  return null;
+}
+
 const BIT_BY_INPUT: Partial<Record<VirtualInput, number>> = {
   up: BUTTON.UP, down: BUTTON.DOWN, left: BUTTON.LEFT, right: BUTTON.RIGHT,
   a: BUTTON.A, b: BUTTON.B, z: BUTTON.Z, start: BUTTON.START,

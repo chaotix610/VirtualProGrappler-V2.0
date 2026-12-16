@@ -154,10 +154,10 @@ import {
   bindInput, conflictForBinding, describeBinding, exportMapping, isGamepadBinding, keysForControl,
   mappingRevision, resetBindings, resetGamepadBindings, subscribeMappings,
 } from "@/data/controls";
-import { eventCode, isMenuDown, isMenuUp, type VirtualInput } from "@/game/VirtualController";
+import { eventCode, menuDirection, type VirtualInput } from "@/game/VirtualController";
 import { inputRouter, type CaptureEnd, type DeviceChoice } from "@/game/InputRouter";
 import { saves } from "@/data/save/runtime";
-import { assignedDeviceValue, deviceOptions, selectDevice } from "./menuForm";
+import { assignedDeviceValue, deviceOptions, selectDevice, stepSelectOption } from "./menuForm";
 import { playMenuCue } from "@/audio/menuAudio";
 
 import { requireAsset } from "@/data/assets";
@@ -166,13 +166,13 @@ import {
   ConfigBreadcrumbHeader, ConfigControllerBar, ConfigMenuBar, ConfigScreenShell, PurpleGridBooth,
 } from "./configuration-menus";
 import MatchHudDialogFrame from "./combat/MatchHudDialogFrame.vue";
-import { nextNavigationTarget, type NavigationDirection } from "./spatialNavigation";
+import { nextSpatialElement, type NavigationDirection } from "./spatialNavigation";
 
 const controllerImage = requireAsset("assets/ui/textures/controller/n64-controller.svg");
 const controllerIcons = loadControllerIcons();
 const CONTROLLER_HINTS: readonly ControllerHintItem[] = [
-  { icons: ["dPad"], label: "Move / change device" },
-  { icons: ["a"], label: "Rebind / select" },
+  { icons: ["dPad"], label: "Move" },
+  { icons: ["a"], label: "Select / edit" },
   { icons: ["b"], label: "Back" },
 ];
 
@@ -234,6 +234,7 @@ export default defineComponent({
       controllerHints: CONTROLLER_HINTS,
       listeningFor: null as PadControl | null,
       conflict: null as Conflict | null,
+      editingSelect: null as HTMLSelectElement | null,
       status: "",
       revision: 0,
       closeMenu: null as (() => void) | null,
@@ -294,15 +295,18 @@ export default defineComponent({
       if (this.conflict && !this.isCurrent(this.conflict)) this.cancelConflict();
     });
     window.addEventListener("keydown", this.onNativeEscape);
+    (this.$el as HTMLElement).addEventListener("pointerdown", this.clearEditingSelect);
   },
 
   beforeUnmount() {
+    this.clearEditingSelect();
     this.closeCapture?.();
     this.closeConflict?.();
     this.closeMenu?.();
     this.stopDevices?.();
     this.stopMappings?.();
     window.removeEventListener("keydown", this.onNativeEscape);
+    (this.$el as HTMLElement | undefined)?.removeEventListener("pointerdown", this.clearEditingSelect);
   },
 
   methods: {
@@ -329,12 +333,21 @@ export default defineComponent({
       return "→";
     },
 
+    clearEditingSelect() {
+      if (!this.editingSelect) return;
+      delete this.editingSelect.dataset.menuEditing;
+      this.editingSelect = null;
+    },
+
     selectRow(index: number) {
+      const target = index === -2 ? this.$refs.slotPicker : index === -1 ? this.$refs.devicePicker : null;
+      if (this.editingSelect && this.editingSelect !== target) this.clearEditingSelect();
       this.cursor = index;
       this.focusArea = "bindings";
     },
 
     selectControl(control: PadControl) {
+      this.clearEditingSelect();
       this.cursor = this.rows.findIndex(row => row.key === control);
       this.focusArea = "controller";
     },
@@ -382,48 +395,67 @@ export default defineComponent({
     },
 
     navigate(input: VirtualInput): boolean {
-      if (isMenuUp(input)) this.move("up");
-      else if (isMenuDown(input)) this.move("down");
-      else if (input === "b") this.exitMapper();
-      else if (input === "a" && this.cursor >= 0) this.activate(this.cursor);
-      else if (this.cursor < 0 && ["a", "left", "right", "stickLeft", "stickRight"].includes(input)) {
-        const picker = (this.cursor === -2 ? this.$refs.slotPicker : this.$refs.devicePicker) as HTMLSelectElement;
-        const options = Array.from(picker.options).filter(option => !option.disabled);
-        const current = options.findIndex(option => option.selected);
-        const delta = input === "left" || input === "stickLeft" ? -1 : 1;
-        picker.value = options[(current + delta + options.length) % options.length].value;
-        picker.dispatchEvent(new Event("change", { bubbles: true }));
-      } else if (input === "left" || input === "stickLeft") this.move("left");
-      else if (input === "right" || input === "stickRight") this.move("right");
-      else return false;
-      return true;
+      const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      if (this.editingSelect && this.editingSelect === active) {
+        if (input === "a" || input === "b") {
+          this.clearEditingSelect();
+          playMenuCue(input === "b" ? "back" : "toggle");
+          return true;
+        }
+        const dir = menuDirection(input);
+        if (dir) {
+          if (stepSelectOption(this.editingSelect, dir === "left" || dir === "up" ? -1 : 1, true)) playMenuCue("move");
+          return true;
+        }
+        return false;
+      }
+      this.clearEditingSelect();
+      if (input === "b") {
+        this.exitMapper();
+        return true;
+      }
+      if (input === "a") {
+        if (this.cursor < 0) {
+          const picker = (this.cursor === -2 ? this.$refs.slotPicker : this.$refs.devicePicker) as HTMLSelectElement | undefined;
+          if (!picker) return false;
+          picker.focus({ preventScroll: true });
+          this.editingSelect = picker;
+          picker.dataset.menuEditing = "true";
+          playMenuCue("toggle");
+          return true;
+        }
+        this.activate(this.cursor);
+        return true;
+      }
+      const dir = menuDirection(input);
+      if (dir) {
+        this.move(dir);
+        return true;
+      }
+      return false;
     },
 
     move(direction: NavigationDirection) {
-      const vertical = direction === "up" || direction === "down";
-      if (vertical && this.cursor < 0) {
-        const next = this.cursor + (direction === "up" ? -1 : 1);
-        this.moveTo(next < -2 ? this.rows.length - 1 : next);
-        return;
-      }
-      if (this.focusArea === "bindings" && direction === "up" && this.cursor < 2) {
-        this.moveTo(-1);
-        return;
-      }
       const root = this.$el as HTMLElement;
-      const selector = vertical ? `[data-mapper-nav^="${this.focusArea}:"]` : "[data-mapper-nav]";
-      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>(selector));
-      const targets = buttons.map(button => {
-        const bounds = button.getBoundingClientRect();
-        return { id: button.dataset.mapperNav!, x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
-      });
-      const next = nextNavigationTarget(targets, this.navigationId, direction);
-      if (!next) {
-        if (this.focusArea === "bindings" && direction === "down") this.moveTo(-2);
-        return;
-      }
-      const target = buttons.find(button => button.dataset.mapperNav === next);
-      this.focusTarget(target);
+      const vertical = direction === "up" || direction === "down";
+      const controllerTargets = Array.from(root.querySelectorAll<HTMLElement>('[data-mapper-nav^="controller:"]'));
+      const slotPicker = this.$refs.slotPicker as HTMLElement | undefined;
+      const devicePicker = this.$refs.devicePicker as HTMLElement | undefined;
+      const bindingTargets = Array.from(root.querySelectorAll<HTMLElement>('[data-mapper-nav^="bindings:"]'));
+      const headerTargets = [slotPicker, devicePicker].filter((el): el is HTMLElement => Boolean(el));
+      const allTargets = [...controllerTargets, ...headerTargets, ...bindingTargets];
+
+      const current = this.cursor === -2
+        ? slotPicker
+        : this.cursor === -1
+          ? devicePicker
+          : root.querySelector<HTMLElement>(`[data-mapper-nav="${this.navigationId}"]`);
+
+      const pool = this.focusArea === "controller"
+        ? (vertical ? controllerTargets : allTargets)
+        : (vertical ? [...headerTargets, ...bindingTargets] : allTargets);
+      const next = nextSpatialElement(pool, current ?? null, direction, { wrapVertical: this.focusArea === "bindings" });
+      if (next && next !== current) this.focusTarget(next);
     },
 
     moveTo(index: number) {
@@ -501,13 +533,32 @@ export default defineComponent({
       const { slot, control, binding } = candidate;
       const owner = conflictForBinding(slot, control, binding);
       if (!owner) return this.apply(candidate);
+      this.clearEditingSelect();
       this.conflict = Object.freeze({ ...candidate, owner });
       this.closeConflict = inputRouter.openMenu(({ input, event }) => {
         if (event instanceof KeyboardEvent && event.repeat) return false;
-        if (input === "b" || event instanceof KeyboardEvent && eventCode(event) === "Escape") this.cancelConflict();
-        else if (input === "a") this.confirmConflict();
-        else return false;
-        return true;
+        if (input === "b" || event instanceof KeyboardEvent && eventCode(event) === "Escape") {
+          this.cancelConflict();
+          return true;
+        }
+        const buttons = Array.from((this.$el as HTMLElement).querySelectorAll<HTMLButtonElement>(".modal__actions button"));
+        const dir = menuDirection(input);
+        if (dir) {
+          const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          const next = nextSpatialElement(buttons, active, dir, { wrapVertical: false });
+          if (next && next !== active) {
+            next.focus({ preventScroll: true });
+            playMenuCue("move");
+          }
+          return true;
+        }
+        if (input === "a") {
+          const active = document.activeElement;
+          if (active instanceof HTMLButtonElement && buttons.includes(active)) active.click();
+          else this.confirmConflict();
+          return true;
+        }
+        return false;
       });
       void this.$nextTick(() => {
         (this.$el as HTMLElement).querySelector<HTMLButtonElement>("[data-replace-binding]")?.focus();

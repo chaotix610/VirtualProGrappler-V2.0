@@ -39,7 +39,8 @@
 <script lang="ts">
 import { defineAsyncComponent, defineComponent, h, markRaw, type Component } from "vue";
 import { inputRouter, type RoutedMenuInput } from "@/game/InputRouter";
-import { isMenuDown, isMenuUp } from "@/game/VirtualController";
+import { menuDirection } from "@/game/VirtualController";
+import { nextSpatialElement } from "./spatialNavigation";
 import MainMenu, { type MenuReturnRoute } from "./MainMenu.vue";
 import ExitSession from "./ExitSession.vue";
 import SceneLoading from "./SceneLoading.vue";
@@ -207,12 +208,12 @@ export default defineComponent({
     onFailureInput({ input }: RoutedMenuInput): boolean {
       const buttons = this.failureButtons();
       if (!buttons.length) return false;
-      const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
-      if (isMenuUp(input) || isMenuDown(input)) {
-        const delta = isMenuDown(input) ? 1 : -1;
-        buttons[index < 0 ? 0 : (index + delta + buttons.length) % buttons.length]?.focus();
+      const active = document.activeElement instanceof HTMLButtonElement ? document.activeElement : null;
+      const dir = menuDirection(input);
+      if (dir) {
+        nextSpatialElement(buttons, active, dir, { wrapVertical: true })?.focus();
       } else if (input === "a") {
-        (index < 0 ? buttons[0] : buttons[index]).click();
+        (active && buttons.includes(active) ? active : buttons[0]).click();
       } else if (input === "b") {
         if (this.screenFailure === "match" && this.singlesOrigin) this.returnToSetup();
         else this.goToMainMenu();

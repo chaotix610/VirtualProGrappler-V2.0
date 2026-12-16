@@ -228,8 +228,8 @@ import {
 const MatchRosterPreview = defineAsyncComponent(() => import("./combat/MatchRosterPreview.vue"));
 
 const controllerHints: readonly ControllerHintItem[] = [
-  { icons: ["dPad"], label: "Move / change" },
-  { icons: ["a"], label: "Select" },
+  { icons: ["dPad"], label: "Move" },
+  { icons: ["a"], label: "Select / edit" },
   { icons: ["b"], label: "Back" },
 ];
 

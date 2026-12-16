@@ -5,8 +5,11 @@ import { compileScript, parse } from "vue/compiler-sfc";
 import * as Vue from "vue";
 import { describe, expect, it, vi } from "vitest";
 import { resolveAsset } from "@/data/assets";
+import { isMenuLeft, isMenuRight, menuDirection } from "@/game/VirtualController";
 import { loadControllerIcons, type ControllerIconKey } from "@/ui/controllerIcons";
-import { nextNavigationTarget, type NavigationTarget } from "@/ui/spatialNavigation";
+import {
+  nextNavigationTarget, nextSpatialTarget, type NavigationBox, type NavigationTarget,
+} from "@/ui/spatialNavigation";
 
 // Compile the real SFCs and mount their templates on Vue's in-memory renderer.
 interface TestNode {
@@ -146,6 +149,55 @@ describe("configuration menu navigation", () => {
       { id: "closer", x: 103, y: 130 },
       { id: "aligned", x: 160, y: 100 },
     ], "cursor", "right")).toBe("aligned");
+  });
+
+  it("navigates 2D bounding boxes by direction without crossing axes on single rows", () => {
+    expect(isMenuLeft("left")).toBe(true);
+    expect(isMenuLeft("stickLeft")).toBe(true);
+    expect(isMenuRight("right")).toBe(true);
+    expect(isMenuRight("stickRight")).toBe(true);
+    expect(menuDirection("up")).toBe("up");
+    expect(menuDirection("stickRight")).toBe("right");
+    expect(menuDirection("a")).toBeNull();
+
+    // Horizontal dialog button bar: [Confirm] [Cancel]
+    const bar: NavigationBox[] = [
+      { id: "confirm", left: 100, right: 200, top: 300, bottom: 340 },
+      { id: "cancel", left: 220, right: 320, top: 300, bottom: 340 },
+    ];
+    expect(nextSpatialTarget(bar, "confirm", "right")).toBe("cancel");
+    expect(nextSpatialTarget(bar, "cancel", "left")).toBe("confirm");
+    expect(nextSpatialTarget(bar, "confirm", "down", { wrapVertical: true })).toBeNull();
+    expect(nextSpatialTarget(bar, "confirm", "up", { wrapVertical: true })).toBeNull();
+
+    // Two-column form layout + bottom actions (MatchSetup shape): P1 | P2 | Preview P1 | Preview P2
+    const setup: NavigationBox[] = [
+      { id: "p1w", left: 40, right: 260, top: 100, bottom: 136 },
+      { id: "p1c", left: 40, right: 260, top: 150, bottom: 186 },
+      { id: "p2w", left: 280, right: 500, top: 100, bottom: 136 },
+      { id: "p2c", left: 280, right: 500, top: 150, bottom: 186 },
+      { id: "prev1", left: 530, right: 620, top: 100, bottom: 132 },
+      { id: "prev2", left: 630, right: 720, top: 100, bottom: 132 },
+      // Rules grid row with checkbox (narrower height) next to select box (same row bottom)
+      { id: "pinfall", left: 40, right: 58, top: 310, bottom: 328 },
+      { id: "sub", left: 220, right: 238, top: 310, bottom: 328 },
+      { id: "countout", left: 400, right: 560, top: 300, bottom: 334 },
+      { id: "start", left: 40, right: 200, top: 420, bottom: 456 },
+      { id: "back", left: 220, right: 380, top: 420, bottom: 456 },
+    ];
+    expect(nextSpatialTarget(setup, "p1w", "right")).toBe("p2w");
+    expect(nextSpatialTarget(setup, "p2w", "right")).toBe("prev1");
+    expect(nextSpatialTarget(setup, "prev1", "right")).toBe("prev2");
+    expect(nextSpatialTarget(setup, "prev2", "left")).toBe("prev1");
+    expect(nextSpatialTarget(setup, "prev1", "left")).toBe("p2w");
+    expect(nextSpatialTarget(setup, "p2w", "down")).toBe("p2c");
+    expect(nextSpatialTarget(setup, "pinfall", "right")).toBe("sub");
+    expect(nextSpatialTarget(setup, "sub", "right")).toBe("countout");
+    expect(nextSpatialTarget(setup, "start", "right")).toBe("back");
+    // Edge guard: pressing right on Back stays null rather than jumping up to rules-grid
+    expect(nextSpatialTarget(setup, "back", "right")).toBeNull();
+    // Vertical wrap brings bottom action up to top-row matching column
+    expect(nextSpatialTarget(setup, "back", "down", { wrapVertical: true })).toBe("p2w");
   });
 });
 

@@ -52,10 +52,10 @@
             <ConfigMenuBar
               variant="clip"
               class="row"
-              :class="{ 'row--active': index === startCursor }"
-              :active="index === startCursor"
+              :class="{ 'row--active': index === startCursor && !startFocusClone }"
+              :active="index === startCursor && !startFocusClone"
               @click="chooseStart(index)"
-              @focus="startCursor = index"
+              @focus="startCursor = index; startFocusClone = false"
             >
               <span class="row__name">{{ arena.displayName }}</span>
             </ConfigMenuBar>
@@ -63,7 +63,10 @@
               v-if="index === startCursor"
               variant="clip"
               class="row__clone"
+              :class="{ 'row__clone--active': index === startCursor && startFocusClone }"
+              :active="index === startCursor && startFocusClone"
               @click="startClone(arena.id)"
+              @focus="startCursor = index; startFocusClone = true"
             >
               Clone
             </ConfigMenuBar>
@@ -373,10 +376,12 @@ import { importImageFile, saves } from "@/data/save/runtime";
 import { copy, type LibraryImage } from "@/data/save/types";
 import { describeImage, userImageRef } from "@/data/save/images";
 import { ArenaScene } from "@/renderer/ArenaScene";
-import { isMenuDown, isMenuUp, type VirtualInput } from "@/game/VirtualController";
+import { isMenuDown, isMenuLeft, isMenuRight, isMenuUp, menuDirection, type VirtualInput } from "@/game/VirtualController";
 import { inputRouter } from "@/game/InputRouter";
 import { PadControl, describeBinding, keysForControl } from "@/data/controls";
 import { playMenuCue } from "@/audio/menuAudio";
+import { stepSelectOption } from "./menuForm";
+import { nextSpatialElement } from "./spatialNavigation";
 import type { ControllerHintItem } from "./controllerIcons";
 import {
   ConfigBreadcrumbHeader, ConfigControllerBar, ConfigMenuBar, ConfigPreviewBooth, ConfigScreenShell,
@@ -513,6 +518,7 @@ export default defineComponent({
       previewTimer: 0,
       /** Cursor on the arena list. */
       startCursor: 0,
+      startFocusClone: false,
       ignoreHover: false,
       /** Which of the panel's controls the d-pad is on. */
       focusIndex: 0,
@@ -627,8 +633,22 @@ export default defineComponent({
     isBundledArena,
 
     onMappedInput(input: VirtualInput): boolean {
-      // While editing a field, let it receive native characters and use B to leave it.
+      // While editing a field, let it receive native characters / D-pad steps and use A or B to leave select/range mode.
       if (this.fieldEditing) {
+        const el = this.panelFocusables()[this.focusIndex];
+        if (el instanceof HTMLSelectElement || (el instanceof HTMLInputElement && el.type === "range")) {
+          if (input === "a" || input === "b") {
+            this.stopFieldEditing();
+            playMenuCue(input === "b" ? "back" : "toggle");
+            return true;
+          }
+          const dir = menuDirection(input);
+          if (dir) {
+            this.adjustFocused(dir === "left" || dir === "up" ? -1 : 1);
+            return true;
+          }
+          return false;
+        }
         if (input !== "b") return false;
         this.stopFieldEditing();
         playMenuCue("toggle");
@@ -641,8 +661,18 @@ export default defineComponent({
     onStartKey(input: VirtualInput): boolean {
       if (isMenuUp(input)) this.moveStartCursor(-1);
       else if (isMenuDown(input)) this.moveStartCursor(1);
-      else if (input === "a") this.chooseStart(this.startCursor);
-      else if (input === "z" && this.arenas[this.startCursor]) this.startClone(this.arenas[this.startCursor].id);
+      else if (isMenuRight(input) && this.startCursor < this.backIndex && !this.startFocusClone) {
+        this.startFocusClone = true;
+        this.$nextTick(() => this.$el?.querySelector?.(".row__clone")?.focus({ preventScroll: true }));
+        playMenuCue("move");
+      } else if (isMenuLeft(input) && this.startFocusClone) {
+        this.startFocusClone = false;
+        this.$nextTick(() => this.$el?.querySelector?.(".row--active")?.focus({ preventScroll: true }));
+        playMenuCue("move");
+      } else if (input === "a") {
+        if (this.startFocusClone && this.arenas[this.startCursor]) this.startClone(this.arenas[this.startCursor].id);
+        else this.chooseStart(this.startCursor);
+      } else if (input === "z" && this.arenas[this.startCursor]) this.startClone(this.arenas[this.startCursor].id);
       else if (input === "b") {
         playMenuCue("back");
         this.$emit("back");
@@ -650,17 +680,14 @@ export default defineComponent({
       return true;
     },
 
-    /** The D-pad drives the panel and the control stick drives the camera. */
+    /** The D-pad moves spatially across panel controls and the control stick drives the camera. */
     onEditKey(input: VirtualInput): boolean {
       if (input === "b") {
         if (this.confirmDelete && !this.saving) this.confirmDelete = false;
         else this.closeDraft();
       }
       else if (CAMERA_INPUTS.includes(input)) this.scene?.moveCamera(input);
-      else if (input === "up") this.moveFocus(-1);
-      else if (input === "down") this.moveFocus(1);
-      else if (input === "left") this.adjustFocused(-1);
-      else if (input === "right") this.adjustFocused(1);
+      else if (input === "up" || input === "down" || input === "left" || input === "right") this.moveSpatialFocus(input);
       else if (input === "a") this.activateFocused();
       else if (input === "z") void this.save();
       else return false;
@@ -695,6 +722,7 @@ export default defineComponent({
       // The arenas plus the Back row.
       const count = this.arenas.length + 1;
       this.ignoreHover = true;
+      this.startFocusClone = false;
       this.startCursor = (this.startCursor + delta + count) % count;
       playMenuCue("move");
     },
@@ -725,12 +753,15 @@ export default defineComponent({
       return controls.filter(el => !el.matches(":disabled") && el.offsetParent !== null);
     },
 
-    moveFocus(delta: number) {
+    moveSpatialFocus(direction: "up" | "down" | "left" | "right") {
       const items = this.panelFocusables();
       if (!items.length) return;
-      const next = (this.focusIndex + delta + items.length) % items.length;
-      this.focusAt(next, items);
-      playMenuCue("move");
+      const current = items[this.focusIndex] ?? null;
+      const next = nextSpatialElement(items, current, direction, { wrapVertical: true });
+      if (next && next !== current) {
+        this.focusAt(items.indexOf(next), items);
+        playMenuCue("move");
+      }
     },
 
     focusAt(index: number, items?: HTMLElement[]) {
@@ -739,21 +770,16 @@ export default defineComponent({
       if (!el) return;
       this.focusIndex = index;
       this.focusFromMenu(el);
-      el.scrollIntoView({ block: "nearest" });
+      el.scrollIntoView({ block: "nearest", inline: "nearest" });
     },
 
-    /** Left/right on the focused control, so values change without a mouse. */
+    /** Adjust `<select>`, checkbox, or numeric/range inputs while editing. */
     adjustFocused(delta: number) {
       const el = this.panelFocusables()[this.focusIndex];
       if (!el) return;
 
       if (el instanceof HTMLSelectElement) {
-        const next = el.selectedIndex + delta;
-        // Either end of the list is a refusal, not a silent no-op.
-        if (next < 0 || next >= el.options.length) return playMenuCue("deny");
-        el.selectedIndex = next;
-        // v-model and @change listen for the event, not the assignment.
-        el.dispatchEvent(new Event("change", { bubbles: true }));
+        if (!stepSelectOption(el, delta < 0 ? -1 : 1)) return playMenuCue("deny");
         playMenuCue("move");
         return;
       }
@@ -763,6 +789,15 @@ export default defineComponent({
           el.checked = !el.checked;
           el.dispatchEvent(new Event("change", { bubbles: true }));
           playMenuCue("toggle");
+          return;
+        }
+        if (el.type === "range") {
+          const cur = Number(el.value) || 0;
+          const next = Math.max(0, Math.min(100, cur + delta * 5));
+          if (next === cur) return playMenuCue("deny");
+          el.value = String(next);
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+          playMenuCue("move");
           return;
         }
         if (el.type === "number") {
@@ -778,7 +813,7 @@ export default defineComponent({
       }
     },
 
-    /** A on the focused control: press it, or start typing into it. */
+    /** A on the focused control: press it, or start editing/typing into it. */
     activateFocused() {
       const el = this.panelFocusables()[this.focusIndex];
       if (!el) return;
@@ -788,10 +823,23 @@ export default defineComponent({
         return el.click();
       }
 
+      if (el instanceof HTMLSelectElement) {
+        this.fieldEditing = true;
+        el.dataset.menuEditing = "true";
+        playMenuCue("toggle");
+        return;
+      }
+
       if (el instanceof HTMLInputElement) {
         if (el.type === "checkbox") {
           el.checked = !el.checked;
           el.dispatchEvent(new Event("change", { bubbles: true }));
+          playMenuCue("toggle");
+          return;
+        }
+        if (el.type === "range") {
+          this.fieldEditing = true;
+          el.dataset.menuEditing = "true";
           playMenuCue("toggle");
           return;
         }
@@ -801,7 +849,6 @@ export default defineComponent({
         return;
       }
 
-      // A dropdown, which is driven with left and right rather than pressed.
       playMenuCue("deny");
     },
 
@@ -813,8 +860,10 @@ export default defineComponent({
     },
 
     stopFieldEditing() {
+      const cur = this.panelFocusables()[this.focusIndex];
+      if (cur) delete cur.dataset.menuEditing;
       this.fieldEditing = false;
-      this.focusFromMenu(this.panelFocusables()[this.focusIndex]);
+      this.focusFromMenu(cur);
     },
 
     focusFromMenu(el?: HTMLElement) {
@@ -831,9 +880,13 @@ export default defineComponent({
     onPanelFocusIn(event: FocusEvent) {
       const el = event.target as HTMLElement | null;
       if (!el) return;
-      const index = this.panelFocusables().indexOf(el);
+      const items = this.panelFocusables();
+      const index = items.indexOf(el);
       if (index >= 0) this.focusIndex = index;
       if (!this.focusingFromMenu) {
+        for (const item of items) {
+          if (item !== el) delete item.dataset.menuEditing;
+        }
         this.fieldEditing = el instanceof HTMLInputElement && (el.type === "text" || el.type === "number");
       }
     },
@@ -841,11 +894,14 @@ export default defineComponent({
     /** A click into a text field is an intent to type, unlike arriving there. */
     onPanelPointerDown(event: PointerEvent) {
       const el = event.target as HTMLElement | null;
+      for (const item of this.panelFocusables()) delete item.dataset.menuEditing;
       if (
         el instanceof HTMLInputElement &&
         (el.type === "text" || el.type === "number")
       ) {
         this.fieldEditing = true;
+      } else {
+        this.fieldEditing = false;
       }
     },
 
