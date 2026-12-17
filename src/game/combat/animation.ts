@@ -37,6 +37,19 @@ export interface AnimationClip {
 
 export interface ClipLibrary { get(file: number): AnimationClip }
 
+export function reversedClip(clip: AnimationClip): AnimationClip {
+  const localChannels = clip.localChannels && Object.freeze([...clip.localChannels].reverse().map(sample => Object.freeze({
+    rotations: Object.freeze([...sample.rotations]),
+    translations: Object.freeze([...sample.translations]),
+  })));
+  return Object.freeze({
+    ...clip,
+    id: `${clip.id}:reversed`,
+    frames: Object.freeze([...clip.frames].reverse()),
+    ...(localChannels && { localChannels }),
+  });
+}
+
 export class AnimationPlayer {
   elapsed = 0;
   constructor(readonly clip: AnimationClip, readonly loop: boolean, readonly rootMotion: boolean,

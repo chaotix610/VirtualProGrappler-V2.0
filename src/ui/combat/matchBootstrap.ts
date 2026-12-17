@@ -230,6 +230,7 @@ export function createMatch(
   const directedHooks: StrikePreviewHooks = {
     ...hooks,
     directed: true,
+    matRoll: hooks?.matRoll ?? true,
     refereeCount: hooks?.refereeCount ?? director.refereeCount,
     pinAllowed: hooks?.pinAllowed ?? director.pinAllowed,
     submissionAllowed: hooks?.submissionAllowed ?? director.submissionAllowed,

@@ -7,7 +7,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { VirtualPad } from "../../src/game/VirtualController";
-import { AnimationPlayer } from "../../src/game/combat/animation";
+import { AnimationPlayer, reversedClip } from "../../src/game/combat/animation";
 import type { AnimationClip, ClipLibrary } from "../../src/game/combat/animation";
 import { CombatTimers } from "../../src/game/combat/combatTimers";
 import { LOCATION } from "../../src/game/combat/location";
@@ -221,6 +221,62 @@ describe("get-up eligibility, playback and missing choices",()=>{
     s.ticks(17);expect(s.w.state).toBe(153);s.match.update();expect(s.w.state).toBe(49);
     expect(s.w.posture).toEqual({lying:true,faceDown:false,sitting:false});expect(s.timers.snapshot(s.w).knockdowns).toBe(2);
     expect(s.draw).not.toHaveBeenCalled();
+  });
+
+  it("applies phase travel after root motion and enters a turned, rebased, reversed phase once", () => {
+    const library: ClipLibrary = { get: file => ({ ...clips.get(file), endTurn: file === 12153 ? 45 : 0 }) };
+    const s = setup({ health: 255, spirit: 100, special: true }, library);
+    const body = s.w.body!;
+    s.next(153);
+    s.sequence([
+      { ...play(12153), turn: 45, rebase: true, travel: [6, 4] },
+      { ...play(12157), rootMotion: false, turn: 45, reverse: true, travel: [3] },
+    ]);
+    s.match.setState(s.w, 49);
+    s.match.update();
+    expect(body.yaw).toBe(0);
+    s.match.update();
+    expect(body.position).toMatchObject({ x: 6, z: 1 });
+    s.ticks(31);
+    s.w.rerun = true;
+    s.match.update();
+    expect([s.w.state, s.w.step, s.w.frame, body.yaw]).toEqual([153, 1, 0, 90]);
+    expect(body.animation!.clip.id).toBe("12157:reversed");
+    expect(body.pelvis.x).toBeCloseTo(10);
+    expect(body.pelvis.z).toBeCloseTo(33);
+    s.match.update();
+    expect(body.pelvis.x).toBeCloseTo(9); // The reversed sample moves along the turned clip's -Z.
+    expect(body.pelvis.z).toBeCloseTo(30); // The lateral travel adds -3 in world Z.
+    s.match.update();
+    expect(body.pelvis.x).toBeCloseTo(8);
+    expect(body.pelvis.z).toBeCloseTo(30); // Missing travel entries add zero.
+  });
+
+  it("rejects an end-code-0 roll before it leaves 49", () => {
+    const library: ClipLibrary = { get: file => ({ ...clips.get(file), endCode: 0 }) };
+    const s = setup({ health: 255, spirit: 100, special: true }, library);
+    s.next(153);
+    s.sequence([play(12135), play(12139)]);
+    s.match.setState(s.w, 49);
+    const outgoing = s.w.body!.animation;
+    expect(() => s.match.update()).toThrow("A mat-roll sequence cannot end directly with animation end code 0");
+    expect(s.w.state).toBe(49);
+    expect(s.w.body!.animation).toBe(outgoing);
+  });
+
+  it("preserves clip metadata and reverses both sampled local channel streams", () => {
+    const sample = (value: number) => ({ rotations: [[value, 0, 0, 1] as const], translations: [{ x: value, y: 0, z: 0 }] });
+    const channels = [sample(0), sample(1)];
+    const clip = { ...clips.get(12136), localChannels: channels, locationCode: 2 };
+    const reversed = reversedClip(clip);
+    expect(reversed).toEqual({ ...clip, id: "12136:reversed", frames: [...clip.frames].reverse(), localChannels: [channels[1], channels[0]] });
+    expect(Object.isFrozen(reversed)).toBe(true);
+    expect(Object.isFrozen(reversed.localChannels)).toBe(true);
+    for (const channel of reversed.localChannels!) {
+      expect(Object.isFrozen(channel)).toBe(true);
+      expect(Object.isFrozen(channel.rotations)).toBe(true);
+      expect(Object.isFrozen(channel.translations)).toBe(true);
+    }
   });
 
   it("keeps the existing pose when an animation selector is missing",()=>{
