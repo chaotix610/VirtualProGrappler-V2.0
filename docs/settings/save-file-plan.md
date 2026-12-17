@@ -97,7 +97,7 @@ Each stage includes its own tests and browser verification before completion.
   path. Verify IDs, stage/piece compatibility, texture slots and asset existence.
 - [x] Add `.vpg` snapshot export and staged, atomic restore, including optional
   application of backed-up global settings. Exercise a real production build.
-- [x] Add Commissioner → Options → Save Data, local save selection/management,
+- [x] Add Settings → Options → Save Data, local save selection/management,
   backup status and configurable exit reminders. This is the minimum Options
   screen needed for persistence, not the full future presentation settings UI.
 - [x] Add an explicit in-game Exit flow that flushes pending writes and can

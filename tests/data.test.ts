@@ -65,14 +65,14 @@ describe("authored project data", () => {
 
     // The production browser suite walks these labels, order and targets.
     expect(items("mainMenu").map(({ displayName, target }) => [displayName, target])).toEqual([
-      ["Multi Play", "multiPlay"], ["Single Play", "singlePlay"], ["Commissioner", "commissioner"], ["Exit", "session.exit"],
+      ["Multi Play", "multiPlay"], ["Single Play", "singlePlay"], ["Settings", "settings"], ["Exit", "session.exit"],
     ]);
-    expect(items("commissioner").map(({ displayName, target }) => [displayName, target])).toEqual([
-      ["Options", "options"], ["Arena Viewer", "commissioner.arena_viewer"],
-      ["Arena Editor", "commissioner.arena_editor"], ["Character Editor", "commissioner.character_editor"],
-      ["Controls", "commissioner.controls"],
+    expect(items("settings").map(({ displayName, target }) => [displayName, target])).toEqual([
+      ["Options", "options"], ["Arena Viewer", "settings.arena_viewer"],
+      ["Arena Editor", "settings.arena_editor"], ["Character Editor", "settings.character_editor"],
+      ["Controls", "settings.controls"],
     ]);
-    expect(items("options").map(({ displayName, target }) => [displayName, target])).toEqual([["Save Data", "commissioner.save_data"]]);
+    expect(items("options").map(({ displayName, target }) => [displayName, target])).toEqual([["Save Data", "settings.save_data"]]);
   });
 
   const validateArena = ajv.compile(readJson("schemas/arenas.schema.json"));

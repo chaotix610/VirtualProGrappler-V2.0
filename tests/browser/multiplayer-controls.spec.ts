@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { test, expect, type Page } from "@playwright/test";
 import { addGamepads, displayFrames, gamepadInput } from "../gamepadMock";
-import { commissioner, saveData, stored } from "./helpers";
+import { settings, saveData, stored } from "./helpers";
 
 async function controls(page: Page): Promise<void> {
-  await commissioner(page);
+  await settings(page);
   await page.locator(".items .item", { hasText: /^Controls$/ }).click();
   await expect(page.getByRole("heading", { name: "Controls", exact: true })).toBeVisible();
 }

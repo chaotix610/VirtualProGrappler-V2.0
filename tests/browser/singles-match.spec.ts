@@ -2,7 +2,7 @@ import { readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { test, expect, type Page } from "@playwright/test";
 import { addGamepads, gamepadInput } from "../gamepadMock";
-import { commissioner, magentaShare, png, stored } from "./helpers";
+import { settings, magentaShare, png, stored } from "./helpers";
 import {
   countOut, expectMainMenu, expectRunning, expectWebGLFrame, leaveRing, matchClock,
   matchPaused, matchResult, openSingles, pauseAndExit, select, selected, setCountOutRules, watchBrowser,
@@ -16,7 +16,7 @@ const picker = (page: Page, label: string) => page.getByLabel(label, { exact: tr
 const arenaOptions = (page: Page) => picker(page, "Arena").locator("option");
 
 async function assignPadTwo(page: Page) {
-  await commissioner(page);
+  await settings(page);
   await button(page, "Controls").click();
   await select(page, "Player slot").selectOption("1");
   await select(page, "Assigned Device").selectOption({ label: "Gamepad #2 · Pad Two" });
@@ -28,7 +28,7 @@ async function assignPadTwo(page: Page) {
 }
 
 async function openArenaEditor(page: Page) {
-  await commissioner(page);
+  await settings(page);
   await button(page, "Arena Editor").click();
 }
 

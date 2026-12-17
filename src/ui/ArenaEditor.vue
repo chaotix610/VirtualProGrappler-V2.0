@@ -31,9 +31,9 @@
       </ConfigPreviewBooth>
 
       <ConfigBreadcrumbHeader
-        top="COMMISSIONER"
+        top="SETTINGS"
         second="Arena Editor"
-        back-label="Back to Commissioner"
+        back-label="Back to Settings"
         @back="chooseStart(backIndex)"
       />
 

@@ -141,10 +141,10 @@ const CharacterEditor = defineAsyncComponent({
 });
 
 /** Routes the menu knows how to open. Everything else is not built yet. */
-const ROUTE_CONTROLS = "commissioner.controls";
-const ROUTE_ARENA_VIEWER = "commissioner.arena_viewer";
-const ROUTE_ARENA_EDITOR = "commissioner.arena_editor";
-const ROUTE_CHARACTER_EDITOR = "commissioner.character_editor";
+const ROUTE_CONTROLS = "settings.controls";
+const ROUTE_ARENA_VIEWER = "settings.arena_viewer";
+const ROUTE_ARENA_EDITOR = "settings.arena_editor";
+const ROUTE_CHARACTER_EDITOR = "settings.character_editor";
 /** Production Singles entries (MODE-D1): the App opens Match Setup with the origin. */
 const SINGLES_ROUTES = new Map<string, "exhibition" | "single_play">([
   ["match_setup.exhibition", "exhibition"],
@@ -318,7 +318,7 @@ export default defineComponent({
       }
       const target = resolveTarget(item.target);
 
-      if (target.kind === "route" && target.id === "commissioner.save_data") {
+      if (target.kind === "route" && target.id === "settings.save_data") {
         this.saveDataOpen = true;
         this.audioLease?.playMenuCue("select");
         return;

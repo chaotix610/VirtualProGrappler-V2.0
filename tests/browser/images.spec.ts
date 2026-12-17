@@ -7,12 +7,12 @@
  */
 import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
-import { commissioner, magentaShare, png, saveData, stored, storedImages } from "./helpers";
+import { settings, magentaShare, png, saveData, stored, storedImages } from "./helpers";
 
 const imageInput = (page: Page) => page.locator("input[type=file][accept='image/png,image/jpeg']");
 
 async function openInViewer(page: Page, name: string) {
-  await commissioner(page);
+  await settings(page);
   await page.locator(".items .item", { hasText: /^Arena Viewer$/ }).click();
   await page.locator(".rows .row", { hasText: new RegExp(`^${name}$`) }).click();
   await expect(page.locator(".hud__name")).toHaveText(name);
@@ -27,7 +27,7 @@ test("an imported texture renders, survives reload and restores in a clean brows
     target.on("response", (response) => { if (response.status() >= 400) missing.push(response.url()); });
   };
   watch(page);
-  await page.goto("/"); await commissioner(page);
+  await page.goto("/"); await settings(page);
   await page.locator(".items .item", { hasText: /^Arena Editor$/ }).click();
   await page.locator(".row__name").first().click();
   await page.getByLabel("Live preview").uncheck();
@@ -159,7 +159,7 @@ test("a version 1 browser database upgrades in place and keeps its saves", async
     db.close();
   }, { metadata, save });
 
-  await page.goto("/"); await commissioner(page);
+  await page.goto("/"); await settings(page);
   await page.locator(".items .item", { hasText: /^Arena Viewer$/ }).click();
   await expect(page.locator(".rows .row", { hasText: /^Legacy Arena$/ })).toHaveCount(1);
   const version2 = await page.evaluate(async () => {

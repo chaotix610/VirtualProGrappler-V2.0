@@ -1,7 +1,7 @@
 /**
  * Reusable Configuration Menus UI kit (`docs/ui/configuration-menus.md`).
  *
- * Shared by the Commissioner menus and available to other VPG
+ * Shared by the Settings menus and available to other VPG
  * configuration flows (Move Set, Championship, Match Rules, Season/PPV setup).
  */
 export { default as ConfigScreenShell } from "./ConfigScreenShell.vue";

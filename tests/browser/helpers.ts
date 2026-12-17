@@ -9,10 +9,10 @@ import { expect, type Page } from "@playwright/test";
 import { crc32, deflateSync } from "node:zlib";
 import type { Workspace } from "../../src/data/save/types";
 
-export async function commissioner(page: Page) { await page.locator(".items .item", { hasText: /^Commissioner$/ }).click(); }
+export async function settings(page: Page) { await page.locator(".items .item", { hasText: /^Settings$/ }).click(); }
 
 export async function saveData(page: Page) {
-  await commissioner(page);
+  await settings(page);
   await page.locator(".items .item", { hasText: /^Options$/ }).click();
   await page.locator(".items .item", { hasText: /^Save Data$/ }).click();
   await expect(page.getByRole("heading", { name: "Save Data", exact: true })).toBeVisible();

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
-import { commissioner, saveData, stored } from "./helpers";
+import { settings, saveData, stored } from "./helpers";
 import {
   expectMainMenu,
   expectRunning,
@@ -14,7 +14,7 @@ import {
 } from "./matchHelpers";
 
 async function openCharacterEditor(page: Page) {
-  await commissioner(page);
+  await settings(page);
   await page.locator(".items .item", { hasText: /^Character Editor$/ }).click();
   await expect(page.locator('[data-rig-bones="19"]')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('canvas.stage-canvas[data-active="true"]')).toBeVisible({ timeout: 30_000 });
@@ -125,7 +125,7 @@ test("creates a 19-bone AKI wrestler with custom moveset, exports GLB, plays Sin
   await page.locator("[data-nav-back]").click(); // movesDetail -> moves
   await page.locator("[data-nav-back]").click(); // moves -> options
   await page.locator("[data-nav-back]").click(); // options -> roster
-  await page.locator("[data-nav-back]").click(); // roster -> Commissioner menu
+  await page.locator("[data-nav-back]").click(); // roster -> Settings menu
   await expect(page.locator(".items .item", { hasText: /^Character Editor$/ })).toBeVisible();
 
   // 7. Reload page and verify Persistence S4 Workspace v5 survived cleanly.

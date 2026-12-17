@@ -38,9 +38,9 @@
       </ConfigPreviewBooth>
 
       <ConfigBreadcrumbHeader
-        top="COMMISSIONER"
+        top="SETTINGS"
         second="Arena Viewer"
-        back-label="Back to Commissioner"
+        back-label="Back to Settings"
         @back="exitViewer"
       />
 

@@ -7,13 +7,13 @@
  */
 import { test, expect } from "@playwright/test";
 import type { Workspace } from "../../src/data/save/types";
-import { commissioner, saveData, stored } from "./helpers";
+import { settings, saveData, stored } from "./helpers";
 
 test("production arena save, reload, download and clean-browser restore with WebGL", async ({ page, browser }, info) => {
   const errors: string[] = [], missing: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("response", (response) => { if (response.status() >= 400) missing.push(response.url()); });
-  await page.goto("/"); await commissioner(page);
+  await page.goto("/"); await settings(page);
   await page.locator(".items .item", { hasText: /^Arena Editor$/ }).click();
   await page.locator(".row__name").first().click();
   await page.getByLabel("Live preview").uncheck();
@@ -21,7 +21,7 @@ test("production arena save, reload, download and clean-browser restore with Web
   await page.getByLabel("Display name", { exact: true }).fill("Browser Arena");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.locator(".panel__status").first()).toContainText("Created browser_arena in My Save");
-  await page.reload(); await commissioner(page);
+  await page.reload(); await settings(page);
   await page.locator(".items .item", { hasText: /^Arena Viewer$/ }).click();
   await page.locator(".rows .row", { hasText: /^Browser Arena$/ }).click();
   await expect(page.locator(".hud__name")).toHaveText("Browser Arena");
@@ -45,7 +45,7 @@ test("production arena save, reload, download and clean-browser restore with Web
   await restored.getByRole("button", { name: "Restore Backup", exact: true }).click();
   await expect(restored.getByText("Backup restored and saved in this browser.", { exact: true })).toBeVisible();
   await expect(restored.locator(".save-data li")).toContainText(["Browser Arena"]);
-  await restored.reload(); await commissioner(restored);
+  await restored.reload(); await settings(restored);
   await restored.locator(".items .item", { hasText: /^Arena Viewer$/ }).click();
   await restored.locator(".rows .row", { hasText: /^Browser Arena$/ }).click();
   await expect(restored.locator(".hud__name")).toHaveText("Browser Arena");
@@ -122,7 +122,7 @@ test("explicit exit flushes and offers a cancellable backup reminder", async ({ 
 });
 
 test("unfinished arena drafts recover after reload without becoming playable records", async ({ page }) => {
-  await page.goto("/"); await commissioner(page);
+  await page.goto("/"); await settings(page);
   await page.locator(".items .item", { hasText: /^Arena Editor$/ }).click();
   await page.locator(".row__name").first().click();
   await page.getByLabel("Live preview").uncheck();
@@ -134,10 +134,10 @@ test("unfinished arena drafts recover after reload without becoming playable rec
       return records[0]?.drafts[0]?.draft.displayName;
     } finally { db.close(); }
   })).toBe("Recovered Draft");
-  await page.reload(); await commissioner(page);
+  await page.reload(); await settings(page);
   await page.locator(".items .item", { hasText: /^Arena Viewer$/ }).click();
   await expect(page.locator(".rows .row", { hasText: /^Recovered Draft$/ })).toHaveCount(0);
-  await page.reload(); await commissioner(page);
+  await page.reload(); await settings(page);
   await page.locator(".items .item", { hasText: /^Arena Editor$/ }).click();
   await expect(page.getByLabel("Display name", { exact: true })).toHaveValue("Recovered Draft");
   await expect(page.locator(".panel__status").first()).toContainText("Recovered your unfinished arena draft");
@@ -176,8 +176,8 @@ test("cancelled/invalid imports and failed restore leave the selected save usabl
 });
 
 test("mapped menu inputs navigate Options and Save Data without activating the underlying menu", async ({ page }) => {
-  await page.goto("/"); await commissioner(page);
-  await page.keyboard.press("Enter"); // Commissioner starts on Options.
+  await page.goto("/"); await settings(page);
+  await page.keyboard.press("Enter"); // Settings starts on Options.
   await page.keyboard.press("Enter"); // Options starts on Save Data.
   await expect(page.getByRole("heading", { name: "Save Data", exact: true })).toBeVisible();
   await page.keyboard.press("ArrowDown");

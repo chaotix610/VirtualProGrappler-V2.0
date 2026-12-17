@@ -5,7 +5,7 @@
       <ConfigPreviewBooth layout="framed-center" />
     </template>
     <div ref="root" class="save-data__frame">
-      <ConfigBreadcrumbHeader top="COMMISSIONER" second="Save Data" back-label="Back" :back-disabled="busy" @back="back" />
+      <ConfigBreadcrumbHeader top="SETTINGS" second="Save Data" back-label="Back" :back-disabled="busy" @back="back" />
       <div class="save-data__content">
         <div class="save-data__status">
           <p role="status">{{ modeLabel }} · {{ saves.status.pending ? 'Saving…' : saves.status.unsaved ? 'Changes waiting to save' : saves.status.mode === 'persistent' ? 'Saved in this browser' : 'Kept for this session' }}</p>

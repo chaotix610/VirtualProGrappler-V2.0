@@ -36,11 +36,11 @@
           }
         },
         {
-          "id": "commissioner",
-          "displayName": "Commissioner",
-          "target": "commissioner",
+          "id": "settings",
+          "displayName": "Settings",
+          "target": "settings",
           "instructions": {
-            "title": "<< Commissioner >>",
+            "title": "<< Settings >>",
             "blocks": [
               {
                 "type": "paragraph",
@@ -279,10 +279,10 @@
         }
       ]
     },
-    "commissioner": {
-      "id": "commissioner",
-      "displayName": "Commissioner",
-      "headingImage": "assets/ui/textures/heading_commissioner.png",
+    "settings": {
+      "id": "settings",
+      "displayName": "Settings",
+      "headingImage": "assets/ui/textures/heading_settings.png",
       "menuItems": [
         {
           "id": "options",
@@ -301,7 +301,7 @@
         {
           "id": "arena_viewer",
           "displayName": "Arena Viewer",
-          "target": "commissioner.arena_viewer",
+          "target": "settings.arena_viewer",
           "instructions": {
             "title": "<< Arena Viewer >>",
             "blocks": [
@@ -315,7 +315,7 @@
         {
           "id": "arena_editor",
           "displayName": "Arena Editor",
-          "target": "commissioner.arena_editor",
+          "target": "settings.arena_editor",
           "instructions": {
             "title": "<< Arena Editor >>",
             "blocks": [
@@ -329,7 +329,7 @@
         {
           "id": "character_editor",
           "displayName": "Character Editor",
-          "target": "commissioner.character_editor",
+          "target": "settings.character_editor",
           "instructions": {
             "title": "<< Character Editor >>",
             "blocks": [
@@ -343,7 +343,7 @@
         {
           "id": "controls",
           "displayName": "Controls",
-          "target": "commissioner.controls",
+          "target": "settings.controls",
           "instructions": {
             "title": "<< Controls Mode >>",
             "blocks": [
@@ -359,11 +359,11 @@
     "options": {
       "id": "options",
       "displayName": "Options",
-      "headingImage": "assets/ui/textures/heading_commissioner.png",
+      "headingImage": "assets/ui/textures/heading_settings.png",
       "menuItems": [{
         "id": "save_data",
         "displayName": "Save Data",
-        "target": "commissioner.save_data",
+        "target": "settings.save_data",
         "instructions": {
           "title": "<< Save Data >>",
           "blocks": [{ "type": "paragraph", "text": "Select local saves, download or restore a .vpg backup, and configure backup reminders." }]

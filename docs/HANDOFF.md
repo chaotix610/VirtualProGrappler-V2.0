@@ -257,7 +257,7 @@ specs.
 ## What runs
 
 The app has data-driven menus, the **19-bone AKI Character Editor**
-(`Commissioner → Character Editor`, modular look & attire customization, 30-pt
+(`Settings → Character Editor`, modular look & attire customization, 30-pt
 stat budget, moveset slot editor with live 3D preview, `.glb` export, and
 Workspace v5 / Format v4 persistence), **Production Singles Mode** (`Multi Play
 → Exhibition` and `Single Play → Single Match` with all 23 skinned wrestlers
@@ -337,7 +337,7 @@ The dev server defaults to `http://localhost:8080`.
   4-wrestler Single-pad mode and also offers **Local multiplayer (2)** (with P2
   `Idle / Controller 2 / CPU` + `Difficulty` in full strike preview) and
   **Local multiplayer (4)** routed through `InputRouter`.
-- **Commissioner → Controls** maps **P1–P4** independently with per-slot device
+- **Settings → Controls** maps **P1–P4** independently with per-slot device
   assignment (P1 Keyboard & Mouse default; P2–P4 gamepad-only), isolated device
   capture, explicit disconnect rejoin, Standard Gamepad defaults, and per-slot
   JSON export.

@@ -46,7 +46,7 @@ npm run dev
 
 Open `http://localhost:8080` (Vite reports an alternate port if 8080 is
 occupied). To play a match, choose **Multi Play → Exhibition** or
-**Single Play → Single Match**. **Commissioner** opens Options, Arena Viewer,
+**Single Play → Single Match**. **Settings** opens Options, Arena Viewer,
 Arena Editor, Character Editor and Controls.
 
 ## Project Structure
@@ -352,7 +352,7 @@ It has four entries:
   Play events are listed but not built.
 - **Single Play**: **Single Match** is playable. Championship and Survival are
   marked Planned.
-- **Commissioner**: Options (Save Data), Arena Viewer, Arena Editor, Character
+- **Settings**: Options (Save Data), Arena Viewer, Arena Editor, Character
   Editor and Controls.
 - **Exit**: finishes pending saves and can offer a backup download before the
   session ends.
@@ -364,7 +364,7 @@ gamepad, and the mouse can select visible items.
 
 ### Control Mapper
 
-Commissioner > Controls opens an interactive Nintendo 64-style controller
+Settings > Controls opens an interactive Nintendo 64-style controller
 layout and a list of every bindable control for players P1–P4
 ([Local Multiplayer contract](docs/settings/MULTIPLAYER-CONTROLS-CONTRACT.md)).
 P1 uses keyboard and mouse by default; P2–P4 use gamepads. Select a controller
@@ -374,11 +374,11 @@ button, or control-stick direction that should activate it.
 The mapper detects conflicts before replacing an existing binding. Bindings
 save automatically in the browser, so they remain when the app is reopened.
 Use **Reset Defaults** to restore the default mapping, **Export JSON** to
-download the current mapping, and **Back** to return to Commissioner.
+download the current mapping, and **Back** to return to Settings.
 
 ### Arena Viewer
 
-Commissioner > Arena Viewer lists the bundled arenas from
+Settings > Arena Viewer lists the bundled arenas from
 `data/environments/arenas` together with the selected save's custom arenas,
 and shows a preview image for the selected arena
 ([RAW alignment packet](docs/animations/raw-arena-alignment-packet.md) ·
@@ -394,7 +394,7 @@ viewer overlay while the rest of the scene is still available for inspection.
 
 ### Arena Editor
 
-Commissioner > Arena Editor lets you edit an existing arena or clone it into a
+Settings > Arena Editor lets you edit an existing arena or clone it into a
 new arena definition. The editor provides controls for:
 
 - arena identity, display name, and preview image;
@@ -423,7 +423,7 @@ introducing bundled IDs that collide with existing user records.
 
 ### Character Editor
 
-Commissioner > Character Editor builds and customizes playable wrestlers on the
+Settings > Character Editor builds and customizes playable wrestlers on the
 **19-bone AKI modular rig** (`assets/characters/creator/`,
 [skinned-renderer rig packet](docs/characters/skinned-renderer-rig-packet.md)),
 superseding the archived `reference/create-a-wrestler-poc/` prototype. It
@@ -441,7 +441,7 @@ provides six editor sections (`Profile`, `Appearance`, `Moves`,
 
 ### Save Data
 
-Commissioner > Options > Save Data manages the local saves stored in the
+Settings > Options > Save Data manages the local saves stored in the
 browser. Use it to create, switch, rename and delete saves; delete custom
 arenas and custom wrestlers; import and delete imported images; view Exhibition
 W-L-D summaries and the last 50 match results; and download or restore `.vpg`
