@@ -107,8 +107,9 @@ export class PairedMoves {
       started=true;
       const crossRope=slot>=145 && slot<=152 && (actor.body!.loc.bits|receiver.body!.loc.bits)===(LOCATION.RING|LOCATION.APRON);
       const anchored=Boolean(existing?.hold.turnbuckle || existing?.hold.attackerOnApron || existing?.hold.defenderOnApron);
-      // VPG design: TEST-OF-STRENGTH-SPEC TS-D4. Publish the finish against the last committed contest pose.
-      const blendEntry=existing?.kind==="testOfStrength";
+      // VPG design: TEST-OF-STRENGTH-SPEC TS-D4; KICK-CATCH-SPEC KC-D10 (follow-ups out of 105/106).
+      const blendEntry=existing?.kind==="testOfStrength"
+        || (existing?.kind==="counter" && (actor.state===105 || actor.state===106));
       const instance:PairedMove={owner,move,actor,receiver,actorClip,receiverClip,swap,crossRope,anchored,blendEntry,
         ...(continuation ? {continuation} : {}),lastTick:[-1,-1],complete:[false,false],frame:0,finished:false};
       instance.lastTick[0]=this.processedAt.get(actor)??-1;

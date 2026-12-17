@@ -204,16 +204,22 @@ export interface ClipDefinition {
   readonly endCode:number;
   readonly endTurn:number;
   readonly locationCode:number|null;
-  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback"|"mat-fallback"|"ring-position-fallback"|"carry-fallback";
+  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback"|"mat-fallback"|"ring-position-fallback"|"carry-fallback"|"kick-catch-fallback";
   readonly events:AnimationTiming|null;
   readonly placement:{ readonly translation:Vec3; readonly yaw:number; readonly status:string }|null;
 }
+
+// UNVERIFIED: KICK-CATCH-SPEC KC-D1. No timing row exists: GLB played half-frames, stay (end code 0), no end turn.
+const kickCatchFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn:number}>=new Map([
+  [11888,{length:14,endCode:0,endTurn:0}],[11889,{length:14,endCode:0,endTurn:0}],
+]);
 
 /** The reason clipDefinition would reject a file, without throwing. */
 export function clipGap(file:number):"identity"|"timing"|null {
   if (!identities.has(file)) return "identity";
   return animationTimings.has(file) || engineTiming.has(file) || grabFallbacks.has(file) || lockupFallbacks.has(file)
-    || recoveryFallbacks.has(file) || matFallbacks.has(file) || ringPositionFallbacks.has(file) || carryFinishFallbacks.has(file) ? null : "timing";
+    || recoveryFallbacks.has(file) || matFallbacks.has(file) || ringPositionFallbacks.has(file) || carryFinishFallbacks.has(file)
+    || kickCatchFallbacks.has(file) ? null : "timing";
 }
 
 export function clipDefinition(file:number):ClipDefinition {
@@ -227,7 +233,8 @@ export function clipDefinition(file:number):ClipDefinition {
   const ringPosition=ringPositionFallbacks.get(file);
   const lockup=lockupFallbacks.get(file);
   const carry=carryFinishFallbacks.get(file);
-  const fallback=grabFallbacks.get(file) ?? lockup ?? recovery ?? mat ?? ringPosition ?? carry;
+  const kickCatch=kickCatchFallbacks.get(file);
+  const fallback=grabFallbacks.get(file) ?? lockup ?? recovery ?? mat ?? ringPosition ?? carry ?? kickCatch;
   const p=clip.placement;
   return Object.freeze({
     file,id,path:`assets/animations/${clip.path}`,playedHalfFrames:clip.played_half_frames,
@@ -235,9 +242,9 @@ export function clipDefinition(file:number):ClipDefinition {
     endCode:moveTiming?.endCode ?? (engine ? csvNumber(engine,"end_code") : fallback!.endCode),
     // Engine CSV turns use the opposite sign to glTF +Y yaw (§6, recovery source packet).
     // Convert Package G's authored radian constants to the simulation's degree yaw.
-    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : lockup?.endTurn ?? recovery?.endTurn ?? ringPosition?.endTurn ?? carry?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
+    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : lockup?.endTurn ?? recovery?.endTurn ?? ringPosition?.endTurn ?? carry?.endTurn ?? kickCatch?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
     locationCode:moveTiming?.locationCode ?? engineLocationCodes.get(file) ?? null,
-    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : ringPosition ? "ring-position-fallback" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockupFallbacks.has(file) ? "lockup-fallback" : carry ? "carry-fallback" : "grab-fallback",
+    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : ringPosition ? "ring-position-fallback" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockup ? "lockup-fallback" : carry ? "carry-fallback" : kickCatch ? "kick-catch-fallback" : "grab-fallback",
     events:moveTiming ?? null,
     placement:p ? Object.freeze({translation:Object.freeze({x:p.translation_m[0]*100,y:p.translation_m[1]*100,z:p.translation_m[2]*100}),yaw:p.yaw_degrees,status:p.status}) : null,
   });

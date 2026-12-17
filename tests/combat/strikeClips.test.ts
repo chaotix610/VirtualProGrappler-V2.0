@@ -9,13 +9,15 @@ import { readFile } from "node:fs/promises";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { loadStrikeClips, strikeClipFiles, strikeCounterSlots, tauntSlots, evasionSlots } from "../../src/data/combat/strikeClips";
+import { SINGLES_ROSTER_SUMMARY, singlesRosterRecord } from "../../src/data/combat/singlesRoster";
 import { availableAttack } from "../../src/game/combat/attackSelection";
+import { GIANT_WEIGHT_CLASS } from "../../src/game/combat/reversalRules";
 import { stunDuration } from "../../src/game/combat/timerRules";
 import { StrikePreview } from "../../src/ui/combat/strikePreview";
 import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { Match } from "../../src/game/combat/Match";
 import { angleDifference, distance, rotate } from "../../src/game/combat/geometry";
-import { clipDefinition } from "../../src/data/combat/animations";
+import { clipDefinition, clipLoader } from "../../src/data/combat/animations";
 import { groundSetupPlayback } from "../../src/data/combat/matPlayback";
 import { matApproach } from "../../src/game/combat/matSelectors";
 import { VirtualPad } from "../../src/game/VirtualController";
@@ -52,8 +54,9 @@ function previewMatch(
   load:ConstructorParameters<typeof StrikePreview>[3]=clips.load,
   seed=42n,
   competitors:readonly (typeof roster)[number][]=roster.slice(0,2),
+  library=clips,
 ) {
-  const preview=new StrikePreview(clips,()=>radii,placement,load);
+  const preview=new StrikePreview(library,()=>radii,placement,load);
   const match=new Match({seed,states:preview.motion.states,animation:preview.motion}),pads=[new VirtualPad(),new VirtualPad()];
   const players=pads.map((source,index)=>match.addWrestler({source,...competitors[index],state:1,
     regions:preview.regions,
@@ -262,7 +265,7 @@ describe("strike preview data boundary",()=>{
     const files=strikeClipFiles(movesets,combatCatalog);
     expect(files).not.toContain(15257);expect(files).not.toContain(15295);
     expect(files).toContain(12544);expect(files).toContain(12168);expect(files).toContain(11878);expect(files).toContain(11858);expect(files).toContain(11859);
-    expect(strikeClipFiles([],combatCatalog)).toContain(11887);
+    expect(strikeClipFiles([],combatCatalog)).toEqual(expect.arrayContaining([11887,11888,11889]));
     expect(clips.get(11887)).toMatchObject({id:"roll-away-dodge-11887",length:28});
     expect(files).toContain(15022);expect(files).toContain(15023);
     for(const file of [11905,11906,11907,11908,11909,11910,11911,11912,11913,11914,11917,11918,11919,11920])expect(files).toContain(file);
@@ -417,6 +420,73 @@ describe("strike preview data boundary",()=>{
     expect(austin.frame).toBe(17);
     expect(preview.strikeEffects).toBe(1);expect(preview.pairedEffects).toBe(1);
   });
+
+  it.each([
+    ["steve-austin", "al-snow", 81, 14566, 14567],
+    ["andre-the-giant", "cactus-jack", 161, 17162, 17163],
+  ] as const)("plays %s vs %s from a cold kick catch into linked slot %i",async(kickerId,catcherId,slot,actorFile,receiverFile)=>{
+    const cast=[singlesRosterRecord(kickerId),singlesRosterRecord(catcherId)];
+    const cold=await loadStrikeClips(cast.map(row=>row.moveset),combatCatalog,bytes);
+    const load=vi.fn(async()=>{throw new Error("Expected the link to be resident at startup");});
+    const h=previewMatch(catalogPlacement,142,load,42n,cast,cold);
+    const {preview,match,players:[kicker,catcher]}=h;
+    expect(cold.get(actorFile).file).toBe(actorFile);
+    expect(cold.get(receiverFile).file).toBe(receiverFile);
+
+    preview.combat.counters.counter(kicker,catcher,{kind:"catch",actorState:105,receiverState:106,immediateSlot:null},match);
+    expect(leaves(h)).toEqual([106,105]);
+    expect(files(h)).toEqual([11889,11888]);
+    preview.spirit.startSpecial(catcher,true);
+    match.update();
+    expect(leaves(h)).toEqual([101,100]);
+    expect(catcher.engagement!.move!.move.record.id).toBe(856);
+    expect(files(h)).toEqual([15453,15452]);
+    updateUntil(h,()=>catcher.state===85 || preview.handoff!==null,40);
+    expect(leaves(h)).toEqual([86,85]);
+    expect(catcher.engagement!.move).toMatchObject({move:{slot},blendEntry:false});
+    expect(files(h)).toEqual([receiverFile,actorFile]);
+    expect(preview.handoff).toBeNull();
+    expect(preview.namedGap()).toBeNull();
+    expect(load).not.toHaveBeenCalled();
+  },30_000);
+
+  it("plays every Singles Special Back Grapple owner's cold kick catch into slot 81, or 161 against a giant",async()=>{
+    const decode=clipLoader(bytes),decoded=new Map<number,AnimationClip>();
+    const owners=SINGLES_ROSTER_SUMMARY.map(row=>row.id)
+      .filter(id=>availableAttack(singlesRosterRecord(id).moveset,185,combatCatalog)?.record.id===856);
+    expect(owners).toHaveLength(20);
+    const linkedSlots=new Set<number>();
+    for(const catcherId of owners)for(const kickerId of ["al-snow","andre-the-giant"]) {
+      const label=`${kickerId} kicks ${catcherId}`;
+      const cast=[singlesRosterRecord(kickerId),singlesRosterRecord(catcherId)];
+      const startup=new Set(strikeClipFiles(cast.map(row=>row.moveset),combatCatalog));
+      await Promise.all([...startup].filter(file=>!decoded.has(file)).map(async file=>{decoded.set(file,await decode(file));}));
+      // The same lookup as loadStrikeClips: only this pair's startup union is resident.
+      const cold:StrikeClipLibrary={load:async()=>{throw new Error("Unexpected library load");},get:file=>{
+        if(!startup.has(file))throw new Error(`Animation file ${file} is not loaded for these movesets`);
+        return decoded.get(file)!;
+      }};
+      const load=vi.fn(async()=>{throw new Error(`${label}: expected the link to be resident at startup`);});
+      const h=previewMatch(catalogPlacement,142,load,42n,cast,cold);
+      const {preview,match,players:[kicker,catcher]}=h;
+      preview.combat.counters.counter(kicker,catcher,{kind:"catch",actorState:105,receiverState:106,immediateSlot:null},match);
+      preview.spirit.startSpecial(catcher,true);
+      match.update();
+      expect(catcher.engagement!.move!.move.record.id,label).toBe(856);
+      updateUntil(h,()=>catcher.state===85 || preview.handoff!==null,40);
+      const linked=availableAttack(catcher.moveset!,81,combatCatalog)!;
+      const slot=kicker.profile!.weightClass===GIANT_WEIGHT_CLASS && !linked.record.worksOnGiant ? 161 : 81;
+      const chosen=availableAttack(catcher.moveset!,slot,combatCatalog)!;
+      linkedSlots.add(slot);
+      expect(leaves(h),label).toEqual([86,85]);
+      expect(catcher.engagement!.move!.move.slot,label).toBe(slot);
+      expect(files(h),label).toEqual([chosen.master.receiverFile,chosen.master.actorFile]);
+      expect(preview.handoff,label).toBeNull();
+      expect(preview.namedGap(),label).toBeNull();
+      expect(load,label).not.toHaveBeenCalled();
+    }
+    expect([...linkedSlots].sort()).toEqual([161,81]);
+  },120_000);
 
   it.each([0,90,180,275])("plays the approved clothesline counter into its derived hold at yaw %s",yaw=>{
     const {preview,match,players}=previewMatch(catalogPlacement),[rock,austin]=players;

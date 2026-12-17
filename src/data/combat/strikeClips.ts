@@ -8,8 +8,9 @@
 import { clipLoader, groundDragFiles, locomotionFiles, packageKFiles, sharedMatFiles } from "./animations";
 import type { ClipBytes } from "./animations";
 import type { AnimationClip, ClipLibrary } from "@/game/combat/animation";
-import type { AttackCatalog } from "@/game/combat/attackSelection";
+import type { AttackCatalog, AttackMove } from "@/game/combat/attackSelection";
 import { availableAttack } from "@/game/combat/attackSelection";
+import { DIRECT_CHAIN_SLOTS } from "@/game/combat/grappleRules";
 import type { ResolvedMoveset } from "./types";
 
 export const soloStrikeSlots:readonly number[]=Object.freeze([172,173,174,175,186,188,190,192,194,196,198,200,202,204,205,217]);
@@ -24,6 +25,7 @@ const recoveryFiles=[
   12076,12081, // Tree of woe loop and drop, 52.
 ];
 const sharedFiles=[...locomotionFiles,...packageKFiles,11858,11859,11877,11878,11879,11880,11881,11882,11887,11892,11893,11905,11906,11907,11908,
+  11888,11889, // VPG design: KICK-CATCH-SPEC KC-D1.
   // VPG design: LOCKUP-SPINS-SPEC SP-D5/SP-D6. Standing spins and the floor fit need samples at pick time.
   11929,11930,11933,11934,11935,11936,11937,11938,
   11981,11982,11983,11984,12074,12075,11890,11891,13072,13073,13074,13075,12912,12913,16870,16871,
@@ -35,6 +37,14 @@ const sharedFiles=[...locomotionFiles,...packageKFiles,11858,11859,11877,11878,1
 export function strikeClipFiles(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog):readonly number[] {
   const files=new Set(sharedFiles);
   for(const moveset of movesets) {
+    const addPair=(move:AttackMove)=>{
+      files.add(move.master.actorFile);files.add(move.master.receiverFile);
+      if(move.record.flags&0x600 || move.record.endsInPin) {
+        const continuationSlot=moveset.slots.get(move.slot)?.continuationSlot;
+        const continuation=continuationSlot?availableAttack(moveset,continuationSlot,catalog):null;
+        if(continuation){files.add(continuation.master.actorFile);files.add(continuation.master.receiverFile);}
+      }
+    };
     for(const slot of [...soloStrikeSlots,...tauntSlots,...evasionSlots,207,219]) {
       const move=availableAttack(moveset,slot,catalog);
       // MOVE-SYSTEM §§8.4, 10: solo strikes and taunts use only the actor file.
@@ -42,13 +52,18 @@ export function strikeClipFiles(movesets:readonly ResolvedMoveset[],catalog:Atta
     }
     for(const slot of strikeCounterSlots) {
       const move=availableAttack(moveset,slot,catalog);
-      if(move){
-        files.add(move.master.actorFile);files.add(move.master.receiverFile);
-        if(move.record.flags&0x600 || move.record.endsInPin) {
-          const continuationSlot=moveset.slots.get(slot)?.continuationSlot;
-          const continuation=continuationSlot?availableAttack(moveset,continuationSlot,catalog):null;
-          if(continuation){files.add(continuation.master.actorFile);files.add(continuation.master.receiverFile);}
-        }
+      if(!move)continue;
+      addPair(move);
+      // ITEM3-BATCH2-CONTRACT-AUDIT Slice 3: prepareChainedLink starts a direct link synchronously, so preload it
+      // (Special Back Grapple, record 856 → slot 81) and slot 81's giant fallback 161.
+      const linkSlot=move.record.linkSlot;
+      if(!DIRECT_CHAIN_SLOTS.has(linkSlot))continue;
+      const linked=availableAttack(moveset,linkSlot,catalog);
+      if(!linked)continue;
+      addPair(linked);
+      if(linkSlot===81 && !linked.record.worksOnGiant) {
+        const fallback=availableAttack(moveset,161,catalog);
+        if(fallback)addPair(fallback);
       }
     }
   }

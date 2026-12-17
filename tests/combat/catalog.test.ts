@@ -7,8 +7,9 @@
  */
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
+import animationCatalog from "../../data/animations/animations.json";
 import { combatCatalog } from "../../src/data/combat/catalog";
-import { animationFileIds, clipDefinition, clipLoader, moveFileMappingCount } from "../../src/data/combat/animations";
+import { animationFileIds, clipDefinition, clipGap, clipLoader, moveFileMappingCount } from "../../src/data/combat/animations";
 
 describe("normalized combat data", () => {
   it("loads all records, masters and timings with numeric keys", () => {
@@ -26,8 +27,8 @@ describe("normalized combat data", () => {
     expect(combatCatalog.reversalVariants.get(87)).toEqual({record:87,reversible:true,styles:[1,0,1,0,0,0]});
   });
 
-  it("joins 3113 move files by record and role alongside the 491 explicit identities", () => {
-    expect(moveFileMappingCount).toBe(3113); expect(animationFileIds.size).toBe(3113+491);
+  it("joins 3113 move files by record and role alongside the 493 explicit identities", () => {
+    expect(moveFileMappingCount).toBe(3113); expect(animationFileIds.size).toBe(3113+493);
     expect(animationFileIds.get(11887)).toBe("roll-away-dodge-11887");
     expect(clipDefinition(11887)).toMatchObject({
       id: "roll-away-dodge-11887", length: 28, endCode: 2, endTurn: -149.765625,
@@ -44,6 +45,33 @@ describe("normalized combat data", () => {
     const target=clipDefinition(13202);
     expect(target.placement).not.toBeNull(); expect(target.placement!.translation.z).toBe(63);
     for (const file of animationFileIds.keys()) expect(clipDefinition(file).length).toBeGreaterThan(0);
+  });
+
+  it("resolves kick-catch timing and both reviewed placement families", () => {
+    for (const file of [11888, 11889]) {
+      expect(clipGap(file)).toBeNull();
+      expect(clipDefinition(file)).toMatchObject({
+        length: 14, playedHalfFrames: 14, endCode: 0, endTurn: 0, locationCode: null, timingSource: "kick-catch-fallback",
+      });
+    }
+    expect(clipDefinition(11888).placement).toBeNull();
+    const entries = new Map(animationCatalog.animations.map(clip => [clip.id, clip]));
+    const receiverFiles = [11889, 15405, 15407, 15409, 15411, 15415, 15417, 15419, 15421, 15423,
+      15425, 15427, 15429, 15431, 15433, 15435, 15437, 15439, 15441, 15451, 15453, 15455];
+    for (const file of receiverFiles) {
+      const definition = clipDefinition(file);
+      const inverse = file === 15455;
+      expect(entries.get(definition.id)!.placement, String(file)).toEqual({
+        translation_m: inverse ? [-0.24, 0, 1.05] : [-0.03, 0, 1.08],
+        yaw_degrees: inverse ? 169 : 191,
+        rotation_xyzw: [0, 0.995396, 0, inverse ? 0.095846 : -0.095846],
+        status: "hypothesis",
+      });
+      expect(definition.placement, String(file)).toEqual({
+        translation: inverse ? { x: -24, y: 0, z: 105 } : { x: -3, y: 0, z: 108 },
+        yaw: inverse ? 169 : 191, status: "hypothesis",
+      });
+    }
   });
 
   it("preserves effective timing windows, raw bytes and one-update endpoint holds", () => {

@@ -91,6 +91,26 @@ describe("combat and animation catalog integrity", () => {
     expect(validate({ ...rollAway, path: "unidentified/named-by-similarity/roll-11888.glb" })).toBe(false);
     expect(validate({ ...rollAway, path: "unidentified/named-by-similarity/reversal-11997.glb" })).toBe(false);
   });
+  it("requires reciprocal kick-catch pairs and the caught kicker's hypothesis placement", () => {
+    const ajv = new Ajv2020({ strict: false });
+    ajv.addSchema(animationSchema);
+    const validate = ajv.getSchema(`${animationSchema.$id}#/$defs/animation`)!;
+    expect(animationMap.animations.filter(({ file }) => file === 11888 || file === 11889)).toEqual([
+      { file: 11888, clipId: "catching-a-kick" },
+      { file: 11889, clipId: "kick-caught-by-the-actor" },
+    ]);
+    const actor = animationsFile.animations.find(({ id }) => id === "catching-a-kick")!;
+    const target = animationsFile.animations.find(({ id }) => id === "kick-caught-by-the-actor")!;
+    for (const clip of [actor, target]) {
+      expect(validate(clip)).toBe(true);
+      expect(validate({ ...clip, pair: undefined })).toBe(false);
+    }
+    expect(validate({ ...actor, pair: { ...actor.pair, target_id: "another-target" } })).toBe(false);
+    expect(validate({ ...target, pair: { ...target.pair, actor_path: "shared/guarding/another-actor.glb" } })).toBe(false);
+    expect(validate({ ...target, placement: undefined })).toBe(false);
+    expect(validate({ ...target, placement: { ...target.placement, status: "likely" } })).toBe(false);
+    expect(validate({ ...target, placement: { ...target.placement, raw: { turn_units: 0, distance_units: 0 } } })).toBe(false);
+  });
   it("keeps Test of Strength pairs on their authored clips and front fit", () => {
     const ajv = new Ajv2020({ strict: false });
     ajv.addSchema(animationSchema);

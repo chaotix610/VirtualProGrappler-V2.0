@@ -221,9 +221,11 @@ describe("ordinary grapple loading boundary",()=>{
     expect(new Set(files)).toEqual(audited);
     // The shared front lock-up and release are outside the move audit.
     for(const file of [11905,11906,11907,11908])expect(files).not.toContain(file);
-    // The strike preload shares only Austin's linked 183 counter.
+    // The strike preload shares Austin's linked 183, direct grapple links, and the giant back fallback.
     const strike=new Set(strikeClipFiles(movesets,combatCatalog));
-    expect(files.filter(file=>strike.has(file))).toEqual([15416,15417]);
+    expect(files.filter(file=>strike.has(file))).toEqual([
+      14075,14076,14318,14319,14330,14331,14360,14361,14432,14433,14480,14481,15416,15417,17162,17163,
+    ]);
   });
 
   it("decodes every file, and PairedMoves rejects exactly the unplaced rows",()=>{
