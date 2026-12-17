@@ -201,6 +201,7 @@ export class Locomotion {
   private readonly positionalStuns = new WeakMap<Wrestler, PositionalStun>();
   private readonly whips = new WeakMap<Wrestler, WhippedRun>();
   private readonly finishingWhip = new WeakSet<Wrestler>();
+  private readonly kneelRises = new WeakSet<Wrestler>();
   private readonly apronCorners = new WeakMap<Wrestler, ApronCorner>();
   private readonly overTopFiles = new WeakMap<Wrestler, number>();
   private readonly ropeThrowLandings = new WeakSet<Wrestler>();
@@ -243,6 +244,9 @@ export class Locomotion {
       // Use one update of the appropriate surface stance before state 1.
       enter: w => {
         if (this.finishingWhip.has(w)) w.frame = this.body(w).animation!.frame;
+        // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D9.
+        // UNVERIFIED: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D9.
+        else if (this.kneelRises.delete(w)) this.play(w, 12157, false, true, true);
         else this.play(w, this.body(w).loc.bits === LOCATION.APRON ? 11745 : 12519, false, false, true);
       },
       update: (w, m) => {
@@ -429,6 +433,9 @@ export class Locomotion {
   }
 
   prepareWhipFollowThrough(w: Wrestler): void { this.finishingWhip.add(w); }
+
+  /** Enter state 48 through the kneel-to-stand clip 12157. */
+  prepareKneelRise(w: Wrestler): void { this.kneelRises.add(w); }
 
   prepareRopeThrowLanding(w: Wrestler): void { this.ropeThrowLandings.add(w); }
 

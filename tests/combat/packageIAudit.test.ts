@@ -66,9 +66,8 @@ describe("Package I grapple resource audit", () => {
     expect(counts(back)).toEqual({ hypothesis: 44, likely: 8 });
     expect(counts(frontCorner)).toEqual({ hypothesis: 82, "no animation": 2 });
     expect(counts(backCorner)).toEqual({ hypothesis: 36 });
-    expect(counts(continuations)).toEqual({
-      "inferred from category (front grapple)": 14, hypothesis: 20,
-    });
+    // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D2 replaces the 14 category-inferred rows.
+    expect(counts(continuations)).toEqual({ hypothesis: 34 });
     const missingFiles = (rows: typeof audit) => [...new Set(rows.filter(row => row.gaps.includes("receiver placement"))
       .map(row => row.receiverFile!))].sort((a,b) => a-b);
     expect(missingFiles(back)).toEqual([]);
@@ -172,7 +171,11 @@ describe("Package I grapple resource audit", () => {
     expect(continuations).toHaveLength(27);
     const sameTakeIds = new Set([14387, 14397, 14407, 14417, 14509, 14579, 14621, 14661, 14742]
       .map(file => combatCatalog.clip(file).id));
-    for (const { target_id } of continuations) {
+    // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D2 refits the Spinning Hurracanrana pin.
+    const refit = combatCatalog.clip(14569).id;
+    expect(catalog.get(refit)?.placement).toEqual({ translation_m: [0, 0, -0.65], yaw_degrees: 0,
+      rotation_xyzw: [0, 0, 0, 1], status: "hypothesis" });
+    for (const { target_id } of continuations.filter((pair: { target_id: string }) => pair.target_id !== refit)) {
       const sameTake = sameTakeIds.has(target_id);
       expect(catalog.get(target_id)?.placement, target_id).toMatchObject({
         status: sameTake ? "hypothesis" : "inferred from category (back grapple)",

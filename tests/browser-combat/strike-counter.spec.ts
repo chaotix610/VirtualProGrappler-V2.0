@@ -552,6 +552,203 @@ test("real A takes Austin's Head Pound and fetches only its opener and hold", as
   checkRuntime();
 });
 
+const HUMAN_GROUND_SEED = 37n;
+
+function groundRequests(page: Page): string[] {
+  const files: string[] = [];
+  page.on("request", request => {
+    const path = new URL(request.url()).pathname;
+    if (request.resourceType() === "fetch" && path.includes("/moves/ground/") && path.endsWith(".glb")) {
+      files.push(path.split("/").at(-1)!);
+    }
+  });
+  return files;
+}
+
+async function seedHumanGround(page: Page, actorIndex: number, anchorZ: number, yaw: number, offsetZ: number) {
+  await page.getByLabel("Match input mode").selectOption("two");
+  await expect(players(page)).toHaveCount(2);
+  await page.getByLabel("P2 Assigned Device").selectOption({ label: "Gamepad #2 · Ground Pad" });
+  await page.getByRole("textbox", { name: "Match seed" }).fill(String(HUMAN_GROUND_SEED));
+  await reset(page);
+  await previewElement(page).evaluate((element, {actorIndex, anchorZ, yaw, offsetZ}) => {
+    const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const actor = match.wrestlers[actorIndex], defender = match.wrestlers[1 - actorIndex];
+    const heading = yaw * Math.PI / 180;
+    Object.assign(actor.body!.position, { x: Math.sin(heading) * offsetZ, y: 90, z: anchorZ + Math.cos(heading) * offsetZ });
+    Object.assign(defender.body!.position, { x: 0, y: 90, z: anchorZ });
+    actor.body!.yaw = yaw + (offsetZ > 0 ? 180 : 0);
+    actor.body!.focus = defender;
+    defender.body!.yaw = yaw;
+    defender.setEndPosture(46);
+    match.setState(defender, 49);
+    strikePreview.timers.extendGetUp(defender, 300);
+    for (const w of [actor, defender]) w.body!.commitPose(true);
+    refresh();
+  }, {actorIndex, anchorZ, yaw, offsetZ});
+}
+
+async function groundButton(page: Page, index: number, button: "A" | "L") {
+  if (index === 0) {
+    await tap(page, button === "A" ? "Enter" : "KeyQ");
+  } else {
+    const input = button === "A" ? 0 : 4;
+    await gamepadInput(page, 1, { buttons: { [input]: 1 } });
+    await step(page);
+    await gamepadInput(page, 1, { buttons: { [input]: 0 } });
+  }
+}
+
+function groundResult(page: Page) {
+  return previewElement(page).evaluate(element => {
+    const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+    const pair = match.wrestlers[0].engagement;
+    return {
+      tick: match.tick, rng: match.rng.stateHex, effects: strikePreview.pairedEffects,
+      health: match.wrestlers.map(w => strikePreview.condition.snapshot(w).health),
+      actor: pair?.actor.index, slot: pair?.move?.move.slot, reversed: pair?.reversal.reversed, swapped: pair?.reversal.swapDone,
+    };
+  });
+}
+
+test("cold human ground reversal loads on the winning L and rises from the kneel", async ({ page }, info) => {
+  await addGamepads(page, [{ index: 1, id: "Ground Pad" }]);
+  const files = groundRequests(page);
+  let releaseClip!: () => void;
+  const clipReady = new Promise<void>(resolve => { releaseClip = resolve; });
+  await page.route(/\/upkick-and-get-up-target\.glb$/, async route => {
+    await clipReady;
+    await route.continue();
+  });
+  const checkRuntime = await loadPreview(page);
+  await seedHumanGround(page, 0, 0, 0, -70);
+  await groundButton(page, 0, "A");
+  await assertPair(page, [70, 71], [12168, 12520]);
+  await combatUpdates(page, 8);
+  expect(files).toEqual([]);
+  const rng = new SeededRng(HUMAN_GROUND_SEED);
+  expect(rng.draw()).toBe(569); // The lying entry consumes the first draw.
+  const setup = await groundResult(page);
+  expect(setup.rng).toBe(rng.stateHex);
+  expect(rng.roll(31)).toBe(true);
+  await groundButton(page, 1, "L");
+  expect(await groundResult(page)).toMatchObject({ rng: rng.stateHex, actor: 0, reversed: true });
+  try {
+    await expect.poll(() => [...files].sort()).toEqual(["upkick-and-get-up-target.glb", "upkick-and-get-up.glb"]);
+    await expect(stepButton(page)).toBeDisabled();
+    await expect(page.getByText("Loading selected grapple animations…", { exact: true })).toBeVisible();
+    await assertPair(page, [70, 71], [12168, 12520]);
+    expect(await groundResult(page)).toMatchObject({ tick: setup.tick + 1, rng: rng.stateHex, actor: 0, effects: 0 });
+  } finally {
+    releaseClip();
+  }
+  await step(page);
+  await assertPair(page, [86, 85], [16038, 16037]);
+  const swapped = await groundResult(page);
+  expect(swapped).toMatchObject({ actor: 1, slot: 237, swapped: true, effects: 0 });
+  await untilCornerEnds(page, 100);
+  await assertPair(page, [49, 48], [12877, 12157], 0);
+  expect(await groundResult(page)).toMatchObject({ actor: undefined, effects: 1 });
+  await page.screenshot({ path: info.outputPath("ground-reversal-237.png") });
+  checkRuntime();
+});
+
+test("Knee Strikes 01 keeps its facing through two hold wraps and releases on both drawn pelvises", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await previewElement(page).evaluate(element => {
+    const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [actor, receiver] = match.wrestlers;
+    const { profile, moveset } = actor;
+    Object.assign(actor, { profile: receiver.profile, moveset: receiver.moveset });
+    Object.assign(receiver, { profile, moveset });
+    strikePreview.condition.set(receiver, { health: 145 });
+    refresh();
+  });
+  await startFrontLockup(page, { strong: true });
+  await tap(page, "Escape");
+  await step(page);
+  await assertPair(page, [85, 86], [13333, 13334]);
+  await stepUntil(page, players(page).nth(0), 72, 50);
+  await assertPair(page, [72, 73], [13335, 13336], 0);
+  const entry = (await cornerPair(page)).members;
+  const loopLength = await previewElement(page).evaluate(element => {
+    const { match } = (element as PreviewElement).__vueParentComponent.setupState;
+    return match.wrestlers[0].body!.animation!.clip.length;
+  });
+  for (let cycle = 0; cycle < 2; cycle++) {
+    await combatUpdates(page, loopLength);
+    await assertPair(page, [72, 73], [13335, 13336]);
+    const { members } = await cornerPair(page);
+    expect(members[0].frame).toBe(0);
+    expect(members.map(w => w.yaw)).toEqual(entry.map(w => w.yaw));
+  }
+  const timer = players(page).nth(1).getByText(/^Submission timer \d+$/);
+  await combatUpdates(page, Number((await timer.innerText()).split(" ").at(-1)));
+  await expect(timer).toHaveText("Submission timer 0");
+  const endpoints = await stepButton(page).evaluate(element => {
+    const root = element.closest<PreviewElement>("main.sandbox")!;
+    const { match } = root.__vueParentComponent.setupState;
+    const release = match.release;
+    let pelvises: { x: number; z: number }[] | undefined;
+    match.release = (...args) => {
+      pelvises = match.wrestlers.slice(0, 2).map(w => w.body!.pelvis);
+      release.call(match, ...args);
+    };
+    try {
+      (element as HTMLButtonElement).click();
+    } finally {
+      match.release = release;
+    }
+    if (!pelvises) throw new Error("The hold did not release on this update");
+    return pelvises;
+  });
+  await assertPair(page, [48, 49]);
+  const after = (await cornerPair(page)).members;
+  for (const [index, member] of after.entries()) {
+    expect(distance(member.pelvis, endpoints[index])).toBeLessThan(1e-4);
+  }
+  expect(after[0].yaw).toBe(entry[0].yaw);
+  checkRuntime();
+});
+
+// VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC §11 Q3.
+for (const { inward, actor, yaw } of [{ inward: true, actor: 0, yaw: 180 }, { inward: false, actor: 1, yaw: 0 }]) {
+  test(`slot 241 at the rope side ${inward ? "fits inward" : "uses the original opener outward"}`, async ({ page }) => {
+    await addGamepads(page, [{ index: 1, id: "Ground Pad" }]);
+    const files = groundRequests(page);
+    const checkRuntime = await loadPreview(page);
+    await seedHumanGround(page, actor, 150, yaw, 70);
+    const defender = 1 - actor;
+    await groundButton(page, actor, "A");
+    await assertPair(page, actor === 0 ? [70, 71] : [71, 70]);
+    await combatUpdates(page, 8);
+    expect(files).toEqual([]);
+    const rng = new SeededRng(HUMAN_GROUND_SEED);
+    expect(rng.draw()).toBe(569);
+    const setup = await groundResult(page);
+    expect(setup.rng).toBe(rng.stateHex);
+    expect(rng.roll(31)).toBe(true);
+    await groundButton(page, defender, "L");
+    expect(await groundResult(page)).toMatchObject({ rng: rng.stateHex, reversed: true });
+    await step(page, inward ? 2 : 3);
+    // Inward swaps P2 into 85. Outward keeps P2 in 85 as the original attacker.
+    await assertPair(page, [86, 85], inward ? [16515, 16514] : [16423, 16422]);
+    expect(await groundResult(page)).toMatchObject({ rng: rng.stateHex, actor: 1, slot: inward ? 241 : 240,
+      swapped: inward, reversed: false, effects: 0, health: setup.health });
+    expect([...files].sort()).toEqual(inward ? ["kick-down-target.glb", "kick-down.glb"]
+      : ["groin-knee-drop-target.glb", "groin-knee-drop.glb", "kick-down-target.glb", "kick-down.glb"]);
+    await untilCornerEnds(page, 135);
+    const end = await groundResult(page);
+    expect(end.effects).toBe(1);
+    expect(end.health[0]).toBeLessThan(setup.health[0]);
+    expect(end.health[1]).toBe(setup.health[1]);
+    await combatUpdates(page, 2);
+    expect((await groundResult(page)).effects).toBe(1);
+    checkRuntime();
+  });
+}
+
 for (const outcome of ["kick-out", "release", "missing referee count"] as const) {
   test(`real knockdown and sandbox cover play entry and hold through ${outcome}`, async ({ page }) => {
     const checkRuntime=await loadPreview(page);

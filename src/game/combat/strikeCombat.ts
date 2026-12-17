@@ -89,6 +89,16 @@ export class StrikeCombat {
         if(end.kind==="release") {
           if(end.actorState===STATE.TURNBUCKLE_CLIMB)return options.preparePerchRelease?.(move,end,match) ?? null;
           if(match.states.get(end.actorState).paired || match.states.get(end.receiverState).paired)throw new Error("Move release requires unpaired destinations");
+          // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D9. A ground reversal's winner ends
+          // kneeling (end code 2); rise from that kneel, and keep both drawn pelvises.
+          if(move.move.slot>=237 && move.move.slot<=251 && move.move.slot%2===1) {
+            const bodies=[move.actor.body!,move.receiver.body!],pelvises=bodies.map(body=>body.pelvis);
+            return ()=>{
+              if(end.actorState===STATE.BACK_TO_STANCE && move.actorClip.endCode===2)options.motion.prepareKneelRise(move.actor);
+              match.release(pair,end.actorState,end.receiverState);
+              bodies.forEach((body,index)=>body.rebasePelvis(pelvises[index]));
+            };
+          }
           return ()=>match.release(pair,end.actorState,end.receiverState);
         }
         if(end.kind==="strike")return this.strikes.prepareLinked(move.actor,move.owner,move.receiver,pair,match,end.state,end.slot,end.receiverState);

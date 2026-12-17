@@ -23,9 +23,11 @@ export const MAT_MASH_INTERVAL = 3;
 export function groundClassPlacement(atHead: boolean, posture: EndPosture): PairPlacement {
   const { sitting, faceDown } = posture;
   const yaw = atHead === faceDown ? 180 : 0;
+  // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D7.
+  // UNVERIFIED: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D7.
   const z = sitting
-    ? (atHead && !faceDown ? 55 : atHead ? 110 : 100)
-    : atHead ? (faceDown ? 110 : 100) : (faceDown ? 115 : 140);
+    ? (atHead ? (faceDown ? 110 : 80) : (faceDown ? 100 : 130))
+    : atHead ? (faceDown ? 110 : 100) : 140;
   return { translation: { x: 0, y: 0, z }, yaw };
 }
 

@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import JSZip from "jszip";
 import { saveData, stored } from "./helpers";
-import { expectRunning, leaveRing, matchClock, matchResult, openSingles, pauseAndExit, setCountOutRules, watchBrowser } from "./matchHelpers";
+import { expectRunning, leaveRing, matchClock, matchResult, openSingles, pauseAndExit, setCountOutRules, setRepeatableCountOutStart, watchBrowser } from "./matchHelpers";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const savedNote = "Match result saved.";
@@ -11,22 +11,7 @@ const oneLoss = "1 match · vs CPU 0W-1L-0D";
 async function startCountOutMatch(page: Page) {
   await openSingles(page, "Single Play");
   await setCountOutRules(page, "10");
-  // The visible bell transition lets P1 leave just after input is rearmed.
-  await page.getByRole("combobox", { name: "Pre-Bell Intro" }).selectOption({ label: "30 ticks" });
-  await page.getByRole("combobox", { name: "P2 CPU Difficulty" }).selectOption({ label: "Easy" });
-  await page.evaluate(() => {
-    // Keep the CPU's opening repeatable while exercising live inputs and
-    // assigning each result its ordinary browser-generated run ID.
-    const random = crypto.getRandomValues.bind(crypto);
-    crypto.getRandomValues = values => {
-      if (values instanceof Uint32Array && values.length === 2) {
-        values.set([0, 42]);
-        crypto.getRandomValues = random;
-        return values;
-      }
-      return random(values);
-    };
-  });
+  await setRepeatableCountOutStart(page);
   await button(page, "Start Match").click();
   await expectRunning(page);
   await expect(page.getByLabel("Match clock").locator(".official-label")).toHaveText("Time");
