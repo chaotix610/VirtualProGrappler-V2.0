@@ -5,10 +5,15 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
+import { AnimationPlayer } from "./animation";
 import type { Engagement } from "./Engagement";
+import { clampLockupTravel } from "./frontLockup";
+import { rotate } from "./geometry";
+import type { RingGeometry } from "./geometry";
 import { BUTTON } from "./input/buttons";
 import type { GuardAnswer } from "./guardRules";
 import { kickCatchLimit } from "./guardRules";
+import { LOCATION } from "./location";
 import type { Match } from "./Match";
 import { PairedMoves } from "./pairedMoves";
 import type { PairedMoveOptions } from "./pairedMoves";
@@ -19,6 +24,7 @@ interface Catch { readonly catcher:Wrestler;readonly kicker:Wrestler;readonly li
 export interface StrikeCounterOptions extends PairedMoveOptions {
   readonly states:StateRegistry;
   readonly special:(w:Wrestler)=>boolean;
+  readonly geometry?:RingGeometry;
 }
 
 export class StrikeCounters {
@@ -31,12 +37,21 @@ export class StrikeCounters {
     }
     for(const [id,name] of [[105,"catching a kick"],[106,"kick caught"]] as const) {
       options.states.define({id,name,parent:"Engaged.Counters",paired:true,
-        // UNVERIFIED: REVERSALS §6: approved frozen contact poses; no guessed catch files.
-        enter:w=>{if(!w.body?.animation)throw new Error("Kick catch requires a contact pose");w.frame=w.body.animation.frame;},
+        // VPG design: KICK-CATCH-SPEC KC-D2 and KC-D5. Loop and snap only the kicker's pose.
+        enter:w=>{
+          w.body!.animation=new AnimationPlayer(options.clips.get(id===105?11888:11889),true,false);
+          w.frame=0;
+          if(id===106)w.body!.commitPose(true);
+        },
         update:(w,m)=>{
           const state=w.state;
           this.waiting(w,m);
-          if(w.state===state)options.afterUpdate(w,m,"shared");
+          if(w.state===state) {
+            const animation=w.body!.animation!;
+            animation.advance();
+            w.frame=animation.frame;
+            options.afterUpdate(w,m,"shared");
+          }
         }});
     }
   }
@@ -47,8 +62,28 @@ export class StrikeCounters {
       this.moves.start(answer.owner==="attacker"?attacker:defender,answer.slot,defender,attacker,match,100,101);
       return;
     }
+    // VPG design: KICK-CATCH-SPEC KC-D3 and KC-D5. Anchor the catcher and snap the kicker.
+    const catcher=defender.body!,kicker=attacker.body!;
+    const placement=this.options.placement(11889);
+    const offset=rotate(placement.translation,catcher.yaw);
+    const end={x:catcher.position.x+offset.x,z:catcher.position.z+offset.z};
+    // VPG design: KICK-CATCH-SPEC KC-D6. Fit both roots in the ring before snapping.
+    const geometry=this.options.geometry;
+    const sharedSurface=catcher.loc.bits&kicker.loc.bits;
+    if(geometry && (sharedSurface&LOCATION.RING) && !(sharedSurface&LOCATION.FLOOR)) {
+      const shift=clampLockupTravel(geometry,catcher.position,end,{x:0,z:0});
+      catcher.position.x+=shift.x;catcher.position.z+=shift.z;
+      end.x+=shift.x;end.z+=shift.z;
+    }
+    kicker.position.x=end.x;kicker.position.z=end.z;
+    kicker.yaw=catcher.yaw+placement.yaw;
+    for(const body of [catcher,kicker]) {
+      body.previousPosition={...body.position};
+      body.previousYaw=body.yaw;
+    }
     const pair=match.pair("counter",defender,105,attacker,106);
     this.catches.set(pair,{catcher:defender,kicker:attacker,limit:kickCatchLimit(this.options.special(attacker)),age:0,lastTick:-1});
+    // VPG design: KICK-CATCH-SPEC KC-D7. Special! starts its follow-up immediately.
     if(answer.immediateSlot===185)this.followUp(pair,defender,185,defender,attacker,match);
   }
 

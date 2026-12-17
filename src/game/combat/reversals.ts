@@ -508,9 +508,12 @@ export class Reversals {
     const candidates = isWeakBack ? CHAINED_WEAK_BACK : isStrongBack ? CHAINED_STRONG_BACK : [linkSlot];
     const strong = isStrongBack || (isTurnbuckleChain && linkSlot >= 118);
     const giantCheck = (isBackChain || isTurnbuckleChain) && receiver.profile?.weightClass === GIANT_WEIGHT_CLASS;
+    // REVERSALS §2.6: a pick that can't lift a giant becomes 159 (front) or 161 (back). Slot 81 is the
+    // back special (hold.back, as in Grapples.prepareMove), so it takes 161; direct links still skip the giant roll.
+    const giantFallbackSlot = isBackChain || linkSlot === 81 ? 161 : 159;
 
     for (const candidateSlot of candidates) {
-      if (!this.canExecuteChainedCandidate(actor, receiver, candidateSlot, isBackChain, strong, giantCheck, pair, match)) {
+      if (!this.canExecuteChainedCandidate(actor, receiver, candidateSlot, isBackChain, strong, giantCheck, giantFallbackSlot, pair, match)) {
         return null;
       }
     }
@@ -519,7 +522,7 @@ export class Reversals {
       const chosenSlot = candidates.length === 4 ? candidates[Math.floor(match.rng.draw() / 250)] : candidates[0];
       let chosen = availableAttack(actor.moveset!, chosenSlot, this.options.catalog)!;
       if (receiver.profile?.weightClass === GIANT_WEIGHT_CLASS && !chosen.record.worksOnGiant) {
-        chosen = availableAttack(actor.moveset!, isBackChain ? 161 : 159, this.options.catalog)!;
+        chosen = availableAttack(actor.moveset!, giantFallbackSlot, this.options.catalog)!;
       }
 
       if (giantCheck && chosen.record.reversible && !isSpecialGrappleChoice(chosen.slot, false)) {
@@ -584,6 +587,7 @@ export class Reversals {
     isBackChain: boolean,
     strong: boolean,
     giantCheck: boolean,
+    giantFallbackSlot: number,
     pair: Engagement,
     match: Match,
   ): boolean {
@@ -591,9 +595,8 @@ export class Reversals {
     let chosen = availableAttack(actor.moveset, candidateSlot, this.options.catalog);
     if (!chosen) return false;
     if (receiver.profile?.weightClass === GIANT_WEIGHT_CLASS && !chosen.record.worksOnGiant) {
-      const fallbackSlot = isBackChain ? 161 : 159;
-      if (!actor.moveset.capabilities.has(fallbackSlot)) return false;
-      chosen = availableAttack(actor.moveset, fallbackSlot, this.options.catalog);
+      if (!actor.moveset.capabilities.has(giantFallbackSlot)) return false;
+      chosen = availableAttack(actor.moveset, giantFallbackSlot, this.options.catalog);
       if (!chosen) return false;
     }
     if (!this.tryPreparePairedMove(actor, chosen.slot, actor, receiver, match, 85, 86, pair, "chained")) {

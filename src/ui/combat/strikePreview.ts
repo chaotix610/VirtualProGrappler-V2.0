@@ -274,7 +274,7 @@ export class StrikePreview {
         const gap=this.recovery.pending(w);
         if(gap)this.matGap(w,m,gap);else this.motion.physics(w,m);
       }});
-    this.combat=new StrikeCombat({motion:this.motion,clips,catalog:combatCatalog,timings:combatCatalog.timings,placement,
+    this.combat=new StrikeCombat({motion:this.motion,geometry,clips,catalog:combatCatalog,timings:combatCatalog.timings,placement,
       radii,
       condition:timerCondition,injury:w=>this.condition.injury(w),companion:()=>false,
       dazedStrike:(a,t,behind,m)=>this.reversals.dazedStrike(a,t,behind,m),

@@ -464,11 +464,15 @@
                                     ] } } },
                                     "then": { "$ref": "#/$defs/shared_lockup_spin_pair" },
                                     "else": {
-                                      "properties": { "role": { "const": null } },
-                                      "allOf": [
-                                        { "not": { "required": ["pair"] } },
-                                        { "not": { "required": ["placement"] } }
-                                      ]
+                                      "if": { "properties": { "id": { "enum": ["catching-a-kick", "kick-caught-by-the-actor"] } } },
+                                      "then": { "$ref": "#/$defs/shared_kick_catch_pair" },
+                                      "else": {
+                                        "properties": { "role": { "const": null } },
+                                        "allOf": [
+                                          { "not": { "required": ["pair"] } },
+                                          { "not": { "required": ["placement"] } }
+                                        ]
+                                      }
                                     }
                                   }
                                 }
@@ -605,6 +609,39 @@
         }
       },
       "else": { "properties": { "role": { "const": "actor" } } }
+    },
+    "shared_kick_catch_pair": {
+      "description": "VPG design: KICK-CATCH-SPEC KC-D1 and KC-D3. The caught kicker starts at the inferred pair placement.",
+      "required": ["pair"],
+      "if": { "properties": { "id": { "const": "kick-caught-by-the-actor" } } },
+      "then": {
+        "required": ["placement"],
+        "properties": {
+          "role": { "const": "target" },
+          "pair": {
+            "properties": {
+              "actor_id": { "const": "catching-a-kick" },
+              "actor_path": { "const": "shared/guarding/catching-a-kick.glb" }
+            }
+          },
+          "placement": {
+            "properties": { "status": { "const": "hypothesis" } },
+            "not": { "required": ["raw"] }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "role": { "const": "actor" },
+          "pair": {
+            "properties": {
+              "target_id": { "const": "kick-caught-by-the-actor" },
+              "target_path": { "const": "shared/guarding/kick-caught-by-the-actor.glb" }
+            }
+          }
+        },
+        "not": { "required": ["placement"] }
+      }
     },
     "test_of_strength_fit": {
       "description": "VPG design TS-D1 and TS-D4. The shared front fit applies to each receiver.",

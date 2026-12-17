@@ -7,7 +7,7 @@
  */
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Match } from "../../src/game/combat/Match";
-import { angleDifference, bearing, distance } from "../../src/game/combat/geometry";
+import { angleDifference, bearing, distance, rotate } from "../../src/game/combat/geometry";
 import { SeededRng } from "../../src/game/combat/rng";
 import type { StrikePreview } from "../../src/ui/combat/strikePreview";
 import type { CombatDebugScene } from "../../src/renderer/CombatDebugScene";
@@ -271,12 +271,18 @@ test("real weak grab plays the selected front grapple and a distant grab misses"
   const checkRuntime = await loadPreview(page);
   await reset(page);
   await startFrontLockup(page);
-  expect([...frontFiles]).toEqual([]);
+  // Startup holds only each Special Back Grapple's slot-81 link (record 856); ordinary grapples stay on demand.
+  const backGrappleLinks = [
+    "last-ride-target.glb", "last-ride.glb", "rockbottom-target.glb", "rockbottom.glb",
+    "stone-cold-stunner-target.glb", "stone-cold-stunner.glb", "tombstone-piledriver-target.glb", "tombstone-piledriver.glb",
+  ];
+  expect([...frontFiles].sort()).toEqual(backGrappleLinks);
   await tap(page, "Enter");
   await assertPair(page, [81, 82], [11905, 11906], 6);
   await step(page);
   await assertPair(page, [85, 86], [13201, 13202]);
-  expect([...frontFiles].sort()).toEqual(["headlock-and-punch-target.glb", "headlock-and-punch.glb"]);
+  expect([...frontFiles].filter(file => !backGrappleLinks.includes(file)).sort())
+    .toEqual(["headlock-and-punch-target.glb", "headlock-and-punch.glb"]);
   await page.screenshot({ path: info.outputPath("13201-13202-front-grapple.png") });
   await step(page, 54);
   // Both members finish the paired tick before Austin enters the sitting face-down pose.
@@ -1841,26 +1847,87 @@ test("real ringside A grabs a standing apron opponent with slot 154 down to the 
   checkRuntime();
 });
 
+async function seedFrontKick(page: Page, separation: number, special = false): Promise<void> {
+  await reset(page);
+  await control(page, 0);
+  await previewElement(page).evaluate((element, settings) => {
+    const { match, refresh, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [rock, austin, taker, kane] = match.wrestlers;
+    Object.assign(rock.body!.position, { x: 0, y: 90, z: -206 });
+    rock.body!.yaw = 0;
+    rock.body!.focus = austin;
+    Object.assign(austin.body!.position, { x: 0, y: 90, z: -206 + settings.separation });
+    austin.body!.yaw = 180;
+    austin.body!.focus = rock;
+    Object.assign(taker.body!.position, { x: -200, y: 90, z: 200 });
+    Object.assign(kane.body!.position, { x: 200, y: 90, z: 200 });
+    for (const w of match.wrestlers) w.body!.commitPose(true);
+    if (settings.special) strikePreview.spirit.startSpecial(rock, true);
+    match.rng.draw = () => 999;
+    refresh();
+  }, { separation, special });
+}
+
+test("a fresh guard catches Rock's weak kick, loops, and hands off to the A pick or timeout escape", async ({ page }, info) => {
+  const checkRuntime = await loadPreview(page);
+  const [rock, austin] = [players(page).nth(0), players(page).nth(1)];
+  const catchKick = async (special = false) => {
+    await seedFrontKick(page, 142, special);
+    await tap(page, "Escape");
+    await expect(motion(rock)).toContainText("animation 13116 / 1");
+    await combatUpdates(page, 6);
+    await expect(motion(rock)).toContainText("animation 13116 / 7");
+    await control(page, 1);
+    await page.keyboard.down("KeyE");
+    let anchor;
+    try {
+      await step(page);
+      await expect(state(austin)).toHaveText("76");
+      await expect(motion(rock)).toContainText("animation 13116 / 8");
+      anchor = await position(austin);
+      await step(page);
+    } finally { await page.keyboard.up("KeyE"); }
+    await assertPair(page, [106, 105], [11889, 11888]);
+    const [caught, catcher] = await Promise.all([position(rock), position(austin)]);
+    expect(catcher).toEqual(anchor);
+    const offset = rotate({ x: -3, y: 0, z: 108 }, catcher.yaw);
+    expect(distance(caught, { x: catcher.x + offset.x, z: catcher.z + offset.z })).toBeLessThanOrEqual(0.1);
+    expect(Math.abs(angleDifference(caught.yaw, catcher.yaw + 191))).toBeLessThanOrEqual(0.1);
+    const frames = await Promise.all([combatPose(page, 0), combatPose(page, 1)]);
+    for (const pose of frames) expect(pose.frame).toBeLessThanOrEqual(1);
+    return frames[1].frame;
+  };
+
+  const frame = await catchKick();
+  await page.screenshot({ path: info.outputPath("kick-catch-105.png") });
+  await combatUpdates(page, 13 - frame);
+  await expect(motion(austin)).toContainText("animation 11888 / 13");
+  await combatUpdates(page, 1 + frame);
+  await expect(motion(austin)).toContainText(`animation 11888 / ${frame}`);
+  const caught = await position(rock);
+  await tap(page, "Enter");
+  await assertPair(page, [101, 100], [15417, 15416]);
+  await expect(motion(austin)).toContainText("animation 15416 / 0");
+  expect(distance(caught, await position(rock))).toBeLessThanOrEqual(1);
+  await page.screenshot({ path: info.outputPath("kick-catch-183.png") });
+
+  for (const [special, limit] of [[false, 90], [true, 30]] as const) {
+    const age = await catchKick(special);
+    await combatUpdates(page, limit - age - 1);
+    await assertPair(page, [106, 105], [11889, 11888]);
+    const catcher = await position(austin);
+    await step(page);
+    await assertPair(page, [100, 101], [15454, 15455]);
+    expect(distance(catcher, await position(austin))).toBeLessThanOrEqual(1.5);
+  }
+  await expect(page.getByText(/Preview paused:/)).toHaveCount(0);
+  checkRuntime();
+});
+
 test("real weak B Front Kick hits at 142 cm and misses at 148 cm with normalized Austin radii", async ({ page }) => {
   const checkRuntime = await loadPreview(page);
   for (const [separation, shouldHit] of [[142, true], [148, false]] as const) {
-    await reset(page);
-    await control(page, 0);
-    await previewElement(page).evaluate((element, d) => {
-      const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
-      const [rock, austin, taker, kane] = match.wrestlers;
-      Object.assign(rock.body!.position, { x: 0, y: 90, z: -206 });
-      rock.body!.yaw = 0;
-      rock.body!.focus = austin;
-      Object.assign(austin.body!.position, { x: 0, y: 90, z: -206 + d });
-      austin.body!.yaw = 180;
-      austin.body!.focus = rock;
-      Object.assign(taker.body!.position, { x: -200, y: 90, z: 200 });
-      Object.assign(kane.body!.position, { x: 200, y: 90, z: 200 });
-      for (const w of match.wrestlers) w.body!.commitPose(true);
-      match.rng.draw = () => 999;
-      refresh();
-    }, separation);
+    await seedFrontKick(page, separation);
     await tap(page, "Escape");
     await expect(motion(players(page).nth(0))).toContainText("animation 13116 / 1");
     let contactFrame: number | null = null;

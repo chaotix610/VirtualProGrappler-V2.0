@@ -8,6 +8,7 @@
 import type { AnimationTiming } from "../../data/combat/types";
 import type { AttackCatalog } from "./attackSelection";
 import type { ClipLibrary } from "./animation";
+import type { RingGeometry } from "./geometry";
 import { Guard } from "./guard";
 import type { GuardOptions } from "./guard";
 import type { Locomotion } from "./locomotion";
@@ -31,6 +32,7 @@ export type ReleaseEnding=Extract<MoveEnding,{kind:"release"}>;
 
 export interface StrikeCombatOptions {
   readonly motion:Locomotion;
+  readonly geometry?:RingGeometry;
   readonly clips:ClipLibrary;
   readonly catalog:AttackCatalog;
   readonly timings:ReadonlyMap<number,AnimationTiming>;
@@ -79,7 +81,7 @@ export class StrikeCombat {
     this.reactions=new Reactions({states,clips:options.clips,condition:options.condition,damage:options.strikeDamage,freshCut:options.freshCut,receiverEnd:options.reactionEnd,gettingUpTaunt:options.gettingUpTaunt,afterUpdate,
       positionalHit:(w,stagger,applyDamage)=>options.motion.queuePositionalHit(w,stagger,applyDamage)});
     this.counters=new StrikeCounters({states,clips:options.clips,catalog:options.catalog,placement:options.placement,damage:options.pairedDamage,
-      receiverEnd:options.receiverEnd,afterUpdate,special:w=>options.condition(w).special,
+      receiverEnd:options.receiverEnd,afterUpdate,special:w=>options.condition(w).special,geometry:options.geometry,
       locationCode:options.locationCode,rebaseActorRoot:options.rebaseActorRoot,continueCarry:options.continueCarry,
       prepareEnd:(move,end,match)=>{
         const pair=move.actor.engagement!;
