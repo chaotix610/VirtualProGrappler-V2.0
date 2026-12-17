@@ -662,7 +662,9 @@ describe("same-take hold and pin entry with gameplay clips", () => {
     { name: "10 Punch", opener: [15520, 15521], hold: [15522, 15523], states: [72, 73], z: 70, yaw: 180, sameTake: true },
     { name: "Sleeper Hold", opener: [14384, 14385], hold: [14386, 14387], states: [72, 73], z: 39, yaw: 0, sameTake: true },
     { name: "Stalling Piledriver", opener: [13975, 13976], hold: [13977, 13978], states: [72, 73], z: 63, yaw: 180, sameTake: true },
-    { name: "Rolling Crutch Pin", opener: [14536, 14537], hold: [14578, 14579], states: [68, 69], z: 39, yaw: 0, sameTake: false },
+    // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D1. Fitted continuations start on the drawn pelvis.
+    { name: "Rolling Crutch Pin", opener: [14536, 14537], hold: [14578, 14579], states: [68, 69], z: 39, yaw: 0, sameTake: true },
+    { name: "Knee Strikes 01", opener: [13333, 13334], hold: [13335, 13336], states: [72, 73], z: 65, yaw: 180, sameTake: true },
   ])("preserves the intended anchor when $name enters its continuation", async ({ opener, hold, states, z, yaw, sameTake }) => {
     const master = [...combatCatalog.masters.values()].find(entry => entry.actorFile === opener[0])!;
     const owner = combatCatalog.wrestlers.find(entry => [...entry.moveset.slots.values()].some(slot => slot?.master === master.id))!;
@@ -687,7 +689,8 @@ describe("same-take hold and pin entry with gameplay clips", () => {
     for (let update = 0; update < 200 && actor.state === 85; update++) match.update();
     expect([actor.state, receiver.state]).toEqual(states);
     expect([body.animation!.clip.file, target.animation!.clip.file]).toEqual(hold);
-    expect(body.yaw).toBeCloseTo(startYaw + clip.endTurn, 6);
+    // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D3. The hold keeps the opener's drawn facing.
+    expect(body.yaw).toBeCloseTo(startYaw, 6);
     if (sameTake) {
       expect(body.pelvis.x).toBeCloseTo(start.x + last.x, 2);
       expect(body.pelvis.z).toBeCloseTo(start.z + last.z, 2);
@@ -699,11 +702,16 @@ describe("same-take hold and pin entry with gameplay clips", () => {
     expect(target.position.x - body.position.x).toBeCloseTo(offset.x, 2);
     expect(target.position.z - body.position.z).toBeCloseTo(offset.z, 2);
     expect(angleDifference(target.yaw, body.yaw + yaw)).toBeCloseTo(0, 2);
+    // CS-D3: no turn at the loop wraps either, for as long as the loop plays.
+    for (let update = 0; update < 2 * body.animation!.clip.length && body.animation!.clip.file === hold[0]; update++) {
+      match.update();
+      if (body.animation!.clip.file === hold[0]) expect(body.yaw).toBeCloseTo(startYaw, 6);
+    }
   });
 });
 
 describe("Milestone 8 — Worked example: Figure 4 Leg Lock (DAMAGE-SYSTEM §9)", () => {
-  it("keeps the standing Reverse Armbar actor root when entering the hold", () => {
+  it("starts the standing Reverse Armbar hold on the opener's drawn pelvis (CS-D1)", () => {
     const owner = combatCatalog.wrestlers.find(w =>
       [...w.moveset.slots.values()].some(slot => slot?.master === 930),
     )!;
@@ -727,8 +735,9 @@ describe("Milestone 8 — Worked example: Figure 4 Leg Lock (DAMAGE-SYSTEM §9)"
     const root = { ...actor.body!.position };
     h.ticks(1);
     expect([actor.state, receiver.state]).toEqual([72, 73]);
-    expect(actor.body!.position).toEqual(root);
-    expect(actor.body!.pelvis.x).toBeCloseTo(root.x + 50);
+    // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D1: the fixture opener draws its pelvis on its root.
+    expect(actor.body!.position).toEqual({ ...root, x: root.x - 50 });
+    expect(actor.body!.pelvis.x).toBeCloseTo(root.x);
   });
 
   it.each([
@@ -1680,5 +1689,26 @@ describe("dive auto-pin entry (DIVES-AND-PINS-SPEC DV-D7)", () => {
       expect([actor.state, receiver.state]).toEqual([reason === "kickOut" ? 49 : 48, 49]);
       expect(h.missingGaps).toEqual([]);
     }
+  });
+});
+
+describe("CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC runtime data", () => {
+  it("CS-D7 kneels at the measured class distances", async () => {
+    const { groundClassPlacement } = await import("../../src/game/combat/matRules");
+    const z = (atHead: boolean, sitting: boolean, faceDown: boolean) =>
+      groundClassPlacement(atHead, { lying: true, sitting, faceDown }).translation.z;
+    expect([z(true, false, false), z(true, false, true), z(false, false, false), z(false, false, true),
+      z(true, true, false), z(true, true, true), z(false, true, false), z(false, true, true)])
+      .toEqual([100, 110, 140, 140, 80, 110, 130, 100]);
+  });
+
+  it("CS-D1 keeps the 23 fitted continuation parents apart from the same-take parents", async () => {
+    const { fittedContinuationParents, sameTakeContinuationParents } = await import("../../src/data/combat/pairedHandoffs");
+    let count = 0;
+    for (const [file, parents] of fittedContinuationParents) for (const parent of parents.keys()) {
+      count++;
+      expect(sameTakeContinuationParents.get(file)?.has(parent) ?? false, `${parent}->${file}`).toBe(false);
+    }
+    expect(count).toBe(23);
   });
 });

@@ -8,6 +8,7 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import animationCatalog from "../../data/animations/animations.json";
+import continuationSeamsPacket from "../../docs/animations/continuation-seams-packet/analysis.json";
 import groundGrapplePacket from "../../docs/animations/ground-grapples-packet/analysis.json";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { animationFileIds, clipDefinition, clipGap, clipLoader, moveFileMappingCount } from "../../src/data/combat/animations";
@@ -18,12 +19,14 @@ describe("normalized combat data", () => {
   it("uses the 80 ground receiver placements from the evidence packet", () => {
     const entries = new Map(animationCatalog.animations.map(clip => [clip.id, clip]));
     expect(groundGrapplePacket.proposed_data).toHaveLength(80);
+    // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D5/CS-D8 replace 33 of these rows.
+    const superseded = new Map(continuationSeamsPacket.proposed_data.catalog_placements.map(row => [row.id, row.placement]));
     for (const proposal of groundGrapplePacket.proposed_data) {
       const clip = entries.get(proposal.catalog_id)!;
       expect(clip.path).toBe(proposal.path);
       expect(animationFileIds.get(proposal.file)).toBe(clip.id);
       const placement = clip.placement!;
-      expect(placement).toEqual(proposal.placement);
+      expect(placement).toEqual(superseded.get(proposal.catalog_id) ?? proposal.placement);
       expect(["likely", "hypothesis"]).toContain(placement.status);
       expect(placement.translation_m[1]).toBe(0);
       expect(placement.yaw_degrees).not.toBe(-180);
@@ -46,7 +49,9 @@ describe("normalized combat data", () => {
     const eyeGouge = availableAttack(bradshaw, 236, combatCatalog)!;
     expect(groundGrappleClips(austin, headPound, combatCatalog)).toEqual([15909, 15910, 15911, 15912]);
     expect(groundGrappleClips(austin, headPound, combatCatalog, { cpu: true })).toBeNull();
-    expect(groundGrappleClips(chyna, bostonCrab, combatCatalog)).toBeNull();
+    // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D8 promotes the feet / face-down class for human play only.
+    expect(groundGrappleClips(chyna, bostonCrab, combatCatalog)).toEqual([16450, 16451, 16452, 16453]);
+    expect(groundGrappleClips(chyna, bostonCrab, combatCatalog, { cpu: true })).toBeNull();
     expect(groundGrappleClips(bradshaw, eyeGouge, combatCatalog)).toEqual([15899, 15900]);
     const mismatched = { ...headPound, master: { ...headPound.master, actorFile: 15975 } };
     expect(groundGrappleClips(austin, mismatched, combatCatalog)).toBeNull();
@@ -142,7 +147,7 @@ describe("normalized combat data", () => {
       [15063, [0, 0, 0.76], 180, [0, 1, 0, 0], "hypothesis"],
       [15090, [0, 0, 1], 180, [0, 1, 0, 0], "hypothesis"],
       [15119, [0, 0, 0.88], 180, [0, 1, 0, 0], "hypothesis"],
-      [15220, [0, 0, 1.42], 180, [0, 1, 0, 0], "hypothesis"],
+      [15220, [0, 0, 0.95], 180, [0, 1, 0, 0], "hypothesis"], // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D2 (was 1.42).
       [15239, [0, 0, 0.94], 180, [0, 1, 0, 0], "hypothesis"],
       [15261, [0, 0, 0.86], 180, [0, 1, 0, 0], "hypothesis"],
       [15289, [0, 0, 1.06], 180, [0, 1, 0, 0], "hypothesis"],
@@ -233,5 +238,17 @@ describe("normalized combat data", () => {
     }
     expect(profiles[0]).toMatchObject({weightLb:275,weightFactor:4,weightClass:0x800});
     expect(profiles.filter(profile=>profile.weightClass===0x1000).map(profile=>profile.id).sort()).toEqual(["andre-the-giant","mark-henry","rikishi","viscera"]);
+  });
+});
+
+describe("CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC catalog rows", () => {
+  it("applies every proposed row, never raw, keyed by id and file", () => {
+    const entries = new Map(animationCatalog.animations.map(clip => [clip.id, clip]));
+    const rows = continuationSeamsPacket.proposed_data.catalog_placements;
+    expect(rows).toHaveLength(47);
+    for (const row of rows) {
+      expect(animationFileIds.get(row.file), String(row.file)).toBe(row.id);
+      expect(entries.get(row.id)?.placement, row.id).toEqual(row.placement);
+    }
   });
 });

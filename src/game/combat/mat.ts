@@ -5,7 +5,7 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import { sameTakeContinuationParents } from "../../data/combat/pairedHandoffs";
+import { fittedContinuationParents, sameTakeContinuationParents } from "../../data/combat/pairedHandoffs";
 import type { ActiveMoveIdentity, MoveRecord } from "../../data/combat/types";
 import { AnimationPlayer } from "./animation";
 import type { AnimationClip, ClipLibrary } from "./animation";
@@ -33,6 +33,7 @@ import {
   shouldTapOut,
 } from "./matRules";
 import type { PinTimerState, RefereeCount, SubmissionTimerState } from "./matRules";
+import { pairedClipComplete, pairedReceiverTransform } from "./pairedMoves";
 import type { PairedMove, PairedMoves, PairPlacement } from "./pairedMoves";
 import { endState } from "./reactionRules";
 import type { EndPosture } from "./reactionRules";
@@ -637,7 +638,7 @@ export class Mat {
     if (end.kind === "pin") {
       const continuation = end.continuation;
       if (continuation) {
-        const placement = this.tryContinuationPlacement(continuation);
+        const placement = this.tryContinuationPlacement(continuation, move.actorClip.file);
         if (!placement) {
           this.reportGap(move.actor, "hold continuation", match);
           return null;
@@ -677,7 +678,7 @@ export class Mat {
       };
     }
 
-    const placement = this.tryContinuationPlacement(end.continuation);
+    const placement = this.tryContinuationPlacement(end.continuation, move.actorClip.file);
     if (!placement) {
       this.reportGap(move.actor, "hold continuation", match);
       return null;
@@ -716,13 +717,18 @@ export class Mat {
     };
   }
 
-  // VPG design: GIANT159-AND-KC-FOLLOWUP-SPEC GP-D6. Start the continuation on the parent's drawn pelvis.
+  // VPG design: GIANT159-AND-KC-FOLLOWUP-SPEC GP-D6.
+  // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D1. Start reviewed edges on the opener's drawn pelvis.
   private continueSameTake(move: PairedMove, continuation: AttackMove): void {
     const actorFile = continuation.master.actorFile;
-    if (!sameTakeContinuationParents.get(actorFile)?.has(move.actorClip.file)) return;
+    const parentFile = move.actorClip.file;
+    if (!sameTakeContinuationParents.get(actorFile)?.has(parentFile)
+        && !fittedContinuationParents.get(actorFile)?.has(parentFile)) return;
     const body = move.actor.body!;
     // The parent's player is still installed and applyEnding has already turned the body.
-    const drawn = rotate(body.animation!.localJoints()[0], body.yaw - move.actorClip.endTurn);
+    // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D3. Keep the opener's drawn facing through the hold.
+    body.yaw -= move.actorClip.endTurn;
+    const drawn = rotate(body.animation!.localJoints()[0], body.yaw);
     const first = rotate(this.options.clips.get(actorFile).frames[0][0], body.yaw);
     body.position.x += drawn.x - first.x;
     body.position.z += drawn.z - first.z;
@@ -1690,6 +1696,35 @@ export class Mat {
     return true;
   }
 
+  // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC §11 Q3.
+  private groundReversalFits(actor: Wrestler, reversal: AttackMove): boolean {
+    const walls = this.options.walls?.filter(wall => wall.location & LOCATION.RING);
+    if (!walls?.length) return true;
+    const { actorFile, receiverFile } = reversal.master;
+    const { position, yaw } = actor.body!;
+    const receiver = pairedReceiverTransform(position, yaw, this.options.placement(receiverFile));
+    const playback = [{ file: actorFile, position, yaw }, { file: receiverFile, ...receiver }];
+    return playback.every(({ file, position, yaw }) => {
+      const player = new AnimationPlayer(this.options.clips.get(file), false, true);
+      const origin = { ...position };
+      const needsCorrection = (): boolean => {
+        const sphere = wallSphere(origin, worldJoints(player, origin, yaw), 0);
+        return walls.some(wall => {
+          const push = wallPush(sphere, wall);
+          return push !== null && (push.x !== 0 || push.z !== 0);
+        });
+      };
+      if (needsCorrection()) return false;
+      do {
+        const delta = rotate(player.advance(), yaw);
+        origin.x += delta.x;
+        origin.z += delta.z;
+        if (needsCorrection()) return false;
+      } while (!pairedClipComplete(player));
+      return true;
+    });
+  }
+
   private executeGroundGrapple(pair: Engagement, active: ActiveGroundGrapple, match: Match): void {
     active.executing = true;
     const choice = chooseGroundGrapple({
@@ -1705,6 +1740,15 @@ export class Mat {
     });
 
     if (pair.reversal.reversed) {
+      // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D6. Fetch the fixed reversal on demand.
+      const { moveset } = active.receiver;
+      const reversal = moveset && availableAttack(moveset, choice.reversalSlot, this.options.catalog);
+      const resources = reversal && this.options.groundMoveResources?.(pair, active.receiver, reversal);
+      if (resources === "loading") return;
+      if (!reversal || resources === "missing") {
+        this.reportGap(active.receiver, "ground reversal", match);
+        return;
+      }
       const startReversal = this.tryPreparePairedMove(
         active.receiver,
         choice.reversalSlot,
@@ -1720,14 +1764,18 @@ export class Mat {
         this.reportGap(active.receiver, "ground reversal", match);
         return;
       }
-      this.clearPairGaps(active.actor, active.receiver);
-      active.finished = true;
-      const updated = startReversal();
-      updated.reversal.reversed = false;
-      updated.reversal.frontPending = false;
-      updated.reversal.swapDone = true;
-      updated.hold.swapped = !updated.hold.swapped;
-      return;
+      if (this.groundReversalFits(active.receiver, reversal)) {
+        this.clearPairGaps(active.actor, active.receiver);
+        active.finished = true;
+        const updated = startReversal();
+        updated.reversal.reversed = false;
+        updated.reversal.frontPending = false;
+        updated.reversal.swapDone = true;
+        updated.hold.swapped = !updated.hold.swapped;
+        return;
+      }
+      // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC §11 Q3. Use the opener with the roll consumed.
+      pair.reversal.reversed = false;
     }
 
     const attack = choice.owner.moveset && availableAttack(choice.owner.moveset, choice.slot, this.options.catalog);
@@ -1819,11 +1867,12 @@ export class Mat {
     const bodies = [pair.actor.body!, pair.receiver.body!] as const;
     const hold = this.pins.get(pair.actor) ?? this.submissions.get(pair.actor);
     const rebase = pair.actor.state === STATE.PIN_ACTOR || hold?.groundOpener;
-    const endpoints = rebase ? bodies.map(body => body.pelvis) : null;
+    // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D4. Standing-origin holds leave for 48/49 on the drawn pelvises too.
+    const endpoints = rebase || plan.kind === "immediate" ? bodies.map(body => body.pelvis) : null;
     if (plan.kind === "immediate") {
       // A stance clip can change the height and shape of the pose even when its
       // horizontal pelvis is continuous. Ease the drawn joints through that change.
-      const easePose = hold?.groundOpener ? bodies.map(body => body.preparePoseStepLimit(20)) : [];
+      const easePose = hold ? bodies.map(body => body.preparePoseStepLimit(20)) : [];
       this.clearPairGaps(pair.actor, pair.receiver);
       markFinished();
       if (afterSubmission) this.options.condition.markAfterSubmission(pair.receiver);
@@ -1946,11 +1995,13 @@ export class Mat {
     return (actorPelvis.x - targetPelvis.x) * forward.x + (actorPelvis.z - targetPelvis.z) * forward.z >= 0;
   }
 
-  private tryContinuationPlacement(continuation: AttackMove): PairPlacement | null {
+  private tryContinuationPlacement(continuation: AttackMove, parentFile?: number): PairPlacement | null {
     try {
       this.options.clips.get(continuation.master.actorFile);
       this.options.clips.get(continuation.master.receiverFile);
-      const placement = this.options.placement(continuation.master.receiverFile);
+      // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D2.
+      const fitted = parentFile === undefined ? null : fittedContinuationParents.get(continuation.master.actorFile)?.get(parentFile);
+      const placement = fitted ?? this.options.placement(continuation.master.receiverFile);
       const { translation, yaw } = placement;
       if (![translation.x, translation.y, translation.z, yaw].every(Number.isFinite)) return null;
       return placement;
@@ -2040,6 +2091,7 @@ export class Mat {
     w.frame = 0;
   }
 
+  // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D3. Loop wraps keep the drawn facing.
   private advanceLoop(w: Wrestler): void {
     const b = w.body!, player = b.animation!;
     this.snapshotMotion(w);
@@ -2047,7 +2099,6 @@ export class Mat {
     b.position.x += delta.x;
     b.position.z += delta.z;
     w.frame = player.frame;
-    if (player.loop && player.frame === 0) b.yaw += player.clip.endTurn;
   }
 
   private advanceOnce(w: Wrestler): boolean {

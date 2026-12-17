@@ -170,7 +170,7 @@ export class StrikePreview {
   private readonly selectedMoves = new WeakMap<Engagement, ActiveMoveIdentity>();
   private readonly loadingMoves=new Set<object>();
   private readonly moveLoads=new WeakMap<Engagement,{slot:number;result:"loading"|FrontClipGap|"lock-up carry playback"|null}>();
-  private readonly groundLoads=new WeakMap<Engagement,{result:"loading"|"missing"|null}>();
+  private readonly groundLoads=new WeakMap<Engagement,{slot:number;result:"loading"|"missing"|null}>();
   private readonly positionalLoads = new Map<number, { status: "loading" | "ready" | "missing" }>();
   private readonly optionLoads = new WeakMap<Engagement, "loading" | "missing" | null>();
   private readonly apronTaunts = new WeakMap<Wrestler, number>();
@@ -689,13 +689,19 @@ export class StrikePreview {
 
   private preflightGroundMove(pair:Engagement,owner:Wrestler,attack:AttackMove):"loading"|"missing"|null {
     this.selectedMoves.set(pair, this.moveIdentity(owner, attack));
+    // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC §11 Q3.
     const current=this.groundLoads.get(pair);
-    if(current)return current.result;
+    if(current?.slot===attack.slot)return current.result;
+    this.clipFailures.delete(pair);
     const files=groundGrappleClips(owner.moveset!,attack,combatCatalog);
     if(!files)return "missing";
-    const request:{result:"loading"|"missing"|null}={result:"loading"};
+    const request:{slot:number;result:"loading"|"missing"|null}={slot:attack.slot,result:"loading"};
     this.groundLoads.set(pair,request);
-    this.stageClips(pair,new Map(files.map(file=>[file,"missing"] as const)),gap=>{request.result=gap;});
+    // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D6.
+    const dependency=owner===pair.receiver && pair.reversal.reversed ? "ground reversal" : "ground move";
+    this.stageClips(pair,new Map(files.map(file=>[file,dependency] as const)),gap=>{
+      request.result=gap ? "missing" : null;
+    },request);
     return "loading";
   }
 
@@ -761,11 +767,11 @@ export class StrikePreview {
     return {...pair.hold,back,turnbuckle};
   }
 
-  private stageClips<Gap extends string>(pair:object,files:ReadonlyMap<number,Gap>,complete:(gap:Gap|null)=>void):void {
-    this.loadingMoves.add(pair);
+  private stageClips<Gap extends string>(pair:object,files:ReadonlyMap<number,Gap>,complete:(gap:Gap|null)=>void,loadingKey=pair):void {
+    this.loadingMoves.add(loadingKey);
     const entries=[...files];
     void Promise.allSettled(entries.map(async ([file])=>this.loadMoveClips([file]))).then(results=>{
-      if (!this.loadingMoves.has(pair)) return;
+      if (!this.loadingMoves.has(loadingKey)) return;
       const failed=results.findIndex(result=>result.status==="rejected");
       const rejected = results[failed];
       if (rejected?.status === "rejected") {
@@ -776,7 +782,7 @@ export class StrikePreview {
         }));
       }
       complete(failed===-1 ? null : entries[failed][1]);
-      this.loadingMoves.delete(pair);
+      this.loadingMoves.delete(loadingKey);
     });
   }
 
