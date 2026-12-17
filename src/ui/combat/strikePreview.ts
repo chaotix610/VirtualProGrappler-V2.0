@@ -274,7 +274,14 @@ export class StrikePreview {
         const gap=this.recovery.pending(w);
         if(gap)this.matGap(w,m,gap);else this.motion.physics(w,m);
       }});
-    this.combat=new StrikeCombat({motion:this.motion,geometry,clips,catalog:combatCatalog,timings:combatCatalog.timings,placement,
+    const reviewedGroundPlacement: PairedMoveOptions["placement"] = file => {
+      const clip=combatCatalog.clip(file);
+      if(clip.path.startsWith("assets/animations/moves/ground/") && clip.placement?.status!=="likely") {
+        throw new Error(`Ground animation file ${file} placement status ${clip.placement?.status ?? "missing"} is not reviewed`);
+      }
+      return placement(file);
+    };
+    this.combat=new StrikeCombat({motion:this.motion,geometry,clips,catalog:combatCatalog,timings:combatCatalog.timings,placement:reviewedGroundPlacement,
       radii,
       condition:timerCondition,injury:w=>this.condition.injury(w),companion:()=>false,
       dazedStrike:(a,t,behind,m)=>this.reversals.dazedStrike(a,t,behind,m),
@@ -329,16 +336,11 @@ export class StrikePreview {
       clips,
       catalog:combatCatalog,
       moves:this.combat.counters.moves,
-      placement:file=>{
-        const clip=combatCatalog.clip(file);
-        if(clip.path.startsWith("assets/animations/moves/ground/") && clip.placement?.status!=="likely") {
-          throw new Error(`Ground animation file ${file} lacks reviewed placement`);
-        }
-        return placement(file);
-      },
+      placement:reviewedGroundPlacement,
       spirit:this.spirit,
       condition:this.condition,
       walls:geometry.walls,
+      floorWalls:geometry.ringside?.walls,
       refereeCount:hooks.refereeCount ?? (()=>this.sandboxRefereeCount),
       onDefeat:hooks.onDefeat,
       pinAllowed:hooks.pinAllowed,

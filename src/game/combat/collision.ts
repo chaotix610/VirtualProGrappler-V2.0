@@ -22,8 +22,8 @@ export function wallSphere(base: Vec3, joints: readonly Vec3[], minimumRadius: n
   };
 }
 
-/** Push a sphere out of one vertical wall, including its finite endpoints. */
-export function wallPush(sphere: WallSphere, wall: Wall): Vec2 | null {
+/** Push a sphere out of a vertical wall. Closed rings can use each face as a plane. */
+export function wallPush(sphere: WallSphere, wall: Wall, span: "segment" | "plane" = "segment"): Vec2 | null {
   const { center: c, radius: r } = sphere;
   if (c.y + r < wall.yMin || c.y - r > wall.yMax) return null;
   const sx = wall.b.x - wall.a.x, sz = wall.b.z - wall.a.z;
@@ -31,7 +31,7 @@ export function wallPush(sphere: WallSphere, wall: Wall): Vec2 | null {
   if (!size2) throw new Error("A wall must have a nonzero horizontal span");
   const t = ((c.x - wall.a.x) * sx + (c.z - wall.a.z) * sz) / size2;
   const signed = (c.x - wall.a.x) * wall.normal.x + (c.z - wall.a.z) * wall.normal.z;
-  if (t >= 0 && t <= 1) {
+  if (span === "plane" || (t >= 0 && t <= 1)) {
     if (signed > r) return null;
     return { x: wall.normal.x * Math.max(0, r - signed), z: wall.normal.z * Math.max(0, r - signed) };
   }

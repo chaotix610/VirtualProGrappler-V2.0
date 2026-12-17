@@ -10,10 +10,10 @@ import { AnimationPlayer } from "./animation";
 import type { AnimationClip, ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
-import { wallPush, wallSphere } from "./collision";
+import { floorWallPush, wallPush, wallSphere } from "./collision";
 import type { CombatCondition } from "./condition";
 import type { Engagement, EngagementKind, MotionUpdate } from "./Engagement";
-import { distance, heading, rotate } from "./geometry";
+import { angleDifference, distance, heading, rotate } from "./geometry";
 import type { Vec2, Vec3, Wall } from "./geometry";
 import { BUTTON } from "./input/buttons";
 import { LOCATION } from "./location";
@@ -22,6 +22,7 @@ import {
   canRopeBreakPin,
   canRopeBreakSubmission,
   chooseGroundGrapple,
+  groundClassPlacement,
   GROUND_GRAPPLE_RANGE,
   HOLD_WRENCH_INTERVAL,
   initialPinTimer,
@@ -188,6 +189,7 @@ export interface MatOptions {
   readonly spirit: CombatSpirit;
   readonly condition: CombatCondition;
   readonly walls?: readonly Wall[];
+  readonly floorWalls?: readonly Wall[];
   readonly ropeBreakEnabled?: () => boolean;
   /** Called only after an eligible receiver hold update passes the rope-break check. */
   readonly refereeCount: (actor: Wrestler, receiver: Wrestler, match: Match, holdOrdinal?: number) => RefereeCount | null;
@@ -241,6 +243,7 @@ interface ActivePin {
   readonly continuation: AttackMove | null;
   readonly parentRecord: MoveRecord | null;
   readonly pinHold: boolean;
+  readonly groundOpener: boolean;
   readonly createdAt: number;
   readonly lastTick: [number, number];
   timer: PinTimerState;
@@ -259,6 +262,7 @@ interface ActiveSubmission {
   readonly actor: Wrestler;
   readonly receiver: Wrestler;
   readonly continuation: AttackMove;
+  readonly groundOpener: boolean;
   readonly createdAt: number;
   readonly lastTick: [number, number];
   timer: SubmissionTimerState;
@@ -286,6 +290,7 @@ interface ActiveGroundGrapple {
   readonly specialAtGrab: boolean;
   readonly lastTick: [number, number];
   readonly complete: [boolean, boolean];
+  kneelStart: { readonly position: Vec2; readonly yaw: number } | null;
   stealRequested: boolean;
   executing: boolean;
   finished: boolean;
@@ -595,6 +600,11 @@ export class Mat {
   prepareHold(move: PairedMove, end: HoldEnding, match: Match): (() => void) | null {
     const pair = move.actor.engagement;
     if (!pair) throw new Error("Hold transition requires an active engagement");
+    const slot = move.move.slot;
+    const groundOpener = (slot >= 155 && slot <= 158) || (slot >= 236 && slot <= 251);
+    // PairedMoves applies the outgoing end turn before invoking the commit.
+    // Sample the opener pelvis under its playback yaw.
+    const rebase = groundOpener ? { ...move.actor.body!.pelvis } : undefined;
     if (end.kind === "pin") {
       if (end.continuation) {
         const placement = this.tryContinuationPlacement(end.continuation);
@@ -620,6 +630,7 @@ export class Mat {
             match,
             pair,
             true,
+            rebase,
           );
         };
       }
@@ -660,6 +671,7 @@ export class Mat {
           match,
           pair,
           true,
+          rebase,
         );
       };
     }
@@ -667,7 +679,7 @@ export class Mat {
     return () => {
       this.clearPairGaps(move.actor, move.receiver);
       this.options.onNextSlot?.(end.continuation.slot);
-      this.commitSubmission(move.owner, move.actor, move.receiver, end.continuation, placement, match, pair, true);
+      this.commitSubmission(move.owner, move.actor, move.receiver, end.continuation, placement, match, pair, true, rebase);
     };
   }
 
@@ -829,6 +841,7 @@ export class Mat {
       specialAtGrab,
       lastTick: [-1, target.ranThisUpdate ? match.tick : -1],
       complete: [false, false],
+      kneelStart: null,
       stealRequested,
       executing: false,
       finished: false,
@@ -897,8 +910,9 @@ export class Mat {
     match: Match,
     existing: Engagement | undefined,
     createdThisTick: boolean,
+    rebase?: Vec2,
   ): Engagement {
-    if (plan.placement) this.alignPair(actor, receiver, plan.placement, plan.anchorReceiver);
+    if (!rebase && plan.placement) this.alignPair(actor, receiver, plan.placement, plan.anchorReceiver);
     const pinnerCond = this.options.condition.snapshot(actor);
     const pinnedCond = this.options.condition.snapshot(receiver);
     const avgDamage30s = this.options.condition.damageLog(receiver, match.tick).average;
@@ -924,6 +938,7 @@ export class Mat {
       continuation,
       parentRecord,
       pinHold,
+      groundOpener: rebase !== undefined,
       createdAt: tickGuard,
       lastTick: [tickGuard, tickGuard],
       timer: {
@@ -952,6 +967,7 @@ export class Mat {
     pair.move = null;
     if (actorWasSame) this.enterPin(actor, actorState);
     if (receiverWasSame) this.enterPin(receiver, receiverState);
+    if (rebase && plan.placement) this.alignRebasedHold(actor, receiver, plan.placement, rebase);
     return pair;
   }
 
@@ -964,8 +980,9 @@ export class Mat {
     match: Match,
     existing: Engagement | undefined,
     createdThisTick: boolean,
+    rebase?: Vec2,
   ): Engagement {
-    this.alignReceiver(actor, receiver, placement);
+    if (!rebase) this.alignReceiver(actor, receiver, placement);
     const attCond = this.options.condition.snapshot(actor);
     const defCond = this.options.condition.snapshot(receiver);
     const initial = initialSubmissionEscapeTimer({
@@ -980,6 +997,7 @@ export class Mat {
       actor,
       receiver,
       continuation,
+      groundOpener: rebase !== undefined,
       createdAt: tickGuard,
       lastTick: [tickGuard, tickGuard],
       timer: {
@@ -1003,7 +1021,15 @@ export class Mat {
     pair.move = null;
     if (actorWasSame) this.enterSubmission(actor);
     if (receiverWasSame) this.enterSubmission(receiver);
+    if (rebase) this.alignRebasedHold(actor, receiver, placement, rebase);
     return pair;
+  }
+
+  private alignRebasedHold(actor: Wrestler, receiver: Wrestler, placement: PairPlacement, endpoint: Vec2): void {
+    actor.body!.rebasePelvis(endpoint);
+    this.alignReceiver(actor, receiver, placement);
+    actor.body!.commitPose(true);
+    receiver.body!.commitPose(true);
   }
 
   private enterPin(w: Wrestler, id: number): void {
@@ -1026,6 +1052,9 @@ export class Mat {
     const active = this.grounds.get(w);
     if (!active || !w.body) throw new Error("Enter states 70/71 through Mat.requestGroundGrapple");
     this.play(w, w === active.actor ? active.setup.actor : active.setup.receiver);
+    if (w === active.actor && active.setup.actor.file === 12168) {
+      active.kneelStart = { position: { ...w.body.position }, yaw: w.body.yaw };
+    }
     w.body.commitPose(true);
   }
 
@@ -1331,8 +1360,9 @@ export class Mat {
       active.complete[index] = true;
     } else if (!active.complete[index]) {
       if (this.advanceOnce(w)) active.complete[index] = true;
+      if (index === 0 && active.kneelStart) this.alignKneel(active, active.kneelStart);
     } else this.snapshotMotion(w);
-    this.options.afterUpdate?.(w, match, "shared");
+    this.options.afterUpdate?.(w, match, active.kneelStart ? "sides" : "shared");
 
     // The receiver's pose may loop, but their final reversal input still
     // belongs to the kneeling window before the move is selected.
@@ -1340,6 +1370,31 @@ export class Mat {
       if (!(active.actor.pad.down & BUTTON.C_LEFT)) this.executeGroundGrapple(pair, active, match);
       else if (active.dragPlan && active.dragPlanTick === match.tick && !active.dragRearm) {
         this.tryBeginDrag(active, active.dragPlan, match);
+      }
+    }
+  }
+
+  private alignKneel(active: ActiveGroundGrapple, start: NonNullable<ActiveGroundGrapple["kneelStart"]>): void {
+    const actor = active.actor.body!, receiver = active.receiver.body!;
+    const placement = groundClassPlacement(active.atHead, active.postureAtGrab);
+    const yaw = receiver.yaw - placement.yaw;
+    const offset = rotate(placement.translation, yaw);
+    const progress = actor.animation!.frame / actor.animation!.clip.length;
+    actor.position.x = start.position.x + (receiver.position.x - offset.x - start.position.x) * progress;
+    actor.position.z = start.position.z + (receiver.position.z - offset.z - start.position.z) * progress;
+    actor.yaw = start.yaw + angleDifference(yaw, start.yaw) * progress;
+
+    // Keep the receiver anchored while the actor moves into the kneel.
+    const floor = actor.loc.bits === LOCATION.FLOOR;
+    const walls = floor ? this.options.floorWalls : this.options.walls;
+    for (const wall of walls ?? []) {
+      if (!(wall.location & actor.loc.bits)) continue;
+      const sphere = wallSphere(actor.position, actor.joints, 0);
+      const travel = { x: actor.position.x - actor.previousPosition.x, z: actor.position.z - actor.previousPosition.z };
+      const push = floor ? floorWallPush(sphere, wall, travel) : wallPush(sphere, wall, "plane");
+      if (push) {
+        actor.position.x += push.x;
+        actor.position.z += push.z;
       }
     }
   }
@@ -1659,7 +1714,14 @@ export class Mat {
       this.reportGap(pair.receiver, releaseGap(reason), match);
       return false;
     }
+    const bodies = [pair.actor.body!, pair.receiver.body!] as const;
+    const hold = this.pins.get(pair.actor) ?? this.submissions.get(pair.actor);
+    const rebase = pair.actor.state === STATE.PIN_ACTOR || hold?.groundOpener;
+    const endpoints = rebase ? bodies.map(body => body.pelvis) : null;
     if (plan.kind === "immediate") {
+      // A stance clip can change the height and shape of the pose even when its
+      // horizontal pelvis is continuous. Ease the drawn joints through that change.
+      const easePose = hold?.groundOpener ? bodies.map(body => body.preparePoseStepLimit(20)) : [];
       this.clearPairGaps(pair.actor, pair.receiver);
       markFinished();
       if (afterSubmission) this.options.condition.markAfterSubmission(pair.receiver);
@@ -1669,6 +1731,8 @@ export class Mat {
         this.options.synthesizeLying?.(pair.receiver);
       }
       match.release(pair, plan.actorState, plan.receiverState);
+      if (endpoints) this.rebaseReleasedPair(pair, endpoints);
+      easePose.forEach(start => start());
       return true;
     }
     if (plan.actor.loop || plan.receiver.loop || !this.canPlayPair(plan.actor.file, plan.receiver.file, plan.placement)) {
@@ -1684,10 +1748,8 @@ export class Mat {
     if (plan.placement) this.alignPair(pair.actor, pair.receiver, plan.placement, plan.anchorReceiver);
     this.play(pair.actor, plan.actor);
     this.play(pair.receiver, plan.receiver);
-    if (plan.placement) {
-      pair.actor.body!.commitPose(true);
-      pair.receiver.body!.commitPose(true);
-    }
+    if (endpoints) this.rebaseReleasedPair(pair, endpoints);
+    else if (plan.placement) bodies.forEach(body => body.commitPose(true));
     match.setState(pair.actor, pair.actor.state, 2);
     match.setState(pair.receiver, pair.receiver.state, 2);
     return true;
@@ -1711,9 +1773,10 @@ export class Mat {
     // paired turn before entering recovery so neither can skip state 49.
     if (release.complete[0] && release.complete[1] && release.lastTick.every(tick => tick === match.tick)) {
       markFinished();
-      const bodies = pair.actor.state === STATE.PIN_ACTOR ? [pair.actor.body!, pair.receiver.body!] : [];
+      const hold = this.pins.get(pair.actor) ?? this.submissions.get(pair.actor);
+      const rebase = pair.actor.state === STATE.PIN_ACTOR || hold?.groundOpener;
       // docs/animations/pin-kickout-turn-packet.md §5: use the last committed pose because the final advance's root motion is never drawn.
-      const endpoints = bodies.map(body => body.pose.length === 0 ? body.pelvis : body.pose[0]);
+      const endpoints = rebase ? [pair.actor.body!, pair.receiver.body!].map(body => body.pose[0] ?? body.pelvis) : null;
       this.applyEnding(pair.actor);
       this.applyEnding(pair.receiver);
       const actorState = release.plan.actorState ?? endState(pair.actor.body!.animation!.clip.endCode);
@@ -1722,13 +1785,17 @@ export class Mat {
       normalizeUnpairedPosture(pair.actor, actorState);
       normalizeUnpairedPosture(pair.receiver, receiverState);
       match.release(pair, actorState, receiverState);
-      bodies.forEach((body, index) => {
-        body.rebasePelvis(endpoints[index]);
-        body.previousPosition = { ...body.position };
-        body.previousYaw = body.yaw;
-        body.commitPose(true);
-      });
+      if (endpoints) this.rebaseReleasedPair(pair, endpoints);
     }
+  }
+
+  private rebaseReleasedPair(pair: Engagement, endpoints: readonly Vec2[]): void {
+    [pair.actor.body!, pair.receiver.body!].forEach((body, index) => {
+      body.rebasePelvis(endpoints[index]);
+      body.previousPosition = { ...body.position };
+      body.previousYaw = body.yaw;
+      body.commitPose(true);
+    });
   }
 
   private recordDefeat(

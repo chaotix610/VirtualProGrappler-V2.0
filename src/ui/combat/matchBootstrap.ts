@@ -616,7 +616,7 @@ export function buildHostCapabilityCertificate(
 
   const certifyGroundAttack = (attack: AttackMove): boolean => {
     if (attack.record.flags & 0x1800) return false;
-    const files = groundGrappleClips(actor.moveset, attack, combatCatalog);
+    const files = groundGrappleClips(actor.moveset, attack, combatCatalog, { cpu: true });
     if (!files) return false;
     const actDef = clipDefinition(attack.master.actorFile);
     const recDef = clipDefinition(attack.master.receiverFile);
@@ -639,7 +639,7 @@ export function buildHostCapabilityCertificate(
         && clipDefinition(end.continuation.master.receiverFile).placement?.status === "likely";
     }
     if (end.kind === "hold") {
-      // M10-04: reject reviewed openers whose hold continuation is unreviewed (e.g. Head Pound).
+      // M10-04 and GG-D6: a CPU hold also needs its continuation certified.
       const reviewedCont = files.includes(end.continuation.master.actorFile)
         && files.includes(end.continuation.master.receiverFile)
         && clipDefinition(end.continuation.master.receiverFile).placement?.status === "likely";
