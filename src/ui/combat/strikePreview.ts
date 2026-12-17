@@ -57,6 +57,7 @@ import { DIVE_REACTION, lyingDiveReaction } from "@/data/combat/diveOutcomes";
 import type { MatRollPlan } from "@/data/combat/matRoll";
 import type { ActiveMoveIdentity } from "@/data/combat/types";
 import { movementData, ringGeometry } from "@/data/combat/movement";
+import { giantReversalActorRootRebaseFiles } from "@/data/combat/pairedHandoffs";
 import { strengthFinishes } from "@/data/combat/testOfStrength";
 import { CARRIES, CARRY_TIMEOUT_UPDATES } from "@/data/combat/carries";
 
@@ -331,7 +332,9 @@ export class StrikePreview {
       },
       // UNVERIFIED: elevated-corner-whip-packet.md §6 PK-D7. 15602/15616 end standing at mat height (y = 0.85 m).
       locationCode:clip=>elevatedCornerActorLocationOverrides.get(clip.file) ?? clip.locationCode ?? 0,
-      rebaseActorRoot:actorFile=>elevatedCornerDefenderRootRebaseFiles.has(actorFile)});
+      // VPG design: GIANT159-AND-KC-FOLLOWUP-SPEC GP-D2/GP-D3.
+      rebaseActorRoot:actorFile=>elevatedCornerDefenderRootRebaseFiles.has(actorFile)
+        || giantReversalActorRootRebaseFiles.has(actorFile)});
     this.mat=new Mat({
       states:this.motion.states,
       clips,

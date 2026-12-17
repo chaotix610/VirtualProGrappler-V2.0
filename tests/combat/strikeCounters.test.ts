@@ -5,11 +5,16 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { clipDefinition } from "../../src/data/combat/animations";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { ringGeometry } from "../../src/data/combat/movement";
+import { loadStrikeClips, type StrikeClipLibrary } from "../../src/data/combat/strikeClips";
 import { VirtualPad } from "../../src/game/VirtualController";
+import { StrikePreview } from "../../src/ui/combat/strikePreview";
+import { bytes } from "./matchDevHarness";
 import { AnimationPlayer } from "../../src/game/combat/animation";
+import type { Wrestler } from "../../src/game/combat/Wrestler";
 import type { AnimationClip, ClipLibrary } from "../../src/game/combat/animation";
 import { BODY_RADIUS } from "../../src/game/combat/collision";
 import { angleDifference, distance, rotate } from "../../src/game/combat/geometry";
@@ -178,5 +183,61 @@ describe("kick-catch clips and follow-ups",()=>{
     expect(catcher.body!.position.z).toBeLessThan(maxZ-20);
     expect(kicker.body!.position.x-catcher.body!.position.x).toBeCloseTo(offset.x,2);
     expect(kicker.body!.position.z-catcher.body!.position.z).toBeCloseTo(offset.z,2);
+  });
+});
+
+describe("slot 183 handoff placement", () => {
+  const cast = combatCatalog.wrestlers.slice(0, 2);
+  let clips: StrikeClipLibrary;
+  beforeAll(async () => {
+    clips = await loadStrikeClips(cast.map(wrestler => wrestler.moveset), combatCatalog, bytes);
+    await clips.load([13331, 13332]);
+  });
+
+  function matchSetup() {
+    const pads = [new VirtualPad(), new VirtualPad()];
+    const preview = new StrikePreview(clips, () => Array(19).fill(30), file => clipDefinition(file).placement!, clips.load);
+    const match = new Match({ seed: 42n, states: preview.motion.states, animation: preview.motion });
+    const [rock, austin] = cast.map((wrestler, index) => match.addWrestler({
+      ...wrestler, state: 1, source: pads[index], regions: preview.regions,
+      body: { position: { x: 0, y: 90, z: index * 100 }, yaw: 35, speed: 2, movementStyle: 0 },
+    }));
+    preview.motion.initializeFocus(match);
+    return { preview, match, rock, austin, austinPad: pads[1] };
+  }
+
+  function expectReceiverPlacement(austin: Wrestler, rock: Wrestler,
+    translation: { x: number; y: number; z: number }, yaw: number) {
+    const actor = austin.body!, receiver = rock.body!;
+    const offset = rotate(translation, actor.yaw);
+    expect(receiver.position.x - actor.position.x).toBeCloseTo(offset.x, 2);
+    expect(receiver.position.y - actor.position.y).toBeCloseTo(offset.y, 2);
+    expect(receiver.position.z - actor.position.z).toBeCloseTo(offset.z, 2);
+    expect(angleDifference(receiver.yaw, actor.yaw + yaw)).toBeCloseTo(0, 2);
+    expect([actor.animation!.clip.file, receiver.animation!.clip.file]).toEqual([15416, 15417]);
+  }
+
+  it("links Austin's 2061 to 183 after turning the actor by the source end turn", () => {
+    const { preview, match, rock, austin } = matchSetup();
+    const yaw = austin.body!.yaw;
+    const pair = preview.combat.counters.moves.start(austin, 46, austin, rock, match, 85, 86, undefined, "move");
+    const source = pair.move!;
+    expect(source.move.record.id).toBe(2061);
+    expect([source.actorClip.file, source.receiverClip.file]).toEqual([13331, 13332]);
+    for (let update = 0; update < 40 && pair.move === source; update++) match.update();
+    expect(pair.move?.move.slot).toBe(183);
+    expect(austin.body!.yaw - yaw).toBeCloseTo(-20.7, 1);
+    expectReceiverPlacement(austin, rock, { x: 24, y: 0, z: 74 }, -159.5);
+  });
+
+  it("uses the catalog placement when the kick-catch loop goes into 183", () => {
+    const { preview, match, rock, austin, austinPad } = matchSetup();
+    preview.combat.counters.counter(rock, austin, { kind: "catch", actorState: 105, receiverState: 106, immediateSlot: null }, match);
+    expect([austin.state, rock.state]).toEqual([105, 106]);
+    austinPad.setInput("a", true);
+    austinPad.setInput("a", false);
+    match.update();
+    expect(austin.engagement?.move?.move.slot).toBe(183);
+    expectReceiverPlacement(austin, rock, { x: -3, y: 0, z: 108 }, 191);
   });
 });

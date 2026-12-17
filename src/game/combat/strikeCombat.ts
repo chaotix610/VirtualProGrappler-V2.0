@@ -5,6 +5,7 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
+import { counterLinkPlacements } from "../../data/combat/pairedHandoffs";
 import type { AnimationTiming } from "../../data/combat/types";
 import type { AttackCatalog } from "./attackSelection";
 import type { ClipLibrary } from "./animation";
@@ -91,7 +92,12 @@ export class StrikeCombat {
           return ()=>match.release(pair,end.actorState,end.receiverState);
         }
         if(end.kind==="strike")return this.strikes.prepareLinked(move.actor,move.owner,move.receiver,pair,match,end.state,end.slot,end.receiverState);
-        if(end.kind==="counter")return this.counters.moves.prepare(move.owner,end.slot,move.actor,move.receiver,match,100,101,pair);
+        if(end.kind==="counter") {
+          // VPG design: GIANT159-AND-KC-FOLLOWUP-SPEC GP-D7. Catch-pose records place the linked receiver per record.
+          const link=counterLinkPlacements.get(move.move.record.id);
+          return this.counters.moves.prepare(move.owner,end.slot,move.actor,move.receiver,match,100,101,pair,"counter",
+            null,undefined,link?.slot===end.slot ? link.placement : undefined);
+        }
         if(end.kind==="hold" || end.kind==="pin")return options.prepareHold(move,end,match);
         return options.prepareOtherLink(move,end,match);
       }});

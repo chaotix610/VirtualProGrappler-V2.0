@@ -5,6 +5,7 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
+import { sameTakeContinuationParents } from "../../data/combat/pairedHandoffs";
 import type { ActiveMoveIdentity, MoveRecord } from "../../data/combat/types";
 import { AnimationPlayer } from "./animation";
 import type { AnimationClip, ClipLibrary } from "./animation";
@@ -634,25 +635,27 @@ export class Mat {
     // Sample the opener pelvis under its playback yaw.
     const rebase = groundOpener ? { ...move.actor.body!.pelvis } : undefined;
     if (end.kind === "pin") {
-      if (end.continuation) {
-        const placement = this.tryContinuationPlacement(end.continuation);
+      const continuation = end.continuation;
+      if (continuation) {
+        const placement = this.tryContinuationPlacement(continuation);
         if (!placement) {
           this.reportGap(move.actor, "hold continuation", match);
           return null;
         }
         return () => {
+          this.continueSameTake(move, continuation);
           this.clearPairGaps(move.actor, move.receiver);
-          this.options.onNextSlot?.(end.continuation!.slot);
+          this.options.onNextSlot?.(continuation.slot);
           this.commitPin(
             move.owner,
             move.actor,
             move.receiver,
             {
-              actor: { file: end.continuation!.master.actorFile, loop: true, rootMotion: false },
-              receiver: { file: end.continuation!.master.receiverFile, loop: true, rootMotion: false },
+              actor: { file: continuation.master.actorFile, loop: true, rootMotion: false },
+              receiver: { file: continuation.master.receiverFile, loop: true, rootMotion: false },
               placement,
             },
-            end.continuation!,
+            continuation,
             move.move.record,
             false,
             match,
@@ -682,6 +685,7 @@ export class Mat {
 
     if (end.actorState === STATE.PIN_HOLD_ACTOR) {
       return () => {
+        this.continueSameTake(move, end.continuation);
         this.clearPairGaps(move.actor, move.receiver);
         this.options.onNextSlot?.(end.continuation.slot);
         this.commitPin(
@@ -705,10 +709,24 @@ export class Mat {
     }
 
     return () => {
+      this.continueSameTake(move, end.continuation);
       this.clearPairGaps(move.actor, move.receiver);
       this.options.onNextSlot?.(end.continuation.slot);
       this.commitSubmission(move.owner, move.actor, move.receiver, end.continuation, placement, match, pair, true, rebase);
     };
+  }
+
+  // VPG design: GIANT159-AND-KC-FOLLOWUP-SPEC GP-D6. Start the continuation on the parent's drawn pelvis.
+  private continueSameTake(move: PairedMove, continuation: AttackMove): void {
+    const actorFile = continuation.master.actorFile;
+    if (!sameTakeContinuationParents.get(actorFile)?.has(move.actorClip.file)) return;
+    const body = move.actor.body!;
+    // The parent's player is still installed and applyEnding has already turned the body.
+    const drawn = rotate(body.animation!.localJoints()[0], body.yaw - move.actorClip.endTurn);
+    const first = rotate(this.options.clips.get(actorFile).frames[0][0], body.yaw);
+    body.position.x += drawn.x - first.x;
+    body.position.z += drawn.z - first.z;
+    body.previousPosition = { ...body.position };
   }
 
   /** Direct pin entry (68/69) for manual covers or explicit continuation tests. */

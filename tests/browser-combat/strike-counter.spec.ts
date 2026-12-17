@@ -231,6 +231,44 @@ async function knockAustinDown(page: Page): Promise<void> {
   await assertPair(page, [48, 49], [12519, 12877]);
 }
 
+test("giant fallback 159 plays", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await page.getByLabel("Match input mode").selectOption("two");
+  await expect(players(page)).toHaveCount(2);
+  await page.getByRole("combobox", { name: "P2 control", exact: true }).selectOption("idle");
+  await page.getByLabel("P2 model").selectOption("assets/characters/models/andre_the_giant.glb");
+  await expect(page.getByText("P2 hit radii · Andre The Giant · normalized 0.01 m/unit")).toBeVisible();
+
+  // The sandbox model selector only changes rendering. Use the roster profiles for the move pick.
+  await previewElement(page).evaluate(async element => {
+    const module = "/src/data/combat/singlesRoster.ts";
+    const { singlesRosterRecord } = await import(/* @vite-ignore */ module);
+    const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    for (const [index, id] of ["steve-austin", "andre-the-giant"].entries()) {
+      const { profile, moveset } = singlesRosterRecord(id);
+      Object.assign(match.wrestlers[index], { profile, moveset });
+    }
+    refresh();
+  });
+  await expect(players(page).nth(0)).toContainText("STEVE AUSTIN");
+  await expect(players(page).nth(1)).toContainText("ANDRE THE GIANT");
+  await walk(page, "ArrowRight", 17);
+  await walk(page, "Enter", 8);
+  await stepUntil(page, players(page).nth(0), 81, 40);
+  await assertPair(page, [81, 82], [11905, 11906], 0);
+  await combatUpdates(page, 6);
+  await page.keyboard.down("ArrowUp");
+  try { await tap(page, "Enter"); }
+  finally { await page.keyboard.up("ArrowUp"); }
+  await step(page);
+  await assertPair(page, [85, 86], [17158, 17159]);
+  expect((await combatPose(page, 0)).slot).toBe(159);
+  await combatUpdates(page, 141);
+  expect((await cornerPair(page)).engagements).toBe(0);
+  await expect(page.getByText(/Preview paused|Match interrupted/)).toHaveCount(0);
+  checkRuntime();
+});
+
 async function approachDownedAustin(page: Page): Promise<void> {
   await knockAustinDown(page);
   await step(page);

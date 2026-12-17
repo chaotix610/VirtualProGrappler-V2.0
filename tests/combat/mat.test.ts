@@ -657,6 +657,51 @@ describe("ground-grapple pose continuity with gameplay clips", () => {
   });
 });
 
+describe("same-take hold and pin entry with gameplay clips", () => {
+  it.each([
+    { name: "10 Punch", opener: [15520, 15521], hold: [15522, 15523], states: [72, 73], z: 70, yaw: 180, sameTake: true },
+    { name: "Sleeper Hold", opener: [14384, 14385], hold: [14386, 14387], states: [72, 73], z: 39, yaw: 0, sameTake: true },
+    { name: "Stalling Piledriver", opener: [13975, 13976], hold: [13977, 13978], states: [72, 73], z: 63, yaw: 180, sameTake: true },
+    { name: "Rolling Crutch Pin", opener: [14536, 14537], hold: [14578, 14579], states: [68, 69], z: 39, yaw: 0, sameTake: false },
+  ])("preserves the intended anchor when $name enters its continuation", async ({ opener, hold, states, z, yaw, sameTake }) => {
+    const master = [...combatCatalog.masters.values()].find(entry => entry.actorFile === opener[0])!;
+    const owner = combatCatalog.wrestlers.find(entry => [...entry.moveset.slots.values()].some(slot => slot?.master === master.id))!;
+    const slot = [...owner.moveset.slots.values()].find(entry => entry?.master === master.id)!.slot;
+    const clips = await loadStrikeClips([owner.moveset], combatCatalog, bytes);
+    await clips.load([...opener, ...hold]);
+    const preview = new StrikePreview(clips, () => Array(19).fill(30), file => clipDefinition(file).placement!, clips.load);
+    preview.sandboxRefereeCount = 0;
+    const match = new Match({ seed: 42n, states: preview.motion.states, animation: preview.motion });
+    const [actor, receiver] = [owner, owner].map((entry, index) => match.addWrestler({
+      ...entry, state: 1, source: new VirtualPad(), regions: preview.regions,
+      body: { position: { x: 0, y: 90, z: 55 + index * 74 }, yaw: 35, speed: 2, movementStyle: 0 },
+    }));
+    preview.motion.initializeFocus(match);
+    const pair = preview.combat.counters.moves.start(actor, slot, actor, receiver, match, 85, 86, undefined, "move");
+    const body = actor.body!, target = receiver.body!, start = { ...body.position }, startYaw = body.yaw;
+    const clip = pair.move!.actorClip;
+    expect([clip.file, pair.move!.receiverClip.file]).toEqual(opener);
+    const first = rotate(clip.frames[0][0], startYaw);
+    const last = rotate(clip.frames[Math.min(clip.playedHalfFrames, clip.length - 1)][0], startYaw);
+
+    for (let update = 0; update < 200 && actor.state === 85; update++) match.update();
+    expect([actor.state, receiver.state]).toEqual(states);
+    expect([body.animation!.clip.file, target.animation!.clip.file]).toEqual(hold);
+    expect(body.yaw).toBeCloseTo(startYaw + clip.endTurn, 6);
+    if (sameTake) {
+      expect(body.pelvis.x).toBeCloseTo(start.x + last.x, 2);
+      expect(body.pelvis.z).toBeCloseTo(start.z + last.z, 2);
+    } else {
+      expect(body.position.x).toBeCloseTo(start.x + last.x - first.x, 2);
+      expect(body.position.z).toBeCloseTo(start.z + last.z - first.z, 2);
+    }
+    const offset = rotate({ x: 0, y: 0, z }, body.yaw);
+    expect(target.position.x - body.position.x).toBeCloseTo(offset.x, 2);
+    expect(target.position.z - body.position.z).toBeCloseTo(offset.z, 2);
+    expect(angleDifference(target.yaw, body.yaw + yaw)).toBeCloseTo(0, 2);
+  });
+});
+
 describe("Milestone 8 — Worked example: Figure 4 Leg Lock (DAMAGE-SYSTEM §9)", () => {
   it("keeps the standing Reverse Armbar actor root when entering the hold", () => {
     const owner = combatCatalog.wrestlers.find(w =>

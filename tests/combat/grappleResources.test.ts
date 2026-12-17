@@ -59,19 +59,15 @@ describe("ordinary grapple resource audit",()=>{
   it("reports every gap for the first four roster profiles without guessing",()=>{
     expect(audit).toHaveLength(365);
     const count=(status:GrappleResource["status"])=>rows(row=>row.status===status).length;
-    expect([count("ready"),count("blocked"),count("empty"),count("no animation")]).toEqual([255,9,79,22]);
+    expect([count("ready"),count("blocked"),count("empty"),count("no animation")]).toEqual([263,1,79,22]);
     // No in-scope file lacks a verified GLB identity or gameplay timing.
     expect(rows(row=>row.gaps.some(gap=>gap.endsWith("identity") || gap.endsWith("timing")))).toEqual([]);
     for(const row of rows(row=>row.status==="ready" || row.status==="blocked")) {
       expect(clipGap(row.actorFile!)).toBeNull();
       if(row.receiverFile!==null)expect(clipGap(row.receiverFile)).toBeNull();
     }
-    // The two front giant substitutions still lack reviewed placements.
     const unplaced=rows(row=>row.gaps.includes("receiver placement"));
-    expect(new Set(unplaced.map(row=>row.slot))).toEqual(new Set([159,160]));
-    expect(unplaced).toHaveLength(8);
-    expect(new Set(unplaced.map(row=>row.receiverFile))).toEqual(new Set([17159,17161]));
-    for(const row of unplaced)expect(row.gaps).toEqual(["receiver placement"]);
+    expect(unplaced).toEqual([]);
     // Undertaker's Rope Drop Clothesline is a carry: its allocated continuation never plays.
     const carry=rows(row=>row.gaps.includes("continuation rule"));
     expect(carry.map(key)).toEqual(["undertaker:35"]);
