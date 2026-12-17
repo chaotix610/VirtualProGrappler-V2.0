@@ -1,6 +1,6 @@
 # Kick-catch spec (`105/106` clips and the `100/101` follow-up handoff)
 
-**Status: awaiting approval, 2026-12-16.** Evidence:
+**Status: approved and integrated, 2026-12-16 (`KC-D1..KC-D10` with `KC-D4(a)` and `KC-D2(a)`, plus `record 856` → `slot 81` preload fix; merged `7e44efc8`, [decision log §51](IMPLEMENTATION-DECISIONS.md#51-item-3-batch-2-combat-slices-integrated-dazed-counters-505153--104-state-153-roll-away-stage-a-and-kick-catch-clips-105106--100101--2026-12-16)).** Evidence:
 [kick-catch packet](../animations/kick-catch-packet.md) (headless Blender
 5.0.1, `analysis.json`, six contact sheets, reproducible with
 `docs/animations/kick-catch-packet/scripts/run_all.sh`).

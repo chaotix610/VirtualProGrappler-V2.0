@@ -1,6 +1,6 @@
 # Dazed counters (50/51/53) and the state-104 roll-away dodge spec
 
-**Status: proposed, 2026-12-16 — DC-D1..D10 await user approval. Nothing is applied.** Evidence:
+**Status: approved and integrated, 2026-12-16 (`DC-D1..DC-D10`; merged `74911b24`, [decision log §51](IMPLEMENTATION-DECISIONS.md#51-item-3-batch-2-combat-slices-integrated-dazed-counters-505153--104-state-153-roll-away-stage-a-and-kick-catch-clips-105106--100101--2026-12-16)).** Evidence:
 [dazed-counter packet](../animations/dazed-counter-packet.md) (headless Blender 5.0.1, the 5,789-GLB scan,
 `analysis.json`, five contact sheets). Section numbers below (§n) refer to that packet.
 

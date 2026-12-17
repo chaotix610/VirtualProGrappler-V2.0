@@ -19,8 +19,11 @@ validation and how to resume.
 
 **Package H Increment 2, 2026-11-27.** The front Irish whip, role swap,
 first-rope counter and corner counters 25/26 are implemented. The slot-219
-counter uses the reviewed kind-1 apron pair. Carry playback remains an
-explicit gap.
+counter uses the reviewed kind-1 apron pair. Carry playback (`89/90`) and
+Batch-2 reversal updates (`dazedCounter` `50/51/53` / state `104` `11887`, plus
+kick-catch `11888/11889` looping playback and `record 856` → `slot 81`
+preloading; [decision log §§50–51](IMPLEMENTATION-DECISIONS.md#51-item-3-batch-2-combat-slices-integrated-dazed-counters-505153--104-state-153-roll-away-stage-a-and-kick-catch-clips-105106--100101--2026-12-16))
+are implemented.
 
 > **Source.** Every rule here is **WWF No Mercy (USA) NTSC‑U v1.1** behaviour, as traced from the game's code and data. VPG follows No Mercy unless a rule is marked **VPG design**.
 >
@@ -359,23 +362,22 @@ retained runtime-end-flag discrepancy and current handoff implementation.
 - A ringside companion (§2.7) never counters.
 - **Strike at a runner**: its counter slot would be 206, which the loader never fills.
 
-**Approved VPG kick-catch placeholder [Unverified]:** until the animation
-identities and timing are reconciled, states **105/106** hold their poses at
-contact during the **90-update** decision window (**30** if the kicker is in
-Special!). Keep the documented 183/184/185 follow-ups and own-slot-182 timeout
-escape; do not invent replacement animations. Mark `// UNVERIFIED: REVERSALS §6`.
-This placeholder is implemented. The catcher's input is read in his own turn;
-simultaneous A+B press edges choose **A → slot 183** (**VPG design**). Each
-member advances his own follow-up clip once per tick, and the engagement ends
-atomically after both halves have fewer than two updates left. Counter clip
-placement for the initial preview roster is reviewed for 19 of 20 receiver
-files; 15021 remains missing (MOVE-SYSTEM §6.2).
-
-The shared catalog contains `catching-a-kick` and `kick-caught-by-the-actor`,
-without verified numeric file/timing mappings. Although timing rows
-**13577/13578** use catch names, their record-170 join identifies Powerbomb Pin
-07 continuation assets. Those names do not establish an alias to the shared
-catch GLBs (MOVE-SYSTEM §13.3).
+**Kick-catch clips and follow-up handoff (`KC-D1..KC-D10`, 2026-12-16,
+[decision log §51](IMPLEMENTATION-DECISIONS.md#51-item-3-batch-2-combat-slices-integrated-dazed-counters-505153--104-state-153-roll-away-stage-a-and-kick-catch-clips-105106--100101--2026-12-16)):**
+states **105/106** now map and play the embedded **11888/11889** shared pair
+(`catching-a-kick` / `kick-caught-by-the-actor`, `14` played half-frames looped
+without root motion under `kickCatchFallbacks` `[UNVERIFIED]`,
+[KICK-CATCH-SPEC.md](KICK-CATCH-SPEC.md)) during the **90-update** decision
+window (**30** if the kicker is in Special!), keeping the documented
+183/184/185 follow-ups, immediate Special! `185`, and own-slot-182 timeout
+escape. On entry (`VPG design`), the catcher stays anchored while the kicker
+snaps to `[−0.03, 0, 1.08]` m / `191.0°` (`hypothesis`) after in-ring
+`clampLockupTravel` pre-fitting; follow-ups out of `105/106` use the `KC-D4(a)`
+unified family placements (with `blendEntry` enabled and `record 856` →
+`slot 81` plus giant `161` preloaded). The catcher's input is read in his own
+turn with **A → slot 183** priority on simultaneous A+B edges (`VPG design`).
+Although timing rows **13577/13578** use catch names, their record-170 join
+stays Powerbomb Pin 07 continuation assets (MOVE-SYSTEM §13.3).
 
 ---
 
@@ -416,6 +418,15 @@ While dazed (50), doubled over (51) or staggering (53), a press of R, L or A mad
 |15|600|
 
 - What each success plays was not traced. **[Unverified]**
+- **Implemented VPG behavior (`DC-D1..DC-D10`, 2026-12-16, [DAZED-COUNTER-SPEC.md](DAZED-COUNTER-SPEC.md)):**
+  qualifying held buttons (`pressAge(b) < 3 && (down & b) !== 0`) roll once per
+  opportunity using `50 → 700` (type 13), `51 → 600` (type 15), or `53 → 500`
+  (type 14), excluding ringside companions (type 12 stays deferred). On grabs,
+  `L` takes priority into `108/109` and `A` into a role-swapped weak lock-up;
+  on strikes from behind in ring/floor locations, a won roll enters protected
+  `STATE.ROLL_AWAY` (`104`, mapped `11887` `roll-away-dodge-11887` → `48`),
+  missing cleanly while clearing stun. CPU `dazedRoll` stays disabled for
+  baseline replay parity (`[decision log §51](IMPLEMENTATION-DECISIONS.md#51-item-3-batch-2-combat-slices-integrated-dazed-counters-505153--104-state-153-roll-away-stage-a-and-kick-catch-clips-105106--100101--2026-12-16)`).
 
 ### 7.3 Whip Counters [Confirmed]
 

@@ -53,6 +53,9 @@ VPG_LINKS = [
     (1004, 85), (1005, 86),                                       # the exchange leader wins
     (81, 1006), (82, 1007), (1006, 81), (1007, 82), (1006, 82), (1007, 81),  # front/back C-Left spins -> re-enter lock-up
     (1, 151), (50, 152), (151, 48), (152, 50),                    # dazed spin (SP-D5 stand-in): actor 48->1, target stays 50
+    (50, 104), (51, 104), (53, 104), (104, 48),                   # dazed behind-strike roll-away dodge (DC-D5/DC-D7)
+    (153, 48),                                                    # mat roll-away Stage A exit via 12158 -> 12157 (RA-D7)
+    (105, 100), (106, 101),                                       # kick-catch follow-up handoff (KC-D1..D10)
 ]
 VPG_PAIRS = [[1000, 1001], [1002, 1003], [1004, 1005], [1006, 1007], [151, 152]]
 EMPTY = {83, 84, 87, 88, 162}

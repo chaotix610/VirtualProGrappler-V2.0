@@ -1,6 +1,6 @@
 # State 153 roll-away spec (VPG feature, `MATREC-D8` follow-up)
 
-**Status: awaiting approval (`RA-D1..RA-D14`).** Evidence:
+**Status: Stage A approved and integrated, 2026-12-16 (`RA-D1..D7`, `RA-D9..D14`; merged `cdc10d93`, [decision log §51](IMPLEMENTATION-DECISIONS.md#51-item-3-batch-2-combat-slices-integrated-dazed-counters-505153--104-state-153-roll-away-stage-a-and-kick-catch-clips-105106--100101--2026-12-16); Stage B `RA-D8` and post-match `RA-D13` deferred).** Evidence:
 [rollaway-153 packet](../animations/rollaway-153-packet.md) (headless
 Blender 5.0.1, `analysis.json`, five contact sheets). This spec supersedes the
 pairing, space and exit parts of
