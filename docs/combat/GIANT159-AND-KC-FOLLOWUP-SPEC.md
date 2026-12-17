@@ -1,6 +1,6 @@
 # Giant fallbacks, missing receiver placements, KC-D4 review and link-183 seams (`GP-D1..GP-D8`)
 
-**Status: awaiting approval, 2026-12-17.** Nothing in `src/`, `data/` or `tests/` has changed. Evidence:
+**Status: integrated (`GP-D1..GP-D8` plus `"giant fallback 159 plays"` Chromium smoke test approved and merged 2026-12-17, `453345aa` / `17e2a7a2`).** Evidence:
 [giant-159 / kick-catch follow-up packet](../animations/giant159-kc-followup-packet.md) (headless Blender 5.0.1,
 `analysis.json`, seven contact sheets, reproducible with
 `docs/animations/giant159-kc-followup-packet/scripts/run_all.sh`).

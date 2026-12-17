@@ -56,6 +56,7 @@ VPG_LINKS = [
     (50, 104), (51, 104), (53, 104), (104, 48),                   # dazed behind-strike roll-away dodge (DC-D5/DC-D7)
     (153, 48),                                                    # mat roll-away Stage A exit via 12158 -> 12157 (RA-D7)
     (105, 100), (106, 101),                                       # kick-catch follow-up handoff (KC-D1..D10)
+    (117, 45), (117, 99), (121, 45), (122, 45), (123, 68), (123, 69), (76, 48),  # dive reactions 45/76/99 and auto-pin 68/69 (DV-D1..D7, D11)
 ]
 VPG_PAIRS = [[1000, 1001], [1002, 1003], [1004, 1005], [1006, 1007], [151, 152]]
 EMPTY = {83, 84, 87, 88, 162}

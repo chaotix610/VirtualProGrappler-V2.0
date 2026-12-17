@@ -1,8 +1,8 @@
 # Ground Grapples Roster Placements (states 70/71): Spec and Integration Contract
 
-Status: proposed. Evidence: [ground-grapples-packet.md](../animations/ground-grapples-packet.md) and
-[analysis.json](../animations/ground-grapples-packet/analysis.json) (`proposed_data`). Base: `main` at `157fa638`.
-This spec changes nothing by itself. Codex integrates it under the contract in §3.
+Status: integrated (`GG-D1..GG-D10` approved and merged 2026-12-17, `3aca580f` / `8b5a88d3`). Evidence: [ground-grapples-packet.md](../animations/ground-grapples-packet.md) and
+[analysis.json](../animations/ground-grapples-packet/analysis.json) (`proposed_data`). Base: `ff237de7` (`157fa638` + Phase A).
+This spec records the approved ground-grapple contract integrated in Task C1 (`run_5ab3ce390e2b`).
 
 ## 1. Context
 

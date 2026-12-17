@@ -556,6 +556,8 @@ the apron stance and uses the floor as its landing surface.
 - **Miss** (the target moved away from the aim point, or the reach fell short): the diver's Spirit changes by the record's missed-Spirit value. If he lands lying, he takes engine record 25 on himself (DAMAGE-SYSTEM.md §5.2).
 - **Landing**: base y = 90 in the ring, on the apron or on the announce table, otherwise 0.
 
+> **VPG implementation (`DIVES-AND-PINS-SPEC` `DV-D1..DV-D11`):** Standing hits force heavy `45` (`12626`/`12627`), blocking guards duck into `76` step `3` (`12105`), dazed targets keep the `104` roll window, lying hits play state `99` (`12106`/`12107`/`12108`) deferred to landing alongside `A+1`/`A+3`/`A+4` outcomes (`diveOutcomes.ts`), in-ring `endsInPin` dives steer and glide (`6` updates, up to `180°`) into `68/69` (`12267 → 12268/12269`) while outside `264` dives never pin (`A+4`), and apron dive `271` (`117`) reverses yaw `180°` with clip-carried drop.
+
 ### 7.5 The Dive States
 
 |State|Slots|What|Entry|

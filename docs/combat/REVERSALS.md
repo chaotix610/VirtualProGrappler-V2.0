@@ -170,6 +170,8 @@ $$
 - **Back reversal**: a giant reversing from behind plays slot **162**.
 - **Chained grapples**: when a finished move links into a back grapple (73–80, picked at random within the weak or strong four) or a turnbuckle grapple (108–123) against a giant, one automatic roll with the giant formula runs. It needs a reversible record and passes the Special! gate. Success: the giant plays his counter (162 when the chained move became 161, else 84 / 85, or the front variant for turnbuckle moves).
 
+> **VPG implementation (`GIANT159-AND-KC-FOLLOWUP-SPEC` `GP-D1..GP-D3`):** Front fallback `159` (`17159`, `likely`) and back fallback/reversals `160–162` (`17161/17163/17165`, `likely`) are catalogued and wired, with actor-root rebases on `17160` (`160`) and `17164` (`162`) via `giantReversalActorRootRebaseFiles`.
+
 ### 2.7 Ringside Companions [Confirmed]
 
 In some match modes, players 3 and 4 can be a **ringside companion**: the associate named in player 1's or 2's profile, present at ringside from the bell. (A **run-in**, who arrives later, is different and isn't affected.) A ringside companion:

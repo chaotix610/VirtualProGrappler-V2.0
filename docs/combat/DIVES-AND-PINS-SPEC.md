@@ -1,11 +1,13 @@
 # Dive reactions, auto-pins and targets spec (`117`, `121`–`125`, `99`)
 
-**Status: proposed, awaiting approval (`DV-D1…DV-D12`), 2026-12-17.** Evidence:
+**Status: integrated (`DV-D1..DV-D12` approved and merged 2026-12-17, `70e99491` / `026d080f`).** Evidence:
 [dives-and-pins packet](../animations/dives-and-pins-packet.md) (headless
 Blender 5.0.1, `analysis.json`, six contact sheets, reproducible with
 `docs/animations/dives-and-pins-packet/scripts/run_all.sh`). Every value this
 spec cites is in `analysis.json`; the rows to copy into data files are in
-`analysis.json → proposed_data`.
+`analysis.json → proposed_data`. (Open question 7 check on merged `DV-D6`:
+Benoit's Diving Headbutt `1630` — slot `262`, Special — connects from `266` to
+`462` cm against lying Austin on the calibration ray.)
 
 **Source status.**
 
