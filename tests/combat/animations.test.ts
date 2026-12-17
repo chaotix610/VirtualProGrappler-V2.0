@@ -11,7 +11,8 @@ import Ajv from "ajv";
 import fileMap from "../../data/animations/animation-file-map.json";
 import schema from "../../data/schemas/animation-file-map.schema.json";
 import catalog from "../../data/animations/animations.json";
-import { clipDefinition, clipGap, clipLoader, loadLocomotionClips, locomotionFiles } from "../../src/data/combat/animations";
+import { animationFileIds, clipDefinition, clipGap, clipLoader, loadLocomotionClips, locomotionFiles } from "../../src/data/combat/animations";
+import { DIVE_OUTCOMES, DIVE_REACTION, diveOutcomeFiles, lyingDiveReaction } from "../../src/data/combat/diveOutcomes";
 import { researchCsv } from "../../src/data/combat/researchCsv";
 import { AnimationPlayer, multiplyQuaternion } from "../../src/game/combat/animation";
 import type { ClipLibrary, PoseQuaternion } from "../../src/game/combat/animation";
@@ -377,5 +378,68 @@ describe("locomotion animation data boundary", () => {
     ]);
     for (const text of ['a,a\n1,2', 'a,b\n1', 'a,b\n1,"unterminated', 'a,b\n1,"closed"junk']) expect(() => researchCsv(text)).toThrow();
     expect(() => numericClip(new ArrayBuffer(20), { file: 1, id: "invalid", length: 1, playedHalfFrames: 0, endTurn: 0, endCode: 0 }, [])).toThrow("header");
+  });
+});
+
+describe("dives-and-pins clip data (DIVES-AND-PINS-SPEC DV-D12)", () => {
+  // proposed_data.fallback_timings: [file, length, endCode] (end turn 0).
+  const fallbacks = [
+    [16585, 26, 21], [16586, 34, 2], [16595, 26, 21], [16596, 34, 2], [16605, 22, 21], [16606, 36, 2],
+    [16610, 22, 21], [16611, 36, 2], [16615, 26, 21], [16616, 34, 2], [16620, 22, 21], [16621, 30, 2],
+    [16625, 22, 21], [16626, 34, 2], [16634, 21, 21], [16638, 24, 20], [16642, 24, 20], [16646, 28, 20],
+    [16650, 22, 20], [16654, 40, 21], [16658, 22, 21], [16662, 48, 21], [16666, 20, 21], [16667, 32, 2],
+    [16671, 26, 20], [16675, 24, 20], [16679, 26, 20],
+  ] as const;
+
+  it("maps the 29 new file-map rows: 12105 to its identical strike counter, 12627 and the 27 unnamed landing outcomes", () => {
+    const rows = new Map(fileMap.animations.map(entry => [entry.file, entry.clipId]));
+    expect(rows.get(12105)).toBe("back-spinning-wheel-kick-strong-strike-counter");
+    expect(rows.get(12627)).toBe("hit-by-a-strike-other-reaction-12627");
+    for (const [file] of fallbacks) expect(rows.get(file)).toBe(`unnamed-${file}`);
+    const byId = new Map(catalog.animations.map(clip => [clip.id, clip]));
+    for (const [file] of fallbacks) {
+      expect(byId.get(`unnamed-${file}`)).toMatchObject({
+        group: "shared", directory: "unidentified/unnamed", role: null, shared_by_all_wrestlers: true,
+        path: `unidentified/unnamed/unnamed-${file}.glb`,
+      });
+      expect(animationFileIds.get(file)).toBe(`unnamed-${file}`);
+    }
+  });
+
+  it.each(fallbacks)("gives landing outcome %i the UNVERIFIED fallback length %i and end code %i", async (file, length, endCode) => {
+    expect(clipDefinition(file)).toMatchObject({ length, endCode, endTurn: 0, timingSource: "dive-outcome-fallback", locationCode: null });
+    const clip = await loadClip(file);
+    expect([clip.length, clip.playedHalfFrames, clip.frames.length]).toEqual([length, length, length + 1]);
+  });
+
+  it("keeps 12105's engine timing and verifies its samples against an identical catalogued counter", async () => {
+    expect(clipDefinition(12105)).toMatchObject({ id: "back-spinning-wheel-kick-strong-strike-counter", length: 23, endCode: 1, timingSource: "engine-csv" });
+    const twin = [...animationFileIds].find(([, id]) => id === "dropkick-to-knee-running-strike-counter")![0];
+    const [dodge, other] = await Promise.all([loadClip(12105), loadClip(twin)]);
+    expect(dodge.frames).toHaveLength(other.frames.length);
+    dodge.frames.forEach((frame, index) => frame.forEach((joint, j) => {
+      const peer = other.frames[index][j];
+      expect(Math.hypot(joint.x - peer.x, joint.y - peer.y, joint.z - peer.z)).toBeLessThan(1e-3);
+    }));
+  });
+
+  it("has playable data for all 52 files the spec plays and the outcome rows of the 19 lying-target records", () => {
+    const reactions = Object.values(DIVE_REACTION);
+    const hits = [...DIVE_OUTCOMES.values()].map(row => row.hit);
+    const misses = [...DIVE_OUTCOMES.values()].flatMap(row => row.noPin === null ? [row.miss] : [row.miss, row.noPin]);
+    expect([reactions.length, hits.length, misses.length, DIVE_OUTCOMES.size]).toEqual([6, 19, 27, 19]);
+    expect(new Set([...reactions, ...hits, ...misses]).size).toBe(52);
+    for (const file of [...reactions, ...hits, ...misses]) expect(clipGap(file), String(file)).toBeNull();
+    expect(misses.sort((a, b) => a - b)).toEqual(fallbacks.map(([file]) => file));
+    expect(clipDefinition(12626)).toMatchObject({ length: 36, endCode: 39, timingSource: "engine-csv" });
+    expect(clipDefinition(12627)).toMatchObject({ length: 32, endCode: 39, timingSource: "engine-csv" });
+    expect([12106, 12107, 12108].map(file => clipDefinition(file).endCode)).toEqual([20, 20, 21]);
+    expect(DIVE_OUTCOMES.get(16602)).toEqual({ hit: 16603, miss: 16605, noPin: 16606,
+      cover: { translation: { x: 35, y: 0, z: 82 }, yaw: 90 }, coverAim: { x: 12, z: 82 } });
+    expect([...DIVE_OUTCOMES.values()].filter(row => row.cover).length).toBe(8);
+    expect(diveOutcomeFiles(16602)).toEqual([16603, 16605, 16606]);
+    expect(diveOutcomeFiles(16635)).toEqual([16636, 16638]);
+    expect(diveOutcomeFiles(16566)).toEqual([]);
+    expect([lyingDiveReaction(true, 0x10), lyingDiveReaction(false, 0x10), lyingDiveReaction(false, 0)]).toEqual([12108, 12106, 12107]);
   });
 });

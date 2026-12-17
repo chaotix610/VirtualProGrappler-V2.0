@@ -55,6 +55,13 @@ export interface PinCoverPlan {
   readonly placement?: PairPlacement;
   readonly entry?: { readonly actor: MatPlayback; readonly receiver: MatPlayback };
   readonly anchorReceiver?: boolean;
+  /**
+   * DIVES-AND-PINS-SPEC DV-D7: the receiver in the actor's entry frame. When set, the commit does not align the
+   * pair; the actor glides to this placement (receiver anchored) and `placement` re-aligns the pair at the hold.
+   */
+  readonly entryPlacement?: PairPlacement;
+  /** DV-D7: entry updates over which the actor glides from its commit transform to `entryPlacement`. */
+  readonly entryGlide?: number;
 }
 
 export interface GroundGrappleSetup {
@@ -231,6 +238,14 @@ interface ActiveRelease {
   readonly complete: [boolean, boolean];
 }
 
+/** DV-D7: a linear actor glide over the first entry updates (x / z / yaw; y unchanged). */
+interface EntryGlide {
+  readonly from: { readonly x: number; readonly z: number; readonly yaw: number };
+  readonly to: { readonly x: number; readonly z: number; readonly yaw: number };
+  readonly updates: number;
+  age: number;
+}
+
 interface ActivePin {
   readonly owner: Wrestler;
   readonly actor: Wrestler;
@@ -239,6 +254,9 @@ interface ActivePin {
   readonly receiverPlayback: MatPlayback;
   readonly entry: PinCoverPlan["entry"];
   readonly entryComplete: [boolean, boolean];
+  /** DV-D7: re-align the pair to the hold placement at the entry → hold switch. */
+  readonly holdPlacement: PairPlacement | null;
+  readonly glide: EntryGlide | null;
   entering: boolean;
   readonly continuation: AttackMove | null;
   readonly parentRecord: MoveRecord | null;
@@ -316,6 +334,16 @@ interface ActiveRollover {
   readonly lastTick: [number, number];
   readonly complete: [boolean, boolean];
   finished: boolean;
+}
+
+/**
+ * The actor transform `alignPair(actor, receiver, placement, true)` produces: the receiver stays and the actor
+ * stands where `placement` puts the receiver relative to it (x / z / yaw; y is the caller's).
+ */
+export function anchoredActorTransform(receiver: Wrestler, placement: PairPlacement): { x: number; z: number; yaw: number } {
+  const b = receiver.body!, yaw = b.yaw - placement.yaw;
+  const offset = rotate(placement.translation, yaw);
+  return { x: b.position.x - offset.x, z: b.position.z - offset.z, yaw };
 }
 
 function releaseSnapshot({ releasing, actor, receiver }: ActivePin | ActiveSubmission): MatReleaseSnapshot | null {
@@ -737,6 +765,44 @@ export class Mat {
     );
   }
 
+  /**
+   * VPG design: DIVES-AND-PINS-SPEC DV-D7 / DV-D8. Whether an endsInPin dive may cover this receiver: in 49, lying
+   * face up, not sitting, unpaired, not in a transition, both in the ring, and `pinAllowed` (if set) accepts.
+   */
+  canStartDivePin(actor: Wrestler, receiver: Wrestler, match: Match): boolean {
+    const a = actor.body, b = receiver.body;
+    if (!a || !b || actor === receiver || actor.engagement || receiver.engagement) return false;
+    if (receiver.state !== STATE.LYING || !receiver.posture.lying || receiver.posture.faceDown || receiver.posture.sitting) return false;
+    if (!b.available || inTransition(receiver)) return false;
+    if (a.loc.bits !== LOCATION.RING || b.loc.bits !== LOCATION.RING) return false;
+    return !this.options.pinAllowed || this.options.pinAllowed(actor, receiver, match);
+  }
+
+  /**
+   * VPG design: DIVES-AND-PINS-SPEC DV-D7. Start the auto-pin of an endsInPin dive: refuse (null, no gap) unless
+   * `canStartDivePin`; report "pin playback" if the plan cannot play; else commit 68/69 on the cover entry.
+   */
+  startDivePin(actor: Wrestler, receiver: Wrestler, plan: PinCoverPlan, record: MoveRecord, match: Match): Engagement | null {
+    if (!this.canStartDivePin(actor, receiver, match)) return null;
+    if (!this.canPlayCover(plan)) {
+      this.reportGap(actor, "pin playback", match);
+      return null;
+    }
+    this.clearPairGaps(actor, receiver);
+    return this.commitPin(
+      actor,
+      actor,
+      receiver,
+      plan,
+      null,
+      record,
+      false,
+      match,
+      undefined,
+      this.hasUpdatedThisTick(actor, match) && this.hasUpdatedThisTick(receiver, match),
+    );
+  }
+
   /** Release a completed cover at the pinner's request. */
   requestPinRelease(actor: Wrestler): boolean {
     const active = this.pins.get(actor);
@@ -912,7 +978,14 @@ export class Mat {
     createdThisTick: boolean,
     rebase?: Vec2,
   ): Engagement {
-    if (!rebase && plan.placement) this.alignPair(actor, receiver, plan.placement, plan.anchorReceiver);
+    if (!rebase && !plan.entryPlacement && plan.placement) this.alignPair(actor, receiver, plan.placement, plan.anchorReceiver);
+    // VPG design: DIVES-AND-PINS-SPEC DV-D7. A dive cover glides into its entry placement; the hold re-aligns later.
+    const glide: EntryGlide | null = plan.entryPlacement && plan.entryGlide ? {
+      from: { x: actor.body!.position.x, z: actor.body!.position.z, yaw: actor.body!.yaw },
+      to: anchoredActorTransform(receiver, plan.entryPlacement),
+      updates: plan.entryGlide,
+      age: 0,
+    } : null;
     const pinnerCond = this.options.condition.snapshot(actor);
     const pinnedCond = this.options.condition.snapshot(receiver);
     const avgDamage30s = this.options.condition.damageLog(receiver, match.tick).average;
@@ -934,6 +1007,8 @@ export class Mat {
       receiverPlayback: plan.receiver,
       entry: plan.entry,
       entryComplete: [false, false],
+      holdPlacement: plan.entryPlacement && plan.placement ? plan.placement : null,
+      glide,
       entering: Boolean(plan.entry),
       continuation,
       parentRecord,
@@ -1080,11 +1155,20 @@ export class Mat {
     if (active.entering) {
       if (!active.entryComplete[index]) active.entryComplete[index] = this.advanceOnce(w);
       else this.snapshotMotion(w);
+      if (index === 0 && active.glide) this.stepGlide(w, active.glide);
       this.options.afterUpdate?.(w, match, "shared");
       if (active.entryComplete[0] && active.entryComplete[1] && active.lastTick.every(tick => tick === match.tick)) {
         active.entering = false;
+        if (active.holdPlacement) {
+          // VPG design: DIVES-AND-PINS-SPEC DV-D7. Switch to the hold on its own placement, receiver anchored.
+          this.alignPair(active.actor, active.receiver, active.holdPlacement, true);
+          const b = active.actor.body!;
+          b.previousPosition = { ...b.position };
+          b.previousYaw = b.yaw;
+        }
         this.play(active.actor, active.actorPlayback);
         this.play(active.receiver, active.receiverPlayback);
+        if (active.holdPlacement) active.actor.body!.commitPose(true);
       }
       return;
     }
@@ -1909,11 +1993,20 @@ export class Mat {
       return;
     }
     const a = actor.body!, b = receiver.body!;
-    a.yaw = b.yaw - placement.yaw;
-    const offset = rotate(placement.translation, a.yaw);
-    a.position.x = b.position.x - offset.x;
-    a.position.y = b.position.y - offset.y;
-    a.position.z = b.position.z - offset.z;
+    const { x, z, yaw } = anchoredActorTransform(receiver, placement);
+    a.yaw = yaw;
+    a.position.x = x;
+    a.position.y = b.position.y - placement.translation.y;
+    a.position.z = z;
+  }
+
+  /** DV-D7: one linear glide step (`t = min(1, ++age / updates)`; yaw through `angleDifference`). */
+  private stepGlide(w: Wrestler, glide: EntryGlide): void {
+    if (glide.age >= glide.updates) return;
+    const b = w.body!, t = Math.min(1, ++glide.age / glide.updates);
+    b.position.x = glide.from.x + (glide.to.x - glide.from.x) * t;
+    b.position.z = glide.from.z + (glide.to.z - glide.from.z) * t;
+    b.yaw = glide.from.yaw + angleDifference(glide.to.yaw, glide.from.yaw) * t;
   }
 
   private alignReceiver(actor: Wrestler, receiver: Wrestler, placement: PairPlacement): void {

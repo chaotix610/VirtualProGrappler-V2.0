@@ -7,13 +7,18 @@
  */
 import { AnimationPlayer } from "./animation";
 import type { ClipLibrary } from "./animation";
+import { rotate } from "./geometry";
 import { guardFile } from "./guardRules";
 import { BUTTON } from "./input/buttons";
 import type { Match } from "./Match";
+import { endState } from "./reactionRules";
 import type { StateRegistry } from "./stateRegistry";
 import type { Wrestler } from "./Wrestler";
 
 interface GuardClock { age:number; release:number|null; resume:boolean }
+/** VPG design: DIVES-AND-PINS-SPEC DV-D2. 76 step 3 plays the whole crouch dodge 12105. */
+const DODGE_STEP=3;
+const DODGE_FILE=12105;
 export interface GuardOptions {
   readonly states:StateRegistry;
   readonly clips:ClipLibrary;
@@ -35,7 +40,12 @@ export class Guard {
         // Five represents the source's "high" age after a block in both comparisons.
         this.clocks.set(w,old?.resume?{age:Math.max(5,old.age),release:null,resume:false}:{age:0,release:null,resume:false});
         this.play(w,this.file(w,false),true);
-      },update:(w,m)=>{this.beforeUpdate(w);this.guarding(w,m);options.afterUpdate?.(w,m);}});
+      },update:(w,m)=>{
+        this.beforeUpdate(w);
+        if(w.step===DODGE_STEP)this.dodging(w,m);
+        else this.guarding(w,m);
+        options.afterUpdate?.(w,m);
+      }});
     options.states.define({id:77,name:"blocking a strike",parent:"Control.Defending",
       enter:w=>this.play(w,this.file(w,true),false),update:(w,m)=>{
         this.beforeUpdate(w);
@@ -62,6 +72,14 @@ export class Guard {
     this.play(w,this.file(w,true),false);
   }
   age(w:Wrestler):number {return this.clock(w).age;}
+  /** VPG design: DIVES-AND-PINS-SPEC DV-D2. A guarding target ducks a front dive: 76 step 3 on 12105 with root motion. */
+  dodgeDive(w:Wrestler,match:Match):void {
+    if(w.state!==76 && w.state!==77)throw new Error("Only a guarding wrestler can duck a dive");
+    if(!w.body)throw new Error("Guarding requires a body");
+    const clip=this.options.clips.get(DODGE_FILE); // Validate the resource before the transition.
+    match.setState(w,76,DODGE_STEP);
+    w.body.animation=new AnimationPlayer(clip,false,true);w.frame=0;
+  }
 
   private beforeUpdate(w:Wrestler):void {
     const b=w.body!;b.previousPosition={...b.position};b.previousYaw=b.yaw;
@@ -79,6 +97,15 @@ export class Guard {
     if(clock.release!==null) {
       if(--clock.release===0)match.setState(w,1);
     } else clock.age++;
+  }
+  /** DV-D2: no guard clock or focus turn while ducking; the clip's end turn and end code lead to 48. */
+  private dodging(w:Wrestler,match:Match):void {
+    const b=w.body!,player=b.animation!,delta=rotate(player.advance(),b.yaw);
+    b.position.x+=delta.x;b.position.z+=delta.z;w.frame=player.frame;
+    if(!player.done)return;
+    b.yaw+=player.clip.endTurn;
+    w.setEndPosture(player.clip.endCode);
+    match.setState(w,endState(player.clip.endCode));
   }
   private file(w:Wrestler,blocking:boolean):number {
     if(!w.body)throw new Error("Guarding requires a body");

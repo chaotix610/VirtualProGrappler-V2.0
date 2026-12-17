@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905\u201311908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata. Package G adds reviewed shared mat clips and the visually reviewed ground move pairs. Package I adds the verified in-ring rear and mat-side corner lock-up identities. Package J adds the cross-rope lock-ups and apron grab attempts. The continuity-and-mat-gaps packet (MATREC-D1/D6) adds the 24 ground-drag entry, loop and let-go clips 12326\u201312331, 12334\u201312339, 12342\u201312347 and 12350\u201312355, identified by motion and verified from both embedded GLB file fields; the short variants 12332/12333, 12340/12341, 12348/12349 and 12356/12357 stay unmapped. Package K adds the elevated corner climb pairs and corner whip start and block pairs. The kick-catch packet (KC-D1) adds the catch pair 11888/11889, verified from both embedded GLB file fields.",
+  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905\u201311908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata. Package G adds reviewed shared mat clips and the visually reviewed ground move pairs. Package I adds the verified in-ring rear and mat-side corner lock-up identities. Package J adds the cross-rope lock-ups and apron grab attempts. The continuity-and-mat-gaps packet (MATREC-D1/D6) adds the 24 ground-drag entry, loop and let-go clips 12326\u201312331, 12334\u201312339, 12342\u201312347 and 12350\u201312355, identified by motion and verified from both embedded GLB file fields; the short variants 12332/12333, 12340/12341, 12348/12349 and 12356/12357 stay unmapped. Package K adds the elevated corner climb pairs and corner whip start and block pairs. The kick-catch packet (KC-D1) adds the catch pair 11888/11889, verified from both embedded GLB file fields. The dives-and-pins packet (DV-D12) adds the dive reaction 12627, the crouch dodge 12105 (verified against every decoded sample of its catalogued identical clip) and the 27 diver landing outcomes A+3 / A+4, verified from their embedded GLB file fields.",
   "animations": [
     {
       "file": 11737,
@@ -911,6 +911,10 @@
       "clipId": "walk-forward"
     },
     {
+      "file": 12105,
+      "clipId": "back-spinning-wheel-kick-strong-strike-counter"
+    },
+    {
       "file": 12106,
       "clipId": "hit-while-lying-on-the-mat-by-a-splash"
     },
@@ -1691,6 +1695,10 @@
       "clipId": "hit-by-a-strike-other-reaction-kind-5"
     },
     {
+      "file": 12627,
+      "clipId": "hit-by-a-strike-other-reaction-12627"
+    },
+    {
       "file": 12628,
       "clipId": "hit-by-a-strike-other-reaction-kind-9"
     },
@@ -1965,6 +1973,114 @@
     {
       "file": 16423,
       "clipId": "groin-knee-drop-target"
+    },
+    {
+      "file": 16585,
+      "clipId": "unnamed-16585"
+    },
+    {
+      "file": 16586,
+      "clipId": "unnamed-16586"
+    },
+    {
+      "file": 16595,
+      "clipId": "unnamed-16595"
+    },
+    {
+      "file": 16596,
+      "clipId": "unnamed-16596"
+    },
+    {
+      "file": 16605,
+      "clipId": "unnamed-16605"
+    },
+    {
+      "file": 16606,
+      "clipId": "unnamed-16606"
+    },
+    {
+      "file": 16610,
+      "clipId": "unnamed-16610"
+    },
+    {
+      "file": 16611,
+      "clipId": "unnamed-16611"
+    },
+    {
+      "file": 16615,
+      "clipId": "unnamed-16615"
+    },
+    {
+      "file": 16616,
+      "clipId": "unnamed-16616"
+    },
+    {
+      "file": 16620,
+      "clipId": "unnamed-16620"
+    },
+    {
+      "file": 16621,
+      "clipId": "unnamed-16621"
+    },
+    {
+      "file": 16625,
+      "clipId": "unnamed-16625"
+    },
+    {
+      "file": 16626,
+      "clipId": "unnamed-16626"
+    },
+    {
+      "file": 16634,
+      "clipId": "unnamed-16634"
+    },
+    {
+      "file": 16638,
+      "clipId": "unnamed-16638"
+    },
+    {
+      "file": 16642,
+      "clipId": "unnamed-16642"
+    },
+    {
+      "file": 16646,
+      "clipId": "unnamed-16646"
+    },
+    {
+      "file": 16650,
+      "clipId": "unnamed-16650"
+    },
+    {
+      "file": 16654,
+      "clipId": "unnamed-16654"
+    },
+    {
+      "file": 16658,
+      "clipId": "unnamed-16658"
+    },
+    {
+      "file": 16662,
+      "clipId": "unnamed-16662"
+    },
+    {
+      "file": 16666,
+      "clipId": "unnamed-16666"
+    },
+    {
+      "file": 16667,
+      "clipId": "unnamed-16667"
+    },
+    {
+      "file": 16671,
+      "clipId": "unnamed-16671"
+    },
+    {
+      "file": 16675,
+      "clipId": "unnamed-16675"
+    },
+    {
+      "file": 16679,
+      "clipId": "unnamed-16679"
     },
     {
       "file": 16870,
