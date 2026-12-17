@@ -2007,7 +2007,7 @@ test("real weak B Front Kick hits at 142 cm and misses at 148 cm with normalized
   checkRuntime();
 });
 
-test("controlled turnbuckle dive hits at 370 cm and misses at 371 cm with exact health and dispatch checks", async ({ page }) => {
+test("controlled turnbuckle dive hits at 370 cm and misses at 371 cm with exact health and dispatch checks", async ({ page }, info) => {
   const checkRuntime = await loadPreview(page);
   for (const [separation, shouldHit] of [[370, true], [371, false]] as const) {
     await reset(page);
@@ -2052,14 +2052,21 @@ test("controlled turnbuckle dive hits at 370 cm and misses at 371 cm with exact 
     await step(page);
     await expect(state(players(page).nth(0))).toHaveText("121");
     await expect(motion(players(page).nth(0))).toContainText("animation 16566 / 0");
+    // DIVES-AND-PINS-SPEC DV-D1: a standing target takes the forced 45 on 12626 (Austin faces the dive);
+    // the dispatch follows at the reaction's step 0.
     let receiverStateAtContact: number | null = null;
     for (let i = 0; i < 45 && await state(players(page).nth(0)).textContent() === "121"; i++) {
       await step(page);
       if (receiverStateAtContact === null) {
         receiverStateAtContact = await previewElement(page).evaluate(element => {
           const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
-          return strikePreview.strikeEffects > 0 ? match.wrestlers[1].state : null;
+          const austin = match.wrestlers[1];
+          return strikePreview.strikeEffects > 0 || austin.state === 45 ? austin.state : null;
         });
+        if (receiverStateAtContact !== null) {
+          await expect(motion(players(page).nth(1))).toContainText("animation 12626");
+          await page.screenshot({ path: info.outputPath("dive-hit-45.png") });
+        }
       }
     }
     await expect(state(players(page).nth(0))).toHaveText("48");
@@ -2076,7 +2083,7 @@ test("controlled turnbuckle dive hits at 370 cm and misses at 371 cm with exact 
     expect(outcome.rockLoc).toBe(1);
     expect(outcome.dispatches).toBe(shouldHit ? 1 : 0);
     if (shouldHit) {
-      expect(receiverStateAtContact).toBe(49);
+      expect(receiverStateAtContact).toBe(45);
       expect(outcome.austinHealth).toBeLessThan(255);
     } else {
       expect(receiverStateAtContact).toBeNull();
@@ -2084,6 +2091,96 @@ test("controlled turnbuckle dive hits at 370 cm and misses at 371 cm with exact 
       expect(outcome.austinHealth).toBe(255);
     }
   }
+  await expect(page.getByRole("status")).toHaveCount(0);
+  checkRuntime();
+});
+
+test("turnbuckle Knee Drop hits a lying opponent at landing", async ({ page }, info) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await control(page, 0);
+  // DIVES-AND-PINS-SPEC DV-D5: Rock's slot 261 (1623 Knee Drop) against Austin lying face up on the dive line.
+  const layAustin = () => previewElement(page).evaluate(element => {
+    const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const austin = match.wrestlers[1];
+    match.setState(austin, 0);
+    austin.setEndPosture(20);
+    match.setState(austin, 49);
+    strikePreview.timers.extendGetUp(austin, 200);
+    austin.body!.commitPose(true);
+    refresh();
+  });
+  const climbLength = await previewElement(page).evaluate(element => {
+    const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [rock, austin, taker, kane] = match.wrestlers;
+    Object.assign(taker.body!.position, { x: -200, y: 90, z: -200 });
+    Object.assign(kane.body!.position, { x: 200, y: 90, z: -200 });
+    rock.body!.focus = austin;
+    austin.body!.focus = rock;
+    match.rng.draw = () => 999;
+    strikePreview.turnbuckle.climb(rock, match, 0);
+    refresh();
+    return rock.body!.animation!.clip.length;
+  });
+  await layAustin();
+  await expect(state(players(page).nth(1))).toHaveText("49");
+  await page.keyboard.down("KeyK");
+  try {
+    await combatUpdates(page, climbLength);
+    await expect(motion(players(page).nth(0))).toContainText("animation 12092 / 0 · location 2048");
+  } finally {
+    await page.keyboard.up("KeyK");
+  }
+  await step(page);
+  await expect(stepButton(page)).toBeEnabled();
+  await previewElement(page).evaluate((element, d) => {
+    const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [rock, austin] = match.wrestlers;
+    Object.assign(rock.body!.position, { x: 193, y: 90, z: 193 });
+    rock.body!.loc.applyCode(4, rock.body!.position);
+    rock.body!.commitPose(true);
+    const stepRay = -Math.SQRT1_2;
+    Object.assign(austin.body!.position, { x: 193 + stepRay * d, y: 90, z: 193 + stepRay * d });
+    austin.body!.loc.applyCode(1, austin.body!.position);
+    austin.body!.yaw = 45;
+    refresh();
+  }, 300);
+  await layAustin();
+  await step(page);
+  const launch = await state(players(page).nth(0)).textContent();
+  expect(["121", "123"]).toContain(launch);
+  await expect(motion(players(page).nth(0))).toContainText("animation 16643 / 0");
+  const rockStep = () => previewElement(page).evaluate(element => {
+    const { match } = (element as PreviewElement).__vueParentComponent.setupState;
+    return match.wrestlers[0].step;
+  });
+  for (let i = 0; i < 60 && await state(players(page).nth(0)).textContent() === launch && await rockStep() === 0; i++) {
+    await step(page);
+  }
+  await expect(state(players(page).nth(0))).toHaveText(launch!);
+  expect(await rockStep()).toBe(1);
+  await expect(motion(players(page).nth(0))).toContainText("animation 16644 / 0");
+  await expect(state(players(page).nth(1))).toHaveText("99");
+  await expect(motion(players(page).nth(1))).toContainText("animation 12107");
+  const dispatches = () => previewElement(page).evaluate(element => {
+    const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+    return { strikes: strikePreview.strikeEffects, health: strikePreview.condition.snapshot(match.wrestlers[1]).health };
+  });
+  expect((await dispatches()).strikes).toBe(1);
+  expect((await dispatches()).health).toBeLessThan(255);
+  await page.screenshot({ path: info.outputPath("dive-lying-99.png") });
+  // Austin's 12107 ends first (back to 49, then his get-up runs); Rock's A+1 rise ends in 48.
+  let rockBack = false;
+  let austinAfterHit: string | null = null;
+  for (let i = 0; i < 120 && !(rockBack && austinAfterHit !== null); i++) {
+    await step(page);
+    rockBack ||= await state(players(page).nth(0)).textContent() === "48";
+    const austinState = await state(players(page).nth(1)).textContent();
+    if (austinAfterHit === null && austinState !== "99") austinAfterHit = austinState;
+  }
+  expect([rockBack, austinAfterHit]).toEqual([true, "49"]);
+  expect((await dispatches()).strikes).toBe(1);
+  await expect(page.getByText(/Preview paused:/)).toHaveCount(0);
   await expect(page.getByRole("status")).toHaveCount(0);
   checkRuntime();
 });

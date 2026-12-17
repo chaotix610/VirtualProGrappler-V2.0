@@ -292,6 +292,9 @@ describe("strike preview data boundary",()=>{
     expect(files).not.toContain(15257);expect(files).not.toContain(15295);
     expect(files).toContain(12544);expect(files).toContain(12168);expect(files).toContain(11878);expect(files).toContain(11858);expect(files).toContain(11859);
     expect(strikeClipFiles([],combatCatalog)).toEqual(expect.arrayContaining([11887,11888,11889]));
+    // VPG design: DIVES-AND-PINS-SPEC DV-D12. The dive reactions are shared: the target needs them on the hit update.
+    for(const roster of [[],movesets])expect(strikeClipFiles(roster,combatCatalog)).toEqual(expect.arrayContaining([12105,12106,12107,12108,12626,12627]));
+    for(const file of [12105,12106,12107,12108,12626,12627])expect(clips.get(file).frames.length).toBe(clipDefinition(file).playedHalfFrames+1);
     expect(clips.get(11887)).toMatchObject({id:"roll-away-dodge-11887",length:28});
     expect(files).toContain(15022);expect(files).toContain(15023);
     for(const file of [11905,11906,11907,11908,11909,11910,11911,11912,11913,11914,11917,11918,11919,11920])expect(files).toContain(file);

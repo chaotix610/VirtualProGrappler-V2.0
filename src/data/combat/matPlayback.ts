@@ -112,6 +112,27 @@ export function pinCoverPlayback(actor: Wrestler, receiver: Wrestler, manual: bo
   };
 }
 
+/**
+ * VPG design: DIVES-AND-PINS-SPEC DV-D7. An endsInPin dive's auto-pin: approach 2 (12266 family). The entry is the
+ * diver's cover A+1 and the receiver's 12267, both one-shot without root motion; the receiver is anchored and the
+ * diver glides over 6 entry updates to the cover placement, then the hold 12268 / 12269 re-aligns the pair.
+ */
+export function divePinPlayback(cover: number, coverPlacement: PairPlacement): PinCoverPlan | null {
+  const placement = clipDefinition(12269).placement;
+  if (!placement || !coverPlacement) return null;
+  return {
+    ...playbackPair(12268, true, false),
+    placement,
+    anchorReceiver: true,
+    entry: {
+      actor: { file: cover, loop: false, rootMotion: false },
+      receiver: { file: 12267, loop: false, rootMotion: false },
+    },
+    entryPlacement: coverPlacement,
+    entryGlide: 6,
+  };
+}
+
 function immediateRelease(): MatReleasePlan {
   return { kind: "immediate", actorState: STATE.BACK_TO_STANCE, receiverState: STATE.LYING };
 }

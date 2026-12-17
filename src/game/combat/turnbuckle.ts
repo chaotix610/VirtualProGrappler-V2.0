@@ -10,9 +10,11 @@ import { dpadDirection } from "./locomotion";
 import type { Match } from "./Match";
 import { endState } from "./reactionRules";
 import type { StateRegistry } from "./stateRegistry";
-import { diveStrikePoints, jointStrikeConnects } from "./strikeGeometry";
+import { diveStrikePoints, hitFromBehind, jointStrikeConnects, strikeDirection } from "./strikeGeometry";
 import { inTransition } from "./transitions";
 import type { Wrestler } from "./Wrestler";
+import { DIVE_OUTCOMES, diveOutcomeFiles } from "../../data/combat/diveOutcomes";
+import type { DiveOutcome } from "../../data/combat/diveOutcomes";
 import type { ActiveMoveIdentity, AnimationTiming } from "../../data/combat/types";
 
 const HOLD_PERCH = BUTTON.A | BUTTON.B | BUTTON.C_DOWN;
@@ -44,9 +46,19 @@ interface Dive {
   readonly endHeight: number;
   readonly flightStart: number;
   readonly flightEnd: number;
+  /** DV-D6: the landing surface height for an open flight's root. */
+  readonly surface: number;
+  /** DV-D11: the clip carries the drop (apron 117); the root stays put until the clip ends. */
+  readonly clipDrop: boolean;
   age: number;
   hit: boolean;
   landed: boolean;
+  /** DV-D5: a lying target was hit in flight; its effects wait for the landing. */
+  lying: boolean;
+  /** DV-D2/DV-D3: the target ducked or rolled away; the dive is a miss with no further hit tests. */
+  dodged: boolean;
+  /** DV-D6: the landing outcome playing in step 1, or null before the landing. */
+  outcome: "hit" | "noPin" | "miss" | null;
 }
 
 interface TurnbuckleOptions {
@@ -63,7 +75,12 @@ interface TurnbuckleOptions {
   readonly completeTaunt: (w: Wrestler, move: AttackMove) => void;
   readonly apronTaunt: (w: Wrestler, m: Match) => boolean;
   readonly apronStrike: (w: Wrestler, m: Match) => boolean;
-  readonly diveHit: (w: Wrestler, target: Wrestler, move: AttackMove, m: Match) => void;
+  /** DV-D1–D3: a standing target was hit. "dodged" turns the dive into a miss. */
+  readonly diveHit: (w: Wrestler, target: Wrestler, move: AttackMove, behind: boolean, m: Match) => "hit" | "dodged";
+  /** DV-D4/D5/D8: the lying hit (99 + damage), at the diver's landing when the record has an outcome row. */
+  readonly diveLyingHit: (w: Wrestler, target: Wrestler, move: AttackMove, m: Match) => void;
+  /** DV-D7: start the auto-pin; true when the pin pair started. */
+  readonly divePin: (w: Wrestler, target: Wrestler, move: AttackMove, outcome: DiveOutcome, m: Match) => boolean;
   readonly diveMiss: (w: Wrestler, move: AttackMove, lying: boolean) => void;
   /** Each participant's fixed model hit radii for this update (CHAR-D2). */
   readonly radii: (w: Wrestler) => readonly number[];
@@ -164,7 +181,7 @@ export class Turnbuckle {
       }
     }
     if (request) {
-      if (this.options.resource(w, request.move.master.actorFile)) {
+      if (this.resources(w, request.move.master.actorFile)) {
         this.apronRequests.delete(w);
         this.launch(w, request.target, request.move, match, 117, b.loc.baseSide * 90, 20);
       }
@@ -232,7 +249,7 @@ export class Turnbuckle {
       climb.jump = true;
       const target = b.focus, move = this.flyingMove(w, target);
       if (!target || !move) { this.climbDown(w, match, climb); return; }
-      if (!this.options.resource(w, move.master.actorFile)) return;
+      if (!this.resources(w, move.master.actorFile)) return;
       const outside = move.slot >= 263;
       const outward = bearing(this.options.geometry.corners[climb.corner]);
       this.launch(w, target, move, match, outside ? 122 : move.slot >= 261 ? 123 : 121,
@@ -255,13 +272,22 @@ export class Turnbuckle {
     match.setState(w, 10, 4);
   }
 
+  /**
+   * VPG design: DIVES-AND-PINS-SPEC DV-D12. Request the actor file and the diver's landing outcomes together;
+   * every load starts on the first call.
+   */
+  private resources(w: Wrestler, actorFile: number): boolean {
+    return [actorFile, ...diveOutcomeFiles(actorFile)].map(file => this.options.resource(w, file)).every(Boolean);
+  }
+
   private move(w: Wrestler, slot: number): AttackMove | null {
     return w.moveset ? availableAttack(w.moveset, slot, this.options.catalog) : null;
   }
 
   private flyingMove(w: Wrestler, target: Wrestler | null): AttackMove | null {
     if (!target?.body?.available) return null;
-    const down = target.posture.lying || (target.state >= 68 && target.state <= 75);
+    // VPG design: DIVES-AND-PINS-SPEC DV-D10. The source slot map: lying, 68/69 or 72–75 (not the 70/71 ground grapple).
+    const down = target.posture.lying || target.state === 68 || target.state === 69 || (target.state >= 72 && target.state <= 75);
     if (target.body.loc.bits !== LOCATION.RING) return this.move(w, down ? 264 : 263);
     const ordinary = down ? 261 : 256;
     return (w.body!.special && this.move(w, ordinary + 1)) || this.move(w, ordinary);
@@ -272,19 +298,36 @@ export class Turnbuckle {
     const b = w.body!, aim = target.body!.joints[move.record.diveAimJoint - 1] ?? target.body!.pelvis;
     const yaw = turnToward(reference, bearing({ x: aim.x - b.position.x, z: aim.z - b.position.z }), clamp);
     const factor = [0.70, 0.85, 1.00, 1.15, 1.30][w.profile?.parameters[20] ?? 2] ?? 1;
-    const travel = Math.min(2 * move.record.diveReach * factor, Math.max(state === 117 ? 60 : state === 122 ? 120 : 100, distance(b.position, aim)));
+    const maxTravel = 2 * move.record.diveReach * factor, minTravel = state === 117 ? 60 : state === 122 ? 120 : 100;
     const landingCode = timing.locationCode === 2 || state === 117 || state === 122 && target.body!.loc.bits === LOCATION.FLOOR
       ? 2 : state === 122 ? 3 : 1;
+    // VPG design: DIVES-AND-PINS-SPEC DV-D11. Slots 269–271 reverse the strike: the apron dive turns like flag 8.
+    const bodyYaw = yaw + (move.record.flags & 8 || state === 117 ? 180 : 0);
+    let travelYaw = yaw, travel = Math.min(maxTravel, Math.max(minTravel, distance(b.position, aim)));
+    const coverAim = DIVE_OUTCOMES.get(clip.file)?.coverAim;
+    const posture = target.posture;
+    if (move.record.endsInPin && coverAim && posture.lying && !posture.faceDown && !posture.sitting
+      && landingCode === 1 && target.body!.loc.bits === LOCATION.RING) {
+      // VPG design: DIVES-AND-PINS-SPEC DV-D7. Steer the travel so the landing root sits where the cover
+      // puts the target's aim joint; the body keeps the unsteered yaw.
+      const offset = rotate({ x: coverAim.x, y: 0, z: coverAim.z }, bodyYaw);
+      const end = { x: aim.x - offset.x, z: aim.z - offset.z };
+      travelYaw = turnToward(reference, bearing({ x: end.x - b.position.x, z: end.z - b.position.z }), clamp);
+      travel = Math.min(maxTravel, Math.max(minTravel, distance(b.position, end)));
+    }
     const flightStart = timing.rawBytes[11], flightEnd = timing.rawBytes[12];
-    b.yaw += angleDifference(yaw + (move.record.flags & 8 ? 180 : 0), b.yaw);
+    b.yaw += angleDifference(bodyYaw, b.yaw);
     this.play(w, clip.file, false, false);
     const player = b.animation!;
     this.dives.set(w, {
       move, strikePoints: diveStrikePoints(move.record.strikePoints[0]),
-      target: inTransition(target) ? null : target, direction: heading(yaw), travel, landingCode,
+      target: inTransition(target) ? null : target, direction: heading(travelYaw), travel, landingCode,
       startHeight: b.position.y + player.sample(flightStart)[0].y,
       endHeight: (landingCode === 2 ? 0 : MAT_HEIGHT) + (flightEnd === 255 ? 20 : player.sample(flightEnd)[0].y),
-      flightStart, flightEnd, age: 0, hit: false, landed: false,
+      flightStart, flightEnd,
+      surface: landingCode === 2 ? 0 : MAT_HEIGHT,
+      clipDrop: state === 117,
+      age: 0, hit: false, landed: false, lying: false, dodged: false, outcome: null,
     });
     match.setState(w, state);
   }
@@ -293,6 +336,7 @@ export class Turnbuckle {
     const b = w.body!, dive = this.dives.get(w)!, player = b.animation!;
     b.previousPosition = { ...b.position };
     b.previousYaw = b.yaw;
+    if (w.step === 1) { this.outcome(w, dive, match); return; }
     this.advance(w);
     if (!dive.landed && player.elapsed >= dive.flightStart) {
       const open = dive.flightEnd === 255, duration = dive.flightEnd - dive.flightStart + 1;
@@ -305,18 +349,37 @@ export class Turnbuckle {
         b.position.x += dive.direction.x * stride;
         b.position.z += dive.direction.z * stride;
       }
-      b.position.y = Math.max(height, dive.endHeight) - player.joints[0].y;
+      // VPG design: DIVES-AND-PINS-SPEC DV-D6 / DV-D11. An open flight's root rests on the surface; the apron
+      // dive's clip carries its own drop.
+      if (open && !dive.clipDrop) b.position.y = Math.max(height - player.joints[0].y, dive.surface);
+      else if (!dive.clipDrop) b.position.y = Math.max(height, dive.endHeight) - player.joints[0].y;
       const target = dive.target;
-      if (!dive.hit && target?.body?.available && !target.engagement && !inTransition(target) && jointStrikeConnects(
+      if (!dive.hit && !dive.dodged && target?.body?.available && !target.engagement && !inTransition(target) && jointStrikeConnects(
         dive.strikePoints, b.joints, this.options.radii(w), target.body.joints, this.options.radii(target),
       )) {
         dive.hit = true;
-        this.options.diveHit(w, target, dive.move, match);
+        if (target.posture.lying) {
+          // VPG design: DIVES-AND-PINS-SPEC DV-D5. A landing outcome defers the lying hit to the landing.
+          if (DIVE_OUTCOMES.has(dive.move.master.actorFile)) dive.lying = true;
+          else this.options.diveLyingHit(w, target, dive.move, match);
+        } else {
+          // VPG design: DIVES-AND-PINS-SPEC DV-D1. The travel heading is the strike direction.
+          const behind = hitFromBehind(target.body.yaw, strikeDirection(bearing(dive.direction), b.pelvis, target.body.pelvis));
+          if (this.options.diveHit(w, target, dive.move, behind, match) === "dodged") {
+            dive.hit = false;
+            dive.dodged = true;
+          }
+        }
       }
-      dive.landed = open ? height <= dive.endHeight : age >= duration;
-      if (dive.landed) b.loc.applyCode(dive.landingCode, b.position);
+      dive.landed = dive.clipDrop || !open ? age >= duration : player.done && height - player.joints[0].y <= dive.surface;
+      if (dive.landed && !dive.clipDrop) b.loc.applyCode(dive.landingCode, b.position);
     }
     if (!player.done || !dive.landed) return;
+    if (dive.clipDrop) b.loc.applyCode(2, b.position);
+    if (DIVE_OUTCOMES.has(dive.move.master.actorFile) && dive.outcome === null) {
+      this.land(w, dive, match);
+      return;
+    }
     // UNVERIFIED: Package H inc 2 D11, hold an open-ended clip's last pose
     // until code-driven descent reaches the landing surface.
     const open = dive.flightEnd === 255;
@@ -325,6 +388,39 @@ export class Turnbuckle {
     w.setEndPosture(endCode);
     if (!dive.hit) this.options.diveMiss(w, dive.move, w.posture.lying);
     match.setState(w, endState(endCode));
+  }
+
+  /**
+   * VPG design: DIVES-AND-PINS-SPEC DV-D5–D9. Resolve a dive with a landing outcome: the auto-pin, a lying hit
+   * (A+1 hit-and-rise or A+4 no pin) or the A+3 miss, played in step 1 from where the actor clip left the root.
+   */
+  private land(w: Wrestler, dive: Dive, match: Match): void {
+    const outcome = DIVE_OUTCOMES.get(dive.move.master.actorFile)!, target = dive.target;
+    const valid = Boolean(dive.hit && dive.lying && target?.body?.available && target.state === 49
+      && target.posture.lying && !target.engagement && !inTransition(target));
+    const pinRecord = dive.move.record.endsInPin;
+    if (valid && pinRecord && outcome.cover && !target!.posture.faceDown && !target!.posture.sitting
+      && w.body!.loc.bits === LOCATION.RING && target!.body!.loc.bits === LOCATION.RING
+      && this.options.divePin(w, target!, dive.move, outcome, match)) return;
+    let kind: "hit" | "noPin" | "miss" = "miss";
+    if (valid) {
+      this.options.diveLyingHit(w, target!, dive.move, match);
+      kind = pinRecord && outcome.noPin !== null ? "noPin" : "hit";
+    }
+    this.play(w, kind === "hit" ? outcome.hit : kind === "noPin" ? outcome.noPin! : outcome.miss, false, true);
+    dive.outcome = kind;
+    match.setState(w, w.state, 1);
+  }
+
+  /** DV-D6/DV-D9: the outcome clip's end applies its turn and end posture, the miss Spirit for a miss, then its end state. */
+  private outcome(w: Wrestler, dive: Dive, match: Match): void {
+    if (!this.advance(w)) return;
+    const b = w.body!, clip = b.animation!.clip;
+    b.yaw += clip.endTurn;
+    w.setEndPosture(clip.endCode);
+    // A standing target hit by a lying-target record already took its reaction (DV-D1): no miss Spirit then.
+    if (dive.outcome === "miss" && !(dive.hit && !dive.lying)) this.options.diveMiss(w, dive.move, w.posture.lying);
+    match.setState(w, endState(clip.endCode));
   }
 
   private play(w: Wrestler, file: number, loop = false, rootMotion = true): void {

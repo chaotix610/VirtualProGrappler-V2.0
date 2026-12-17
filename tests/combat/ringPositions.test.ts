@@ -168,6 +168,8 @@ describe("TP transition target matrix", () => {
     const flight = actor.state;
     for (let i = 0; i < 100 && actor.state === flight; i++) match.states.update(actor, match);
     expect(actor.state).not.toBe(flight);
+    // DIVES-AND-PINS-SPEC DV-D1/DV-D4: the target takes the dive's damage at its reaction's step 0.
+    if ([45, 53, 99].includes(receiver.state)) match.states.update(receiver, match);
     return { hits: preview.strikeEffects,
       misses: miss.mock.calls.filter(([w, amount]) => w === actor && amount === move.record.diveMissSpirit).length };
   }
@@ -873,8 +875,8 @@ it("loads slot 233 from the perch, stays perched on code 4 and then dives with 1
   expect([w.state, file(w)]).toEqual([48, 12519]);
 });
 
-it.each([[16643, false, 123], [16602, true, 122]] as const)(
-  "holds open-ended dive %i at its final sample and lands into 49 (outside %s)", async (clip, outside, state) => {
+it.each([[16643, 16646, false, 123], [16602, 16605, true, 122]] as const)(
+  "holds open-ended dive %i at its final sample, lands on the surface with A+3 %i and ends in 49 (outside %s)", async (clip, miss, outside, state) => {
   const s = setup(0, outside), w = s.actor, b = w.body!;
   if (outside) surface(s.receiver, 2, 0, 395, 180);
   s.receiver.setEndPosture(20);
@@ -889,18 +891,27 @@ it.each([[16643, false, 123], [16602, true, 122]] as const)(
   expect([w.state, file(w)]).toEqual([state, clip]);
   const timing = clipDefinition(clip).events!;
   expect(timing.rawBytes[12]).toBe(255);
-  s.tick(timing.length);
-  expect([w.state, w.frame]).toEqual([state, timing.length]);
-  const height = b.pelvis.y;
-  s.tick();
-  expect([w.state, w.frame]).toEqual([state, timing.length]);
-  expect(b.pelvis.y).toBeLessThan(height);
-  for (let i = 0; i < 25 && w.state !== 49; i++) s.tick();
-  expect([w.state, b.position.y, b.loc.bits]).toEqual([49, outside ? 0 : MAT_HEIGHT, outside ? LOCATION.FLOOR : LOCATION.RING]);
+  // DIVES-AND-PINS-SPEC DV-D6: the root rests on the surface; the dive lands once the clip has finished and the
+  // held last sample's root reaches it. The landing update starts the outcome in step 1, root still on the surface.
+  const surfaceHeight = outside ? 0 : MAT_HEIGHT;
+  let held = 0;
+  for (let i = 0; i < timing.length + 25 && w.step === 0; i++) {
+    s.tick();
+    if (w.step === 0 && w.frame === timing.length) held++;
+    expect(b.position.y).toBeGreaterThanOrEqual(surfaceHeight);
+  }
+  expect([w.state, w.step, file(w), w.frame]).toEqual([state, 1, miss, 0]);
+  expect(held).toBeGreaterThanOrEqual(0);
+  expect([b.position.y, b.loc.bits]).toEqual([surfaceHeight, outside ? LOCATION.FLOOR : LOCATION.RING]);
+  expect(s.preview.strikeEffects).toBe(0);
+  const missLength = clipDefinition(miss).length;
+  for (let i = 0; i < missLength && w.state !== 49; i++) s.tick();
+  expect([w.state, b.position.y, b.loc.bits]).toEqual([49, surfaceHeight, outside ? LOCATION.FLOOR : LOCATION.RING]);
+  expect(w.posture.faceDown).toBe(clipDefinition(miss).endCode === 21);
 });
 
 it("loads apron taunt 234 and apron dive 271 on demand and finishes the dive on the floor", async () => {
-  const s = setup(), w = s.actor, b = w.body!;
+  const s = setup(0, false, () => austinRadii), w = s.actor, b = w.body!;
   surface(w, 3, 0, 265, 180);
   surface(s.receiver, 2, 0, 395, 180);
   s.pads[0].setStick(0, 1);
@@ -918,8 +929,20 @@ it("loads apron taunt 234 and apron dive 271 on demand and finishes the dive on 
   await s.wait();
   s.tick();
   expect([w.state, file(w)]).toEqual([117, 16820]);
-  s.tick(39);
+  // DIVES-AND-PINS-SPEC DV-D11: the body turns 180° from the outward travel heading (the clip travels -Z) and
+  // the root stays on the apron while the clip carries the drop; landing code 2 applies at the clip end.
+  expect(Math.abs(angleDifference(b.yaw, 180))).toBeCloseTo(0);
+  let reaction: [number, number] | null = null;
+  for (let i = 0; i < 38; i++) {
+    s.tick();
+    expect([w.state, b.position.y, b.loc.bits]).toEqual([117, MAT_HEIGHT, LOCATION.APRON]);
+    if (!reaction && s.receiver.state === 45) reaction = [s.receiver.state, file(s.receiver)];
+  }
+  s.tick();
   expect([w.state, b.position.y, b.loc.bits]).toEqual([49, 0, LOCATION.FLOOR]);
+  // The floor target faces the apron, so the dive hits it from the front.
+  expect(reaction).toEqual([45, 12626]);
+  expect(s.preview.strikeEffects).toBe(1);
 });
 
 it.each([[1, 11890, 11891, 3, 51, LOCATION.FLOOR], [3, 13072, 13073, 1, 49, LOCATION.FLOOR],
@@ -1079,15 +1102,22 @@ describe("normalized per-model positional dive calibration (CHAR-D2/D6/D7)", () 
     const launchSlot = s.preview.turnbuckle.activeMove(actor)?.slot ?? null;
     let contactFrame: number | null = null;
     let receiverStateAtContact: number | null = null;
-    for (let i = 0; i < 80 && actor.state === launchState; i++) {
+    let receiverFileAtContact: number | null = null;
+    let landPosition: { x: number; y: number; z: number } | null = null;
+    // DIVES-AND-PINS-SPEC DV-D1/DV-D5: contact is the update the target enters its dive reaction (45 in
+    // flight, 99 at the landing); the damage dispatch follows at the reaction's step 0. The loop runs through
+    // the landing outcome (step 1).
+    for (let i = 0; i < 120 && actor.state === launchState; i++) {
       s.tick();
-      if (contactFrame === null && s.preview.strikeEffects > 0) {
+      if (contactFrame === null && (s.preview.strikeEffects > 0 || target.state === 45 || target.state === 99)) {
         contactFrame = actor.frame;
         receiverStateAtContact = target.state;
+        receiverFileAtContact = file(target);
       }
+      if (landPosition === null && actor.state === launchState && actor.step === 1) landPosition = { ...actor.body!.position };
     }
     return {
-      launchState, launchSlot, clip, contactFrame, receiverStateAtContact,
+      launchState, launchSlot, clip, contactFrame, receiverStateAtContact, receiverFileAtContact, landPosition,
       dispatches: s.preview.strikeEffects,
       health: s.preview.condition.snapshot(target).health,
       endState: actor.state,
@@ -1104,22 +1134,23 @@ describe("normalized per-model positional dive calibration (CHAR-D2/D6/D7)", () 
     const shortLegacy = await dive(40, [legacyRadii, legacyRadii]);
     const shortHit = await dive(45, [austinRadii, austinRadii]);
     expect(shortMiss).toMatchObject({ launchState: 121, launchSlot: 256, clip: 16566, contactFrame: null, dispatches: 0, health: 255 });
-    expect(shortLegacy).toMatchObject({ launchSlot: 256, dispatches: 1, receiverStateAtContact: 49 });
+    // DIVES-AND-PINS-SPEC DV-D1: a standing target takes the forced 45 on 12626 (Austin faces the dive).
+    expect(shortLegacy).toMatchObject({ launchSlot: 256, dispatches: 1, receiverStateAtContact: 45, receiverFileAtContact: 12626 });
     expect(shortLegacy.health).toBeLessThan(255);
-    expect(shortHit).toMatchObject({ launchSlot: 256, dispatches: 1, receiverStateAtContact: 49 });
+    expect(shortHit).toMatchObject({ launchSlot: 256, dispatches: 1, receiverStateAtContact: 45, receiverFileAtContact: 12626 });
     expect(shortHit.health).toBeLessThan(255);
     expect(shortHit.callers).toEqual(new Set([0, 1]));
 
     const midNorm = await dive(235, [austinRadii, austinRadii]);
     const midLegacy = await dive(235, [legacyRadii, legacyRadii]);
-    expect(midNorm).toMatchObject({ contactFrame: 20, dispatches: 1, receiverStateAtContact: 49, endState: 48, endLoc: LOCATION.RING });
+    expect(midNorm).toMatchObject({ contactFrame: 20, dispatches: 1, receiverStateAtContact: 45, endState: 48, endLoc: LOCATION.RING });
     expect(midLegacy).toMatchObject({ contactFrame: 19, dispatches: 1, endState: 48, endLoc: LOCATION.RING });
     expect(midNorm.endPosition).toEqual(midLegacy.endPosition);
 
     const farHit = await dive(370, [austinRadii, austinRadii]);
     const farMiss = await dive(371, [austinRadii, austinRadii]);
     const farLegacy = await dive(371, [legacyRadii, legacyRadii]);
-    expect(farHit).toMatchObject({ launchSlot: 256, dispatches: 1, receiverStateAtContact: 49, endState: 48 });
+    expect(farHit).toMatchObject({ launchSlot: 256, dispatches: 1, receiverStateAtContact: 45, endState: 48 });
     expect(farHit.health).toBeLessThan(255);
     expect(farHit.callers).toEqual(new Set([0, 1]));
     expect(farMiss).toMatchObject({ launchSlot: 256, contactFrame: null, dispatches: 0, health: 255, endState: 48 });
@@ -1132,26 +1163,32 @@ describe("normalized per-model positional dive calibration (CHAR-D2/D6/D7)", () 
     const hit261 = await dive(383, [austinRadii, austinRadii], { downed: true });
     const miss261 = await dive(384, [austinRadii, austinRadii], { downed: true });
     const legacy261 = await dive(384, [legacyRadii, legacyRadii], { downed: true });
-    expect(hit261).toMatchObject({ launchState: 123, launchSlot: 261, clip: 16643, dispatches: 1, endState: 49, endLoc: LOCATION.RING });
-    expect([44, 45, 46, 47]).toContain(hit261.endCode);
-    expect([12202, 12227, 12520, 12521]).toContain(hit261.endFile);
+    // DIVES-AND-PINS-SPEC DV-D5/DV-D6: the lying hit is applied at the landing (99 on 12107, step 1 frame 0)
+    // and the diver rises with A+1 16644 (end code 2 → 48); a miss lands with A+3 16646 (end code 20 → 49).
+    // The edges did not move with DV-D6's surface root.
+    expect(hit261).toMatchObject({ launchState: 123, launchSlot: 261, clip: 16643, dispatches: 1, contactFrame: 0,
+      receiverStateAtContact: 99, receiverFileAtContact: 12107, endState: 48, endCode: 2, endLoc: LOCATION.RING });
+    expect(hit261.landPosition!.y).toBe(MAT_HEIGHT);
     expect(hit261.endPosition.y).toBe(MAT_HEIGHT);
     expect(hit261.health).toBeLessThan(255);
     expect(hit261.callers).toEqual(new Set([0, 1]));
-    expect(miss261).toMatchObject({ launchSlot: 261, contactFrame: null, dispatches: 0, health: 255, endState: 49 });
-    expect(legacy261).toMatchObject({ launchSlot: 261, dispatches: 1, endState: 49 });
-    expect(miss261.endPosition).toEqual(legacy261.endPosition);
+    expect(miss261).toMatchObject({ launchSlot: 261, contactFrame: null, dispatches: 0, health: 255, endState: 49, endCode: 20, endFile: 12877 });
+    expect(legacy261).toMatchObject({ launchSlot: 261, dispatches: 1, receiverStateAtContact: 99, endState: 48 });
+    expect(miss261.landPosition).toEqual(legacy261.landPosition);
 
     const pocketMiss = await dive(125, [austinRadii, austinRadii], { reverseRoster: true, outside: true, downed: true });
     const pocketLegacy = await dive(125, [legacyRadii, legacyRadii], { reverseRoster: true, outside: true, downed: true });
     const pocketHit = await dive(134, [austinRadii, austinRadii], { reverseRoster: true, outside: true, downed: true });
-    expect(pocketMiss).toMatchObject({ launchState: 122, launchSlot: 264, clip: 16602, contactFrame: null, dispatches: 0, health: 255, endLoc: LOCATION.FLOOR });
-    expect([44, 45, 46, 47]).toContain(pocketMiss.endCode);
-    expect([12202, 12227, 12520, 12521]).toContain(pocketMiss.endFile);
+    // DV-D8/DV-D9: outside, 1617 never pins: a hit plays A+4 16606 (→ 48) with the target in 99 on the splash
+    // reaction 12106; a miss plays A+3 16605 (end code 21 → 49 face down).
+    expect(pocketMiss).toMatchObject({ launchState: 122, launchSlot: 264, clip: 16602, contactFrame: null, dispatches: 0, health: 255,
+      endState: 49, endCode: 21, endFile: 12878, endLoc: LOCATION.FLOOR });
+    expect(pocketMiss.landPosition!.y).toBe(0);
     expect(pocketMiss.endPosition.y).toBe(0);
-    expect(pocketLegacy).toMatchObject({ launchSlot: 264, dispatches: 1, endLoc: LOCATION.FLOOR });
-    expect(pocketMiss.endPosition).toEqual(pocketLegacy.endPosition);
-    expect(pocketHit).toMatchObject({ launchSlot: 264, dispatches: 1, endLoc: LOCATION.FLOOR });
+    expect(pocketLegacy).toMatchObject({ launchSlot: 264, dispatches: 1, receiverStateAtContact: 99, receiverFileAtContact: 12106,
+      endState: 48, endCode: 2, endLoc: LOCATION.FLOOR });
+    expect(pocketMiss.landPosition).toEqual(pocketLegacy.landPosition);
+    expect(pocketHit).toMatchObject({ launchSlot: 264, dispatches: 1, receiverStateAtContact: 99, endLoc: LOCATION.FLOOR });
     expect(pocketHit.health).toBeLessThan(255);
     expect(pocketHit.callers).toEqual(new Set([0, 1]));
   });
@@ -1161,7 +1198,7 @@ describe("normalized per-model positional dive calibration (CHAR-D2/D6/D7)", () 
     // connects when he is the receiver; passing Chyna's vector for both would miss.
     const chynaOnCactus = await dive(385, [chynaRadii, cactusRadii]);
     const chynaOnChyna = await dive(385, [chynaRadii, chynaRadii]);
-    expect(chynaOnCactus).toMatchObject({ launchSlot: 256, dispatches: 1, receiverStateAtContact: 49 });
+    expect(chynaOnCactus).toMatchObject({ launchSlot: 256, dispatches: 1, receiverStateAtContact: 45 });
     expect(chynaOnCactus.callers).toEqual(new Set([0, 1]));
     expect(chynaOnChyna).toMatchObject({ launchSlot: 256, contactFrame: null, dispatches: 0, health: 255 });
 
@@ -1169,7 +1206,268 @@ describe("normalized per-model positional dive calibration (CHAR-D2/D6/D7)", () 
     // whereas AKI Man -> Austin misses at 370.5 cm (audit table: 370.9990 vs 369.9963 cm).
     const austinOnAki = await dive(370.5, [austinRadii, akiRadii], { reverseRoster: true });
     const akiOnAustin = await dive(370.5, [akiRadii, austinRadii], { reverseRoster: true });
-    expect(austinOnAki).toMatchObject({ launchSlot: 256, dispatches: 1, receiverStateAtContact: 49 });
+    expect(austinOnAki).toMatchObject({ launchSlot: 256, dispatches: 1, receiverStateAtContact: 45 });
     expect(akiOnAustin).toMatchObject({ launchSlot: 256, contactFrame: null, dispatches: 0, health: 255 });
+  });
+});
+
+describe("dive reactions, landing outcomes and auto-pins (DIVES-AND-PINS-SPEC DV-D1..DV-D11)", () => {
+  interface Launch {
+    readonly d?: number;
+    readonly actorId?: string;
+    readonly reverseRoster?: boolean;
+    readonly outside?: boolean;
+    readonly downed?: boolean;
+    readonly lyingCode?: number;
+    readonly behind?: boolean;
+    readonly special?: boolean;
+    readonly live?: (s: Fixture) => void;
+  }
+  /** The calibration launch: the diver perched at (193, 193), the target `d` cm along the dive ray. */
+  async function launch({ d = 235, actorId, reverseRoster = false, outside = false, downed = false, lyingCode = 20,
+    behind = false, special = false, live }: Launch = {}) {
+    const s = setup(0, reverseRoster, () => austinRadii, false, actorId);
+    const { actor, receiver: target } = s;
+    if (special) {
+      s.preview.spirit.set(actor, { mode: "special" });
+      actor.body!.special = true;
+    }
+    if (outside) surface(target, 2, 0, 395, 180);
+    if (downed) {
+      target.setEndPosture(lyingCode);
+      s.match.setState(target, 49);
+      s.preview.timers.extendGetUp(target, 400);
+    }
+    s.pads[0].setInput("cDown", true);
+    expect(s.preview.turnbuckle.climb(actor, s.match, 0)).toBe(true);
+    s.tick(clipDefinition(file(actor)).length);
+    if (s.match.start === 1) s.tick();
+    s.pads[0].setInput("cDown", false);
+    s.tick();
+    await s.wait();
+    expect(s.match.start).toBe(1);
+    Object.assign(actor.body!.position, { x: 193, y: MAT_HEIGHT, z: 193 });
+    actor.body!.loc.applyCode(4, actor.body!.position);
+    actor.body!.commitPose(true);
+    const rayYaw = outside ? 45 : 225, ray = heading(rayYaw);
+    const lyingFile = lyingCode >= 44 ? [12202, 12227, 12520, 12521][lyingCode - 44] : 12877 + lyingCode - 20;
+    const seat = (active: boolean) => {
+      Object.assign(target.body!.position, { x: 193 + ray.x * d, y: outside ? 0 : MAT_HEIGHT, z: 193 + ray.z * d });
+      target.body!.loc.applyCode(outside ? 2 : 1, target.body!.position);
+      target.body!.yaw = rayYaw + (behind ? 0 : 180);
+      s.match.setState(target, 0);
+      if (downed) target.setEndPosture(lyingCode);
+      if (!active) target.body!.animation = new AnimationPlayer(clips.get(downed ? lyingFile : 11737), true, false);
+      else if (downed) {
+        s.match.setState(target, 49);
+        s.preview.timers.extendGetUp(target, 400);
+      } else {
+        s.match.setState(target, 1);
+        live?.(s);
+      }
+      target.body!.commitPose(true);
+    };
+    seat(false);
+    s.tick();
+    const identity = s.preview.turnbuckle.activeMove(actor);
+    expect(identity).not.toBeNull();
+    const record = combatCatalog.records.get(identity!.record!)!;
+    const aim = { ...target.body!.joints[record.diveAimJoint - 1] };
+    const bodyYaw = actor.body!.yaw;
+    seat(true);
+    const miss = vi.spyOn(s.preview.spirit, "change");
+    return { s, actor, target, record, aim, bodyYaw, launchState: actor.state, slot: identity!.slot, miss };
+  }
+  const missCalls = (miss: { mock: { calls: readonly (readonly unknown[])[] } }, w: Wrestler, amount: number) =>
+    miss.mock.calls.filter(([who, value]) => who === w && value === amount).length;
+
+  it.each([[false, 12626], [true, 12627]] as const)("a standing target hit from behind %s takes the forced 45 on %i, damaged at its step 0", async (behind, reaction) => {
+    const { s, actor, target, launchState } = await launch({ behind });
+    // A standing wrestler turns toward its focus every update; hold the target's facing for the dive.
+    const facing = target.body!.yaw;
+    let contact = false;
+    for (let i = 0; i < 60 && !contact; i++) {
+      target.body!.yaw = facing;
+      s.tick();
+      contact = target.state === 45;
+    }
+    expect([target.state, file(target), target.body!.animation!.rootMotion]).toEqual([45, reaction, true]);
+    // DIVES-AND-PINS-SPEC DV-D1: the dive does not apply damage on contact; the target's step 0 does.
+    const targetFirst = s.match.lastTurnOrder.indexOf(target.index) < s.match.lastTurnOrder.indexOf(actor.index);
+    expect(targetFirst).toBe(true);
+    expect([s.preview.strikeEffects, target.step]).toEqual([0, 0]);
+    s.tick();
+    expect([s.preview.strikeEffects, target.step]).toEqual([1, 1]);
+    expect(s.preview.condition.snapshot(target).health).toBeLessThan(255);
+    for (let i = 0; i < 60 && actor.state === launchState; i++) s.tick();
+    expect(actor.state).toBe(48);
+    expect(s.preview.strikeEffects).toBe(1);
+  });
+
+  it("a guard facing the dive ducks it with 12105 in 76 step 3; turned away it takes 45 on 12627", async () => {
+    const guard = (s: Fixture) => {
+      s.pads[1].setInput("r", true);
+      s.preview.combat.guard.start(s.receiver, s.match);
+    };
+    const front = await launch({ live: guard });
+    expect(front.target.state).toBe(76);
+    let ducked = false;
+    for (let i = 0; i < 60 && !ducked; i++) {
+      front.s.tick();
+      ducked = front.target.step === 3;
+    }
+    expect([front.target.state, front.target.step, file(front.target), front.target.body!.animation!.rootMotion]).toEqual([76, 3, 12105, true]);
+    for (let i = 0; i < 60 && front.actor.state === front.launchState; i++) front.s.tick();
+    expect(front.actor.state).toBe(48);
+    expect(front.s.preview.strikeEffects).toBe(0);
+    expect(front.s.preview.condition.snapshot(front.target).health).toBe(255);
+    expect(missCalls(front.miss, front.actor, front.record.diveMissSpirit)).toBe(1);
+    for (let i = 0; i < 30 && front.target.state === 76; i++) front.s.tick();
+    expect(front.target.state).toBe(48);
+
+    // The guard turns toward its focus every update; hold it turned away so the dive arrives from behind.
+    const back = await launch({ live: guard, behind: true });
+    const away = back.target.body!.yaw;
+    let hit = false;
+    for (let i = 0; i < 60 && !hit; i++) {
+      back.target.body!.yaw = away;
+      back.s.tick();
+      hit = back.target.state === 45;
+    }
+    expect([back.target.state, file(back.target)]).toEqual([45, 12627]);
+    for (let i = 0; i < 60 && back.actor.state === back.launchState; i++) back.s.tick();
+    expect(back.s.preview.strikeEffects).toBe(1);
+    expect(missCalls(back.miss, back.actor, back.record.diveMissSpirit)).toBe(0);
+  });
+
+  it("a dazed target hit from behind with A pressed rolls away into 104 (a miss); from the front it takes 45", async () => {
+    const dazed = (s: Fixture) => {
+      s.preview.condition.set(s.receiver, { health: 40 });
+      s.preview.timers.startStun(s.receiver, { type: 2 });
+      s.match.setState(s.receiver, 51);
+    };
+    const contactTick = async (behind: boolean, pressAt?: number) => {
+      const run = await launch({ live: dazed, behind });
+      expect(run.target.state).toBe(51);
+      let ticks = 0;
+      for (; ticks < 60 && ![45, 104].includes(run.target.state); ticks++) {
+        if (pressAt !== undefined && ticks === pressAt - 1) run.s.pads[1].setInput("a", true);
+        const roll = pressAt !== undefined && ticks === pressAt ? vi.spyOn(run.s.match.rng, "roll").mockReturnValue(true) : null;
+        run.s.tick();
+        roll?.mockRestore();
+      }
+      return { ...run, ticks };
+    };
+    const dry = await contactTick(true);
+    expect(dry.target.state).toBe(45);
+    const rolled = await contactTick(true, dry.ticks - 1);
+    expect(rolled.target.state).toBe(104);
+    expect(rolled.ticks).toBe(dry.ticks);
+    for (let i = 0; i < 60 && rolled.actor.state === rolled.launchState; i++) rolled.s.tick();
+    expect(rolled.s.preview.strikeEffects).toBe(0);
+    expect(missCalls(rolled.miss, rolled.actor, rolled.record.diveMissSpirit)).toBe(1);
+
+    const front = await contactTick(false, dry.ticks - 1);
+    expect([front.target.state, file(front.target)]).toEqual([45, 12626]);
+  });
+
+  it("Austin's 261 Back Elbow Drop (1616) hits a face-up target at the landing: A+1 16636, 99 on 12107, K + 1", async () => {
+    const { s, actor, target, launchState, slot, record } = await launch({ reverseRoster: true, downed: true });
+    expect([slot, record.id, actor.state]).toEqual([261, 1616, 123]);
+    const knockdowns = s.preview.timers.snapshot(target).knockdowns;
+    for (let i = 0; i < 80 && actor.step === 0; i++) {
+      s.tick();
+      if (actor.step === 0) expect([target.state, s.preview.strikeEffects]).toEqual([49, 0]);
+    }
+    expect([actor.state, actor.step, file(actor), actor.frame]).toEqual([launchState, 1, 16636, 0]);
+    expect([target.state, file(target), target.body!.animation!.rootMotion]).toEqual([99, 12107, true]);
+    for (let i = 0; i < 3 && s.preview.strikeEffects === 0; i++) s.tick();
+    expect(s.preview.strikeEffects).toBe(1);
+    for (let i = 0; i < 40 && target.state === 99; i++) s.tick();
+    // DV-D4: a fresh 49 entry records the knockdown and restarts the get-up timer.
+    expect([target.state, target.posture.lying]).toEqual([49, true]);
+    expect(s.preview.timers.snapshot(target).knockdowns).toBe(knockdowns + 1);
+    for (let i = 0; i < 60 && actor.state === launchState; i++) s.tick();
+    expect(actor.state).toBe(48);
+    expect(s.preview.strikeEffects).toBe(1);
+  });
+
+  it("Dean Malenko's 261 Body Splash (1617) steers, auto-pins on 16603 / 12267, glides 6 updates and switches to the hold", async () => {
+    const { s, actor, target, launchState, slot, record, aim, bodyYaw } = await launch({ actorId: "dean-malenko", downed: true });
+    expect([slot, record.id, record.endsInPin, actor.state]).toEqual([261, 1617, true, 123]);
+    const offset = rotate({ x: 12, y: 0, z: 82 }, bodyYaw);
+    const steered = { x: aim.x - offset.x, z: aim.z - offset.z };
+    const targetStart = { x: target.body!.position.x, z: target.body!.position.z, yaw: target.body!.yaw };
+    for (let i = 0; i < 80 && actor.state === launchState; i++) s.tick();
+    // DIVES-AND-PINS-SPEC DV-D7: the landing root is the steered end; the pair enters 68 / 69 on the cover entry.
+    expect([actor.state, target.state, file(actor), file(target)]).toEqual([68, 69, 16603, 12267]);
+    expect(distance(actor.body!.position, steered)).toBeLessThan(1);
+    expect(s.preview.strikeEffects).toBe(1);
+    expect(s.preview.mat.pinSnapshot(actor)?.phase).toBe("entry");
+    const expectTargetStill = () => {
+      expect(target.body!.position.x).toBeCloseTo(targetStart.x, 6);
+      expect(target.body!.position.z).toBeCloseTo(targetStart.z, 6);
+      expect(target.body!.yaw).toBeCloseTo(targetStart.yaw, 6);
+    };
+    expectTargetStill();
+    const coverYaw = target.body!.yaw - 90, coverOffset = rotate({ x: 35, y: 0, z: 82 }, coverYaw);
+    s.tick(6);
+    expectTargetStill();
+    expect(Math.abs(actor.body!.position.x - (target.body!.position.x - coverOffset.x))).toBeLessThan(0.5);
+    expect(Math.abs(actor.body!.position.z - (target.body!.position.z - coverOffset.z))).toBeLessThan(0.5);
+    expect(Math.abs(angleDifference(actor.body!.yaw, coverYaw))).toBeLessThan(0.5);
+    for (let i = 0; i < 20 && s.preview.mat.pinSnapshot(actor)?.phase === "entry"; i++) s.tick();
+    expect([file(actor), file(target), s.preview.mat.pinSnapshot(actor)?.phase]).toEqual([12268, 12269, "hold"]);
+    const hold = clipDefinition(12269).placement!, holdYaw = target.body!.yaw - hold.yaw;
+    const holdOffset = rotate(hold.translation, holdYaw);
+    expectTargetStill();
+    expect(Math.abs(angleDifference(actor.body!.yaw, holdYaw))).toBeLessThan(1e-6);
+    // The hold has started; its first advance follows the switch update at most once.
+    expect(distance(actor.body!.position, { x: target.body!.position.x - holdOffset.x, z: target.body!.position.z - holdOffset.z })).toBeLessThan(1e-6);
+    expect(s.preview.strikeEffects).toBe(1);
+  });
+
+  it.each([
+    ["a face-down target", { actorId: "dean-malenko", downed: true, lyingCode: 21 }, 16606, 12108],
+    ["a face-up target outside (Austin's 264)", { reverseRoster: true, outside: true, downed: true, d: 134 }, 16606, 12106],
+  ] as const)("1617 on %s never pins: A+4 %i and 99 on %i", async (_label, options, noPin, reaction) => {
+    const { s, actor, target, launchState, record } = await launch(options);
+    expect(record.id).toBe(1617);
+    for (let i = 0; i < 80 && actor.step === 0 && actor.state === launchState; i++) s.tick();
+    expect([actor.state, actor.step, file(actor)]).toEqual([launchState, 1, noPin]);
+    expect([target.state, file(target)]).toEqual([99, reaction]);
+    expect(s.match.engagements).toHaveLength(0);
+    for (let i = 0; i < 60 && actor.state === launchState; i++) s.tick();
+    expect(actor.state).toBe(48);
+    expect(s.preview.strikeEffects).toBe(1);
+  });
+
+  // Packet open question 7: the replica never connected 1630 with a lying 12520. In VPG, Benoit's Special 262
+  // Diving Headbutt connects with a lying 12520 Austin from 266 to 462 cm on this ray, under DV-D6's surface
+  // root and under the old D11 root alike (the contact comes before the root reaches the surface).
+  it.each([[265, false], [266, true], [462, true], [464, false]] as const)(
+    "Benoit's Special 262 Diving Headbutt (1630) on a lying 12520 at %i cm connects: %s", async (d, connects) => {
+    const { s, actor, target, launchState, slot, record } = await launch({ actorId: "chris-benoit", special: true, downed: true, lyingCode: 46, d });
+    expect([slot, record.id, file(target)]).toEqual([262, 1630, 12520]);
+    for (let i = 0; i < 80 && actor.step === 0 && actor.state === launchState; i++) s.tick();
+    expect([actor.state, actor.step, file(actor)]).toEqual([launchState, 1, connects ? 16677 : 16679]);
+    expect(target.state).toBe(connects ? 99 : 49);
+    if (connects) expect(file(target)).toBe(12107);
+    for (let i = 0; i < 60 && actor.state === launchState; i++) s.tick();
+    expect([actor.state, s.preview.strikeEffects]).toEqual([connects ? 48 : 49, connects ? 1 : 0]);
+  });
+
+  it("1617 that misses lands on A+3 16605, then 49 face down with the miss Spirit and lastDamage 25", async () => {
+    const { s, actor, target, launchState, record, miss } = await launch({ actorId: "dean-malenko", downed: true });
+    Object.assign(target.body!.position, { x: -200, z: 200 });
+    target.body!.commitPose(true);
+    for (let i = 0; i < 80 && actor.step === 0; i++) s.tick();
+    expect([actor.state, actor.step, file(actor)]).toEqual([launchState, 1, 16605]);
+    for (let i = 0; i < 40 && actor.state === launchState; i++) s.tick();
+    expect([actor.state, actor.posture.faceDown, actor.posture.lying]).toEqual([49, true, true]);
+    expect(record.diveMissSpirit).toBe(-10);
+    expect(missCalls(miss, actor, -10)).toBe(1);
+    expect(s.preview.condition.snapshot(actor).lastDamage).toBe(25);
+    expect(s.preview.strikeEffects).toBe(0);
   });
 });

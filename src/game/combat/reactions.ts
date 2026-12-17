@@ -70,22 +70,32 @@ export class Reactions {
         this.play(w,12603);
       },update:(w,m)=>{this.knockedFlat(w,m);options.afterUpdate?.(w,m);}});
     }
+    // VPG design: DIVES-AND-PINS-SPEC DV-D4. A dive that lands on a lying target; damage once at step 0, then back to 49.
+    options.states.define({id:99,name:"hit while lying",parent:"Reacting",
+      enter:w=>this.play(w,this.hit(w).file),
+      update:(w,m)=>{this.lyingHit(w,m);options.afterUpdate?.(w,m);}});
     options.states.define({id:78,name:"quick recovery",parent:"Down",
       // UNVERIFIED: REVERSALS §8: approved provisional success animation, 33 updates.
       enter:w=>this.play(w,12153),update:(w,m)=>{if(!options.gettingUpTaunt?.(w,m) && this.advance(w))this.finish(w,m);options.afterUpdate?.(w,m);}});
   }
 
-  /** The hit test supplies situation overrides before calling this ordinary-reaction path. */
-  receive(attacker: Wrestler, target: Wrestler, flags: number, record: MoveRecord, behind: boolean, match: Match, resultFlags=0, slot: number | null = null): void {
-    if(attacker===target || match.wrestlers[attacker.index]!==attacker || match.wrestlers[target.index]!==target || target.engagement || !target.body)throw new Error("Initial reactions require distinct match members and an unpaired target with a body");
+  /**
+   * The hit test supplies situation overrides before calling this ordinary-reaction path.
+   * `forced` (DIVES-AND-PINS-SPEC DV-D1) replaces the reaction choice and file; the rest is unchanged.
+   */
+  receive(attacker: Wrestler, target: Wrestler, flags: number, record: MoveRecord, behind: boolean, match: Match, resultFlags=0, slot: number | null = null,
+    forced?: { readonly size: ReactionSize; readonly file: number }): void {
+    this.assertMembers(attacker,target,match);
     if(resultFlags & ~REACTION_RESULT.NO_DAMAGE)throw new Error("Ordinary reactions require situation overrides to be resolved separately");
-    const condition=this.options.condition(target);
     const count=flags & HIT.NO_COUNT ? target.strikeHitCount : Math.min(4,target.strikeHitCount+1);
-    const size=chooseReaction({health:condition.health,hitCount:Math.max(1,count),state:target.state,flags},match.rng);
-    const file=ordinaryReactionFile(size,record.reactionClass,condition.health,behind);
-    const hit: StrikeReaction={attacker,slot,flags,resultFlags,
-      record:Object.freeze({...record,jointDamage:Object.freeze([...record.jointDamage]),strikePoints:Object.freeze([...record.strikePoints])}),
-      size,file,damagePending:true,quickRecoveryRolled:false,freshCut:false};
+    let size: ReactionSize, file: number;
+    if(forced) ({size,file}=forced);
+    else {
+      const condition=this.options.condition(target);
+      size=chooseReaction({health:condition.health,hitCount:Math.max(1,count),state:target.state,flags},match.rng);
+      file=ordinaryReactionFile(size,record.reactionClass,condition.health,behind);
+    }
+    const hit=this.reaction(attacker,slot,flags,resultFlags,record,size,file);
     if(this.options.positionalHit?.(target,size==="stagger",()=>{
       target.strikeReaction=hit;
       return this.applyDamage(target,hit,match);
@@ -99,6 +109,44 @@ export class Reactions {
     target.strikeHitCount=count;
     // Same-leaf transitions change step, not enter hooks; a fresh hit still restarts the clip.
     if(sameState)this.play(target,file);
+  }
+
+  /**
+   * VPG design: DIVES-AND-PINS-SPEC DV-D4. A dive's deferred lying hit: state 99 on `file`, a heavy
+   * reaction whose damage waits for the target's step 0 like every strike reaction.
+   */
+  receiveLying(attacker: Wrestler, target: Wrestler, record: MoveRecord, slot: number | null, file: number, match: Match): void {
+    this.assertMembers(attacker,target,match);
+    const hit=this.reaction(attacker,slot,0,0,record,"heavy",file);
+    this.options.clips.get(file); // Validate resources before committing a reaction.
+    const sameState=target.state===99;
+    match.reactToStrike(target,hit,99);
+    if(sameState)this.play(target,file);
+  }
+
+  private assertMembers(attacker: Wrestler, target: Wrestler, match: Match): void {
+    if(attacker===target || match.wrestlers[attacker.index]!==attacker || match.wrestlers[target.index]!==target || target.engagement || !target.body)throw new Error("Initial reactions require distinct match members and an unpaired target with a body");
+  }
+
+  private reaction(attacker: Wrestler, slot: number | null, flags: number, resultFlags: number, record: MoveRecord, size: ReactionSize, file: number): StrikeReaction {
+    return {attacker,slot,flags,resultFlags,
+      record:Object.freeze({...record,jointDamage:Object.freeze([...record.jointDamage]),strikePoints:Object.freeze([...record.strikePoints])}),
+      size,file,damagePending:true,quickRecoveryRolled:false,freshCut:false};
+  }
+
+  /** DV-D4: damage once at step 0 (47 marks a fresh cut and stays in 99, 46 is ignored), then play to 49. */
+  private lyingHit(w: Wrestler, match: Match): void {
+    const hit=this.hit(w);
+    if(hit.damagePending) {
+      hit.damagePending=false;
+      const revision=w.stateRevision;
+      const result=this.options.damage(w,hit,match);
+      if(w.stateRevision!==revision)throw new Error("The damage hook returns an outcome; it must not transition the receiver");
+      if(result!==undefined && result!==46 && result!==47)throw new Error("Invalid KO/cut reaction outcome");
+      if(result===47) { hit.freshCut=true; this.options.freshCut(w,match); }
+      match.setState(w,99,1);
+    }
+    if(this.advance(w))this.finish(w,match);
   }
 
   private hit(w: Wrestler): StrikeReaction {

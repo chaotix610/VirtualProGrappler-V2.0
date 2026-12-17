@@ -205,7 +205,7 @@ export interface ClipDefinition {
   readonly endCode:number;
   readonly endTurn:number;
   readonly locationCode:number|null;
-  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback"|"mat-fallback"|"ring-position-fallback"|"carry-fallback"|"kick-catch-fallback";
+  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback"|"mat-fallback"|"ring-position-fallback"|"carry-fallback"|"kick-catch-fallback"|"dive-outcome-fallback";
   readonly events:AnimationTiming|null;
   readonly placement:{ readonly translation:Vec3; readonly yaw:number; readonly status:string }|null;
 }
@@ -215,12 +215,25 @@ const kickCatchFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTur
   [11888,{length:14,endCode:0,endTurn:0}],[11889,{length:14,endCode:0,endTurn:0}],
 ]);
 
+// UNVERIFIED: DIVES-AND-PINS-SPEC DV-D12. No timing row: GLB played half-frames; 21/20 lying face down/up, 2 hands and knees.
+const diveOutcomeFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn:number}>=new Map([
+  [16585,{length:26,endCode:21,endTurn:0}],[16586,{length:34,endCode:2,endTurn:0}],[16595,{length:26,endCode:21,endTurn:0}],
+  [16596,{length:34,endCode:2,endTurn:0}],[16605,{length:22,endCode:21,endTurn:0}],[16606,{length:36,endCode:2,endTurn:0}],
+  [16610,{length:22,endCode:21,endTurn:0}],[16611,{length:36,endCode:2,endTurn:0}],[16615,{length:26,endCode:21,endTurn:0}],
+  [16616,{length:34,endCode:2,endTurn:0}],[16620,{length:22,endCode:21,endTurn:0}],[16621,{length:30,endCode:2,endTurn:0}],
+  [16625,{length:22,endCode:21,endTurn:0}],[16626,{length:34,endCode:2,endTurn:0}],[16634,{length:21,endCode:21,endTurn:0}],
+  [16638,{length:24,endCode:20,endTurn:0}],[16642,{length:24,endCode:20,endTurn:0}],[16646,{length:28,endCode:20,endTurn:0}],
+  [16650,{length:22,endCode:20,endTurn:0}],[16654,{length:40,endCode:21,endTurn:0}],[16658,{length:22,endCode:21,endTurn:0}],
+  [16662,{length:48,endCode:21,endTurn:0}],[16666,{length:20,endCode:21,endTurn:0}],[16667,{length:32,endCode:2,endTurn:0}],
+  [16671,{length:26,endCode:20,endTurn:0}],[16675,{length:24,endCode:20,endTurn:0}],[16679,{length:26,endCode:20,endTurn:0}],
+]);
+
 /** The reason clipDefinition would reject a file, without throwing. */
 export function clipGap(file:number):"identity"|"timing"|null {
   if (!identities.has(file)) return "identity";
   return animationTimings.has(file) || engineTiming.has(file) || grabFallbacks.has(file) || lockupFallbacks.has(file)
     || recoveryFallbacks.has(file) || matFallbacks.has(file) || ringPositionFallbacks.has(file) || carryFinishFallbacks.has(file)
-    || kickCatchFallbacks.has(file) ? null : "timing";
+    || kickCatchFallbacks.has(file) || diveOutcomeFallbacks.has(file) ? null : "timing";
 }
 
 export function clipDefinition(file:number):ClipDefinition {
@@ -235,7 +248,8 @@ export function clipDefinition(file:number):ClipDefinition {
   const lockup=lockupFallbacks.get(file);
   const carry=carryFinishFallbacks.get(file);
   const kickCatch=kickCatchFallbacks.get(file);
-  const fallback=grabFallbacks.get(file) ?? lockup ?? recovery ?? mat ?? ringPosition ?? carry ?? kickCatch;
+  const diveOutcome=diveOutcomeFallbacks.get(file);
+  const fallback=grabFallbacks.get(file) ?? lockup ?? recovery ?? mat ?? ringPosition ?? carry ?? kickCatch ?? diveOutcome;
   const p=clip.placement;
   return Object.freeze({
     file,id,path:`assets/animations/${clip.path}`,playedHalfFrames:clip.played_half_frames,
@@ -244,9 +258,9 @@ export function clipDefinition(file:number):ClipDefinition {
     endCode:moveTiming?.endCode ?? (engine ? csvNumber(engine,"end_code") : fallback!.endCode),
     // Engine CSV turns use the opposite sign to glTF +Y yaw (§6, recovery source packet).
     // Convert Package G's authored radian constants to the simulation's degree yaw.
-    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : lockup?.endTurn ?? recovery?.endTurn ?? ringPosition?.endTurn ?? carry?.endTurn ?? kickCatch?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
+    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : lockup?.endTurn ?? recovery?.endTurn ?? ringPosition?.endTurn ?? carry?.endTurn ?? kickCatch?.endTurn ?? diveOutcome?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
     locationCode:moveTiming?.locationCode ?? engineLocationCodes.get(file) ?? null,
-    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : ringPosition ? "ring-position-fallback" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockup ? "lockup-fallback" : carry ? "carry-fallback" : kickCatch ? "kick-catch-fallback" : "grab-fallback",
+    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : ringPosition ? "ring-position-fallback" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockup ? "lockup-fallback" : carry ? "carry-fallback" : kickCatch ? "kick-catch-fallback" : diveOutcome ? "dive-outcome-fallback" : "grab-fallback",
     events:moveTiming ?? null,
     placement:p ? Object.freeze({translation:Object.freeze({x:p.translation_m[0]*100,y:p.translation_m[1]*100,z:p.translation_m[2]*100}),yaw:p.yaw_degrees,status:p.status}) : null,
   });

@@ -67,8 +67,8 @@ describe("normalized combat data", () => {
     expect(combatCatalog.reversalVariants.get(87)).toEqual({record:87,reversible:true,styles:[1,0,1,0,0,0]});
   });
 
-  it("joins 3113 move files by record and role alongside the 493 explicit identities", () => {
-    expect(moveFileMappingCount).toBe(3113); expect(animationFileIds.size).toBe(3113+493);
+  it("joins 3113 move files by record and role alongside the 522 explicit identities", () => {
+    expect(moveFileMappingCount).toBe(3113); expect(animationFileIds.size).toBe(3113+522);
     expect(animationFileIds.get(11887)).toBe("roll-away-dodge-11887");
     expect(clipDefinition(11887)).toMatchObject({
       id: "roll-away-dodge-11887", length: 28, endCode: 2, endTurn: -149.765625,

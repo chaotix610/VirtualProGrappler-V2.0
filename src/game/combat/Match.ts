@@ -153,10 +153,11 @@ export class Match {
   }
 
   /** MOVE-SYSTEM §10: approved reaction exception; damage waits for the target's turn. */
-  reactToStrike(target: Wrestler, reaction: StrikeReaction): void {
+  reactToStrike(target: Wrestler, reaction: StrikeReaction, state?: 45 | 53 | 99): void {
     this.assertMember(target); this.assertMember(reaction.attacker);
     if(target===reaction.attacker || target.engagement)throw new Error("Initial strike reactions require a distinct unpaired target");
-    const next=reaction.size==="stagger" ? 53 : 45;
+    // VPG design: DIVES-AND-PINS-SPEC DV-D4. A lying dive hit names state 99 explicitly.
+    const next=state ?? (reaction.size==="stagger" ? 53 : 45);
     if(this.states.get(next).paired)throw new Error("Strike reactions must be unpaired");
     target.strikeReaction=reaction;
     this.setState(target,next,0);

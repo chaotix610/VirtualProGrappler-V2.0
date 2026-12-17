@@ -27,12 +27,13 @@ const fakeClips:ClipLibrary={get(file):AnimationClip {
   return {file,id:String(file),length,playedHalfFrames:length,endCode:file===12603?46:file===12543?3:2,endTurn:0,
     frames:Array.from({length:length+1},(_,frame)=>Array.from({length:19},()=>({x:0,y:88,z:frame})))};
 }};
-function setup(options:{condition?:ReactionCondition;outcome?:46|47;clips?:ClipLibrary}={}) {
+function setup(options:{condition?:ReactionCondition;outcome?:46|47;clips?:ClipLibrary;lyingEntry?:(w:Wrestler)=>void}={}) {
   const clips=options.clips??fakeClips,states=new StateRegistry();
   let act:(w:Wrestler,m:Match)=>void=()=>{};
   states.define({id:1,name:"test standing",parent:"Control",enter:w=>{w.body!.animation=new AnimationPlayer(fakeClips.get(11737),true,false);},update:(w,m)=>act(w,m)});
   // Timer behavior belongs to milestone 5. These fixture destinations only observe handoff.
-  for(const id of [48,49,51])states.define({id,name:`test destination ${id}`,parent:id===49?"Down":"Control",update:()=>{}});
+  for(const id of [48,49,51])states.define({id,name:`test destination ${id}`,parent:id===49?"Down":"Control",
+    enter:id===49?w=>options.lyingEntry?.(w):undefined,update:()=>{}});
   const damage=vi.fn((_target:Wrestler,_hit:StrikeReaction,_match:Match)=>options.outcome);
   const cut=vi.fn();
   const end=vi.fn();
@@ -201,5 +202,73 @@ describe("real KO/cut and recovery animation data",()=>{
     expect(t.body!.position.z-initial.z).toBeCloseTo(last.z-first.z);
     expect(t.body!.position.y).toBe(initial.y);
     expect(clips.get(12153).length).toBe(33);
+  });
+});
+
+describe("dive reactions (DIVES-AND-PINS-SPEC DV-D1 / DV-D4)",()=>{
+  let clips:ClipLibrary;
+  beforeAll(async()=>{
+    const load=clipLoader(async path=>{
+      const b=await readFile(new URL(`../../${path}`,import.meta.url));
+      return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength) as ArrayBuffer;
+    });
+    const pairs=await Promise.all([12603,12626,12627,12106,12107,12108].map(async file=>[file,await load(file)] as const));
+    const byFile=new Map(pairs);clips={get:file=>{const c=byFile.get(file);if(!c)throw new Error(`Unloaded fixture clip ${file}`);return c;}};
+  });
+  const dive=combatCatalog.records.get(1617)!;
+
+  it("forces the heavy 45 on 12626 with root motion, without the reaction RNG, and damages once at step 0",()=>{
+    // Health 255 and a weak hit would otherwise pick a light reaction.
+    const s=setup({clips}),[a,t]=s.players;
+    const draw=vi.spyOn(s.match.rng,"draw").mockReturnValue(0);
+    s.reactions.receive(a,t,HIT.WEAK,dive,false,s.match,0,256,{size:"heavy",file:12626});
+    expect(draw).not.toHaveBeenCalled();
+    expect([t.state,t.step,t.body!.animation!.clip.file,t.body!.animation!.rootMotion]).toEqual([45,0,12626,true]);
+    expect([t.strikeReaction!.size,t.strikeReaction!.slot,t.strikeHitCount]).toEqual(["heavy",256,1]);
+    expect(s.damage).not.toHaveBeenCalled();
+    const start={...t.body!.position};
+    s.match.update();
+    expect(s.damage).toHaveBeenCalledTimes(1);expect([t.state,t.step]).toEqual([45,1]);
+    for(let i=0;i<34;i++)s.match.update();
+    expect(s.damage).toHaveBeenCalledTimes(1);expect(t.state).toBe(45);
+    s.match.update();
+    // End code 39 → 49 face down after the 2.37 m knock-back.
+    expect([t.state,t.posture.lying,t.posture.faceDown]).toEqual([49,true,true]);
+    expect(Math.hypot(t.body!.position.x-start.x,t.body!.position.z-start.z)).toBeGreaterThan(200);
+    expect(s.end).toHaveBeenCalledExactlyOnceWith(t,49,s.match);
+  });
+  it.each([46,47] as const)("still enters %i when the forced dive reaction's damage knocks out or cuts",outcome=>{
+    const s=setup({clips,outcome}),[a,t]=s.players;
+    s.reactions.receive(a,t,0,dive,true,s.match,0,256,{size:"heavy",file:12627});
+    expect(t.body!.animation!.clip.file).toBe(12627);
+    s.match.update();
+    expect([t.state,t.body!.animation!.clip.file]).toEqual([outcome,12603]);
+    expect(s.cut).toHaveBeenCalledTimes(outcome===47?1:0);
+  });
+  it.each([
+    [12106,false,undefined],[12107,false,47],[12108,true,46],
+  ] as const)("plays 99 on %i (face down %s, damage result %s), damages once at step 0 and re-enters 49",(file,faceDown,outcome)=>{
+    const lyingEntries:number[]=[];
+    const s=setup({clips,outcome,lyingEntry:w=>lyingEntries.push(w.prevState)}),[a,t]=s.players;
+    t.setEndPosture(faceDown?21:20);s.match.setState(t,49);
+    expect(lyingEntries).toEqual([1]);
+    s.reactions.receiveLying(a,t,dive,261,file,s.match);
+    expect([t.state,t.step,t.body!.animation!.clip.file,t.body!.animation!.rootMotion]).toEqual([99,0,file,true]);
+    expect([t.strikeReaction!.size,t.strikeReaction!.flags,t.strikeReaction!.slot]).toEqual(["heavy",0,261]);
+    expect(s.damage).not.toHaveBeenCalled();
+    s.match.update();
+    // DV-D4: a 47 marks the fresh cut and a 46 is ignored; the target stays in 99.
+    expect(s.damage).toHaveBeenCalledTimes(1);expect([t.state,t.step]).toEqual([99,1]);
+    expect(s.cut).toHaveBeenCalledTimes(outcome===47?1:0);
+    expect(t.strikeReaction!.freshCut).toBe(outcome===47);
+    const length=clips.get(file).length;
+    for(let i=2;i<length;i++)s.match.update();
+    expect([t.state,t.frame]).toEqual([99,length-1]);
+    s.match.update();
+    expect([t.state,t.posture.lying,t.posture.faceDown]).toEqual([49,true,faceDown]);
+    // A fresh 49 entry: Recovery.enter records the knockdown and restarts the get-up timer.
+    expect(lyingEntries).toEqual([1,99]);
+    expect(s.damage).toHaveBeenCalledTimes(1);
+    expect(s.end).toHaveBeenCalledExactlyOnceWith(t,49,s.match);
   });
 });

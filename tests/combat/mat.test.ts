@@ -8,6 +8,8 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { clipDefinition } from "../../src/data/combat/animations";
 import { combatCatalog } from "../../src/data/combat/catalog";
+import { DIVE_OUTCOMES } from "../../src/data/combat/diveOutcomes";
+import { divePinPlayback, matReleasePlayback } from "../../src/data/combat/matPlayback";
 import { movementData, ringGeometry } from "../../src/data/combat/movement";
 import { loadStrikeClips } from "../../src/data/combat/strikeClips";
 import type { StrikeClipLibrary } from "../../src/data/combat/strikeClips";
@@ -25,7 +27,7 @@ import { BUTTON } from "../../src/game/combat/input/buttons";
 import { LOCATION } from "../../src/game/combat/location";
 import { Locomotion } from "../../src/game/combat/locomotion";
 import { Match } from "../../src/game/combat/Match";
-import { directedReleasePlayback, Mat } from "../../src/game/combat/mat";
+import { anchoredActorTransform, directedReleasePlayback, Mat } from "../../src/game/combat/mat";
 import type {
   GroundDragPlan,
   GroundGrappleSetup,
@@ -1523,5 +1525,115 @@ describe("Wave 2 Stage 2B — Directed Mat eligibility hooks & MATREC groundDrag
     hStop.ticks(1); // still holding C-Left does NOT re-enter drag!
     expect(hStop.mat.groundSnapshot(a2)).toMatchObject({ phase: "decision", drag: null });
     expect(hStop.missingGaps).toHaveLength(0);
+  });
+});
+
+describe("dive auto-pin entry (DIVES-AND-PINS-SPEC DV-D7)", () => {
+  const record = combatCatalog.records.get(1617)!;
+  const outcome = DIVE_OUTCOMES.get(16602)!;
+  const plan = divePinPlayback(outcome.hit, outcome.cover!)!;
+  function landed(options: { lyingCode?: number; pinAllowed?: () => boolean; outside?: "actor" | "receiver" } = {}) {
+    const h = createHarness({ pinAllowed: options.pinAllowed });
+    const [actor, receiver] = h.players;
+    Object.assign(receiver.body!.position, { x: 0, y: 90, z: 0 });
+    receiver.body!.yaw = 20;
+    receiver.setEndPosture(options.lyingCode ?? 20);
+    h.match.setState(receiver, 49);
+    h.timers.extendGetUp(receiver, 400);
+    // The diver's landing transform: well off the cover placement and turned away from it.
+    Object.assign(actor.body!.position, { x: 90, y: 90, z: 70 });
+    actor.body!.yaw = 160;
+    if (options.outside) {
+      const w = options.outside === "actor" ? actor : receiver;
+      w.body!.loc.applyCode(2, w.body!.position);
+    }
+    for (const w of [actor, receiver]) w.body!.commitPose(true);
+    return { h, actor, receiver };
+  }
+
+  it("builds the approach-2 plan: cover entry 16603 / 12267 without root motion, hold 12268 / 12269 on its own placement", () => {
+    expect(plan).toEqual({
+      actor: { file: 12268, loop: true, rootMotion: false },
+      receiver: { file: 12269, loop: true, rootMotion: false },
+      placement: clipDefinition(12269).placement,
+      anchorReceiver: true,
+      entry: { actor: { file: 16603, loop: false, rootMotion: false }, receiver: { file: 12267, loop: false, rootMotion: false } },
+      entryPlacement: { translation: { x: 35, y: 0, z: 82 }, yaw: 90 },
+      entryGlide: 6,
+    });
+  });
+
+  it.each([
+    ["face down", { lyingCode: 21 }],
+    ["sitting", { lyingCode: 44 }],
+    ["receiver outside", { outside: "receiver" as const }],
+    ["diver outside", { outside: "actor" as const }],
+    ["pinAllowed refusing", { pinAllowed: () => false }],
+  ])("refuses a %s receiver without a gap or a state change", (_label, options) => {
+    const { h, actor, receiver } = landed(options);
+    const before = [actor.state, receiver.state, { ...actor.body!.position }, actor.body!.yaw];
+    expect(h.mat.canStartDivePin(actor, receiver, h.match)).toBe(false);
+    expect(h.mat.startDivePin(actor, receiver, plan, record, h.match)).toBeNull();
+    expect([actor.state, receiver.state, { ...actor.body!.position }, actor.body!.yaw]).toEqual(before);
+    expect(h.missingGaps).toEqual([]);
+    expect(h.mat.pending(actor)).toBeNull();
+    expect(h.match.engagements).toHaveLength(0);
+  });
+
+  it("reports the pin playback gap for an unplayable plan", () => {
+    const { h, actor, receiver } = landed();
+    const looping = { ...plan, entry: { ...plan.entry!, actor: { ...plan.entry!.actor, loop: true } } };
+    expect(h.mat.canStartDivePin(actor, receiver, h.match)).toBe(true);
+    expect(h.mat.startDivePin(actor, receiver, looping, record, h.match)).toBeNull();
+    expect(h.missingGaps).toEqual(["pin playback"]);
+    expect(h.match.engagements).toHaveLength(0);
+  });
+
+  it("anchors the receiver, glides the diver over 6 entry updates, re-aligns at the hold and kicks out or releases from it", () => {
+    for (const reason of ["kickOut", "release"] as const) {
+      const { h, actor, receiver } = landed();
+      h.setReleasePlan(r => matReleasePlayback(h.match.engagements[0], r));
+      const from = { x: actor.body!.position.x, z: actor.body!.position.z, yaw: actor.body!.yaw };
+      const anchor = { ...receiver.body!.position }, anchorYaw = receiver.body!.yaw;
+      expect(h.mat.canStartDivePin(actor, receiver, h.match)).toBe(true);
+      expect(h.mat.startDivePin(actor, receiver, plan, record, h.match)).not.toBeNull();
+      expect([actor.state, receiver.state, actor.body!.animation!.clip.file, receiver.body!.animation!.clip.file]).toEqual([68, 69, 16603, 12267]);
+      // No alignment at the commit: the glide starts from the landing transform.
+      expect([actor.body!.position.x, actor.body!.position.z, actor.body!.yaw]).toEqual([from.x, from.z, from.yaw]);
+      expect(h.mat.pinSnapshot(actor)?.phase).toBe("entry");
+      const to = anchoredActorTransform(receiver, outcome.cover!);
+      h.ticks(3);
+      expect(actor.body!.position.x).toBeCloseTo((from.x + to.x) / 2, 6);
+      expect(actor.body!.position.z).toBeCloseTo((from.z + to.z) / 2, 6);
+      expect(angleDifference(actor.body!.yaw, from.yaw + angleDifference(to.yaw, from.yaw) / 2)).toBeCloseTo(0, 6);
+      h.ticks(3);
+      expect(actor.body!.position.x).toBeCloseTo(to.x, 6);
+      expect(actor.body!.position.z).toBeCloseTo(to.z, 6);
+      expect(angleDifference(actor.body!.yaw, to.yaw)).toBeCloseTo(0, 6);
+      expect(receiver.body!.position).toEqual(anchor);
+      expect(receiver.body!.yaw).toBe(anchorYaw);
+      h.ticks(clipDefinition(16603).length - 6);
+      expect(h.mat.pinSnapshot(actor)?.phase).toBe("entry");
+      expect(actor.body!.position.x).toBeCloseTo(to.x, 6);
+      expect(actor.body!.position.z).toBeCloseTo(to.z, 6);
+      for (let i = 0; i < 4 && h.mat.pinSnapshot(actor)?.phase === "entry"; i++) h.ticks(1);
+      expect(h.mat.pinSnapshot(actor)?.phase).toBe("hold");
+      expect([actor.body!.animation!.clip.file, receiver.body!.animation!.clip.file]).toEqual([12268, 12269]);
+      const hold = anchoredActorTransform(receiver, plan.placement!);
+      expect(actor.body!.position.x).toBeCloseTo(hold.x, 6);
+      expect(actor.body!.position.z).toBeCloseTo(hold.z, 6);
+      expect(angleDifference(actor.body!.yaw, hold.yaw)).toBeCloseTo(0, 6);
+      expect(actor.body!.previousPosition).toEqual(actor.body!.position);
+      expect(receiver.body!.position).toEqual(anchor);
+      if (reason === "release") expect(h.mat.requestPinRelease(actor)).toBe(true);
+      const files = reason === "kickOut" ? [12270, 12271] : [12272, 12273];
+      for (let i = 0; i < 30 && actor.body!.animation!.clip.file === 12268; i++) h.ticks(1);
+      expect([actor.state, receiver.state, actor.step]).toEqual([68, 69, 2]);
+      expect([actor.body!.animation!.clip.file, receiver.body!.animation!.clip.file]).toEqual(files);
+      expect(h.mat.pinSnapshot(actor)?.releaseReason).toBe(reason);
+      for (let i = 0; i < 70 && actor.engagement; i++) h.ticks(1);
+      expect([actor.state, receiver.state]).toEqual([reason === "kickOut" ? 49 : 48, 49]);
+      expect(h.missingGaps).toEqual([]);
+    }
   });
 });

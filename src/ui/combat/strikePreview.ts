@@ -52,7 +52,8 @@ import {
 import { frontGrappleClips } from "@/data/combat/frontGrappleClips";
 import type { FrontClipGap } from "@/data/combat/frontGrappleClips";
 import { groundGrappleClips } from "@/data/combat/groundGrappleClips";
-import { canonicalLyingCandidates, directedMatReleasePlayback, groundDragPlayback, groundSetupPlayback, matReleasePlayback, pinCoverPlayback, rolloverPlayback } from "@/data/combat/matPlayback";
+import { canonicalLyingCandidates, directedMatReleasePlayback, divePinPlayback, groundDragPlayback, groundSetupPlayback, matReleasePlayback, pinCoverPlayback, rolloverPlayback } from "@/data/combat/matPlayback";
+import { DIVE_REACTION, lyingDiveReaction } from "@/data/combat/diveOutcomes";
 import type { MatRollPlan } from "@/data/combat/matRoll";
 import type { ActiveMoveIdentity } from "@/data/combat/types";
 import { movementData, ringGeometry } from "@/data/combat/movement";
@@ -548,13 +549,29 @@ export class StrikePreview {
         return this.taunts.requestApron(w,m);
       },
       apronStrike:(w,m)=>this.combat.strikes.start(w,m,32,219),
-      diveHit:(w,target,move,m)=>{
-        this.strikeEffects++;
-        this.hit("dive", () => this.condition.applyRecordHit(w,w,target,move.record,move.slot,m));
-        if(target.state!==49) {
-          target.setEndPosture(20);
-          m.setState(target,49);
+      diveHit:(w,target,move,behind,m)=>{
+        // VPG design: DIVES-AND-PINS-SPEC DV-D2. A guard facing a blockable dive ducks it.
+        if((target.state===76 || target.state===77) && !behind && !(move.record.flags&0x100000)) {
+          this.combat.guard.dodgeDive(target,m);
+          return "dodged";
         }
+        // VPG design: DIVES-AND-PINS-SPEC DV-D3. A dazed target can roll away.
+        if((target.state===50 || target.state===51 || target.state===53) && this.reversals.dazedStrike(w,target,behind,m))return "dodged";
+        // VPG design: DIVES-AND-PINS-SPEC DV-D1. A forced heavy 45; damage waits for the reaction's step 0.
+        this.combat.reactions.receive(w,target,0,move.record,behind,m,0,move.slot,
+          {size:"heavy",file:behind?DIVE_REACTION.behind:DIVE_REACTION.front});
+        return "hit";
+      },
+      // VPG design: DIVES-AND-PINS-SPEC DV-D4. 99 on the lying reaction; damage waits for its step 0.
+      diveLyingHit:(w,target,move,m)=>this.combat.reactions.receiveLying(
+        w,target,move.record,move.slot,lyingDiveReaction(target.posture.faceDown,move.record.flags),m),
+      divePin:(w,target,move,outcome,m)=>{
+        // VPG design: DIVES-AND-PINS-SPEC DV-D7. The record's damage, then the cover pin.
+        const plan=outcome.cover && divePinPlayback(outcome.hit,outcome.cover);
+        if(!plan || !this.mat.canStartDivePin(w,target,m))return false;
+        this.strikeEffects++;
+        this.hit("dive",()=>this.condition.applyRecordHit(w,w,target,move.record,move.slot,m));
+        return this.mat.startDivePin(w,target,plan,move.record,m)!==null;
       },
       diveMiss:(w,move,lying)=>{
         this.spirit.change(w,move.record.diveMissSpirit);
