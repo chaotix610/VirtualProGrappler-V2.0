@@ -25,6 +25,7 @@ import { Locomotion } from "@/game/combat/locomotion";
 import { PositionPairs } from "@/game/combat/positionPairs";
 import type { Match } from "@/game/combat/Match";
 import { Mat, type MatOptions } from "@/game/combat/mat";
+import { selectMatRoll } from "@/game/combat/matRoll";
 import { GROUND_GRAPPLE_RANGE } from "@/game/combat/matRules";
 import type { RefereeCount } from "@/game/combat/matRules";
 import type { PairedMoveOptions } from "@/game/combat/pairedMoves";
@@ -52,6 +53,7 @@ import { frontGrappleClips } from "@/data/combat/frontGrappleClips";
 import type { FrontClipGap } from "@/data/combat/frontGrappleClips";
 import { groundGrappleClips } from "@/data/combat/groundGrappleClips";
 import { canonicalLyingCandidates, directedMatReleasePlayback, groundDragPlayback, groundSetupPlayback, matReleasePlayback, pinCoverPlayback, rolloverPlayback } from "@/data/combat/matPlayback";
+import type { MatRollPlan } from "@/data/combat/matRoll";
 import type { ActiveMoveIdentity } from "@/data/combat/types";
 import { movementData, ringGeometry } from "@/data/combat/movement";
 import { strengthFinishes } from "@/data/combat/testOfStrength";
@@ -88,6 +90,7 @@ export interface StrikePreviewHooks {
   readonly releasePlayback?: MatOptions["releasePlayback"];
   /** DIR-D1: use directedMatReleasePlayback when releasePlayback is omitted. */
   readonly directed?: boolean;
+  readonly matRoll?: boolean; // VPG design: ROLLAWAY-153-SPEC RA-D11.
   readonly groundDrag?: MatOptions["groundDrag"];
   readonly submissionCrawl?: MatOptions["submissionCrawl"];
   readonly onGap?: (gap: CombatGap) => void;
@@ -170,6 +173,7 @@ export class StrikePreview {
   private readonly optionLoads = new WeakMap<Engagement, "loading" | "missing" | null>();
   private readonly apronTaunts = new WeakMap<Wrestler, number>();
   private readonly treeStrength = new WeakMap<Wrestler, boolean>();
+  private readonly matRolls = new WeakMap<Wrestler, MatRollPlan>();
 
   /**
    * `radii(w)` returns each participant's fixed model hit radii for the
@@ -233,14 +237,25 @@ export class StrikePreview {
       },
       syntheticLyingCandidates:()=>canonicalLyingCandidates,
       recoveryPlayback:(w,state)=>{
-        if(state===153)return null; // Roll-away travel and exit are unresolved.
+        // VPG design: ROLLAWAY-153-SPEC RA-D2..D9.
+        if (state === 153) {
+          const plan = this.matRolls.get(w);
+          this.matRolls.delete(w);
+          return plan?.phases ?? null;
+        }
         // UNVERIFIED: HFSM-BLUEPRINT §7.2: posture-to-kneel clip, then kneel-to-stand.
         const file=w.posture.sitting ? (w.posture.faceDown ? 12245 : 12220) : (w.posture.faceDown ? 12158 : 12153);
         return [{file,loop:false,rootMotion:true},{file:12157,loop:false,rootMotion:true}];
       },
       lyingContext:w=>this.condition.lyingContext(w),treeOfWoeStrong:w=>this.treeStrength.get(w)??null,
-      // UNVERIFIED: HFSM-BLUEPRINT §7.2: 153 selection, the force-15 flag and the type-7 success action are untraced.
-      selectGetUp:()=>79,
+      selectGetUp: (w, m) => {
+        if (!hooks.matRoll || w.control.kind !== "human") return 79;
+        const plan = selectMatRoll(w, m, this.geometry);
+        if (!plan) return 79;
+        this.matRolls.set(w, plan);
+        return 153;
+      },
+      // UNVERIFIED: HFSM-BLUEPRINT §7.2: the force-15 flag and the type-7 success action are untraced.
       forceFifteen:()=>false,
       prepareLyingEntrySuccess:(w,m)=>()=>m.setState(w,78),
       // UNVERIFIED: HFSM-BLUEPRINT §7.2: narrow world predicates for the get-up blockers.

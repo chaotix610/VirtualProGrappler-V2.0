@@ -406,7 +406,7 @@ test("freezes gameplay at Start and keeps HUD, all developer panels and both aud
   await expect(fixture).toContainText("raw_is_war");
   await expect(fixture).toContainText("steve-austin");
   await expect(fixture).toContainText("157");
-  await expect(fixture).toContainText('"selectedClips": 411');
+  await expect(fixture).toContainText('"selectedClips": 418');
   await expect(fixture).toContainText("Normalized per model · 0.01 m/unit");
   await expect(fixture).toContainText(austinModelPath);
   await expect(fixture).toContainText(akiModelPath);
@@ -473,6 +473,64 @@ test("real floor whip hits the c1 post in RAW is WAR and leaves the runner face 
   expect((await receiver()).state).toMatchObject({ leaf: 49, clip: 12520 });
   expect((await receiver()).spatial).toMatchObject({ location: "floor", y: 0 });
   expect((await snapshots(page))?.blockReason).toBeNull();
+  checkErrors();
+});
+
+test("real P1 input rolls away from 49 and stands up", async ({ page }) => {
+  const checkErrors = watchErrors(page);
+  await launch(page);
+  await root(page).evaluate(element => {
+    const { session } = (element as MatchElement).__vueParentComponent.setupState;
+    const frame = session.frame.bind(session);
+    let time = performance.now();
+    session.frame = () => {};
+    Object.assign(window, { advanceMatch: (ticks: number) => frame(time += ticks * (1000 / 30)) });
+  });
+  const p1 = async () => (await snapshots(page))!.gameplay!.participants[0];
+  const untilLeaf = async (leaf: number, maxUpdates: number) => {
+    for (let update = 0; update < maxUpdates && (await p1()).state.leaf !== leaf; update++) {
+      await advance(page, 1);
+    }
+    expect((await p1()).state.leaf).toBe(leaf);
+  };
+  await advance(page);
+  await advance(page, 16);
+
+  for (const roll of [true, false]) {
+    await root(page).evaluate(element => {
+      const { match, runtime } = (element as MatchElement).__vueParentComponent.setupState.session.run;
+      const [roller, opponent] = match.wrestlers;
+      roller.body!.yaw = 0;
+      roller.setEndPosture(46);
+      opponent.body!.rebasePelvis({ x: 0, z: 150 });
+      match.rng.draw = () => 999;
+      match.setState(roller, 49);
+      roller.body!.rebasePelvis({ x: 0, z: 0 });
+      runtime.timers.extendGetUp(roller, 4);
+    });
+    await advance(page, 1);
+    const lying = await p1();
+    expect(lying.state.leaf).toBe(49);
+    expect(lying.timers.getUp).toBeGreaterThan(0);
+
+    if (roll) await page.keyboard.down("ArrowLeft");
+    try {
+      await untilLeaf(roll ? 153 : 79, 12);
+      if (roll) {
+        const entry = (await p1()).state;
+        expect(entry.step).toBe(0);
+        expect([12135, 12137]).toContain(entry.clip);
+      }
+    } finally {
+      if (roll) await page.keyboard.up("ArrowLeft");
+    }
+
+    await untilLeaf(48, 115);
+    if (roll) expect(Math.abs((await p1()).spatial.pose[0].x - lying.spatial.pose[0].x)).toBeGreaterThanOrEqual(40);
+    await untilLeaf(1, 2);
+    expect((await snapshots(page))?.blockReason).toBeNull();
+    expect((await snapshots(page))?.diagnostic).toBeNull();
+  }
   checkErrors();
 });
 

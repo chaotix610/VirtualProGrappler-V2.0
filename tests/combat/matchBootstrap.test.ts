@@ -85,8 +85,8 @@ it("uses the same 90 leaves and clip selection as the preview with separate muta
   })), 42n);
   expect(four.match.wrestlers.map(w => w.profile)).toEqual(referenceRows.map(row => row.profile));
   expect(fixture.startupClipFiles).toEqual(strikeClipFiles(rows.map(row => row.moveset), combatCatalog));
-  expect(fixture.startupClipFiles).toHaveLength(411);
-  expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(456);
+  expect(fixture.startupClipFiles).toHaveLength(418);
+  expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(463);
   expect(first.director).toBeNull();
   expect(four.director).toBeNull();
 });

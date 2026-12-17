@@ -5,8 +5,8 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import { AnimationPlayer } from "./animation";
-import type { ClipLibrary } from "./animation";
+import { AnimationPlayer, reversedClip } from "./animation";
+import type { AnimationClip, ClipLibrary } from "./animation";
 import type { CombatTimers } from "./combatTimers";
 import { rotate } from "./geometry";
 import type { Vec2 } from "./geometry";
@@ -24,6 +24,10 @@ export interface RecoveryPlayback {
   readonly file: number;
   readonly loop: boolean;
   readonly rootMotion: boolean;
+  readonly turn?: number;
+  readonly rebase?: boolean;
+  readonly travel?: readonly number[];
+  readonly reverse?: boolean;
 }
 
 export type RecoverySequence = readonly [RecoveryPlayback, ...RecoveryPlayback[]];
@@ -81,9 +85,17 @@ interface RecoveryInstance {
   timerReady: boolean;
   entrySuccessPending: boolean;
   knockedFlat: boolean;
-  remainingPhases: AnimationPlayer[];
+  playback: RecoveryPlayback | null;
+  remainingPhases: RecoveryPhase[];
   syntheticLying: SyntheticLying | null;
 }
+
+interface RecoveryPhase {
+  readonly player: AnimationPlayer;
+  readonly playback: RecoveryPlayback;
+}
+
+type RecoveryPhases = [RecoveryPhase, ...RecoveryPhase[]];
 
 interface SyntheticLying {
   readonly outgoing: AnimationPlayer;
@@ -97,7 +109,8 @@ interface SyntheticLying {
 export class Recovery {
   private readonly active = new WeakMap<Wrestler, RecoveryInstance>();
   private readonly processedAt = new WeakMap<Wrestler, number>();
-  private readonly prepared = new WeakMap<Wrestler, { state: 79 | 153; players: AnimationPlayer[] }>();
+  private readonly prepared = new WeakMap<Wrestler, { state: 79 | 153; players: RecoveryPhases }>();
+  private readonly reversedClips = new Map<number, AnimationClip>();
   private readonly syntheticLying = new WeakMap<Wrestler, SyntheticLying>();
   private readonly syntheticFallback = new WeakMap<Wrestler, Extract<LyingFit, { fallback: string }>["fallback"]>();
 
@@ -154,7 +167,8 @@ export class Recovery {
     this.syntheticLying.delete(w);
     const instance: RecoveryInstance = {
       gap: null, stun: null, animationReady: false, timerReady: false,
-      entrySuccessPending: false, knockedFlat: w.prevState === 46 || w.prevState === 47, remainingPhases: [],
+      entrySuccessPending: false, knockedFlat: w.prevState === 46 || w.prevState === 47,
+      playback: null, remainingPhases: [],
       syntheticLying: w.state === 49 && synthetic?.outgoing === w.body.animation ? synthetic : null,
     };
     this.active.set(w, instance);
@@ -237,7 +251,8 @@ export class Recovery {
       if (!players) return false;
       this.prepared.delete(w);
       const [first, ...remaining] = players;
-      this.play(w, first);
+      this.play(w, first.player);
+      instance.playback = first.playback;
       instance.remainingPhases = remaining;
       instance.animationReady = true;
     }
@@ -280,50 +295,69 @@ export class Recovery {
     const instance = this.instance(w);
     if (!this.initializeRecovery(w, instance, match)) return;
     if (w.state === 79 && this.options.gettingUpTaunt?.(w, match)) return;
-    if (this.advance(w, match)) this.finish(w, match, instance.remainingPhases.shift());
+    if (this.advance(w, match, instance.playback)) this.finish(w, match, instance.remainingPhases.shift());
   }
 
-  private recoveryPlayers(w: Wrestler, state: 79 | 153, instance: RecoveryInstance, match: Match): AnimationPlayer[] | null {
+  private recoveryPlayers(w: Wrestler, state: 79 | 153, instance: RecoveryInstance, match: Match): RecoveryPhases | null {
     const playback = this.options.recoveryPlayback(w, state, match);
     if (!playback) { this.missing(w, instance, "recovery animation", match); return null; }
-    const phases = "file" in playback ? [playback] : playback;
+    const [first, ...remaining] = "file" in playback ? [playback] : playback;
     // Preflight the whole sequence before leaving the current pose.
-    return phases.map(phase => {
+    const prepare = (phase: RecoveryPlayback): RecoveryPhase => {
       if (phase.loop) throw new Error("A get-up or mat-roll animation must finish");
-      return this.player(phase);
-    });
+      return { player: this.player(phase), playback: phase };
+    };
+    const players: RecoveryPhases = [prepare(first), ...remaining.map(prepare)];
+    if (state === 153 && players.at(-1)!.player.clip.endCode === 0) {
+      throw new Error("A mat-roll sequence cannot end directly with animation end code 0");
+    }
+    return players;
   }
 
   private player(playback: RecoveryPlayback): AnimationPlayer {
-    return new AnimationPlayer(this.options.clips.get(playback.file), playback.loop, playback.rootMotion);
+    let clip = this.options.clips.get(playback.file);
+    if (playback.reverse) {
+      const cached = this.reversedClips.get(playback.file);
+      clip = cached ?? reversedClip(clip);
+      if (!cached) this.reversedClips.set(playback.file, clip);
+    }
+    return new AnimationPlayer(clip, playback.loop, playback.rootMotion);
   }
 
   private play(w: Wrestler, player: AnimationPlayer): void { w.body!.animation = player; w.frame = 0; }
 
-  private advance(w: Wrestler, match: Match): boolean {
+  private advance(w: Wrestler, match: Match, playback?: RecoveryPlayback | null): boolean {
     if (this.processedAt.get(w) === match.tick) return false;
     this.processedAt.set(w, match.tick);
     const body = w.body!, player = body.animation!;
     body.previousPosition = { ...body.position }; body.previousYaw = body.yaw;
     const delta = rotate(player.advance(), body.yaw);
     body.position.x += delta.x; body.position.z += delta.z;
+    if (playback?.travel) {
+      const travel = rotate({ x: playback.travel[player.elapsed - 1] ?? 0, y: 0, z: 0 }, body.yaw);
+      body.position.x += travel.x; body.position.z += travel.z;
+    }
     w.frame = player.frame;
     return player.done;
   }
 
-  private finish(w: Wrestler, match: Match, following?: AnimationPlayer): void {
+  private finish(w: Wrestler, match: Match, following?: RecoveryPhase): void {
     const body = w.body!, clip = body.animation!.clip;
     const next = following ? w.state : endState(clip.endCode);
     if (!following) {
       if (next === w.state) throw new Error("A recovery animation must end in another leaf");
       if (match.states.get(next).paired) throw new Error("Recovery completion requires an unpaired destination");
     }
+    const pelvis = following ? body.pelvis : null;
     body.yaw += clip.endTurn;
     body.loc.applyCode(clip.locationCode ?? 0, body.position);
     w.setEndPosture(clip.endCode);
     if (following) {
+      body.yaw += following.playback.turn ?? 0;
       match.setState(w, next, w.step + 1);
-      this.play(w, following);
+      this.play(w, following.player);
+      this.instance(w).playback = following.playback;
+      if (pelvis && (following.playback.turn || following.playback.rebase)) body.rebasePelvis(pelvis);
     } else match.setState(w, next);
   }
 

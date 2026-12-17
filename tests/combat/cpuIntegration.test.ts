@@ -223,7 +223,7 @@ async function runAuditedSingles(
   maxUpdates: number,
   humanScript?: CpuRigOptions["humanScript"],
 ): Promise<SinglesAuditSummary> {
-  const rig = createCpuMatchRig({ seed, writers, humanScript });
+  const rig = createCpuMatchRig({ seed, writers, humanScript, hooks: { matRoll: true } });
   const { match, runtime, director } = rig.run;
   const trace: TraceRow[] = [];
   const pendingDecisionAge = [0, 0];
@@ -257,6 +257,7 @@ async function runAuditedSingles(
       expect(Number.isInteger(w.pad.stick.x) && Math.abs(w.pad.stick.x) <= STICK_LIMIT).toBe(true);
       expect(Number.isInteger(w.pad.stick.y) && Math.abs(w.pad.stick.y) <= STICK_LIMIT).toBe(true);
       expect(w.input.sampleCount).toBe(match.tick);
+      expect(w.state, `Wrestler ${i} entered mat roll at tick ${match.tick}`).not.toBe(STATE.MAT_ROLL);
 
       // 3. No forbidden / unsupported leaves or elevated corner slots or CPU C-Left during state 70.
       const isCpu = writers[i].kind === "cpu";
