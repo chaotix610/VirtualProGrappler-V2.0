@@ -54,7 +54,7 @@ describe("Package I grapple resource audit", () => {
       }
     }
     expect(files.size).toBe(100);
-    expect([...new Set(audit.flatMap(row => row.gaps))]).toEqual(["receiver placement"]);
+    expect(audit.flatMap(row => row.gaps)).toEqual([]);
   });
 
   it("counts absent placement separately from each authored evidence status and unavailable rows", () => {
@@ -63,18 +63,18 @@ describe("Package I grapple resource audit", () => {
       counts[status] = (counts[status] ?? 0) + 1;
       return counts;
     }, {});
-    expect(counts(back)).toEqual({ hypothesis: 52 });
+    expect(counts(back)).toEqual({ hypothesis: 44, likely: 8 });
     expect(counts(frontCorner)).toEqual({ hypothesis: 82, "no animation": 2 });
     expect(counts(backCorner)).toEqual({ hypothesis: 36 });
     expect(counts(continuations)).toEqual({
-      "inferred from category (back grapple)": 9, "inferred from category (front grapple)": 14, none: 11,
+      "inferred from category (front grapple)": 14, hypothesis: 20,
     });
     const missingFiles = (rows: typeof audit) => [...new Set(rows.filter(row => row.gaps.includes("receiver placement"))
       .map(row => row.receiverFile!))].sort((a,b) => a-b);
     expect(missingFiles(back)).toEqual([]);
     expect(missingFiles(frontCorner)).toEqual([]);
     expect(missingFiles(backCorner)).toEqual([]);
-    expect(missingFiles(continuations)).toEqual([15513,15523,15565,15575]);
+    expect(missingFiles(continuations)).toEqual([]);
   });
 
   it("resolves all sandbox corner swaps at t9 using the attacker's derived slot and the defender's style", () => {
@@ -157,7 +157,7 @@ describe("Package I grapple resource audit", () => {
     });
   });
 
-  it("preserves exact surveyed placements, former source bytes and elevated gaps", () => {
+  it("preserves surveyed placements, former source bytes and the GP-D6 back-hold updates", () => {
     const catalog = new Map(animationCatalog.animations.map(entry => [entry.id, entry]));
     const survey = JSON.parse(readFileSync(join(root,"docs/animations/back-corner-counter-packet/analysis.json"),"utf8")).category_alignment;
     const matches = (targetId: string, { note: _note, ...placement }: typeof manifest.back_grapple_move_placements.category_proposal) =>
@@ -170,9 +170,16 @@ describe("Package I grapple resource audit", () => {
     }
     const continuations = survey["back grapple"].pairs.filter((pair: { target_id: string }) => pair.target_id.includes("part-2"));
     expect(continuations).toHaveLength(27);
-    for (const { target_id } of continuations) expect(catalog.get(target_id)?.placement).toMatchObject({
-      status: "inferred from category (back grapple)", translation_m: [0,0,0.16], yaw_degrees: 0,
-    });
+    const sameTakeIds = new Set([14387, 14397, 14407, 14417, 14509, 14579, 14621, 14661, 14742]
+      .map(file => combatCatalog.clip(file).id));
+    for (const { target_id } of continuations) {
+      const sameTake = sameTakeIds.has(target_id);
+      expect(catalog.get(target_id)?.placement, target_id).toMatchObject({
+        status: sameTake ? "hypothesis" : "inferred from category (back grapple)",
+        translation_m: [0, 0, sameTake ? 0.39 : 0.16],
+        yaw_degrees: 0,
+      });
+    }
     const front = survey["turnbuckle front"];
     const frontStarts = front.pairs.filter((pair: { target_id: string; elevated: boolean }) =>
       !pair.elevated && !pair.target_id.includes("part-2") && !front.starting_pairs.ground_not_entered_from_the_lockup.includes(pair.target_id));
@@ -183,7 +190,10 @@ describe("Package I grapple resource audit", () => {
       ...manifest.back_reversal_placements.entries,
       ...manifest.turnbuckle_move_placements.entries.filter(entry => entry.decision === 10 ||
         [15469,15461,15463,15465,15701].includes(entry.file)),
-    ]) matches(entry.id, entry.proposed);
+    ]) {
+      if (entry.file === 17163 || entry.file === 17165) continue; // GP-D3 values are pinned in catalog.test.ts.
+      matches(entry.id, entry.proposed);
+    }
     for (const entry of manifest.shared_pair_placements.entries) matches(entry.id, entry.placement);
     for (const file of [15599,15601,15603,15605,15607,15631,15699,15705]) {
       expect(combatCatalog.clip(file).placement?.status, String(file)).toBe("hypothesis");

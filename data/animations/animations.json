@@ -19864,6 +19864,21 @@
       "pair": {
         "actor_id": "move-n0204-reversal-variant-4",
         "actor_path": "moves/uncategorized/move-n0204-reversal-variant-4.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.24,
+          0.0,
+          0.57
+        ],
+        "yaw_degrees": -179.5,
+        "rotation_xyzw": [
+          0,
+          -0.99999,
+          0,
+          0.004363
+        ],
+        "status": "likely"
       }
     },
     {
@@ -28533,8 +28548,8 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
           0.63
         ],
         "yaw_degrees": 180.0,
@@ -28544,11 +28559,7 @@
           0,
           0.0
         ],
-        "raw": {
-          "turn_units": 512,
-          "distance_units": 63
-        },
-        "status": "inferred from category (front grapple)"
+        "status": "likely"
       }
     },
     {
@@ -28842,8 +28853,8 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
           0.63
         ],
         "yaw_degrees": 180.0,
@@ -28853,11 +28864,7 @@
           0,
           0.0
         ],
-        "raw": {
-          "turn_units": 512,
-          "distance_units": 63
-        },
-        "status": "inferred from category (front grapple)"
+        "status": "likely"
       }
     },
     {
@@ -32784,6 +32791,21 @@
       "pair": {
         "actor_id": "move-n0449-reversal",
         "actor_path": "moves/uncategorized/move-n0449-reversal.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.03,
+          0.0,
+          0.73
+        ],
+        "yaw_degrees": -177.5,
+        "rotation_xyzw": [
+          0,
+          -0.999762,
+          0,
+          0.021815
+        ],
+        "status": "likely"
       }
     },
     {
@@ -62771,9 +62793,9 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.16
+          0.0,
+          0.0,
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -62782,11 +62804,7 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
-        "status": "inferred from category (back grapple)"
+        "status": "hypothesis"
       }
     },
     {
@@ -62992,9 +63010,9 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.16
+          0.0,
+          0.0,
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -63003,11 +63021,7 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
-        "status": "inferred from category (back grapple)"
+        "status": "hypothesis"
       }
     },
     {
@@ -63193,9 +63207,9 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.16
+          0.0,
+          0.0,
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -63204,11 +63218,7 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
-        "status": "inferred from category (back grapple)"
+        "status": "hypothesis"
       }
     },
     {
@@ -63514,9 +63524,9 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.16
+          0.0,
+          0.0,
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -63525,11 +63535,7 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
-        "status": "inferred from category (back grapple)"
+        "status": "hypothesis"
       }
     },
     {
@@ -67691,9 +67697,9 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.16
+          0.0,
+          0.0,
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -67702,11 +67708,7 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
-        "status": "inferred from category (back grapple)"
+        "status": "hypothesis"
       }
     },
     {
@@ -68911,9 +68913,9 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.16
+          0.0,
+          0.0,
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -68922,11 +68924,7 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
-        "status": "inferred from category (back grapple)"
+        "status": "hypothesis"
       }
     },
     {
@@ -69821,9 +69819,9 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.16
+          0.0,
+          0.0,
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -69832,11 +69830,7 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
-        "status": "inferred from category (back grapple)"
+        "status": "hypothesis"
       }
     },
     {
@@ -70557,9 +70551,9 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.16
+          0.0,
+          0.0,
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -70568,11 +70562,7 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
-        "status": "inferred from category (back grapple)"
+        "status": "hypothesis"
       }
     },
     {
@@ -71985,9 +71975,9 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.16
+          0.0,
+          0.0,
+          0.39
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -71996,11 +71986,7 @@
           0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 16
-        },
-        "status": "inferred from category (back grapple)"
+        "status": "hypothesis"
       }
     },
     {
@@ -72675,6 +72661,21 @@
       "pair": {
         "actor_id": "counter-snapmare",
         "actor_path": "moves/grappling/counters/counter-snapmare.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.05,
+          0.0,
+          -0.79
+        ],
+        "yaw_degrees": -2.0,
+        "rotation_xyzw": [
+          0,
+          -0.017452,
+          0,
+          0.999848
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -73027,6 +73028,21 @@
       "pair": {
         "actor_id": "counter-back-flip",
         "actor_path": "moves/grappling/counters/counter-back-flip.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.02,
+          0.0,
+          -0.77
+        ],
+        "yaw_degrees": 3.5,
+        "rotation_xyzw": [
+          0,
+          0.030539,
+          0,
+          0.999534
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -88945,6 +88961,21 @@
       "pair": {
         "actor_id": "jumping-front-dropkick-strong-strike-counter",
         "actor_path": "moves/standing/strikes/jumping-front-dropkick-strong-strike-counter.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          1.02
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -89166,6 +89197,21 @@
       "pair": {
         "actor_id": "dropkick-to-knee-01-counter",
         "actor_path": "moves/standing/strikes/dropkick-to-knee-01-counter.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -90041,6 +90087,21 @@
       "pair": {
         "actor_id": "high-spinning-wheel-kick-counter",
         "actor_path": "moves/standing/strikes/high-spinning-wheel-kick-counter.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -90778,6 +90839,21 @@
       "pair": {
         "actor_id": "russian-hook-punch-counter",
         "actor_path": "moves/standing/strikes/russian-hook-punch-counter.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.88
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -94151,6 +94227,21 @@
       "pair": {
         "actor_id": "clothesline-l-02-counter-part-1",
         "actor_path": "moves/running/strikes/clothesline-l-02-counter-part-1.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          1.42
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -95011,6 +95102,21 @@
       "pair": {
         "actor_id": "spinning-wheel-kick-01-running-strike-counter",
         "actor_path": "moves/running/strikes/spinning-wheel-kick-01-running-strike-counter.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.94
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -95944,6 +96050,21 @@
       "pair": {
         "actor_id": "thump-running-strike-counter",
         "actor_path": "moves/running/strikes/thump-running-strike-counter.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.86
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -96926,6 +97047,21 @@
       "pair": {
         "actor_id": "spear-counter-part-1",
         "actor_path": "moves/running/strikes/spear-counter-part-1.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          1.06
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -98613,7 +98749,22 @@
           "id": "strong-attack-a-b-target",
           "path": "moves/standing/counter-attacks/strong-attack-a-b-target.glb"
         }
-      ]
+      ],
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          1.1
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "strong-attack-d-pad-b",
@@ -99196,7 +99347,22 @@
           "id": "strong-attack-d-pad-b-target",
           "path": "moves/standing/counter-attacks/strong-attack-d-pad-b-target.glb"
         }
-      ]
+      ],
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          1.1
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "eye-poke-counter",
@@ -99414,6 +99580,21 @@
       "pair": {
         "actor_id": "falling-arm-breaker",
         "actor_path": "moves/standing/counter-attacks/falling-arm-breaker.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.28,
+          0.0,
+          1.07
+        ],
+        "yaw_degrees": -165.0,
+        "rotation_xyzw": [
+          0,
+          -0.991445,
+          0,
+          0.130526
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -99508,6 +99689,21 @@
       "pair": {
         "actor_id": "back-slide",
         "actor_path": "moves/standing/counter-attacks/back-slide.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.03,
+          0.0,
+          0.85
+        ],
+        "yaw_degrees": 179.5,
+        "rotation_xyzw": [
+          0,
+          0.99999,
+          0,
+          0.004363
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -99602,6 +99798,21 @@
       "pair": {
         "actor_id": "back-slide-part-2",
         "actor_path": "moves/standing/counter-attacks/back-slide-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.03,
+          0.0,
+          0.85
+        ],
+        "yaw_degrees": 179.5,
+        "rotation_xyzw": [
+          0,
+          0.99999,
+          0,
+          0.004363
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -99674,6 +99885,21 @@
       "pair": {
         "actor_id": "mahistrol-cradle-special-counter-punch",
         "actor_path": "moves/standing/counter-attacks/mahistrol-cradle-special-counter-punch.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -99746,6 +99972,21 @@
       "pair": {
         "actor_id": "mahistrol-cradle-special-counter-punch-part-2",
         "actor_path": "moves/standing/counter-attacks/mahistrol-cradle-special-counter-punch-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.24,
+          0.0,
+          -0.6
+        ],
+        "yaw_degrees": -179.5,
+        "rotation_xyzw": [
+          0,
+          -0.99999,
+          0,
+          0.004363
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -101620,16 +101861,16 @@
       },
       "placement": {
         "translation_m": [
-          -0.03,
+          0.01,
           0.0,
-          1.08
+          1.12
         ],
-        "yaw_degrees": 191.0,
+        "yaw_degrees": -174.0,
         "rotation_xyzw": [
           0,
-          0.995396,
+          -0.99863,
           0,
-          -0.095846
+          0.052336
         ],
         "status": "hypothesis"
       }
@@ -102670,14 +102911,14 @@
         "translation_m": [
           -0.03,
           0.0,
-          1.08
+          1.12
         ],
-        "yaw_degrees": 191.0,
+        "yaw_degrees": -174.0,
         "rotation_xyzw": [
           0,
-          0.995396,
+          -0.99863,
           0,
-          -0.095846
+          0.052336
         ],
         "status": "hypothesis"
       }
@@ -103805,6 +104046,21 @@
       "pair": {
         "actor_id": "flury-part-2",
         "actor_path": "moves/turnbuckle/front-grapple/flury-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -104143,6 +104399,21 @@
       "pair": {
         "actor_id": "multiple-clothesline-turnbuckle-front-weak-part-2",
         "actor_path": "moves/turnbuckle/front-grapple/multiple-clothesline-turnbuckle-front-weak-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -104628,6 +104899,21 @@
       "pair": {
         "actor_id": "foot-choke-part-2",
         "actor_path": "moves/turnbuckle/front-grapple/foot-choke-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -104995,7 +105281,22 @@
           "id": "10-punch-with-dx-pose-part-2-target",
           "path": "moves/turnbuckle/front-grapple/10-punch-with-dx-pose-part-2-target.glb"
         }
-      ]
+      ],
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "high-kick",
@@ -105400,6 +105701,21 @@
       "pair": {
         "actor_id": "thump-turnbuckle-front-weak-part-2",
         "actor_path": "moves/turnbuckle/front-grapple/thump-turnbuckle-front-weak-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -106026,6 +106342,21 @@
       "pair": {
         "actor_id": "knee-strikes-part-2",
         "actor_path": "moves/turnbuckle/front-grapple/knee-strikes-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -106417,6 +106748,21 @@
       "pair": {
         "actor_id": "shoulder-thrusts-turnbuckle-front-weak-part-2",
         "actor_path": "moves/turnbuckle/front-grapple/shoulder-thrusts-turnbuckle-front-weak-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -108897,6 +109243,21 @@
       "pair": {
         "actor_id": "stink-face-part-2",
         "actor_path": "moves/turnbuckle/front-grapple/stink-face-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -110187,6 +110548,21 @@
       "pair": {
         "actor_id": "dragon-rana-part-2",
         "actor_path": "moves/turnbuckle/front-grapple/dragon-rana-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0,
+          1.0,
+          0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -145926,6 +146302,21 @@
       "pair": {
         "actor_id": "sunset-flip-over-ropes",
         "actor_path": "moves/apron/grapple-from-apron/sunset-flip-over-ropes.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.04,
+          0.0,
+          0.85
+        ],
+        "yaw_degrees": -173.0,
+        "rotation_xyzw": [
+          0,
+          -0.998135,
+          0,
+          0.061049
+        ],
+        "status": "likely"
       }
     },
     {
@@ -146475,6 +146866,21 @@
       "pair": {
         "actor_id": "suplex-to-outside",
         "actor_path": "moves/apron/grapple-from-apron/suplex-to-outside.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.03,
+          0.0,
+          0.75
+        ],
+        "yaw_degrees": 176.5,
+        "rotation_xyzw": [
+          0,
+          0.999534,
+          0,
+          0.030539
+        ],
+        "status": "likely"
       }
     },
     {
@@ -146782,6 +147188,21 @@
       "pair": {
         "actor_id": "powerbomb-to-outside",
         "actor_path": "moves/apron/grapple-from-apron/powerbomb-to-outside.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.02,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": -171.5,
+        "rotation_xyzw": [
+          0,
+          -0.99725,
+          0,
+          0.074108
+        ],
+        "status": "likely"
       }
     },
     {
@@ -159021,6 +159442,21 @@
       "pair": {
         "actor_id": "historic-body-slam",
         "actor_path": "moves/special/historic-body-slam.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.02,
+          0.0,
+          0.75
+        ],
+        "yaw_degrees": 177.0,
+        "rotation_xyzw": [
+          0,
+          0.999657,
+          0,
+          0.026177
+        ],
+        "status": "likely"
       }
     },
     {
@@ -159085,6 +159521,21 @@
       "pair": {
         "actor_id": "push-away-escape-from-a-throw",
         "actor_path": "moves/special/push-away-escape-from-a-throw.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.02,
+          0.0,
+          0.75
+        ],
+        "yaw_degrees": -177.0,
+        "rotation_xyzw": [
+          0,
+          -0.999657,
+          0,
+          0.026177
+        ],
+        "status": "likely"
       }
     },
     {
@@ -159153,7 +159604,7 @@
       "placement": {
         "translation_m": [
           0.0,
-          0,
+          0.0,
           0.39
         ],
         "yaw_degrees": 0.0,
@@ -159163,7 +159614,7 @@
           0,
           1.0
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {
@@ -159231,18 +159682,18 @@
       },
       "placement": {
         "translation_m": [
-          -0.01,
-          0,
-          -0.7
+          0.01,
+          0.0,
+          -0.4
         ],
-        "yaw_degrees": 4.0,
+        "yaw_degrees": 0.0,
         "rotation_xyzw": [
           0,
-          0.0348994967,
+          0.0,
           0,
-          0.999390827
+          1.0
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {

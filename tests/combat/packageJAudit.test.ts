@@ -103,13 +103,19 @@ describe("Package J grapple resource audit", () => {
     });
   });
 
-  it("applies only the nine sandbox placements and the four approved receiver anchors without raw", () => {
+  it("preserves the sandbox placements and receiver anchors alongside the GP-D5 apron additions", () => {
     const byId = new Map(animationCatalog.animations.map(clip => [clip.id, clip]));
     const sandbox = manifest.move_placements.filter(move => move.apply === "now (sandbox movesets)");
+    const approvedApronAdditions = new Set([
+      "sunset-flip-over-ropes-target",
+      "suplex-to-outside-target",
+      "powerbomb-to-outside-target",
+    ]);
     expect(sandbox).toHaveLength(9);
     for (const move of manifest.move_placements) {
       const clip = byId.get(move.target_clip)!;
       if (sandbox.includes(move)) expect(clip.placement).toEqual(move.placement);
+      else if (approvedApronAdditions.has(move.target_clip)) expect(clip.placement?.status).toBe("likely");
       else expect(clip.placement).toBeUndefined();
     }
     for (const pair of manifest.catalog_shared_pairs) {

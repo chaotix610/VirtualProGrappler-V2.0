@@ -778,8 +778,8 @@ describe("Package K CPU perception, certification and pad-only corner execution 
     const faarooqCert = buildHostCapabilityCertificate(wrestlerEntry("faarooq"), [style4Opponent], options);
     expect(austinCert.lockupPicks.some(p => p.variant === "corner" && p.slot === 123)).toBe(true);
     expect(faarooqCert.lockupPicks.some(p => p.variant === "corner" && p.slot === 108)).toBe(true);
-    // Austin's slot 108 still has an unreviewed continuation when the defender loses the reversal.
-    expect(austinCert.lockupPicks.some(p => p.variant === "corner" && p.slot === 108)).toBe(false);
+    // GP-D5 supplies Austin's slot-108 continuation placement when the defender loses the reversal.
+    expect(austinCert.lockupPicks.some(p => p.variant === "corner" && p.slot === 108)).toBe(true);
   });
 
   it("exposes setup phase in CpuPerception with zero picks/releases/rolls while climbing, and certifies elevated + whip + release routes", async () => {

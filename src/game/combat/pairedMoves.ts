@@ -87,6 +87,7 @@ export class PairedMoves {
     kind:EngagementKind="counter",
     swap:PendingMoveSwap|null=null,
     continuation?:CarryPlan,
+    placementOverride?:PairPlacement,
   ):()=>Engagement {
     if(!owner.moveset || !actor.body || !receiver.body)throw new Error("Paired moves require a moveset and two bodies");
     for(const w of [owner,actor,receiver])if(match.wrestlers[w.index]!==w)throw new Error("Move members belong to another match");
@@ -99,7 +100,8 @@ export class PairedMoves {
     if(!move)throw new Error(`Counter slot ${selection} is unavailable`);
     const {slot}=move;
     const actorClip=this.options.clips.get(move.master.actorFile),receiverClip=this.options.clips.get(move.master.receiverFile);
-    const placement=this.options.placement(move.master.receiverFile);
+    // VPG design: GIANT159-AND-KC-FOLLOWUP-SPEC GP-D7.
+    const placement=placementOverride ?? this.options.placement(move.master.receiverFile);
     if(![placement.translation.x,placement.translation.y,placement.translation.z,placement.yaw].every(Number.isFinite))throw new Error("Invalid paired placement");
     let started=false;
     return ()=>{

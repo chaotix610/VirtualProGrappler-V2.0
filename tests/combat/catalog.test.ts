@@ -96,8 +96,8 @@ describe("normalized combat data", () => {
     }
     expect(clipDefinition(11888).placement).toBeNull();
     const entries = new Map(animationCatalog.animations.map(clip => [clip.id, clip]));
-    const receiverFiles = [11889, 15405, 15407, 15409, 15411, 15415, 15417, 15419, 15421, 15423,
-      15425, 15427, 15429, 15431, 15433, 15435, 15437, 15439, 15441, 15451, 15453, 15455];
+    const receiverFiles = [11889, 15405, 15407, 15409, 15411, 15415, 15417, 15419, 15421,
+      15425, 15427, 15429, 15431, 15433, 15435, 15437, 15439, 15441, 15453, 15455];
     for (const file of receiverFiles) {
       const definition = clipDefinition(file);
       const inverse = file === 15455;
@@ -111,6 +111,77 @@ describe("normalized combat data", () => {
         translation: inverse ? { x: -24, y: 0, z: 105 } : { x: -3, y: 0, z: 108 },
         yaw: inverse ? 169 : 191, status: "hypothesis",
       });
+    }
+    for (const [file, x] of [[15423, 1], [15451, -3]]) {
+      expect(clipDefinition(file).placement).toEqual({
+        translation: { x, y: 0, z: expect.closeTo(112, 8) }, yaw: -174, status: "hypothesis",
+      });
+    }
+  });
+
+  it("resolves giant fallback placements", () => {
+    for (const [file, x, z, yaw] of [[17159, -2, 75, 177], [17161, 2, 75, -177], [17163, 0, 39, 0], [17165, 1, -40, 0]]) {
+      expect(clipDefinition(file).placement).toEqual({ translation: { x, y: 0, z }, yaw, status: "likely" });
+    }
+  });
+
+  it("uses all 48 approved GP-D1 through GP-D7 catalog placements", () => {
+    const entries = new Map(animationCatalog.animations.map(clip => [clip.id, clip]));
+    const placements = [
+      [17159, [-0.02, 0, 0.75], 177, [0, 0.999657, 0, 0.026177], "likely"],
+      [17161, [0.02, 0, 0.75], -177, [0, -0.999657, 0, 0.026177], "likely"],
+      [17163, [0, 0, 0.39], 0, [0, 0, 0, 1], "likely"],
+      [17165, [0.01, 0, -0.4], 0, [0, 0, 0, 1], "likely"],
+      [15423, [0.01, 0, 1.12], -174, [0, -0.99863, 0, 0.052336], "hypothesis"],
+      [15451, [-0.03, 0, 1.12], -174, [0, -0.99863, 0, 0.052336], "hypothesis"],
+      [13166, [0.24, 0, 0.57], -179.5, [0, -0.99999, 0, 0.004363], "likely"],
+      [13442, [0.03, 0, 0.73], -177.5, [0, -0.999762, 0, 0.021815], "likely"],
+      [14766, [-0.05, 0, -0.79], -2, [0, -0.017452, 0, 0.999848], "hypothesis"],
+      [14772, [-0.02, 0, -0.77], 3.5, [0, 0.030539, 0, 0.999534], "hypothesis"],
+      [15058, [0, 0, 1.02], 180, [0, 1, 0, 0], "hypothesis"],
+      [15063, [0, 0, 0.76], 180, [0, 1, 0, 0], "hypothesis"],
+      [15090, [0, 0, 1], 180, [0, 1, 0, 0], "hypothesis"],
+      [15119, [0, 0, 0.88], 180, [0, 1, 0, 0], "hypothesis"],
+      [15220, [0, 0, 1.42], 180, [0, 1, 0, 0], "hypothesis"],
+      [15239, [0, 0, 0.94], 180, [0, 1, 0, 0], "hypothesis"],
+      [15261, [0, 0, 0.86], 180, [0, 1, 0, 0], "hypothesis"],
+      [15289, [0, 0, 1.06], 180, [0, 1, 0, 0], "hypothesis"],
+      [15345, [0, 0, 1.1], 180, [0, 1, 0, 0], "hypothesis"],
+      [15357, [0, 0, 1.1], 180, [0, 1, 0, 0], "hypothesis"],
+      [15363, [0.28, 0, 1.07], -165, [0, -0.991445, 0, 0.130526], "hypothesis"],
+      [15365, [-0.03, 0, 0.85], 179.5, [0, 0.99999, 0, 0.004363], "hypothesis"],
+      [15367, [-0.03, 0, 0.85], 179.5, [0, 0.99999, 0, 0.004363], "hypothesis"],
+      [15375, [0, 0, 0.7], 180, [0, 1, 0, 0], "hypothesis"],
+      [15377, [-0.24, 0, -0.6], -179.5, [0, -0.99999, 0, 0.004363], "hypothesis"],
+      [15471, [0, 0, 0.7], 180, [0, 1, 0, 0], "hypothesis"],
+      [15491, [0, 0, 0.7], 180, [0, 1, 0, 0], "hypothesis"],
+      [15513, [0, 0, 0.7], 180, [0, 1, 0, 0], "hypothesis"],
+      [15523, [0, 0, 0.7], 180, [0, 1, 0, 0], "hypothesis"],
+      [15539, [0, 0, 0.7], 180, [0, 1, 0, 0], "hypothesis"],
+      [15565, [0, 0, 0.7], 180, [0, 1, 0, 0], "hypothesis"],
+      [15575, [0, 0, 0.7], 180, [0, 1, 0, 0], "hypothesis"],
+      [15637, [0, 0, 0.7], 180, [0, 1, 0, 0], "hypothesis"],
+      [15689, [0, 0, 0.7], 180, [0, 1, 0, 0], "hypothesis"],
+      [16836, [0.04, 0, 0.85], -173, [0, -0.998135, 0, 0.061049], "likely"],
+      [16844, [0.03, 0, 0.75], 176.5, [0, 0.999534, 0, 0.030539], "likely"],
+      [16856, [-0.02, 0, 0.7], -171.5, [0, -0.99725, 0, 0.074108], "likely"],
+      [14387, [0, 0, 0.39], 0, [0, 0, 0, 1], "hypothesis"],
+      [14397, [0, 0, 0.39], 0, [0, 0, 0, 1], "hypothesis"],
+      [14407, [0, 0, 0.39], 0, [0, 0, 0, 1], "hypothesis"],
+      [14417, [0, 0, 0.39], 0, [0, 0, 0, 1], "hypothesis"],
+      [14509, [0, 0, 0.39], 0, [0, 0, 0, 1], "hypothesis"],
+      [14579, [0, 0, 0.39], 0, [0, 0, 0, 1], "hypothesis"],
+      [14621, [0, 0, 0.39], 0, [0, 0, 0, 1], "hypothesis"],
+      [14661, [0, 0, 0.39], 0, [0, 0, 0, 1], "hypothesis"],
+      [14742, [0, 0, 0.39], 0, [0, 0, 0, 1], "hypothesis"],
+      [13332, [0, 0, 0.63], 180, [0, 1, 0, 0], "likely"],
+      [13344, [0, 0, 0.63], 180, [0, 1, 0, 0], "likely"],
+    ] as const;
+    expect(placements).toHaveLength(48);
+    for (const [file, translation_m, yaw_degrees, rotation_xyzw, status] of placements) {
+      const placement = entries.get(animationFileIds.get(file)!)?.placement;
+      expect(placement, String(file)).toEqual({ translation_m, yaw_degrees, rotation_xyzw, status });
+      expect(placement).not.toHaveProperty("raw");
     }
   });
 

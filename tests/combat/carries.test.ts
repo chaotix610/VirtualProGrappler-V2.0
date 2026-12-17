@@ -452,12 +452,19 @@ describe("HS substitutions", () => {
     }, s.match)!();
     s.tick(6);
     pick(s, "up");
-    // The 159 fallback (record 747) runs the ordinary move preflight, with no carry plan. Its receiver
-    // file 17159 has no reviewed placement yet, so that preflight names the ordinary lock-up move gap.
+    await s.wait();
+    s.tick();
     expect(s.preview.activeMove(s.actor)).toMatchObject({ slot: 159, record: 747 });
-    expect(clipDefinition(17159).placement ?? null).toBeNull();
-    expect(s.preview.handoffReason).toBe("Missing lock-up move");
-    expect([s.actor.state, s.receiver.state, pair.kind, pair.move]).toEqual([81, 82, "lockup", null]);
+    expect(s.preview.handoffReason).toBeNull();
+    expect([s.actor.state, s.receiver.state, pair.kind]).toEqual([85, 86, "move"]);
+    expect([file(s.actor), file(s.receiver), s.actor.frame, s.receiver.frame]).toEqual([17158, 17159, 0, 1]);
+    const a = s.actor.body!, b = s.receiver.body!;
+    const offset = rotate({ x: -2, y: 0, z: 75 }, a.yaw);
+    // The receiver has already advanced once, so its previous position is the entry placement.
+    expect(b.previousPosition.x - a.position.x).toBeCloseTo(offset.x, 2);
+    expect(b.previousPosition.z - a.position.z).toBeCloseTo(offset.z, 2);
+    expect(angleDifference(b.yaw, a.yaw + 177)).toBeCloseTo(0, 2);
+    expect(pair.move?.continuation).toBeUndefined();
     expect(s.preview.carries.snapshot(s.actor)).toBeNull();
   });
 

@@ -417,7 +417,7 @@ describe("Package I corner lock-ups", () => {
 
   it.each([
     [123,false,false,"b"], [128,false,true,"a"], [134,true,false,"a"], [136,true,false,"b"], [138,true,true,"a"],
-  ] as const)("reports elevated slot %i as a strict move gap", (slot,back,special,key) => {
+  ] as const)("requires a corner anchor for elevated slot %i", async (slot,back,special,key) => {
     const h = setup();
     h.target.body!.yaw += back?0:180;
     const pair = h.enter({turnbuckle:true,back,strong:true,specialAtGrab:special,specialRequested:special});
@@ -426,7 +426,13 @@ describe("Package I corner lock-ups", () => {
     expect(h.requests).not.toHaveBeenCalled();
     expect(pair.move).toBeNull();
     expect(h.preview.pairedEffects).toBe(0);
-    expect(availableAttack(h.actor.moveset!,slot,combatCatalog)?.master.receiverFile).toBeDefined();
+
+    const anchored = setup();
+    stageCorner(anchored, 24, back ? 8 : 7);
+    const anchoredPair = anchored.enter({turnbuckle:true,back,strong:true,specialAtGrab:special,specialRequested:special});
+    await pick(anchored,key);
+    until(anchored,()=>anchoredPair.move?.move.slot===slot,120);
+    expect(anchored.preview.handoffReason).toBeNull();
   });
 });
 
