@@ -10,12 +10,24 @@ import { availableAttack } from "./attackSelection";
 import type { AttackCatalog } from "./attackSelection";
 import { partIndex } from "./damageRules";
 import { BUTTON } from "./input/buttons";
+import type { PairPlacement } from "./pairedMoves";
+import type { EndPosture } from "./reactionRules";
 import type { Wrestler } from "./Wrestler";
 
 export const HOLD_WRENCH_INTERVAL = 31;
 export const GROUND_GRAPPLE_RANGE = 100;
 export const MAT_MASH_BUTTONS = BUTTON.A | BUTTON.B | BUTTON.L | BUTTON.R;
 export const MAT_MASH_INTERVAL = 3;
+
+/** GG-D8: class priors from the ground grapples packet, in game units. */
+export function groundClassPlacement(atHead: boolean, posture: EndPosture): PairPlacement {
+  const { sitting, faceDown } = posture;
+  const yaw = atHead === faceDown ? 180 : 0;
+  const z = sitting
+    ? (atHead && !faceDown ? 55 : atHead ? 110 : 100)
+    : atHead ? (faceDown ? 110 : 100) : (faceDown ? 115 : 140);
+  return { translation: { x: 0, y: 0, z }, yaw };
+}
 
 /** One mash press per eligible update. Simultaneous buttons are read in A, B, L, R order. */
 export function acceptedMashButton(pressed: number, tick: number, lastPress: number): number {

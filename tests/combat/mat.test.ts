@@ -5,9 +5,12 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { clipDefinition } from "../../src/data/combat/animations";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { movementData, ringGeometry } from "../../src/data/combat/movement";
+import { loadStrikeClips } from "../../src/data/combat/strikeClips";
+import type { StrikeClipLibrary } from "../../src/data/combat/strikeClips";
 import type { MoveRecord, Profile, ResolvedMoveset } from "../../src/data/combat/types";
 import { VirtualPad } from "../../src/game/VirtualController";
 import type { AnimationClip, ClipLibrary } from "../../src/game/combat/animation";
@@ -15,6 +18,7 @@ import { availableAttack } from "../../src/game/combat/attackSelection";
 import type { AttackCatalog, AttackMove } from "../../src/game/combat/attackSelection";
 import { CombatTimers } from "../../src/game/combat/combatTimers";
 import { CombatCondition } from "../../src/game/combat/condition";
+import { angleDifference, distance, rotate } from "../../src/game/combat/geometry";
 import { Grapples } from "../../src/game/combat/grapples";
 import { lockupPick } from "../../src/game/combat/grappleRules";
 import { BUTTON } from "../../src/game/combat/input/buttons";
@@ -55,6 +59,8 @@ import { StrikeCombat } from "../../src/game/combat/strikeCombat";
 import { STATE } from "../../src/game/combat/types";
 import type { Vec2 } from "../../src/game/combat/geometry";
 import type { Wrestler } from "../../src/game/combat/Wrestler";
+import { StrikePreview } from "../../src/ui/combat/strikePreview";
+import { bytes } from "./matchDevHarness";
 
 function makeProfile(base: Profile, overrides: Partial<Record<number, number>> = {}): Profile {
   const parameters = [...base.parameters];
@@ -536,7 +542,148 @@ describe("Milestone 8 — Pure submission & tap-out formulas (DAMAGE-SYSTEM §7)
   });
 });
 
+describe("ground-grapple pose continuity with gameplay clips", () => {
+  const austin = combatCatalog.wrestlers.find(w => w.profile.id === "steve-austin")!;
+  const essa = combatCatalog.wrestlers.find(w => w.profile.id === "essa-rios")!;
+  let clips: StrikeClipLibrary;
+  beforeAll(async () => {
+    clips = await loadStrikeClips([austin.moveset, essa.moveset], combatCatalog, bytes);
+  }, 30_000);
+
+  function onMat(owner: typeof austin, code: number, yaw: number, anchorZ = 0) {
+    const preview = new StrikePreview(clips, () => Array(19).fill(30), file => clipDefinition(file).placement!, clips.load);
+    preview.sandboxRefereeCount = 0;
+    const match = new Match({ seed: 42n, states: preview.motion.states, animation: preview.motion });
+    const offset = rotate({ x: 10, y: 0, z: 68 }, yaw);
+    const [actor, receiver] = [owner, austin].map((entry, index) => match.addWrestler({
+      ...entry, source: new VirtualPad(), state: 1, regions: preview.regions,
+      body: {
+        position: { x: index === 0 ? offset.x : 0, y: 90, z: anchorZ + (index === 0 ? offset.z : 0) },
+        yaw: yaw + (index === 0 ? 115 : 0), speed: 2, movementStyle: 0,
+      },
+    }));
+    preview.motion.initializeFocus(match);
+    receiver.setEndPosture(code);
+    match.setState(receiver, 49);
+    preview.timers.extendGetUp(receiver, 120);
+    const update = (count: number) => {
+      for (let frame = 0; frame < count; frame++) match.update();
+    };
+    const leaves = () => [actor.state, receiver.state];
+    const pose = () => [actor.body!.pose, receiver.body!.pose];
+    const stepInto = (from: number, next: readonly number[]) => {
+      let before = pose();
+      for (let update = 0; actor.state === from && update < 140; update++) {
+        before = pose();
+        match.update();
+      }
+      expect(leaves()).toEqual(next);
+      pose().forEach((joints, member) => {
+        const step = Math.max(...joints.map((joint, index) => {
+          const previous = before[member][index];
+          return Math.hypot(distance(joint, previous), joint.y - previous.y);
+        }));
+        expect(step, `joint step for member ${member} from ${from} to ${next}`).toBeLessThanOrEqual(20 + 1e-6);
+      });
+    };
+    return { preview, match, actor, receiver, update, leaves, stepInto };
+  }
+
+  it.each([0, 90])("rebases SRA 238 into its hold and release at yaw %i", async yaw => {
+    const h = onMat(austin, 47, yaw);
+    expect(h.preview.mat.requestGroundGrapple(h.actor, h.receiver, h.match)).toBe(true);
+    h.update(10);
+    await vi.waitFor(() => expect(h.preview.loadingMove).toBe(false));
+    h.update(1);
+    expect(h.actor.engagement?.move?.move.slot).toBe(238);
+    h.stepInto(85, [72, 73]);
+    h.stepInto(72, [48, 49]);
+    h.update(12);
+    for (const w of [h.actor, h.receiver]) expect(w.body!.pose).toEqual(w.body!.joints);
+  });
+
+  it.each([0, 90])("rebases Mahistrol Cradle 246 into a pin without a first-update rope break at yaw %i", async yaw => {
+    const h = onMat(essa, 45, yaw);
+    expect(h.preview.mat.requestGroundGrapple(h.actor, h.receiver, h.match)).toBe(true);
+    h.update(10);
+    await vi.waitFor(() => expect(h.preview.loadingMove).toBe(false));
+    h.update(1);
+    expect(h.actor.engagement?.move?.move.slot).toBe(246);
+    h.stepInto(85, [68, 69]);
+    h.update(1);
+    expect(h.preview.mat.pinSnapshot(h.receiver)).toMatchObject({ phase: "hold", releaseReason: null });
+  });
+
+  it("lerps the 12168 root and yaw to the ground class placement before starting SRA", async () => {
+    const h = onMat(austin, 47, 90);
+    const actor = h.actor.body!, receiver = h.receiver.body!;
+    const start = { ...actor.position };
+    const anchor = { ...receiver.position };
+    const startYaw = actor.yaw;
+    expect(h.preview.mat.requestGroundGrapple(h.actor, h.receiver, h.match)).toBe(true);
+    for (let frame = 1; frame <= 10; frame++) {
+      h.update(1);
+      expect(h.leaves()).toEqual([70, 71]);
+      expect(h.actor.frame).toBe(frame);
+      expect(receiver.position).toEqual(anchor);
+      expect(actor.position.x).toBeCloseTo(start.x + (110 - start.x) * frame / 10);
+      expect(actor.position.z).toBeCloseTo(start.z * (1 - frame / 10));
+      expect(angleDifference(actor.yaw, startYaw)).toBeCloseTo(65 * frame / 10);
+    }
+    const end = { ...actor.position };
+    const yaw = actor.yaw;
+    await vi.waitFor(() => expect(h.preview.loadingMove).toBe(false));
+    h.update(1);
+    expect(h.leaves()).toEqual([85, 86]);
+    expect(distance(actor.position, end)).toBeLessThan(1);
+    expect(angleDifference(actor.yaw, yaw)).toBeCloseTo(0);
+  });
+
+  it("clamps both sides of a diagonal kneel at the ropes without moving the receiver", async () => {
+    const h = onMat(austin, 47, 45, 171);
+    h.receiver.body!.position.x = 171;
+    h.actor.body!.position.x += 171;
+    const anchor = { ...h.receiver.body!.position };
+    expect(h.preview.mat.requestGroundGrapple(h.actor, h.receiver, h.match)).toBe(true);
+    expect(h.preview.mat.groundSnapshot(h.actor)?.atHead).toBe(true);
+    for (let frame = 1; frame <= 10; frame++) {
+      h.update(1);
+      expect(h.actor.body!.joints.every(joint => Math.max(joint.x, joint.z) <= 230 + 1e-6)).toBe(true);
+      expect(h.receiver.body!.position).toEqual(anchor);
+    }
+    await vi.waitFor(() => expect(h.preview.loadingMove).toBe(false));
+  });
+});
+
 describe("Milestone 8 — Worked example: Figure 4 Leg Lock (DAMAGE-SYSTEM §9)", () => {
+  it("keeps the standing Reverse Armbar actor root when entering the hold", () => {
+    const owner = combatCatalog.wrestlers.find(w =>
+      [...w.moveset.slots.values()].some(slot => slot?.master === 930),
+    )!;
+    const opener = [...owner.moveset.slots.values()].find(slot => slot?.master === 930)!;
+    const attack = availableAttack(owner.moveset, opener.slot, combatCatalog)!;
+    const continuation = availableAttack(owner.moveset, opener.continuationSlot!, combatCatalog)!;
+    const file = continuation.master.actorFile;
+    const joints = Array.from({ length: 19 }, () => ({ x: 50, y: 20, z: 0 }));
+    const h = createHarness({
+      movesets: [owner.moveset, combatCatalog.wrestlers[1].moveset],
+      customClips: new Map([[file, {
+        file, id: "standing-hold", length: 1, playedHalfFrames: 1,
+        frames: [joints, joints], endCode: 0, endTurn: 0,
+      }]]),
+    });
+    const [actor, receiver] = h.players;
+    h.clipLengths.set(attack.master.actorFile, 4);
+    h.clipLengths.set(attack.master.receiverFile, 4);
+    h.combat.counters.moves.start(actor, opener.slot, actor, receiver, h.match, 85, 86, undefined, "move");
+    h.ticks(2);
+    const root = { ...actor.body!.position };
+    h.ticks(1);
+    expect([actor.state, receiver.state]).toEqual([72, 73]);
+    expect(actor.body!.position).toEqual(root);
+    expect(actor.body!.pelvis.x).toBeCloseTo(root.x + 50);
+  });
+
   it.each([
     { special: false, openHealth: 7, openMax: 1, wrenchHealth: 4, wrenchMax: 1 },
     { special: true, openHealth: 9, openMax: 2, wrenchHealth: 6, wrenchMax: 1 },

@@ -457,14 +457,60 @@ test("real C-Left rolls a lying target over and real A takes the reviewed ground
     "sitting-reverse-armbar-part-2-target.glb", "sitting-reverse-armbar-part-2.glb",
     "sitting-reverse-armbar-target.glb", "sitting-reverse-armbar.glb",
   ]);
-  await step(page, 53);
+  await step(page, 52);
+  await assertPair(page, [85, 86], [15975, 15976]);
+  const opener = (await cornerPair(page)).members;
+  await step(page);
   await assertPair(page, [72, 73], [15977, 15978]);
+  const hold = (await cornerPair(page)).members;
+  for (const index of [0, 1]) {
+    const before = opener[index], after = hold[index];
+    expect(after.position.y).toBe(before.position.y);
+    expect(Math.hypot(distance(before.pelvis, after.pelvis), after.pelvis.y - before.pelvis.y)).toBeLessThan(20);
+  }
   const timer=players(page).nth(1).getByText(/^Submission timer \d+$/);
   const remaining=Number((await timer.innerText()).split(" ").at(-1));
   await step(page, remaining);
   await expect(timer).toHaveText("Submission timer 0");
   await step(page);
   await assertPair(page, [48, 49], [12519, 12521]);
+  checkRuntime();
+});
+
+test("real A takes Austin's Head Pound and fetches only its opener and hold", async ({ page }) => {
+  const groundFiles: string[] = [];
+  page.on("request", request => {
+    const path = new URL(request.url()).pathname;
+    if (request.resourceType() === "fetch" && path.includes("/moves/ground/") && path.endsWith(".glb")) {
+      groundFiles.push(path.split("/").at(-1)!);
+    }
+  });
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await control(page, 1);
+  await previewElement(page).evaluate(element => {
+    const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [target, austin] = match.wrestlers;
+    Object.assign(austin.body!.position, { x: 0, y: 90, z: -75 });
+    Object.assign(target.body!.position, { x: 0, y: 90, z: 0 });
+    target.body!.yaw = 0;
+    austin.body!.yaw = 0;
+    austin.body!.focus = target;
+    target.setEndPosture(46);
+    match.setState(target, 49);
+    strikePreview.timers.extendGetUp(target, 120);
+    refresh();
+  });
+  await tap(page, "Enter");
+  await assertPair(page, [71, 70], [12520, 12168]);
+  expect(groundFiles).toEqual([]);
+  await step(page, 10);
+  await assertPair(page, [86, 85], [15910, 15909]);
+  expect(groundFiles.sort()).toEqual([
+    "head-pound-part-2-target.glb", "head-pound-part-2.glb", "head-pound-target.glb", "head-pound.glb",
+  ]);
+  await step(page, 26);
+  await assertPair(page, [73, 72], [15912, 15911], 0);
   checkRuntime();
 });
 

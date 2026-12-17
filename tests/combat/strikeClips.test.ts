@@ -196,13 +196,11 @@ describe("reviewed mat playback",()=>{
   });
 
   it.each([
-    {slot:236,owner:1,code:46,z:-75,pair:[15909,15910],continuation:[]},
+    {slot:236,owner:1,code:46,z:-75,pair:[15909,15910],continuation:[15911,15912]},
     {slot:238,owner:0,code:47,z:75,pair:[15975,15976],continuation:[15977,15978]},
     {slot:240,owner:0,code:46,z:75,pair:[16422,16423],continuation:[]},
     {slot:246,owner:0,code:45,z:75,pair:[16133,16134],continuation:[16135,16136]},
   ])("runs ground setup into reviewed slot $slot with on-demand clips",async ({slot,owner,code,z,pair,continuation})=>{
-    // A resident but unreviewed continuation must still fail the placement gate.
-    if(slot===236)await clips.load([15911,15912]);
     const load=vi.fn(clips.load);
     const h=previewMatch(catalogPlacement,66,load,42n,[roster[owner],roster[1-owner]]);
     putOnMat(h,code,{x:0,z});
@@ -222,13 +220,6 @@ describe("reviewed mat playback",()=>{
     expect(leaves(h)).toEqual([85,86]);
     expect(files(h)).toEqual(pair);
     expect(actor.engagement?.move?.move.slot).toBe(slot);
-    if(slot===236){
-      updateUntil(h,()=>h.preview.handoffReason==="Missing hold continuation");
-      expect(leaves(h)).toEqual([85,86]);
-      expect(h.preview.mat.pending(actor)).toBe("hold continuation");
-      expect(load.mock.calls.flat(2)).toEqual(pair);
-      return;
-    }
     if(slot===240){
       updateUntil(h,()=>actor.state===48);
       expect(leaves(h)).toEqual([48,49]);
@@ -236,7 +227,8 @@ describe("reviewed mat playback",()=>{
     }
     updateUntil(h,()=>actor.state===72 || actor.state===68);
     expect(files(h)).toEqual(continuation);
-    expect(h.preview.nextSlot).toBe(slot===238 ? 319 : 322);
+    expect(h.preview.nextSlot).toBe(actor.moveset!.continuations.get(slot));
+    if(slot===236)expect(leaves(h)).toEqual([72,73]);
     if(slot!==238)return;
     expect(leaves(h)).toEqual([72,73]);
     updates(h,h.preview.mat.submissionSnapshot(target)!.remaining);
@@ -247,16 +239,50 @@ describe("reviewed mat playback",()=>{
     expect(h.preview.handoff).toBeNull();
   });
 
-  it("reports Missing ground move for Rock's unreviewed slot 236 without loading it",()=>{
+  it("reports Missing ground move for Chyna's hypothesis Boston Crab without loading it",()=>{
     const load=vi.fn(clips.load);
-    const h=previewMatch(catalogPlacement,66,load);
-    putOnMat(h,46,{x:0,z:-75});
+    const chyna=combatCatalog.wrestlers.find(w=>w.profile.id==="chyna")!;
+    const h=previewMatch(catalogPlacement,66,load,42n,[chyna,roster[1]]);
+    putOnMat(h,47,{x:0,z:-75});
     const [actor,target]=h.players;
     expect(h.preview.mat.requestGroundGrapple(actor,target,h.match)).toBe(true);
     updates(h,10);
     expect(leaves(h)).toEqual([70,71]);
     expect(h.preview.handoffReason).toBe("Missing ground move");
     expect(load).not.toHaveBeenCalled();
+  });
+
+  it("reports the hold gap when Eye Gouge's hypothesis continuation is already resident",async ()=>{
+    const bradshaw=combatCatalog.wrestlers.find(w=>w.profile.id==="bradshaw")!;
+    await clips.load([15901,15902]);
+    const load=vi.fn(clips.load);
+    const h=previewMatch(catalogPlacement,66,load,42n,[bradshaw,roster[1]]);
+    putOnMat(h,46,{x:0,z:-75});
+    const [actor,target]=h.players;
+    expect(h.preview.mat.requestGroundGrapple(actor,target,h.match)).toBe(true);
+    updates(h,10);
+    await vi.waitFor(()=>expect(h.preview.loadingMove).toBe(false));
+    updateUntil(h,()=>h.preview.mat.pending(actor)==="hold continuation");
+    expect(leaves(h)).toEqual([85,86]);
+    expect(load.mock.calls.flat(2)).toEqual([15899,15900]);
+  });
+
+  it("preflights a human ground reversal even with both hypothesis clips resident",async ()=>{
+    await clips.load([16037,16038]);
+    const placement=vi.fn(catalogPlacement);
+    const h=previewMatch(placement,66,clips.load,42n,[roster[1],roster[0]]);
+    putOnMat(h,46,{x:0,z:-75});
+    const [actor,target]=h.players;
+    vi.spyOn(h.match.rng,"roll").mockReturnValue(true);
+    expect(h.preview.mat.requestGroundGrapple(actor,target,h.match)).toBe(true);
+    updates(h,9);
+    h.pads[1].setInput("a",true);
+    h.pads[1].setInput("a",false);
+    expect(()=>updates(h,1)).not.toThrow();
+    expect(actor.engagement?.reversal.reversed).toBe(true);
+    expect(leaves(h)).toEqual([70,71]);
+    expect(h.preview.mat.pending(target)).toBe("ground reversal");
+    expect(placement).not.toHaveBeenCalledWith(16038);
   });
 });
 

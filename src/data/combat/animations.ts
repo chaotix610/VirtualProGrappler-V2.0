@@ -199,6 +199,7 @@ export interface ClipDefinition {
   readonly file:number;
   readonly id:string;
   readonly path:string;
+  readonly actorPath:string|null;
   readonly playedHalfFrames:number;
   readonly length:number;
   readonly endCode:number;
@@ -238,6 +239,7 @@ export function clipDefinition(file:number):ClipDefinition {
   const p=clip.placement;
   return Object.freeze({
     file,id,path:`assets/animations/${clip.path}`,playedHalfFrames:clip.played_half_frames,
+    actorPath:clip.pair?.actor_path ? `assets/animations/${clip.pair.actor_path}` : null,
     length:moveTiming?.length ?? (engine ? csvNumber(engine,"length_updates") : fallback!.length),
     endCode:moveTiming?.endCode ?? (engine ? csvNumber(engine,"end_code") : fallback!.endCode),
     // Engine CSV turns use the opposite sign to glTF +Y yaw (§6, recovery source packet).

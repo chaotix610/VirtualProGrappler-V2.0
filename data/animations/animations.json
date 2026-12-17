@@ -112289,22 +112289,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.0
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -112388,22 +112384,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
-        ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
+          0.21,
           0.0,
-          0,
-          1.0
+          0.25
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "yaw_degrees": -2.5,
+        "rotation_xyzw": [
+          0.0,
+          -0.021815,
+          0.0,
+          0.999762
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -114182,22 +114174,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          0.85
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -114277,22 +114265,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          0.85
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -114566,22 +114550,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.0
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -114669,22 +114649,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.0
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -114770,22 +114746,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.0
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -114871,22 +114843,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.0
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -115224,22 +115192,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.0
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -115383,22 +115347,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.0
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -115478,22 +115438,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.0
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -115573,22 +115529,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
-        ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
+          -0.01,
           0.0,
-          0,
-          1.0
+          1.02
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "yaw_degrees": -0.4,
+        "rotation_xyzw": [
+          0.0,
+          -0.003491,
+          0.0,
+          0.999994
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -115823,22 +115775,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
-        ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.99
+        ],
+        "yaw_degrees": 0.1,
+        "rotation_xyzw": [
+          0.0,
+          0.000873,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -115914,22 +115862,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.0
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -116005,22 +115949,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.0
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -116668,22 +116608,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.1
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -116795,22 +116731,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.1
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       },
       "identical_to": [
         {
@@ -116920,22 +116852,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.1
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -117039,22 +116967,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
-        ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
           0.0,
-          0,
-          1.0
+          0.0,
+          -0.16
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "yaw_degrees": 179.5,
+        "rotation_xyzw": [
+          0.0,
+          0.99999,
+          0.0,
+          0.004363
+        ],
+        "status": "likely"
       }
     },
     {
@@ -117458,22 +117382,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.1
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -117567,22 +117487,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.1
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -117745,22 +117661,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.1
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -117836,22 +117748,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.1
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -118382,22 +118290,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          -0.8
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -118465,22 +118369,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.05
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -118846,22 +118746,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          0.8
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -119059,22 +118955,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          0.8
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       },
       "identical_to": [
         {
@@ -119912,22 +119804,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          0.55
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -120003,22 +119891,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          0.55
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -120096,22 +119980,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          0.55
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -120189,22 +120069,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
-        ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
           0.0,
-          0,
-          1.0
+          0.0,
+          0.57
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "yaw_degrees": 1.1,
+        "rotation_xyzw": [
+          0.0,
+          0.009599,
+          0.0,
+          0.999954
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -120581,13 +120457,13 @@
         "translation_m": [
           0.0,
           0.0,
-          1.3
+          1.1
         ],
         "yaw_degrees": 180.0,
         "rotation_xyzw": [
-          0,
+          0.0,
           1.0,
-          0,
+          0.0,
           0.0
         ],
         "status": "likely"
@@ -120786,22 +120662,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.1
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -120991,22 +120863,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.1
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -121102,22 +120970,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -121213,22 +121077,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -121296,22 +121156,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          -0.55
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -121379,22 +121235,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
-        ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -126293,22 +126145,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -126394,22 +126242,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
-        ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
           0.0,
-          0,
-          1.0
+          0.0,
+          1.39
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "yaw_degrees": -179.6,
+        "rotation_xyzw": [
+          0.0,
+          -0.999994,
+          0.0,
+          0.003491
+        ],
+        "status": "likely"
       }
     },
     {
@@ -126665,22 +126509,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -126762,22 +126602,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -127225,22 +127061,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -127328,22 +127160,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
-        ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
+          -0.01,
           0.0,
-          0,
-          1.0
+          1.44
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "yaw_degrees": 179.4,
+        "rotation_xyzw": [
+          0.0,
+          0.999986,
+          0.0,
+          0.005236
+        ],
+        "status": "likely"
       }
     },
     {
@@ -127419,22 +127247,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -127510,22 +127334,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -127793,22 +127613,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -127890,22 +127706,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -128191,22 +128003,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -128464,22 +128272,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -128555,22 +128359,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -128654,22 +128454,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -128753,22 +128549,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -128977,22 +128769,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -129092,22 +128880,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.35
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -129183,22 +128967,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -129274,22 +129054,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.4
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "likely"
       }
     },
     {
@@ -129375,22 +129151,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.15
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -129476,22 +129248,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.15
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -129571,22 +129339,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.15
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -129666,22 +129430,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.15
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -129815,22 +129575,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.15
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -129964,22 +129720,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.15
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -130255,22 +130007,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.0
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -130364,22 +130112,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
-        ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
+          -0.03,
           0.0,
-          0,
-          1.0
+          1.01
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "yaw_degrees": 0.2,
+        "rotation_xyzw": [
+          0.0,
+          0.001745,
+          0.0,
+          0.999998
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -130457,22 +130201,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.15
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -130550,22 +130290,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
-        ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
+          0.01,
           0.0,
-          0,
-          1.0
+          1.19
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "yaw_degrees": 0.4,
+        "rotation_xyzw": [
+          0.0,
+          0.003491,
+          0.0,
+          0.999994
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -130641,22 +130377,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.3
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -130776,22 +130508,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.15
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -131041,22 +130769,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
+          0.0,
+          0.0,
+          1.3
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
           0.0
         ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
-          0.0,
-          0,
-          1.0
-        ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -131124,22 +130848,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          -1.15
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -164400,22 +164120,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
-        ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -164483,22 +164199,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
-        ],
-        "yaw_degrees": 0.0,
-        "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -164718,22 +164430,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          1.0
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {
@@ -164801,22 +164509,18 @@
       },
       "placement": {
         "translation_m": [
-          0,
-          0,
-          0.0
+          0.0,
+          0.0,
+          -0.55
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
-          0,
           0.0,
-          0,
+          0.0,
+          0.0,
           1.0
         ],
-        "raw": {
-          "turn_units": 0,
-          "distance_units": 0
-        },
-        "status": "assumed: target authored in the actor frame (spot-checked on ground holds, flying attacks and running grapples)"
+        "status": "hypothesis"
       }
     },
     {

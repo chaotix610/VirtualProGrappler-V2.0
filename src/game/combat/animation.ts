@@ -20,6 +20,17 @@ export function multiplyQuaternion(a: PoseQuaternion, b: PoseQuaternion): PoseQu
   return [w*X + x*W + y*Z - z*Y, w*Y - x*Z + y*W + z*X, w*Z + x*Y - y*X + z*W, w*W - x*X - y*Y - z*Z];
 }
 
+export function interpolateQuaternion(from: PoseQuaternion, to: PoseQuaternion, progress: number): PoseQuaternion {
+  const sameHemisphere = from[0] * to[0] + from[1] * to[1] + from[2] * to[2] + from[3] * to[3] >= 0;
+  const weight = sameHemisphere ? progress : -progress;
+  const x = from[0] * (1 - progress) + to[0] * weight;
+  const y = from[1] * (1 - progress) + to[1] * weight;
+  const z = from[2] * (1 - progress) + to[2] * weight;
+  const w = from[3] * (1 - progress) + to[3] * weight;
+  const length = Math.hypot(x, y, z, w);
+  return [x / length, y / length, z / length, w / length];
+}
+
 /** Numeric samples supplied by src/data; joint order is catalog skeleton index + 1. */
 export interface AnimationClip {
   readonly file: number;

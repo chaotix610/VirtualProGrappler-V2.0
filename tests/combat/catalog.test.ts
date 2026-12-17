@@ -8,10 +8,50 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import animationCatalog from "../../data/animations/animations.json";
+import groundGrapplePacket from "../../docs/animations/ground-grapples-packet/analysis.json";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { animationFileIds, clipDefinition, clipGap, clipLoader, moveFileMappingCount } from "../../src/data/combat/animations";
+import { groundGrappleClips } from "../../src/data/combat/groundGrappleClips";
+import { availableAttack } from "../../src/game/combat/attackSelection";
 
 describe("normalized combat data", () => {
+  it("uses the 80 ground receiver placements from the evidence packet", () => {
+    const entries = new Map(animationCatalog.animations.map(clip => [clip.id, clip]));
+    expect(groundGrapplePacket.proposed_data).toHaveLength(80);
+    for (const proposal of groundGrapplePacket.proposed_data) {
+      const clip = entries.get(proposal.catalog_id)!;
+      expect(clip.path).toBe(proposal.path);
+      expect(animationFileIds.get(proposal.file)).toBe(clip.id);
+      const placement = clip.placement!;
+      expect(placement).toEqual(proposal.placement);
+      expect(["likely", "hypothesis"]).toContain(placement.status);
+      expect(placement.translation_m[1]).toBe(0);
+      expect(placement.yaw_degrees).not.toBe(-180);
+      const halfYaw = placement.yaw_degrees * Math.PI / 360;
+      [0, Math.sin(halfYaw), 0, Math.cos(halfYaw)].forEach((value, index) => {
+        expect(Math.abs(placement.rotation_xyzw[index] - value)).toBeLessThanOrEqual(1e-6);
+      });
+    }
+    expect(entries.get(animationFileIds.get(16136)!)?.placement).toMatchObject({
+      translation_m: [0, 0, 1.1], yaw_degrees: 180, status: "likely",
+    });
+  });
+
+  it("preflights reviewed ground pairs and preserves the CPU file allowlist", () => {
+    const austin = combatCatalog.wrestlers.find(w => w.profile.id === "steve-austin")!.moveset;
+    const chyna = combatCatalog.wrestlers.find(w => w.profile.id === "chyna")!.moveset;
+    const bradshaw = combatCatalog.wrestlers.find(w => w.profile.id === "bradshaw")!.moveset;
+    const headPound = availableAttack(austin, 236, combatCatalog)!;
+    const bostonCrab = availableAttack(chyna, 242, combatCatalog)!;
+    const eyeGouge = availableAttack(bradshaw, 236, combatCatalog)!;
+    expect(groundGrappleClips(austin, headPound, combatCatalog)).toEqual([15909, 15910, 15911, 15912]);
+    expect(groundGrappleClips(austin, headPound, combatCatalog, { cpu: true })).toBeNull();
+    expect(groundGrappleClips(chyna, bostonCrab, combatCatalog)).toBeNull();
+    expect(groundGrappleClips(bradshaw, eyeGouge, combatCatalog)).toEqual([15899, 15900]);
+    const mismatched = { ...headPound, master: { ...headPound.master, actorFile: 15975 } };
+    expect(groundGrappleClips(austin, mismatched, combatCatalog)).toBeNull();
+  });
+
   it("loads all records, masters and timings with numeric keys", () => {
     expect(combatCatalog.records.size).toBe(2136); expect(combatCatalog.masters.size).toBe(2875); expect(combatCatalog.timings.size).toBe(3145);
     for (const master of combatCatalog.masters.values()) expect(combatCatalog.records.has(master.record)).toBe(true);
