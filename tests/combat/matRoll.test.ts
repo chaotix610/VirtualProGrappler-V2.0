@@ -1,11 +1,12 @@
 import { readFile } from "node:fs/promises";
-import { beforeAll, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { combatCatalog } from "@/data/combat/catalog";
-import { MAT_ROLL_PLANS, MAT_ROLL_TRAVEL_12139, MAT_ROLL_TRAVEL_12140 } from "@/data/combat/matRoll";
+import { MAT_ROLL_OUT_BANDS, MAT_ROLL_OUT_PLANS, MAT_ROLL_PLANS, MAT_ROLL_TRAVEL_12139, MAT_ROLL_TRAVEL_12140 } from "@/data/combat/matRoll";
 import { ringGeometry } from "@/data/combat/movement";
 import { loadStrikeClips, strikeClipFiles, type StrikeClipLibrary } from "@/data/combat/strikeClips";
 import { VirtualPad } from "@/game/VirtualController";
 import { AnimationPlayer, reversedClip } from "@/game/combat/animation";
+import { MatchDirector } from "@/game/combat/director/MatchDirector";
 import { distance, type RingGeometry, type Vec3 } from "@/game/combat/geometry";
 import { LOCATION } from "@/game/combat/location";
 import { Match } from "@/game/combat/Match";
@@ -88,11 +89,13 @@ it.each([
   if (code !== 47) expect(plan.phases[1].rebase).toBe(true);
 });
 
-it("chooses half at ring centre, ordinary get-up 100 cm from an approaching rope, and full away from it", () => {
+it("chooses half at ring centre, Stage B roll-out at 100 cm, ordinary get-up outside the band, and full away from the rope", () => {
   const { body, select, match, w } = setup();
   expect(select("left")?.id).toBe("R0");
-  body.rebasePelvis({ x: -130, z: 0 });
+  body.rebasePelvis({ x: -130, z: 0 }); // 100 cm from -X rope (inside RA-D8 face-up band 100..110 cm).
   expect(select("right")?.id).toBe("L1");
+  expect(select("left")?.id).toBe("Rout");
+  body.rebasePelvis({ x: -115, z: 0 }); // 115 cm from -X rope (between RA-D8 110 cm and R0 136 cm).
   expect(select("left")).toBeNull();
   match.update();
   expect(w.state).toBe(79);
@@ -195,11 +198,307 @@ it("reverses the 15 real gather samples and their local channels for the cycle e
   expect(meanJointDistance(cycleEnd, entry)).toBeLessThanOrEqual(3);
 });
 
-it("preloads all seven roll clips and ends every finite plan with the standard standing get-up", () => {
-  expect(strikeClipFiles([], combatCatalog)).toEqual(expect.arrayContaining([12135, 12136, 12137, 12139, 12140, 12204, 12229]));
+it("preloads all nine roll clips and ends every finite plan with the standard standing get-up", () => {
+  expect(strikeClipFiles([], combatCatalog)).toEqual(
+    expect.arrayContaining([12135, 12136, 12137, 12139, 12140, 12141, 12142, 12153, 12204, 12229]));
   expect(MAT_ROLL_PLANS).toHaveLength(12);
-  for (const plan of MAT_ROLL_PLANS) {
+  expect(MAT_ROLL_OUT_PLANS).toHaveLength(4);
+  for (const plan of [...MAT_ROLL_PLANS, ...MAT_ROLL_OUT_PLANS]) {
     expect(plan.phases.every(phase => !phase.loop)).toBe(true);
     expect(plan.phases.at(-1)).toEqual({ file: 12157, loop: false, rootMotion: true });
   }
+  expect(MAT_ROLL_OUT_BANDS).toEqual({
+    faceDown: { depthMin: 60, depthMax: 80, alongMin: -160, alongMax: 140 },
+    faceUp: { depthMin: 100, depthMax: 110, alongMin: -180, alongMax: 120 },
+  });
+});
+
+describe("Stage B rope roll-out (ROLLAWAY-153-SPEC RA-D8)", () => {
+  it.each([
+    ["faceDown", 47, "right", "Dout", [12136, 12141, 12153, 12157], 60, 80, -160, 140, 1, 1],
+    ["faceDown", 47, "left", "DoutL", [12136, 12142, 12153, 12157], 60, 80, -160, 140, -1, 3],
+    ["faceUp", 46, "left", "Rout", [12135, 12141, 12153, 12157], 100, 110, -180, 120, -1, 3],
+    ["faceUp", 46, "right", "Lout", [12137, 12142, 12153, 12157], 100, 110, -180, 120, 1, 1],
+  ] as const)(
+    "enforces exact depth and stepped-corner along-rope bands for %s %s (%s)",
+    (_label, code, dir, expectedId, files, dMin, dMax, aMin, aMax, xSign, expectedWallId) => {
+      const { body, opponent, select } = setup({ code });
+      opponent.body!.rebasePelvis({ x: -xSign * 140, z: 0 });
+      body.yaw = 0;
+      const place = (depth: number, along: number) => {
+        // Side 1 (+X, xSign=+1): stepped corner c0 is +Z; Side 3 (-X, xSign=-1): stepped corner c2 is -Z.
+        body.rebasePelvis({ x: xSign * (230 - depth), z: xSign * along });
+      };
+      for (const [depth, along] of [[dMin, aMin], [dMin, aMax], [dMax, aMin], [dMax, aMax]] as const) {
+        place(depth, along);
+        const chosen = select(dir);
+        expect(chosen?.id, `depth=${depth} along=${along}`).toBe(expectedId);
+        expect(chosen?.phases.map(p => p.file)).toEqual(files);
+        expect(chosen?.phases[0].ignoreWallId).toBe(expectedWallId);
+        expect(chosen?.phases[1].ignoreWallId).toBe(expectedWallId);
+        expect(chosen?.phases[2].ignoreWallId).toBeUndefined();
+      }
+      for (const [depth, along] of [
+        [dMin - 1, 0], [dMax + 1, 0], [dMin, aMin - 1], [dMin, aMax + 1],
+      ] as const) {
+        place(depth, along);
+        const chosen = select(dir);
+        expect(chosen?.kind, `outside depth=${depth} along=${along}`).not.toBe("rollOut");
+      }
+    },
+  );
+
+  it.each([
+    [0, { x: 0, z: 1 }, { x: 1, z: 0 }, 90, "up", "DoutL", 12142],     // side 0 (+Z), stepped corner c0 (+X)
+    [1, { x: 1, z: 0 }, { x: 0, z: 1 }, 0, "right", "Dout", 12141],    // side 1 (+X), stepped corner c0 (+Z)
+    [2, { x: 0, z: -1 }, { x: -1, z: 0 }, -90, "down", "DoutL", 12142],// side 2 (-Z), stepped corner c2 (-X)
+    [3, { x: -1, z: 0 }, { x: 0, z: -1 }, 0, "left", "DoutL", 12142],  // side 3 (-X), stepped corner c2 (-Z)
+  ] as const)(
+    "orients the stepped-corner band and bypass wall id on ring side %i",
+    (side, outward, tangent, yaw, dir, expectedId, clipFile) => {
+      const { body, opponent, select } = setup({ code: 47 });
+      opponent.body!.rebasePelvis({ x: -outward.x * 120, z: -outward.z * 120 });
+      body.yaw = yaw;
+      const at = (along: number) => ({
+        x: outward.x * (230 - 70) + tangent.x * along,
+        z: outward.z * (230 - 70) + tangent.z * along,
+      });
+      body.rebasePelvis(at(140));
+      const posEdge = select(dir);
+      expect(posEdge?.id).toBe(expectedId);
+      expect(posEdge?.phases[1]).toMatchObject({ file: clipFile, ignoreWallId: side });
+
+      body.rebasePelvis(at(-160));
+      expect(select(dir)?.id).toBe(expectedId);
+
+      body.rebasePelvis(at(141));
+      expect(select(dir)).toBeNull();
+
+      body.rebasePelvis(at(-161));
+      expect(select(dir)).toBeNull();
+    },
+  );
+
+  it("refuses Stage B for sitting/all-fours, multiple obstructing walls, parallel rolls, floor obstacles, posts, and opponents", () => {
+    // Non-flat postures (sitting 44 / all-fours 45) never select Stage B roll-out.
+    for (const code of [44, 45] as const) {
+      const { body, select } = setup({ code });
+      body.rebasePelvis({ x: -160, z: 0 });
+      expect(select("left")?.kind).not.toBe("rollOut");
+      body.rebasePelvis({ x: -125, z: 0 });
+      expect(select("left")?.kind).not.toBe("rollOut");
+    }
+
+    // Corner: two obstructing walls refuse Stage B.
+    {
+      const { body, opponent, select } = setup({ code: 47 });
+      opponent.body!.rebasePelvis({ x: -120, z: -120 });
+      body.yaw = 45; // lateral +X points toward (+X, -Z) / -X toward (-X, +Z)
+      body.rebasePelvis({ x: 170, z: -170 });
+      expect(select("right")?.kind).not.toBe("rollOut");
+    }
+
+    // Parallel to obstructing rope (face-up R1 has +40 Z travel which hits +Z rope, but body rolls -X parallel to it).
+    {
+      const { body, opponent, select } = setup({ code: 46 });
+      opponent.body!.rebasePelvis({ x: 100, z: -100 });
+      body.yaw = 0;
+      body.rebasePelvis({ x: 40, z: 125 }); // 105 cm from +Z rope, rolling -X parallel to +Z rope
+      expect(select("left")?.kind).not.toBe("rollOut");
+    }
+
+    // Floor opponent in landing zone refuses Stage B and falls back to 79.
+    {
+      const { body, opponent, select, match, w } = setup({ code: 47 });
+      body.rebasePelvis({ x: -160, z: 0 });
+      opponent.body!.loc.applyCode(2, opponent.body!.position);
+      opponent.body!.rebasePelvis({ x: -350, z: 0 });
+      expect(select("left")).toBeNull();
+      match.update();
+      expect(w.state).toBe(79);
+    }
+
+    // In-ring opponent in corridor refuses Stage B.
+    {
+      const { body, opponent, select } = setup({ code: 47 });
+      body.rebasePelvis({ x: -160, z: 0 });
+      opponent.body!.rebasePelvis({ x: -200, z: 0 });
+      expect(select("left")).toBeNull();
+    }
+
+    // Custom floor obstacle wall at landing refuses Stage B.
+    {
+      const blockerWall = {
+        id: 999, side: -1, location: LOCATION.FLOOR, collision: "fixture" as const,
+        a: { x: -340, z: -100 }, b: { x: -340, z: 100 }, normal: { x: 1, z: 0 },
+        yMin: 0, yMax: 100, type: 8, flags: 0,
+      };
+      const blockedGeometry: RingGeometry = {
+        ...ringGeometry,
+        ringside: { ...ringGeometry.ringside!, walls: [...ringGeometry.ringside!.walls, blockerWall] },
+      };
+      const { body, opponent, select } = setup({ code: 47, geometry: blockedGeometry });
+      opponent.body!.rebasePelvis({ x: 100, z: 0 });
+      body.rebasePelvis({ x: -160, z: 0 });
+      expect(select("left")).toBeNull();
+    }
+
+    // Custom floor post in path refuses Stage B.
+    {
+      const postGeometry: RingGeometry = {
+        ...ringGeometry,
+        ringside: { ...ringGeometry.ringside!, posts: [...ringGeometry.ringside!.posts, { x: -320, z: 0, collision: "post" as const }] },
+      };
+      const { body, opponent, select } = setup({ code: 47, geometry: postGeometry });
+      opponent.body!.rebasePelvis({ x: 100, z: 0 });
+      body.rebasePelvis({ x: -160, z: 0 });
+      expect(select("left")).toBeNull();
+    }
+
+    // When floor landing is blocked and a face-up half plan fits (smaller custom lead / extra clearance), falls back to Stage A half plan.
+    {
+      // Move -X rope outward to -230? Use face-up at 105 cm from a ring rope with a floor opponent blocking Rout,
+      // and confirm matRollFits rejects Rout while selectMatRoll returns null (R0 needs 136 cm on standard ring) -> 79.
+      const { body, opponent, select, w, match } = setup({ code: 46 });
+      body.rebasePelvis({ x: -125, z: 0 });
+      const rout = MAT_ROLL_OUT_PLANS.find(p => p.id === "Rout")!;
+      expect(matRollFits(w, match, rout, ringGeometry)).toBe(true);
+      opponent.body!.loc.applyCode(2, opponent.body!.position);
+      opponent.body!.rebasePelvis({ x: -360, z: 0 });
+      expect(matRollFits(w, match, rout, ringGeometry)).toBe(false);
+      expect(select("left")).toBeNull();
+      match.update();
+      expect(w.state).toBe(79);
+    }
+  });
+
+  it.each([
+    ["face-down Dout (12141)", 47, "right", 165, 0, [12136, 12141, 12153, 12157], 1, 1],
+    ["face-down DoutL (12142)", 47, "left", -160, 0, [12136, 12142, 12153, 12157], -1, 3],
+    ["face-up Rout (12141)", 46, "left", -125, 0, [12135, 12141, 12153, 12157], -1, 3],
+    ["face-up Lout (12142)", 46, "right", 125, 0, [12137, 12142, 12153, 12157], 1, 1],
+  ] as const)(
+    "plays the 102-update %s roll-out onto the floor with seamless landing and full protection",
+    (_name, code, dir, startX, startZ, files, xSign, ropeWallId) => {
+      const { body, match, opponent, pad, preview, w, draw } = setup({ code });
+      opponent.body!.rebasePelvis({ x: -xSign * 140, z: 0 });
+      body.rebasePelvis({ x: startX, z: startZ });
+      draw.mockClear();
+      pad.setInput(dir, true);
+      match.update();
+
+      let totalUpdates = 0;
+      const expectedLengths = [15, 44, 33, 10];
+      for (const [step, file] of files.entries()) {
+        expect([w.state, w.step, body.animation!.clip.file, w.frame]).toEqual([153, step, file, 0]);
+        expect(body.loc.bits).toBe(step < 2 ? LOCATION.RING : LOCATION.FLOOR);
+        expect(body.position.y).toBe(step < 2 ? 90 : 0);
+        expect(preview.recovery.ignoredWallId(w)).toBe(step < 2 ? ropeWallId : null);
+        expect(inTransition(w)).toBe(true);
+        expect(strikeCandidates(opponent, match.wrestlers)).not.toContain(w);
+        // Batch 4 actions (97/98 ground strikes, 56/57 pick-up, 158/159 step-over/hurdle) never target a roller.
+        expect(preview.pickUp.request(opponent, match)).toBe(false);
+        expect(preview.stepOver.stepOver(opponent, match)).toBe(false);
+        expect(preview.stepOver.hurdle(opponent, w, match)).toBe(false);
+
+        const length = body.animation!.clip.length;
+        expect(length).toBe(expectedLengths[step]);
+        for (let u = 1; u < length; u++) {
+          match.update();
+          totalUpdates++;
+        }
+        const before = body.joints;
+        match.update();
+        totalUpdates++;
+
+        if (step === 1) {
+          // 12141/12142 -> 12153 landing seam: packet measures 2.9..4.6 cm mean joint distance, zero hover/pop.
+          expect(body.loc.bits).toBe(LOCATION.FLOOR);
+          expect(body.position.y).toBe(0);
+          expect(meanJointDistance(before, body.joints)).toBeLessThanOrEqual(5);
+          expect(distance(before[0], body.pelvis)).toBeLessThanOrEqual(2);
+          expect(Math.abs(body.pelvis.y - before[0].y)).toBeLessThanOrEqual(4);
+        }
+      }
+
+      expect(totalUpdates).toBe(102);
+      expect(w.state).toBe(48);
+      expect(inTransition(w)).toBe(true);
+      expect(body.loc.bits).toBe(LOCATION.FLOOR);
+      expect(body.position.y).toBe(0);
+      expect(xSign * body.pelvis.x).toBeGreaterThan(280);
+      expect(preview.recovery.ignoredWallId(w)).toBeNull();
+      expect(preview.namedGap()).toBeNull();
+      expect(draw).not.toHaveBeenCalled();
+
+      // Advance past 48 release into standing state 1 on the floor.
+      match.update();
+      expect(w.state).toBe(1);
+      expect(body.loc.bits).toBe(LOCATION.FLOOR);
+    },
+  );
+
+  it("keeps Stage B human-only (RA-D11) and lets MatchDirector observe LOCATION.FLOOR immediately on landing", () => {
+    // CPU inside Stage B band with D-pad held still chooses 79.
+    {
+      const { body, match, pad, w } = setup({ code: 47, kind: "cpu" });
+      body.rebasePelvis({ x: -160, z: 0 });
+      pad.setInput("left", true);
+      match.update();
+      expect(w.state).toBe(79);
+    }
+
+    // Directed match observes inside -> outside on the exact committed update of 12142 -> 12153.
+    const preview = new StrikePreview(clips, () => Array(19).fill(15), () => {
+      throw new Error("No paired clip expected");
+    }, undefined, { matRoll: true, directed: true }, ringGeometry);
+    const director = new MatchDirector({
+      start: { preBellUpdates: 0, winnerTaunt: false },
+      ports: { ko: w => preview.condition.snapshot(w).ko, namedGap: () => preview.namedGap() },
+    });
+    const match = new Match({ seed: 42n, states: preview.motion.states, animation: preview.motion, director: director.hooks });
+    vi.spyOn(match.rng, "draw").mockReturnValue(999);
+    const pad = new VirtualPad();
+    const profile = combatCatalog.wrestlers[0].profile;
+    const p1 = match.addWrestler({
+      source: pad, control: { kind: "human" }, profile, state: 0, regions: preview.regions,
+      body: { position: { x: -110, y: 90, z: 0 }, yaw: 0, speed: 2, movementStyle: 0 },
+    });
+    const p2 = match.addWrestler({
+      profile, state: 0, regions: preview.regions,
+      body: { position: { x: 110, y: 90, z: 0 }, yaw: 180, speed: 2, movementStyle: 0 },
+    });
+    director.launch(match);
+    match.update();
+    director.commit();
+
+    p1.setEndPosture(47);
+    match.setState(p1, 49);
+    p1.body!.yaw = 0;
+    p1.body!.rebasePelvis({ x: -160, z: 0 });
+    p2.body!.rebasePelvis({ x: 110, z: 0 });
+    pad.setInput("left", true);
+
+    match.update();
+    let pub = director.commit();
+    expect([p1.state, p1.step, p1.body!.animation!.clip.file]).toEqual([153, 0, 12136]);
+    expect(pub.snapshot.countOut.outside).toEqual([false, false]);
+
+    // 15 updates of 12136 + 43 updates of 12142 = 58 updates still in the ring.
+    for (let u = 0; u < 58; u++) {
+      match.update();
+      pub = director.commit();
+      expect(p1.body!.loc.bits).toBe(LOCATION.RING);
+      expect(pub.snapshot.countOut.outside).toEqual([false, false]);
+    }
+
+    // Update 59 finishes 12142, applies locationCode 2 -> LOCATION.FLOOR, starts 12153, and director sees outside immediately.
+    match.update();
+    pub = director.commit();
+    expect([p1.state, p1.step, p1.body!.animation!.clip.file]).toEqual([153, 2, 12153]);
+    expect(p1.body!.loc.bits).toBe(LOCATION.FLOOR);
+    expect(pub.snapshot.countOut.outside).toEqual([true, false]);
+    expect(pub.snapshot.countOut.outsideTicks).toEqual([1, 0]);
+    expect(pub.snapshot.halt).toBeNull();
+  });
 });

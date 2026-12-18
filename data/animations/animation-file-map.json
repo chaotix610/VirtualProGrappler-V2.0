@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905\u201311908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata. Package G adds reviewed shared mat clips and the visually reviewed ground move pairs. Package I adds the verified in-ring rear and mat-side corner lock-up identities. Package J adds the cross-rope lock-ups and apron grab attempts. The continuity-and-mat-gaps packet (MATREC-D1/D6) adds the 24 ground-drag entry, loop and let-go clips 12326\u201312331, 12334\u201312339, 12342\u201312347 and 12350\u201312355, identified by motion and verified from both embedded GLB file fields; the short variants 12332/12333, 12340/12341, 12348/12349 and 12356/12357 stay unmapped. Package K adds the elevated corner climb pairs and corner whip start and block pairs. The kick-catch packet (KC-D1) adds the catch pair 11888/11889, verified from both embedded GLB file fields. The dives-and-pins packet (DV-D12) adds the dive reaction 12627, the crouch dodge 12105 (verified against every decoded sample of its catalogued identical clip) and the 27 diver landing outcomes A+3 / A+4, verified from their embedded GLB file fields. The ground-strikes packet (GS-D6) adds the sitting / all-fours hit candidates 12205, 12219, 12230 and 12244, verified from their embedded GLB file fields. The pick-up and step-over packet (PS-D1) restores the 64 pick-up files, verified from their embedded GLB file fields.",
+  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905\u201311908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata. Package G adds reviewed shared mat clips and the visually reviewed ground move pairs. Package I adds the verified in-ring rear and mat-side corner lock-up identities. Package J adds the cross-rope lock-ups and apron grab attempts. The continuity-and-mat-gaps packet (MATREC-D1/D6) adds the 24 ground-drag entry, loop and let-go clips 12326\u201312331, 12334\u201312339, 12342\u201312347 and 12350\u201312355, identified by motion and verified from both embedded GLB file fields; the short variants 12332/12333, 12340/12341, 12348/12349 and 12356/12357 stay unmapped. Package K adds the elevated corner climb pairs and corner whip start and block pairs. The kick-catch packet (KC-D1) adds the catch pair 11888/11889, verified from both embedded GLB file fields. The dives-and-pins packet (DV-D12) adds the dive reaction 12627, the crouch dodge 12105 (verified against every decoded sample of its catalogued identical clip) and the 27 diver landing outcomes A+3 / A+4, verified from their embedded GLB file fields. The ground-strikes packet (GS-D6) adds the sitting / all-fours hit candidates 12205, 12219, 12230 and 12244, verified from their embedded GLB file fields. The pick-up and step-over packet (PS-D1) restores the 64 pick-up files, verified from their embedded GLB file fields. Stage B roll-out under the ropes (ROLLAWAY-153-SPEC RA-D8) adds 12141 and 12142, verified from their embedded GLB file fields.",
   "animations": [
     {
       "file": 11737,
@@ -1033,6 +1033,14 @@
     {
       "file": 12140,
       "clipId": "rolling-sideways-on-the-mat-rolling-on-other-way"
+    },
+    {
+      "file": 12141,
+      "clipId": "unnamed-12141"
+    },
+    {
+      "file": 12142,
+      "clipId": "unnamed-12142"
     },
     {
       "file": 12143,

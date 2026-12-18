@@ -59,6 +59,8 @@ export interface LocomotionOptions {
   readonly missingPosition?: (wrestler: Wrestler, gap: string) => void;
   /** VPG design: GROUND-STRIKES-SPEC GS-D9. Pairs left out of each other's body push (walls and ropes still push). */
   readonly pushExempt?: (wrestler: Wrestler, other: Wrestler) => boolean;
+  /** VPG design: ROLLAWAY-153-SPEC RA-D8. Single obstructing rope wall bypassed while rolling out onto the floor. */
+  readonly ignoredWall?: (wrestler: Wrestler) => number | null;
 }
 export interface LocomotionActions {
   standing?(w:Wrestler,match:Match):boolean;
@@ -1198,8 +1200,9 @@ export class Locomotion {
     }
     if (b.loc.bits === LOCATION.APRON) this.alignApron(b);
     const landing = this.ropeThrowLandings.has(w) ? { ...b.position } : null;
+    const ignoredWall = this.options.ignoredWall?.(w) ?? null;
     for (const wall of walls) {
-      if (!(wall.location & b.loc.bits)) continue;
+      if (!(wall.location & b.loc.bits) || wall.id === ignoredWall) continue;
       const minimum=[1,2,3,4,5,48].includes(w.state)?this.minimumWallRadius:0;
       const sphere = wallSphere(b.position, b.joints, minimum);
       const motion = { x: b.position.x - b.previousPosition.x, z: b.position.z - b.previousPosition.z };

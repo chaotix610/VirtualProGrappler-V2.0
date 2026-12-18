@@ -452,8 +452,8 @@ test("freezes gameplay at Start and keeps HUD, all developer panels and both aud
   await expect(fixture).toContainText("raw_is_war");
   await expect(fixture).toContainText("steve-austin");
   await expect(fixture).toContainText("157");
-  // 428 + 12 shared ground-strike reactions + Austin's 6 ground-strike actors (GS-D11) + 66 pick-up/step-over shared clips (PS-D15).
-  await expect(fixture).toContainText('"selectedClips": 512');
+  // 428 + 12 shared ground-strike reactions + Austin's 6 ground-strike actors (GS-D11) + 66 pick-up/step-over shared clips (PS-D15) + 2 Stage B roll-out clips (RA-D8).
+  await expect(fixture).toContainText('"selectedClips": 514');
   await expect(fixture).toContainText("Normalized per model · 0.01 m/unit");
   await expect(fixture).toContainText(austinModelPath);
   await expect(fixture).toContainText(akiModelPath);
@@ -578,6 +578,88 @@ test("real P1 input rolls away from 49 and stands up", async ({ page }) => {
     expect((await snapshots(page))?.blockReason).toBeNull();
     expect((await snapshots(page))?.diagnostic).toBeNull();
   }
+  checkErrors();
+});
+
+test("real P1 input rolls out under the ropes onto the floor (Stage B RA-D8) and stands up", async ({ page }) => {
+  const checkErrors = watchErrors(page);
+  await launch(page);
+  await root(page).evaluate(element => {
+    const { session } = (element as MatchElement).__vueParentComponent.setupState;
+    const frame = session.frame.bind(session);
+    let time = performance.now();
+    session.frame = () => {};
+    Object.assign(window, { advanceMatch: (ticks: number) => frame(time += ticks * (1000 / 30)) });
+  });
+  const p1 = async () => (await snapshots(page))!.gameplay!.participants[0];
+  await advance(page);
+  await advance(page, 16);
+
+  // Stage P1 lying face-down 70 cm from the -X rope (within RA-D8 face-down band 60..80 cm, along 0 in -160..+140 cm).
+  await root(page).evaluate(element => {
+    const { match, runtime } = (element as MatchElement).__vueParentComponent.setupState.session.run;
+    const [roller, opponent] = match.wrestlers;
+    roller.body!.yaw = 0;
+    roller.setEndPosture(47);
+    opponent.body!.rebasePelvis({ x: 100, z: 0 });
+    match.rng.draw = () => 999;
+    match.setState(roller, 49);
+    roller.body!.rebasePelvis({ x: -160, z: 0 });
+    runtime.timers.extendGetUp(roller, 4);
+  });
+  await advance(page, 1);
+  expect((await p1()).state.leaf).toBe(49);
+  expect((await p1()).spatial.location).toBe("ring");
+
+  const clipsSeen: number[] = [];
+  let switchedToFloorOn12153 = false;
+  await page.keyboard.down("KeyA");
+  try {
+    for (let u = 0; u < 12; u++) {
+      await advance(page, 1);
+      const cur = await p1();
+      if (cur.state.leaf === 153) {
+        clipsSeen.push(cur.state.clip!);
+        break;
+      }
+    }
+    expect((await p1()).state).toMatchObject({ leaf: 153, step: 0, clip: 12136 });
+  } finally {
+    await page.keyboard.up("KeyA");
+  }
+
+  // Advance through 12136 (15) -> 12142 (44) -> 12153 (33, floor) -> 12157 (10, floor) -> 48 -> 1.
+  let entered48 = false;
+  let entered1 = false;
+  for (let u = 0; u < 115; u++) {
+    await advance(page, 1);
+    const cur = await p1();
+    if (cur.state.leaf === 153 && clipsSeen.at(-1) !== cur.state.clip) {
+      clipsSeen.push(cur.state.clip!);
+      if (cur.state.clip === 12153 && cur.spatial.location === "floor" && cur.spatial.y === 0) {
+        switchedToFloorOn12153 = true;
+      }
+    }
+    if (cur.state.leaf === 48) entered48 = true;
+    if (entered48 && cur.state.leaf === 1) {
+      entered1 = true;
+      break;
+    }
+  }
+
+  const final = await p1();
+  expect(clipsSeen).toEqual([12136, 12142, 12153, 12157]);
+  expect(switchedToFloorOn12153).toBe(true);
+  expect(entered48).toBe(true);
+  expect(entered1).toBe(true);
+  expect(final.spatial.location).toBe("floor");
+  expect(final.spatial.y).toBe(0);
+  expect(final.spatial.pose[0].x).toBeLessThan(-280);
+  const directorSnap = (await snapshots(page))!.director;
+  expect(directorSnap?.countOut.outside[0]).toBe(true);
+  expect(directorSnap?.countOut.outsideTicks[0]).toBeGreaterThan(0);
+  expect((await snapshots(page))?.blockReason).toBeNull();
+  expect((await snapshots(page))?.diagnostic).toBeNull();
   checkErrors();
 });
 

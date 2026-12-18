@@ -25,6 +25,7 @@ const recoveryFiles=[
   ...Array.from({length:24},(_,i)=>12877+i),12202,12227,12520,12521, // Lying poses, 49.
   12153,12158,12220,12245,12157, // Get-up phases, 79 (12153 is also used by 78).
   12135,12136,12137,12139,12140,12204,12229, // Mat roll-away, 153 (ROLLAWAY-153-SPEC RA-D14).
+  12141,12142, // VPG design: ROLLAWAY-153-SPEC RA-D8.
   12076,12081, // Tree of woe loop and drop, 52.
 ];
 const sharedFiles=[...locomotionFiles,...packageKFiles,11858,11859,11877,11878,11879,11880,11881,11882,11887,11892,11893,11905,11906,11907,11908,

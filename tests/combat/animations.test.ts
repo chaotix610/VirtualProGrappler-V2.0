@@ -465,8 +465,8 @@ describe("ground-strike reaction clip data (GROUND-STRIKES-SPEC GS-D6)", () => {
       expect(byId.get(`unnamed-${file}`)).toMatchObject({ directory: "unidentified/unnamed", path: `unidentified/unnamed/unnamed-${file}.glb` });
       expect(byId.get(`unnamed-${file}`)!.notes).toEqual([expect.stringMatching(/^UNVERIFIED: GROUND-STRIKES-SPEC GS-D6\./)]);
     }
-    // 526 explicit rows after ground strikes + 64 pick-up rows (PS-D1); catalog stays at 4,033 entries.
-    expect([fileMap.animations.length, catalog.animations.length]).toEqual([590, 4033]);
+    // 526 explicit rows after ground strikes + 64 pick-up rows (PS-D1) + 2 Stage B roll-out rows (RA-D8); catalog is 4,035 entries.
+    expect([fileMap.animations.length, catalog.animations.length]).toEqual([592, 4035]);
   });
 
   it.each(fallbacks)("gives %i (%s) the UNVERIFIED fallback length %i and end code %i", async (file, _id, length, endCode) => {
@@ -515,5 +515,28 @@ describe("pick-up and step-over clip data (PICKUP-AND-STEPOVER-SPEC PS-D1, PS-D6
     expect(clipGap(RUN_HURDLE_FILE)).toBeNull();
     expect(clipDefinition(STEP_OVER_FILE)).toMatchObject({ length: 24, endCode: 1, endTurn: 180, timingSource: "engine-csv" });
     expect(clipDefinition(RUN_HURDLE_FILE)).toMatchObject({ length: 17, endCode: 12, timingSource: "engine-csv" });
+  });
+});
+
+describe("stage B rope roll-out clip data (ROLLAWAY-153-SPEC RA-D8)", () => {
+  it.each([
+    [12141, "unnamed-12141"],
+    [12142, "unnamed-12142"],
+  ] as const)("maps %i (%s) with UNVERIFIED recovery fallback timing and floor location code 2", async (file, id) => {
+    const rows = new Map(fileMap.animations.map(entry => [entry.file, entry.clipId]));
+    const byId = new Map(catalog.animations.map(clip => [clip.id, clip]));
+    expect(rows.get(file)).toBe(id);
+    expect(animationFileIds.get(file)).toBe(id);
+    expect(byId.get(id)).toMatchObject({
+      group: "shared", directory: "unidentified/unnamed", path: `unidentified/unnamed/${id}.glb`,
+      role: null, shared_by_all_wrestlers: true, keyframes: 23, played_half_frames: 44, samples: 45, duration_seconds: 1.4667,
+    });
+    expect(byId.get(id)!.notes).toEqual([expect.stringMatching(/^UNVERIFIED: ROLLAWAY-153-SPEC RA-D8\./)]);
+    expect(clipGap(file)).toBeNull();
+    expect(clipDefinition(file)).toMatchObject({
+      length: 44, playedHalfFrames: 44, endCode: 20, endTurn: 0, locationCode: 2, timingSource: "recovery-fallback",
+    });
+    const clip = await loadClip(file);
+    expect([clip.length, clip.playedHalfFrames, clip.frames.length, clip.locationCode]).toEqual([44, 44, 45, 2]);
   });
 });

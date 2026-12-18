@@ -408,9 +408,10 @@ describe("strike preview data boundary",()=>{
     expect([209,210,211,212,213,214,215,216].map(slot=>availableAttack(austin,slot,combatCatalog)!.record.id).sort((a,b)=>a-b))
       .toEqual(expect.arrayContaining([1118,1149,1150,1163,1186,1217]));
     for(const file of actors){expect(files.has(file),String(file)).toBe(true);expect(shared.has(file),String(file)).toBe(false);}
-    for(const file of [...PICK_UP_FILES,STEP_OVER_FILE,RUN_HURDLE_FILE])expect(shared.has(file),String(file)).toBe(true);
-    expect(shared.size).toBe(379+reactions.length+PICK_UP_FILES.length+2);
-    expect(files.size).toBe(428+reactions.length+actors.length+PICK_UP_FILES.length+2);
+    for(const file of [...PICK_UP_FILES,STEP_OVER_FILE,RUN_HURDLE_FILE,12141,12142])expect(shared.has(file),String(file)).toBe(true);
+    // +2 step-over/hurdle (PS-D15) + 2 Stage B roll-out files 12141/12142 (RA-D8).
+    expect(shared.size).toBe(379+reactions.length+PICK_UP_FILES.length+4);
+    expect(files.size).toBe(428+reactions.length+actors.length+PICK_UP_FILES.length+4);
   });
   it("loads numeric actor clips, taunt clips and both counter halves for the first four roster profiles",async()=>{
     const files=strikeClipFiles(movesets,combatCatalog);
