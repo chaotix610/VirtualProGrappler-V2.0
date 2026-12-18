@@ -172,13 +172,20 @@ describe("pick-up (56/57) — PICKUP-AND-STEPOVER-SPEC PS-D1..PS-D9, PS-D14..PS-
       expect(r.b.state).toBe(STATE.LYING);
     }
 
-    // CPU writer -> guards on same update (PS-D14).
+    // CPU writer -> guards on same update by default (PS-D14), enters 56/57 when pickUpAllowed opts it in (CPU-D1).
     {
       const r = rig({ actorControl: "cpu" });
       besideTarget(r.a, r.b, 80, 90);
       r.pad.buttons = BUTTON.R;
       r.match.update();
       expect(r.a.state).toBe(STATE.GUARD);
+    }
+    {
+      const r = rig({ actorControl: "cpu", hooks: { pickUp: true, pickUpAllowed: () => true } });
+      besideTarget(r.a, r.b, 80, 90);
+      r.pad.buttons = BUTTON.R;
+      r.match.update();
+      expect([r.a.state, r.b.state]).toEqual([STATE.PICK_UP_ACTOR, STATE.PICK_UP_RECEIVER]);
     }
 
     // Default StrikePreview (hooks.pickUp off) -> guards on same update (PS-D14).

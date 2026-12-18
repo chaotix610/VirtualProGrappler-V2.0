@@ -381,7 +381,7 @@ describe("reviewed mat playback",()=>{
     expect(h.players.map(w=>h.preview.condition.snapshot(w).health)).toEqual(health);
   });
 
-  it("keeps the fixed ground reversals out of CPU certificates and the startup files",()=>{
+  it("keeps the fixed ground reversals on demand (out of startup files) while admitting them for CPU certificates (CPU-D4)",()=>{
     const allMovesets=[...combatCatalog.wrestlers.map(w=>w.moveset),
       ...SINGLES_ROSTER_SUMMARY.map(({id})=>singlesRosterRecord(id).moveset)];
     const startup=strikeClipFiles(allMovesets,combatCatalog);
@@ -390,7 +390,7 @@ describe("reviewed mat playback",()=>{
       const pair=[reversal.master.actorFile,reversal.master.receiverFile];
       for(const file of pair)expect(startup,String(file)).not.toContain(file);
       expect(groundGrappleClips(moveset,reversal,combatCatalog),String(slot)).toEqual(pair);
-      expect(groundGrappleClips(moveset,reversal,combatCatalog,{cpu:true}),String(slot)).toBeNull();
+      expect(groundGrappleClips(moveset,reversal,combatCatalog,{cpu:true}),String(slot)).toEqual(pair);
     }
   });
 });

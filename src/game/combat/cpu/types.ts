@@ -33,6 +33,12 @@ export interface CpuPreset {
   readonly tauntOpportunity: number;
   /** Full activation / certified Special! pick when eligible (‰). */
   readonly specialPreference: number;
+  /** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D3. Chance (‰) per voluntary run at a lying foe to throw 98 vs run through / hurdle 159. */
+  readonly runningGroundStrike: number;
+  /** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D5. Base chance (‰) to pick up (56/57) a lying foe when off cooldown. */
+  readonly pickUpOpportunity: number;
+  /** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D7. Chance (‰) per knockdown to roll away (153) from a close standing foe when enabled. */
+  readonly matRollOpportunity: number;
 }
 
 export type SurfaceView = "ring" | "apron" | "floor" | "turnbuckle" | "other";
@@ -192,7 +198,8 @@ export interface TimingView {
 }
 
 export type ActionClass =
-  | "taunt" | "strike" | "grapple" | "ground" | "rollover" | "run" | "runningStrike" | "evade" | "guard"
+  | "taunt" | "strike" | "grapple" | "ground" | "groundStrike" | "runningGroundStrike" | "pickUp" | "stepOver"
+  | "matRoll" | "rollover" | "run" | "runningStrike" | "evade" | "guard"
   | "grappleBlock" | "counter" | "pick" | "special" | "release" | "mash" | "transit";
 
 /** A pad recipe. Directions are D-pad bits kept through the release sample. */
@@ -278,6 +285,16 @@ export interface CapabilityCertificate {
   readonly lockupPicks: readonly CertifiedLockupPick[];
   readonly lockupRelease: Readonly<Record<LockupVariant, boolean>>;
   readonly groundOpeners: readonly CertifiedGroundOpener[];
+  /** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D1 / GS-D12. Slots 209-216 + 14 ground reactions loaded. */
+  readonly groundStrike: boolean;
+  /** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D1 / PS-D14. 64 pick-up files + 11909/11910 loaded and host hook enabled. */
+  readonly pickUp: boolean;
+  /** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D1 / PS-D14. Hurdle clip 11980 loaded and host hook enabled. */
+  readonly runHurdle: boolean;
+  /** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D1 / CPU-D6. Standing step-over clip 11979 opt-in (default false in 1v1). */
+  readonly stepOver: boolean;
+  /** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D1 / CPU-D7. Mat roll-away 153 opt-in. */
+  readonly matRoll: boolean;
   readonly rollover: boolean;
   readonly taunts: { readonly standing: boolean; readonly corner: boolean; readonly apron: boolean; readonly perch: boolean };
   readonly transits: { readonly leaveRing: boolean; readonly enterRing: boolean; readonly slideIn: boolean };

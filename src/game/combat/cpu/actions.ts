@@ -30,6 +30,17 @@ export const RUN_AIM_DEGREES = 20;
 export const RUN_CORRIDOR = 40;
 /** M10-04: a guard holds R for at most five samples. */
 export const GUARD_SAMPLES = 5;
+/** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D3 (safety margin inside GS-D1 120 cm / 29.97° and GS-D2 130 cm / 45°). */
+export const GROUND_STRIKE_REACH = 118;
+export const GROUND_STRIKE_AIM_DEGREES = 28;
+export const RUNNING_GROUND_STRIKE_REACH = 128;
+export const RUNNING_GROUND_STRIKE_AIM_DEGREES = 42;
+/** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D5 (safety margin inside PS-D3 100 cm / 45°; long lifts are 16-18 updates). */
+export const PICK_UP_REACH = 98;
+export const PICK_UP_AIM_DEGREES = 42;
+export const PICK_UP_HOLD_SAMPLES = 20;
+/** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D7. Close standing threat range for 153 roll-away. */
+export const MAT_ROLL_THREAT_DISTANCE = 150;
 
 const NEUTRAL: PadSnapshot = EMPTY_PAD;
 const CENTER = Object.freeze({ x: 0, y: 0 });
@@ -105,6 +116,11 @@ export interface CertificateInput {
   /** True when a corner move slot requires a true corner anchor c0..c3 (elevated climbs). */
   readonly requiresCornerAnchor?: (slot: number) => boolean;
   readonly groundOpeners?: readonly CertifiedGroundOpener[];
+  readonly groundStrike?: boolean;
+  readonly pickUp?: boolean;
+  readonly runHurdle?: boolean;
+  readonly stepOver?: boolean;
+  readonly matRoll?: boolean;
   readonly rollover?: boolean;
   readonly taunts?: Partial<CapabilityCertificate["taunts"]>;
   readonly transits?: Partial<CapabilityCertificate["transits"]>;
@@ -200,6 +216,11 @@ export function buildCapabilityCertificate(input: CertificateInput): CapabilityC
     lockupPicks: Object.freeze(picks),
     lockupRelease: Object.freeze(release),
     groundOpeners: Object.freeze((input.groundOpeners ?? []).filter(opener => ok(opener.slot)).map(opener => Object.freeze({ ...opener }))),
+    groundStrike: Boolean(input.groundStrike),
+    pickUp: Boolean(input.pickUp),
+    runHurdle: Boolean(input.runHurdle),
+    stepOver: Boolean(input.stepOver),
+    matRoll: Boolean(input.matRoll),
     rollover: Boolean(input.rollover),
     taunts: Object.freeze({
       standing: Boolean(input.taunts?.standing),
@@ -396,16 +417,41 @@ export function legalActions(facts: PerceptionFacts, certificate: CapabilityCert
     if ((leaf === 50 || leaf === 51) && certificate.defense.dazedRoll) {
       actions.push(action("counter:dazed", "counter", gesture("tap", BUTTON.L), [leaf], "defense:dazedRoll", [leaf]));
     }
+    // VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D7. Roll away laterally from a close standing opponent at 49 expiry.
+    if (leaf === 49 && certificate.matRoll && (self.surface === "ring" || self.surface === "floor")
+        && focus && focus.available && focus.surface === self.surface && !focus.posture.lying) {
+      const sp = spacingOf(self, focus);
+      if (sp.distance <= MAT_ROLL_THREAT_DISTANCE) {
+        const rad = self.yaw * Math.PI / 180;
+        const latX = Math.cos(rad), latZ = -Math.sin(rad);
+        const dot = (focus.pelvis.x - self.pelvis.x) * latX + (focus.pelvis.z - self.pelvis.z) * latZ;
+        const side = dot >= 0 ? -1 : 1;
+        const dir = cardinalOfVector(side * latX, side * latZ);
+        if (dir !== "none") {
+          actions.push(action(`matRoll:${dir}`, "matRoll",
+            gesture("tap", 0, { direction: DIRECTION_BITS[dir] }), [153], "matRoll", [49, 153]));
+        }
+      }
+    }
     return actions;
   }
 
   const spacing = focus && focus.available ? spacingOf(self, focus) : null;
 
   if (leaf === 3 && self.visible.running === "voluntary") {
-    // GROUND-STRIKES-SPEC GS-D12: no running B at a lying focus, so the CPU never reaches the 98 chooser.
-    if (focus && spacing && certificate.runningStrike && spacing.sameSurface && !isUnsupportedTarget(focus)
-        && spacing.distance <= STRIKE_REACH && Math.abs(spacing.facingError) <= STRIKE_AIM_DEGREES && !focus.posture.lying) {
-      actions.push(action("runningStrike:B", "runningStrike", gesture("tap", BUTTON.B), [192], "running:B", [3, 7]));
+    if (focus && spacing && spacing.sameSurface && !isUnsupportedTarget(focus)) {
+      if (certificate.runningStrike && !focus.posture.lying
+          && spacing.distance <= STRIKE_REACH && Math.abs(spacing.facingError) <= STRIKE_AIM_DEGREES) {
+        actions.push(action("runningStrike:B", "runningStrike", gesture("tap", BUTTON.B), [192], "running:B", [3, 7]));
+      }
+      // VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D3 / GS-D12. Certified running ground strike (98).
+      if (certificate.groundStrike && focus.leaf === 49 && focus.posture.lying
+          && (self.surface === "ring" || self.surface === "floor")
+          && spacing.distance < RUNNING_GROUND_STRIKE_REACH
+          && Math.abs(spacing.facingError) <= RUNNING_GROUND_STRIKE_AIM_DEGREES) {
+        actions.push(action("runningGroundStrike:B", "runningGroundStrike", gesture("tap", BUTTON.B),
+          [211, 212, 215, 216], "groundStrike:running", [3, 98]));
+      }
     }
     if (certificate.runningEvade.r) actions.push(action("evade:R", "evade", gesture("tap", BUTTON.R), [6], "running:R", [3, 6]));
     if (certificate.runningEvade.l) actions.push(action("evade:L", "evade", gesture("tap", BUTTON.L), [3], "running:L", [3]));
@@ -446,27 +492,53 @@ export function legalActions(facts: PerceptionFacts, certificate: CapabilityCert
 
   if (focus && spacing && focus.available) {
     const targetBlocked = isUnsupportedTarget(focus);
-    if (spacing.sameSurface && focus.leaf === 49 && !targetBlocked && spacing.distance < GROUND_GRAPPLE_RANGE) {
-      const atHead = resolveAtHead(self, focus);
-      const opener = certificate.groundOpeners.find(entry => entry.atHead === atHead
-        && entry.faceDown === focus.posture.faceDown && entry.sitting === focus.posture.sitting);
-      const otherEndCertified = certificate.groundOpeners.some(entry => entry.atHead === !atHead
-        && entry.faceDown === focus.posture.faceDown && entry.sitting === focus.posture.sitting);
-      // Same-tick faceFocus rotates self.pelvis slightly before Mat.resolveAtHead runs; when only
-      // one end is certified for this posture, require a clear head/feet margin so it cannot flip.
-      const clearEndMargin = otherEndCertified || !focus.head || !focus.feet || Math.abs(
-        Math.hypot(self.pelvis.x - focus.head.x, self.pelvis.z - focus.head.z)
-        - Math.hypot(self.pelvis.x - focus.feet.x, self.pelvis.z - focus.feet.z),
-      ) > 12;
-      if (opener && clearEndMargin) {
-        actions.push(action(`ground:${opener.slot}`, "ground", gesture("tap", BUTTON.A), [opener.slot], "ground:opener", [1, 70]));
+    if (spacing.sameSurface && focus.leaf === 49 && focus.posture.lying && !targetBlocked) {
+      const ringOrFloor = self.surface === "ring" || self.surface === "floor";
+      if (spacing.distance < GROUND_GRAPPLE_RANGE) {
+        const atHead = resolveAtHead(self, focus);
+        const opener = certificate.groundOpeners.find(entry => entry.atHead === atHead
+          && entry.faceDown === focus.posture.faceDown && entry.sitting === focus.posture.sitting);
+        const otherEndCertified = certificate.groundOpeners.some(entry => entry.atHead === !atHead
+          && entry.faceDown === focus.posture.faceDown && entry.sitting === focus.posture.sitting);
+        // Same-tick faceFocus rotates self.pelvis slightly before Mat.resolveAtHead runs; when only
+        // one end is certified for this posture, require a clear head/feet margin so it cannot flip.
+        const clearEndMargin = otherEndCertified || !focus.head || !focus.feet || Math.abs(
+          Math.hypot(self.pelvis.x - focus.head.x, self.pelvis.z - focus.head.z)
+          - Math.hypot(self.pelvis.x - focus.feet.x, self.pelvis.z - focus.feet.z),
+        ) > 12;
+        if (opener && clearEndMargin) {
+          actions.push(action(`ground:${opener.slot}`, "ground", gesture("tap", BUTTON.A), [opener.slot], "ground:opener", [1, 70]));
+        }
+        if (certificate.rollover && !focus.posture.sitting) {
+          actions.push(action("rollover", "rollover", gesture("tap", BUTTON.C_LEFT), [54], "ground:rollover", [1, 54]));
+        }
       }
-      if (certificate.rollover && !focus.posture.sitting) {
-        actions.push(action("rollover", "rollover", gesture("tap", BUTTON.C_LEFT), [54], "ground:rollover", [1, 54]));
+      // VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D3 / GS-D12. Certified standing ground strike (97).
+      if (certificate.groundStrike && ringOrFloor
+          && spacing.distance < GROUND_STRIKE_REACH && Math.abs(spacing.facingError) <= GROUND_STRIKE_AIM_DEGREES) {
+        actions.push(action("groundStrike:B", "groundStrike", gesture("tap", BUTTON.B),
+          [209, 210, 213, 214], "groundStrike:standing", [1, 97]));
+      }
+      // VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D5 / PS-D14. Certified pick-up (56/57).
+      if (certificate.pickUp && ringOrFloor
+          && spacing.distance > 0 && spacing.distance < PICK_UP_REACH
+          && Math.abs(spacing.facingError) <= PICK_UP_AIM_DEGREES) {
+        if (focus.posture.sitting) {
+          actions.push(action("pickUp:full", "pickUp", gesture("tap", BUTTON.R), [56], "pickUp:short", [1, 56], "strong"));
+        } else {
+          actions.push(action("pickUp:full", "pickUp", gesture("hold", BUTTON.R, { samples: PICK_UP_HOLD_SAMPLES }),
+            [56], "pickUp:full", [1, 56], "strong"));
+          actions.push(action("pickUp:half", "pickUp", gesture("tap", BUTTON.R), [56], "pickUp:half", [1, 56], "weak"));
+        }
+      }
+      // VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D6. Optional standing step-over (158) when enabled.
+      if (certificate.stepOver && ringOrFloor && !focus.posture.sitting
+          && spacing.distance >= 62 && spacing.distance < 98
+          && Math.abs(spacing.facingError) <= 18
+          && Math.abs(Math.abs(spacing.relativeHeading) - 90) <= 25) {
+        actions.push(action("stepOver:158", "stepOver", gesture("tap", BUTTON.C_DOWN), [158], "stepOver:standing", [1, 158]));
       }
     } else if (!focus.posture.lying && !targetBlocked) {
-      // GROUND-STRIKES-SPEC GS-D12: the CPU never strikes a lying focus, so it never reaches the 97 / 98 chooser.
-      // Opting in later needs a `groundStrike` certificate flag, a legal `groundStrike` action and a relaxed gate.
       if (spacing.distance <= GRAB_REACH && Math.abs(spacing.facingError) <= GRAB_AIM_DEGREES) {
         if (self.surface === "ring" && focus.surface === "ring") {
           // frontLockup.ts enters front corner lock-up (11913/11914) for both ROPE_LEAN (23)

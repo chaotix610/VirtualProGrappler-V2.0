@@ -28,8 +28,15 @@ export const TAUNT_COOLDOWN_UPDATES = 90;
 export const SAFE_TAUNT_DISTANCE = 220;
 export const THREAT_TIMEOUT_UPDATES = 30;
 export const MIN_MASH_INTERVAL = MAT_MASH_INTERVAL;
+/** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D3. Cap consecutive standing ground strikes per knockdown. */
+export const MAX_CONSECUTIVE_GROUND_STRIKES = 2;
+/** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D5. Cooldowns and half-pick-up share to prevent ground loops. */
+export const PICK_UP_COOLDOWN_UPDATES = 120;
+export const ROLLOVER_COOLDOWN_UPDATES = 90;
+export const PICK_UP_HALF_SHARE = 250;
+export const ROLLOVER_SECONDARY_CHANCE = 100;
 
-/** M10-05 policy table: 30 Hz updates or per-thousand probabilities. */
+/** M10-05 + Batch 3/4 opt-in policy table: 30 Hz updates or per-thousand probabilities. */
 export const CPU_PRESETS: Readonly<Record<CpuDifficulty, CpuPreset>> = Object.freeze({
   easy: Object.freeze({
     difficulty: "easy",
@@ -43,6 +50,9 @@ export const CPU_PRESETS: Readonly<Record<CpuDifficulty, CpuPreset>> = Object.fr
     mashInterval: 9,
     tauntOpportunity: 130,
     specialPreference: 500,
+    runningGroundStrike: 500,
+    pickUpOpportunity: 120,
+    matRollOpportunity: 150,
   }),
   normal: Object.freeze({
     difficulty: "normal",
@@ -56,6 +66,9 @@ export const CPU_PRESETS: Readonly<Record<CpuDifficulty, CpuPreset>> = Object.fr
     mashInterval: 6,
     tauntOpportunity: 100,
     specialPreference: 750,
+    runningGroundStrike: 650,
+    pickUpOpportunity: 200,
+    matRollOpportunity: 300,
   }),
   hard: Object.freeze({
     difficulty: "hard",
@@ -69,6 +82,9 @@ export const CPU_PRESETS: Readonly<Record<CpuDifficulty, CpuPreset>> = Object.fr
     mashInterval: 3,
     tauntOpportunity: 80,
     specialPreference: 900,
+    runningGroundStrike: 800,
+    pickUpOpportunity: 280,
+    matRollOpportunity: 450,
   }),
 });
 
@@ -119,10 +135,20 @@ export interface ThreatObservation {
   readonly attempted: boolean;
 }
 
+export interface TokenDecision {
+  readonly token: number;
+  readonly active: boolean;
+}
+
 export interface PolicyState {
   readonly lastDecisionTick: number | null;
   readonly lastTauntTick: number | null;
   readonly lastMashTick: number | null;
+  readonly lastPickUpTick: number | null;
+  readonly lastRolloverTick: number | null;
+  readonly consecutiveGroundStrikes: number;
+  readonly runGroundStrike: TokenDecision | null;
+  readonly matRoll: TokenDecision | null;
   readonly threat: ThreatObservation | null;
   readonly navigation: NavigationState;
 }
@@ -131,6 +157,11 @@ export const INITIAL_POLICY_STATE: PolicyState = Object.freeze({
   lastDecisionTick: null,
   lastTauntTick: null,
   lastMashTick: null,
+  lastPickUpTick: null,
+  lastRolloverTick: null,
+  consecutiveGroundStrikes: 0,
+  runGroundStrike: null,
+  matRoll: null,
   threat: null,
   navigation: INITIAL_NAVIGATION_STATE,
 });
@@ -290,6 +321,10 @@ export function decidePolicy(
   options: { readonly outsideFocusTicks: number },
 ): PolicyDecision {
   const { self, engagement, actions, timing, tick, visibleAction } = perception;
+  // VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D3. Reset ground-strike streak once focus leaves down/reaction/paired phases.
+  const focusPhase = visibleAction.focus?.phase;
+  const keepGroundStreak = focusPhase === "down" || focusPhase === "reaction" || focusPhase === "paired";
+  const baseGroundStrikes = keepGroundStreak ? state.consecutiveGroundStrikes : 0;
   const make = (
     next: Partial<PolicyState>,
     action: CpuAction | null,
@@ -297,7 +332,7 @@ export function decidePolicy(
     decisionTick: number | null,
     withheld: string | null,
   ): PolicyDecision => ({
-    state: Object.freeze({ ...state, ...next }),
+    state: Object.freeze({ ...state, consecutiveGroundStrikes: baseGroundStrikes, ...next }),
     action,
     pad,
     decisionTick,
@@ -330,17 +365,37 @@ export function decidePolicy(
     return make({ navigation: nav.state, threat: null }, nav.action, nav.pad, state.lastDecisionTick, null);
   }
 
-  // 3. Due mash in 49/50/51/52, receiver pins (69/75) and supported submissions (73).
+  // 3. Due mash in 49/50/51/52, receiver pins (69/75) and supported submissions (73), plus optional 153 roll-away direction in 49.
   const mashAction = actions.find(a => a.cls === "mash") ?? null;
   if (mashAction) {
+    let nextMatRoll = self.leaf === 49 ? state.matRoll : null;
+    let rollDir = 0;
+    if (self.leaf === 49) {
+      const matRollAction = actions.find(a => a.cls === "matRoll") ?? null;
+      if (matRollAction) {
+        if (!nextMatRoll || nextMatRoll.token !== visibleAction.self.token) {
+          nextMatRoll = Object.freeze({
+            token: visibleAction.self.token,
+            active: policyChance(rng, preset.matRollOpportunity),
+          });
+        }
+        if (nextMatRoll.active) rollDir = matRollAction.gesture.direction;
+      }
+    }
     const interval = Math.max(MIN_MASH_INTERVAL, preset.mashInterval);
     const due = state.lastMashTick === null || tick - state.lastMashTick >= interval;
     if (due) {
-      return make({ lastMashTick: tick, threat: null }, mashAction, null, tick, null);
+      if (rollDir !== 0) {
+        return make({ lastMashTick: tick, threat: null, matRoll: nextMatRoll },
+          null, Object.freeze({ down: BUTTON.B | rollDir, pressed: BUTTON.B, stick: CENTER }), tick, null);
+      }
+      return make({ lastMashTick: tick, threat: null, matRoll: nextMatRoll }, mashAction, null, tick, null);
     }
     // Check if a dazed timed counter is also applicable while waiting between mash presses.
     if (self.leaf !== 50 && self.leaf !== 51) {
-      return make({}, null, EMPTY_PAD, state.lastDecisionTick, "mash-cadence");
+      const waitPad = rollDir !== 0 ? Object.freeze({ down: rollDir, pressed: 0, stick: CENTER }) : EMPTY_PAD;
+      return make({ matRoll: nextMatRoll }, null, waitPad, state.lastDecisionTick,
+        rollDir !== 0 ? null : "mash-cadence");
     }
   } else if (engagement && engagement.role === "receiver" && engagement.phase === "hold" && self.leaf === 73) {
     // CPU-D6: stay neutral on crawl-capable submissions without an approved crawl handler.
@@ -399,14 +454,32 @@ export function decidePolicy(
       self.leaf === 78 || self.leaf === 79 ? "get-up-finish" : "non-controllable");
   }
 
-  // Voluntary running (state 3): running strike in range, else navigation (slide-in / stop / continue).
+  // Voluntary running (state 3): running strike (7) or running ground strike (98) vs run-through / hurdle (159).
   if (self.leaf === 3) {
     const runningStrike = actions.find(a => a.cls === "runningStrike") ?? null;
     if (runningStrike) {
-      return make({ threat: nextThreat, lastDecisionTick: tick }, runningStrike, null, tick, null);
+      return make({ threat: nextThreat, lastDecisionTick: tick, consecutiveGroundStrikes: baseGroundStrikes },
+        runningStrike, null, tick, null);
+    }
+    const runGroundStrike = actions.find(a => a.cls === "runningGroundStrike") ?? null;
+    let nextRunGround = state.runGroundStrike;
+    if (runGroundStrike) {
+      if (!nextRunGround || nextRunGround.token !== visibleAction.self.token) {
+        nextRunGround = Object.freeze({
+          token: visibleAction.self.token,
+          active: policyChance(rng, preset.runningGroundStrike),
+        });
+      }
+      if (nextRunGround.active) {
+        return make({
+          threat: nextThreat, lastDecisionTick: tick, runGroundStrike: nextRunGround,
+          consecutiveGroundStrikes: baseGroundStrikes + 1,
+        }, runGroundStrike, null, tick, null);
+      }
     }
     const nav = stepNavigation(perception, state.navigation, geometry, certificate, options);
-    return make({ threat: nextThreat, navigation: nav.state }, nav.action, nav.pad, state.lastDecisionTick, null);
+    return make({ threat: nextThreat, navigation: nav.state, runGroundStrike: nextRunGround, consecutiveGroundStrikes: baseGroundStrikes },
+      nav.action, nav.pad, state.lastDecisionTick, null);
   }
 
   // 6. Standing free decision (state 1).
@@ -424,15 +497,65 @@ export function decidePolicy(
       }
     }
 
-    // 6b. Ground offense (70/71 opener or 54/55 safe rollover).
+    // 6b. Ground offense (pick-up 56/57, ground grapple 70/71, ground strike 97, rollover 54/55, optional step-over 158).
     const groundOpeners = sortFreeActions(actions.filter(a => a.cls === "ground"));
-    if (groundOpeners.length > 0) {
-      const chosen = policyPickUniform(rng, groundOpeners);
-      if (chosen) return make({ threat: nextThreat, lastDecisionTick: tick }, chosen, null, tick, null);
+    const groundStrikes = baseGroundStrikes < MAX_CONSECUTIVE_GROUND_STRIKES
+      ? sortFreeActions(actions.filter(a => a.cls === "groundStrike"))
+      : [];
+    const pickUpOffCooldown = state.lastPickUpTick === null || tick - state.lastPickUpTick >= PICK_UP_COOLDOWN_UPDATES;
+    const pickUps = pickUpOffCooldown ? sortFreeActions(actions.filter(a => a.cls === "pickUp")) : [];
+    const rolloverOffCooldown = state.lastRolloverTick === null || tick - state.lastRolloverTick >= ROLLOVER_COOLDOWN_UPDATES;
+    const rollover = rolloverOffCooldown ? (actions.find(a => a.cls === "rollover") ?? null) : null;
+    const stepOver = actions.find(a => a.cls === "stepOver") ?? null;
+
+    if (pickUps.length > 0) {
+      const pickUpProb = self.spiritMode === "special"
+        ? Math.min(750, preset.pickUpOpportunity + Math.floor(preset.specialPreference / 2))
+        : preset.pickUpOpportunity;
+      if (policyChance(rng, pickUpProb)) {
+        const fullPick = pickUps.find(a => a.id === "pickUp:full") ?? pickUps[0];
+        const halfPick = pickUps.find(a => a.id === "pickUp:half") ?? null;
+        const canFollowSitting = certificate.groundStrike || certificate.groundOpeners.some(g => g.sitting);
+        const chosen = self.spiritMode !== "special" && halfPick && canFollowSitting && policyChance(rng, PICK_UP_HALF_SHARE)
+          ? halfPick
+          : fullPick;
+        return make({
+          threat: nextThreat, lastDecisionTick: tick, lastPickUpTick: tick, consecutiveGroundStrikes: 0,
+        }, chosen, null, tick, null);
+      }
     }
-    const rollover = actions.find(a => a.cls === "rollover") ?? null;
-    if (rollover) {
-      return make({ threat: nextThreat, lastDecisionTick: tick }, rollover, null, tick, null);
+
+    if (groundOpeners.length > 0 && groundStrikes.length > 0) {
+      const useGrapple = policyChance(rng, preset.grapplePreference);
+      const chosen = policyPickUniform(rng, useGrapple ? groundOpeners : groundStrikes);
+      if (chosen) {
+        return make({
+          threat: nextThreat, lastDecisionTick: tick,
+          consecutiveGroundStrikes: useGrapple ? 0 : baseGroundStrikes + 1,
+        }, chosen, null, tick, null);
+      }
+    } else if (groundOpeners.length > 0) {
+      if (rollover && policyChance(rng, ROLLOVER_SECONDARY_CHANCE)) {
+        return make({ threat: nextThreat, lastDecisionTick: tick, lastRolloverTick: tick, consecutiveGroundStrikes: 0 },
+          rollover, null, tick, null);
+      }
+      const chosen = policyPickUniform(rng, groundOpeners);
+      if (chosen) return make({ threat: nextThreat, lastDecisionTick: tick, consecutiveGroundStrikes: 0 }, chosen, null, tick, null);
+    } else if (groundStrikes.length > 0) {
+      // Between 98..118 cm while closing in, let grapple-preferring presets finish walking into grapple/pick-up range.
+      const closingIn = Boolean(perception.spacing && perception.spacing.distance >= 98 && (certificate.groundOpeners.length > 0 || certificate.pickUp));
+      if (!closingIn || !policyChance(rng, preset.grapplePreference)) {
+        const chosen = policyPickUniform(rng, groundStrikes);
+        if (chosen) {
+          return make({ threat: nextThreat, lastDecisionTick: tick, consecutiveGroundStrikes: baseGroundStrikes + 1 },
+            chosen, null, tick, null);
+        }
+      }
+    } else if (rollover) {
+      return make({ threat: nextThreat, lastDecisionTick: tick, lastRolloverTick: tick, consecutiveGroundStrikes: 0 },
+        rollover, null, tick, null);
+    } else if (stepOver && policyChance(rng, 250)) {
+      return make({ threat: nextThreat, lastDecisionTick: tick, consecutiveGroundStrikes: 0 }, stepOver, null, tick, null);
     }
 
     // 6c. Standing grapple vs. strike, and weak vs. strong (only draw when both choices exist).
@@ -472,5 +595,6 @@ export function decidePolicy(
   // Between free decision ticks: navigate smoothly.
   const nav = stepNavigation(perception, state.navigation, geometry, certificate, options);
   const withheld = !nav.action && (!nav.pad || nav.pad.down === 0) ? nav.reason : null;
-  return make({ threat: nextThreat, navigation: nav.state }, nav.action, nav.pad, state.lastDecisionTick, withheld);
+  return make({ threat: nextThreat, navigation: nav.state, consecutiveGroundStrikes: baseGroundStrikes },
+    nav.action, nav.pad, state.lastDecisionTick, withheld);
 }

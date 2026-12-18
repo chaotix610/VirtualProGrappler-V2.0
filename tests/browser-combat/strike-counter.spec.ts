@@ -2727,3 +2727,47 @@ test("real standing A throws an inward stable perch at two headings and misses p
   await finishGroundStrike(page);
   checkRuntime();
 });
+
+test("Sandbox two-wrestler P2 CPU enables groundStrike and expanded ground offense while keeping undirected pickUp/stepOver/matRoll off (CPU-D1)", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await page.getByLabel("Match input mode").selectOption("two");
+  await expect(players(page)).toHaveCount(2);
+  await expect(stepButton(page)).toBeEnabled();
+  await page.getByRole("combobox", { name: "P2 control", exact: true }).selectOption("cpu");
+  await page.getByLabel("P2 difficulty").selectOption("hard");
+
+  await previewElement(page).evaluate(element => {
+    const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [p1, p2] = match.wrestlers;
+    p1.body!.yaw = 0;
+    p1.setEndPosture(46);
+    match.setState(p1, 49);
+    strikePreview.timers.extendGetUp(p1, 300);
+    p1.body!.rebasePelvis({ x: 0, z: 0 });
+    p2.posture = Object.freeze({ lying: false, faceDown: false, sitting: false });
+    if (p2.state !== 1) match.setState(p2, 1);
+    p2.body!.yaw = -90;
+    p2.body!.rebasePelvis({ x: 85, z: 0 });
+    for (const w of [p1, p2]) {
+      w.body!.previousPosition = { ...w.body!.position };
+      w.body!.previousYaw = w.body!.yaw;
+      w.body!.commitPose(true);
+    }
+    refresh();
+  });
+
+  let sawGroundOffense = false;
+  for (let u = 0; u < 90; u++) {
+    await step(page);
+    await expect(stepButton(page)).toBeEnabled();
+    const p2 = await combatPose(page, 1);
+    expect([56, 158, 159, 153]).not.toContain(p2.state);
+    if (p2.state === 97 || p2.state === 70 || p2.state === 85) {
+      sawGroundOffense = true;
+      break;
+    }
+  }
+  expect(sawGroundOffense).toBe(true);
+  await expect(page.getByText(/Preview paused:/)).toHaveCount(0);
+  checkRuntime();
+});

@@ -40,19 +40,24 @@ describe("normalized combat data", () => {
     });
   });
 
-  it("preflights reviewed ground pairs and preserves the CPU file allowlist", () => {
+  it("preflights reviewed ground pairs and keeps CPU strict on reviewed continuations (CPU-D4)", () => {
     const austin = combatCatalog.wrestlers.find(w => w.profile.id === "steve-austin")!.moveset;
     const chyna = combatCatalog.wrestlers.find(w => w.profile.id === "chyna")!.moveset;
     const bradshaw = combatCatalog.wrestlers.find(w => w.profile.id === "bradshaw")!.moveset;
+    const benoit = combatCatalog.wrestlers.find(w => w.profile.id === "chris-benoit")!.moveset;
     const headPound = availableAttack(austin, 236, combatCatalog)!;
     const bostonCrab = availableAttack(chyna, 242, combatCatalog)!;
     const eyeGouge = availableAttack(bradshaw, 236, combatCatalog)!;
+    const armbar01 = availableAttack(benoit, 155, combatCatalog)!;
     expect(groundGrappleClips(austin, headPound, combatCatalog)).toEqual([15909, 15910, 15911, 15912]);
-    expect(groundGrappleClips(austin, headPound, combatCatalog, { cpu: true })).toBeNull();
-    // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D8 promotes the feet / face-down class for human play only.
+    expect(groundGrappleClips(austin, headPound, combatCatalog, { cpu: true })).toEqual([15909, 15910, 15911, 15912]);
     expect(groundGrappleClips(chyna, bostonCrab, combatCatalog)).toEqual([16450, 16451, 16452, 16453]);
-    expect(groundGrappleClips(chyna, bostonCrab, combatCatalog, { cpu: true })).toBeNull();
+    expect(groundGrappleClips(chyna, bostonCrab, combatCatalog, { cpu: true })).toEqual([16450, 16451, 16452, 16453]);
+    // Unreviewed continuations stay opener-only for humans and rejected for CPU.
     expect(groundGrappleClips(bradshaw, eyeGouge, combatCatalog)).toEqual([15899, 15900]);
+    expect(groundGrappleClips(bradshaw, eyeGouge, combatCatalog, { cpu: true })).toBeNull();
+    expect(groundGrappleClips(benoit, armbar01, combatCatalog)).toEqual([15737, 15738]);
+    expect(groundGrappleClips(benoit, armbar01, combatCatalog, { cpu: true })).toBeNull();
     const mismatched = { ...headPound, master: { ...headPound.master, actorFile: 15975 } };
     expect(groundGrappleClips(austin, mismatched, combatCatalog)).toBeNull();
   });

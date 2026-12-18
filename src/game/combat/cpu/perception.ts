@@ -39,6 +39,7 @@ export interface RuntimePerceptionPorts {
   readonly submissionSnapshot?: (w: Wrestler) => Pick<SubmissionSnapshot, "phase"> | null;
   readonly submissionNoCrawl?: (pair: Engagement) => boolean | null;
   readonly groundSnapshot?: (w: Wrestler) => GroundSnapshot | null;
+  readonly pickUpPhase?: (w: Wrestler) => "lift" | "pull" | "half" | "standUp" | "counter" | null;
   readonly directorTiming?: () => DirectorTimingView | null;
   /** True while a standing 34/80 tap-or-hold decision is still unresolved. */
   readonly selectionPending?: (w: Wrestler) => boolean;
@@ -47,18 +48,22 @@ export interface RuntimePerceptionPorts {
 const ZERO_POINT: Point3 = Object.freeze({ x: 0, y: 0, z: 0 });
 const STANCE_PENDING_LEAVES = new Set<number>([STATE.WEAK_STRIKE, STATE.STRONG_STRIKE, STATE.STRIKE_AT_RUNNER, STATE.GRAPPLE_ATTEMPT]);
 const PAIRED_LEAVES = new Set<number>([
-  STATE.ROLLOVER_ACTOR, STATE.ROLLOVER_RECEIVER, STATE.PIN_ACTOR, STATE.PIN_RECEIVER,
+  STATE.ROLLOVER_ACTOR, STATE.ROLLOVER_RECEIVER, STATE.PICK_UP_ACTOR, STATE.PICK_UP_RECEIVER,
+  STATE.PIN_ACTOR, STATE.PIN_RECEIVER,
   STATE.GROUND_GRAPPLE_ACTOR, STATE.GROUND_GRAPPLE_RECEIVER, STATE.SUBMISSION_ACTOR, STATE.SUBMISSION_RECEIVER,
   STATE.PIN_HOLD_ACTOR, STATE.PIN_HOLD_RECEIVER, STATE.LOCKUP_ACTOR, STATE.LOCKUP_RECEIVER,
   STATE.MOVE_ACTOR, STATE.MOVE_RECEIVER, STATE.GRAB_COUNTER_ACTOR, STATE.GRAB_COUNTER_RECEIVER,
+  // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D2/CT-D7 / CPU-BATCH34-OPTIN-SPEC CPU-D2.
+  STATE.WHIP_CATCH_ACTOR, STATE.WHIP_CATCH_RECEIVER, STATE.PERCH_GRAB_ACTOR, STATE.PERCH_GRAB_RECEIVER,
 ]);
 const ATTACK_LEAVES = new Set<number>([
   STATE.RUNNING_STRIKE, STATE.WEAK_STRIKE, STATE.STRONG_STRIKE, STATE.STRIKE_AT_RUNNER, STATE.RECOVERING_ATTACK,
+  STATE.GROUND_STRIKE, STATE.RUNNING_GROUND_STRIKE,
   117, 121, 122, 123,
 ]);
 const REACTION_LEAVES = new Set<number>([
   STATE.STRIKE_REACTION, STATE.KNOCKED_FLAT, STATE.FRESH_CUT, STATE.STAGGERING, STATE.WHIPPED_WALL_CRASH,
-  STATE.WHIPPED_POST_CRASH, STATE.ROLL_AWAY,
+  STATE.WHIPPED_POST_CRASH, STATE.ROLL_AWAY, 99,
 ]);
 const STUNNED_LEAVES = new Set<number>([
   STATE.DAZED, STATE.DOUBLED_OVER, STATE.TREE_OF_WOE, STATE.ROPE_LEAN, STATE.CORNER_STUCK,
@@ -70,6 +75,8 @@ const TRANSIT_LEAVES = new Set<number>([
   STATE.LEAVE_RING, STATE.ENTER_RING, STATE.OVER_TOP_ROPE, STATE.SLIDE_IN,
   // VPG design: LOCKUP-SPINS-SPEC SP-D7.
   STATE.LOCKUP_SPIN_ACTOR, STATE.LOCKUP_SPIN_RECEIVER, STATE.DAZED_SPIN_ACTOR, STATE.DAZED_SPIN_RECEIVER,
+  // VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D2.
+  STATE.STEP_OVER,
 ]);
 
 export function surfaceOfLocationBits(bits: number): SurfaceView {
@@ -142,7 +149,7 @@ function visiblePhaseOf(w: Wrestler, moved: boolean): VisiblePhase {
   if (s === STATE.PRE_BELL) return "stance";
   if (s === STATE.STANDING) return moved ? "walk" : "stance";
   if (s === STATE.TURNING) return "walk";
-  if (s === STATE.RUNNING || s === STATE.REBOUND || s === STATE.RUNNER_COLLISION) return "run";
+  if (s === STATE.RUNNING || s === STATE.REBOUND || s === STATE.RUNNER_COLLISION || s === STATE.RUN_HURDLE) return "run";
   if (s === 10) return w.step === 0 ? "climb" : w.step === 3 ? "perch" : w.step === 5 ? "taunt" : "recovery";
   if (s === STATE.TAUNT || s === STATE.CORNER_TAUNT) return "taunt";
   if (s === STATE.GUARD || s === STATE.BLOCK || s === STATE.GRAPPLE_BLOCK) return "guard";
@@ -163,6 +170,7 @@ function engagementPhaseOf(pair: Engagement, ports: RuntimePerceptionPorts): Eng
   if (pair.kind === "ground") return ports.groundSnapshot?.(pair.actor)?.phase ?? "setup";
   if (pair.kind === "pin") return ports.pinSnapshot?.(pair.receiver)?.phase ?? "hold";
   if (pair.kind === "submission") return ports.submissionSnapshot?.(pair.receiver)?.phase ?? "hold";
+  if (pair.kind === "handling") return ports.pickUpPhase?.(pair.actor) === "lift" ? "setup" : "move";
   if (pair.kind === "move") return "move";
   return "other";
 }
@@ -268,8 +276,8 @@ export class PerceptionAdapter {
 
     const actionId = maskAsStance ? STATE.STANDING : w.state;
     const phase: VisiblePhase = maskAsStance ? "stance" : visiblePhaseOf(w, moved);
-    const running: VisibleFacts["running"] = (actionId === STATE.RUNNING || actionId === STATE.REBOUND)
-      ? ((b.run.bits & 0x20) ? "whipped" : "voluntary")
+    const running: VisibleFacts["running"] = (actionId === STATE.RUNNING || actionId === STATE.REBOUND || actionId === STATE.RUN_HURDLE)
+      ? (actionId === STATE.RUN_HURDLE ? "voluntary" : (b.run.bits & 0x20) ? "whipped" : "voluntary")
       : null;
     const pairTag = w.engagement ? `:p${this.engagementId(w.engagement)}:${w.engagement.kind}:${engagementPhaseOf(w.engagement, ports)}` : "";
     const stepTag = actionId === 10 ? `:s${w.step}` : "";

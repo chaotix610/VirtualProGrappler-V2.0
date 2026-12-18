@@ -486,7 +486,7 @@ describe("step-over (158) and run hurdle (159) — PICKUP-AND-STEPOVER-SPEC PS-D
   });
 
   it("refuses CPU writers and default-off hooks, handles missing clips gracefully, and sets inTransition (PS-D14, PS-D15)", () => {
-    // CPU writer refused for 158 and 159.
+    // CPU writer refused for 158 and 159 by default, permitted when hurdleAllowed / stepOverAllowed opt it in (CPU-D1).
     {
       const r = rig({ actorControl: "cpu" });
       r.pad.buttons = BUTTON.C_DOWN;
@@ -497,6 +497,15 @@ describe("step-over (158) and run hurdle (159) — PICKUP-AND-STEPOVER-SPEC PS-D
         r.match.update();
         expect(r.a.state).not.toBe(STATE.RUN_HURDLE);
       }
+    }
+    {
+      const r = rig({ actorControl: "cpu", hooks: { stepOver: true, hurdleAllowed: () => true } });
+      pelvisAt(r.a, { x: 0, z: -130 });
+      r.a.body!.run.direction = { x: 0, z: 1 };
+      r.a.body!.run.bits = 4;
+      r.match.setState(r.a, STATE.RUNNING);
+      for (let u = 0; u < 20 && r.a.state !== STATE.RUN_HURDLE; u++) r.match.update();
+      expect(r.a.state).toBe(STATE.RUN_HURDLE);
     }
 
     // Hooks off -> refused for 158 and 159.

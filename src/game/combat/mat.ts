@@ -1696,9 +1696,11 @@ export class Mat {
     return true;
   }
 
-  // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC §11 Q3.
+  // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC §11 Q3, CPU-BATCH34-OPTIN-SPEC CPU-D4.
   private groundReversalFits(actor: Wrestler, reversal: AttackMove): boolean {
-    const walls = this.options.walls?.filter(wall => wall.location & LOCATION.RING);
+    const floor = actor.body!.loc.bits === LOCATION.FLOOR;
+    const walls = (floor ? this.options.floorWalls : this.options.walls)
+      ?.filter(wall => wall.location & (floor ? LOCATION.FLOOR : LOCATION.RING));
     if (!walls?.length) return true;
     const { actorFile, receiverFile } = reversal.master;
     const { position, yaw } = actor.body!;
@@ -1707,19 +1709,19 @@ export class Mat {
     return playback.every(({ file, position, yaw }) => {
       const player = new AnimationPlayer(this.options.clips.get(file), false, true);
       const origin = { ...position };
-      const needsCorrection = (): boolean => {
+      const needsCorrection = (travel: Vec2): boolean => {
         const sphere = wallSphere(origin, worldJoints(player, origin, yaw), 0);
         return walls.some(wall => {
-          const push = wallPush(sphere, wall);
+          const push = floor ? floorWallPush(sphere, wall, travel) : wallPush(sphere, wall);
           return push !== null && (push.x !== 0 || push.z !== 0);
         });
       };
-      if (needsCorrection()) return false;
+      if (needsCorrection({ x: 0, z: 0 })) return false;
       do {
         const delta = rotate(player.advance(), yaw);
         origin.x += delta.x;
         origin.z += delta.z;
-        if (needsCorrection()) return false;
+        if (needsCorrection(delta)) return false;
       } while (!pairedClipComplete(player));
       return true;
     });

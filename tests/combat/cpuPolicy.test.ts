@@ -14,7 +14,8 @@ import {
 import { PerceptionAdapter, PerceptionObserver } from "../../src/game/combat/cpu/perception";
 import {
   CPU_PRESETS, CPU_SEED_MIX, CPU_STREAM_BASE, createCpuRng, cpuSeed, cpuStream, decidePolicy, INITIAL_POLICY_STATE,
-  policyChance, policyPickUniform, sortLockupPicks,
+  MAX_CONSECUTIVE_GROUND_STRIKES, PICK_UP_COOLDOWN_UPDATES, policyChance, policyPickUniform, ROLLOVER_COOLDOWN_UPDATES,
+  sortLockupPicks,
 } from "../../src/game/combat/cpu/policy";
 import type {
   CapabilityCertificate, CpuDifficulty, MemberFacts, PerceptionFacts,
@@ -556,18 +557,21 @@ describe("M10-03 — Perception freezing, hidden-field exclusion & capability ce
 });
 
 describe("M10-04 / M10-05 — Gestures, presets, delayed single-attempt reactions, perch 233 & navigation", () => {
-  it("matches the exact M10-05 Easy / Normal / Hard policy table", () => {
+  it("matches the exact M10-05 + Batch 3/4 Easy / Normal / Hard policy table", () => {
     expect(CPU_PRESETS.easy).toEqual({
       difficulty: "easy", decisionCadence: 12, reactionDelay: 8, guardEvade: 220, timedCounter: 100,
       strongPreference: 200, grapplePreference: 300, runPreference: 150, mashInterval: 9, tauntOpportunity: 130, specialPreference: 500,
+      runningGroundStrike: 500, pickUpOpportunity: 120, matRollOpportunity: 150,
     });
     expect(CPU_PRESETS.normal).toEqual({
       difficulty: "normal", decisionCadence: 8, reactionDelay: 5, guardEvade: 480, timedCounter: 300,
       strongPreference: 400, grapplePreference: 450, runPreference: 275, mashInterval: 6, tauntOpportunity: 100, specialPreference: 750,
+      runningGroundStrike: 650, pickUpOpportunity: 200, matRollOpportunity: 300,
     });
     expect(CPU_PRESETS.hard).toEqual({
       difficulty: "hard", decisionCadence: 5, reactionDelay: 3, guardEvade: 660, timedCounter: 520,
       strongPreference: 550, grapplePreference: 600, runPreference: 400, mashInterval: 3, tauntOpportunity: 80, specialPreference: 900,
+      runningGroundStrike: 800, pickUpOpportunity: 280, matRollOpportunity: 450,
     });
   });
 
@@ -787,5 +791,247 @@ describe("M10-04 / M10-05 — Gestures, presets, delayed single-attempt reaction
     const emptyCpu = new CpuController({ wrestlerIndex: 1, matchSeed: 42n, difficulty: "normal" });
     const emptyPad = emptyCpu.step(makeFacts({ tick: 0 }), emptyCertificate(), nav);
     expect(emptyPad.pressed).toBe(0);
+  });
+});
+
+describe("CPU-BATCH34-OPTIN-SPEC — Batch 3/4 CPU perception, gestures & policy (CPU-D2..D7)", () => {
+  it("classifies Batch 3/4 leaves (97, 98, 99, 56, 57, 158, 159) and C2 paired leaves (91, 92, 136, 137) accurately (CPU-D2)", () => {
+    const motion = new Locomotion({ data: movementData, geometry: ringGeometry, clips: dummyClips() });
+    const reg = new StateRegistry();
+    for (const id of [
+      STATE.STANDING, STATE.GROUND_STRIKE, STATE.RUNNING_GROUND_STRIKE, 99,
+      STATE.PICK_UP_ACTOR, STATE.PICK_UP_RECEIVER, STATE.STEP_OVER, STATE.RUN_HURDLE,
+      STATE.WHIP_CATCH_ACTOR, STATE.WHIP_CATCH_RECEIVER, STATE.PERCH_GRAB_ACTOR, STATE.PERCH_GRAB_RECEIVER,
+    ]) {
+      reg.define({ id, name: `s${id}`, parent: "Wrestler", update() {} });
+    }
+    const match = new Match({ seed: 7n, states: reg, animation: motion });
+    const p1 = match.addWrestler({ state: 1, body: { position: { x: 0, y: MAT_HEIGHT, z: 0 }, yaw: 0, speed: 2, movementStyle: 0 } });
+    const p2 = match.addWrestler({ state: 1, body: { position: { x: 0, y: MAT_HEIGHT, z: 80 }, yaw: 180, speed: 2, movementStyle: 0 } });
+    p1.body!.focus = p2;
+    p2.body!.focus = p1;
+
+    const adapter = new PerceptionAdapter();
+    let pickPhase: "lift" | "pull" | "half" | "standUp" | "counter" | null = null;
+    const ports = {
+      condition: () => ({ health: 255, maxHealth: 255, bleeding: false, ko: false, spirit: 50, spiritMode: "normal" as const }),
+      pickUpPhase: () => pickPhase,
+    };
+
+    const cases: readonly [number, string, "voluntary" | "whipped" | null][] = [
+      [STATE.GROUND_STRIKE, "attack", null],
+      [STATE.RUNNING_GROUND_STRIKE, "attack", null],
+      [99, "reaction", null],
+      [STATE.PICK_UP_ACTOR, "paired", null],
+      [STATE.PICK_UP_RECEIVER, "paired", null],
+      [STATE.STEP_OVER, "transit", null],
+      [STATE.RUN_HURDLE, "run", "voluntary"],
+      [STATE.WHIP_CATCH_ACTOR, "paired", null],
+      [STATE.WHIP_CATCH_RECEIVER, "paired", null],
+      [STATE.PERCH_GRAB_ACTOR, "paired", null],
+      [STATE.PERCH_GRAB_RECEIVER, "paired", null],
+    ];
+    for (const [leaf, phase, running] of cases) {
+      match.setState(p2, leaf);
+      const facts = adapter.snapshotFacts(p1, match, ports);
+      expect(facts.focus?.visible.phase, `leaf ${leaf}`).toBe(phase);
+      expect(facts.focus?.visible.running, `leaf ${leaf}`).toBe(running);
+    }
+
+    // Handling engagement phase maps lift -> setup and pull -> move.
+    const pairReg = new StateRegistry();
+    pairReg.define({ id: STATE.STANDING, name: "s1", parent: "Wrestler", update() {} });
+    pairReg.define({ id: STATE.PICK_UP_ACTOR, name: "s56", parent: "Wrestler", paired: true, update() {} });
+    pairReg.define({ id: STATE.PICK_UP_RECEIVER, name: "s57", parent: "Wrestler", paired: true, update() {} });
+    const pairMatch = new Match({ seed: 7n, states: pairReg, animation: motion });
+    const pa = pairMatch.addWrestler({ state: 1, body: { position: { x: 0, y: MAT_HEIGHT, z: 0 }, yaw: 0, speed: 2, movementStyle: 0 } });
+    const pb = pairMatch.addWrestler({ state: 1, body: { position: { x: 0, y: MAT_HEIGHT, z: 80 }, yaw: 180, speed: 2, movementStyle: 0 } });
+    pa.body!.focus = pb;
+    pb.body!.focus = pa;
+    const pair = pairMatch.pair("handling", pa, STATE.PICK_UP_ACTOR, pb, STATE.PICK_UP_RECEIVER);
+    expect(pair).toBeTruthy();
+    pickPhase = "lift";
+    expect(adapter.snapshotFacts(pa, pairMatch, ports).engagement?.phase).toBe("setup");
+    pickPhase = "pull";
+    expect(adapter.snapshotFacts(pa, pairMatch, ports).engagement?.phase).toBe("move");
+  });
+
+  it("caps consecutive standing ground strikes at MAX_CONSECUTIVE_GROUND_STRIKES and resets on stand-up or grapple (CPU-D3)", () => {
+    const geom = defaultNavGeometry();
+    const obs = new PerceptionObserver();
+    const rng = createCpuRng(42n, 0);
+    const cert = Object.freeze({
+      ...emptyCertificate("gs-only"),
+      groundStrike: true,
+    });
+    const lyingFacts = (tick: number, focusLeaf = 49, focusPhase: "down" | "stance" = "down") => makeFacts({
+      tick,
+      self: makeMember({ index: 0, pelvis: { x: 0, y: 110, z: 0 }, yaw: 0, leaf: 1 }),
+      focus: makeMember({
+        index: 1, pelvis: { x: 0, y: 110, z: 80 }, yaw: 180, leaf: focusLeaf,
+        posture: { lying: focusLeaf === 49, faceDown: false, sitting: false },
+        visible: { actionId: focusLeaf, phase: focusPhase, approaching: false, running: null, key: `${focusLeaf}:${focusPhase}` },
+      }),
+    });
+
+    // Strike 1
+    const d1 = decidePolicy(obs.perceive(lyingFacts(0), cert), INITIAL_POLICY_STATE, CPU_PRESETS.hard, rng, geom, cert, { outsideFocusTicks: 0 });
+    expect(d1.action?.cls).toBe("groundStrike");
+    expect(d1.state.consecutiveGroundStrikes).toBe(1);
+
+    // Strike 2 (reaches cap = 2)
+    const d2 = decidePolicy(obs.perceive(lyingFacts(10), cert), d1.state, CPU_PRESETS.hard, rng, geom, cert, { outsideFocusTicks: 0 });
+    expect(d2.action?.cls).toBe("groundStrike");
+    expect(d2.state.consecutiveGroundStrikes).toBe(MAX_CONSECUTIVE_GROUND_STRIKES);
+
+    // Strike 3 suppressed at cap
+    const d3 = decidePolicy(obs.perceive(lyingFacts(20), cert), d2.state, CPU_PRESETS.hard, rng, geom, cert, { outsideFocusTicks: 0 });
+    expect(d3.action?.cls).not.toBe("groundStrike");
+    expect(d3.state.consecutiveGroundStrikes).toBe(MAX_CONSECUTIVE_GROUND_STRIKES);
+
+    // Focus stands up -> streak resets to 0
+    const dStand = decidePolicy(obs.perceive(lyingFacts(30, 1, "stance"), cert), d3.state, CPU_PRESETS.hard, rng, geom, cert, { outsideFocusTicks: 0 });
+    expect(dStand.state.consecutiveGroundStrikes).toBe(0);
+
+    // Subsequent knockdown allows groundStrike again
+    const d4 = decidePolicy(obs.perceive(lyingFacts(40), cert), dStand.state, CPU_PRESETS.hard, rng, geom, cert, { outsideFocusTicks: 0 });
+    expect(d4.action?.cls).toBe("groundStrike");
+    expect(d4.state.consecutiveGroundStrikes).toBe(1);
+  });
+
+  it("keeps pickUp:full 20-sample R hold alive across 1 -> 56 engagement entry and aborts if 56 declines to 76 (CPU-D5)", () => {
+    const geom = defaultNavGeometry();
+    const cert = Object.freeze({ ...emptyCertificate("pickup-only"), pickUp: true });
+    const ctrl = new CpuController({ wrestlerIndex: 0, matchSeed: 42n, difficulty: "hard" });
+    const lyingStanding = (tick: number, leaf = 1, eng: PerceptionFacts["engagement"] = null) => makeFacts({
+      tick,
+      self: makeMember({ index: 0, pelvis: { x: 0, y: 110, z: 0 }, yaw: 0, leaf, spirit: 100, spiritMode: "special" }),
+      focus: makeMember({
+        index: 1, pelvis: { x: 0, y: 110, z: 80 }, yaw: 180, leaf: leaf === 56 ? 57 : 49,
+        posture: { lying: true, faceDown: false, sitting: false },
+        visible: { actionId: leaf === 56 ? 57 : 49, phase: leaf === 56 ? "paired" : "down", approaching: false, running: null, key: leaf === 56 ? "57:paired" : "49:down" },
+      }),
+      engagement: eng,
+    });
+
+    let startedTick = -1;
+    for (let t = 0; t < 200; t += 5) {
+      const pad = ctrl.step(lyingStanding(t), cert, geom);
+      if (pad.pressed === BUTTON.R && ctrl.diagnostic().gesture === "pickUp:full") {
+        startedTick = t;
+        break;
+      }
+    }
+    expect(startedTick).toBeGreaterThanOrEqual(0);
+
+    // Tick +1: engagement enters 56/57 -> hold R stays valid!
+    const eng56: NonNullable<PerceptionFacts["engagement"]> = Object.freeze({
+      id: 77, kind: "handling", actorIndex: 0, receiverIndex: 1, phase: "setup",
+      variant: { front: true, back: false, corner: false, apron: false, strong: false },
+      specialAtGrab: null, holdKind: null, noCrawl: null,
+    });
+    const heldPad = ctrl.step(lyingStanding(startedTick + 1, 56, eng56), cert, geom);
+    expect(heldPad.down).toBe(BUTTON.R);
+    expect(heldPad.pressed).toBe(0);
+    expect(ctrl.diagnostic().gesture).toBe("pickUp:full");
+
+    // Tick +2: if state instead declined to 76 (guard), gesture aborts cleanly!
+    const abortPad = ctrl.step(lyingStanding(startedTick + 2, 76, null), cert, geom);
+    expect(abortPad).toEqual(EMPTY_PAD);
+    expect(ctrl.diagnostic().withheld).toBe("gesture-aborted");
+  });
+
+  it("withholds pickUp:half without a sitting follow-up or during special mode, and enforces pick-up & rollover cooldowns (CPU-D5)", () => {
+    const geom = defaultNavGeometry();
+    const obs = new PerceptionObserver();
+    const lyingFlat = (tick: number, spiritMode: "normal" | "special") => makeFacts({
+      tick,
+      self: makeMember({ index: 0, pelvis: { x: 0, y: 110, z: 0 }, yaw: 0, leaf: 1, spiritMode }),
+      focus: makeMember({
+        index: 1, pelvis: { x: 0, y: 110, z: 80 }, yaw: 180, leaf: 49,
+        posture: { lying: true, faceDown: false, sitting: false },
+        visible: { actionId: 49, phase: "down", approaching: false, running: null, key: "49:down" },
+      }),
+    });
+
+    // No sitting follow-up -> always pickUp:full across 20 seeds
+    const certNoFollow = Object.freeze({ ...emptyCertificate("pickup-nofollow"), pickUp: true });
+    for (let s = 0n; s < 20n; s++) {
+      const d = decidePolicy(obs.perceive(lyingFlat(0, "normal"), certNoFollow), INITIAL_POLICY_STATE,
+        { ...CPU_PRESETS.hard, pickUpOpportunity: 1000 }, createCpuRng(s, 0), geom, certNoFollow, { outsideFocusTicks: 0 });
+      expect(d.action?.id).toBe("pickUp:full");
+    }
+
+    // Special mode -> always pickUp:full (never pickUp:half) even when sitting follow-up exists
+    const certWithFollow = Object.freeze({ ...emptyCertificate("pickup-follow"), pickUp: true, groundStrike: true });
+    let specialPickUps = 0;
+    for (let s = 0n; s < 20n; s++) {
+      const d = decidePolicy(obs.perceive(lyingFlat(0, "special"), certWithFollow), INITIAL_POLICY_STATE,
+        { ...CPU_PRESETS.hard, pickUpOpportunity: 1000 }, createCpuRng(s, 0), geom, certWithFollow, { outsideFocusTicks: 0 });
+      if (d.action?.cls === "pickUp") {
+        expect(d.action.id).toBe("pickUp:full");
+        specialPickUps++;
+      }
+    }
+    expect(specialPickUps).toBeGreaterThan(0);
+
+    // Pick-up cooldown (120 updates) blocks repeat until tick >= lastPickUpTick + 120
+    const afterPick = decidePolicy(obs.perceive(lyingFlat(10, "normal"), certNoFollow), INITIAL_POLICY_STATE,
+      { ...CPU_PRESETS.hard, pickUpOpportunity: 1000 }, createCpuRng(1n, 0), geom, certNoFollow, { outsideFocusTicks: 0 });
+    expect(afterPick.state.lastPickUpTick).toBe(10);
+    const blockedPick = decidePolicy(obs.perceive(lyingFlat(10 + PICK_UP_COOLDOWN_UPDATES - 1, "normal"), certNoFollow),
+      afterPick.state, { ...CPU_PRESETS.hard, pickUpOpportunity: 1000 }, createCpuRng(2n, 0), geom, certNoFollow, { outsideFocusTicks: 0 });
+    expect(blockedPick.action?.cls).not.toBe("pickUp");
+    const readyPick = decidePolicy(obs.perceive(lyingFlat(10 + PICK_UP_COOLDOWN_UPDATES, "normal"), certNoFollow),
+      afterPick.state, { ...CPU_PRESETS.hard, pickUpOpportunity: 1000 }, createCpuRng(3n, 0), geom, certNoFollow, { outsideFocusTicks: 0 });
+    expect(readyPick.action?.cls).toBe("pickUp");
+
+    // Rollover cooldown (90 updates) blocks repeat until tick >= lastRolloverTick + 90
+    const certRoll = Object.freeze({ ...emptyCertificate("roll-only"), rollover: true });
+    const afterRoll = decidePolicy(obs.perceive(lyingFlat(5, "normal"), certRoll), INITIAL_POLICY_STATE,
+      CPU_PRESETS.hard, createCpuRng(1n, 0), geom, certRoll, { outsideFocusTicks: 0 });
+    expect(afterRoll.action?.cls).toBe("rollover");
+    expect(afterRoll.state.lastRolloverTick).toBe(5);
+    const blockedRoll = decidePolicy(obs.perceive(lyingFlat(5 + ROLLOVER_COOLDOWN_UPDATES - 1, "normal"), certRoll),
+      afterRoll.state, CPU_PRESETS.hard, createCpuRng(2n, 0), geom, certRoll, { outsideFocusTicks: 0 });
+    expect(blockedRoll.action?.cls).not.toBe("rollover");
+    const readyRoll = decidePolicy(obs.perceive(lyingFlat(5 + ROLLOVER_COOLDOWN_UPDATES, "normal"), certRoll),
+      afterRoll.state, CPU_PRESETS.hard, createCpuRng(3n, 0), geom, certRoll, { outsideFocusTicks: 0 });
+    expect(readyRoll.action?.cls).toBe("rollover");
+  });
+
+  it("rolls runningGroundStrike at most once per voluntary run token (CPU-D3)", () => {
+    const geom = defaultNavGeometry();
+    const obs = new PerceptionObserver();
+    const cert = Object.freeze({ ...emptyCertificate("run-gs"), groundStrike: true });
+    const runFacts = (tick: number) => makeFacts({
+      tick,
+      self: makeMember({
+        index: 0, pelvis: { x: 0, y: 110, z: 0 }, yaw: 0, leaf: 3,
+        visible: { actionId: 3, phase: "run", approaching: false, running: "voluntary", key: "3:run:voluntary" },
+      }),
+      focus: makeMember({
+        index: 1, pelvis: { x: 0, y: 110, z: 90 }, yaw: 180, leaf: 49,
+        posture: { lying: true, faceDown: false, sitting: false },
+        visible: { actionId: 49, phase: "down", approaching: false, running: null, key: "49:down" },
+      }),
+    });
+
+    let declinedRng!: SeededRng;
+    let d1!: ReturnType<typeof decidePolicy>;
+    for (let s = 0n; s < 50n; s++) {
+      const r = createCpuRng(s, 0);
+      const res = decidePolicy(obs.perceive(runFacts(1), cert), INITIAL_POLICY_STATE, CPU_PRESETS.easy, r, geom, cert, { outsideFocusTicks: 0 });
+      if (res.state.runGroundStrike?.active === false) {
+        declinedRng = r;
+        d1 = res;
+        break;
+      }
+    }
+    expect(d1.state.runGroundStrike?.active).toBe(false);
+    const rngHexBefore = declinedRng.stateHex;
+    const d2 = decidePolicy(obs.perceive(runFacts(2), cert), d1.state, CPU_PRESETS.easy, declinedRng, geom, cert, { outsideFocusTicks: 0 });
+    expect(d2.action?.cls).not.toBe("runningGroundStrike");
+    expect(declinedRng.stateHex).toBe(rngHexBefore);
   });
 });

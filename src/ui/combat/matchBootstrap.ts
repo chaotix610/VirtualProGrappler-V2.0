@@ -6,6 +6,9 @@ import {
 } from "@/data/combat/cornerRoutes";
 import { frontGrappleClips } from "@/data/combat/frontGrappleClips";
 import { groundGrappleClips } from "@/data/combat/groundGrappleClips";
+import { groundReactionFiles, groundStrikeSlots } from "@/data/combat/groundStrikes";
+import { PICK_UP_BACK_HOLD_LOOP, PICK_UP_FILES } from "@/data/combat/pickUp";
+import { RUN_HURDLE_FILE, STEP_OVER_FILE } from "@/data/combat/stepOver";
 import type { CombatModelResources } from "@/data/combat/hitRadii";
 import { directedMatReleasePlayback } from "@/data/combat/matPlayback";
 import { loadStrikeClips, type StrikeClipLibrary } from "@/data/combat/strikeClips";
@@ -92,6 +95,25 @@ export interface HostCertificateOptions {
   readonly submissionCrawlSupported: boolean;
   readonly dazedCounterSupported?: boolean;
   readonly groundReversalSupported?: boolean;
+  readonly groundStrikeSupported?: boolean;
+  readonly onDemandGroundMoves?: boolean;
+  readonly pickUpSupported?: boolean;
+  readonly stepOverSupported?: boolean;
+  readonly standingStepOverSupported?: boolean;
+  readonly matRollSupported?: boolean;
+}
+
+/** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D1. Shared two-lock gate callbacks for StrikePreviewHooks. */
+export function cpuOptInHooks(
+  certificateFor: (w: Wrestler) => CapabilityCertificate | null | undefined,
+): Pick<StrikePreviewHooks, "groundStrikeAllowed" | "pickUpAllowed" | "stepOverAllowed" | "hurdleAllowed" | "matRollAllowed"> {
+  return Object.freeze({
+    groundStrikeAllowed: w => w.control.kind === "human" || Boolean(certificateFor(w)?.groundStrike),
+    pickUpAllowed: w => w.control.kind === "human" || Boolean(certificateFor(w)?.pickUp),
+    stepOverAllowed: w => w.control.kind === "human" || Boolean(certificateFor(w)?.stepOver),
+    hurdleAllowed: w => w.control.kind === "human" || Boolean(certificateFor(w)?.runHurdle),
+    matRollAllowed: w => w.control.kind === "human" || Boolean(certificateFor(w)?.matRoll),
+  });
 }
 
 function preparedRadii(radii: ModelRadii, index: number, path: string): readonly number[] {
@@ -307,6 +329,13 @@ export function createHostCpuWriter(
       pinSupported: run.director?.rules.pinfall ?? true,
       pinHoldReleaseSupported: Boolean(run.director),
       submissionCrawlSupported: true,
+      groundStrikeSupported: true,
+      groundReversalSupported: true,
+      onDemandGroundMoves: true,
+      pickUpSupported: Boolean(run.director),
+      stepOverSupported: Boolean(run.director),
+      standingStepOverSupported: false,
+      matRollSupported: false,
     },
   );
   return {
@@ -334,7 +363,10 @@ export function createSinglesMatch(
   const rows = participants.map((row, index) => ({
     ...row, source: matchPadSource(writers.sourceFor(index)), control: writers.controlFor(index),
   }));
-  const run = createMatch(prepared, rows, seed, options.hooks, {
+  const run = createMatch(prepared, rows, seed, {
+    ...cpuOptInHooks(w => cpuWriters[w.index]?.certificate),
+    ...options.hooks,
+  }, {
     director: options.director ?? {},
     loadMoveClips: options.loadMoveClips,
     geometry: options.geometry,
@@ -383,6 +415,7 @@ export function createRuntimePerceptionPorts(
     submissionSnapshot: w => runtime.mat.submissionSnapshot(w),
     submissionNoCrawl: pair => runtime.submissionNoCrawl(pair),
     groundSnapshot: w => runtime.mat.groundSnapshot(w),
+    pickUpPhase: w => runtime.pickUp.phase(w),
     selectionPending: w => runtime.selectionPending(w),
     directorTiming: director
       ? () => {
@@ -621,10 +654,12 @@ export function buildHostCapabilityCertificate(
     return true;
   };
 
+  const onDemandGround = options.onDemandGroundMoves ?? true;
   const certifyGroundAttack = (attack: AttackMove): boolean => {
     if (attack.record.flags & 0x1800) return false;
     const files = groundGrappleClips(actor.moveset, attack, combatCatalog, { cpu: true });
     if (!files) return false;
+    if (!onDemandGround && !allLoaded(files)) return false;
     const actDef = clipDefinition(attack.master.actorFile);
     const recDef = clipDefinition(attack.master.receiverFile);
     if (!isSafeLocationCode(actDef.locationCode) || !isSafeLocationCode(recDef.locationCode)) return false;
@@ -721,6 +756,29 @@ export function buildHostCapabilityCertificate(
     && hasTaunt(233, false)
     && allLoaded([12084, 12085, 12086, 12087, 12089, 12090, 12092]);
 
+  // VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D3 / GS-D12.
+  const groundStrikeOk = (options.groundStrikeSupported ?? true)
+    && allLoaded(groundReactionFiles)
+    && groundStrikeSlots.every(slot => certifySoloStrike(slot));
+
+  // VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D4. Certify all 8 fixed ground reversal odd slots (237-251) + 12157 rise.
+  const GROUND_REVERSAL_SLOTS = [237, 239, 241, 243, 245, 247, 249, 251] as const;
+  const groundRollOk = (options.groundReversalSupported ?? true)
+    && hasLoaded(12157)
+    && GROUND_REVERSAL_SLOTS.every(slot => {
+      const attack = availableAttack(actor.moveset, slot, combatCatalog);
+      return Boolean(attack && certifyGroundAttack(attack));
+    });
+
+  // VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D5 / CPU-D6 / CPU-D7.
+  const pickUpOk = (options.pickUpSupported ?? options.directed)
+    && allLoaded(PICK_UP_FILES)
+    && allLoaded([PICK_UP_BACK_HOLD_LOOP.actor, PICK_UP_BACK_HOLD_LOOP.receiver]);
+  const runHurdleOk = (options.stepOverSupported ?? options.directed) && hasLoaded(RUN_HURDLE_FILE);
+  const stepOverOk = (options.standingStepOverSupported ?? false) && hasLoaded(STEP_OVER_FILE);
+  const matRollOk = (options.matRollSupported ?? false)
+    && allLoaded([12135, 12136, 12137, 12139, 12140, 12204, 12229]);
+
   const key = [
     actor.profile.id,
     peerList.map(p => p.profile.id).join(","),
@@ -758,6 +816,11 @@ export function buildHostCapabilityCertificate(
       return Boolean(move && elevatedCornerStart(move.master.actorFile, move.record.flags));
     },
     groundOpeners,
+    groundStrike: groundStrikeOk,
+    pickUp: pickUpOk,
+    runHurdle: runHurdleOk,
+    stepOver: stepOverOk,
+    matRoll: matRollOk,
     rollover: allLoaded([12358, 12359, 12360, 12361, 12362, 12363, 12364, 12365, 12366, 12367, 12368, 12369, 12370, 12371, 12372, 12373]),
     taunts: {
       standing: hasTaunt(227, true) && hasTaunt(230, true),
@@ -774,7 +837,7 @@ export function buildHostCapabilityCertificate(
       guard: allLoaded([11863, 11864, 11865, 11866, 11867, 11868, 11870, 11871, 11872, 11873, 11874, 11875]),
       grappleBlock: allLoaded([11878, 11858, 11859]) && Boolean(clipDefinition(11859).placement),
       lockupRoll: lockupRollOk,
-      groundRoll: Boolean(options.groundReversalSupported),
+      groundRoll: groundRollOk,
       dazedRoll: Boolean(options.dazedCounterSupported),
     },
     mash: {
