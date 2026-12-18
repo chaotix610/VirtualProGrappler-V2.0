@@ -6,7 +6,7 @@
  * module participates in the larger data → rules → presentation pipeline.
  */
 import { runningStrikeSlot } from "./attackSelection";
-import { BUTTON } from "./input/buttons";
+import { BUTTON, DPAD, STICK_TILT } from "./input/buttons";
 import type { Guard } from "./guard";
 import type { Locomotion, LocomotionActions } from "./locomotion";
 import type { Match } from "./Match";
@@ -56,6 +56,7 @@ export class StrikeInput {
     private readonly handling?:HandlingInputActions,
     private readonly ground?:GroundStrikeInputActions,
     stepOver?:StepOverInputActions,
+    private readonly specialCatch?:(w:Wrestler,match:Match)=>boolean,
   ) {
     motion.setActions({
       standing:(w,m)=>this.standing(w,m),
@@ -78,6 +79,12 @@ export class StrikeInput {
     if(w.pad.pressed&BUTTON.L && this.defense?.grappleBlock?.(w,match))return true;
     // VPG design: LOCKUP-SPINS-SPEC SP-D5.
     if(w.pad.pressed&BUTTON.C_LEFT && (this.handling?.dazedSpin?.(w,match) || this.mat?.rollover?.(w,match)))return true;
+    // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D1.
+    if(w.control.kind==="human" && this.specialCatch && !(w.pad.downLast&DPAD) &&
+      ((w.pad.down|w.pad.pressed)&DPAD || w.pad.stick.tilted)) {
+      const previous=w.input.history[1].stick;
+      if(Math.abs(previous.x)<=STICK_TILT && Math.abs(previous.y)<=STICK_TILT && this.specialCatch(w,match))return true;
+    }
     if(this.taunt?.standing?.(w,match))return true;
     return false;
   }

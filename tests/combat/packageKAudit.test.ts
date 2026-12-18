@@ -13,6 +13,7 @@ import { frontGrappleClips } from "../../src/data/combat/frontGrappleClips";
 import { singlesRosterEntries, singlesRosterRecord } from "../../src/data/combat/singlesRoster";
 import { strikeClipFiles } from "../../src/data/combat/strikeClips";
 import { availableAttack } from "../../src/game/combat/attackSelection";
+import { chainSide } from "../../src/game/combat/chainedGrapples";
 import { endPosture } from "../../src/game/combat/reactionRules";
 import { resolveLockupReversal } from "../../src/game/combat/reversalRules";
 
@@ -122,7 +123,7 @@ describe("Package K catalog and selected-route preflight", () => {
         side: back ? "back" : "front", climbFiles: back ? [12101, 12102] : [12099, 12100], climbRootMotion: !back,
       });
       const role = reversal ? "lock-up reversal" : "lock-up move";
-      const ending = { actorMoveset: moveset, receiverIsGiant: false };
+      const ending = { actor: chainSide(moveset), receiver: chainSide(moveset) };
       const plan = frontGrappleClips(moveset, attack, combatCatalog, role, ending);
       if (slot === 139) {
         expect(plan, label).toEqual({ gap: role });
@@ -151,7 +152,7 @@ describe("Package K catalog and selected-route preflight", () => {
     const austin = roster.get("steve-austin")!;
     const elevated = availableAttack(rock, 123, combatCatalog)!;
     const flurry = availableAttack(austin, 108, combatCatalog)!;
-    const context = { actorMoveset: rock, receiverIsGiant: false };
+    const context = { actor: chainSide(rock), receiver: chainSide(rock) };
     for (const [moveset, attack, expected] of [
       [rock, elevated, [15602, 15602, 15602, 15602, 15602, 15604]],
       [austin, flurry, [15462, 15462, 15468, 15468, 15460, 15468]],
@@ -169,7 +170,7 @@ describe("Package K catalog and selected-route preflight", () => {
         const variant = availableAttack(moveset, swap!.slot, combatCatalog)!;
         expect(variant.master.actorFile).toBe(file);
         const plan = frontGrappleClips(moveset, variant, combatCatalog, "lock-up reversal", {
-          actorMoveset: moveset, receiverIsGiant: false,
+          actor: chainSide(moveset), receiver: chainSide(moveset),
         });
         const climb = attack === elevated ? [12099, 12100] : [];
         const files = new Map([...climb, file, file + 1].map(id => [id, "lock-up reversal"]));

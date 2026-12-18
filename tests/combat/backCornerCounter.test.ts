@@ -5,6 +5,7 @@ import { combatCatalog } from "../../src/data/combat/catalog";
 import { loadModelHitRadii } from "../../src/data/combat/hitRadii";
 import { ringGeometry } from "../../src/data/combat/movement";
 import { COMBAT_MODEL_ROOT_SCALE } from "../../src/data/combat/skeleton";
+import { chainedLinkPlacement } from "../../src/data/combat/pairedHandoffs";
 import { loadStrikeClips, type StrikeClipLibrary } from "../../src/data/combat/strikeClips";
 import { AnimationPlayer } from "../../src/game/combat/animation";
 import { availableAttack } from "../../src/game/combat/attackSelection";
@@ -392,6 +393,11 @@ describe("Package I corner lock-ups", () => {
       until(h,()=>pair.move?.move.slot===85,30);
       assertPair(h,[86,85],[chain.master.receiverFile,chain.master.actorFile]);
       expect(pair.move).toMatchObject({owner:h.target,actor:h.target});
+      // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D5. The swapped record-708 reversal uses its fitted link-85 placement.
+      expect(pair.hold.swapped).toBe(true);
+      const fitted=chainedLinkPlacement(708,85,chain.master.id)!;
+      expect(fitted).toBeDefined();
+      assertPlacement(h.target,h.actor,fitted.translation.x,fitted.translation.z,fitted.yaw,true);
       if (targetId===0) {
         until(h,()=>h.target.state===81,40);
         expect(h.match.engagements).toEqual([pair]);

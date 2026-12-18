@@ -309,10 +309,12 @@ test("real weak grab plays the selected front grapple and a distant grab misses"
   const checkRuntime = await loadPreview(page);
   await reset(page);
   await startFrontLockup(page);
-  // Startup holds only each Special Back Grapple's slot-81 link (record 856); ordinary grapples stay on demand.
+  // Startup holds each Special Back Grapple's slot-81 link (record 856) and, per CHAINED-COUNTERS-TB-SPEC CT-D9,
+  // the deferred Double Handed Choke Lift whip-throw continuation (13807/13808). Ordinary grapples stay on demand.
   const backGrappleLinks = [
     "last-ride-target.glb", "last-ride.glb", "rockbottom-target.glb", "rockbottom.glb",
     "stone-cold-stunner-target.glb", "stone-cold-stunner.glb", "tombstone-piledriver-target.glb", "tombstone-piledriver.glb",
+    "two-handed-choke-lift-part-2-target.glb", "two-handed-choke-lift-part-2.glb",
   ];
   expect([...frontFiles].sort()).toEqual(backGrappleLinks);
   await tap(page, "KeyK");
@@ -2580,6 +2582,148 @@ test("real B at a sitting opponent plays the sitting flinch", async ({ page }) =
   await expect(motion(austin)).toContainText("animation 12218");
   await stepUntil(page, austin, 49, 20);
   expect(await groundStrikeReadout(page)).toMatchObject({ strikes: 1, health: 253, sitting: true, lying: true });
+  await finishGroundStrike(page);
+  checkRuntime();
+});
+
+async function seedWhipCatch(page: Page, route: "normal" | "strong" | "miss" | "special") {
+  const actorIndex = route === "strong" ? 1 : 0;
+  await reset(page);
+  await control(page, actorIndex);
+  await previewElement(page).evaluate(async (element, { route, actorIndex }) => {
+    const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const module = "/src/data/combat/catalog.ts";
+    const { combatCatalog } = await import(/* @vite-ignore */ module);
+    const actor = match.wrestlers[actorIndex], target = match.wrestlers[1 - actorIndex];
+    const row = combatCatalog.wrestlers.find((w: { profile: { id: string } }) =>
+      w.profile.id === (route === "strong" ? "faarooq" : "steve-austin"));
+    Object.assign(actor, row);
+    if (route === "strong") {
+      const loader = strikePreview as unknown as { loadMoveClips: (files: readonly number[]) => Promise<void> };
+      await loader.loadMoveClips([14896, 14894, 14895]);
+    }
+    const b = actor.body!, t = target.body!;
+    const special = route === "special";
+    Object.assign(b.position, { x: 0, y: 90, z: 0 });
+    b.yaw = special ? -36 : 0;
+    b.focus = target;
+    t.focus = actor;
+    t.yaw = special ? -90 : 180;
+    Object.assign(t, { speed: 1 });
+    Object.assign(t.position, { x: 0, y: 90, z: 0 });
+    if (special) strikePreview.spirit.startSpecial(actor, true);
+    strikePreview.motion.prepareWhippedRun(target, actor, match, null, route === "strong");
+    match.setState(target, 3);
+    t.rebasePelvis(special ? { x: 115, z: 93 } : route === "miss" ? { x: 90, z: 106 } : { x: 0, z: 120 });
+    if (route === "miss") t.run.whipAMark = true;
+    for (const [index, other] of match.wrestlers.slice(2).entries()) {
+      Object.assign(other.body!.position, { x: index ? -190 : 190, y: 90, z: -190 });
+      other.body!.commitPose(true);
+    }
+    b.commitPose(true);
+    t.commitPose(true);
+    refresh();
+  }, { route, actorIndex });
+  return { actorIndex, actor: players(page).nth(actorIndex), target: players(page).nth(1 - actorIndex) };
+}
+
+test("real A catches normal and strong whip returns, and a miss preserves the runner", async ({ page }, info) => {
+  const checkRuntime = await loadPreview(page);
+  for (const route of ["normal", "strong", "miss"] as const) {
+    const { actorIndex, actor, target } = await seedWhipCatch(page, route);
+    await tap(page, "KeyK");
+    expect(await combatPose(page, actorIndex)).toMatchObject({ state: 80, file: route === "strong" ? 14896 : 14886 });
+    if (route === "miss") {
+      await stepUntil(page, actor, 48, 38);
+      const runner = await previewElement(page).evaluate(element => {
+        const { match } = (element as PreviewElement).__vueParentComponent.setupState;
+        const w = match.wrestlers[1];
+        return { state: w.state, whip: Boolean(w.body!.run.bits & 0x20), mark: w.body!.run.whipAMark };
+      });
+      expect([3, 4]).toContain(runner.state);
+      expect(runner).toMatchObject({ whip: true, mark: true });
+      expect((await combatPose(page, actorIndex)).effects).toBe(0);
+      continue;
+    }
+    await stepUntil(page, actor, 91, 20);
+    expect(await combatPose(page, actorIndex)).toMatchObject({ file: route === "strong" ? 14894 : 14884,
+      frame: 0, slot: route === "strong" ? 91 : 87, owner: actorIndex, location: 1, effects: 0 });
+    expect(await combatPose(page, 1 - actorIndex)).toMatchObject({ state: 92, frame: 0, location: 1 });
+    await page.screenshot({ path: info.outputPath(`${route}-whip-catch-entry.png`) });
+    await combatUpdates(page, 10);
+    expect((await combatPose(page, actorIndex)).frame).toBe((await combatPose(page, 1 - actorIndex)).frame);
+    await page.screenshot({ path: info.outputPath(`${route}-whip-catch-throw.png`) });
+    await stepUntil(page, actor, 48, 50);
+    expect(await combatPose(page, actorIndex)).toMatchObject({ file: route === "strong" ? 12157 : 12519, effects: 1 });
+    await expect(state(target)).toHaveText("49");
+    await stepUntil(page, actor, 1, 25);
+  }
+  await finishGroundStrike(page);
+  checkRuntime();
+});
+
+test("fresh real direction in Special catches a glancing whip return and links to slot 70", async ({ page }, info) => {
+  const checkRuntime = await loadPreview(page);
+  const { actor } = await seedWhipCatch(page, "special");
+  await tap(page, "KeyW");
+  expect(await combatPose(page, 0)).toMatchObject({ state: 80, file: 14995 });
+  await stepUntil(page, actor, 91, 22);
+  await assertPair(page, [91, 92], [14993, 14994], 0);
+  await page.screenshot({ path: info.outputPath("special-whip-catch.png") });
+  await stepUntil(page, actor, 85, 15);
+  expect(await combatPose(page, 0)).toMatchObject({ slot: 70, owner: 0, effects: 1, location: 1 });
+  await finishGroundStrike(page);
+  checkRuntime();
+});
+
+test("real standing A throws an inward stable perch at two headings and misses protected and withheld targets", async ({ page }, info) => {
+  const checkRuntime = await loadPreview(page);
+  for (const [corner, kind] of [[0, "inward"], [2, "inward"], [0, "outward"], [0, "protected"]] as const) {
+    await reset(page);
+    await control(page, 0);
+    await previewElement(page).evaluate(async (element, { corner, kind }) => {
+      const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+      const module = "/src/data/combat/catalog.ts";
+      const { combatCatalog } = await import(/* @vite-ignore */ module);
+      const [actor, target, ...others] = match.wrestlers;
+      Object.assign(actor, combatCatalog.wrestlers.find((w: { profile: { id: string } }) => w.profile.id === "steve-austin"));
+      const sign = corner === 0 ? 1 : -1, xy = sign * (230 + 14 * Math.SQRT1_2);
+      strikePreview.turnbuckle.adoptPerch(target, match, corner, { x: xy, z: xy });
+      actor.body!.rebasePelvis({ x: xy - sign * 105 * Math.SQRT1_2, z: xy - sign * 105 * Math.SQRT1_2 });
+      actor.body!.yaw = corner === 0 ? 45 : 225;
+      actor.body!.focus = target;
+      target.body!.focus = actor;
+      if (kind === "outward") target.body!.yaw += 180;
+      if (kind === "protected") match.setState(target, 10, 4);
+      for (const [index, other] of others.entries()) {
+        Object.assign(other.body!.position, { x: index ? -175 : 175, z: index ? 175 : -175 });
+      }
+      for (const w of match.wrestlers) w.body!.commitPose(true);
+      refresh();
+    }, { corner, kind });
+    await combatUpdates(page, 12);
+    await tap(page, "KeyK");
+    const actor = players(page).nth(0);
+    if (kind !== "inward") {
+      await stepUntil(page, actor, 48, 32);
+      expect(await combatPose(page, 1)).toMatchObject({ state: 10, location: 2048, effects: 0 });
+      continue;
+    }
+    let lastY = (await combatPose(page, 1)).pelvisY;
+    for (let i = 0; i < 30 && (await combatPose(page, 0)).state !== 136; i++) {
+      lastY = (await combatPose(page, 1)).pelvisY;
+      await step(page);
+    }
+    await assertPair(page, [136, 137], [15720, 15721], 0);
+    const entry = await combatPose(page, 1);
+    expect(Math.abs(entry.pelvisY - lastY)).toBeLessThan(1);
+    await page.screenshot({ path: info.outputPath(`perch-throw-c${corner}-entry.png`) });
+    await combatUpdates(page, 17);
+    await page.screenshot({ path: info.outputPath(`perch-throw-c${corner}-arc.png`) });
+    await stepUntil(page, actor, 48, 45);
+    expect(await combatPose(page, 1)).toMatchObject({ state: 49, location: 1, endCode: 28, effects: 1 });
+    await page.screenshot({ path: info.outputPath(`perch-throw-c${corner}-landing.png`) });
+  }
   await finishGroundStrike(page);
   checkRuntime();
 });

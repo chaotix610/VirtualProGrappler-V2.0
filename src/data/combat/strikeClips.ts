@@ -15,6 +15,7 @@ import { groundStrikeSlots } from "./groundStrikes";
 import { PICK_UP_FILES } from "./pickUp";
 import { RUN_HURDLE_FILE, STEP_OVER_FILE } from "./stepOver";
 import type { ResolvedMoveset } from "./types";
+import { perchGrabSlots, whipCatchSlots } from "./whipCatches";
 
 export const soloStrikeSlots:readonly number[]=Object.freeze([172,173,174,175,186,188,190,192,194,196,198,200,202,204,205,217]);
 export const strikeCounterSlots:readonly number[]=Object.freeze([180,181,182,183,184,185,187,189,191,193,195,197,199,201,203]);
@@ -60,21 +61,39 @@ export function strikeClipFiles(movesets:readonly ResolvedMoveset[],catalog:Atta
       // MOVE-SYSTEM §§8.4, 10: solo strikes and taunts use only the actor file.
       if(move)files.add(move.master.actorFile);
     }
+    const addDirectLink=(move:AttackMove)=>{
+      // ITEM3-BATCH2-CONTRACT-AUDIT Slice 3: prepareChainedLink starts a direct link synchronously, so preload it
+      // (Special Back Grapple, record 856 → slot 81) and its giant fallback.
+      // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D9 / ITEM3-BATCH5-CONTRACT-AUDIT §3. As in chainedCandidates,
+      // back-Special 81 falls back to 161 and the other direct links (e.g. 574/835 → 70) to 159.
+      const linkSlot=move.record.linkSlot;
+      if(!DIRECT_CHAIN_SLOTS.has(linkSlot))return;
+      const linked=availableAttack(moveset,linkSlot,catalog);
+      if(!linked)return;
+      addPair(linked);
+      if(!linked.record.worksOnGiant) {
+        const fallback=availableAttack(moveset,linkSlot===81?161:159,catalog);
+        if(fallback)addPair(fallback);
+      }
+    };
     for(const slot of strikeCounterSlots) {
       const move=availableAttack(moveset,slot,catalog);
       if(!move)continue;
       addPair(move);
-      // ITEM3-BATCH2-CONTRACT-AUDIT Slice 3: prepareChainedLink starts a direct link synchronously, so preload it
-      // (Special Back Grapple, record 856 → slot 81) and slot 81's giant fallback 161.
-      const linkSlot=move.record.linkSlot;
-      if(!DIRECT_CHAIN_SLOTS.has(linkSlot))continue;
-      const linked=availableAttack(moveset,linkSlot,catalog);
-      if(!linked)continue;
-      addPair(linked);
-      if(linkSlot===81 && !linked.record.worksOnGiant) {
-        const fallback=availableAttack(moveset,161,catalog);
-        if(fallback)addPair(fallback);
-      }
+      addDirectLink(move);
+    }
+    // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D9.
+    for(const slot of whipCatchSlots) {
+      const catcher=availableAttack(moveset,slot,catalog);
+      if(catcher)files.add(catcher.master.actorFile);
+      const throwing=availableAttack(moveset,slot+1,catalog);
+      if(!throwing)continue;
+      addPair(throwing);
+      addDirectLink(throwing);
+    }
+    for(const slot of perchGrabSlots) {
+      const move=availableAttack(moveset,slot,catalog);
+      if(move)addPair(move);
     }
   }
   return Object.freeze([...files].sort((a,b)=>a-b));

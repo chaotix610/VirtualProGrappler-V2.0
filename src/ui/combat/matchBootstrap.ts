@@ -22,7 +22,8 @@ import { WriterCoordinator, type RouterSessionPort } from "@/game/combat/cpu/wri
 import { MatchDirector } from "@/game/combat/director/MatchDirector";
 import { DEFAULT_START, STANDARD_SINGLES } from "@/game/combat/director/rules";
 import type { MatchRules, MatchStartOptions } from "@/game/combat/director/types";
-import { DIRECT_CHAIN_SLOTS } from "@/game/combat/grappleRules";
+import { chainedCandidates, chainSide } from "@/game/combat/chainedGrapples";
+import type { ChainSide } from "@/game/combat/chainedGrapples";
 import type { LockupHold } from "@/game/combat/grappleRules";
 import type { RingGeometry } from "@/game/combat/geometry";
 import type { ControlHooks } from "@/game/combat/hooks";
@@ -477,12 +478,12 @@ export function buildHostCapabilityCertificate(
 
   const validatePairedEnding = (
     ownerMoveset: ResolvedMoveset,
-    playbackActorMoveset: ResolvedMoveset,
+    playbackActor: ChainSide,
+    playbackReceiver: ChainSide,
     attack: AttackMove,
-    receiverIsGiant: boolean,
     seen: Set<string>,
   ): boolean => {
-    const key = `${ownerMoveset === actor.moveset ? "a" : "d"}:${playbackActorMoveset === actor.moveset ? "a" : "d"}:${attack.slot}`;
+    const key = `${ownerMoveset === actor.moveset ? "a" : "d"}:${playbackActor.moveset === actor.moveset ? "a" : "d"}:${attack.slot}:${playbackReceiver.style}:${playbackReceiver.isGiant}`;
     if (seen.has(key)) return true;
     seen.add(key);
     if (attack.record.flags & 0x1800) return false;
@@ -535,16 +536,16 @@ export function buildHostCapabilityCertificate(
       case "counter": {
         if (effectiveActorLoc === 4 || recDef.locationCode === 4) return false;
         const linked = availableAttack(ownerMoveset, end.slot, combatCatalog);
-        return Boolean(linked && validatePairedEnding(ownerMoveset, playbackActorMoveset, linked, receiverIsGiant, seen));
+        return Boolean(linked && validatePairedEnding(ownerMoveset, playbackActor, playbackReceiver, linked, seen));
       }
       case "link": {
         if (effectiveActorLoc === 4 || recDef.locationCode === 4) return false;
-        if (!DIRECT_CHAIN_SLOTS.has(end.slot) || !playbackActorMoveset.capabilities.has(end.slot)) return false;
-        let linked = availableAttack(playbackActorMoveset, end.slot, combatCatalog);
-        if (receiverIsGiant && linked && !linked.record.worksOnGiant) {
-          linked = playbackActorMoveset.capabilities.has(159) ? availableAttack(playbackActorMoveset, 159, combatCatalog) : null;
-        }
-        return Boolean(linked && validatePairedEnding(playbackActorMoveset, playbackActorMoveset, linked, receiverIsGiant, seen));
+        const candidates = chainedCandidates(end.slot, playbackActor, playbackReceiver, combatCatalog,
+          combatCatalog.reversalVariants, isDerivedReversalSlot);
+        return Boolean(candidates?.every(({ forward, reversal }) =>
+          validatePairedEnding(playbackActor.moveset, playbackActor, playbackReceiver, forward, seen) &&
+          (!reversal || validatePairedEnding(reversal.immediate ? playbackReceiver.moveset : playbackActor.moveset,
+            playbackReceiver, playbackActor, reversal.move, seen))));
       }
     }
   };
@@ -565,8 +566,6 @@ export function buildHostCapabilityCertificate(
     if (!hold) return false;
     const move = availableAttack(actor.moveset, slot, combatCatalog);
     if (!move || (move.record.flags & 0x1800)) return false;
-    const actorIsGiant = actor.profile.weightClass === GIANT_WEIGHT_CLASS;
-
     for (const opponent of peerList) {
       const receiverIsGiant = opponent.profile.weightClass === GIANT_WEIGHT_CLASS;
       const effectiveMove = receiverIsGiant && !move.record.worksOnGiant
@@ -580,11 +579,15 @@ export function buildHostCapabilityCertificate(
         }
       }
 
+      const attacking = chainSide(actor.moveset, actor.profile);
+      const defending = chainSide(opponent.moveset, opponent.profile);
       const forward = frontGrappleClips(actor.moveset, effectiveMove, combatCatalog, "lock-up move", {
-        actorMoveset: actor.moveset, receiverIsGiant,
+        actor: attacking, receiver: defending,
       });
       if ("gap" in forward) return false;
-      if (!validatePairedEnding(actor.moveset, actor.moveset, effectiveMove, receiverIsGiant, new Set())) return false;
+      if (!validatePairedEnding(actor.moveset, attacking, defending, effectiveMove, new Set())) return false;
+      // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D5. Keep the certified CPU pick table from M10-08.
+      if (forward.selectableChain) return false;
 
       const reversal = resolveLockupReversal({
         reversed: true,
@@ -608,10 +611,11 @@ export function buildHostCapabilityCertificate(
           return false;
         }
         const revClips = frontGrappleClips(revOwner, variant, combatCatalog, "lock-up reversal", {
-          actorMoveset: opponent.moveset, receiverIsGiant: actorIsGiant,
+          actor: defending, receiver: attacking,
         });
         if ("gap" in revClips) return false;
-        if (!validatePairedEnding(revOwner, opponent.moveset, variant, actorIsGiant, new Set())) return false;
+        if (!validatePairedEnding(revOwner, defending, attacking, variant, new Set())) return false;
+        if (revClips.selectableChain) return false;
       }
     }
     return true;
@@ -696,10 +700,13 @@ export function buildHostCapabilityCertificate(
       const move = availableAttack(actor.moveset, slot, combatCatalog);
       if (!move) return true;
       return peerList.every(opponent => {
+        const attacking = chainSide(actor.moveset, actor.profile);
+        const defending = chainSide(opponent.moveset, opponent.profile);
         const clips = frontGrappleClips(actor.moveset, move, combatCatalog, "lock-up reversal", {
-          actorMoveset: actor.moveset, receiverIsGiant: opponent.profile.weightClass === GIANT_WEIGHT_CLASS,
+          actor: attacking, receiver: defending,
         });
-        return !("gap" in clips) && validatePairedEnding(actor.moveset, actor.moveset, move, opponent.profile.weightClass === GIANT_WEIGHT_CLASS, new Set());
+        return !("gap" in clips) && validatePairedEnding(actor.moveset, attacking, defending, move, new Set()) &&
+          !clips.selectableChain;
       });
     });
   })();

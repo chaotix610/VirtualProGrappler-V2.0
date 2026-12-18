@@ -8,6 +8,7 @@
 import type { ClipLibrary } from "@/game/combat/animation";
 import { availableAttack } from "@/game/combat/attackSelection";
 import type { AttackMove } from "@/game/combat/attackSelection";
+import { chainSide } from "@/game/combat/chainedGrapples";
 import { BODY_RADIUS } from "@/game/combat/collision";
 import { CombatCondition, type ConfirmedHitEvent } from "@/game/combat/condition";
 import { CombatTimers } from "@/game/combat/combatTimers";
@@ -28,12 +29,14 @@ import { Mat, type MatOptions } from "@/game/combat/mat";
 import { selectMatRoll } from "@/game/combat/matRoll";
 import { GROUND_GRAPPLE_RANGE } from "@/game/combat/matRules";
 import type { RefereeCount } from "@/game/combat/matRules";
+import { attackEnding } from "@/game/combat/moveEndings";
 import type { PairedMoveOptions } from "@/game/combat/pairedMoves";
 import { PickUp } from "@/game/combat/pickUp";
 import { Recovery } from "@/game/combat/recovery";
 import { GIANT_WEIGHT_CLASS, PICK_UP_ROLL_MAX_HEALTH, pickUpReversalChance } from "@/game/combat/reversalRules";
 import { Reversals } from "@/game/combat/reversals";
 import { CombatSpirit } from "@/game/combat/spirit";
+import { StandingCounters } from "@/game/combat/standingCounters";
 import { StepOver } from "@/game/combat/stepOver";
 import { StrikeCombat } from "@/game/combat/strikeCombat";
 import { runningAt } from "@/game/combat/strikeGeometry";
@@ -123,6 +126,10 @@ export interface CombatGap {
 
 function clipPath(file: number): string | null {
   return clipGap(file) ? null : clipDefinition(file).path;
+}
+
+function lyingPoseFile(code: number): number | undefined {
+  return code >= 20 && code <= 43 ? 12877 + code - 20 : [12202,12227,12520,12521][code - 44];
 }
 
 function atHead(actor: Wrestler, target: Wrestler): boolean {
@@ -219,7 +226,9 @@ export class StrikePreview {
       positionalStunRemaining:w=>this.timers.snapshot(w).stun,
       missingPosition:(w,gap)=>this.stop(w,`Missing ${gap}`),
       // VPG design: GROUND-STRIKES-SPEC GS-D9.
-      pushExempt:(w,other)=>this.combat?.groundStrikes.pushExempt(w,other) ?? false,
+      // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D2.
+      pushExempt:(w,other)=>this.grapples?.catchTarget(w)===other || this.grapples?.catchTarget(other)===w ||
+        Boolean(this.combat?.groundStrikes.pushExempt(w,other)),
       // VPG design: ROLLAWAY-153-SPEC RA-D8.
       ignoredWall:w=>this.recovery?.ignoredWallId(w) ?? null,
     });
@@ -244,7 +253,7 @@ export class StrikePreview {
         // UNVERIFIED: HFSM-BLUEPRINT §7.2: pose loop; posture fallback for synthetic entries.
         const code=w.lastEndCode ?? -1;
         const fallback=w.posture.sitting ? (w.posture.faceDown ? 12227 : 12202) : (w.posture.faceDown ? 12521 : 12520);
-        const file=code>=20 && code<=43 ? 12877+(code-20) : [12202,12227,12520,12521][code-44] ?? fallback;
+        const file=lyingPoseFile(code) ?? fallback;
         return {file,loop:true,rootMotion:false};
       },
       syntheticLyingCandidates:()=>canonicalLyingCandidates,
@@ -300,6 +309,7 @@ export class StrikePreview {
       condition:timerCondition,injury:w=>this.condition.injury(w),companion:()=>false,
       dazedStrike:(a,t,behind,m)=>this.reversals.dazedStrike(a,t,behind,m),
       grab:(w,m)=>this.grapples.request(w,m),
+      specialCatch:(w,m)=>this.grapples.requestSpecialCatch(w,m),
       taunt:{corner:(w,m)=>this.taunts.requestCorner(w,m),standing:(w,m)=>this.taunts.requestStanding(w,m)},
       defense:{
         grappleBlock:(w,m)=>this.reversals.requestGrappleBlock(w,m),
@@ -447,6 +457,38 @@ export class StrikePreview {
       afterUpdate: (w, m, boundary) => this.motion.physics(w, m, boundary),
     });
     this.grapples=new Grapples({states:this.motion.states,clips,catalog:combatCatalog,moves:this.combat.counters.moves,
+      standingCounters:new StandingCounters({
+        catalog:combatCatalog,clips,timings:combatCatalog.timings,geometry,moves:this.combat.counters.moves,placement,
+        ready:(actor,receiver,move)=>{
+          if(!actor.moveset || !receiver.moveset)return false;
+          const plan=frontGrappleClips(actor.moveset,move,combatCatalog,"lock-up move",{
+            actor:chainSide(actor.moveset,actor.profile),receiver:chainSide(receiver.moveset,receiver.profile),
+          });
+          if("gap" in plan) {
+            this.standingCounterGap(actor,move.master.receiverFile,plan.gap);
+            return false;
+          }
+          const actorCode=clipDefinition(move.master.actorFile).endCode;
+          const receiverCode=clipDefinition(move.master.receiverFile).endCode;
+          const end=attackEnding(actor.moveset,move,actorCode,receiverCode,combatCatalog);
+          const files=[...plan.files.keys()];
+          if(end.kind==="release") {
+            for(const [state,code] of [[end.actorState,actorCode],[end.receiverState,receiverCode]]) {
+              const file=state===STATE.LYING ? lyingPoseFile(code) : state===STATE.BACK_TO_STANCE ? (code===2?12157:12519) : undefined;
+              if(file===undefined)return false;
+              files.push(file);
+            }
+          } else if(end.kind!=="link" || end.slot!==70)return false;
+          for(const file of files) {
+            try { clips.get(file); }
+            catch(error) { this.standingCounterGap(actor,file,error); return false; }
+          }
+          return true;
+        },
+        stablePerch:w=>this.turnbuckle.stablePerch(w),
+        clearRun:w=>this.motion.clearCaughtRun(w),
+        missing:(w,file,error)=>this.standingCounterGap(w,file,error),
+      }),
       special:w=>this.spirit.snapshot(w).special,
       contacts:(w,m)=>grabContacts(w,m.wrestlers,geometry),
       lockup:(actor,receiver,hold)=>{
@@ -799,7 +841,7 @@ export class StrikePreview {
     }
     const reversal=this.reversals.lockupReversal(pair,choice,attack);
     const ending=(actor:Wrestler,receiver:Wrestler)=>({
-      actorMoveset:actor.moveset!, receiverIsGiant:receiver.profile?.weightClass===GIANT_WEIGHT_CLASS,
+      actor:chainSide(actor.moveset!,actor.profile), receiver:chainSide(receiver.moveset!,receiver.profile),
     });
     const files=new Map<number,FrontClipGap|"lock-up carry playback">();
     const moveset=choice.owner.moveset!;
@@ -881,6 +923,13 @@ export class StrikePreview {
   private matGap(w:Wrestler,match:Match,gap:string):void {
     // Let an already-armed automatic strike resolve before pausing its target's missing selector.
     if(!this.combat?.strikes.isLinkedTarget(w,match))this.stop(w,`Missing ${gap}`);
+  }
+  private standingCounterGap(w: Wrestler, file: number, error: unknown): void {
+    const dependency="standing counter playback";
+    this.onGap?.(Object.freeze({
+      reason:"Missing " + dependency,participant:w.index,state:w.state,frame:w.frame,move:this.activeMove(w),
+      clip:file,path:clipPath(file),dependency,error:error instanceof Error ? error.message : String(error),
+    }));
   }
   reset():void {
     this.spirit.reset();this.condition.reset();this.mat.reset();

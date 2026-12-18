@@ -34,6 +34,12 @@ export function inTransition(w: Wrestler): boolean {
     case STATE.PICK_UP_RECEIVER:
     case STATE.STEP_OVER:
     case STATE.RUN_HURDLE:
+    // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D2.
+    case STATE.WHIP_CATCH_ACTOR:
+    case STATE.WHIP_CATCH_RECEIVER:
+    // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D4.
+    case STATE.PERCH_GRAB_ACTOR:
+    case STATE.PERCH_GRAB_RECEIVER:
       return true;
     case STATE.TURNBUCKLE_CLIMB:
       return w.step !== 3;

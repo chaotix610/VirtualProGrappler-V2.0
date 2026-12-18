@@ -452,8 +452,8 @@ test("freezes gameplay at Start and keeps HUD, all developer panels and both aud
   await expect(fixture).toContainText("raw_is_war");
   await expect(fixture).toContainText("steve-austin");
   await expect(fixture).toContainText("157");
-  // 428 + 12 shared ground-strike reactions + Austin's 6 ground-strike actors (GS-D11) + 66 pick-up/step-over shared clips (PS-D15) + 2 Stage B roll-out clips (RA-D8).
-  await expect(fixture).toContainText('"selectedClips": 514');
+  // CT-D9 adds Austin’s 23 catch, throw and perch files to the 514 Stage B baseline.
+  await expect(fixture).toContainText('"selectedClips": 537');
   await expect(fixture).toContainText("Normalized per model · 0.01 m/unit");
   await expect(fixture).toContainText(austinModelPath);
   await expect(fixture).toContainText(akiModelPath);

@@ -20,6 +20,11 @@ import type { MoveEnding } from "./moveEndings";
 import type { Wrestler } from "./Wrestler";
 
 export interface PairPlacement { readonly translation:Vec3; readonly yaw:number }
+export interface StandingPairEntry {
+  readonly position: Vec3;
+  readonly yaw: number;
+  readonly anchored: boolean;
+}
 
 export function pairedReceiverTransform(position:Vec3,yaw:number,placement:PairPlacement):{position:Vec3;yaw:number} {
   const offset=rotate(placement.translation,yaw);
@@ -102,6 +107,7 @@ export class PairedMoves {
     swap:PendingMoveSwap|null=null,
     continuation?:CarryPlan,
     placementOverride?:PairPlacement,
+    entry?:StandingPairEntry,
   ):()=>Engagement {
     if(!owner.moveset || !actor.body || !receiver.body)throw new Error("Paired moves require a moveset and two bodies");
     for(const w of [owner,actor,receiver])if(match.wrestlers[w.index]!==w)throw new Error("Move members belong to another match");
@@ -122,14 +128,21 @@ export class PairedMoves {
       if(started)throw new Error("A prepared paired move can only start once");
       started=true;
       const crossRope=slot>=145 && slot<=152 && (actor.body!.loc.bits|receiver.body!.loc.bits)===(LOCATION.RING|LOCATION.APRON);
-      const anchored=Boolean(existing?.hold.turnbuckle || existing?.hold.attackerOnApron || existing?.hold.defenderOnApron);
+      const anchored=Boolean(entry?.anchored || existing?.hold.turnbuckle || existing?.hold.attackerOnApron || existing?.hold.defenderOnApron);
       // VPG design: TEST-OF-STRENGTH-SPEC TS-D4; KICK-CATCH-SPEC KC-D10 (follow-ups out of 105/106).
-      const blendEntry=existing?.kind==="testOfStrength"
+      const blendEntry=Boolean(entry) || existing?.kind==="testOfStrength"
         || (existing?.kind==="counter" && (actor.state===105 || actor.state===106));
       const instance:PairedMove={owner,move,actor,receiver,actorClip,receiverClip,swap,crossRope,anchored,blendEntry,
         ...(continuation ? {continuation} : {}),lastTick:[-1,-1],complete:[false,false],frame:0,finished:false};
       instance.lastTick[0]=this.processedAt.get(actor)??-1;
       instance.lastTick[1]=this.processedAt.get(receiver)??-1;
+      // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D2.
+      const ease = entry && [actor, receiver].map(member => member.body!.preparePoseStepLimit(20));
+      if(entry) {
+        instance.lastTick.fill(match.tick);
+        Object.assign(actor.body!.position, entry.position);
+        actor.body!.yaw=entry.yaw;
+      }
       // PK-D5 (User A4): horizontally re-base reversing defender pelvis before placing attacker.
       if(existing && actor.body!.animation && this.options.rebaseActorRoot?.(actorClip.file)) {
         const preSwapPelvis=actor.body!.pelvis;
@@ -148,6 +161,13 @@ export class PairedMoves {
       const pair=match.pair(kind,actor,actorState,receiver,receiverState,existing);
       pair.move=instance;
       if(actorWasSame)this.enter(actor);if(receiverWasSame)this.enter(receiver);
+      if(ease) {
+        for(const member of [actor, receiver]) {
+          member.body!.previousPosition={...member.body!.position};
+          member.body!.previousYaw=member.body!.yaw;
+        }
+        for(const apply of ease)apply();
+      }
       return pair;
     };
   }
