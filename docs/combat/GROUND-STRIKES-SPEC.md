@@ -1,6 +1,6 @@
 # Ground strikes spec (`97` / `98`, slots `209`–`216`, reactions `12901`–`12906`)
 
-**Status: decisions `GS-D1..GS-D13` awaiting approval; nothing integrated.**
+**Status: integrated (`GS-D1..GS-D13` approved and merged 2026-12-17, `e22b6e7b` / `7828c8fc`).**
 Evidence: [ground-strikes packet](../animations/ground-strikes-packet.md)
 (headless Blender 5.0.1, `analysis.json` with 21 passing checks, five contact
 sheets, an engine probe and the M10-08 replays; reproducible with

@@ -1,12 +1,11 @@
 # Continuation seams outside the same take and human ground-grapple reversals (`CS-D1..CS-D10`)
 
-**Status: awaiting approval.** Evidence:
+**Status: integrated (`CS-D1..CS-D10` + §11 Q3 approved and merged 2026-12-17, `fdd7abcb` / `f54c5747`).** Evidence:
 [continuation-seams packet](../animations/continuation-seams-packet.md) (headless Blender 5.0.1 and two read-only
 Vitest engine probes, `analysis.json`, eight contact sheets, reproducible with
 `docs/animations/continuation-seams-packet/scripts/run_all.sh`). This spec answers
 [GIANT159-AND-KC-FOLLOWUP-SPEC](GIANT159-AND-KC-FOLLOWUP-SPEC.md) open questions 3 and 4 (GP-D6), GG-D7 and the
-`hypothesis` ground-move review of [GROUND-GRAPPLES-SPEC](GROUND-GRAPPLES-SPEC.md) §4. Nothing in `src/`, `data/`,
-`tests/` or `dist/` changed.
+`hypothesis` ground-move review of [GROUND-GRAPPLES-SPEC](GROUND-GRAPPLES-SPEC.md) §4. Integrated in Task C1 (`run_88fe8c7c3f8b`).
 
 **Source status.**
 

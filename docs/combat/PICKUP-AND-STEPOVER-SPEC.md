@@ -1,6 +1,6 @@
 # Pick-up and step-over spec (`56`/`57`, `158`, `159`)
 
-**Status: awaiting approval (`PS-D1..PS-D15`), 2026-12-17.** Evidence:
+**Status: integrated (`PS-D1..PS-D15` approved and merged 2026-12-17, `8af3b529` / `48c730d5`).** Evidence:
 [pick-up and step-over packet](../animations/pickup-stepover-packet.md)
 (headless Blender 5.0.1, a read-only Vitest engine probe, the 110 M10-08
 replays, `analysis.json`, six contact sheets, reproducible with
