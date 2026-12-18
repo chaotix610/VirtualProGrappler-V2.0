@@ -771,10 +771,10 @@ test("real P1 R picks up a lying opponent, held for the full pick-up and tapped 
   await advance(page);
   await advance(page, 16);
 
-  // Full pick-up: hold KeyE (R).
+  // Full pick-up: hold BracketRight (R).
   await seatPair();
   await advance(page, 1);
-  await page.keyboard.down("KeyE");
+  await page.keyboard.down("BracketRight");
   try {
     await advance(page, 1);
     expect((await p1()).state).toMatchObject({ leaf: 56, clip: 12248 });
@@ -784,19 +784,19 @@ test("real P1 R picks up a lying opponent, held for the full pick-up and tapped 
     expect((await p1()).state.leaf).toBe(48);
     expect((await p2()).state.leaf).toBe(50);
   } finally {
-    await page.keyboard.up("KeyE");
+    await page.keyboard.up("BracketRight");
   }
   expect((await snapshots(page))?.blockReason).toBeNull();
   expect((await snapshots(page))?.diagnostic).toBeNull();
 
-  // Half pick-up: one-update KeyE tap preserves saved getUp timer (PS-D8).
+  // Half pick-up: one-update BracketRight tap preserves saved getUp timer (PS-D8).
   await seatPair();
   await advance(page, 1);
   const beforeGetUp = (await p2()).timers.getUp;
   expect(beforeGetUp).toBeGreaterThan(100);
-  await page.keyboard.down("KeyE");
+  await page.keyboard.down("BracketRight");
   await advance(page, 1);
-  await page.keyboard.up("KeyE");
+  await page.keyboard.up("BracketRight");
   expect((await p1()).state).toMatchObject({ leaf: 56, clip: 12248 });
   expect((await p2()).state).toMatchObject({ leaf: 57, clip: 12249 });
   for (let u = 0; u < 80 && (await p1()).state.leaf === 56; u++) await advance(page, 1);
@@ -854,9 +854,9 @@ test("real P1 R still guards outside pick-up eligibility", async ({ page }) => {
       }
     }, c);
 
-    await page.keyboard.down("KeyE");
+    await page.keyboard.down("BracketRight");
     await advance(page, 1);
-    await page.keyboard.up("KeyE");
+    await page.keyboard.up("BracketRight");
     expect((await p1()).state.leaf, c.name).toBe(76);
     for (let u = 0; u < 20 && (await p1()).state.leaf !== 1; u++) await advance(page, 1);
     expect((await snapshots(page))?.blockReason).toBeNull();
@@ -902,9 +902,9 @@ test("real P1 C-Down steps over a lying opponent and a run hurdles one", async (
   await advance(page, 1);
   const targetBefore = (await p2()).spatial.pose[0];
 
-  await page.keyboard.down("KeyK");
+  await page.keyboard.down("Period");
   await advance(page, 1);
-  await page.keyboard.up("KeyK");
+  await page.keyboard.up("Period");
   expect((await p1()).state).toMatchObject({ leaf: 158, clip: 11979 });
   await advance(page, 10);
   await page.screenshot({ path: testInfo.outputPath("stepover-158.png") });
@@ -936,9 +936,9 @@ test("real P1 C-Down steps over a lying opponent and a run hurdles one", async (
   });
   await advance(page, 1);
 
-  await page.keyboard.down("KeyK");
+  await page.keyboard.down("Period");
   await advance(page, 1);
-  await page.keyboard.up("KeyK");
+  await page.keyboard.up("Period");
   expect((await p1()).state.leaf).toBe(3);
 
   const states: number[] = [3];

@@ -596,7 +596,7 @@ async function seedHumanGround(page: Page, actorIndex: number, anchorZ: number, 
 
 async function groundButton(page: Page, index: number, button: "A" | "L") {
   if (index === 0) {
-    await tap(page, button === "A" ? "Enter" : "KeyQ");
+    await tap(page, button === "A" ? "KeyK" : "BracketLeft");
   } else {
     const input = button === "A" ? 0 : 4;
     await gamepadInput(page, 1, { buttons: { [input]: 1 } });
@@ -672,7 +672,7 @@ test("Knee Strikes 01 keeps its facing through two hold wraps and releases on bo
     refresh();
   });
   await startFrontLockup(page, { strong: true });
-  await tap(page, "Escape");
+  await tap(page, "KeyL");
   await step(page);
   await assertPair(page, [85, 86], [13333, 13334]);
   await stepUntil(page, players(page).nth(0), 72, 50);
@@ -2426,7 +2426,7 @@ test("turnbuckle Knee Drop hits a lying opponent at landing", async ({ page }, i
   checkRuntime();
 });
 
-// GROUND-STRIKES-SPEC GS-D1..D13: real B (Escape) and Run (KeyK) next to a lying Austin; Taker and Kane stand 2 m away.
+// GROUND-STRIKES-SPEC GS-D1..D13: real B (KeyL) and Run (Period) next to a lying Austin; Taker and Kane stand 2 m away.
 async function seedGroundStrike(page: Page, settings: { code: number; austin: { x: number; z: number }; rock: { side: number; along: number; facing: number } }) {
   await previewElement(page).evaluate((element, s) => {
     const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
@@ -2481,7 +2481,7 @@ test("real B next to a lying opponent plays the Rock Stomp and 12901", async ({ 
   await seedGroundStrike(page, { code: 20, austin: { x: 60, z: 20 }, rock: { side: 90, along: 15, facing: 0 } });
   await expect(state(austin)).toHaveText("49");
   await expect(state(rock)).toHaveText("1");
-  await tap(page, "Escape");
+  await tap(page, "KeyL");
   await expect(state(rock)).toHaveText("97");
   await expect(motion(rock)).toContainText("animation 16543 / 1");
   expect((await groundStrikeReadout(page)).rockMove).toMatchObject({ slot: 209, record: 1142 });
@@ -2505,7 +2505,7 @@ test("real running B plays the People's Elbow and Rock gets up through 12157", a
   await reset(page);
   await control(page, 0);
   const rock = players(page).nth(0), austin = players(page).nth(1);
-  // Austin 3 m ahead of Rock on +x (ArrowRight runs toward +x).
+  // Austin 3 m ahead of Rock on +x (KeyD runs toward +x).
   await seedGroundStrike(page, { code: 20, austin: { x: 150, z: 0 }, rock: { side: 0, along: 0, facing: 0 } });
   await previewElement(page).evaluate(element => {
     const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
@@ -2515,16 +2515,16 @@ test("real running B plays the People's Elbow and Rock gets up through 12157", a
     rock.body!.commitPose(true);
     refresh();
   });
-  await page.keyboard.down("ArrowRight");
-  try { await tap(page, "KeyK"); }
-  finally { await page.keyboard.up("ArrowRight"); }
+  await page.keyboard.down("KeyD");
+  try { await tap(page, "Period"); }
+  finally { await page.keyboard.up("KeyD"); }
   await expect(state(rock)).toHaveText("3");
   for (let i = 0; i < 40 && (await groundStrikeReadout(page)).gap >= 130; i++) await step(page);
   const { gap } = await groundStrikeReadout(page);
   expect(gap).toBeLessThan(130);
   expect(gap).toBeGreaterThan(66);
   await expect(state(rock)).toHaveText("3");
-  await tap(page, "Escape");
+  await tap(page, "KeyL");
   await expect(state(rock)).toHaveText("98");
   await expect(motion(rock)).toContainText("animation 16563 / 1");
   expect((await groundStrikeReadout(page)).rockMove).toMatchObject({ slot: 211, record: 1157 });
@@ -2546,7 +2546,7 @@ test("real B facing away from a lying opponent still throws a standing strike", 
   await control(page, 0);
   const rock = players(page).nth(0), austin = players(page).nth(1);
   await seedGroundStrike(page, { code: 20, austin: { x: 60, z: 20 }, rock: { side: 90, along: 15, facing: 180 } });
-  await tap(page, "Escape");
+  await tap(page, "KeyL");
   await expect(state(rock)).toHaveText("34");
   for (let i = 0; i < 40; i++) {
     await step(page);
@@ -2572,7 +2572,7 @@ test("real B at a sitting opponent plays the sitting flinch", async ({ page }) =
     rock.body!.commitPose(true);
     refresh();
   });
-  await tap(page, "Escape");
+  await tap(page, "KeyL");
   await expect(state(rock)).toHaveText("97");
   await expect(motion(rock)).toContainText("animation 16210 / 1");
   expect((await groundStrikeReadout(page)).rockMove).toMatchObject({ slot: 213, record: 1203 });

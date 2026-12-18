@@ -2,10 +2,8 @@
 
 ## Start here: current state (2026-12-17)
 
-- **Branch.** Item-3 Batch-4 combat integration is verified on
-  `chaotix610/item3-batch4-integration` (branched from `main` `83157bcf` to
-  leave uncommitted UI/controls edits on `main` untouched; latest code merge
-  `48c730d5`, docs checkpoint
+- **Branch.** Item-3 Batch-4 combat integration is merged and verified on `main`
+  (integration merge + keybinding sync atop `9cdeb604`, docs checkpoint
   [§53](combat/IMPLEMENTATION-DECISIONS.md#53-item-3-batch-4-combat-slices-integrated-continuation-seams--human-ground-reversals-cs-d1d10--q3-ground-strikes-9798-gs-d1d13-and-pick-up-5657--step-overhurdle-158159-ps-d1d15--2026-12-17)).
 - **Gate.** **1,717/1,717 Vitest in 84 files** (including 110 deterministic
   M10-08 replays and 529 directed Singles certificates), **24/24** production
@@ -55,9 +53,7 @@
   (`Opus 5.5`), or Gemini (`4 Neon` / `antigravity`, `impl-pickup-stepover`)
   integrates one local commit per task, and the coordinator reviews, merges
   with `--no-ff`, rebuilds the state map, and verifies the merged gate.
-- **Next.** Merge `chaotix610/item3-batch4-integration` onto `main` once the
-  uncommitted UI/controls edits on `main` are settled, then pick up
-  [Next work, in order](#next-work-in-order):
+- **Next.** Pick up [Next work, in order](#next-work-in-order):
   - Optional **Stage B `153` rope roll-out (`RA-D8`) / post-match loser roll
     (`RA-D13`)**, **`ARENA-D7`** far-barricade / announce-table follow-up,
     **Royal Rumble aisle walls / walkway gaps**, and **in-play review of

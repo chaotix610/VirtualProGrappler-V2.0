@@ -17,14 +17,14 @@ function setup() {
 
 it("P1 Start pauses and resumes from the top level, while P2 Start never reaches gameplay or opens the menu", () => {
   const h = setup();
-  h.key("Space");
+  h.key("Enter");
   expect(h.session.snapshot().screen).toBe("paused");
   h.session.setDeck("outputs");
-  h.key("Space");
+  h.key("Enter");
   expect(h.session.snapshot()).toMatchObject({ screen: "paused", deck: "outputs" });
   h.session.setDeck("main");
   h.session.requestExit();
-  h.key("Space");
+  h.key("Enter");
   expect(h.session.snapshot().confirmingExit).toBe(true);
   h.session.cancelExit();
 
@@ -32,7 +32,7 @@ it("P1 Start pauses and resumes from the top level, while P2 Start never reaches
   h.frame();
   h.router.assignDevice(1, h.router.devices().gamepads[0].device);
   expect(h.session.setOpponent("controller2")).toBe(true);
-  h.key("Space");
+  h.key("Enter");
   h.frame();
   pad.buttons[9].pressed = true;
   h.updates(1);
@@ -40,7 +40,7 @@ it("P1 Start pauses and resumes from the top level, while P2 Start never reaches
   expect(h.run.match.wrestlers[1].pad.down).toBe(0);
 });
 
-it.each([["Escape", 34, BUTTON.B], ["Enter", 80, BUTTON.A]] as const)(
+it.each([["KeyL", 34, BUTTON.B], ["KeyK", 80, BUTTON.A]] as const)(
   "cancels only an unresolved %s attempt at the next update and requires fresh input",
   (key, leaf, bit) => {
     const h = setup();
@@ -50,11 +50,11 @@ it.each([["Escape", 34, BUTTON.B], ["Enter", 80, BUTTON.A]] as const)(
     expect(actor.state).toBe(leaf);
     expect(actor.pad.down).toBe(bit);
 
-    h.key("Space");
+    h.key("Enter");
     expect(actor.state).toBe(leaf);
     expect(actor.pad.down).toBe(0);
     expect(actor.input.history.every(sample => !sample.down && !sample.pressed)).toBe(true);
-    h.key("Space");
+    h.key("Enter");
     h.rawButton(key, true, true);
     h.frame(2000);
     expect(actor.state).toBe(leaf);
@@ -117,18 +117,18 @@ it.each([false, true])("keeps an armed C-Up transit and uses the eight-update ho
   const h = setup();
   const [actor] = h.run.match.wrestlers;
   actor.body!.position.z = 210;
-  h.rawButton("ArrowUp", true);
-  h.rawButton("KeyI", true);
+  h.rawButton("KeyW", true);
+  h.rawButton("Semicolon", true);
   h.updates(1);
   expect(actor.state).toBe(110);
   expect(actor.body!.animation!.clip.file).toBe(12109);
   if (pause) {
     h.updates(6);
     expect(actor.pad.heldUpdates(BUTTON.C_UP)).toBe(7);
-    h.key("Space");
+    h.key("Enter");
     h.frame(1000);
     expect(actor.body!.animation!.clip.file).toBe(12109);
-    h.key("Space");
+    h.key("Enter");
     h.frame();
   }
   h.updates(pause ? 18 : 24);
