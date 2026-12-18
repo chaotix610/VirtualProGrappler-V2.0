@@ -1,6 +1,6 @@
 # Whip catches, chained grapples and turnbuckle counters
 
-**Proposed for Production Singles at `fcf8703a`. CT-D1 through CT-D9 await user approval.** The [evidence packet](../animations/chained-counters-tb-packet.md) contains the source selectors, clip identities, measured seams and read-only checks. The [machine-readable evidence](../animations/chained-counters-tb-packet/analysis.json) supplies the exact placement rows.
+**Status: integrated (`CT-D1..CT-D9` approved and merged 2026-12-18, `35d77a41` / `e46f3392`, [decision log §54](IMPLEMENTATION-DECISIONS.md#54-item-3-batch-5-combat-slices-integrated-stage-b-153-rope-roll-out-ra-d8-whip-catches-9192--chained-handoffs--perch-grabs-136137-ct-d1d9-and-cpu-ai-opt-in-for-batch-34-moves-cpu-d1d8--2026-12-18)).** The [evidence packet](../animations/chained-counters-tb-packet.md) contains the source selectors, clip identities, measured seams and read-only checks. The [machine-readable evidence](../animations/chained-counters-tb-packet/analysis.json) supplies the exact placement rows.
 
 | Source states | Evidence at the baseline | Proposed Singles treatment |
 | --- | --- | --- |

@@ -177,12 +177,12 @@ test("cancelled/invalid imports and failed restore leave the selected save usabl
 
 test("mapped menu inputs navigate Options and Save Data without activating the underlying menu", async ({ page }) => {
   await page.goto("/"); await settings(page);
-  await page.keyboard.press("Enter"); // Settings starts on Options.
-  await page.keyboard.press("Enter"); // Options starts on Save Data.
+  await page.keyboard.press("KeyK"); // Settings starts on Options.
+  await page.keyboard.press("KeyK"); // Options starts on Save Data.
   await expect(page.getByRole("heading", { name: "Save Data", exact: true })).toBeVisible();
-  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("KeyS");
   await expect(page.getByLabel("Selected save")).toBeFocused();
-  await page.keyboard.press("Escape");
+  await page.keyboard.press("KeyL");
   await expect(page.getByRole("heading", { name: "Save Data", exact: true })).toHaveCount(0);
   await expect(page.locator(".items .item", { hasText: /^Save Data$/ })).toBeVisible();
 });

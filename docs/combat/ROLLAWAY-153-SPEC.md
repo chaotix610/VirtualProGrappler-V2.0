@@ -1,6 +1,6 @@
 # State 153 roll-away spec (VPG feature, `MATREC-D8` follow-up)
 
-**Status: Stage A approved and integrated, 2026-12-16 (`RA-D1..D7`, `RA-D9..D14`; merged `cdc10d93`, [decision log §51](IMPLEMENTATION-DECISIONS.md#51-item-3-batch-2-combat-slices-integrated-dazed-counters-505153--104-state-153-roll-away-stage-a-and-kick-catch-clips-105106--100101--2026-12-16); Stage B `RA-D8` and post-match `RA-D13` deferred).** Evidence:
+**Status: Stage A (`RA-D1..D7`, `RA-D9..D14`, `cdc10d93`, [§51](IMPLEMENTATION-DECISIONS.md#51-item-3-batch-2-combat-slices-integrated-dazed-counters-505153--104-state-153-roll-away-stage-a-and-kick-catch-clips-105106--100101--2026-12-16)) and Stage B (`RA-D8` rope roll-out `12141/12142`, `a5c0a348` / `683fe2ab`, [§54](IMPLEMENTATION-DECISIONS.md#54-item-3-batch-5-combat-slices-integrated-stage-b-153-rope-roll-out-ra-d8-whip-catches-9192--chained-handoffs--perch-grabs-136137-ct-d1d9-and-cpu-ai-opt-in-for-batch-34-moves-cpu-d1d8--2026-12-18)) integrated; post-match `RA-D13` remains deferred.** Evidence:
 [rollaway-153 packet](../animations/rollaway-153-packet.md) (headless
 Blender 5.0.1, `analysis.json`, five contact sheets). This spec supersedes the
 pairing, space and exit parts of
