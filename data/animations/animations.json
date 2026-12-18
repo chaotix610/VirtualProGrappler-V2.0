@@ -304,7 +304,7 @@
     "shared/running/rope-rebounds": 6,
     "shared/running/running": 20,
     "shared/running/running-grapple": 1,
-    "unidentified/unnamed": 71,
+    "unidentified/unnamed": 74,
     "unidentified/named-by-similarity": 5,
     "shared/standing/stances": 37,
     "shared/standing/turning": 2,
@@ -171964,6 +171964,57 @@
       "samples": 17,
       "duration_seconds": 0.5333,
       "shared_by_all_wrestlers": true
+    },
+    {
+      "id": "unnamed-12205",
+      "path": "unidentified/unnamed/unnamed-12205.glb",
+      "filename": "unnamed-12205.glb",
+      "name": "Hit while sitting, ends lying face up (unnamed 12205)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": null,
+      "keyframes": 14,
+      "played_half_frames": 26,
+      "samples": 27,
+      "duration_seconds": 0.8667,
+      "shared_by_all_wrestlers": true,
+      "notes": [
+        "UNVERIFIED: GROUND-STRIKES-SPEC GS-D6. Candidate state-99 reaction for a sitting / all-fours target (no engine or move timing row); end code 20 from the end pose."
+      ]
+    },
+    {
+      "id": "unnamed-12219",
+      "path": "unidentified/unnamed/unnamed-12219.glb",
+      "filename": "unnamed-12219.glb",
+      "name": "Hit while sitting, ends sitting (unnamed 12219)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": null,
+      "keyframes": 9,
+      "played_half_frames": 16,
+      "samples": 17,
+      "duration_seconds": 0.5333,
+      "shared_by_all_wrestlers": true,
+      "notes": [
+        "UNVERIFIED: GROUND-STRIKES-SPEC GS-D6. Candidate state-99 reaction for a sitting / all-fours target (no engine or move timing row); end code 44 from the end pose."
+      ]
+    },
+    {
+      "id": "unnamed-12230",
+      "path": "unidentified/unnamed/unnamed-12230.glb",
+      "filename": "unnamed-12230.glb",
+      "name": "Hit while on all fours, ends lying face down (unnamed 12230)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": null,
+      "keyframes": 10,
+      "played_half_frames": 18,
+      "samples": 19,
+      "duration_seconds": 0.6,
+      "shared_by_all_wrestlers": true,
+      "notes": [
+        "UNVERIFIED: GROUND-STRIKES-SPEC GS-D6. Candidate state-99 reaction for a sitting / all-fours target (no engine or move timing row); end code 21 from the end pose."
+      ]
     },
     {
       "id": "unnamed-12326",

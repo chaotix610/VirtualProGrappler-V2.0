@@ -394,6 +394,21 @@ describe("reviewed mat playback",()=>{
 });
 
 describe("strike preview data boundary",()=>{
+  it("preloads Austin's ground-strike actor files and the twelve new ground reactions (GROUND-STRIKES-SPEC GS-D11)",()=>{
+    const austin=combatCatalog.wrestlers.find(w=>w.profile.id==="steve-austin")!.moveset;
+    const shared=new Set(strikeClipFiles([],combatCatalog)),files=new Set(strikeClipFiles([austin],combatCatalog));
+    const reactions=[12205,12218,12219,12230,12243,12244,12901,12902,12903,12904,12905,12906];
+    for(const file of reactions){expect(shared.has(file),String(file)).toBe(true);}
+    // 12204 / 12229 were already preloaded for RA-D14.
+    for(const file of [12204,12229])expect(shared.has(file),String(file)).toBe(true);
+    // Packet facts.records[*].actor_file for Austin's slots 209-216: records 1118, 1149, 1150, 1186, 1217, 1163.
+    const actors=[16545,16523,16561,16171,16214,16554];
+    expect([209,210,211,212,213,214,215,216].map(slot=>availableAttack(austin,slot,combatCatalog)!.record.id).sort((a,b)=>a-b))
+      .toEqual(expect.arrayContaining([1118,1149,1150,1163,1186,1217]));
+    for(const file of actors){expect(files.has(file),String(file)).toBe(true);expect(shared.has(file),String(file)).toBe(false);}
+    expect(shared.size).toBe(379+reactions.length);
+    expect(files.size).toBe(428+reactions.length+actors.length);
+  });
   it("loads numeric actor clips, taunt clips and both counter halves for the first four roster profiles",async()=>{
     const files=strikeClipFiles(movesets,combatCatalog);
     expect(files).not.toContain(15257);expect(files).not.toContain(15295);

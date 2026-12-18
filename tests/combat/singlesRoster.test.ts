@@ -34,32 +34,33 @@ type Source = "A" | "K" | "R";
 type Row = [string, string, string, Source, string, number, number, number, number, 1 | 2 | 3, number, number,
   [number, [number, number], [number, number], number]];
 const AUDIT: readonly Row[] = [
-  ["aki-man", "AKI MAN", "AKI MAN", "K", "aki_man", 41.60, 18.75, 242, 0x800, 2, 428, 17467, [10, [7, 8], [5, 6], 2]],
-  ["al-snow", "AL SNOW", "AL", "R", "al_snow", 41.60, 18.75, 234, 0x800, 2, 433, 17258, [6, [7, 8], [8, 8], 0]],
-  ["albert", "ALBERT", "ALBERT", "R", "albert", 46.80, 18.00, 325, 0x800, 2, 432, 17087, [10, [7, 8], [8, 8], 2]],
-  ["andre-the-giant", "ANDRE THE GIANT", "ANDRE", "R", "andre_the_giant", 50.70, 18.00, 562, 0x1000, 1, 430, 17057, [10, [8, 8], [7, 7], 0]],
-  ["big-boss-man", "BIG BOSS MAN", "BOSS MAN", "R", "big_boss_man", 46.80, 17.25, 315, 0x800, 2, 433, 17087, [10, [7, 8], [6, 6], 2]],
-  ["bradshaw", "BRADSHAW", "BRADSHAW", "R", "bradshaw", 46.80, 18.75, 290, 0x800, 2, 427, 17004, [6, [7, 8], [6, 6], 1]],
-  ["british-bulldog", "BRITISH BULLDOG", "BULLDOG", "R", "british_bulldog", 41.60, 17.25, 270, 0x800, 2, 434, 17087, [6, [7, 8], [7, 7], 1]],
-  ["buh-buh-ray-dudley", "BUH BUH RAY DUDLEY", "BUH BUH", "R", "buh_buh_ray_dudley", 57.20, 17.25, 275, 0x800, 2, 431, 17104, [10, [7, 8], [7, 7], 2]],
-  ["bull-buchanan", "BULL BUCHANAN", "BUCHANAN", "R", "bull_buchanan", 41.60, 18.00, 297, 0x800, 2, 435, 17087, [10, [8, 8], [7, 7], 1]],
-  ["cactus-jack", "CACTUS JACK", "CACTUS", "R", "cactus_jack", 66.30, 18.75, 287, 0x800, 2, 436, 17428, [10, [7, 8], [6, 6], 0]],
-  ["chris-benoit", "CHRIS BENOIT", "BENOIT", "R", "chris_benoit", 41.60, 17.25, 220, 0x400, 3, 439, 17244, [6, [7, 8], [7, 7], 0]],
-  ["chris-jericho", "CHRIS JERICHO", "JERICHO", "R", "chris_jericho", 41.60, 18.75, 225, 0x400, 2, 435, 17087, [6, [8, 8], [8, 8], 0]],
-  ["christian", "CHRISTIAN", "CHRISTIAN", "R", "christian", 41.60, 18.75, 215, 0x400, 3, 433, 17462, [9, [7, 8], [8, 8], 1]],
-  ["chyna", "CHYNA", "CHYNA", "R", "chyna", 32.50, 17.25, 140, 0x400, 2, 431, 17087, [10, [7, 8], [8, 8], 2]],
-  ["crash", "CRASH", "CRASH", "R", "crash", 41.60, 17.25, 120, 0x400, 3, 431, 16990, [9, [7, 8], [7, 7], 0]],
-  ["d-lo-brown", "D'LO BROWN", "D'LO", "R", "d_lo_brown", 41.60, 17.25, 286, 0x800, 3, 436, 17416, [10, [7, 8], [7, 7], 1]],
-  ["d-von-dudley", "D-VON DUDLEY", "D-VON", "R", "d_von_dudley", 41.60, 17.25, 240, 0x800, 2, 428, 17455, [10, [8, 8], [7, 7], 1]],
-  ["dean-malenko", "DEAN MALENKO", "MALENKO", "R", "dean_malenko", 41.60, 17.25, 212, 0x400, 2, 430, 17087, [9, [7, 8], [6, 6], 0]],
-  ["eddie-guerrero", "EDDIE GUERRERO", "GUERRERO", "R", "eddie_guerrero", 41.60, 18.75, 220, 0x400, 3, 436, 17225, [10, [7, 8], [8, 8], 0]],
-  ["edge", "EDGE", "EDGE", "R", "edge", 41.60, 18.75, 240, 0x800, 3, 432, 17462, [9, [7, 8], [8, 8], 0]],
-  ["essa-rios", "ESSA RIOS", "RIOS", "R", "essa_rios", 41.60, 18.75, 195, 0x400, 3, 436, 17087, [10, [7, 8], [7, 7], 1]],
-  ["faarooq", "FAAROOQ", "FAAROOQ", "R", "faarooq", 41.60, 17.25, 270, 0x800, 2, 434, 17004, [6, [7, 8], [8, 8], 1]],
-  ["steve-austin", "STEVE AUSTIN", "AUSTIN", "A", "steve_austin", 41.60, 17.25, 252, 0x800, 2, 428, 17467, [10, [7, 8], [5, 6], 2]],
+  ["aki-man", "AKI MAN", "AKI MAN", "K", "aki_man", 41.60, 18.75, 242, 0x800, 2, 446, 17467, [10, [7, 8], [5, 6], 2]],
+  ["al-snow", "AL SNOW", "AL", "R", "al_snow", 41.60, 18.75, 234, 0x800, 2, 451, 17258, [6, [7, 8], [8, 8], 0]],
+  ["albert", "ALBERT", "ALBERT", "R", "albert", 46.80, 18.00, 325, 0x800, 2, 450, 17087, [10, [7, 8], [8, 8], 2]],
+  ["andre-the-giant", "ANDRE THE GIANT", "ANDRE", "R", "andre_the_giant", 50.70, 18.00, 562, 0x1000, 1, 449, 17057, [10, [8, 8], [7, 7], 0]],
+  ["big-boss-man", "BIG BOSS MAN", "BOSS MAN", "R", "big_boss_man", 46.80, 17.25, 315, 0x800, 2, 451, 17087, [10, [7, 8], [6, 6], 2]],
+  ["bradshaw", "BRADSHAW", "BRADSHAW", "R", "bradshaw", 46.80, 18.75, 290, 0x800, 2, 445, 17004, [6, [7, 8], [6, 6], 1]],
+  ["british-bulldog", "BRITISH BULLDOG", "BULLDOG", "R", "british_bulldog", 41.60, 17.25, 270, 0x800, 2, 452, 17087, [6, [7, 8], [7, 7], 1]],
+  ["buh-buh-ray-dudley", "BUH BUH RAY DUDLEY", "BUH BUH", "R", "buh_buh_ray_dudley", 57.20, 17.25, 275, 0x800, 2, 450, 17104, [10, [7, 8], [7, 7], 2]],
+  ["bull-buchanan", "BULL BUCHANAN", "BUCHANAN", "R", "bull_buchanan", 41.60, 18.00, 297, 0x800, 2, 453, 17087, [10, [8, 8], [7, 7], 1]],
+  ["cactus-jack", "CACTUS JACK", "CACTUS", "R", "cactus_jack", 66.30, 18.75, 287, 0x800, 2, 454, 17428, [10, [7, 8], [6, 6], 0]],
+  ["chris-benoit", "CHRIS BENOIT", "BENOIT", "R", "chris_benoit", 41.60, 17.25, 220, 0x400, 3, 457, 17244, [6, [7, 8], [7, 7], 0]],
+  ["chris-jericho", "CHRIS JERICHO", "JERICHO", "R", "chris_jericho", 41.60, 18.75, 225, 0x400, 2, 453, 17087, [6, [8, 8], [8, 8], 0]],
+  ["christian", "CHRISTIAN", "CHRISTIAN", "R", "christian", 41.60, 18.75, 215, 0x400, 3, 451, 17462, [9, [7, 8], [8, 8], 1]],
+  ["chyna", "CHYNA", "CHYNA", "R", "chyna", 32.50, 17.25, 140, 0x400, 2, 449, 17087, [10, [7, 8], [8, 8], 2]],
+  ["crash", "CRASH", "CRASH", "R", "crash", 41.60, 17.25, 120, 0x400, 3, 449, 16990, [9, [7, 8], [7, 7], 0]],
+  ["d-lo-brown", "D'LO BROWN", "D'LO", "R", "d_lo_brown", 41.60, 17.25, 286, 0x800, 3, 454, 17416, [10, [7, 8], [7, 7], 1]],
+  ["d-von-dudley", "D-VON DUDLEY", "D-VON", "R", "d_von_dudley", 41.60, 17.25, 240, 0x800, 2, 446, 17455, [10, [8, 8], [7, 7], 1]],
+  ["dean-malenko", "DEAN MALENKO", "MALENKO", "R", "dean_malenko", 41.60, 17.25, 212, 0x400, 2, 448, 17087, [9, [7, 8], [6, 6], 0]],
+  ["eddie-guerrero", "EDDIE GUERRERO", "GUERRERO", "R", "eddie_guerrero", 41.60, 18.75, 220, 0x400, 3, 454, 17225, [10, [7, 8], [8, 8], 0]],
+  ["edge", "EDGE", "EDGE", "R", "edge", 41.60, 18.75, 240, 0x800, 3, 450, 17462, [9, [7, 8], [8, 8], 0]],
+  ["essa-rios", "ESSA RIOS", "RIOS", "R", "essa_rios", 41.60, 18.75, 195, 0x400, 3, 455, 17087, [10, [7, 8], [7, 7], 1]],
+  ["faarooq", "FAAROOQ", "FAAROOQ", "R", "faarooq", 41.60, 17.25, 270, 0x800, 2, 452, 17004, [6, [7, 8], [8, 8], 1]],
+  ["steve-austin", "STEVE AUSTIN", "AUSTIN", "A", "steve_austin", 41.60, 17.25, 252, 0x800, 2, 446, 17467, [10, [7, 8], [5, 6], 2]],
 ];
 const IDS = AUDIT.map(row => row[0]);
-const DISTINCT_STARTUP_FILES = 699;
+// GROUND-STRIKES-SPEC GS-D11: +34 ground-strike actor files and +12 shared ground reactions on top of 699.
+const DISTINCT_STARTUP_FILES = 745;
 
 describe("singles roster registry", () => {
   it("lists exactly the 23 audited IDs in ID order with the audited labels and profile data", () => {

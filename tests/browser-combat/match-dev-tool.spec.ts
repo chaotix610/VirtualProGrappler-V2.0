@@ -406,7 +406,8 @@ test("freezes gameplay at Start and keeps HUD, all developer panels and both aud
   await expect(fixture).toContainText("raw_is_war");
   await expect(fixture).toContainText("steve-austin");
   await expect(fixture).toContainText("157");
-  await expect(fixture).toContainText('"selectedClips": 428');
+  // 428 + 12 shared ground-strike reactions + Austin's 6 ground-strike actors (GROUND-STRIKES-SPEC GS-D11).
+  await expect(fixture).toContainText('"selectedClips": 446');
   await expect(fixture).toContainText("Normalized per model · 0.01 m/unit");
   await expect(fixture).toContainText(austinModelPath);
   await expect(fixture).toContainText(akiModelPath);

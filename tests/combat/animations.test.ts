@@ -443,3 +443,41 @@ describe("dives-and-pins clip data (DIVES-AND-PINS-SPEC DV-D12)", () => {
     expect([lyingDiveReaction(true, 0x10), lyingDiveReaction(false, 0x10), lyingDiveReaction(false, 0)]).toEqual([12108, 12106, 12107]);
   });
 });
+
+describe("ground-strike reaction clip data (GROUND-STRIKES-SPEC GS-D6)", () => {
+  // proposed_data.fallback_timings: [file, clipId, length, endCode] (end turn 0).
+  const fallbacks = [
+    [12205, "unnamed-12205", 26, 20], [12219, "unnamed-12219", 16, 44],
+    [12230, "unnamed-12230", 18, 21], [12244, "lying-on-the-mat-12244", 16, 45],
+  ] as const;
+
+  it("maps the four new file-map rows and the three unnamed catalog entries", () => {
+    const rows = new Map(fileMap.animations.map(entry => [entry.file, entry.clipId]));
+    const byId = new Map(catalog.animations.map(clip => [clip.id, clip]));
+    for (const [file, id] of fallbacks) {
+      expect(rows.get(file)).toBe(id);
+      expect(animationFileIds.get(file)).toBe(id);
+      expect(byId.get(id)).toMatchObject({ group: "shared", role: null, shared_by_all_wrestlers: true });
+    }
+    for (const file of [12205, 12219, 12230]) {
+      expect(byId.get(`unnamed-${file}`)).toMatchObject({ directory: "unidentified/unnamed", path: `unidentified/unnamed/unnamed-${file}.glb` });
+      expect(byId.get(`unnamed-${file}`)!.notes).toEqual([expect.stringMatching(/^UNVERIFIED: GROUND-STRIKES-SPEC GS-D6\./)]);
+    }
+    // 522 explicit rows before the ground-strikes packet; the catalog had 4,030 entries.
+    expect([fileMap.animations.length, catalog.animations.length]).toEqual([526, 4033]);
+  });
+
+  it.each(fallbacks)("gives %i (%s) the UNVERIFIED fallback length %i and end code %i", async (file, _id, length, endCode) => {
+    expect(clipGap(file)).toBeNull();
+    expect(clipDefinition(file)).toMatchObject({ length, endCode, endTurn: 0, timingSource: "ground-reaction-fallback", locationCode: null });
+    const clip = await loadClip(file);
+    expect([clip.length, clip.playedHalfFrames, clip.frames.length]).toEqual([length, length, length + 1]);
+  });
+
+  it("has playable data for all fourteen GS-D5 / GS-D6 reactions", () => {
+    for (const file of [12204, 12218, 12229, 12243, 12901, 12902, 12903, 12904, 12905, 12906]) {
+      expect(clipGap(file), String(file)).toBeNull();
+      expect(clipDefinition(file).timingSource, String(file)).not.toBe("ground-reaction-fallback");
+    }
+  });
+});

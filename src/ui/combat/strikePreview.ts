@@ -212,6 +212,8 @@ export class StrikePreview {
       healthRatio:w=>this.condition.healthRatio(w),
       positionalStunRemaining:w=>this.timers.snapshot(w).stun,
       missingPosition:(w,gap)=>this.stop(w,`Missing ${gap}`),
+      // VPG design: GROUND-STRIKES-SPEC GS-D9.
+      pushExempt:(w,other)=>this.combat?.groundStrikes.pushExempt(w,other) ?? false,
     });
     this.taunts=new Taunts({
       states:this.motion.states,clips,catalog:combatCatalog,
@@ -245,6 +247,8 @@ export class StrikePreview {
           this.matRolls.delete(w);
           return plan?.phases ?? null;
         }
+        // VPG design: GROUND-STRIKES-SPEC GS-D8. A ground strike that ends kneeling rises from the kneel only.
+        if (state === 79 && !w.posture.lying) return {file:12157,loop:false,rootMotion:true};
         // UNVERIFIED: HFSM-BLUEPRINT §7.2: posture-to-kneel clip, then kneel-to-stand.
         const file=w.posture.sitting ? (w.posture.faceDown ? 12245 : 12220) : (w.posture.faceDown ? 12158 : 12153);
         return [{file,loop:false,rootMotion:true},{file:12157,loop:false,rootMotion:true}];
@@ -297,6 +301,17 @@ export class StrikePreview {
       mat:{rollover:(w,m)=>this.mat.requestRollover(w,m)},
       handling:{dazedSpin:(w,m)=>this.lockupSpins.startDazed(w,m)},
       gettingUpTaunt:(w,m)=>this.taunts.requestGettingUp(w,m),
+      // VPG design: GROUND-STRIKES-SPEC GS-D7, D10, D12.
+      groundStrike:{
+        allowed:w=>w.control.kind==="human",
+        health:w=>this.condition.snapshot(w).health,
+        getUpRemaining:w=>this.timers.snapshot(w).getUp,
+        missSpirit:(w,amount)=>this.spirit.change(w,amount),
+      },
+      keepGetUp:(w,kept)=>{
+        const now=this.timers.snapshot(w).getUp;
+        if(kept>now)this.timers.extendGetUp(w,kept-now);
+      },
       strikeDamage:(target,hit,match)=>{this.strikeEffects++;return this.hit("strike", () => this.condition.applyStrikeHit(target,hit,match));},
       pairedDamage:(move,match)=>{this.pairedEffects++;this.hit("paired", () => this.condition.applyPairedHit(move,match));},
       receiverEnd:move=>this.timers.startStun(move.receiver,{type:2}),reactionEnd:w=>this.timers.startStun(w,{type:2}),
@@ -599,7 +614,7 @@ export class StrikePreview {
     const pair = w.engagement;
     const paired = pair?.move ?? this.carries.move(w);
     return paired ? this.moveIdentity(paired.owner, paired.move)
-      : this.mat.activeMove(w) ?? this.combat.strikes.activeMove(w)
+      : this.mat.activeMove(w) ?? this.combat.strikes.activeMove(w) ?? this.combat.groundStrikes.activeMove(w)
         ?? this.turnbuckle.activeMove(w) ?? this.taunts.activeMove(w)
         ?? (pair && (pair.kind === "ground" || pair.kind === "lockup") ? this.selectedMoves.get(pair) : null) ?? null;
   }
