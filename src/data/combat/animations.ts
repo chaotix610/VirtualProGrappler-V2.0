@@ -82,6 +82,8 @@ const recoveryFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn
   [12202,{length:42,endCode:44,endTurn:0}],[12227,{length:42,endCode:45,endTurn:0}],
   [12520,{length:30,endCode:46,endTurn:0}],[12521,{length:30,endCode:47,endTurn:0}],
   [12220,{length:30,endCode:2,endTurn:-110}],[12245,{length:24,endCode:2,endTurn:0}],
+  // UNVERIFIED: ROLLAWAY-153-SPEC RA-D8.
+  [12141,{length:44,endCode:20,endTurn:0}],[12142,{length:44,endCode:20,endTurn:0}],
 ]);
 // UNVERIFIED: elevated-corner-whip-packet §6 PK-D1/D2/D8/D9, baked half-frame
 // clocks for the paired climbs, corner whip start and approved block outcome.
@@ -126,6 +128,8 @@ const engineLocationCodes: ReadonlyMap<number, number> = new Map([
   [12143, 2], [12144, 2],
   // UNVERIFIED: rope-throw-roll-in-packet RT-D3. Receiver lands on the destination surface.
   [11996, 2], [11998, 1],
+  // UNVERIFIED: ROLLAWAY-153-SPEC RA-D8.
+  [12141, 2], [12142, 2],
 ]);
 type MatFallback={length:number;endCode:number;endTurn?:number};
 // UNVERIFIED: Package G baked half-frames (no nm-engine-animations.csv row)

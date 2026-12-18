@@ -15,11 +15,17 @@ export interface MatRollPlan {
   readonly id: string;
   readonly posture: "faceUp" | "faceDown" | "sitting" | "allFours";
   readonly side: -1 | 1;
-  readonly kind: "full" | "half";
+  readonly kind: "full" | "half" | "rollOut";
   readonly phases: RecoverySequence;
   readonly travel: Readonly<Vec2>;
   readonly lead: number;
 }
+
+// VPG design: ROLLAWAY-153-SPEC RA-D8. Pelvis depth from the obstructing rope plane and signed offset toward the stepped corner (cm).
+export const MAT_ROLL_OUT_BANDS = Object.freeze({
+  faceDown: Object.freeze({ depthMin: 60, depthMax: 80, alongMin: -160, alongMax: 140 }),
+  faceUp: Object.freeze({ depthMin: 100, depthMax: 110, alongMin: -180, alongMax: 120 }),
+});
 
 function phase(file: number, rootMotion: boolean, options: Omit<RecoveryPlayback, "file" | "loop" | "rootMotion"> = {}): RecoveryPlayback {
   return Object.freeze({ file, loop: false, rootMotion, ...options });
@@ -33,11 +39,22 @@ const cycleNegative = phase(12140, false, { travel: MAT_ROLL_TRAVEL_12140 });
 const ungather = phase(12136, false, { reverse: true, rebase: true });
 const turnedUngather = Object.freeze({ ...ungather, turn: 180 });
 const getUp = [phase(12158, true, { rebase: true }), phase(12157, true)] as const;
+const floorGetUp = [phase(12153, true, { turn: 180, rebase: true }), phase(12157, true)] as const;
+const rollOutPositive = phase(12141, true, { rebase: true });
+const rollOutNegative = phase(12142, true, { rebase: true });
+const turnedRollOutPositive = phase(12141, true, { turn: 180, rebase: true });
+const turnedRollOutNegative = phase(12142, true, { turn: 180, rebase: true });
 
 function plan(id: string, posture: "faceUp" | "faceDown", side: -1 | 1, kind: "full" | "half",
   x: number, z: number, lead: number, [first, ...rest]: RecoverySequence): MatRollPlan {
   const phases: RecoverySequence = Object.freeze([first, ...rest, ...getUp]);
   return Object.freeze({ id, posture, side, kind, phases, travel: Object.freeze({ x, z }), lead });
+}
+
+function rollOutPlan(id: string, posture: "faceUp" | "faceDown", side: -1 | 1,
+  x: number, lead: number, [first, ...rest]: RecoverySequence): MatRollPlan {
+  const phases: RecoverySequence = Object.freeze([first, ...rest, ...floorGetUp]);
+  return Object.freeze({ id, posture, side, kind: "rollOut", phases, travel: Object.freeze({ x, z: 0 }), lead });
 }
 
 function bridgedPlan(id: string, posture: "sitting" | "allFours", base: MatRollPlan, bridge: RecoveryPlayback, z: number): MatRollPlan {
@@ -66,4 +83,13 @@ export const MAT_ROLL_PLANS = Object.freeze([
   bridgedPlan("S0L", "sitting", l0, sittingBridge, -13),
   bridgedPlan("F1", "allFours", d1, allFoursBridge, 10),
   bridgedPlan("F1L", "allFours", d1l, allFoursBridge, 10),
+]);
+
+// VPG design: ROLLAWAY-153-SPEC RA-D8. Stage B ring-to-floor roll-outs (15 + 44 + 33 + 10 = 102 updates).
+// Face-up entries turn 180 into 12141/12142 so clip +X (-188) continues 12135 (-49) and clip -X (+196) continues 12137 (+51).
+export const MAT_ROLL_OUT_PLANS = Object.freeze([
+  rollOutPlan("Rout", "faceUp", -1, -237, 72, [rightEntry, turnedRollOutPositive]),
+  rollOutPlan("Lout", "faceUp", 1, 247, 72, [leftEntry, turnedRollOutNegative]),
+  rollOutPlan("Dout", "faceDown", 1, 188, 72, [gather, rollOutPositive]),
+  rollOutPlan("DoutL", "faceDown", -1, -196, 72, [gather, rollOutNegative]),
 ]);

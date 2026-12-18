@@ -279,6 +279,29 @@ describe("get-up eligibility, playback and missing choices",()=>{
     }
   });
 
+  it("tracks ignoreWallId only during phases that bypass an obstructing rope wall and clears on exit", () => {
+    const library: ClipLibrary = { get: file => ({ ...clips.get(file), ...(file === 12153 ? { locationCode: 2 } : { endCode: 1 }) }) };
+    const s = setup({ health: 255, spirit: 100, special: true }, library);
+    s.next(153);
+    s.sequence([
+      { ...play(12153), ignoreWallId: 3 },
+      play(12157),
+    ]);
+    s.match.setState(s.w, 49);
+    expect(s.recovery.ignoredWallId(s.w)).toBeNull();
+    s.match.update();
+    expect(s.w.state).toBe(153);
+    expect(s.recovery.ignoredWallId(s.w)).toBe(3);
+    s.ticks(32);
+    expect(s.recovery.ignoredWallId(s.w)).toBe(3);
+    s.match.update();
+    expect([s.w.state, s.w.step, s.w.body!.loc.bits]).toEqual([153, 1, LOCATION.FLOOR]);
+    expect(s.recovery.ignoredWallId(s.w)).toBeNull();
+    s.ticks(10);
+    expect(s.w.state).toBe(48);
+    expect(s.recovery.ignoredWallId(s.w)).toBeNull();
+  });
+
   it("keeps the existing pose when an animation selector is missing",()=>{
     const s=setup();const prior=s.w.body!.animation!;prior.elapsed=6;s.stunReady(false);
     s.timers.startStun(s.w,{type:2});s.match.setState(s.w,51);s.ticks(3);

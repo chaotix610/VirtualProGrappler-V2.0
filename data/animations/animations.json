@@ -304,7 +304,7 @@
     "shared/running/rope-rebounds": 6,
     "shared/running/running": 20,
     "shared/running/running-grapple": 1,
-    "unidentified/unnamed": 74,
+    "unidentified/unnamed": 76,
     "unidentified/named-by-similarity": 5,
     "shared/standing/stances": 37,
     "shared/standing/turning": 2,
@@ -172700,6 +172700,40 @@
       "samples": 17,
       "duration_seconds": 0.5333,
       "shared_by_all_wrestlers": true
+    },
+    {
+      "id": "unnamed-12141",
+      "path": "unidentified/unnamed/unnamed-12141.glb",
+      "filename": "unnamed-12141.glb",
+      "name": "Rolling out under the ropes (+X, unnamed 12141)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": null,
+      "keyframes": 23,
+      "played_half_frames": 44,
+      "samples": 45,
+      "duration_seconds": 1.4667,
+      "shared_by_all_wrestlers": true,
+      "notes": [
+        "UNVERIFIED: ROLLAWAY-153-SPEC RA-D8. Stage B roll-out under the ropes onto the floor (+X travel, 0.94 m drop, lands face up); no engine or move timing row."
+      ]
+    },
+    {
+      "id": "unnamed-12142",
+      "path": "unidentified/unnamed/unnamed-12142.glb",
+      "filename": "unnamed-12142.glb",
+      "name": "Rolling out under the ropes (-X, unnamed 12142)",
+      "group": "shared",
+      "directory": "unidentified/unnamed",
+      "role": null,
+      "keyframes": 23,
+      "played_half_frames": 44,
+      "samples": 45,
+      "duration_seconds": 1.4667,
+      "shared_by_all_wrestlers": true,
+      "notes": [
+        "UNVERIFIED: ROLLAWAY-153-SPEC RA-D8. Stage B roll-out under the ropes onto the floor (-X travel, 0.93 m drop, lands face up); no engine or move timing row."
+      ]
     },
     {
       "id": "unnamed-12205",

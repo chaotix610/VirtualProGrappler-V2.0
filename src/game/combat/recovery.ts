@@ -28,6 +28,8 @@ export interface RecoveryPlayback {
   readonly rebase?: boolean;
   readonly travel?: readonly number[];
   readonly reverse?: boolean;
+  /** VPG design: ROLLAWAY-153-SPEC RA-D8. Single obstructing rope wall bypassed during ring-to-floor roll-out. */
+  readonly ignoreWallId?: number;
 }
 
 export type RecoverySequence = readonly [RecoveryPlayback, ...RecoveryPlayback[]];
@@ -128,6 +130,8 @@ export class Recovery {
   }
 
   pending(w: Wrestler): RecoveryGap | null { return this.active.get(w)?.gap ?? null; }
+
+  ignoredWallId(w: Wrestler): number | null { return this.active.get(w)?.playback?.ignoreWallId ?? null; }
 
   syntheticLyingFallback(w: Wrestler) { return this.syntheticFallback.get(w) ?? null; }
 

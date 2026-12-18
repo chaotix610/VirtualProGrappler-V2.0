@@ -86,9 +86,9 @@ it("uses the same 90 leaves and clip selection as the preview with separate muta
   })), 42n);
   expect(four.match.wrestlers.map(w => w.profile)).toEqual(referenceRows.map(row => row.profile));
   expect(fixture.startupClipFiles).toEqual(strikeClipFiles(rows.map(row => row.moveset), combatCatalog));
-  // GS-D11 (+12 shared, +6 Austin) + PS-D15 (+64 pick-up, +2 step-over/hurdle = +66 shared).
-  expect(fixture.startupClipFiles).toHaveLength(512);
-  expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(579);
+  // GS-D11 (+12 shared, +6 Austin) + PS-D15 (+64 pick-up, +2 step-over/hurdle = +66 shared) + RA-D8 (+2 roll-out).
+  expect(fixture.startupClipFiles).toHaveLength(514);
+  expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(581);
   expect(first.director).toBeNull();
   expect(four.director).toBeNull();
 });

@@ -220,6 +220,8 @@ export class StrikePreview {
       missingPosition:(w,gap)=>this.stop(w,`Missing ${gap}`),
       // VPG design: GROUND-STRIKES-SPEC GS-D9.
       pushExempt:(w,other)=>this.combat?.groundStrikes.pushExempt(w,other) ?? false,
+      // VPG design: ROLLAWAY-153-SPEC RA-D8.
+      ignoredWall:w=>this.recovery?.ignoredWallId(w) ?? null,
     });
     this.taunts=new Taunts({
       states:this.motion.states,clips,catalog:combatCatalog,
