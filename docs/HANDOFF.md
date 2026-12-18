@@ -541,6 +541,12 @@ animation evidence.
    `56/57` (64-file tree + `shared_pick_up_pair` schema allow-list) & step-over
    `158` (`11979`) / running hurdle `159` (`11980` → `3`) (`8af3b529`, merged
    `48c730d5` on `chaotix610/item3-batch4-integration`).
+   **Chained counters and turnbuckle research (`2026-12-17`).**
+   The [headless Blender packet](animations/chained-counters-tb-packet.md) and
+   [CT-D1–CT-D9 spec](combat/CHAINED-COUNTERS-TB-SPEC.md) are ready for decision
+   review. They cover `91/92`, the existing `93–96` chain behavior through
+   `85/86`, and perched `136/137`. The proposed Singles closure of
+   `102/103` and Item-2 cage deferral of `208/209` also await approval.
    Continue with optional `RA-D8` Stage B rope roll-out / `RA-D13`, `ARENA-D7`
    far-barricade / announce-table follow-up, Royal Rumble asset gaps
    (`multi-stage-alignment-packet.md` §5: aisle walls / walkway), in-play
