@@ -1042,3 +1042,198 @@ test("real P1 C-Down steps over a lying opponent and a run hurdles one", async (
   expect((await snapshots(page))?.diagnostic).toBeNull();
   checkErrors();
 });
+
+async function enableP2Cpu(page: Page, difficulty: "Easy" | "Normal" | "Hard") {
+  await start(page);
+  await button(page, /^Opponent Control/).click();
+  await button(page, "CPU").click();
+  await button(page, /^CPU difficulty/).click();
+  await button(page, difficulty).click();
+  await button(page, "Back").click();
+  await start(page);
+  await expect(page.getByText(`P2 · CPU · ${difficulty}`)).toBeVisible();
+}
+
+async function takeDeterministicFrameControl(page: Page) {
+  await root(page).evaluate(element => {
+    const { session } = (element as MatchElement).__vueParentComponent.setupState;
+    const frame = session.frame.bind(session);
+    let time = performance.now();
+    session.frame = () => {};
+    Object.assign(window, { advanceMatch: (ticks: number) => frame(time += ticks * (1000 / 30)) });
+  });
+}
+
+async function stepSettled(page: Page) {
+  await advance(page, 1);
+  if ((await snapshots(page))?.blockReason === "Loading selected animation") {
+    await expect.poll(async () => {
+      await advance(page);
+      return (await snapshots(page))?.blockReason;
+    }).toBeNull();
+  }
+}
+
+test("Match Dev P2 CPU executes ground strike 97, pick-up 56/57, or expanded ground opener 236 with zero gaps (CPU-D1..D5)", async ({ page }) => {
+  const checkErrors = watchErrors(page);
+  await launch(page);
+  await takeDeterministicFrameControl(page);
+  await advance(page);
+  await advance(page, 16);
+  await enableP2Cpu(page, "Hard");
+
+  await root(page).evaluate(element => {
+    const { match, runtime } = (element as MatchElement).__vueParentComponent.setupState.session.run;
+    const [p1, p2] = match.wrestlers;
+    p1.body!.yaw = 0;
+    p1.setEndPosture(46);
+    match.setState(p1, 49);
+    runtime.timers.extendGetUp(p1, 300);
+    p1.body!.rebasePelvis({ x: 0, z: 0 });
+    p2.posture = Object.freeze({ lying: false, faceDown: false, sitting: false });
+    if (p2.state !== 1) match.setState(p2, 1);
+    p2.body!.yaw = -90;
+    p2.body!.rebasePelvis({ x: 85, z: 0 });
+    for (const w of [p1, p2]) {
+      w.body!.previousPosition = { ...w.body!.position };
+      w.body!.previousYaw = w.body!.yaw;
+      w.body!.commitPose(true);
+    }
+  });
+
+  let sawBatch34Offense = false;
+  for (let u = 0; u < 120; u++) {
+    await stepSettled(page);
+    const snap = (await snapshots(page))!;
+    expect(snap.diagnostic).toBeNull();
+    const p2 = snap.gameplay!.participants[1].state;
+    if (p2.leaf === 97 || p2.leaf === 56 || p2.leaf === 70 || (p2.leaf === 85 && p2.clip === 15909)) {
+      sawBatch34Offense = true;
+      break;
+    }
+  }
+  expect(sawBatch34Offense).toBe(true);
+  expect((await snapshots(page))?.blockReason).toBeNull();
+  expect((await snapshots(page))?.diagnostic).toBeNull();
+  checkErrors();
+});
+
+test("Match Dev P2 CPU reverses a P1 ground grapple in 71 on demand and rises via 12157 (CPU-D4)", async ({ page }) => {
+  const checkErrors = watchErrors(page);
+  await launch(page);
+  await takeDeterministicFrameControl(page);
+  await advance(page);
+  await advance(page, 16);
+  await enableP2Cpu(page, "Hard");
+
+  let sawReversalClip = false;
+  let sawRise12157 = false;
+  for (let attempt = 0; attempt < 12 && !sawRise12157; attempt++) {
+    await root(page).evaluate(element => {
+      const { match, runtime } = (element as MatchElement).__vueParentComponent.setupState.session.run;
+      const [p1, p2] = match.wrestlers;
+      if (p1.engagement) match.release(p1.engagement, 1, 49);
+      runtime.spirit.set(p2, { spirit: 100 });
+      p2.body!.yaw = 0;
+      p2.setEndPosture(46);
+      match.setState(p2, 49);
+      runtime.timers.extendGetUp(p2, 300);
+      p2.body!.rebasePelvis({ x: 0, z: 0 });
+      p2.body!.commitPose(true);
+      const head = p2.body!.joints[4];
+      p1.posture = Object.freeze({ lying: false, faceDown: false, sitting: false });
+      match.setState(p1, 1);
+      p1.body!.yaw = 180;
+      p1.body!.rebasePelvis({ x: head.x, z: head.z + 55 });
+      for (const w of [p1, p2]) {
+        w.body!.previousPosition = { ...w.body!.position };
+        w.body!.previousYaw = w.body!.yaw;
+        w.body!.commitPose(true);
+      }
+    });
+    await stepSettled(page);
+    await page.keyboard.down("KeyK");
+    await stepSettled(page);
+    await page.keyboard.up("KeyK");
+
+    let reversedThisAttempt = false;
+    for (let u = 0; u < 110; u++) {
+      await stepSettled(page);
+      const snap = (await snapshots(page))!;
+      expect(snap.diagnostic).toBeNull();
+      const p2 = snap.gameplay!.participants[1].state;
+      if (p2.leaf === 85 && p2.clip === 16037) {
+        sawReversalClip = true;
+        reversedThisAttempt = true;
+      }
+      if (reversedThisAttempt && p2.leaf === 48 && p2.clip === 12157) {
+        sawRise12157 = true;
+        break;
+      }
+      if (!reversedThisAttempt && u > 20 && p2.leaf === 86) break;
+    }
+  }
+  expect(sawReversalClip).toBe(true);
+  expect(sawRise12157).toBe(true);
+  expect((await snapshots(page))?.blockReason).toBeNull();
+  expect((await snapshots(page))?.diagnostic).toBeNull();
+  checkErrors();
+});
+
+test("Match Dev P2 CPU voluntary run hurdles a perpendicular lying P1 (3 -> 159 -> 3) and can throw 98 (CPU-D3, CPU-D6)", async ({ page }) => {
+  const checkErrors = watchErrors(page);
+  await launch(page);
+  await takeDeterministicFrameControl(page);
+  await advance(page);
+  await advance(page, 16);
+  // Easy has 500‰ runningGroundStrike, so a short sequence exercises both 159 hurdle and 98 running ground strike.
+  await enableP2Cpu(page, "Easy");
+
+  let sawHurdleAndResume = false;
+  let sawRunningStrike98 = false;
+  for (let attempt = 0; attempt < 16 && (!sawHurdleAndResume || !sawRunningStrike98); attempt++) {
+    await root(page).evaluate(element => {
+      const { match, runtime } = (element as MatchElement).__vueParentComponent.setupState.session.run;
+      const [p1, p2] = match.wrestlers;
+      if (p1.engagement) match.release(p1.engagement, 49, 1);
+      p1.body!.yaw = 0;
+      p1.setEndPosture(46);
+      match.setState(p1, 49);
+      runtime.timers.extendGetUp(p1, 300);
+      p1.body!.rebasePelvis({ x: 0, z: 0 });
+      p1.body!.commitPose(true);
+      p2.posture = Object.freeze({ lying: false, faceDown: false, sitting: false });
+      match.setState(p2, 1);
+      p2.body!.yaw = 90;
+      p2.body!.rebasePelvis({ x: -140, z: 0 });
+      for (const w of [p1, p2]) {
+        w.body!.previousPosition = { ...w.body!.position };
+        w.body!.previousYaw = w.body!.yaw;
+        w.body!.commitPose(true);
+      }
+      runtime.motion.startRun(p2, match);
+    });
+
+    let saw159 = false;
+    for (let u = 0; u < 50; u++) {
+      await stepSettled(page);
+      const snap = (await snapshots(page))!;
+      expect(snap.diagnostic).toBeNull();
+      const p2 = snap.gameplay!.participants[1].state;
+      if (p2.leaf === 98) {
+        sawRunningStrike98 = true;
+        break;
+      }
+      if (p2.leaf === 159 && p2.clip === 11980) saw159 = true;
+      if (saw159 && p2.leaf === 3) {
+        sawHurdleAndResume = true;
+        break;
+      }
+    }
+  }
+  expect(sawHurdleAndResume).toBe(true);
+  expect(sawRunningStrike98).toBe(true);
+  expect((await snapshots(page))?.blockReason).toBeNull();
+  expect((await snapshots(page))?.diagnostic).toBeNull();
+  checkErrors();
+});

@@ -26,12 +26,12 @@ beforeAll(async () => {
   });
 });
 
-function setup({ geometry = ringGeometry, matRoll = true, kind = "human", code = 46 }: {
-  geometry?: RingGeometry; matRoll?: boolean; kind?: ControlHooks["kind"]; code?: number;
+function setup({ geometry = ringGeometry, matRoll = true, matRollAllowed, kind = "human", code = 46 }: {
+  geometry?: RingGeometry; matRoll?: boolean; matRollAllowed?: () => boolean; kind?: ControlHooks["kind"]; code?: number;
 } = {}) {
   const preview = new StrikePreview(clips, () => Array(19).fill(15), () => {
     throw new Error("No paired clip expected");
-  }, undefined, { matRoll }, geometry);
+  }, undefined, { matRoll, ...(matRollAllowed ? { matRollAllowed } : {}) }, geometry);
   const match = new Match({ seed: 42n, states: preview.motion.states, animation: preview.motion });
   const draw = vi.spyOn(match.rng, "draw").mockReturnValue(999);
   const pad = new VirtualPad();
@@ -439,13 +439,20 @@ describe("Stage B rope roll-out (ROLLAWAY-153-SPEC RA-D8)", () => {
   );
 
   it("keeps Stage B human-only (RA-D11) and lets MatchDirector observe LOCATION.FLOOR immediately on landing", () => {
-    // CPU inside Stage B band with D-pad held still chooses 79.
+    // CPU inside Stage B band with D-pad held still chooses 79 by default, and enters 153 when matRollAllowed opts it in (CPU-D1).
     {
       const { body, match, pad, w } = setup({ code: 47, kind: "cpu" });
       body.rebasePelvis({ x: -160, z: 0 });
       pad.setInput("left", true);
       match.update();
       expect(w.state).toBe(79);
+    }
+    {
+      const { body, match, pad, w } = setup({ code: 46, kind: "cpu", matRollAllowed: () => true });
+      body.rebasePelvis({ x: 0, z: 0 });
+      pad.setInput("left", true);
+      match.update();
+      expect(w.state).toBe(153);
     }
 
     // Directed match observes inside -> outside on the exact committed update of 12142 -> 12153.

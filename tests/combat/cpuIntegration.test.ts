@@ -24,7 +24,7 @@ import { groundGrappleBaseSlot } from "@/game/combat/matRules";
 import { STATE } from "@/game/combat/types";
 import type { Wrestler } from "@/game/combat/Wrestler";
 import {
-  buildHostCapabilityCertificate, createMatch, createRuntimePerceptionPorts, type DirectedMatchConfig, type MatchRun,
+  buildHostCapabilityCertificate, cpuOptInHooks, createMatch, createRuntimePerceptionPorts, type DirectedMatchConfig, type MatchRun,
 } from "@/ui/combat/matchBootstrap";
 import type { StrikePreviewHooks } from "@/ui/combat/strikePreview";
 import { createController, loadFixture } from "./matchDevHarness";
@@ -48,6 +48,8 @@ interface CpuRigOptions {
   readonly hooks?: StrikePreviewHooks;
   readonly humanScript?: (slot: number, wrestler: Wrestler, run: MatchRun) => PadSnapshot;
   readonly submissionCrawlSupported?: boolean;
+  readonly groundStrikeSupported?: boolean;
+  readonly groundReversalSupported?: boolean;
   readonly certificateOverrides?: Partial<Record<number, CapabilityCertificate>>;
   readonly neutralOnFirstTurn?: boolean;
 }
@@ -113,7 +115,10 @@ function createCpuMatchRig(options: CpuRigOptions) {
     prepared,
     participants,
     options.seed,
-    options.hooks,
+    {
+      ...cpuOptInHooks(w => certificates?.[w.index]),
+      ...options.hooks,
+    },
     options.director === null ? undefined : { director: options.director ?? {} },
   );
 
@@ -130,6 +135,10 @@ function createCpuMatchRig(options: CpuRigOptions) {
       pinSupported: directed || run.runtime.sandboxRefereeCount !== null,
       pinHoldReleaseSupported: directed,
       submissionCrawlSupported: options.submissionCrawlSupported ?? true,
+      ...(options.groundStrikeSupported !== undefined ? { groundStrikeSupported: options.groundStrikeSupported } : {}),
+      ...(options.groundReversalSupported !== undefined ? { groundReversalSupported: options.groundReversalSupported } : {}),
+      ...(options.hooks?.pickUp !== undefined ? { pickUpSupported: options.hooks.pickUp } : {}),
+      ...(options.hooks?.stepOver !== undefined ? { stepOverSupported: options.hooks.stepOver } : {}),
     });
   });
 
@@ -379,7 +388,12 @@ describe("M10-08 CPU Enablement Gate", () => {
     expect(directedCert.defense.guard).toBe(true);
     expect(directedCert.defense.grappleBlock).toBe(true);
     expect(directedCert.defense.dazedRoll).toBe(false);
-    expect(directedCert.defense.groundRoll).toBe(false);
+    expect(directedCert.defense.groundRoll).toBe(true);
+    expect(directedCert.groundStrike).toBe(true);
+    expect(directedCert.pickUp).toBe(true);
+    expect(directedCert.runHurdle).toBe(true);
+    expect(directedCert.stepOver).toBe(false);
+    expect(directedCert.matRoll).toBe(false);
     expect(directedCert.mash).toEqual({
       stun: true, pin: true, pinHold: true, submissionNoCrawl: true, submissionCrawlSupported: true,
     });
@@ -390,11 +404,19 @@ describe("M10-08 CPU Enablement Gate", () => {
     for (const certificate of [directedCert, sandboxCert]) {
       expect(certificate.lockupPicks.every(pick => !(pick.button & BUTTON.C_LEFT))).toBe(true);
     }
-    // Head Pound (face up, head -> slot 236 on Austin has unreviewed hold continuation) must NEVER be certified!
-    for (const opener of directedCert.groundOpeners) {
-      const attack = availableAttack(austin.moveset, opener.slot, combatCatalog)!;
-      expect(attack.record.name).not.toMatch(/Head Pound/i);
-    }
+    // CPU-D4: Austin certifies all 8 reviewed ground openers (including Head Pound slot 236),
+    // while Bradshaw's Eye Gouge (236, hypothesis continuation 15902) stays excluded.
+    expect(directedCert.groundOpeners).toHaveLength(8);
+    expect(directedCert.groundOpeners.some(opener => opener.slot === 236)).toBe(true);
+    const bradshaw = combatCatalog.wrestlers.find(w => w.profile.id === "bradshaw")!;
+    const bradshawCert = buildHostCapabilityCertificate(bradshaw, [austin], {
+      clips: loaded.prepared.clips,
+      directed: true,
+      pinSupported: true,
+      pinHoldReleaseSupported: true,
+      submissionCrawlSupported: true,
+    });
+    expect(bradshawCert.groundOpeners.some(opener => opener.slot === 236)).toBe(false);
   });
 
   it("passes 3600-update CPU-vs-CPU singles across all 5 seeds, all 3 presets, and Easy vs Hard in both index assignments with identical replays", async () => {
@@ -875,15 +897,21 @@ describe("M10-08 CPU Enablement Gate", () => {
         expect(sawGround).toBe(true);
         expect(sawMove).toBe(true);
 
-        // Rollover (54/55) when face-up head has no certified ground opener (Head Pound rejected!).
+        // Rollover (54/55) when face-up head has no certified ground opener, groundStrike, or pickUp.
         const rollRig = createCpuMatchRig({
           seed: 42n,
           writers: [{ kind: "cpu", difficulty: "hard" }, { kind: "idle" }],
         });
+        (rollRig.certificates as CapabilityCertificate[])[0] = Object.freeze({
+          ...rollRig.certificates[0],
+          groundOpeners: Object.freeze([]),
+          groundStrike: false,
+          pickUp: false,
+        });
         const [rcpu, rfoe] = rollRig.run.match.wrestlers;
         rollRig.run.runtime.condition.set(rfoe, { health: 40, lastDamage: 40 });
         Object.assign(rfoe.body!.position, { x: 30, y: MAT_HEIGHT, z: 0 });
-        rfoe.setEndPosture(46); // lying face up -> Head Pound rejected -> CPU rolls over!
+        rfoe.setEndPosture(46); // lying face up -> no ground opener / strike / pickUp -> CPU rolls over!
         rollRig.run.match.setState(rfoe, STATE.LYING);
         rollRig.run.runtime.timers.extendGetUp(rfoe, 120);
         const rHead = rfoe.body!.joints[4];
@@ -1110,7 +1138,15 @@ describe("M10-08 CPU Enablement Gate", () => {
         visible: { actionId: 1, phase: "stance" as const, approaching: false, running: null, key: "1:stance" },
       });
 
-      // 1. Unreviewed ground opener (face up at head -> Head Pound slot 236).
+      // 1. Unreviewed ground opener (Bradshaw face up at head -> Eye Gouge slot 236 has hypothesis continuation 15902).
+      const bradshaw = combatCatalog.wrestlers.find(w => w.profile.id === "bradshaw")!;
+      const bradshawCert = buildHostCapabilityCertificate(bradshaw, [loaded.fixture.participants[1]], {
+        clips: loaded.prepared.clips,
+        directed: true,
+        pinSupported: true,
+        pinHoldReleaseSupported: true,
+        submissionCrawlSupported: true,
+      });
       const faceUpFacts: PerceptionFacts = Object.freeze({
         tick: 1, selfIndex: 0, focusIndex: 1,
         self: baseSelf,
@@ -1122,11 +1158,19 @@ describe("M10-08 CPU Enablement Gate", () => {
         engagement: null, director: null,
         affordances: { contacts: [], corner: null, apron: null, committed: false },
       });
-      const groundActions = legalActions(faceUpFacts, cert);
+      const groundActions = legalActions(faceUpFacts, bradshawCert);
       expect(groundActions.some(a => a.cls === "ground")).toBe(false);
       expect(groundActions.some(a => a.cls === "rollover")).toBe(true);
 
-      // 2. Unreviewed ground reversal (state 71 setup -> no counter action emitted).
+      // 2. Uncertified ground reversal (groundReversalSupported: false -> no counter action emitted in 71 setup).
+      const noGroundRevCert = buildHostCapabilityCertificate(loaded.fixture.participants[0], [loaded.fixture.participants[1]], {
+        clips: loaded.prepared.clips,
+        directed: true,
+        pinSupported: true,
+        pinHoldReleaseSupported: true,
+        submissionCrawlSupported: true,
+        groundReversalSupported: false,
+      });
       const groundRevFacts: PerceptionFacts = Object.freeze({
         ...faceUpFacts,
         self: Object.freeze({ ...baseSelf, leaf: 71 }),
@@ -1136,7 +1180,8 @@ describe("M10-08 CPU Enablement Gate", () => {
           specialAtGrab: null, holdKind: null, noCrawl: null,
         }),
       });
-      expect(legalActions(groundRevFacts, cert)).toEqual([]);
+      expect(legalActions(groundRevFacts, noGroundRevCert)).toEqual([]);
+      expect(legalActions(groundRevFacts, cert).some(a => a.id === "counter:ground")).toBe(true);
 
       // 3. Ground drag (state 70 actor -> never emits C-Left).
       const groundActorFacts: PerceptionFacts = Object.freeze({
@@ -1203,7 +1248,7 @@ describe("M10-08 CPU Enablement Gate", () => {
         expect(legalActions(unsafeGrabFacts, uncertifiedCorner).some(a => a.cls === "grapple")).toBe(false);
       }
 
-      // 7. Equidistant face-up lying target (where only feet is certified, head=236 unreviewed) withholds ground opener.
+      // 7. Equidistant face-up lying target (where only feet is certified on Bradshaw, head=236 Eye Gouge unreviewed) withholds ground opener.
       const midpointFaceUpFacts: PerceptionFacts = Object.freeze({
         ...faceUpFacts,
         focus: Object.freeze({
@@ -1213,7 +1258,7 @@ describe("M10-08 CPU Enablement Gate", () => {
           feet: { x: 28, y: 100, z: 40 },
         }),
       });
-      expect(legalActions(midpointFaceUpFacts, cert).some(a => a.cls === "ground")).toBe(false);
+      expect(legalActions(midpointFaceUpFacts, bradshawCert).some(a => a.cls === "ground")).toBe(false);
     });
   });
 
@@ -1603,33 +1648,229 @@ describe("Real-clip groundDrag (MATREC-D1–D5) and MATREC-D7 submissionCrawl in
   }, 30_000);
 });
 
-describe("GROUND-STRIKES-SPEC GS-D12 CPU parity", () => {
+describe("CPU-BATCH34-OPTIN-SPEC — Directed Batch 3 & Batch 4 CPU Opt-In & Negative Gates (CPU-D1..CPU-D7)", () => {
   it.each([
     ["face up", 20], ["face down", 21], ["sitting", 44], ["all fours", 45],
-  ] as const)("a hard CPU 90 cm from and facing an idle wrestler lying %s never enters 97 / 98 in 240 updates", async (_label, code) => {
+  ] as const)("hard CPU executes standing ground strike 97 on %s posture with zero gaps (CPU-D3)", async (_label, code) => {
     const rig = createCpuMatchRig({ seed: 42n, writers: [{ kind: "cpu", difficulty: "hard" }, { kind: "idle" }] });
+    const [cpu, foe] = rig.run.match.wrestlers;
+    (rig.certificates as CapabilityCertificate[])[0] = Object.freeze({
+      ...rig.certificates[0], groundOpeners: Object.freeze([]), pickUp: false, rollover: false,
+    });
+    Object.assign(foe.body!.position, { x: 0, y: MAT_HEIGHT, z: 0 });
+    foe.setEndPosture(code);
+    rig.run.match.setState(foe, STATE.LYING);
+    rig.run.runtime.timers.extendGetUp(foe, 300);
+    Object.assign(cpu.body!.position, { x: foe.body!.pelvis.x + 85, y: MAT_HEIGHT, z: foe.body!.pelvis.z });
+    cpu.body!.yaw = -90;
+    cpu.body!.commitPose(true);
+    foe.body!.commitPose(true);
+    let saw97 = false, saw99 = false;
+    for (let u = 0; u < 120; u++) {
+      await rig.stepOne();
+      if (cpu.state === STATE.GROUND_STRIKE) saw97 = true;
+      if (foe.state === 99) saw99 = true;
+      expect(rig.run.runtime.namedGap()).toBeNull();
+      if (saw97 && saw99) break;
+    }
+    expect(saw97 && saw99).toBe(true);
+  }, 60_000);
+
+  it("keeps CPU out of 97/98 when groundStrikeSupported is false (CPU-D1 two-lock negative gate)", async () => {
+    const rig = createCpuMatchRig({
+      seed: 42n,
+      writers: [{ kind: "cpu", difficulty: "hard" }, { kind: "idle" }],
+      groundStrikeSupported: false,
+    });
     const { match, runtime } = rig.run;
     const [cpu, foe] = match.wrestlers;
     Object.assign(foe.body!.position, { x: 0, y: MAT_HEIGHT, z: 0 });
-    foe.setEndPosture(code);
+    foe.setEndPosture(20);
     match.setState(foe, STATE.LYING);
     runtime.timers.extendGetUp(foe, 300);
-    const pelvis = foe.body!.pelvis;
-    Object.assign(cpu.body!.position, { x: pelvis.x + 90, y: MAT_HEIGHT, z: pelvis.z });
+    Object.assign(cpu.body!.position, { x: foe.body!.pelvis.x + 90, y: MAT_HEIGHT, z: foe.body!.pelvis.z });
     cpu.body!.yaw = -90;
     cpu.body!.commitPose(true);
     foe.body!.commitPose(true);
     const ground = runtime.combat.groundStrikes;
     const chooser = { standing: vi.spyOn(ground, "standing"), running: vi.spyOn(ground, "running") };
     const leaves = new Set<number>();
-    for (let u = 0; u < 240; u++) {
+    for (let u = 0; u < 120; u++) {
       await rig.stepOne();
       leaves.add(cpu.state);
       expect(runtime.namedGap()).toBeNull();
     }
     expect(leaves.has(STATE.GROUND_STRIKE)).toBe(false);
     expect(leaves.has(STATE.RUNNING_GROUND_STRIKE)).toBe(false);
-    // Packet §9: cpu/actions.ts never offers B at a lying focus, so the CPU never reaches the chooser (its gate is the second lock).
     for (const spy of [chooser.standing, chooser.running]) expect(spy.mock.calls.filter(([w]) => w === cpu)).toEqual([]);
   }, 60_000);
+
+  it("executes running ground strike 98, voluntary run hurdle 159 -> 3, pick-up 56/57 full & half, expanded 236 Head Pound, and 71 ground reversal + rope wall fallback (CPU-D3..D6)", async () => {
+    // 1. Running ground strike 98
+    let saw98 = false;
+    for (const seed of [1n, 2n, 42n] as const) {
+      if (saw98) break;
+      const rig = createCpuMatchRig({ seed, director: null, writers: [{ kind: "cpu", difficulty: "hard" }, { kind: "idle" }] });
+      const [cpu, foe] = rig.run.match.wrestlers;
+      Object.assign(foe.body!.position, { x: 80, y: MAT_HEIGHT, z: 0 });
+      foe.setEndPosture(46);
+      rig.run.match.setState(foe, STATE.LYING);
+      rig.run.runtime.timers.extendGetUp(foe, 300);
+      Object.assign(cpu.body!.position, { x: -120, y: MAT_HEIGHT, z: 0 });
+      cpu.body!.yaw = 90;
+      cpu.body!.commitPose(true);
+      foe.body!.commitPose(true);
+      rig.run.runtime.motion.startRun(cpu, rig.run.match);
+      for (let u = 0; u < 40; u++) {
+        await rig.stepOne();
+        if (cpu.state === STATE.RUNNING_GROUND_STRIKE) { saw98 = true; break; }
+        expect(rig.run.runtime.namedGap()).toBeNull();
+      }
+    }
+    expect(saw98).toBe(true);
+
+    // 2. Voluntary run hurdle 159 -> 3
+    let saw159 = false, resumed3 = false;
+    {
+      const rig = createCpuMatchRig({
+        seed: 42n, director: null, writers: [{ kind: "cpu", difficulty: "hard" }, { kind: "idle" }],
+        hooks: { stepOver: true }, groundStrikeSupported: false,
+      });
+      const [cpu, foe] = rig.run.match.wrestlers;
+      Object.assign(foe.body!.position, { x: 0, y: MAT_HEIGHT, z: 0 });
+      foe.body!.yaw = 0;
+      foe.setEndPosture(46);
+      rig.run.match.setState(foe, STATE.LYING);
+      rig.run.runtime.timers.extendGetUp(foe, 300);
+      foe.body!.commitPose(true);
+      Object.assign(cpu.body!.position, { x: foe.body!.pelvis.x - 140, y: MAT_HEIGHT, z: foe.body!.pelvis.z });
+      cpu.body!.yaw = 90;
+      cpu.body!.commitPose(true);
+      rig.run.runtime.motion.startRun(cpu, rig.run.match);
+      for (let u = 0; u < 60; u++) {
+        await rig.stepOne();
+        if (cpu.state === STATE.RUN_HURDLE) saw159 = true;
+        if (saw159 && cpu.state === STATE.RUNNING) { resumed3 = true; break; }
+        expect(rig.run.runtime.namedGap()).toBeNull();
+      }
+    }
+    expect(saw159 && resumed3).toBe(true);
+
+    // 3. Pick-Up 56/57 (full & half)
+    let sawFull = false, sawHalf = false;
+    for (const seed of [0n, 1n, 2n, 3n, 4n, 5n, 42n, 99n, 100n, 200n] as const) {
+      if (sawFull && sawHalf) break;
+      const rig = createCpuMatchRig({ seed, writers: [{ kind: "cpu", difficulty: "hard" }, { kind: "idle" }] });
+      const [cpu, foe] = rig.run.match.wrestlers;
+      const cert = rig.certificates[0];
+      (rig.certificates as CapabilityCertificate[])[0] = Object.freeze({
+        ...cert, groundOpeners: Object.freeze(cert.groundOpeners.filter(g => g.sitting)), groundStrike: false, rollover: false,
+      });
+      Object.assign(foe.body!.position, { x: 0, y: MAT_HEIGHT, z: 0 });
+      foe.body!.yaw = 0;
+      foe.setEndPosture(46);
+      rig.run.match.setState(foe, STATE.LYING);
+      rig.run.runtime.timers.extendGetUp(foe, 300);
+      Object.assign(cpu.body!.position, { x: 75, y: MAT_HEIGHT, z: 0 });
+      cpu.body!.yaw = -90;
+      cpu.body!.commitPose(true);
+      foe.body!.commitPose(true);
+      for (let u = 0; u < 120; u++) {
+        await rig.stepOne();
+        const ph = rig.run.runtime.pickUp.phase(cpu);
+        if (ph === "pull") sawFull = true;
+        if (ph === "half") sawHalf = true;
+        expect(rig.run.runtime.namedGap()).toBeNull();
+        if (ph === "pull" || ph === "half") break;
+      }
+    }
+    expect(sawFull && sawHalf).toBe(true);
+
+    // 4. Expanded ground opener 236 (Head Pound 15909/15910 -> 15911/15912)
+    {
+      const rig = createCpuMatchRig({ seed: 42n, writers: [{ kind: "cpu", difficulty: "hard" }, { kind: "idle" }] });
+      const [cpu, foe] = rig.run.match.wrestlers;
+      (rig.certificates as CapabilityCertificate[])[0] = Object.freeze({
+        ...rig.certificates[0], groundStrike: false, pickUp: false, rollover: false,
+      });
+      Object.assign(foe.body!.position, { x: 0, y: MAT_HEIGHT, z: 0 });
+      foe.body!.yaw = 0;
+      foe.setEndPosture(46);
+      rig.run.match.setState(foe, STATE.LYING);
+      rig.run.runtime.timers.extendGetUp(foe, 300);
+      const head = foe.body!.joints[4];
+      Object.assign(cpu.body!.position, { x: head.x, y: MAT_HEIGHT, z: head.z + 55 });
+      cpu.body!.yaw = 180;
+      cpu.body!.commitPose(true);
+      foe.body!.commitPose(true);
+      let sawOpener = false, sawHold = false;
+      for (let u = 0; u < 180; u++) {
+        await rig.stepOne();
+        const f = cpu.body!.animation?.clip.file;
+        if (f === 15909) sawOpener = true;
+        if (f === 15911) { sawHold = true; break; }
+        expect(rig.run.runtime.namedGap()).toBeNull();
+      }
+      expect(sawOpener && sawHold).toBe(true);
+    }
+
+    // 5. Directed 71 CPU ground reversal at center (16037 -> 12157 rise) + rope-side §11 Q3 fallback to opener
+    let centerReversal = false, centerRose = false;
+    for (const seed of [1n, 2n, 3n, 4n, 5n, 42n] as const) {
+      if (centerReversal && centerRose) break;
+      const rig = createCpuMatchRig({ seed, writers: [{ kind: "idle" }, { kind: "cpu", difficulty: "hard" }] });
+      const [actor, def] = rig.run.match.wrestlers;
+      rig.run.runtime.spirit.set(def, { spirit: 100 });
+      Object.assign(def.body!.position, { x: 0, y: MAT_HEIGHT, z: 0 });
+      def.body!.yaw = 0;
+      def.setEndPosture(46);
+      rig.run.match.setState(def, STATE.LYING);
+      rig.run.runtime.timers.extendGetUp(def, 300);
+      const head = def.body!.joints[4];
+      Object.assign(actor.body!.position, { x: head.x, y: MAT_HEIGHT, z: head.z + 55 });
+      actor.body!.yaw = 180;
+      actor.body!.commitPose(true);
+      def.body!.commitPose(true);
+      expect(rig.run.runtime.mat.requestGroundGrapple(actor, def, rig.run.match)).toBe(true);
+      for (let u = 0; u < 120; u++) {
+        await rig.stepOne();
+        expect(rig.run.runtime.namedGap()).toBeNull();
+        if (def.state === STATE.MOVE_ACTOR && def.body!.animation?.clip.file === 16037) centerReversal = true;
+        if (centerReversal && def.state === STATE.BACK_TO_STANCE && def.body!.animation?.clip.file === 12157) {
+          centerRose = true;
+          break;
+        }
+      }
+    }
+    expect(centerReversal && centerRose).toBe(true);
+
+    let ropeFallback = false;
+    for (const seed of [1n, 2n, 3n, 4n, 5n, 42n] as const) {
+      if (ropeFallback) break;
+      const rig = createCpuMatchRig({ seed, writers: [{ kind: "idle" }, { kind: "cpu", difficulty: "hard" }] });
+      const [actor, def] = rig.run.match.wrestlers;
+      rig.run.runtime.spirit.set(def, { spirit: 100 });
+      Object.assign(def.body!.position, { x: 0, y: MAT_HEIGHT, z: 155 });
+      def.body!.yaw = 180;
+      def.setEndPosture(46);
+      rig.run.match.setState(def, STATE.LYING);
+      rig.run.runtime.timers.extendGetUp(def, 300);
+      Object.assign(actor.body!.position, { x: 0, y: MAT_HEIGHT, z: 210 });
+      actor.body!.yaw = 180;
+      actor.body!.commitPose(true);
+      def.body!.commitPose(true);
+      expect(rig.run.runtime.mat.requestGroundGrapple(actor, def, rig.run.match)).toBe(true);
+      let sawWonRoll = false;
+      for (let u = 0; u < 60; u++) {
+        await rig.stepOne();
+        expect(rig.run.runtime.namedGap()).toBeNull();
+        if (def.engagement?.reversal.reversed) sawWonRoll = true;
+        if (sawWonRoll && actor.state === STATE.MOVE_ACTOR && def.state === STATE.MOVE_RECEIVER) {
+          ropeFallback = true;
+          break;
+        }
+      }
+    }
+    expect(ropeFallback).toBe(true);
+  }, 120_000);
 });

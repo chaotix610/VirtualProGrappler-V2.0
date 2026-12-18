@@ -87,6 +87,11 @@ interface HarnessOptions {
   readonly submissionAllowed?: (actor: Wrestler, receiver: Wrestler, match: Match) => boolean;
   readonly directedRelease?: boolean;
   readonly customClips?: ReadonlyMap<number, AnimationClip>;
+  readonly floorWalls?: readonly {
+    readonly id: number; readonly side: number; readonly location: number; readonly collision: "fixture";
+    readonly a: Vec2; readonly b: Vec2; readonly normal: Vec2;
+    readonly yMin: number; readonly yMax: number; readonly type: number; readonly flags: number;
+  }[];
 }
 
 function createHarness(options: HarnessOptions = {}) {
@@ -247,6 +252,7 @@ function createHarness(options: HarnessOptions = {}) {
     spirit,
     condition,
     walls: ringGeometry.walls,
+    floorWalls: options.floorWalls ?? ringGeometry.ringside?.walls,
     ropeBreakEnabled: options.ropeBreakEnabled,
     pinAllowed: options.pinAllowed,
     submissionAllowed: options.submissionAllowed,
@@ -1291,6 +1297,58 @@ describe("Milestone 8 — Ground grapples (70/71), Special! steal, type-0 revers
     expect([actor.state, defender.state]).toEqual([86, 85]);
     expect(actor.engagement!.move!.move.slot).toBe(237);
     expect(roll).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to the ground opener on LOCATION.FLOOR when a ground reversal would clip a floor wall (CPU-D4)", () => {
+    const rev = availableAttack(combatCatalog.wrestlers[1].moveset, 237, combatCatalog)!;
+    const revFiles = [rev.master.actorFile, rev.master.receiverFile];
+    const movingClips = new Map<number, AnimationClip>(revFiles.map(file => [file, makeMovingClip(file, 4, 0, 80)]));
+    // Floor barricade along z = 500 with inward normal (0, -1) (blocking +z travel).
+    const floorWall = {
+      id: 901, side: 0, location: LOCATION.FLOOR, collision: "fixture" as const,
+      a: { x: -400, z: 500 }, b: { x: 400, z: 500 }, normal: { x: 0, z: -1 },
+      yMin: -50, yMax: 200, type: 8, flags: 0,
+    };
+    const runCase = (defenderZ: number) => {
+      const h = createHarness({ customClips: movingClips, floorWalls: [floorWall] });
+      const [actor, defender] = h.players;
+      actor.body!.loc.bits = LOCATION.FLOOR;
+      defender.body!.loc.bits = LOCATION.FLOOR;
+      // Actor at defenderZ + 20 is near defender's head (+45 along yaw 0) -> chooses slot 236 / reversal 237.
+      Object.assign(actor.body!.position, { x: 0, y: 0, z: defenderZ + 20 });
+      Object.assign(defender.body!.position, { x: 0, y: 0, z: defenderZ });
+      actor.body!.yaw = 0;
+      defender.body!.yaw = 0; // +z forward -> movingClip travels +80 along +z into floorWall at z=500!
+      actor.body!.commitPose(true);
+      defender.body!.commitPose(true);
+      h.match.setState(defender, 49);
+      h.timers.extendGetUp(defender, 20);
+      h.setGroundSetup({
+        actor: { file: 11737, loop: false, rootMotion: false },
+        receiver: { file: 11738, loop: true, rootMotion: false },
+      });
+      const roll = vi.spyOn(h.match.rng, "roll").mockReturnValue(true);
+      expect(h.mat.requestGroundGrapple(actor, defender, h.match)).toBe(true);
+      h.ticks(3);
+      h.pads[1].setInput("l", true);
+      h.pads[1].setInput("l", false);
+      h.ticks(1);
+      return { states: [actor.state, defender.state], slot: actor.engagement!.move!.move.slot, rolls: roll.mock.calls.length, gaps: h.missingGaps };
+    };
+
+    // Near floor wall (z=450, +80 travel hits z=500): falls back to opener with roll consumed and 0 gaps.
+    const clipped = runCase(450);
+    expect(clipped.states).toEqual([85, 86]);
+    expect(clipped.slot).toBe(236);
+    expect(clipped.rolls).toBe(1);
+    expect(clipped.gaps).toEqual([]);
+
+    // Open floor (z=250, +80 travel clears z=500): plays the reversal cleanly.
+    const open = runCase(250);
+    expect(open.states).toEqual([86, 85]);
+    expect(open.slot).toBe(237);
+    expect(open.rolls).toBe(1);
+    expect(open.gaps).toEqual([]);
   });
 
   it("runs standing C-Left rollover (54/55) when supplied and flips lying faceDown posture", () => {

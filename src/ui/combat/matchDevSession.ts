@@ -13,6 +13,7 @@ import type { Wrestler } from "@/game/combat/Wrestler";
 import type { MatchArenaOverlays, MatchPoseOverride } from "@/renderer/MatchArenaScene";
 import type { MatchCameraMode } from "@/renderer/matchArenaPresets";
 import {
+  cpuOptInHooks,
   createHostCpuWriter,
   type createMatch, type DirectedMatchConfig, type MatchRun, type PreparedMatch,
 } from "./matchBootstrap";
@@ -203,6 +204,7 @@ export class MatchDevSession {
       participants,
       fixture.seed,
       {
+        ...cpuOptInHooks(w => (w.index === 1 ? this.cpuWriter?.certificate : null)),
         onEffect: effect => {
           if (this.generation === generation) this.updateBuffer.collect(effect);
         },

@@ -100,6 +100,12 @@ export interface StrikePreviewHooks {
   readonly matRoll?: boolean; // VPG design: ROLLAWAY-153-SPEC RA-D11.
   readonly pickUp?: boolean; // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D14.
   readonly stepOver?: boolean; // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D14.
+  // VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D1. Per-wrestler opt-in gates (default human-only).
+  readonly groundStrikeAllowed?: (w: Wrestler) => boolean;
+  readonly pickUpAllowed?: (w: Wrestler) => boolean;
+  readonly stepOverAllowed?: (w: Wrestler) => boolean;
+  readonly hurdleAllowed?: (w: Wrestler) => boolean;
+  readonly matRollAllowed?: (w: Wrestler) => boolean;
   readonly groundDrag?: MatOptions["groundDrag"];
   readonly submissionCrawl?: MatOptions["submissionCrawl"];
   readonly onGap?: (gap: CombatGap) => void;
@@ -272,7 +278,8 @@ export class StrikePreview {
       },
       lyingContext:w=>this.condition.lyingContext(w),treeOfWoeStrong:w=>this.treeStrength.get(w)??null,
       selectGetUp: (w, m) => {
-        if (!hooks.matRoll || w.control.kind !== "human") return 79;
+        const allowRoll = hooks.matRollAllowed ? hooks.matRollAllowed(w) : w.control.kind === "human";
+        if (!hooks.matRoll || !allowRoll) return 79;
         const plan = selectMatRoll(w, m, this.geometry);
         if (!plan) return 79;
         this.matRolls.set(w, plan);
@@ -319,21 +326,21 @@ export class StrikePreview {
       mat:{rollover:(w,m)=>this.mat.requestRollover(w,m)},
       handling:{
         dazedSpin:(w,m)=>this.lockupSpins.startDazed(w,m),
-        // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D14. Human-only pick-up gated by StrikePreviewHooks.pickUp.
-        ...(hooks.pickUp ? { pickUp:(w,m)=>w.control.kind==="human" && this.pickUp.request(w,m) } : {}),
+        // VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D1 / PS-D14.
+        ...(hooks.pickUp ? { pickUp:(w,m)=>(hooks.pickUpAllowed ? hooks.pickUpAllowed(w) : w.control.kind==="human") && this.pickUp.request(w,m) } : {}),
       },
       stepOver:{
         crossing:w=>this.stepOver.crossing(w),
-        // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D14. Human-only 158/159 gated by StrikePreviewHooks.stepOver.
+        // VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D1 / PS-D14.
         ...(hooks.stepOver ? {
-          stepOver:(w,m)=>w.control.kind==="human" && this.stepOver.stepOver(w,m),
-          hurdle:(w,body,m)=>w.control.kind==="human" && this.stepOver.hurdle(w,body,m),
+          stepOver:(w,m)=>(hooks.stepOverAllowed ? hooks.stepOverAllowed(w) : w.control.kind==="human") && this.stepOver.stepOver(w,m),
+          hurdle:(w,body,m)=>(hooks.hurdleAllowed ? hooks.hurdleAllowed(w) : w.control.kind==="human") && this.stepOver.hurdle(w,body,m),
         } : {}),
       },
       gettingUpTaunt:(w,m)=>this.taunts.requestGettingUp(w,m),
-      // VPG design: GROUND-STRIKES-SPEC GS-D7, D10, D12.
+      // VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D1 / GS-D12.
       groundStrike:{
-        allowed:w=>w.control.kind==="human",
+        allowed:w=>hooks.groundStrikeAllowed ? hooks.groundStrikeAllowed(w) : w.control.kind==="human",
         health:w=>this.condition.snapshot(w).health,
         getUpRemaining:w=>this.timers.snapshot(w).getUp,
         missSpirit:(w,amount)=>this.spirit.change(w,amount),

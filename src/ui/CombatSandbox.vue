@@ -185,7 +185,7 @@ import type { combatCatalog as CombatCatalog } from "@/data/combat/catalog";
 import type { StrikePreview } from "./combat/strikePreview";
 import TestOfStrengthMeter from "./combat/TestOfStrengthMeter.vue";
 import {
-  buildHostCapabilityCertificate, createRuntimePerceptionPorts,
+  buildHostCapabilityCertificate, cpuOptInHooks, createRuntimePerceptionPorts,
   type createMatch, type MatchModels, type ModelSwap, type PreparedMatch,
 } from "./combat/matchBootstrap";
 import { MATCH_DEV_CPU_ENABLED, type HostCpuDiagnostic } from "./combat/matchDevSession";
@@ -687,7 +687,7 @@ function reset(): boolean {
     if (movement.value && strikeSetup) {
       const run = strikeSetup.create(strikeSetup.prepared, rows.map(row => ({
         ...row, profile: row.profile!, moveset: row.moveset!,
-      })), matchSeed);
+      })), matchSeed, useTwoCpu ? cpuOptInHooks(w => (w.index === 1 ? cpuCertificate : null)) : undefined);
       strikePreview.value?.reset();
       strikePreview.value = run.runtime;
       runModels = run.models;

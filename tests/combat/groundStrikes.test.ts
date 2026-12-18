@@ -56,6 +56,7 @@ interface SceneOptions {
   readonly attacker?: string;
   readonly code?: number;
   readonly cpu?: boolean;
+  readonly groundStrikeAllowed?: (w: import("../../src/game/combat/Wrestler").Wrestler) => boolean;
   readonly health?: number;
   readonly getUp?: number;
   /** The attacker's root, beside the target at the origin; the attacker faces -x. */
@@ -64,7 +65,8 @@ interface SceneOptions {
 }
 
 function scene(options: SceneOptions = {}) {
-  const preview = new StrikePreview(clips, () => radii, file => combatCatalog.clip(file).placement!, clips.load);
+  const preview = new StrikePreview(clips, () => radii, file => combatCatalog.clip(file).placement!, clips.load,
+    options.groundStrikeAllowed ? { groundStrikeAllowed: options.groundStrikeAllowed } : {});
   const match = new Match({ seed: 42n, states: preview.motion.states, animation: preview.motion });
   const pads = [new VirtualPad(), new VirtualPad()];
   const [attacker, target] = [by(options.attacker ?? "steve-austin"), by("kane")].map((who, index) => match.addWrestler({
@@ -280,6 +282,20 @@ describe("choosers (GROUND-STRIKES-SPEC GS-D1/D2/D12)", () => {
     place(cpu, 90, 0, true);
     press(cpu);
     expect(cpu.attacker.state).toBe(STATE.RUNNING);
+  });
+
+  it("permits a CPU attacker into 97 and 98 when groundStrikeAllowed opts it in (CPU-D1)", () => {
+    const standingCpu = scene({ cpu: true, groundStrikeAllowed: () => true });
+    place(standingCpu, 90, 0);
+    expect(standingCpu.attacker.control.kind).toBe("cpu");
+    press(standingCpu);
+    expect(standingCpu.attacker.state).toBe(STATE.GROUND_STRIKE);
+
+    const runningCpu = scene({ cpu: true, groundStrikeAllowed: () => true });
+    startRunning(runningCpu);
+    place(runningCpu, 90, 0, true);
+    press(runningCpu);
+    expect(runningCpu.attacker.state).toBe(STATE.RUNNING_GROUND_STRIKE);
   });
 });
 

@@ -61,7 +61,8 @@ function gestureStillValid(active: ActiveGesture, perception: CpuPerception): bo
 
   // Unexpected engagement appearance/change aborts unresolved standing gestures.
   if (active.startedEngagementId === null && engagement !== null) {
-    if (active.action.cls !== "grapple" && active.action.cls !== "ground" && active.action.cls !== "rollover") {
+    if (active.action.cls !== "grapple" && active.action.cls !== "ground" && active.action.cls !== "rollover"
+        && active.action.cls !== "pickUp") {
       return false;
     }
   } else if (active.startedEngagementId !== null && engagement?.id !== active.startedEngagementId) {
@@ -69,7 +70,8 @@ function gestureStillValid(active: ActiveGesture, perception: CpuPerception): bo
   }
 
   // Unexpected focus loss during an unresolved targeting hold aborts cleanly.
-  if ((active.action.cls === "strike" || active.action.cls === "grapple" || active.action.cls === "ground")
+  if ((active.action.cls === "strike" || active.action.cls === "grapple" || active.action.cls === "ground"
+      || active.action.cls === "groundStrike" || active.action.cls === "pickUp")
       && active.startedFocusIndex !== null && perception.focusIndex !== active.startedFocusIndex) {
     return false;
   }
