@@ -23,6 +23,8 @@ import type { Match } from "./Match";
 import type { PairedMoves } from "./pairedMoves";
 import { dazedButton } from "./reversalRules";
 import type { StateRegistry } from "./stateRegistry";
+import type { PerchApproach, StandingCounters, StandingCounterTarget, WhipCatchAttempt } from "./standingCounters";
+import { inHitWindow } from "./strikeGeometry";
 import { inTransition } from "./transitions";
 import type { Wrestler } from "./Wrestler";
 import type { MotionUpdate } from "./Engagement";
@@ -88,6 +90,7 @@ export interface GrappleOptions {
   readonly clips: ClipLibrary;
   readonly catalog: AttackCatalog;
   readonly moves: PairedMoves;
+  readonly standingCounters?: StandingCounters;
   readonly special: (w: Wrestler) => boolean;
   /** Null = missing geometry; [] = verified search with no contact. Array order is supplied, not invented. */
   readonly contacts: (grabber: Wrestler, match: Match) => readonly GrabContact[] | null;
@@ -128,6 +131,9 @@ interface Grab {
   strong: boolean | null;
   windowAt: number | null;
   contactPending: boolean;
+  target?: StandingCounterTarget | null;
+  catch?: WhipCatchAttempt;
+  approach?: PerchApproach;
 }
 interface Lockup {
   readonly setup: LockupSetup;
@@ -167,7 +173,7 @@ export class Grapples {
       m.setState(w,80,1);
     },update:(w,m)=>{
       this.grab(w,m);
-      options.afterUpdate?.(w,m,w.engagement ? "sides" : undefined);
+      if(!this.grabs.get(w)?.approach)options.afterUpdate?.(w,m,w.engagement ? "sides" : undefined);
     },exit:w=>{this.grabs.delete(w);this.gaps.delete(w);}});
     for(const [id,name] of [[81,"lock-up attacker"],[82,"lock-up defender"]] as const) {
       options.states.define({id,name,parent:"Engaged.LockUp",paired:true,enter:w=>{
@@ -177,7 +183,9 @@ export class Grapples {
         this.prepared.delete(w);
       },update:(w,m)=>this.locked(w,m),exit:w=>{this.gaps.delete(w);}});
     }
-    for(const [id,name] of [[85,"performing a move"],[86,"receiving a move"]] as const) {
+    for(const [id,name] of [[85,"performing a move"],[86,"receiving a move"],
+      [STATE.WHIP_CATCH_ACTOR,"performing a whip catch"],[STATE.WHIP_CATCH_RECEIVER,"receiving a whip catch"],
+      [STATE.PERCH_GRAB_ACTOR,"performing a perch grab"],[STATE.PERCH_GRAB_RECEIVER,"receiving a perch grab"]] as const) {
       options.states.define({id,name,parent:"Engaged.Move",paired:true,enter:w=>options.moves.enter(w),update:(w,m)=>{
         if(!this.once(w,m))return;
         options.moves.update(w,m);
@@ -186,6 +194,10 @@ export class Grapples {
   }
 
   pending(w: Wrestler): GrappleGap | null { return this.gaps.get(w) ?? null; }
+
+  catchTarget(w: Wrestler): Wrestler | null {
+    return this.grabs.get(w)?.catch?.target.target ?? null;
+  }
 
   grabAttempt(w: Wrestler): { readonly strong: boolean | null; readonly specialAtGrab: boolean; readonly windowAt: number | null } | null {
     const grab = this.grabs.get(w);
@@ -212,7 +224,24 @@ export class Grapples {
       if(this.options.groundGrapple)return this.options.groundGrapple(w,target,match);
       this.missing(w,"ground grapple",match);return true; // Milestone 8 owns 70/71.
     }
+    const captured=this.options.standingCounters?.capture(w,false);
     match.setState(w,80);
+    this.grabs.get(w)!.target=captured;
+    this.grab(w,match);
+    return true;
+  }
+
+  requestSpecialCatch(w: Wrestler, match: Match): boolean {
+    const counters=this.options.standingCounters;
+    if(!counters || !this.options.special(w))return false;
+    const target=counters.capture(w,true);
+    if(target?.kind!=="runner")return false;
+    const attempt=counters.catchAttempt(w,target,false,true);
+    if(!attempt)return false;
+    match.setState(w,80);
+    const grab=this.grabs.get(w)!;
+    grab.strong=false;
+    this.playCatch(w,grab,attempt,match);
     this.grab(w,match);
     return true;
   }
@@ -249,21 +278,46 @@ export class Grapples {
     if(!this.once(w,match))return;
     const grab=this.grabs.get(w);if(!grab)throw new Error("Missing grapple attempt");
     const apron=w.body!.loc.bits===LOCATION.APRON;
+    const counters=this.options.standingCounters;
+    if(grab.approach) {
+      if(counters!.advancePerch(w,grab.approach,match)==="miss")this.miss(w,match);
+      return;
+    }
     if(grab.strong===null) {
       if((w.pad.down|w.pad.pressed)&BUTTON.B){this.options.divertToStrike(w,match);return;}
       const decision=w.pad.tapHold(BUTTON.A);
       if(decision==="pending")return;
       grab.strong=decision==="hold";
-      const file=apron?(grab.strong?11903:11902):(grab.strong?11893:11892);
-      const clip=this.options.clips.get(file);
-      if(clip.length!==grabTiming(grab.strong,apron).length)throw new Error("Grab animation clock contradicts its contact window");
-      // UNVERIFIED: apron-lockup-m9-packet §8.4. Play apron attempts on their track without a lunge.
-      this.play(w,{file,loop:false,rootMotion:!apron});match.setState(w,80,3);
+      const attempt=grab.target?.kind==="runner" && counters?.catchAttempt(w,grab.target,grab.strong,false);
+      if(attempt)this.playCatch(w,grab,attempt,match);
+      else {
+        const file=apron?(grab.strong?11903:11902):(grab.strong?11893:11892);
+        const clip=this.options.clips.get(file);
+        if(clip.length!==grabTiming(grab.strong,apron).length)throw new Error("Grab animation clock contradicts its contact window");
+        // UNVERIFIED: apron-lockup-m9-packet §8.4. Play apron attempts on their track without a lunge.
+        this.play(w,{file,loop:false,rootMotion:!apron});match.setState(w,80,3);
+      }
+    }
+    if(grab.catch) {
+      this.advance(w);
+      const {windowBegin,windowEnd,length}=grab.catch.timing;
+      match.setState(w,80,inHitWindow(w.frame,windowBegin,windowEnd,length)?4:3);
+      if(counters!.connectCatch(w,grab.catch,match))return;
+      if(w.body!.animation!.done)this.miss(w,match);
+      return;
     }
     if(!grab.contactPending)this.advance(w);
     if(inGrabWindow(grab.strong,w.frame,apron)) {
       if(grab.windowAt===null)grab.windowAt=match.tick;
       match.setState(w,80,4);
+      if(grab.target?.kind==="perch") {
+        const approach=counters!.perchApproach(w,grab.target);
+        if(approach) {
+          grab.approach=approach;
+          if(counters!.advancePerch(w,approach,match)==="miss")this.miss(w,match);
+        }
+        return;
+      }
       grab.contactPending=true;
       const contacts=this.options.contacts(w,match);
       if(contacts===null){this.missing(w,"grab contact",match);return;}
@@ -291,12 +345,22 @@ export class Grapples {
       grab.contactPending=false;
     }
     else if(w.step===4)match.setState(w,80,3);
-    if(w.body!.animation!.done) {
-      // UNVERIFIED: HFSM-BLUEPRINT §5.2: approved missed-grab fallback through state 48.
-      const clip=w.body!.animation!.clip;
-      w.body!.yaw+=clip.endTurn;w.body!.loc.applyCode(clip.locationCode??0,w.body!.position);
-      w.setEndPosture(clip.endCode);match.setState(w,48);
-    }
+    if(w.body!.animation!.done)this.miss(w,match);
+  }
+
+  private playCatch(w: Wrestler, grab: Grab, attempt: WhipCatchAttempt, match: Match): void {
+    grab.catch=attempt;
+    this.play(w,{file:attempt.file,loop:false,rootMotion:true});
+    match.setState(w,80,3);
+  }
+
+  private miss(w: Wrestler, match: Match): void {
+    // UNVERIFIED: HFSM-BLUEPRINT §5.2: approved missed-grab fallback through state 48.
+    const body=w.body!,clip=body.animation!.clip;
+    body.yaw+=clip.endTurn;
+    body.loc.applyCode(clip.locationCode??0,body.position);
+    w.setEndPosture(clip.endCode);
+    match.setState(w,48);
   }
 
   private locked(w: Wrestler, match: Match): void {

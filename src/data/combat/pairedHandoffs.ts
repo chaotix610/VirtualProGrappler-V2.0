@@ -48,6 +48,37 @@ export const counterLinkPlacements: ReadonlyMap<number, {
   [2095, { slot: 183, placement: { translation: { x: 20, y: 0, z: 85 }, yaw: -163.5 } }],
 ]);
 
+// UNVERIFIED: CHAINED-COUNTERS-TB-SPEC CT-D5.
+// Fitted receiver placements in cm after the outgoing actor's end turn.
+export const chainedLinkPlacements: ReadonlyMap<number, {
+  readonly slot: number;
+  readonly placement: PairPlacement;
+}> = new Map([
+  [82, { slot: 77, placement: { translation: { x: -1, y: 0, z: 48 }, yaw: 2.8 } }],
+  [108, { slot: 77, placement: { translation: { x: -2, y: 0, z: -8 }, yaw: 358.9 } }],
+  [199, { slot: 77, placement: { translation: { x: -16, y: 0, z: 23 }, yaw: 3.1 } }],
+  [213, { slot: 77, placement: { translation: { x: 12, y: 0, z: 65 }, yaw: 3.5 } }],
+  [708, { slot: 85, placement: { translation: { x: 1, y: 0, z: -53 }, yaw: 359.2 } }],
+  [2036, { slot: 77, placement: { translation: { x: 3, y: 0, z: 32 }, yaw: 3.4 } }],
+  [2044, { slot: 77, placement: { translation: { x: 19, y: 0, z: -22 }, yaw: 1.8 } }],
+  [2047, { slot: 77, placement: { translation: { x: 19, y: 0, z: -22 }, yaw: 1.8 } }],
+  [2054, { slot: 77, placement: { translation: { x: -10, y: 0, z: -27 }, yaw: 2.8 } }],
+]);
+
+// VPG design: CHAINED-COUNTERS-TB-SPEC CT-D5. The packet fitted each override over these link masters
+// (the Singles movesets' 77–80, or 85). Other destinations keep their catalog placement.
+const chainedLinkDestinations: ReadonlyMap<number, ReadonlySet<number>> = new Map([
+  [77, new Set([2490, 2500, 2540, 2580, 2590, 2600, 2610, 2630, 2650, 2670, 2680, 2730, 2760, 2780, 2810, 2850,
+    2930, 2980, 2990, 3000])],
+  [85, new Set([3060, 3080, 3090, 3110, 3120])],
+]);
+
+/** The fitted placement for a source record's requested link, when the drawn destination was measured. */
+export function chainedLinkPlacement(record: number, link: number, destinationMaster: number): PairPlacement | undefined {
+  const fitted = chainedLinkPlacements.get(record);
+  return fitted?.slot === link && chainedLinkDestinations.get(link)?.has(destinationMaster) ? fitted.placement : undefined;
+}
+
 // UNVERIFIED: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D1.
 // UNVERIFIED: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D2.
 // Continuation actor file, then parent actor file. A null override uses the receiver's catalog placement.

@@ -29,7 +29,8 @@ import type { Wrestler } from "./Wrestler";
 // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D9. Add 56/57 to SHARED_BOUNDARY_STATES.
 const SHARED_BOUNDARY_STATES = new Set([54, 55, STATE.PICK_UP_ACTOR, STATE.PICK_UP_RECEIVER,
   68, 69, 70, 71, 72, 73, 74, 75, 81, 82, 85, 86, 100, 101, 105, 106, 108, 109,
-  STATE.DAZED_SPIN_ACTOR, STATE.DAZED_SPIN_RECEIVER]);
+  STATE.DAZED_SPIN_ACTOR, STATE.DAZED_SPIN_RECEIVER,
+  STATE.WHIP_CATCH_ACTOR, STATE.WHIP_CATCH_RECEIVER, STATE.PERCH_GRAB_ACTOR, STATE.PERCH_GRAB_RECEIVER]);
 
 export interface MovementData {
   readonly toward: readonly number[];
@@ -171,7 +172,7 @@ function copyWall(wall: Wall): WallAffordance {
   });
 }
 
-const RUN_DUCK_STEP = 4;
+export const RUN_DUCK_STEP = 4;
 const WALL_CRASH_DECISION = 1;
 const WALL_CRASH_RECOVERY = 2;
 
@@ -446,6 +447,15 @@ export class Locomotion {
     b.run.reboundsLeft = -1;
     b.run.startedAt = match.tick;
     this.whips.set(w, { whipper, cornerChecked: false, ropeChecked: false });
+  }
+
+  // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D2.
+  clearCaughtRun(w: Wrestler): void {
+    const b = this.body(w);
+    Object.assign(b.run, { direction: { x: 0, z: 0 }, corner: null, bits: 0, ropes: 0, reboundsLeft: -1,
+      startedAt: -1, reboundSide: 0, turnFrom: 0, timer: 0, strongWhip: false, whipAMark: false });
+    this.whips.delete(w);
+    this.resuming.delete(w);
   }
 
   prepareWhipFollowThrough(w: Wrestler): void { this.finishingWhip.add(w); }

@@ -411,7 +411,8 @@ describe("strike preview data boundary",()=>{
     for(const file of [...PICK_UP_FILES,STEP_OVER_FILE,RUN_HURDLE_FILE,12141,12142])expect(shared.has(file),String(file)).toBe(true);
     // +2 step-over/hurdle (PS-D15) + 2 Stage B roll-out files 12141/12142 (RA-D8).
     expect(shared.size).toBe(379+reactions.length+PICK_UP_FILES.length+4);
-    expect(files.size).toBe(428+reactions.length+actors.length+PICK_UP_FILES.length+4);
+    // CT-D9 adds Austin's 23 catch, throw and perch files.
+    expect(files.size).toBe(428+reactions.length+actors.length+PICK_UP_FILES.length+4+23);
   });
   it("loads numeric actor clips, taunt clips and both counter halves for the first four roster profiles",async()=>{
     const files=strikeClipFiles(movesets,combatCatalog);

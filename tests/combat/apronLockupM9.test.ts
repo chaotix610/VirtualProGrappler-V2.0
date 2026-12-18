@@ -528,8 +528,8 @@ it("keeps the additional handling paths and unused animation identities deferred
   const leaves = Array.from({ length: 211 }, (_, i) => i).filter(id => {
     try { s.match.states.get(id); return true; } catch { return false; }
   });
-  // GROUND-STRIKES-SPEC (97, 98) + PICKUP-AND-STEPOVER-SPEC (56, 57, 158, 159).
-  expect(leaves).toHaveLength(90);
+  // This range excludes VPG's 1000–1007 leaves. CT-D2/D4 add four source leaves.
+  expect(leaves).toHaveLength(94);
   expect(s.match.states.get(22)).toMatchObject({ parent: "Moving.Whipped" });
   expect(s.match.states.get(104)).toMatchObject({ parent: "Reacting" });
   expect(s.match.states.get(158)).toMatchObject({ parent: "Control.Approach" });

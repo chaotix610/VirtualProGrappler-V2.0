@@ -7,6 +7,7 @@
  */
 import { readFile } from "node:fs/promises";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import counterEvidence from "../../docs/animations/chained-counters-tb-packet/analysis.json";
 import { clipDefinition, clipGap } from "@/data/combat/animations";
 import { combatCatalog } from "@/data/combat/catalog";
 import { CombatModelResources } from "@/data/combat/hitRadii";
@@ -18,6 +19,7 @@ import {
   type SinglesRosterSources,
 } from "@/data/combat/singlesRoster";
 import { strikeClipFiles } from "@/data/combat/strikeClips";
+import { perchGrabSlots, whipCatchSlots } from "@/data/combat/whipCatches";
 import { resolveAsset } from "@/data/assets";
 import type { ClipLibrary } from "@/game/combat/animation";
 import { availableAttack } from "@/game/combat/attackSelection";
@@ -34,33 +36,34 @@ type Source = "A" | "K" | "R";
 type Row = [string, string, string, Source, string, number, number, number, number, 1 | 2 | 3, number, number,
   [number, [number, number], [number, number], number]];
 const AUDIT: readonly Row[] = [
-  ["aki-man", "AKI MAN", "AKI MAN", "K", "aki_man", 41.60, 18.75, 242, 0x800, 2, 514, 17467, [10, [7, 8], [5, 6], 2]],
-  ["al-snow", "AL SNOW", "AL", "R", "al_snow", 41.60, 18.75, 234, 0x800, 2, 519, 17258, [6, [7, 8], [8, 8], 0]],
-  ["albert", "ALBERT", "ALBERT", "R", "albert", 46.80, 18.00, 325, 0x800, 2, 518, 17087, [10, [7, 8], [8, 8], 2]],
-  ["andre-the-giant", "ANDRE THE GIANT", "ANDRE", "R", "andre_the_giant", 50.70, 18.00, 562, 0x1000, 1, 517, 17057, [10, [8, 8], [7, 7], 0]],
-  ["big-boss-man", "BIG BOSS MAN", "BOSS MAN", "R", "big_boss_man", 46.80, 17.25, 315, 0x800, 2, 519, 17087, [10, [7, 8], [6, 6], 2]],
-  ["bradshaw", "BRADSHAW", "BRADSHAW", "R", "bradshaw", 46.80, 18.75, 290, 0x800, 2, 513, 17004, [6, [7, 8], [6, 6], 1]],
-  ["british-bulldog", "BRITISH BULLDOG", "BULLDOG", "R", "british_bulldog", 41.60, 17.25, 270, 0x800, 2, 520, 17087, [6, [7, 8], [7, 7], 1]],
-  ["buh-buh-ray-dudley", "BUH BUH RAY DUDLEY", "BUH BUH", "R", "buh_buh_ray_dudley", 57.20, 17.25, 275, 0x800, 2, 518, 17104, [10, [7, 8], [7, 7], 2]],
-  ["bull-buchanan", "BULL BUCHANAN", "BUCHANAN", "R", "bull_buchanan", 41.60, 18.00, 297, 0x800, 2, 521, 17087, [10, [8, 8], [7, 7], 1]],
-  ["cactus-jack", "CACTUS JACK", "CACTUS", "R", "cactus_jack", 66.30, 18.75, 287, 0x800, 2, 522, 17428, [10, [7, 8], [6, 6], 0]],
-  ["chris-benoit", "CHRIS BENOIT", "BENOIT", "R", "chris_benoit", 41.60, 17.25, 220, 0x400, 3, 525, 17244, [6, [7, 8], [7, 7], 0]],
-  ["chris-jericho", "CHRIS JERICHO", "JERICHO", "R", "chris_jericho", 41.60, 18.75, 225, 0x400, 2, 521, 17087, [6, [8, 8], [8, 8], 0]],
-  ["christian", "CHRISTIAN", "CHRISTIAN", "R", "christian", 41.60, 18.75, 215, 0x400, 3, 519, 17462, [9, [7, 8], [8, 8], 1]],
-  ["chyna", "CHYNA", "CHYNA", "R", "chyna", 32.50, 17.25, 140, 0x400, 2, 517, 17087, [10, [7, 8], [8, 8], 2]],
-  ["crash", "CRASH", "CRASH", "R", "crash", 41.60, 17.25, 120, 0x400, 3, 517, 16990, [9, [7, 8], [7, 7], 0]],
-  ["d-lo-brown", "D'LO BROWN", "D'LO", "R", "d_lo_brown", 41.60, 17.25, 286, 0x800, 3, 522, 17416, [10, [7, 8], [7, 7], 1]],
-  ["d-von-dudley", "D-VON DUDLEY", "D-VON", "R", "d_von_dudley", 41.60, 17.25, 240, 0x800, 2, 514, 17455, [10, [8, 8], [7, 7], 1]],
-  ["dean-malenko", "DEAN MALENKO", "MALENKO", "R", "dean_malenko", 41.60, 17.25, 212, 0x400, 2, 516, 17087, [9, [7, 8], [6, 6], 0]],
-  ["eddie-guerrero", "EDDIE GUERRERO", "GUERRERO", "R", "eddie_guerrero", 41.60, 18.75, 220, 0x400, 3, 522, 17225, [10, [7, 8], [8, 8], 0]],
-  ["edge", "EDGE", "EDGE", "R", "edge", 41.60, 18.75, 240, 0x800, 3, 518, 17462, [9, [7, 8], [8, 8], 0]],
-  ["essa-rios", "ESSA RIOS", "RIOS", "R", "essa_rios", 41.60, 18.75, 195, 0x400, 3, 523, 17087, [10, [7, 8], [7, 7], 1]],
-  ["faarooq", "FAAROOQ", "FAAROOQ", "R", "faarooq", 41.60, 17.25, 270, 0x800, 2, 520, 17004, [6, [7, 8], [8, 8], 1]],
-  ["steve-austin", "STEVE AUSTIN", "AUSTIN", "A", "steve_austin", 41.60, 17.25, 252, 0x800, 2, 514, 17467, [10, [7, 8], [5, 6], 2]],
+  ["aki-man", "AKI MAN", "AKI MAN", "K", "aki_man", 41.60, 18.75, 242, 0x800, 2, 537, 17467, [10, [7, 8], [5, 6], 2]],
+  ["al-snow", "AL SNOW", "AL", "R", "al_snow", 41.60, 18.75, 234, 0x800, 2, 540, 17258, [6, [7, 8], [8, 8], 0]],
+  ["albert", "ALBERT", "ALBERT", "R", "albert", 46.80, 18.00, 325, 0x800, 2, 539, 17087, [10, [7, 8], [8, 8], 2]],
+  ["andre-the-giant", "ANDRE THE GIANT", "ANDRE", "R", "andre_the_giant", 50.70, 18.00, 562, 0x1000, 1, 540, 17057, [10, [8, 8], [7, 7], 0]],
+  ["big-boss-man", "BIG BOSS MAN", "BOSS MAN", "R", "big_boss_man", 46.80, 17.25, 315, 0x800, 2, 538, 17087, [10, [7, 8], [6, 6], 2]],
+  ["bradshaw", "BRADSHAW", "BRADSHAW", "R", "bradshaw", 46.80, 18.75, 290, 0x800, 2, 532, 17004, [6, [7, 8], [6, 6], 1]],
+  ["british-bulldog", "BRITISH BULLDOG", "BULLDOG", "R", "british_bulldog", 41.60, 17.25, 270, 0x800, 2, 541, 17087, [6, [7, 8], [7, 7], 1]],
+  ["buh-buh-ray-dudley", "BUH BUH RAY DUDLEY", "BUH BUH", "R", "buh_buh_ray_dudley", 57.20, 17.25, 275, 0x800, 2, 537, 17104, [10, [7, 8], [7, 7], 2]],
+  ["bull-buchanan", "BULL BUCHANAN", "BUCHANAN", "R", "bull_buchanan", 41.60, 18.00, 297, 0x800, 2, 540, 17087, [10, [8, 8], [7, 7], 1]],
+  ["cactus-jack", "CACTUS JACK", "CACTUS", "R", "cactus_jack", 66.30, 18.75, 287, 0x800, 2, 545, 17428, [10, [7, 8], [6, 6], 0]],
+  ["chris-benoit", "CHRIS BENOIT", "BENOIT", "R", "chris_benoit", 41.60, 17.25, 220, 0x400, 3, 548, 17244, [6, [7, 8], [7, 7], 0]],
+  ["chris-jericho", "CHRIS JERICHO", "JERICHO", "R", "chris_jericho", 41.60, 18.75, 225, 0x400, 2, 540, 17087, [6, [8, 8], [8, 8], 0]],
+  ["christian", "CHRISTIAN", "CHRISTIAN", "R", "christian", 41.60, 18.75, 215, 0x400, 3, 538, 17462, [9, [7, 8], [8, 8], 1]],
+  ["chyna", "CHYNA", "CHYNA", "R", "chyna", 32.50, 17.25, 140, 0x400, 2, 538, 17087, [10, [7, 8], [8, 8], 2]],
+  ["crash", "CRASH", "CRASH", "R", "crash", 41.60, 17.25, 120, 0x400, 3, 536, 16990, [9, [7, 8], [7, 7], 0]],
+  ["d-lo-brown", "D'LO BROWN", "D'LO", "R", "d_lo_brown", 41.60, 17.25, 286, 0x800, 3, 541, 17416, [10, [7, 8], [7, 7], 1]],
+  ["d-von-dudley", "D-VON DUDLEY", "D-VON", "R", "d_von_dudley", 41.60, 17.25, 240, 0x800, 2, 533, 17455, [10, [8, 8], [7, 7], 1]],
+  ["dean-malenko", "DEAN MALENKO", "MALENKO", "R", "dean_malenko", 41.60, 17.25, 212, 0x400, 2, 539, 17087, [9, [7, 8], [6, 6], 0]],
+  ["eddie-guerrero", "EDDIE GUERRERO", "GUERRERO", "R", "eddie_guerrero", 41.60, 18.75, 220, 0x400, 3, 541, 17225, [10, [7, 8], [8, 8], 0]],
+  ["edge", "EDGE", "EDGE", "R", "edge", 41.60, 18.75, 240, 0x800, 3, 537, 17462, [9, [7, 8], [8, 8], 0]],
+  ["essa-rios", "ESSA RIOS", "RIOS", "R", "essa_rios", 41.60, 18.75, 195, 0x400, 3, 544, 17087, [10, [7, 8], [7, 7], 1]],
+  ["faarooq", "FAAROOQ", "FAAROOQ", "R", "faarooq", 41.60, 17.25, 270, 0x800, 2, 539, 17004, [6, [7, 8], [8, 8], 1]],
+  ["steve-austin", "STEVE AUSTIN", "AUSTIN", "A", "steve_austin", 41.60, 17.25, 252, 0x800, 2, 537, 17467, [10, [7, 8], [5, 6], 2]],
 ];
 const IDS = AUDIT.map(row => row[0]);
 // GS-D11 (+34 ground-strike actor, +12 shared ground reactions) + PS-D15 (+64 pick-up, +2 step-over/hurdle) + RA-D8 (+2 roll-out).
-const DISTINCT_STARTUP_FILES = 813;
+// CT-D9 adds 99 candidate files (811 → 910 at the packet base) plus British Bulldog's slot-70 giant fallback 159 (17158/17159).
+const DISTINCT_STARTUP_FILES = 914;
 
 describe("singles roster registry", () => {
   it("lists exactly the 23 audited IDs in ID order with the audited labels and profile data", () => {
@@ -249,6 +252,45 @@ describe("singles roster resources and CPU certificates", () => {
     expect(backGrappleOwners).toBe(20);
   });
 
+  it("certifies the staged CT-D9 candidates and all 28 catalog placements including withheld moves", () => {
+    const rows = counterEvidence.proposed_data["data/animations/animations.json"].set_placement;
+    expect(rows).toHaveLength(28);
+    for (const row of rows) {
+      const definition = clipDefinition(row.file), master = combatCatalog.masters.get(row.master)!;
+      const [x, y, z] = row.placement.translation_m.map(metres => metres * 100);
+      expect(master).toMatchObject({ actorFile: row.actor_file, receiverFile: row.file, record: row.record });
+      expect(definition).toMatchObject({ id: row.catalog_id, path: row.path,
+        placement: { status: "hypothesis", translation: { x: expect.closeTo(x), y: expect.closeTo(y), z: expect.closeTo(z) },
+          yaw: row.placement.yaw_degrees } });
+    }
+    for (const id of IDS) {
+      const moveset = singlesRosterRecord(id).moveset;
+      const startup = strikeClipFiles([moveset], combatCatalog);
+      const sources = counterEvidence.measured.engine.preload.per_wrestler[id as keyof typeof counterEvidence.measured.engine.preload.per_wrestler];
+      expect(startup, id).toEqual(expect.arrayContaining([...sources.whip_files, ...sources.link_files, ...sources.turnbuckle_files]));
+      const oddSlots = whipCatchSlots.map(slot => slot + 1);
+      const addedFiles = new Set<number>();
+      for (const slot of [...whipCatchSlots, ...oddSlots, ...perchGrabSlots]) {
+        const move = availableAttack(moveset, slot, combatCatalog)!;
+        addedFiles.add(move.master.actorFile);
+        if (oddSlots.includes(slot) || slot >= 141) addedFiles.add(move.master.receiverFile);
+        const continuation = moveset.slots.get(slot)?.continuationSlot;
+        if (continuation) {
+          const followUp = availableAttack(moveset, continuation, combatCatalog)!;
+          addedFiles.add(followUp.master.actorFile);
+          addedFiles.add(followUp.master.receiverFile);
+        }
+      }
+      for (const file of addedFiles) {
+        expect(startup, `${id} file ${file}`).toContain(file);
+        expect(combatCatalog.timings.get(file)?.length).toBe(resources.clips.get(file).length);
+      }
+      // Direct links (574/835 → 70, 856 → 81) start synchronously, so their giant fallback is staged too.
+      const seventy = availableAttack(moveset, 70, combatCatalog);
+      expect(startup.includes(17158), id).toBe(Boolean(seventy && !seventy.record.worksOnGiant));
+    }
+  });
+
   it("certifies all 529 directed actor/opponent pairs over each pair's startup union", () => {
     const fileSets = new Map(IDS.map(id => [id, strikeClipFiles([singlesRosterRecord(id).moveset], combatCatalog)]));
     const base = (index: number, z: number, yaw: number): MemberFacts => Object.freeze({
@@ -278,6 +320,7 @@ describe("singles roster resources and CPU certificates", () => {
       actions.filter(action => action.cls === "pick" && action.id !== "pick:front:whip");
 
     let certified = 0;
+    let largestStartup = 0;
     const essaVsAndre: { weak?: readonly CpuAction[]; strong?: readonly CpuAction[] } = {};
     for (const [actorId, , , , , , , , , , , , [strikes, weakRange, strongRange, ground]] of AUDIT) {
       const actor = singlesRosterRecord(actorId);
@@ -286,6 +329,7 @@ describe("singles roster resources and CPU certificates", () => {
       for (const opponentId of IDS) {
         const opponent = singlesRosterRecord(opponentId);
         const loaded = new Set([...fileSets.get(actorId)!, ...fileSets.get(opponentId)!]);
+        largestStartup = Math.max(largestStartup, loaded.size);
         const clips: ClipLibrary = {
           get(file) {
             if (!loaded.has(file)) throw new Error(`Animation file ${file} is not in this pair's startup union`);
@@ -318,6 +362,7 @@ describe("singles roster resources and CPU certificates", () => {
       expect([Math.min(...strongCounts), Math.max(...strongCounts)], actorId).toEqual(strongRange);
     }
     expect(certified).toBe(23 * 23);
+    expect(largestStartup).toBe(609);
 
     // GP-D1/GP-D2 fill the giant fallback for picks that could only release before.
     expect(frontMovePicks(essaVsAndre.weak!)).toHaveLength(8);

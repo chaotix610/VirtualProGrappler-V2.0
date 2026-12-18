@@ -74782,6 +74782,21 @@
       "pair": {
         "actor_id": "lou-thesz-press-pin-irish-whip",
         "actor_path": "moves/irish-whip/grapples/lou-thesz-press-pin-irish-whip.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          1.14
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -76827,6 +76842,21 @@
       "pair": {
         "actor_id": "abdominal-stretch-irish-whip",
         "actor_path": "moves/irish-whip/grapples/abdominal-stretch-irish-whip.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.58
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -78006,6 +78036,21 @@
       "pair": {
         "actor_id": "sleeper-hold-irish-whip",
         "actor_path": "moves/irish-whip/grapples/sleeper-hold-irish-whip.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.66
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -78784,6 +78829,21 @@
       "pair": {
         "actor_id": "double-handed-choke-lift",
         "actor_path": "moves/irish-whip/grapples/double-handed-choke-lift.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.78
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -78908,6 +78968,21 @@
       "pair": {
         "actor_id": "back-toss-irish-whip",
         "actor_path": "moves/irish-whip/grapples/back-toss-irish-whip.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.78
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -79116,6 +79191,21 @@
       "pair": {
         "actor_id": "shoulder-back-toss",
         "actor_path": "moves/irish-whip/grapples/shoulder-back-toss.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.66
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -80318,7 +80408,22 @@
           "id": "shoulder-block-running-strike-counter-target",
           "path": "moves/running/strikes/shoulder-block-running-strike-counter-target.glb"
         }
-      ]
+      ],
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.1
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "scissor-sweep-irish-whip-start",
@@ -80516,6 +80621,21 @@
       "pair": {
         "actor_id": "monkey-toss",
         "actor_path": "moves/irish-whip/grapples/monkey-toss.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.74
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -81700,6 +81820,21 @@
       "pair": {
         "actor_id": "powerslam-irish-whip",
         "actor_path": "moves/irish-whip/grapples/powerslam-irish-whip.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.8
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -81854,6 +81989,21 @@
       "pair": {
         "actor_id": "hard-powerslam",
         "actor_path": "moves/irish-whip/grapples/hard-powerslam.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.72
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -81978,6 +82128,21 @@
       "pair": {
         "actor_id": "samoan-drop-irish-whip",
         "actor_path": "moves/irish-whip/grapples/samoan-drop-irish-whip.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.18
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -82824,6 +82989,21 @@
       "pair": {
         "actor_id": "body-press-drop-irish-whip",
         "actor_path": "moves/irish-whip/grapples/body-press-drop-irish-whip.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.68
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -83962,6 +84142,21 @@
       "pair": {
         "actor_id": "mountain-bomb",
         "actor_path": "moves/irish-whip/grapples/mountain-bomb.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.82
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -84310,6 +84505,21 @@
       "pair": {
         "actor_id": "body-press-slam",
         "actor_path": "moves/irish-whip/grapples/body-press-slam.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.56
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -84539,6 +84749,21 @@
       "pair": {
         "actor_id": "hurracanrana-irish-whip",
         "actor_path": "moves/irish-whip/grapples/hurracanrana-irish-whip.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.1
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -84679,6 +84904,21 @@
       "pair": {
         "actor_id": "manhattan-drop-irish-whip",
         "actor_path": "moves/irish-whip/grapples/manhattan-drop-irish-whip.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          1.06
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -84804,6 +85044,21 @@
       "pair": {
         "actor_id": "spinebuster",
         "actor_path": "moves/irish-whip/grapples/spinebuster.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.82
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -85052,6 +85307,21 @@
       "pair": {
         "actor_id": "tilt-a-whirl-back-breaker",
         "actor_path": "moves/irish-whip/grapples/tilt-a-whirl-back-breaker.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.86
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -86186,6 +86456,21 @@
       "pair": {
         "actor_id": "tilt-a-whirl-sideslam",
         "actor_path": "moves/irish-whip/grapples/tilt-a-whirl-sideslam.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.66
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -86947,6 +87232,21 @@
       "pair": {
         "actor_id": "knockdown-spinebuster-slam",
         "actor_path": "moves/irish-whip/grapples/knockdown-spinebuster-slam.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.94
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -87064,6 +87364,21 @@
       "pair": {
         "actor_id": "body-press-3-4-turn-neck-breaker",
         "actor_path": "moves/irish-whip/grapples/body-press-3-4-turn-neck-breaker.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -87233,6 +87548,21 @@
       "pair": {
         "actor_id": "lou-thesz-press-knuckle",
         "actor_path": "moves/irish-whip/grapples/lou-thesz-press-knuckle.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          1.24
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -87523,6 +87853,21 @@
       "pair": {
         "actor_id": "front-special-grapple-irish-whip-special",
         "actor_path": "moves/irish-whip/grapples/front-special-grapple-irish-whip-special.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.74
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -87758,6 +88103,21 @@
       "pair": {
         "actor_id": "crippler-crossface-irish-whip-special",
         "actor_path": "moves/irish-whip/grapples/crippler-crossface-irish-whip-special.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -87902,6 +88262,21 @@
       "pair": {
         "actor_id": "boss-man-side-walk-slam",
         "actor_path": "moves/irish-whip/grapples/boss-man-side-walk-slam.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.8
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -112474,6 +112849,21 @@
       "pair": {
         "actor_id": "throw",
         "actor_path": "moves/turnbuckle/counters/throw.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.9
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -112608,6 +112998,21 @@
       "pair": {
         "actor_id": "rack-em-up",
         "actor_path": "moves/turnbuckle/counters/rack-em-up.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 180.0,
+        "rotation_xyzw": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -112828,6 +113233,21 @@
       "pair": {
         "actor_id": "super-back-drop-turnbuckle-back-counter",
         "actor_path": "moves/turnbuckle/counters/super-back-drop-turnbuckle-back-counter.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "yaw_degrees": 0.0,
+        "rotation_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "status": "hypothesis"
       }
     },
     {

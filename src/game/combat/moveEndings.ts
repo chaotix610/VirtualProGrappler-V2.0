@@ -18,6 +18,8 @@ const ACTOR_LYING_FILES: ReadonlySet<number> = new Set([
   15598, 15600, 15678, 15606,
   // VPG design: TEST-OF-STRENGTH-SPEC TS-D4. The Salto downs both wrestlers.
   15456,
+  // UNVERIFIED: CHAINED-COUNTERS-TB-SPEC CT-D3.
+  14897, 14928, 15724,
 ]);
 const ELEVATED_ACTOR_PERCH_FILES: ReadonlySet<number> = new Set([15718, 15704]);
 

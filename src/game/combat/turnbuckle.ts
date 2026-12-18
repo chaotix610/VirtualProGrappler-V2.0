@@ -12,6 +12,7 @@ import { endState } from "./reactionRules";
 import type { StateRegistry } from "./stateRegistry";
 import { diveStrikePoints, hitFromBehind, jointStrikeConnects, strikeDirection } from "./strikeGeometry";
 import { inTransition } from "./transitions";
+import { STATE } from "./types";
 import type { Wrestler } from "./Wrestler";
 import { DIVE_OUTCOMES, diveOutcomeFiles } from "../../data/combat/diveOutcomes";
 import type { DiveOutcome } from "../../data/combat/diveOutcomes";
@@ -98,6 +99,11 @@ export class Turnbuckle {
       options.states.define({ id, name: "positional dive", parent: "Attacking.Dives",
         update: (w, m) => this.diving(w, m), exit: w => this.dives.delete(w) });
     }
+  }
+
+  stablePerch(w: Wrestler): number | null {
+    if (w.state !== STATE.TURNBUCKLE_CLIMB || w.step !== 3 || w.body?.loc.bits !== LOCATION.TURNBUCKLE) return null;
+    return this.climbs.get(w)?.corner ?? null;
   }
 
   activeMove(w: Wrestler): ActiveMoveIdentity | null {

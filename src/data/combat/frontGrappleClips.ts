@@ -1,8 +1,11 @@
 import { availableAttack } from "@/game/combat/attackSelection";
 import type { AttackCatalog, AttackMove } from "@/game/combat/attackSelection";
+import { chainedCandidates } from "@/game/combat/chainedGrapples";
+import type { ChainSide } from "@/game/combat/chainedGrapples";
 import { DIRECT_CHAIN_SLOTS } from "@/game/combat/grappleRules";
 import { attackEnding, ContinuationResolutionError } from "@/game/combat/moveEndings";
 import { clipDefinition, clipGap } from "./animations";
+import type { combatCatalog } from "./catalog";
 import {
   elevatedCornerActorLocationOverrides, elevatedCornerActorPerchEndings,
   elevatedCornerReversals, elevatedCornerStart, elevatedCornerStarts,
@@ -10,18 +13,17 @@ import {
 import type { ResolvedMoveset } from "./types";
 
 export type FrontClipGap = "lock-up move" | "lock-up reversal" | "lock-up continuation";
-type ClipPlan = { readonly files: ReadonlyMap<number, FrontClipGap> } | { readonly gap: FrontClipGap };
-interface FrontGrappleEndingContext {
-  readonly actorMoveset: ResolvedMoveset;
-  readonly receiverIsGiant: boolean;
-}
+type ClipPlan = { readonly files: ReadonlyMap<number, FrontClipGap>; readonly selectableChain?: true } | { readonly gap: FrontClipGap };
+interface FrontGrappleEndingContext { readonly actor: ChainSide; readonly receiver: ChainSide }
 
 /** Preflight only the selected attack and the continuations it can actually play. */
 export function frontGrappleClips(
-  moveset: ResolvedMoveset, attack: AttackMove, catalog: AttackCatalog, role: "lock-up move" | "lock-up reversal",
+  moveset: ResolvedMoveset, attack: AttackMove, catalog: AttackCatalog & Pick<typeof combatCatalog, "slots" | "reversalVariants">,
+  role: "lock-up move" | "lock-up reversal",
   ending: FrontGrappleEndingContext | null,
 ): ClipPlan {
   const files = new Map<number, FrontClipGap>(), seen = new Map<ResolvedMoveset, Set<number>>();
+  let selectableChain = false;
   const { actorFile, receiverFile } = attack.master;
   // The second stored Specials have no selector. The base and the chosen
   // t9 swap are planned separately by the host and share one climb dependency.
@@ -65,10 +67,11 @@ export function frontGrappleClips(
     files.set(receiverFile, gap);
     return true;
   };
-  const visit = (owner: ResolvedMoveset, move: AttackMove, gap: FrontClipGap): FrontClipGap | null => {
+  const visit = (owner: ResolvedMoveset, move: AttackMove, gap: FrontClipGap, actor: ChainSide, receiver: ChainSide): FrontClipGap | null => {
     const slots = seen.get(owner) ?? new Set<number>();
-    if (slots.has(move.slot)) return null;
-    slots.add(move.slot);
+    const key = move.slot * 2 + Number(actor !== ending?.actor);
+    if (slots.has(key)) return null;
+    slots.add(key);
     seen.set(owner, slots);
     if (!hasPair(move, gap)) return gap;
     const { actorFile, receiverFile } = move.master;
@@ -95,20 +98,27 @@ export function frontGrappleClips(
         return null;
       }
       case "link": {
-        if (!DIRECT_CHAIN_SLOTS.has(end.slot) || !ending?.actorMoveset.capabilities.has(end.slot)) return "lock-up continuation";
-        const actor = ending.actorMoveset;
-        let linked = availableAttack(actor, end.slot, catalog);
-        if (ending.receiverIsGiant && linked && !linked.record.worksOnGiant) {
-          linked = actor.capabilities.has(159) ? availableAttack(actor, 159, catalog) : null;
+        if (!DIRECT_CHAIN_SLOTS.has(end.slot)) selectableChain = true;
+        const candidates = chainedCandidates(end.slot, actor, receiver, catalog, catalog.reversalVariants, (base, slot) => {
+          const def = catalog.slots.get(slot);
+          return def?.fill === "derived" && def.base === base;
+        });
+        if (!candidates) return "lock-up continuation";
+        for (const { forward, reversal } of candidates) {
+          if (visit(actor.moveset, forward, "lock-up continuation", actor, receiver)) return "lock-up continuation";
+          if (reversal) {
+            const owner = reversal.immediate ? receiver.moveset : actor.moveset;
+            if (visit(owner, reversal.move, "lock-up continuation", receiver, actor)) return "lock-up continuation";
+          }
         }
-        return linked ? visit(actor, linked, "lock-up continuation") : "lock-up continuation";
+        return null;
       }
       case "counter": {
         const linked = availableAttack(owner, end.slot, catalog);
-        return linked ? visit(owner, linked, "lock-up continuation") : "lock-up continuation";
+        return linked ? visit(owner, linked, "lock-up continuation", actor, receiver) : "lock-up continuation";
       }
     }
   };
-  const gap = ending ? visit(moveset, attack, role) : hasPair(attack, role) ? null : role;
-  return gap ? { gap } : { files };
+  const gap = ending ? visit(moveset, attack, role, ending.actor, ending.receiver) : hasPair(attack, role) ? null : role;
+  return gap ? { gap } : selectableChain ? { files, selectableChain: true } : { files };
 }

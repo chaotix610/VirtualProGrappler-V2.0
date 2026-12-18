@@ -11,8 +11,13 @@ import type { Wrestler } from "./Wrestler";
 const TARGET_STATES: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, STATE.ROPE_LEAN, STATE.CORNER_STUCK,
   34, 35, 36, 37, 45, 50, 51, 53, 76, 77, 80, 107]);
 // Zero-based catalog skeleton indices: left/right hand and pelvis, upper-body, head.
-const HANDS = [8, 16];
-const BODY_JOINTS = [0, 2, 4];
+export const GRAB_HANDS = [8, 16] as const;
+export const GRAB_BODY_JOINTS = [0, 2, 4] as const;
+export const GRAB_PELVIS_CAP = 96;
+
+export function grabHandRadius(pelvis: Vec2, hand: Vec2): number {
+  return BODY_RADIUS * 0.8 + distance(pelvis, hand) / 2;
+}
 
 function crossesRope(from: Vec2, to: Vec2, wall: Wall): boolean {
   const { a, b, normal } = wall;
@@ -36,7 +41,7 @@ export function grabContacts(grabber: Wrestler, wrestlers: readonly Wrestler[], 
   if (!floor && !apron && body.loc.bits !== LOCATION.RING) return [];
   const targets = LOCATION.RING | (apron ? 0 : LOCATION.APRON) | (floor ? LOCATION.FLOOR : 0);
   const joints = body.joints, pelvis = joints[0];
-  const hands = HANDS.map(index => ({ point: joints[index], radius: BODY_RADIUS * 0.8 + distance(pelvis, joints[index]) / 2 }));
+  const hands = GRAB_HANDS.map(index => ({ point: joints[index], radius: grabHandRadius(pelvis, joints[index]) }));
   const contacts: GrabContact[] = [];
   for (const target of [...wrestlers].sort((a, b) => a.index - b.index)) {
     const other = target.body;
@@ -51,12 +56,12 @@ export function grabContacts(grabber: Wrestler, wrestlers: readonly Wrestler[], 
     const rope = crossRope ? geometry?.walls.find(wall => wall.side === side) : undefined;
     if (!other.animation) return null;
     const targetJoints = other.joints, targetPelvis = targetJoints[0];
-    if (distance(pelvis, targetPelvis) > 96) continue;
+    if (distance(pelvis, targetPelvis) > GRAB_PELVIS_CAP) continue;
     const aim = bearing({ x: targetPelvis.x - pelvis.x, z: targetPelvis.z - pelvis.z });
     if (Math.abs(angleDifference(aim, body.yaw)) > 80) continue;
     // UNVERIFIED: Package H inc 2. Reuse horizontal grab reach across the
     // skirt; the two starting heights come from the wrestlers' own surfaces.
-    if (!hands.some(hand => BODY_JOINTS.some(index => {
+    if (!hands.some(hand => GRAB_BODY_JOINTS.some(index => {
       const joint = targetJoints[index];
       return distance(hand.point, joint) <= hand.radius &&
         (!rope || crossesRope(hand.point, joint, rope) || crossesRope(pelvis, hand.point, rope));
