@@ -13,6 +13,8 @@ import schema from "../../data/schemas/animation-file-map.schema.json";
 import catalog from "../../data/animations/animations.json";
 import { animationFileIds, clipDefinition, clipGap, clipLoader, loadLocomotionClips, locomotionFiles } from "../../src/data/combat/animations";
 import { DIVE_OUTCOMES, DIVE_REACTION, diveOutcomeFiles, lyingDiveReaction } from "../../src/data/combat/diveOutcomes";
+import { PICK_UP_CHAINS, PICK_UP_FILES } from "../../src/data/combat/pickUp";
+import { RUN_HURDLE_FILE, STEP_OVER_FILE } from "../../src/data/combat/stepOver";
 import { researchCsv } from "../../src/data/combat/researchCsv";
 import { AnimationPlayer, multiplyQuaternion } from "../../src/game/combat/animation";
 import type { ClipLibrary, PoseQuaternion } from "../../src/game/combat/animation";
@@ -441,5 +443,77 @@ describe("dives-and-pins clip data (DIVES-AND-PINS-SPEC DV-D12)", () => {
     expect(diveOutcomeFiles(16635)).toEqual([16636, 16638]);
     expect(diveOutcomeFiles(16566)).toEqual([]);
     expect([lyingDiveReaction(true, 0x10), lyingDiveReaction(false, 0x10), lyingDiveReaction(false, 0)]).toEqual([12108, 12106, 12107]);
+  });
+});
+
+describe("ground-strike reaction clip data (GROUND-STRIKES-SPEC GS-D6)", () => {
+  // proposed_data.fallback_timings: [file, clipId, length, endCode] (end turn 0).
+  const fallbacks = [
+    [12205, "unnamed-12205", 26, 20], [12219, "unnamed-12219", 16, 44],
+    [12230, "unnamed-12230", 18, 21], [12244, "lying-on-the-mat-12244", 16, 45],
+  ] as const;
+
+  it("maps the four new file-map rows and the three unnamed catalog entries", () => {
+    const rows = new Map(fileMap.animations.map(entry => [entry.file, entry.clipId]));
+    const byId = new Map(catalog.animations.map(clip => [clip.id, clip]));
+    for (const [file, id] of fallbacks) {
+      expect(rows.get(file)).toBe(id);
+      expect(animationFileIds.get(file)).toBe(id);
+      expect(byId.get(id)).toMatchObject({ group: "shared", role: null, shared_by_all_wrestlers: true });
+    }
+    for (const file of [12205, 12219, 12230]) {
+      expect(byId.get(`unnamed-${file}`)).toMatchObject({ directory: "unidentified/unnamed", path: `unidentified/unnamed/unnamed-${file}.glb` });
+      expect(byId.get(`unnamed-${file}`)!.notes).toEqual([expect.stringMatching(/^UNVERIFIED: GROUND-STRIKES-SPEC GS-D6\./)]);
+    }
+    // 526 explicit rows after ground strikes + 64 pick-up rows (PS-D1); catalog stays at 4,033 entries.
+    expect([fileMap.animations.length, catalog.animations.length]).toEqual([590, 4033]);
+  });
+
+  it.each(fallbacks)("gives %i (%s) the UNVERIFIED fallback length %i and end code %i", async (file, _id, length, endCode) => {
+    expect(clipGap(file)).toBeNull();
+    expect(clipDefinition(file)).toMatchObject({ length, endCode, endTurn: 0, timingSource: "ground-reaction-fallback", locationCode: null });
+    const clip = await loadClip(file);
+    expect([clip.length, clip.playedHalfFrames, clip.frames.length]).toEqual([length, length, length + 1]);
+  });
+
+  it("has playable data for all fourteen GS-D5 / GS-D6 reactions", () => {
+    for (const file of [12204, 12218, 12229, 12243, 12901, 12902, 12903, 12904, 12905, 12906]) {
+      expect(clipGap(file), String(file)).toBeNull();
+      expect(clipDefinition(file).timingSource, String(file)).not.toBe("ground-reaction-fallback");
+    }
+  });
+});
+
+describe("pick-up and step-over clip data (PICKUP-AND-STEPOVER-SPEC PS-D1, PS-D6, PS-D7)", () => {
+  it("resolves all 64 pick-up files with timingSource pick-up-fallback and reviewed placements", () => {
+    expect(PICK_UP_FILES).toHaveLength(64);
+    for (const file of PICK_UP_FILES) {
+      expect(clipGap(file), String(file)).toBeNull();
+      const def = clipDefinition(file);
+      expect(def.timingSource, String(file)).toBe("pick-up-fallback");
+      expect(def.length, String(file)).toBe(def.playedHalfFrames);
+    }
+    for (const chain of PICK_UP_CHAINS) {
+      const expectedStatus = chain.approach <= 2 ? "likely" : "hypothesis";
+      const actors = [chain.lift, chain.pull, chain.stand, chain.counter, chain.half].filter((f): f is number => f !== null);
+      for (const actor of actors) {
+        const rec = clipDefinition(actor + 1);
+        expect(rec.placement, String(actor + 1)).not.toBeNull();
+        expect(rec.placement!.status, String(actor + 1)).toBe(expectedStatus);
+        expect(rec.placement!.yaw, String(actor + 1)).toBe(chain.placement.yaw);
+        expect(rec.placement!.translation.x, String(actor + 1)).toBeCloseTo(chain.placement.translation.x, 6);
+        expect(rec.placement!.translation.y, String(actor + 1)).toBeCloseTo(chain.placement.translation.y, 6);
+        expect(rec.placement!.translation.z, String(actor + 1)).toBeCloseTo(chain.placement.translation.z, 6);
+      }
+    }
+    expect(clipDefinition(12178)).toMatchObject({ length: 22, endCode: 1, endTurn: 86.4, timingSource: "pick-up-fallback" });
+    expect(clipDefinition(12179)).toMatchObject({ length: 22, endCode: 4, endTurn: -178.9, timingSource: "pick-up-fallback" });
+  });
+
+  it("keeps 11979 (step-over) and 11980 (run hurdle) on engine-csv", () => {
+    expect(clipGap(STEP_OVER_FILE)).toBeNull();
+    expect(clipGap(RUN_HURDLE_FILE)).toBeNull();
+    expect(clipDefinition(STEP_OVER_FILE)).toMatchObject({ length: 24, endCode: 1, endTurn: 180, timingSource: "engine-csv" });
+    expect(clipDefinition(RUN_HURDLE_FILE)).toMatchObject({ length: 17, endCode: 12, timingSource: "engine-csv" });
   });
 });

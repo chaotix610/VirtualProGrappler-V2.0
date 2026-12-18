@@ -467,11 +467,15 @@
                                       "if": { "properties": { "id": { "enum": ["catching-a-kick", "kick-caught-by-the-actor"] } } },
                                       "then": { "$ref": "#/$defs/shared_kick_catch_pair" },
                                       "else": {
-                                        "properties": { "role": { "const": null } },
-                                        "allOf": [
-                                          { "not": { "required": ["pair"] } },
-                                          { "not": { "required": ["placement"] } }
-                                        ]
+                                        "if": { "properties": { "id": { "enum": ["being-picked-up-off-the-mat-approach-1-step-1", "being-picked-up-off-the-mat-approach-1-step-2", "being-picked-up-off-the-mat-approach-1-step-3", "being-picked-up-off-the-mat-approach-1-step-4", "being-picked-up-off-the-mat-approach-1-step-5", "being-picked-up-off-the-mat-approach-2-step-1", "being-picked-up-off-the-mat-approach-2-step-2", "being-picked-up-off-the-mat-approach-2-step-3", "being-picked-up-off-the-mat-approach-2-step-4", "being-picked-up-off-the-mat-approach-2-step-5", "being-picked-up-off-the-mat-approach-3-step-1", "being-picked-up-off-the-mat-approach-3-step-2", "being-picked-up-off-the-mat-approach-3-step-3", "being-picked-up-off-the-mat-approach-3-step-4", "being-picked-up-off-the-mat-approach-3-step-5", "being-picked-up-off-the-mat-approach-4-step-1", "being-picked-up-off-the-mat-approach-4-step-2", "being-picked-up-off-the-mat-approach-4-step-3", "being-picked-up-off-the-mat-approach-4-step-4", "being-picked-up-off-the-mat-approach-4-step-5", "being-picked-up-off-the-mat-short-form-approach-1-step-1", "being-picked-up-off-the-mat-short-form-approach-1-step-2", "being-picked-up-off-the-mat-short-form-approach-1-step-3", "being-picked-up-off-the-mat-short-form-approach-2-step-1", "being-picked-up-off-the-mat-short-form-approach-2-step-2", "being-picked-up-off-the-mat-short-form-approach-2-step-3", "being-picked-up-off-the-mat-short-form-approach-3-step-1", "being-picked-up-off-the-mat-short-form-approach-3-step-2", "being-picked-up-off-the-mat-short-form-approach-3-step-3", "being-picked-up-off-the-mat-short-form-approach-4-step-1", "being-picked-up-off-the-mat-short-form-approach-4-step-2", "being-picked-up-off-the-mat-short-form-approach-4-step-3", "picking-up-a-downed-target-approach-1-step-1", "picking-up-a-downed-target-approach-1-step-2", "picking-up-a-downed-target-approach-1-step-3", "picking-up-a-downed-target-approach-1-step-4", "picking-up-a-downed-target-approach-1-step-5", "picking-up-a-downed-target-approach-2-step-1", "picking-up-a-downed-target-approach-2-step-2", "picking-up-a-downed-target-approach-2-step-3", "picking-up-a-downed-target-approach-2-step-4", "picking-up-a-downed-target-approach-2-step-5", "picking-up-a-downed-target-approach-3-step-1", "picking-up-a-downed-target-approach-3-step-2", "picking-up-a-downed-target-approach-3-step-3", "picking-up-a-downed-target-approach-3-step-4", "picking-up-a-downed-target-approach-3-step-5", "picking-up-a-downed-target-approach-4-step-1", "picking-up-a-downed-target-approach-4-step-2", "picking-up-a-downed-target-approach-4-step-3", "picking-up-a-downed-target-approach-4-step-4", "picking-up-a-downed-target-approach-4-step-5", "picking-up-a-downed-target-short-form-approach-1-step-1", "picking-up-a-downed-target-short-form-approach-1-step-2", "picking-up-a-downed-target-short-form-approach-1-step-3", "picking-up-a-downed-target-short-form-approach-2-step-1", "picking-up-a-downed-target-short-form-approach-2-step-2", "picking-up-a-downed-target-short-form-approach-2-step-3", "picking-up-a-downed-target-short-form-approach-3-step-1", "picking-up-a-downed-target-short-form-approach-3-step-2", "picking-up-a-downed-target-short-form-approach-3-step-3", "picking-up-a-downed-target-short-form-approach-4-step-1", "picking-up-a-downed-target-short-form-approach-4-step-2", "picking-up-a-downed-target-short-form-approach-4-step-3"] } } },
+                                        "then": { "$ref": "#/$defs/shared_pick_up_pair" },
+                                        "else": {
+                                          "properties": { "role": { "const": null } },
+                                          "allOf": [
+                                            { "not": { "required": ["pair"] } },
+                                            { "not": { "required": ["placement"] } }
+                                          ]
+                                        }
                                       }
                                     }
                                   }
@@ -641,6 +645,245 @@
           }
         },
         "not": { "required": ["placement"] }
+      }
+    },
+    "shared_pick_up_pair": {
+      "description": "VPG design: PICKUP-AND-STEPOVER-SPEC PS-D1 and PS-D6. The 64 pick-up tree clips in shared/ground/picking-up (approaches 1/2 likely, approaches 3/4 hypothesis; unpaired 11951/11952 stay excluded).",
+      "required": [
+        "pair"
+      ],
+      "properties": {
+        "directory": {
+          "const": "shared/ground/picking-up"
+        }
+      },
+      "if": {
+        "properties": {
+          "id": {
+            "enum": [
+              "being-picked-up-off-the-mat-approach-1-step-1",
+              "being-picked-up-off-the-mat-approach-1-step-2",
+              "being-picked-up-off-the-mat-approach-1-step-3",
+              "being-picked-up-off-the-mat-approach-1-step-4",
+              "being-picked-up-off-the-mat-approach-1-step-5",
+              "being-picked-up-off-the-mat-approach-2-step-1",
+              "being-picked-up-off-the-mat-approach-2-step-2",
+              "being-picked-up-off-the-mat-approach-2-step-3",
+              "being-picked-up-off-the-mat-approach-2-step-4",
+              "being-picked-up-off-the-mat-approach-2-step-5",
+              "being-picked-up-off-the-mat-short-form-approach-1-step-1",
+              "being-picked-up-off-the-mat-short-form-approach-1-step-2",
+              "being-picked-up-off-the-mat-short-form-approach-1-step-3",
+              "being-picked-up-off-the-mat-short-form-approach-2-step-1",
+              "being-picked-up-off-the-mat-short-form-approach-2-step-2",
+              "being-picked-up-off-the-mat-short-form-approach-2-step-3"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "pair",
+          "placement"
+        ],
+        "properties": {
+          "role": {
+            "const": "target"
+          },
+          "pair": {
+            "properties": {
+              "actor_id": {
+                "enum": [
+                  "picking-up-a-downed-target-approach-1-step-1",
+                  "picking-up-a-downed-target-approach-1-step-2",
+                  "picking-up-a-downed-target-approach-1-step-3",
+                  "picking-up-a-downed-target-approach-1-step-4",
+                  "picking-up-a-downed-target-approach-1-step-5",
+                  "picking-up-a-downed-target-approach-2-step-1",
+                  "picking-up-a-downed-target-approach-2-step-2",
+                  "picking-up-a-downed-target-approach-2-step-3",
+                  "picking-up-a-downed-target-approach-2-step-4",
+                  "picking-up-a-downed-target-approach-2-step-5",
+                  "picking-up-a-downed-target-approach-3-step-1",
+                  "picking-up-a-downed-target-approach-3-step-2",
+                  "picking-up-a-downed-target-approach-3-step-3",
+                  "picking-up-a-downed-target-approach-3-step-4",
+                  "picking-up-a-downed-target-approach-3-step-5",
+                  "picking-up-a-downed-target-approach-4-step-1",
+                  "picking-up-a-downed-target-approach-4-step-2",
+                  "picking-up-a-downed-target-approach-4-step-3",
+                  "picking-up-a-downed-target-approach-4-step-4",
+                  "picking-up-a-downed-target-approach-4-step-5",
+                  "picking-up-a-downed-target-short-form-approach-1-step-1",
+                  "picking-up-a-downed-target-short-form-approach-1-step-2",
+                  "picking-up-a-downed-target-short-form-approach-1-step-3",
+                  "picking-up-a-downed-target-short-form-approach-2-step-1",
+                  "picking-up-a-downed-target-short-form-approach-2-step-2",
+                  "picking-up-a-downed-target-short-form-approach-2-step-3",
+                  "picking-up-a-downed-target-short-form-approach-3-step-1",
+                  "picking-up-a-downed-target-short-form-approach-3-step-2",
+                  "picking-up-a-downed-target-short-form-approach-3-step-3",
+                  "picking-up-a-downed-target-short-form-approach-4-step-1",
+                  "picking-up-a-downed-target-short-form-approach-4-step-2",
+                  "picking-up-a-downed-target-short-form-approach-4-step-3"
+                ]
+              }
+            }
+          },
+          "placement": {
+            "properties": {
+              "status": {
+                "const": "likely"
+              }
+            },
+            "not": {
+              "required": [
+                "raw"
+              ]
+            }
+          }
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "id": {
+              "enum": [
+                "being-picked-up-off-the-mat-approach-3-step-1",
+                "being-picked-up-off-the-mat-approach-3-step-2",
+                "being-picked-up-off-the-mat-approach-3-step-3",
+                "being-picked-up-off-the-mat-approach-3-step-4",
+                "being-picked-up-off-the-mat-approach-3-step-5",
+                "being-picked-up-off-the-mat-approach-4-step-1",
+                "being-picked-up-off-the-mat-approach-4-step-2",
+                "being-picked-up-off-the-mat-approach-4-step-3",
+                "being-picked-up-off-the-mat-approach-4-step-4",
+                "being-picked-up-off-the-mat-approach-4-step-5",
+                "being-picked-up-off-the-mat-short-form-approach-3-step-1",
+                "being-picked-up-off-the-mat-short-form-approach-3-step-2",
+                "being-picked-up-off-the-mat-short-form-approach-3-step-3",
+                "being-picked-up-off-the-mat-short-form-approach-4-step-1",
+                "being-picked-up-off-the-mat-short-form-approach-4-step-2",
+                "being-picked-up-off-the-mat-short-form-approach-4-step-3"
+              ]
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "pair",
+            "placement"
+          ],
+          "properties": {
+            "role": {
+              "const": "target"
+            },
+            "pair": {
+              "properties": {
+                "actor_id": {
+                  "enum": [
+                    "picking-up-a-downed-target-approach-1-step-1",
+                    "picking-up-a-downed-target-approach-1-step-2",
+                    "picking-up-a-downed-target-approach-1-step-3",
+                    "picking-up-a-downed-target-approach-1-step-4",
+                    "picking-up-a-downed-target-approach-1-step-5",
+                    "picking-up-a-downed-target-approach-2-step-1",
+                    "picking-up-a-downed-target-approach-2-step-2",
+                    "picking-up-a-downed-target-approach-2-step-3",
+                    "picking-up-a-downed-target-approach-2-step-4",
+                    "picking-up-a-downed-target-approach-2-step-5",
+                    "picking-up-a-downed-target-approach-3-step-1",
+                    "picking-up-a-downed-target-approach-3-step-2",
+                    "picking-up-a-downed-target-approach-3-step-3",
+                    "picking-up-a-downed-target-approach-3-step-4",
+                    "picking-up-a-downed-target-approach-3-step-5",
+                    "picking-up-a-downed-target-approach-4-step-1",
+                    "picking-up-a-downed-target-approach-4-step-2",
+                    "picking-up-a-downed-target-approach-4-step-3",
+                    "picking-up-a-downed-target-approach-4-step-4",
+                    "picking-up-a-downed-target-approach-4-step-5",
+                    "picking-up-a-downed-target-short-form-approach-1-step-1",
+                    "picking-up-a-downed-target-short-form-approach-1-step-2",
+                    "picking-up-a-downed-target-short-form-approach-1-step-3",
+                    "picking-up-a-downed-target-short-form-approach-2-step-1",
+                    "picking-up-a-downed-target-short-form-approach-2-step-2",
+                    "picking-up-a-downed-target-short-form-approach-2-step-3",
+                    "picking-up-a-downed-target-short-form-approach-3-step-1",
+                    "picking-up-a-downed-target-short-form-approach-3-step-2",
+                    "picking-up-a-downed-target-short-form-approach-3-step-3",
+                    "picking-up-a-downed-target-short-form-approach-4-step-1",
+                    "picking-up-a-downed-target-short-form-approach-4-step-2",
+                    "picking-up-a-downed-target-short-form-approach-4-step-3"
+                  ]
+                }
+              }
+            },
+            "placement": {
+              "properties": {
+                "status": {
+                  "const": "hypothesis"
+                }
+              },
+              "not": {
+                "required": [
+                  "raw"
+                ]
+              }
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "role": {
+              "const": "actor"
+            },
+            "pair": {
+              "properties": {
+                "target_id": {
+                  "enum": [
+                    "being-picked-up-off-the-mat-approach-1-step-1",
+                    "being-picked-up-off-the-mat-approach-1-step-2",
+                    "being-picked-up-off-the-mat-approach-1-step-3",
+                    "being-picked-up-off-the-mat-approach-1-step-4",
+                    "being-picked-up-off-the-mat-approach-1-step-5",
+                    "being-picked-up-off-the-mat-approach-2-step-1",
+                    "being-picked-up-off-the-mat-approach-2-step-2",
+                    "being-picked-up-off-the-mat-approach-2-step-3",
+                    "being-picked-up-off-the-mat-approach-2-step-4",
+                    "being-picked-up-off-the-mat-approach-2-step-5",
+                    "being-picked-up-off-the-mat-approach-3-step-1",
+                    "being-picked-up-off-the-mat-approach-3-step-2",
+                    "being-picked-up-off-the-mat-approach-3-step-3",
+                    "being-picked-up-off-the-mat-approach-3-step-4",
+                    "being-picked-up-off-the-mat-approach-3-step-5",
+                    "being-picked-up-off-the-mat-approach-4-step-1",
+                    "being-picked-up-off-the-mat-approach-4-step-2",
+                    "being-picked-up-off-the-mat-approach-4-step-3",
+                    "being-picked-up-off-the-mat-approach-4-step-4",
+                    "being-picked-up-off-the-mat-approach-4-step-5",
+                    "being-picked-up-off-the-mat-short-form-approach-1-step-1",
+                    "being-picked-up-off-the-mat-short-form-approach-1-step-2",
+                    "being-picked-up-off-the-mat-short-form-approach-1-step-3",
+                    "being-picked-up-off-the-mat-short-form-approach-2-step-1",
+                    "being-picked-up-off-the-mat-short-form-approach-2-step-2",
+                    "being-picked-up-off-the-mat-short-form-approach-2-step-3",
+                    "being-picked-up-off-the-mat-short-form-approach-3-step-1",
+                    "being-picked-up-off-the-mat-short-form-approach-3-step-2",
+                    "being-picked-up-off-the-mat-short-form-approach-3-step-3",
+                    "being-picked-up-off-the-mat-short-form-approach-4-step-1",
+                    "being-picked-up-off-the-mat-short-form-approach-4-step-2",
+                    "being-picked-up-off-the-mat-short-form-approach-4-step-3"
+                  ]
+                }
+              }
+            }
+          },
+          "not": {
+            "required": [
+              "placement"
+            ]
+          }
+        }
       }
     },
     "test_of_strength_fit": {

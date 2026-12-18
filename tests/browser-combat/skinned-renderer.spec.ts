@@ -417,7 +417,8 @@ function worldPose(page: Page, index: number) {
     const w = match.wrestlers[player], body = w.body!;
     return {
       tick: match.tick, frame: w.frame, endCode: w.lastEndCode, posture: w.posture,
-      yaw: body.poseYaw, rotation: body.poseChannels!.pelvisRotation, joints: body.pose,
+      yaw: body.poseYaw, simulationYaw: body.yaw, rotation: body.poseChannels!.pelvisRotation,
+      joints: body.pose, targetJoints: body.joints,
       base: { ...body.position }, pairedEffects: strikePreview.pairedEffects, wrenchEffects: strikePreview.wrenchEffects,
     };
   }, index);
@@ -625,14 +626,31 @@ test("T5 shares near-rope counter translation and breaks prone on the next WebGL
   expect(lying.joints[0].z).toBeCloseTo(release[0].pelvis.z, 7);
   const turn = angleDifference(lying.yaw, rock.yaw);
   const residual = rotationDelta(rock.rotation, lying.rotation);
-  expect(turn).toBeCloseTo(-150.11, 1);
-  expect(residual).toBeCloseTo(7.34, 2);
+  // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D4. Ease the drawn pose into the fitted lying pose.
+  expect(angleDifference(lying.simulationYaw, rock.simulationYaw)).toBeCloseTo(-150.11, 1);
+  expect(turn).toBeCloseTo(-35.15, 2);
+  expect(residual).toBeCloseTo(1.72, 2);
+  expect(maxJointStep(rock.joints, lying.joints)).toBeLessThanOrEqual(20.001);
   const blendRootError = await checkBlendPelvis(page, 0, true);
   await step(page);
   await checkBlendPelvis(page, 0, true);
   await step(page, 3);
   await checkBlendPelvis(page, 0, false);
-  const settledError = await checkAlignment(page, "T5 after blend decay", [], 1e-6);
+  const pairPose = () => Promise.all([worldPose(page, 0), worldPose(page, 1)]);
+  const remaining = (pair: Awaited<ReturnType<typeof pairPose>>) =>
+    Math.max(...pair.map(w => maxJointStep(w.joints, w.targetJoints)));
+  let settled = await pairPose();
+  for (let updates = 0; updates < 15 && remaining(settled) > 1e-6; updates++) {
+    await step(page);
+    const next = await pairPose();
+    for (const [index, w] of next.entries()) {
+      expect(maxJointStep(settled[index].joints, w.joints)).toBeLessThanOrEqual(20.001);
+    }
+    settled = next;
+  }
+  expect(remaining(settled)).toBeLessThanOrEqual(1e-6);
+  await step(page); // Both endpoints of the render interval are now settled poses.
+  const settledError = await checkAlignment(page, "T5 after blend and pose easing", [], 1e-6);
   await checkErrors();
   await info.attach("T5 browser measurements", {
     contentType: "application/json",

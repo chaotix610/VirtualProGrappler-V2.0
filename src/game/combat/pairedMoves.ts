@@ -20,6 +20,20 @@ import type { MoveEnding } from "./moveEndings";
 import type { Wrestler } from "./Wrestler";
 
 export interface PairPlacement { readonly translation:Vec3; readonly yaw:number }
+
+export function pairedReceiverTransform(position:Vec3,yaw:number,placement:PairPlacement):{position:Vec3;yaw:number} {
+  const offset=rotate(placement.translation,yaw);
+  return {
+    position:{x:position.x+offset.x,y:position.y+offset.y,z:position.z+offset.z},
+    yaw:yaw+placement.yaw,
+  };
+}
+
+/** Ordinary moves finish on the penultimate update. Cross-rope moves use the terminal sample. */
+export function pairedClipComplete(player:AnimationPlayer,crossRope=false):boolean {
+  return crossRope ? player.done : player.clip.length-player.frame<2;
+}
+
 export interface PendingMoveSwap {
   readonly swapFrame:number;
   readonly activate:()=>Engagement;
@@ -124,13 +138,13 @@ export class PairedMoves {
         actor.body!.position.z=preSwapPelvis.z-incomingFirst.z;
         actor.body!.previousPosition={...actor.body!.position};
       }
-      const offset=rotate(placement.translation,actor.body!.yaw);
+      const placed=pairedReceiverTransform(actor.body!.position,actor.body!.yaw,placement);
       const actorWasSame=actor.state===actorState,receiverWasSame=receiver.state===receiverState;
       this.active.set(actor,instance);this.active.set(receiver,instance);
-      receiver.body!.position.x=actor.body!.position.x+offset.x;
-      if(!crossRope)receiver.body!.position.y=actor.body!.position.y+offset.y;
-      receiver.body!.position.z=actor.body!.position.z+offset.z;
-      receiver.body!.yaw=actor.body!.yaw+placement.yaw;
+      receiver.body!.position.x=placed.position.x;
+      if(!crossRope)receiver.body!.position.y=placed.position.y;
+      receiver.body!.position.z=placed.position.z;
+      receiver.body!.yaw=placed.yaw;
       const pair=match.pair(kind,actor,actorState,receiver,receiverState,existing);
       pair.move=instance;
       if(actorWasSame)this.enter(actor);if(receiverWasSame)this.enter(receiver);
@@ -166,9 +180,7 @@ export class PairedMoves {
         this.options.afterUpdate(w,match,"sides");
         return;
       }
-      // The ordinary move clock uses the penultimate update. Cross-rope
-      // landings need the terminal authored sample before changing floors.
-      if(move.crossRope ? animation.done : animation.clip.length-animation.frame<2) {
+      if(pairedClipComplete(animation,move.crossRope)) {
         move.complete[index]=true;
       }
     }

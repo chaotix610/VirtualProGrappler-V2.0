@@ -76,7 +76,8 @@ it("uses the same 90 leaves and clip selection as the preview with separate muta
     catch { return ""; }
   });
   expect(registered(first.runtime)).toEqual(registered(sandbox));
-  expect(registered(sandbox).filter(Boolean)).toHaveLength(92);
+  // GROUND-STRIKES-SPEC (97, 98) + PICKUP-AND-STEPOVER-SPEC (56, 57, 158, 159) joined the 92 registered leaves.
+  expect(registered(sandbox).filter(Boolean)).toHaveLength(98);
   expect(sandbox.sandboxRefereeCount).toBeNull();
   const referenceRows = combatCatalog.wrestlers.slice(0, 4);
   const four = createMatch(prepared, referenceRows.map((row, index) => ({
@@ -85,8 +86,9 @@ it("uses the same 90 leaves and clip selection as the preview with separate muta
   })), 42n);
   expect(four.match.wrestlers.map(w => w.profile)).toEqual(referenceRows.map(row => row.profile));
   expect(fixture.startupClipFiles).toEqual(strikeClipFiles(rows.map(row => row.moveset), combatCatalog));
-  expect(fixture.startupClipFiles).toHaveLength(428);
-  expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(485);
+  // GS-D11 (+12 shared, +6 Austin) + PS-D15 (+64 pick-up, +2 step-over/hurdle = +66 shared).
+  expect(fixture.startupClipFiles).toHaveLength(512);
+  expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(579);
   expect(first.director).toBeNull();
   expect(four.director).toBeNull();
 });

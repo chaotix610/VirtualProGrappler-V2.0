@@ -29,10 +29,12 @@ import { selectMatRoll } from "@/game/combat/matRoll";
 import { GROUND_GRAPPLE_RANGE } from "@/game/combat/matRules";
 import type { RefereeCount } from "@/game/combat/matRules";
 import type { PairedMoveOptions } from "@/game/combat/pairedMoves";
+import { PickUp } from "@/game/combat/pickUp";
 import { Recovery } from "@/game/combat/recovery";
-import { GIANT_WEIGHT_CLASS } from "@/game/combat/reversalRules";
+import { GIANT_WEIGHT_CLASS, PICK_UP_ROLL_MAX_HEALTH, pickUpReversalChance } from "@/game/combat/reversalRules";
 import { Reversals } from "@/game/combat/reversals";
 import { CombatSpirit } from "@/game/combat/spirit";
+import { StepOver } from "@/game/combat/stepOver";
 import { StrikeCombat } from "@/game/combat/strikeCombat";
 import { runningAt } from "@/game/combat/strikeGeometry";
 import { Taunts } from "@/game/combat/taunts";
@@ -93,6 +95,8 @@ export interface StrikePreviewHooks {
   /** DIR-D1: use directedMatReleasePlayback when releasePlayback is omitted. */
   readonly directed?: boolean;
   readonly matRoll?: boolean; // VPG design: ROLLAWAY-153-SPEC RA-D11.
+  readonly pickUp?: boolean; // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D14.
+  readonly stepOver?: boolean; // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D14.
   readonly groundDrag?: MatOptions["groundDrag"];
   readonly submissionCrawl?: MatOptions["submissionCrawl"];
   readonly onGap?: (gap: CombatGap) => void;
@@ -152,6 +156,8 @@ export class StrikePreview {
   readonly lockupSpins: LockupSpins;
   readonly carries: Carries;
   readonly turnbuckle: Turnbuckle;
+  readonly pickUp: PickUp;
+  readonly stepOver: StepOver;
   readonly directed: boolean;
   handoff:number|null=null;
   handoffState:number|null=null;
@@ -170,7 +176,7 @@ export class StrikePreview {
   private readonly selectedMoves = new WeakMap<Engagement, ActiveMoveIdentity>();
   private readonly loadingMoves=new Set<object>();
   private readonly moveLoads=new WeakMap<Engagement,{slot:number;result:"loading"|FrontClipGap|"lock-up carry playback"|null}>();
-  private readonly groundLoads=new WeakMap<Engagement,{result:"loading"|"missing"|null}>();
+  private readonly groundLoads=new WeakMap<Engagement,{slot:number;result:"loading"|"missing"|null}>();
   private readonly positionalLoads = new Map<number, { status: "loading" | "ready" | "missing" }>();
   private readonly optionLoads = new WeakMap<Engagement, "loading" | "missing" | null>();
   private readonly apronTaunts = new WeakMap<Wrestler, number>();
@@ -212,6 +218,8 @@ export class StrikePreview {
       healthRatio:w=>this.condition.healthRatio(w),
       positionalStunRemaining:w=>this.timers.snapshot(w).stun,
       missingPosition:(w,gap)=>this.stop(w,`Missing ${gap}`),
+      // VPG design: GROUND-STRIKES-SPEC GS-D9.
+      pushExempt:(w,other)=>this.combat?.groundStrikes.pushExempt(w,other) ?? false,
     });
     this.taunts=new Taunts({
       states:this.motion.states,clips,catalog:combatCatalog,
@@ -245,6 +253,8 @@ export class StrikePreview {
           this.matRolls.delete(w);
           return plan?.phases ?? null;
         }
+        // VPG design: GROUND-STRIKES-SPEC GS-D8. A ground strike that ends kneeling rises from the kneel only.
+        if (state === 79 && !w.posture.lying) return {file:12157,loop:false,rootMotion:true};
         // UNVERIFIED: HFSM-BLUEPRINT §7.2: posture-to-kneel clip, then kneel-to-stand.
         const file=w.posture.sitting ? (w.posture.faceDown ? 12245 : 12220) : (w.posture.faceDown ? 12158 : 12153);
         return [{file,loop:false,rootMotion:true},{file:12157,loop:false,rootMotion:true}];
@@ -295,8 +305,31 @@ export class StrikePreview {
         runningEvadeL:(w,m)=>this.reversals.requestRunningEvadeL(w,m),
       },
       mat:{rollover:(w,m)=>this.mat.requestRollover(w,m)},
-      handling:{dazedSpin:(w,m)=>this.lockupSpins.startDazed(w,m)},
+      handling:{
+        dazedSpin:(w,m)=>this.lockupSpins.startDazed(w,m),
+        // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D14. Human-only pick-up gated by StrikePreviewHooks.pickUp.
+        ...(hooks.pickUp ? { pickUp:(w,m)=>w.control.kind==="human" && this.pickUp.request(w,m) } : {}),
+      },
+      stepOver:{
+        crossing:w=>this.stepOver.crossing(w),
+        // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D14. Human-only 158/159 gated by StrikePreviewHooks.stepOver.
+        ...(hooks.stepOver ? {
+          stepOver:(w,m)=>w.control.kind==="human" && this.stepOver.stepOver(w,m),
+          hurdle:(w,body,m)=>w.control.kind==="human" && this.stepOver.hurdle(w,body,m),
+        } : {}),
+      },
       gettingUpTaunt:(w,m)=>this.taunts.requestGettingUp(w,m),
+      // VPG design: GROUND-STRIKES-SPEC GS-D7, D10, D12.
+      groundStrike:{
+        allowed:w=>w.control.kind==="human",
+        health:w=>this.condition.snapshot(w).health,
+        getUpRemaining:w=>this.timers.snapshot(w).getUp,
+        missSpirit:(w,amount)=>this.spirit.change(w,amount),
+      },
+      keepGetUp:(w,kept)=>{
+        const now=this.timers.snapshot(w).getUp;
+        if(kept>now)this.timers.extendGetUp(w,kept-now);
+      },
       strikeDamage:(target,hit,match)=>{this.strikeEffects++;return this.hit("strike", () => this.condition.applyStrikeHit(target,hit,match));},
       pairedDamage:(move,match)=>{this.pairedEffects++;this.hit("paired", () => this.condition.applyPairedHit(move,match));},
       receiverEnd:move=>this.timers.startStun(move.receiver,{type:2}),reactionEnd:w=>this.timers.startStun(w,{type:2}),
@@ -581,6 +614,49 @@ export class StrikePreview {
         if(lying)this.condition.set(w,{lastDamage:25});
       },
     });
+    this.pickUp = new PickUp({
+      states: this.motion.states,
+      clips,
+      // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D4.
+      roll: (actor, receiver, match) => {
+        const health = this.condition.snapshot(receiver).health;
+        const actorSpecial = this.spirit.snapshot(actor).special;
+        const receiverSpirit = this.spirit.snapshot(receiver);
+        if (health > PICK_UP_ROLL_MAX_HEALTH || (actorSpecial && !receiverSpirit.special)) return null;
+        return match.rng.roll(pickUpReversalChance(receiverSpirit.spirit));
+      },
+      // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D7.
+      backHold: (actor, receiver, match, existing) => this.grapples.prepareLockup(actor, receiver, {
+        strong: false, back: true, turnbuckle: false, defenderOnApron: false, attackerOnApron: false,
+        specialAtGrab: false, specialRequested: false, swapped: false, whipMode: false,
+      }, match, existing),
+      startStun: w => this.timers.startStun(w, { type: 2 }),
+      // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D8.
+      saveGetUp: w => this.timers.snapshot(w),
+      restoreGetUp: (w, saved) => this.timers.restoreGetUp(w, saved),
+      // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D3. Nonfatal diagnostic without stopping the match.
+      missing: (w, gap, file) => this.onGap?.(Object.freeze({
+        reason: `Missing ${gap}`,
+        participant: w.index,
+        state: w.state,
+        frame: w.frame,
+        move: this.activeMove(w),
+        clip: file,
+        path: clipPath(file),
+        dependency: gap,
+        error: `Animation file ${file} is not loaded`,
+      })),
+      afterUpdate: (w, m, boundary) => this.motion.physics(w, m, boundary),
+    });
+    this.stepOver = new StepOver({
+      states: this.motion.states,
+      clips,
+      geometry,
+      minimumWallRadius: this.motion.minimumWallRadius,
+      getUpRemaining: w => this.timers.snapshot(w).getUp,
+      resumeRun: (w, m) => this.motion.resumeRun(w, m),
+      afterUpdate: (w, m) => this.motion.physics(w, m),
+    });
     this.motion.setPositionalActions({
       climb:(w,m,corner,side)=>this.turnbuckle.climb(w,m,corner,side),
       apron:(w,m)=>this.turnbuckle.apron(w,m),
@@ -599,7 +675,7 @@ export class StrikePreview {
     const pair = w.engagement;
     const paired = pair?.move ?? this.carries.move(w);
     return paired ? this.moveIdentity(paired.owner, paired.move)
-      : this.mat.activeMove(w) ?? this.combat.strikes.activeMove(w)
+      : this.mat.activeMove(w) ?? this.combat.strikes.activeMove(w) ?? this.combat.groundStrikes.activeMove(w)
         ?? this.turnbuckle.activeMove(w) ?? this.taunts.activeMove(w)
         ?? (pair && (pair.kind === "ground" || pair.kind === "lockup") ? this.selectedMoves.get(pair) : null) ?? null;
   }
@@ -689,13 +765,19 @@ export class StrikePreview {
 
   private preflightGroundMove(pair:Engagement,owner:Wrestler,attack:AttackMove):"loading"|"missing"|null {
     this.selectedMoves.set(pair, this.moveIdentity(owner, attack));
+    // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC §11 Q3.
     const current=this.groundLoads.get(pair);
-    if(current)return current.result;
+    if(current?.slot===attack.slot)return current.result;
+    this.clipFailures.delete(pair);
     const files=groundGrappleClips(owner.moveset!,attack,combatCatalog);
     if(!files)return "missing";
-    const request:{result:"loading"|"missing"|null}={result:"loading"};
+    const request:{slot:number;result:"loading"|"missing"|null}={slot:attack.slot,result:"loading"};
     this.groundLoads.set(pair,request);
-    this.stageClips(pair,new Map(files.map(file=>[file,"missing"] as const)),gap=>{request.result=gap;});
+    // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D6.
+    const dependency=owner===pair.receiver && pair.reversal.reversed ? "ground reversal" : "ground move";
+    this.stageClips(pair,new Map(files.map(file=>[file,dependency] as const)),gap=>{
+      request.result=gap ? "missing" : null;
+    },request);
     return "loading";
   }
 
@@ -761,11 +843,11 @@ export class StrikePreview {
     return {...pair.hold,back,turnbuckle};
   }
 
-  private stageClips<Gap extends string>(pair:object,files:ReadonlyMap<number,Gap>,complete:(gap:Gap|null)=>void):void {
-    this.loadingMoves.add(pair);
+  private stageClips<Gap extends string>(pair:object,files:ReadonlyMap<number,Gap>,complete:(gap:Gap|null)=>void,loadingKey=pair):void {
+    this.loadingMoves.add(loadingKey);
     const entries=[...files];
     void Promise.allSettled(entries.map(async ([file])=>this.loadMoveClips([file]))).then(results=>{
-      if (!this.loadingMoves.has(pair)) return;
+      if (!this.loadingMoves.has(loadingKey)) return;
       const failed=results.findIndex(result=>result.status==="rejected");
       const rejected = results[failed];
       if (rejected?.status === "rejected") {
@@ -776,7 +858,7 @@ export class StrikePreview {
         }));
       }
       complete(failed===-1 ? null : entries[failed][1]);
-      this.loadingMoves.delete(pair);
+      this.loadingMoves.delete(loadingKey);
     });
   }
 

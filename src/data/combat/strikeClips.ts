@@ -11,6 +11,9 @@ import type { AnimationClip, ClipLibrary } from "@/game/combat/animation";
 import type { AttackCatalog, AttackMove } from "@/game/combat/attackSelection";
 import { availableAttack } from "@/game/combat/attackSelection";
 import { DIRECT_CHAIN_SLOTS } from "@/game/combat/grappleRules";
+import { groundStrikeSlots } from "./groundStrikes";
+import { PICK_UP_FILES } from "./pickUp";
+import { RUN_HURDLE_FILE, STEP_OVER_FILE } from "./stepOver";
 import type { ResolvedMoveset } from "./types";
 
 export const soloStrikeSlots:readonly number[]=Object.freeze([172,173,174,175,186,188,190,192,194,196,198,200,202,204,205,217]);
@@ -27,13 +30,17 @@ const recoveryFiles=[
 const sharedFiles=[...locomotionFiles,...packageKFiles,11858,11859,11877,11878,11879,11880,11881,11882,11887,11892,11893,11905,11906,11907,11908,
   11888,11889, // VPG design: KICK-CATCH-SPEC KC-D1.
   12105,12106,12107,12108,12626,12627, // VPG design: DIVES-AND-PINS-SPEC DV-D12.
+  // VPG design: GROUND-STRIKES-SPEC GS-D11. State-99 ground-strike reactions (12204 / 12229 are listed for RA-D14).
+  12205,12218,12219,12230,12243,12244,12901,12902,12903,12904,12905,12906,
   // VPG design: LOCKUP-SPINS-SPEC SP-D5/SP-D6. Standing spins and the floor fit need samples at pick time.
   11929,11930,11933,11934,11935,11936,11937,11938,
   11981,11982,11983,11984,12074,12075,11890,11891,13072,13073,13074,13075,12912,12913,16870,16871,
   11746,11747,11748,11749,...Array.from({length:24},(_,i)=>11797+i),
   ...Array.from({length:6},(_,i)=>11863+i),...Array.from({length:6},(_,i)=>11870+i),
   ...Array.from({length:10},(_,i)=>12531+i),12575,12576,12543,12544,
-  ...Array.from({length:10},(_,i)=>12565+i),...Array.from({length:10},(_,i)=>12579+i),12603,12168,...recoveryFiles,...sharedMatFiles,...groundDragFiles];
+  ...Array.from({length:10},(_,i)=>12565+i),...Array.from({length:10},(_,i)=>12579+i),12603,12168,...recoveryFiles,...sharedMatFiles,...groundDragFiles,
+  // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D15. Preload the 64 pick-up files and 11979/11980.
+  ...PICK_UP_FILES,STEP_OVER_FILE,RUN_HURDLE_FILE];
 
 export function strikeClipFiles(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog):readonly number[] {
   const files=new Set(sharedFiles);
@@ -46,7 +53,8 @@ export function strikeClipFiles(movesets:readonly ResolvedMoveset[],catalog:Atta
         if(continuation){files.add(continuation.master.actorFile);files.add(continuation.master.receiverFile);}
       }
     };
-    for(const slot of [...soloStrikeSlots,...tauntSlots,...evasionSlots,207,219]) {
+    // VPG design: GROUND-STRIKES-SPEC GS-D11. Ground strikes 209-216 are solo actor clips too.
+    for(const slot of [...soloStrikeSlots,...groundStrikeSlots,...tauntSlots,...evasionSlots,207,219]) {
       const move=availableAttack(moveset,slot,catalog);
       // MOVE-SYSTEM §§8.4, 10: solo strikes and taunts use only the actor file.
       if(move)files.add(move.master.actorFile);

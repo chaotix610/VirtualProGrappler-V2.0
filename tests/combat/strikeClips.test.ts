@@ -19,6 +19,9 @@ import { Match } from "../../src/game/combat/Match";
 import { angleDifference, distance, rotate } from "../../src/game/combat/geometry";
 import { clipDefinition, clipLoader } from "../../src/data/combat/animations";
 import { groundSetupPlayback } from "../../src/data/combat/matPlayback";
+import { groundGrappleClips } from "../../src/data/combat/groundGrappleClips";
+import { PICK_UP_FILES } from "../../src/data/combat/pickUp";
+import { RUN_HURDLE_FILE, STEP_OVER_FILE } from "../../src/data/combat/stepOver";
 import { matApproach } from "../../src/game/combat/matSelectors";
 import { VirtualPad } from "../../src/game/VirtualController";
 import animationCatalog from "../../data/animations/animations.json";
@@ -239,7 +242,8 @@ describe("reviewed mat playback",()=>{
     expect(h.preview.handoff).toBeNull();
   });
 
-  it("reports Missing ground move for Chyna's hypothesis Boston Crab without loading it",()=>{
+  // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D8.
+  it("fetches Chyna's Boston Crab on demand and plays it into its hold",async ()=>{
     const load=vi.fn(clips.load);
     const chyna=combatCatalog.wrestlers.find(w=>w.profile.id==="chyna")!;
     const h=previewMatch(catalogPlacement,66,load,42n,[chyna,roster[1]]);
@@ -247,9 +251,12 @@ describe("reviewed mat playback",()=>{
     const [actor,target]=h.players;
     expect(h.preview.mat.requestGroundGrapple(actor,target,h.match)).toBe(true);
     updates(h,10);
-    expect(leaves(h)).toEqual([70,71]);
-    expect(h.preview.handoffReason).toBe("Missing ground move");
-    expect(load).not.toHaveBeenCalled();
+    await vi.waitFor(()=>expect(h.preview.loadingMove).toBe(false));
+    updateUntil(h,()=>leaves(h)[0]===72,200);
+    expect(leaves(h)).toEqual([72,73]);
+    expect(files(h)).toEqual([16452,16453]);
+    expect(h.preview.handoffReason).toBeNull();
+    expect(load.mock.calls.flat(2)).toEqual([16450,16451,16452,16453]);
   });
 
   it("reports the hold gap when Eye Gouge's hypothesis continuation is already resident",async ()=>{
@@ -267,26 +274,144 @@ describe("reviewed mat playback",()=>{
     expect(load.mock.calls.flat(2)).toEqual([15899,15900]);
   });
 
-  it("preflights a human ground reversal even with both hypothesis clips resident",async ()=>{
-    await clips.load([16037,16038]);
+  // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D5/CS-D6/CS-D9.
+  it("fetches a human ground reversal on demand and rises from it",async ()=>{
+    const load=vi.fn(clips.load);
     const placement=vi.fn(catalogPlacement);
-    const h=previewMatch(placement,66,clips.load,42n,[roster[1],roster[0]]);
+    const h=previewMatch(placement,66,load,42n,[roster[1],roster[0]]);
     putOnMat(h,46,{x:0,z:-75});
     const [actor,target]=h.players;
     vi.spyOn(h.match.rng,"roll").mockReturnValue(true);
     expect(h.preview.mat.requestGroundGrapple(actor,target,h.match)).toBe(true);
     updates(h,9);
-    h.pads[1].setInput("a",true);
-    h.pads[1].setInput("a",false);
-    expect(()=>updates(h,1)).not.toThrow();
+    expect(load).not.toHaveBeenCalled();
+    h.pads[1].setInput("l",true);
+    h.pads[1].setInput("l",false);
+    updates(h,1);
     expect(actor.engagement?.reversal.reversed).toBe(true);
+    expect(h.preview.loadingMove).toBe(true);
     expect(leaves(h)).toEqual([70,71]);
-    expect(h.preview.mat.pending(target)).toBe("ground reversal");
-    expect(placement).not.toHaveBeenCalledWith(16038);
+    await vi.waitFor(()=>expect(h.preview.loadingMove).toBe(false));
+    updateUntil(h,()=>leaves(h)[1]===85);
+    expect([leaves(h),files(h)]).toEqual([[86,85],[16038,16037]]);
+    expect(placement).toHaveBeenCalledWith(16038);
+    expect(load.mock.calls.flat(2)).toEqual([16037,16038]);
+    updateUntil(h,()=>leaves(h)[1]===48);
+    expect([files(h)[1],actor.lastEndCode]).toEqual([12157,20]);
+    expect(h.preview.handoffReason).toBeNull();
+  });
+
+  // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC §11 Q3.
+  it.each([{ yaw:180, inward:true }, { yaw:0, inward:false }])(
+    "checks the slot 241 fit at z = 150 with an inward setup of $inward",async ({yaw,inward})=>{
+      await clips.load([16514,16515]);
+      let releaseOpener!:()=>void;
+      const openerReady=new Promise<void>(resolve=>{releaseOpener=resolve;});
+      const load=vi.fn(async (requested:readonly number[])=>{
+        if(requested.some(file=>file===16422 || file===16423))await openerReady;
+        await clips.load(requested);
+      });
+      const h=previewMatch(catalogPlacement,66,load);
+      putOnMat(h,46,{x:0,z:70},yaw);
+      const [actor,defender]=h.players;
+      for(const w of h.players) {
+        w.body!.position.z+=150;
+        w.body!.commitPose(true);
+      }
+      actor.body!.yaw=yaw+180;
+      const roll=vi.spyOn(h.match.rng,"roll").mockReturnValue(true);
+      expect(h.preview.mat.requestGroundGrapple(actor,defender,h.match)).toBe(true);
+      const setup=actor.engagement!;
+      updates(h,8);
+      h.pads[1].setInput("l",true);
+      updates(h,2);
+      h.pads[1].setInput("l",false);
+      expect(setup.reversal).toMatchObject({rolled:true,reversed:true,swapDone:false});
+      await vi.waitFor(()=>expect(h.preview.loadingMove).toBe(false));
+      expect(load.mock.calls.flat(2)).toEqual([16514,16515]);
+      updates(h,1);
+      if (inward) {
+        expect([leaves(h),files(h)]).toEqual([[86,85],[16515,16514]]);
+        expect(setup.reversal.swapDone).toBe(true);
+        expect(setup.move?.move.slot).toBe(241);
+      } else {
+        expect([leaves(h),h.preview.loadingMove]).toEqual([[70,71],true]);
+        expect(h.preview.activeMove(actor)?.slot).toBe(240);
+        expect(setup.reversal).toMatchObject({rolled:true,reversed:false,swapDone:false});
+        updates(h,1);
+        expect(leaves(h)).toEqual([70,71]);
+        releaseOpener();
+        await vi.waitFor(()=>expect(h.preview.loadingMove).toBe(false));
+        expect(load.mock.calls.flat(2)).toEqual([16514,16515,16422,16423]);
+        updates(h,1);
+        expect([leaves(h),files(h)]).toEqual([[85,86],[16422,16423]]);
+        expect(setup.move?.move.slot).toBe(240);
+      }
+      expect(h.preview.pairedEffects).toBe(0);
+      expect(roll).toHaveBeenCalledTimes(1);
+      updateUntil(h,()=>h.players.every(w=>w.engagement===null));
+      updates(h,2);
+      expect(h.preview.pairedEffects).toBe(1);
+      expect(h.preview.namedGap()).toBeNull();
+    },
+  );
+
+  it.each([16037,16038])("reports the ground reversal gap before effects if file %i fails",async rejected=>{
+    const load=vi.fn(async (requested:readonly number[])=>{
+      if(requested.includes(rejected))throw new Error(`Rejected ${rejected}`);
+      await clips.load(requested);
+    });
+    const h=previewMatch(catalogPlacement,66,load);
+    putOnMat(h,46,{x:0,z:-75});
+    const [actor,defender]=h.players;
+    const health=h.players.map(w=>h.preview.condition.snapshot(w).health);
+    const roll=vi.spyOn(h.match.rng,"roll").mockReturnValue(true);
+    expect(h.preview.mat.requestGroundGrapple(actor,defender,h.match)).toBe(true);
+    updates(h,9);
+    h.pads[1].setInput("l",true);
+    updates(h,1);
+    await vi.waitFor(()=>expect(h.preview.loadingMove).toBe(false));
+    updates(h,1);
+    expect(h.preview.namedGap()).toMatchObject({reason:"Missing ground reversal",dependency:"ground reversal",
+      participant:1,clip:rejected,error:`Rejected ${rejected}`});
+    expect(leaves(h)).toEqual([70,71]);
+    expect(load.mock.calls.flat(2)).toEqual([16037,16038]);
+    expect(roll).toHaveBeenCalledTimes(1);
+    expect(h.preview.pairedEffects).toBe(0);
+    expect(h.players.map(w=>h.preview.condition.snapshot(w).health)).toEqual(health);
+  });
+
+  it("keeps the fixed ground reversals out of CPU certificates and the startup files",()=>{
+    const allMovesets=[...combatCatalog.wrestlers.map(w=>w.moveset),
+      ...SINGLES_ROSTER_SUMMARY.map(({id})=>singlesRosterRecord(id).moveset)];
+    const startup=strikeClipFiles(allMovesets,combatCatalog);
+    for(const moveset of allMovesets)for(let slot=237;slot<=251;slot+=2){
+      const reversal=availableAttack(moveset,slot,combatCatalog)!;
+      const pair=[reversal.master.actorFile,reversal.master.receiverFile];
+      for(const file of pair)expect(startup,String(file)).not.toContain(file);
+      expect(groundGrappleClips(moveset,reversal,combatCatalog),String(slot)).toEqual(pair);
+      expect(groundGrappleClips(moveset,reversal,combatCatalog,{cpu:true}),String(slot)).toBeNull();
+    }
   });
 });
 
 describe("strike preview data boundary",()=>{
+  it("preloads Austin's ground-strike actor files and the twelve new ground reactions (GROUND-STRIKES-SPEC GS-D11)",()=>{
+    const austin=combatCatalog.wrestlers.find(w=>w.profile.id==="steve-austin")!.moveset;
+    const shared=new Set(strikeClipFiles([],combatCatalog)),files=new Set(strikeClipFiles([austin],combatCatalog));
+    const reactions=[12205,12218,12219,12230,12243,12244,12901,12902,12903,12904,12905,12906];
+    for(const file of reactions){expect(shared.has(file),String(file)).toBe(true);}
+    // 12204 / 12229 were already preloaded for RA-D14.
+    for(const file of [12204,12229])expect(shared.has(file),String(file)).toBe(true);
+    // Packet facts.records[*].actor_file for Austin's slots 209-216: records 1118, 1149, 1150, 1186, 1217, 1163.
+    const actors=[16545,16523,16561,16171,16214,16554];
+    expect([209,210,211,212,213,214,215,216].map(slot=>availableAttack(austin,slot,combatCatalog)!.record.id).sort((a,b)=>a-b))
+      .toEqual(expect.arrayContaining([1118,1149,1150,1163,1186,1217]));
+    for(const file of actors){expect(files.has(file),String(file)).toBe(true);expect(shared.has(file),String(file)).toBe(false);}
+    for(const file of [...PICK_UP_FILES,STEP_OVER_FILE,RUN_HURDLE_FILE])expect(shared.has(file),String(file)).toBe(true);
+    expect(shared.size).toBe(379+reactions.length+PICK_UP_FILES.length+2);
+    expect(files.size).toBe(428+reactions.length+actors.length+PICK_UP_FILES.length+2);
+  });
   it("loads numeric actor clips, taunt clips and both counter halves for the first four roster profiles",async()=>{
     const files=strikeClipFiles(movesets,combatCatalog);
     expect(files).not.toContain(15257);expect(files).not.toContain(15295);

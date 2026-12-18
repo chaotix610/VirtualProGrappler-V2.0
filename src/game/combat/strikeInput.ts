@@ -8,7 +8,7 @@
 import { runningStrikeSlot } from "./attackSelection";
 import { BUTTON } from "./input/buttons";
 import type { Guard } from "./guard";
-import type { Locomotion } from "./locomotion";
+import type { Locomotion, LocomotionActions } from "./locomotion";
 import type { Match } from "./Match";
 import type { Strikes } from "./strikes";
 import { inTransition } from "./transitions";
@@ -31,6 +31,16 @@ export interface MatInputActions {
 
 export interface HandlingInputActions {
   readonly dazedSpin?: (w: Wrestler, match: Match) => boolean;
+  /** VPG design: PICKUP-AND-STEPOVER-SPEC PS-D2. Fresh R picks up an eligible lying focus. */
+  readonly pickUp?: (w: Wrestler, match: Match) => boolean;
+}
+
+export type StepOverInputActions = Pick<LocomotionActions, "stepOver" | "hurdle" | "crossing">;
+
+/** GROUND-STRIKES-SPEC GS-D1/D2: true when B started 97 / 98. */
+export interface GroundStrikeInputActions {
+  standing(w: Wrestler, match: Match): boolean;
+  running(w: Wrestler, match: Match): boolean;
 }
 
 /** Blueprint §6: a milestone-4 extension of the existing locomotion handlers. */
@@ -44,13 +54,26 @@ export class StrikeInput {
     private readonly defense?:DefenseActions,
     private readonly mat?:MatInputActions,
     private readonly handling?:HandlingInputActions,
+    private readonly ground?:GroundStrikeInputActions,
+    stepOver?:StepOverInputActions,
   ) {
-    motion.setActions({standing:(w,m)=>this.standing(w,m),running:(w,m)=>this.running(w,m),blockedCollision:w=>guard.restartBlock(w)});
+    motion.setActions({
+      standing:(w,m)=>this.standing(w,m),
+      running:(w,m)=>this.running(w,m),
+      blockedCollision:w=>guard.restartBlock(w),
+      stepOver:stepOver?.stepOver,
+      hurdle:stepOver?.hurdle,
+      crossing:stepOver?.crossing,
+    });
   }
   private standing(w:Wrestler,match:Match):boolean {
     if(this.taunt?.corner?.(w,match))return true;
+    // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D2. Fresh R picks up eligible lying focus; otherwise R guards.
+    if((w.pad.pressed&BUTTON.R) && this.handling?.pickUp?.(w,match))return true;
     if(w.pad.down&BUTTON.R){this.guard.start(w,match);return true;}
     if(w.pad.pressed&BUTTON.A && this.grab?.(w,match))return true;
+    // VPG design: GROUND-STRIKES-SPEC GS-D1. B next to a lying focus starts 97 on the press, with no tap/hold wait.
+    if((w.pad.down|w.pad.pressed)&BUTTON.B && this.ground?.standing(w,match))return true;
     if((w.pad.down|w.pad.pressed)&BUTTON.B)return this.strikes.requestStanding(w,match);
     if(w.pad.pressed&BUTTON.L && this.defense?.grappleBlock?.(w,match))return true;
     // VPG design: LOCKUP-SPINS-SPEC SP-D5.
@@ -63,7 +86,9 @@ export class StrikeInput {
     if(body.run.bits&0x20)return false;
     if((w.pad.down|w.pad.pressed)&BUTTON.B) {
       const target=body.focus;
-      if(!target?.body || target.posture.lying)return false; // Ground-strike states have their own later chooser.
+      if(!target?.body)return false;
+      // VPG design: GROUND-STRIKES-SPEC GS-D2. A declined 98 keeps running; body contact at 66 cm stops the run.
+      if(target.posture.lying)return this.ground?.running(w,match) ?? false;
       const corner=!inTransition(target) && (target.state===24 || [3,4].includes(target.state) && (target.body.run.bits&0x28)===0x28);
       // TP-D1 protects the tree-of-woe state. An untargeted running swing can still play.
       const slot=runningStrikeSlot(w.pad,body.run.bits,corner,false);

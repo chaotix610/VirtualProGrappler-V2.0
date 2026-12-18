@@ -205,7 +205,7 @@ export interface ClipDefinition {
   readonly endCode:number;
   readonly endTurn:number;
   readonly locationCode:number|null;
-  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback"|"mat-fallback"|"ring-position-fallback"|"carry-fallback"|"kick-catch-fallback"|"dive-outcome-fallback";
+  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback"|"mat-fallback"|"ring-position-fallback"|"carry-fallback"|"kick-catch-fallback"|"dive-outcome-fallback"|"ground-reaction-fallback"|"pick-up-fallback";
   readonly events:AnimationTiming|null;
   readonly placement:{ readonly translation:Vec3; readonly yaw:number; readonly status:string }|null;
 }
@@ -228,12 +228,55 @@ const diveOutcomeFallbacks:ReadonlyMap<number,{length:number;endCode:number;endT
   [16671,{length:26,endCode:20,endTurn:0}],[16675,{length:24,endCode:20,endTurn:0}],[16679,{length:26,endCode:20,endTurn:0}],
 ]);
 
+// UNVERIFIED: GROUND-STRIKES-SPEC GS-D6. No timing row: GLB played half-frames; end code from the end pose.
+const groundReactionFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn:number}>=new Map([
+  [12205,{length:26,endCode:20,endTurn:0}],[12219,{length:16,endCode:44,endTurn:0}],
+  [12230,{length:18,endCode:21,endTurn:0}],[12244,{length:16,endCode:45,endTurn:0}],
+]);
+
+// UNVERIFIED: PICKUP-AND-STEPOVER-SPEC PS-D7. No timing rows: GLB samples - 1, fitted end turns (engine yaw).
+const pickUpFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn:number}>=new Map([
+  [12174,{length:26,endCode:0,endTurn:0}],[12175,{length:26,endCode:0,endTurn:0}],
+  [12176,{length:26,endCode:0,endTurn:0}],[12177,{length:26,endCode:0,endTurn:0}],
+  [12178,{length:22,endCode:1,endTurn:86.4}],[12179,{length:22,endCode:4,endTurn:-178.9}],
+  [12180,{length:22,endCode:1,endTurn:-89.1}],[12181,{length:22,endCode:4,endTurn:-177.9}],
+  [12182,{length:26,endCode:3,endTurn:75.5}],[12183,{length:20,endCode:1,endTurn:162.6}],
+  [12184,{length:26,endCode:3,endTurn:-79.5}],[12185,{length:20,endCode:1,endTurn:-173.4}],
+  [12186,{length:26,endCode:0,endTurn:0}],[12187,{length:26,endCode:0,endTurn:0}],
+  [12188,{length:26,endCode:0,endTurn:0}],[12189,{length:26,endCode:0,endTurn:0}],
+  [12190,{length:20,endCode:1,endTurn:-83.5}],[12191,{length:20,endCode:4,endTurn:-0.9}],
+  [12192,{length:18,endCode:1,endTurn:81.4}],[12193,{length:18,endCode:4,endTurn:-0.6}],
+  [12194,{length:18,endCode:0,endTurn:-91.3}],[12195,{length:18,endCode:0,endTurn:-0.9}],
+  [12196,{length:18,endCode:0,endTurn:89.4}],[12197,{length:18,endCode:0,endTurn:-0.8}],
+  [12198,{length:22,endCode:1,endTurn:3.2}],[12199,{length:22,endCode:44,endTurn:-0.1}],
+  [12200,{length:22,endCode:1,endTurn:-1.2}],[12201,{length:22,endCode:44,endTurn:-0.1}],
+  [12206,{length:28,endCode:0,endTurn:0}],[12207,{length:28,endCode:0,endTurn:0}],
+  [12208,{length:28,endCode:0,endTurn:0}],[12209,{length:28,endCode:0,endTurn:0}],
+  [12210,{length:22,endCode:1,endTurn:86.4}],[12211,{length:22,endCode:4,endTurn:-178.9}],
+  [12212,{length:22,endCode:1,endTurn:-89.1}],[12213,{length:22,endCode:4,endTurn:-177.9}],
+  [12214,{length:26,endCode:3,endTurn:75.5}],[12215,{length:20,endCode:1,endTurn:162.6}],
+  [12216,{length:26,endCode:3,endTurn:-79.5}],[12217,{length:20,endCode:1,endTurn:-173.4}],
+  [12223,{length:28,endCode:1,endTurn:-0.5}],[12224,{length:26,endCode:45,endTurn:-2.5}],
+  [12225,{length:26,endCode:1,endTurn:4}],[12226,{length:26,endCode:45,endTurn:-2.5}],
+  [12231,{length:24,endCode:0,endTurn:0}],[12232,{length:24,endCode:0,endTurn:0}],
+  [12233,{length:24,endCode:0,endTurn:0}],[12234,{length:24,endCode:0,endTurn:0}],
+  [12235,{length:22,endCode:1,endTurn:-84.8}],[12236,{length:22,endCode:4,endTurn:0.5}],
+  [12237,{length:22,endCode:1,endTurn:82.4}],[12238,{length:22,endCode:4,endTurn:0.4}],
+  [12239,{length:14,endCode:0,endTurn:-87.7}],[12240,{length:14,endCode:0,endTurn:-2.5}],
+  [12241,{length:14,endCode:0,endTurn:89.4}],[12242,{length:14,endCode:0,endTurn:-2.5}],
+  [12248,{length:18,endCode:0,endTurn:0}],[12249,{length:18,endCode:0,endTurn:0}],
+  [12250,{length:16,endCode:0,endTurn:0}],[12251,{length:16,endCode:0,endTurn:0}],
+  [12252,{length:16,endCode:0,endTurn:0}],[12253,{length:16,endCode:0,endTurn:0}],
+  [12254,{length:16,endCode:0,endTurn:0}],[12255,{length:16,endCode:0,endTurn:0}],
+]);
+
 /** The reason clipDefinition would reject a file, without throwing. */
 export function clipGap(file:number):"identity"|"timing"|null {
   if (!identities.has(file)) return "identity";
   return animationTimings.has(file) || engineTiming.has(file) || grabFallbacks.has(file) || lockupFallbacks.has(file)
     || recoveryFallbacks.has(file) || matFallbacks.has(file) || ringPositionFallbacks.has(file) || carryFinishFallbacks.has(file)
-    || kickCatchFallbacks.has(file) || diveOutcomeFallbacks.has(file) ? null : "timing";
+    || kickCatchFallbacks.has(file) || diveOutcomeFallbacks.has(file) || groundReactionFallbacks.has(file)
+    || pickUpFallbacks.has(file) ? null : "timing";
 }
 
 export function clipDefinition(file:number):ClipDefinition {
@@ -249,7 +292,9 @@ export function clipDefinition(file:number):ClipDefinition {
   const carry=carryFinishFallbacks.get(file);
   const kickCatch=kickCatchFallbacks.get(file);
   const diveOutcome=diveOutcomeFallbacks.get(file);
-  const fallback=grabFallbacks.get(file) ?? lockup ?? recovery ?? mat ?? ringPosition ?? carry ?? kickCatch ?? diveOutcome;
+  const groundReaction=groundReactionFallbacks.get(file);
+  const pickUp=pickUpFallbacks.get(file);
+  const fallback=grabFallbacks.get(file) ?? lockup ?? recovery ?? mat ?? ringPosition ?? carry ?? kickCatch ?? diveOutcome ?? groundReaction ?? pickUp;
   const p=clip.placement;
   return Object.freeze({
     file,id,path:`assets/animations/${clip.path}`,playedHalfFrames:clip.played_half_frames,
@@ -258,9 +303,9 @@ export function clipDefinition(file:number):ClipDefinition {
     endCode:moveTiming?.endCode ?? (engine ? csvNumber(engine,"end_code") : fallback!.endCode),
     // Engine CSV turns use the opposite sign to glTF +Y yaw (§6, recovery source packet).
     // Convert Package G's authored radian constants to the simulation's degree yaw.
-    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : lockup?.endTurn ?? recovery?.endTurn ?? ringPosition?.endTurn ?? carry?.endTurn ?? kickCatch?.endTurn ?? diveOutcome?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
+    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : lockup?.endTurn ?? recovery?.endTurn ?? ringPosition?.endTurn ?? carry?.endTurn ?? kickCatch?.endTurn ?? diveOutcome?.endTurn ?? groundReaction?.endTurn ?? pickUp?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
     locationCode:moveTiming?.locationCode ?? engineLocationCodes.get(file) ?? null,
-    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : ringPosition ? "ring-position-fallback" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockup ? "lockup-fallback" : carry ? "carry-fallback" : kickCatch ? "kick-catch-fallback" : diveOutcome ? "dive-outcome-fallback" : "grab-fallback",
+    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : ringPosition ? "ring-position-fallback" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockup ? "lockup-fallback" : carry ? "carry-fallback" : kickCatch ? "kick-catch-fallback" : diveOutcome ? "dive-outcome-fallback" : groundReaction ? "ground-reaction-fallback" : pickUp ? "pick-up-fallback" : "grab-fallback",
     events:moveTiming ?? null,
     placement:p ? Object.freeze({translation:Object.freeze({x:p.translation_m[0]*100,y:p.translation_m[1]*100,z:p.translation_m[2]*100}),yaw:p.yaw_degrees,status:p.status}) : null,
   });

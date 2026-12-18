@@ -402,6 +402,7 @@ export function legalActions(facts: PerceptionFacts, certificate: CapabilityCert
   const spacing = focus && focus.available ? spacingOf(self, focus) : null;
 
   if (leaf === 3 && self.visible.running === "voluntary") {
+    // GROUND-STRIKES-SPEC GS-D12: no running B at a lying focus, so the CPU never reaches the 98 chooser.
     if (focus && spacing && certificate.runningStrike && spacing.sameSurface && !isUnsupportedTarget(focus)
         && spacing.distance <= STRIKE_REACH && Math.abs(spacing.facingError) <= STRIKE_AIM_DEGREES && !focus.posture.lying) {
       actions.push(action("runningStrike:B", "runningStrike", gesture("tap", BUTTON.B), [192], "running:B", [3, 7]));
@@ -464,6 +465,8 @@ export function legalActions(facts: PerceptionFacts, certificate: CapabilityCert
         actions.push(action("rollover", "rollover", gesture("tap", BUTTON.C_LEFT), [54], "ground:rollover", [1, 54]));
       }
     } else if (!focus.posture.lying && !targetBlocked) {
+      // GROUND-STRIKES-SPEC GS-D12: the CPU never strikes a lying focus, so it never reaches the 97 / 98 chooser.
+      // Opting in later needs a `groundStrike` certificate flag, a legal `groundStrike` action and a relaxed gate.
       if (spacing.distance <= GRAB_REACH && Math.abs(spacing.facingError) <= GRAB_AIM_DEGREES) {
         if (self.surface === "ring" && focus.surface === "ring") {
           // frontLockup.ts enters front corner lock-up (11913/11914) for both ROPE_LEAN (23)

@@ -60,6 +60,23 @@ export async function setCountOutRules(page: Page, limit: "10" | "20") {
   await page.getByLabel("Pre-Bell Intro", { exact: true }).selectOption({ label: "Immediate" });
 }
 
+export async function setRepeatableCountOutStart(page: Page) {
+  // The bell re-arms input before P1 runs to the ropes. Keep the CPU opening repeatable.
+  await select(page, "Pre-Bell Intro").selectOption({ label: "30 ticks" });
+  await select(page, "P2 CPU Difficulty").selectOption({ label: "Easy" });
+  await page.evaluate(() => {
+    const random = crypto.getRandomValues.bind(crypto);
+    crypto.getRandomValues = values => {
+      if (values instanceof Uint32Array && values.length === 2) {
+        values.set([0, 42]);
+        crypto.getRandomValues = random;
+        return values;
+      }
+      return random(values);
+    };
+  });
+}
+
 export async function expectRunning(page: Page) {
   await expect(button(page, "Pause")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("dialog", { name: "Loading match…" })).toBeHidden();

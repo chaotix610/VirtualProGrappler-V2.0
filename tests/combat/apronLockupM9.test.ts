@@ -528,10 +528,13 @@ it("keeps the additional handling paths and unused animation identities deferred
   const leaves = Array.from({ length: 211 }, (_, i) => i).filter(id => {
     try { s.match.states.get(id); return true; } catch { return false; }
   });
-  expect(leaves).toHaveLength(84);
+  // GROUND-STRIKES-SPEC (97, 98) + PICKUP-AND-STEPOVER-SPEC (56, 57, 158, 159).
+  expect(leaves).toHaveLength(90);
   expect(s.match.states.get(22)).toMatchObject({ parent: "Moving.Whipped" });
   expect(s.match.states.get(104)).toMatchObject({ parent: "Reacting" });
-  for (const id of [58, 59, 60, 61, 89, 90]) expect(s.match.states.get(id).parent).toBe("Engaged.Handling");
+  expect(s.match.states.get(158)).toMatchObject({ parent: "Control.Approach" });
+  expect(s.match.states.get(159)).toMatchObject({ parent: "Moving.Running" });
+  for (const id of [56, 57, 58, 59, 60, 61, 89, 90]) expect(s.match.states.get(id).parent).toBe("Engaged.Handling");
   expect(s.actor.moveset!.slots.get(35)?.continuationSlot).toBe(297);
   for (const file of [12006, 12007, 12910, 16829, 16830, 16845, 16846, 16851, 16852]) {
     expect(explicitMap.animations.some(entry => entry.file === file)).toBe(false);

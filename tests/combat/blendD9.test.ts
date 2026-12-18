@@ -194,7 +194,8 @@ describe("BLEND-D9 paired seams", () => {
     expect([rock.state, austin.state, rock.lastEndCode, receiver.animation!.clip.file]).toEqual([49, 48, 47, 12521]);
     expect(rock.posture).toEqual({ lying: true, faceDown: true, sitting: false });
     expect(angleDifference(receiver.yaw, oldYaw)).toBeCloseTo(-150.11, 1);
-    expect(quaternionDistance(oldRotation, receiver.poseChannels!.pelvisRotation)).toBeCloseTo(7.34, 2);
+    // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D4: every hold release eases the drawn pose (20 cm step limit).
+    expect(quaternionDistance(oldRotation, receiver.poseChannels!.pelvisRotation)).toBeCloseTo(1.72, 2);
     expect(receiver.pelvis.x).toBeCloseTo(outgoingPelvis!.x, 7);
     expect(receiver.pelvis.z).toBeCloseTo(outgoingPelvis!.z, 7);
     expect(receiver.position.y).toBe(MAT_HEIGHT);
@@ -261,7 +262,7 @@ describe("BLEND-D9 pre-projection hold contact", () => {
     expect([austin.state, rock.state]).toEqual([48, 49]);
     expect(rock.lastEndCode).toBe(47);
     expect(rock.body!.animation!.clip.file).toBe(12521);
-    expect(quaternionDistance(before, rock.body!.poseChannels!.pelvisRotation)).toBeCloseTo(7.34, 2);
+    expect(quaternionDistance(before, rock.body!.poseChannels!.pelvisRotation)).toBeCloseTo(1.72, 2);
     expect(refereeCount).not.toHaveBeenCalled();
     expect(runtime.mat.defeat).toBeNull();
   });

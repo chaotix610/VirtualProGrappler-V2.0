@@ -10,6 +10,7 @@ import {
   openSingles,
   select,
   setCountOutRules,
+  setRepeatableCountOutStart,
   watchBrowser,
 } from "./matchHelpers";
 
@@ -145,9 +146,11 @@ test("creates a 19-bone AKI wrestler with custom moveset, exports GLB, plays Sin
   await select(page, "P1 Wrestler").selectOption(caw.id);
   await expect(page.locator('.roster-preview[data-state="ready"]')).toBeVisible({ timeout: 30_000 });
   await setCountOutRules(page, "10");
+  await setRepeatableCountOutStart(page);
   await page.getByRole("button", { name: "Start Match", exact: true }).click();
   await expectRunning(page);
   await expectWebGLFrame(page);
+  await expect(page.getByLabel("Match clock").locator(".official-label")).toHaveText("Time");
 
   await expect(page.getByLabel("Participant HUD").getByRole("heading").first()).toContainText("IRON CYCLONE");
   await leaveRing(page, "10");
