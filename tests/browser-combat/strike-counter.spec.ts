@@ -460,11 +460,17 @@ test("real grabs and strikes wait for get-up protection to end", async ({ page }
   checkRuntime();
 });
 
+// Ground holds load on demand; ground-strike actors under moves/ground/strikes/
+// are startup preloads (GROUND-STRIKES-SPEC GS-D11), so they are not counted.
+function lazyGroundClip(path: string): boolean {
+  return path.includes("/moves/ground/") && !path.includes("/moves/ground/strikes/") && path.endsWith(".glb");
+}
+
 test("real C-Left rolls a lying target over and real A takes the reviewed ground hold", async ({ page }) => {
   const groundFiles: string[] = [];
   page.on("request", request => {
     const path = new URL(request.url()).pathname;
-    if (request.resourceType()==="fetch" && path.includes("/moves/ground/") && path.endsWith(".glb")) {
+    if (request.resourceType()==="fetch" && lazyGroundClip(path)) {
       groundFiles.push(path.split("/").at(-1)!);
     }
   });
@@ -519,7 +525,7 @@ test("real A takes Austin's Head Pound and fetches only its opener and hold", as
   const groundFiles: string[] = [];
   page.on("request", request => {
     const path = new URL(request.url()).pathname;
-    if (request.resourceType() === "fetch" && path.includes("/moves/ground/") && path.endsWith(".glb")) {
+    if (request.resourceType() === "fetch" && lazyGroundClip(path)) {
       groundFiles.push(path.split("/").at(-1)!);
     }
   });
@@ -558,7 +564,7 @@ function groundRequests(page: Page): string[] {
   const files: string[] = [];
   page.on("request", request => {
     const path = new URL(request.url()).pathname;
-    if (request.resourceType() === "fetch" && path.includes("/moves/ground/") && path.endsWith(".glb")) {
+    if (request.resourceType() === "fetch" && lazyGroundClip(path)) {
       files.push(path.split("/").at(-1)!);
     }
   });
@@ -2417,5 +2423,163 @@ test("turnbuckle Knee Drop hits a lying opponent at landing", async ({ page }, i
   expect((await dispatches()).strikes).toBe(1);
   await expect(page.getByText(/Preview paused:/)).toHaveCount(0);
   await expect(page.getByRole("status")).toHaveCount(0);
+  checkRuntime();
+});
+
+// GROUND-STRIKES-SPEC GS-D1..D13: real B (Escape) and Run (KeyK) next to a lying Austin; Taker and Kane stand 2 m away.
+async function seedGroundStrike(page: Page, settings: { code: number; austin: { x: number; z: number }; rock: { side: number; along: number; facing: number } }) {
+  await previewElement(page).evaluate((element, s) => {
+    const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [rock, austin, taker, kane] = match.wrestlers;
+    Object.assign(taker.body!.position, { x: -200, y: 90, z: -200 });
+    Object.assign(kane.body!.position, { x: 200, y: 90, z: -200 });
+    Object.assign(austin.body!.position, { x: s.austin.x, y: 90, z: s.austin.z });
+    austin.body!.yaw = 0;
+    match.setState(austin, 0);
+    austin.setEndPosture(s.code);
+    match.setState(austin, 49);
+    strikePreview.timers.extendGetUp(austin, 200);
+    // Rock beside (side, cm) and along (cm) Austin's pelvis-to-chest line, turned `facing` degrees from his torso.
+    const [pelvis, , chest] = austin.body!.joints;
+    const length = Math.hypot(chest.x - pelvis.x, chest.z - pelvis.z);
+    const along = { x: (chest.x - pelvis.x) / length, z: (chest.z - pelvis.z) / length }, across = { x: -along.z, z: along.x };
+    const point = { x: pelvis.x + across.x * s.rock.side + along.x * s.rock.along, z: pelvis.z + across.z * s.rock.side + along.z * s.rock.along };
+    Object.assign(rock.body!.position, { x: point.x, y: 90, z: point.z });
+    rock.body!.yaw = Math.atan2(pelvis.x - point.x, pelvis.z - point.z) * 180 / Math.PI + s.rock.facing;
+    rock.body!.focus = austin;
+    austin.body!.focus = rock;
+    for (const w of match.wrestlers) w.body!.commitPose(true);
+    refresh();
+  }, settings);
+}
+
+function groundStrikeReadout(page: Page) {
+  return previewElement(page).evaluate(element => {
+    const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [rock, austin] = match.wrestlers;
+    return {
+      gap: Math.hypot(rock.body!.pelvis.x - austin.body!.pelvis.x, rock.body!.pelvis.z - austin.body!.pelvis.z),
+      strikes: strikePreview.strikeEffects,
+      health: strikePreview.condition.snapshot(austin).health,
+      sitting: austin.posture.sitting, lying: austin.posture.lying,
+      rockMove: strikePreview.activeMove(rock),
+    };
+  });
+}
+
+async function finishGroundStrike(page: Page): Promise<void> {
+  await expect(page.getByText(/Preview paused:/)).toHaveCount(0);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByRole("status")).toHaveCount(0);
+}
+
+test("real B next to a lying opponent plays the Rock Stomp and 12901", async ({ page }, info) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await control(page, 0);
+  const rock = players(page).nth(0), austin = players(page).nth(1);
+  await seedGroundStrike(page, { code: 20, austin: { x: 60, z: 20 }, rock: { side: 90, along: 15, facing: 0 } });
+  await expect(state(austin)).toHaveText("49");
+  await expect(state(rock)).toHaveText("1");
+  await tap(page, "Escape");
+  await expect(state(rock)).toHaveText("97");
+  await expect(motion(rock)).toContainText("animation 16543 / 1");
+  expect((await groundStrikeReadout(page)).rockMove).toMatchObject({ slot: 209, record: 1142 });
+  await stepUntil(page, austin, 99, 40);
+  await expect(motion(austin)).toContainText("animation 12901");
+  await expect(state(rock)).toHaveText("97");
+  await step(page);
+  expect(await groundStrikeReadout(page)).toMatchObject({ strikes: 1, health: 253 });
+  await page.screenshot({ path: info.outputPath("ground-strike-97.png") });
+  await stepUntil(page, rock, 48, 40);
+  await step(page);
+  await expect(state(rock)).toHaveText("1");
+  await stepUntil(page, austin, 49, 20);
+  expect((await groundStrikeReadout(page)).strikes).toBe(1);
+  await finishGroundStrike(page);
+  checkRuntime();
+});
+
+test("real running B plays the People's Elbow and Rock gets up through 12157", async ({ page }, info) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await control(page, 0);
+  const rock = players(page).nth(0), austin = players(page).nth(1);
+  // Austin 3 m ahead of Rock on +x (ArrowRight runs toward +x).
+  await seedGroundStrike(page, { code: 20, austin: { x: 150, z: 0 }, rock: { side: 0, along: 0, facing: 0 } });
+  await previewElement(page).evaluate(element => {
+    const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [rock, austin] = match.wrestlers;
+    Object.assign(rock.body!.position, { x: austin.body!.pelvis.x - 300, y: 90, z: austin.body!.pelvis.z });
+    rock.body!.yaw = 90;
+    rock.body!.commitPose(true);
+    refresh();
+  });
+  await page.keyboard.down("ArrowRight");
+  try { await tap(page, "KeyK"); }
+  finally { await page.keyboard.up("ArrowRight"); }
+  await expect(state(rock)).toHaveText("3");
+  for (let i = 0; i < 40 && (await groundStrikeReadout(page)).gap >= 130; i++) await step(page);
+  const { gap } = await groundStrikeReadout(page);
+  expect(gap).toBeLessThan(130);
+  expect(gap).toBeGreaterThan(66);
+  await expect(state(rock)).toHaveText("3");
+  await tap(page, "Escape");
+  await expect(state(rock)).toHaveText("98");
+  await expect(motion(rock)).toContainText("animation 16563 / 1");
+  expect((await groundStrikeReadout(page)).rockMove).toMatchObject({ slot: 211, record: 1157 });
+  await stepUntil(page, austin, 99, 40);
+  await expect(motion(austin)).toContainText("animation 12901");
+  await page.screenshot({ path: info.outputPath("ground-strike-98.png") });
+  await stepUntil(page, rock, 79, 80);
+  await expect(motion(rock)).toContainText("animation 12157 / 0");
+  await stepUntil(page, rock, 48, 20);
+  await stepUntil(page, rock, 1, 5);
+  expect(await groundStrikeReadout(page)).toMatchObject({ strikes: 1, health: 249 });
+  await finishGroundStrike(page);
+  checkRuntime();
+});
+
+test("real B facing away from a lying opponent still throws a standing strike", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await control(page, 0);
+  const rock = players(page).nth(0), austin = players(page).nth(1);
+  await seedGroundStrike(page, { code: 20, austin: { x: 60, z: 20 }, rock: { side: 90, along: 15, facing: 180 } });
+  await tap(page, "Escape");
+  await expect(state(rock)).toHaveText("34");
+  for (let i = 0; i < 40; i++) {
+    await step(page);
+    await expect(state(austin)).toHaveText("49");
+  }
+  expect((await groundStrikeReadout(page)).strikes).toBe(0);
+  await finishGroundStrike(page);
+  checkRuntime();
+});
+
+test("real B at a sitting opponent plays the sitting flinch", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await reset(page);
+  await control(page, 0);
+  const rock = players(page).nth(0), austin = players(page).nth(1);
+  await seedGroundStrike(page, { code: 44, austin: { x: 60, z: 20 }, rock: { side: 0, along: 0, facing: 0 } });
+  // Austin sits facing +z (yaw 0); Rock stands in front of him and faces him.
+  await previewElement(page).evaluate(element => {
+    const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [rock, austin] = match.wrestlers;
+    Object.assign(rock.body!.position, { x: austin.body!.pelvis.x, y: 90, z: austin.body!.pelvis.z + 80 });
+    rock.body!.yaw = 180;
+    rock.body!.commitPose(true);
+    refresh();
+  });
+  await tap(page, "Escape");
+  await expect(state(rock)).toHaveText("97");
+  await expect(motion(rock)).toContainText("animation 16210 / 1");
+  expect((await groundStrikeReadout(page)).rockMove).toMatchObject({ slot: 213, record: 1203 });
+  await stepUntil(page, austin, 99, 40);
+  await expect(motion(austin)).toContainText("animation 12218");
+  await stepUntil(page, austin, 49, 20);
+  expect(await groundStrikeReadout(page)).toMatchObject({ strikes: 1, health: 253, sitting: true, lying: true });
+  await finishGroundStrike(page);
   checkRuntime();
 });

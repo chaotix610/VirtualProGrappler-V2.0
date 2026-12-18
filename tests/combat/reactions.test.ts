@@ -272,3 +272,50 @@ describe("dive reactions (DIVES-AND-PINS-SPEC DV-D1 / DV-D4)",()=>{
     expect(s.end).toHaveBeenCalledExactlyOnceWith(t,49,s.match);
   });
 });
+
+describe("ground strike get-up floor (GROUND-STRIKES-SPEC GS-D7)",()=>{
+  const lyingClips:ClipLibrary={get(file):AnimationClip {
+    const length=file===12901?16:18;
+    return {file,id:String(file),length,playedHalfFrames:length,endCode:file===12901?20:2,endTurn:0,
+      frames:Array.from({length:length+1},()=>Array.from({length:19},()=>({x:0,y:20,z:0})))};
+  }};
+  function lyingSetup(fresh:number) {
+    const states=new StateRegistry(),clock={getUp:0},entries:number[]=[];
+    states.define({id:1,name:"fixture standing",parent:"Control",update:()=>{}});
+    // The fixture's 49 entry restarts the clock at the "fresh B4" value, like Recovery.enter.
+    states.define({id:49,name:"fixture lying",parent:"Down",enter:()=>{clock.getUp=fresh;entries.push(fresh);},update:()=>{}});
+    const keepGetUp=vi.fn((_w:Wrestler,kept:number)=>{if(kept>clock.getUp)clock.getUp=kept;});
+    const reactions=new Reactions({states,clips:lyingClips,condition:()=>({health:255,spirit:50,special:false}),damage:()=>{},freshCut:()=>{},keepGetUp});
+    const match=new Match({seed:42n,states});
+    const [a,t]=[0,1].map(i=>match.addWrestler({state:1,body:{position:{x:i*90,y:90,z:0},yaw:0,speed:2,movementStyle:0}}));
+    t.setEndPosture(20);match.setState(t,49);
+    return {match,reactions,a,t,clock,entries,keepGetUp};
+  }
+
+  it("extends the re-entered 49 clock to what was left at the hit",()=>{
+    const s=lyingSetup(0);
+    s.reactions.receiveLying(s.a,s.t,record,209,12901,s.match,{keepGetUp:100});
+    expect(s.t.strikeReaction!.keepGetUp).toBe(100);
+    for(let i=0;i<16;i++)s.match.update();
+    expect(s.t.state).toBe(49);
+    expect(s.entries).toEqual([0,0]);
+    expect(s.keepGetUp).toHaveBeenCalledExactlyOnceWith(s.t,100);
+    expect(s.clock.getUp).toBe(100);
+  });
+  it("never shortens a longer fresh clock",()=>{
+    const s=lyingSetup(140);
+    s.reactions.receiveLying(s.a,s.t,record,209,12901,s.match,{keepGetUp:100});
+    for(let i=0;i<16;i++)s.match.update();
+    expect(s.keepGetUp).toHaveBeenCalledExactlyOnceWith(s.t,100);
+    expect(s.clock.getUp).toBe(140);
+  });
+  it("leaves a dive's 99 on the fresh clock (DV-D4 unchanged)",()=>{
+    const s=lyingSetup(0);
+    s.reactions.receiveLying(s.a,s.t,record,261,12901,s.match);
+    expect(s.t.strikeReaction!.keepGetUp).toBeUndefined();
+    for(let i=0;i<16;i++)s.match.update();
+    expect(s.t.state).toBe(49);
+    expect(s.keepGetUp).not.toHaveBeenCalled();
+    expect(s.clock.getUp).toBe(0);
+  });
+});

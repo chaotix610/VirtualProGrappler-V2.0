@@ -12,6 +12,8 @@ import type { ClipLibrary } from "./animation";
 import type { RingGeometry } from "./geometry";
 import { Guard } from "./guard";
 import type { GuardOptions } from "./guard";
+import { GroundStrikes } from "./groundStrikes";
+import type { GroundStrikeOptions } from "./groundStrikes";
 import type { Locomotion } from "./locomotion";
 import type { PairedMoveOptions } from "./pairedMoves";
 import { Reactions } from "./reactions";
@@ -67,6 +69,10 @@ export interface StrikeCombatOptions {
   readonly rebaseActorRoot?:PairedMoveOptions["rebaseActorRoot"];
   /** HANDLING-STATES-SPEC §4: carry handoff for a finished, un-reversed lift. */
   readonly continueCarry?:PairedMoveOptions["continueCarry"];
+  /** GROUND-STRIKES-SPEC GS-D7. Floor a ground strike target's re-entered get-up clock. */
+  readonly keepGetUp?:ReactionOptions["keepGetUp"];
+  /** GROUND-STRIKES-SPEC GS-D5/D7/D10/D12 hooks. Without them, nobody may start 97 / 98. */
+  readonly groundStrike?:Pick<GroundStrikeOptions,"allowed"|"health"|"getUpRemaining"|"missSpirit">;
 }
 
 /** Composes milestone 4 without implementing the later damage, Spirit or mat regions. */
@@ -75,11 +81,13 @@ export class StrikeCombat {
   readonly reactions:Reactions;
   readonly counters:StrikeCounters;
   readonly strikes:Strikes;
+  readonly groundStrikes:GroundStrikes;
   readonly input:StrikeInput;
   constructor(options:StrikeCombatOptions) {
     const states=options.motion.states,afterUpdate=options.motion.physics.bind(options.motion);
     this.guard=new Guard({states,clips:options.clips,faceFocus:(w,m)=>options.motion.faceFocus(w,m),injury:options.injury,blockSpirit:options.blockSpirit,afterUpdate});
     this.reactions=new Reactions({states,clips:options.clips,condition:options.condition,damage:options.strikeDamage,freshCut:options.freshCut,receiverEnd:options.reactionEnd,gettingUpTaunt:options.gettingUpTaunt,afterUpdate,
+      keepGetUp:options.keepGetUp,
       positionalHit:(w,stagger,applyDamage)=>options.motion.queuePositionalHit(w,stagger,applyDamage)});
     this.counters=new StrikeCounters({states,clips:options.clips,catalog:options.catalog,placement:options.placement,damage:options.pairedDamage,
       receiverEnd:options.receiverEnd,afterUpdate,special:w=>options.condition(w).special,geometry:options.geometry,
@@ -115,6 +123,12 @@ export class StrikeCombat {
       guardStatus:w=>({...options.condition(w),companion:options.companion(w),location:w.body!.loc.bits}),
       counter:this.counters.counter.bind(this.counters),apronCounter:options.apronCounter,dazedStrike:options.dazedStrike,
       tauntSpirit:options.tauntSpirit,afterUpdate});
-    this.input=new StrikeInput(options.motion,this.strikes,this.guard,options.grab,options.taunt,options.defense,options.mat,options.handling);
+    const ground=options.groundStrike;
+    this.groundStrikes=new GroundStrikes({states,clips:options.clips,catalog:options.catalog,timings:options.timings,reactions:this.reactions,afterUpdate,
+      // VPG design: GROUND-STRIKES-SPEC GS-D12. No hooks, no ground strikes.
+      allowed:ground?.allowed ?? (()=>false),health:ground?.health ?? (w=>options.condition(w).health),
+      getUpRemaining:ground?.getUpRemaining ?? (()=>0),missSpirit:ground?.missSpirit ?? (()=>{})});
+    this.input=new StrikeInput(options.motion,this.strikes,this.guard,options.grab,options.taunt,options.defense,options.mat,options.handling,
+      {standing:(w,m)=>this.groundStrikes.standing(w,m),running:(w,m)=>this.groundStrikes.running(w,m)});
   }
 }

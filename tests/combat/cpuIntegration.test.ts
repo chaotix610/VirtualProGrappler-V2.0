@@ -4,7 +4,7 @@
  *
  * CPU-SPEC §M10-08 (CPU-D1–D8) & continuity-and-mat-gaps-packet (MATREC-D1–D7).
  */
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { clipDefinition, groundDragFiles } from "@/data/combat/animations";
 import { combatCatalog } from "@/data/combat/catalog";
 import { InputRouter, type InputRouterEnvironment } from "@/game/InputRouter";
@@ -1601,4 +1601,35 @@ describe("Real-clip groundDrag (MATREC-D1–D5) and MATREC-D7 submissionCrawl in
     expect(actor.body!.animation!.clip.file).toBe(15975);
     expect(receiver.body!.animation!.clip.file).toBe(15976);
   }, 30_000);
+});
+
+describe("GROUND-STRIKES-SPEC GS-D12 CPU parity", () => {
+  it.each([
+    ["face up", 20], ["face down", 21], ["sitting", 44], ["all fours", 45],
+  ] as const)("a hard CPU 90 cm from and facing an idle wrestler lying %s never enters 97 / 98 in 240 updates", async (_label, code) => {
+    const rig = createCpuMatchRig({ seed: 42n, writers: [{ kind: "cpu", difficulty: "hard" }, { kind: "idle" }] });
+    const { match, runtime } = rig.run;
+    const [cpu, foe] = match.wrestlers;
+    Object.assign(foe.body!.position, { x: 0, y: MAT_HEIGHT, z: 0 });
+    foe.setEndPosture(code);
+    match.setState(foe, STATE.LYING);
+    runtime.timers.extendGetUp(foe, 300);
+    const pelvis = foe.body!.pelvis;
+    Object.assign(cpu.body!.position, { x: pelvis.x + 90, y: MAT_HEIGHT, z: pelvis.z });
+    cpu.body!.yaw = -90;
+    cpu.body!.commitPose(true);
+    foe.body!.commitPose(true);
+    const ground = runtime.combat.groundStrikes;
+    const chooser = { standing: vi.spyOn(ground, "standing"), running: vi.spyOn(ground, "running") };
+    const leaves = new Set<number>();
+    for (let u = 0; u < 240; u++) {
+      await rig.stepOne();
+      leaves.add(cpu.state);
+      expect(runtime.namedGap()).toBeNull();
+    }
+    expect(leaves.has(STATE.GROUND_STRIKE)).toBe(false);
+    expect(leaves.has(STATE.RUNNING_GROUND_STRIKE)).toBe(false);
+    // Packet §9: cpu/actions.ts never offers B at a lying focus, so the CPU never reaches the chooser (its gate is the second lock).
+    for (const spy of [chooser.standing, chooser.running]) expect(spy.mock.calls.filter(([w]) => w === cpu)).toEqual([]);
+  }, 60_000);
 });

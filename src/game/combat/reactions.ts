@@ -25,6 +25,8 @@ export interface StrikeReaction {
   readonly record: MoveRecord;
   readonly size: ReactionSize;
   readonly file: number;
+  /** VPG design: GROUND-STRIKES-SPEC GS-D7. The get-up clock left when a ground strike hit; dives leave it unset. */
+  readonly keepGetUp?: number;
   damagePending: boolean;
   quickRecoveryRolled: boolean;
   freshCut: boolean;
@@ -46,6 +48,8 @@ export interface ReactionOptions {
   readonly gettingUpTaunt?: (target: Wrestler, match: Match) => boolean;
   readonly afterUpdate?: (target:Wrestler,match:Match)=>void;
   readonly positionalHit?: (target: Wrestler, stagger: boolean, applyDamage: () => boolean) => boolean;
+  /** VPG design: GROUND-STRIKES-SPEC GS-D7. Called after a ground strike's 99 re-enters 49 with the clock left at the hit. */
+  readonly keepGetUp?: (target: Wrestler, updates: number) => void;
 }
 
 /** Reactions only: damage/condition and the later 49/51 timers retain their own owners. */
@@ -114,13 +118,16 @@ export class Reactions {
   /**
    * VPG design: DIVES-AND-PINS-SPEC DV-D4. A dive's deferred lying hit: state 99 on `file`, a heavy
    * reaction whose damage waits for the target's step 0 like every strike reaction.
+   * VPG design: GROUND-STRIKES-SPEC GS-D7. `keepGetUp` (ground strikes only) floors the re-entered 49 clock.
    */
-  receiveLying(attacker: Wrestler, target: Wrestler, record: MoveRecord, slot: number | null, file: number, match: Match): void {
+  receiveLying(attacker: Wrestler, target: Wrestler, record: MoveRecord, slot: number | null, file: number, match: Match,
+    options: { readonly keepGetUp?: number } = {}): void {
     this.assertMembers(attacker,target,match);
     const hit=this.reaction(attacker,slot,0,0,record,"heavy",file);
+    const lying:StrikeReaction=options.keepGetUp===undefined ? hit : {...hit,keepGetUp:options.keepGetUp};
     this.options.clips.get(file); // Validate resources before committing a reaction.
     const sameState=target.state===99;
-    match.reactToStrike(target,hit,99);
+    match.reactToStrike(target,lying,99);
     if(sameState)this.play(target,file);
   }
 
@@ -146,7 +153,10 @@ export class Reactions {
       if(result===47) { hit.freshCut=true; this.options.freshCut(w,match); }
       match.setState(w,99,1);
     }
-    if(this.advance(w))this.finish(w,match);
+    if(!this.advance(w))return;
+    this.finish(w,match);
+    // VPG design: GROUND-STRIKES-SPEC GS-D7. The new knockdown's clock never undercuts what was left at the hit.
+    if(hit.keepGetUp!==undefined && w.state===49)this.options.keepGetUp?.(w,hit.keepGetUp);
   }
 
   private hit(w: Wrestler): StrikeReaction {

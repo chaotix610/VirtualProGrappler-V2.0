@@ -76,7 +76,8 @@ it("uses the same 90 leaves and clip selection as the preview with separate muta
     catch { return ""; }
   });
   expect(registered(first.runtime)).toEqual(registered(sandbox));
-  expect(registered(sandbox).filter(Boolean)).toHaveLength(92);
+  // GROUND-STRIKES-SPEC: 97 and 98 joined the 92 registered leaves.
+  expect(registered(sandbox).filter(Boolean)).toHaveLength(94);
   expect(sandbox.sandboxRefereeCount).toBeNull();
   const referenceRows = combatCatalog.wrestlers.slice(0, 4);
   const four = createMatch(prepared, referenceRows.map((row, index) => ({
@@ -85,8 +86,9 @@ it("uses the same 90 leaves and clip selection as the preview with separate muta
   })), 42n);
   expect(four.match.wrestlers.map(w => w.profile)).toEqual(referenceRows.map(row => row.profile));
   expect(fixture.startupClipFiles).toEqual(strikeClipFiles(rows.map(row => row.moveset), combatCatalog));
-  expect(fixture.startupClipFiles).toHaveLength(428);
-  expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(485);
+  // GROUND-STRIKES-SPEC GS-D11: +12 shared ground reactions, +6 Austin ground-strike actors (+16 for the first four rows).
+  expect(fixture.startupClipFiles).toHaveLength(446);
+  expect(strikeClipFiles(referenceRows.map(row => row.moveset), combatCatalog)).toHaveLength(513);
   expect(first.director).toBeNull();
   expect(four.director).toBeNull();
 });

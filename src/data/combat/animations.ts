@@ -205,7 +205,7 @@ export interface ClipDefinition {
   readonly endCode:number;
   readonly endTurn:number;
   readonly locationCode:number|null;
-  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback"|"mat-fallback"|"ring-position-fallback"|"carry-fallback"|"kick-catch-fallback"|"dive-outcome-fallback";
+  readonly timingSource:"move-csv"|"engine-csv"|"grab-fallback"|"lockup-fallback"|"recovery-fallback"|"mat-fallback"|"ring-position-fallback"|"carry-fallback"|"kick-catch-fallback"|"dive-outcome-fallback"|"ground-reaction-fallback";
   readonly events:AnimationTiming|null;
   readonly placement:{ readonly translation:Vec3; readonly yaw:number; readonly status:string }|null;
 }
@@ -228,12 +228,18 @@ const diveOutcomeFallbacks:ReadonlyMap<number,{length:number;endCode:number;endT
   [16671,{length:26,endCode:20,endTurn:0}],[16675,{length:24,endCode:20,endTurn:0}],[16679,{length:26,endCode:20,endTurn:0}],
 ]);
 
+// UNVERIFIED: GROUND-STRIKES-SPEC GS-D6. No timing row: GLB played half-frames; end code from the end pose.
+const groundReactionFallbacks:ReadonlyMap<number,{length:number;endCode:number;endTurn:number}>=new Map([
+  [12205,{length:26,endCode:20,endTurn:0}],[12219,{length:16,endCode:44,endTurn:0}],
+  [12230,{length:18,endCode:21,endTurn:0}],[12244,{length:16,endCode:45,endTurn:0}],
+]);
+
 /** The reason clipDefinition would reject a file, without throwing. */
 export function clipGap(file:number):"identity"|"timing"|null {
   if (!identities.has(file)) return "identity";
   return animationTimings.has(file) || engineTiming.has(file) || grabFallbacks.has(file) || lockupFallbacks.has(file)
     || recoveryFallbacks.has(file) || matFallbacks.has(file) || ringPositionFallbacks.has(file) || carryFinishFallbacks.has(file)
-    || kickCatchFallbacks.has(file) || diveOutcomeFallbacks.has(file) ? null : "timing";
+    || kickCatchFallbacks.has(file) || diveOutcomeFallbacks.has(file) || groundReactionFallbacks.has(file) ? null : "timing";
 }
 
 export function clipDefinition(file:number):ClipDefinition {
@@ -249,7 +255,8 @@ export function clipDefinition(file:number):ClipDefinition {
   const carry=carryFinishFallbacks.get(file);
   const kickCatch=kickCatchFallbacks.get(file);
   const diveOutcome=diveOutcomeFallbacks.get(file);
-  const fallback=grabFallbacks.get(file) ?? lockup ?? recovery ?? mat ?? ringPosition ?? carry ?? kickCatch ?? diveOutcome;
+  const groundReaction=groundReactionFallbacks.get(file);
+  const fallback=grabFallbacks.get(file) ?? lockup ?? recovery ?? mat ?? ringPosition ?? carry ?? kickCatch ?? diveOutcome ?? groundReaction;
   const p=clip.placement;
   return Object.freeze({
     file,id,path:`assets/animations/${clip.path}`,playedHalfFrames:clip.played_half_frames,
@@ -258,9 +265,9 @@ export function clipDefinition(file:number):ClipDefinition {
     endCode:moveTiming?.endCode ?? (engine ? csvNumber(engine,"end_code") : fallback!.endCode),
     // Engine CSV turns use the opposite sign to glTF +Y yaw (§6, recovery source packet).
     // Convert Package G's authored radian constants to the simulation's degree yaw.
-    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : lockup?.endTurn ?? recovery?.endTurn ?? ringPosition?.endTurn ?? carry?.endTurn ?? kickCatch?.endTurn ?? diveOutcome?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
+    endTurn:moveTiming?.endTurn ?? (engine ? 0-csvNumber(engine,"end_turn_units")*360/4096 : lockup?.endTurn ?? recovery?.endTurn ?? ringPosition?.endTurn ?? carry?.endTurn ?? kickCatch?.endTurn ?? diveOutcome?.endTurn ?? groundReaction?.endTurn ?? (mat?.endTurn ?? 0)/DEGREES),
     locationCode:moveTiming?.locationCode ?? engineLocationCodes.get(file) ?? null,
-    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : ringPosition ? "ring-position-fallback" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockup ? "lockup-fallback" : carry ? "carry-fallback" : kickCatch ? "kick-catch-fallback" : diveOutcome ? "dive-outcome-fallback" : "grab-fallback",
+    timingSource:moveTiming ? "move-csv" : engine ? "engine-csv" : ringPosition ? "ring-position-fallback" : mat ? "mat-fallback" : recovery ? "recovery-fallback" : lockup ? "lockup-fallback" : carry ? "carry-fallback" : kickCatch ? "kick-catch-fallback" : diveOutcome ? "dive-outcome-fallback" : groundReaction ? "ground-reaction-fallback" : "grab-fallback",
     events:moveTiming ?? null,
     placement:p ? Object.freeze({translation:Object.freeze({x:p.translation_m[0]*100,y:p.translation_m[1]*100,z:p.translation_m[2]*100}),yaw:p.yaw_degrees,status:p.status}) : null,
   });

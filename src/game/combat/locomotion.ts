@@ -54,6 +54,8 @@ export interface LocomotionOptions {
   readonly healthRatio?: (wrestler: Wrestler) => number;
   readonly positionalStunRemaining?: (wrestler: Wrestler) => number;
   readonly missingPosition?: (wrestler: Wrestler, gap: string) => void;
+  /** VPG design: GROUND-STRIKES-SPEC GS-D9. Pairs left out of each other's body push (walls and ropes still push). */
+  readonly pushExempt?: (wrestler: Wrestler, other: Wrestler) => boolean;
 }
 export interface LocomotionActions {
   standing?(w:Wrestler,match:Match):boolean;
@@ -1136,7 +1138,8 @@ export class Locomotion {
     const others = match.wrestlers.filter(other => other !== w && other.body && (other.body.loc.bits & b.loc.bits)
       && !this.transits.has(other) && !(other.state === STATE.RUNNING && other.step === RUN_DUCK_STEP)
       && (!w.engagement || other.engagement!==w.engagement)
-      && (!(b.run.bits & 0x20) || other !== this.whips.get(w)?.whipper));
+      && (!(b.run.bits & 0x20) || other !== this.whips.get(w)?.whipper)
+      && !this.options.pushExempt?.(w, other));
     if (!ducking && (w.state === 3 || w.state === 4 && w.step === 1)) {
       const otherRunner = others.find(other => (other.state === 3 || other.state === 4) && distance(b.pelvis, other.body!.pelvis) <= this.data.runnerCollisionDistance
         && Math.abs(angleDifference(bearing(b.run.direction), bearing(other.body!.run.direction))) >= 60);
