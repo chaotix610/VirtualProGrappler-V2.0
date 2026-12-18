@@ -1,0 +1,1790 @@
+{
+  "probeVersion": "cpu-batch34-optin-v1",
+  "baseCommit": "fcf8703a",
+  "preload": {
+    "baselineAustin": {
+      "files": 512,
+      "bytes": 48948304,
+      "KiB": 47801.1
+    },
+    "baselineWorstPair": {
+      "a": "cactus-jack",
+      "b": "essa-rios",
+      "files": 569,
+      "bytes": 54694000,
+      "KiB": 53412.1
+    },
+    "groundStrikes": {
+      "alreadyPreloaded": true,
+      "deltaFiles": 0,
+      "deltaKiB": 0
+    },
+    "pickUp": {
+      "alreadyPreloaded": true,
+      "deltaFiles": 0,
+      "deltaKiB": 0
+    },
+    "stepOverHurdle": {
+      "alreadyPreloaded": true,
+      "deltaFiles": 0,
+      "deltaKiB": 0
+    },
+    "matRoll": {
+      "alreadyPreloaded": true,
+      "deltaFiles": 0,
+      "deltaKiB": 0
+    },
+    "groundOpenersOnDemand": {
+      "deltaFiles": 0,
+      "deltaKiB": 0
+    },
+    "groundOpenersIfPreloaded": {
+      "austinFiles": 24,
+      "austinKiB": 2441.4,
+      "worstPair": {
+        "a": "chris-benoit",
+        "b": "dean-malenko",
+        "files": 58,
+        "bytes": 6025772,
+        "KiB": 5884.5
+      },
+      "all23UnionFiles": 134,
+      "all23UnionKiB": 13613.9
+    },
+    "groundReversalsOnDemand": {
+      "deltaFiles": 0,
+      "deltaKiB": 0
+    },
+    "groundReversalsIfPreloaded": {
+      "files": 16,
+      "bytes": 1734552,
+      "KiB": 1693.9,
+      "fileIds": [
+        16037,
+        16038,
+        16039,
+        16040,
+        16163,
+        16164,
+        16165,
+        16166,
+        16514,
+        16515,
+        16516,
+        16517,
+        17316,
+        17317,
+        17320,
+        17321
+      ]
+    }
+  },
+  "baseline": {
+    "certificates529": {
+      "totalPairs": 529,
+      "groundStrike": 0,
+      "groundRoll": 0,
+      "pickUp": 0,
+      "runHurdle": 0,
+      "stepOver": 0,
+      "matRoll": 0,
+      "groundOpenersTotal": 460,
+      "groundOpenersMin": 0,
+      "groundOpenersMax": 2,
+      "groundOpenersMean": 0.87,
+      "sha256": "76599308df5a05efd5079f172cdad61675aee354dc678483b0a89821cb0d7355",
+      "perWrestler": {
+        "aki-man": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 2,
+          "groundOpenerSlots": [
+            238,
+            240
+          ]
+        },
+        "al-snow": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 0,
+          "groundOpenerSlots": []
+        },
+        "albert": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 2,
+          "groundOpenerSlots": [
+            238,
+            240
+          ]
+        },
+        "andre-the-giant": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 0,
+          "groundOpenerSlots": []
+        },
+        "big-boss-man": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 2,
+          "groundOpenerSlots": [
+            238,
+            240
+          ]
+        },
+        "bradshaw": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 1,
+          "groundOpenerSlots": [
+            238
+          ]
+        },
+        "british-bulldog": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 1,
+          "groundOpenerSlots": [
+            238
+          ]
+        },
+        "buh-buh-ray-dudley": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 2,
+          "groundOpenerSlots": [
+            238,
+            240
+          ]
+        },
+        "bull-buchanan": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 1,
+          "groundOpenerSlots": [
+            238
+          ]
+        },
+        "cactus-jack": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 0,
+          "groundOpenerSlots": []
+        },
+        "chris-benoit": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 0,
+          "groundOpenerSlots": []
+        },
+        "chris-jericho": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 0,
+          "groundOpenerSlots": []
+        },
+        "christian": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 1,
+          "groundOpenerSlots": [
+            240
+          ]
+        },
+        "chyna": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 2,
+          "groundOpenerSlots": [
+            238,
+            240
+          ]
+        },
+        "crash": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 0,
+          "groundOpenerSlots": []
+        },
+        "d-lo-brown": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 1,
+          "groundOpenerSlots": [
+            238
+          ]
+        },
+        "d-von-dudley": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 1,
+          "groundOpenerSlots": [
+            238
+          ]
+        },
+        "dean-malenko": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 0,
+          "groundOpenerSlots": []
+        },
+        "eddie-guerrero": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 0,
+          "groundOpenerSlots": []
+        },
+        "edge": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 0,
+          "groundOpenerSlots": []
+        },
+        "essa-rios": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 1,
+          "groundOpenerSlots": [
+            246
+          ]
+        },
+        "faarooq": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 1,
+          "groundOpenerSlots": [
+            238
+          ]
+        },
+        "steve-austin": {
+          "groundStrike": false,
+          "groundRoll": false,
+          "pickUp": false,
+          "runHurdle": false,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 2,
+          "groundOpenerSlots": [
+            238,
+            240
+          ]
+        }
+      }
+    },
+    "m10_08": {
+      "totalRuns": 110,
+      "totalPairs": 55,
+      "identicalPairs": 55,
+      "pairDeterminismPct": 100,
+      "namedGaps": 0,
+      "nanViolations": 0,
+      "stallViolations": 0,
+      "pendingOver9": 0,
+      "totalUpdatesAll110": 394150,
+      "uniqueMatchups": 55,
+      "finishedUniqueMatches": 1,
+      "finishRatePct": 1.8,
+      "avgDurationUpdates": 3583.2,
+      "avgFinalHealthPerWrestler": 123.1,
+      "totalStrikeEffects": 654,
+      "totalPairedEffects": 941,
+      "totalWrenchEffects": 506,
+      "resultsByKind": {
+        "timeCap": 54,
+        "submission": 1
+      },
+      "orderedTraceAggregateSha256": "49f7c4262d63d574eb81df309ca088aaaa51c51f4e3c9af5a8be293d2cb8480e",
+      "byDifficulty": {
+        "easy": {
+          "groundStrike97": 0,
+          "runningGroundStrike98": 0,
+          "pickUp56Total": 0,
+          "pickUp56Full": 0,
+          "pickUp56Half": 0,
+          "stepOver158": 0,
+          "runHurdle159": 0,
+          "voluntaryRunsStoppedAtLying": 0,
+          "groundGrapple70Total": 56,
+          "groundGrappleSlots": {
+            "238": 11,
+            "240": 43
+          },
+          "groundReversalAttempts": 0,
+          "groundReversalRolled": 0,
+          "groundReversalWonRoll": 0,
+          "groundReversalWallFallback": 0,
+          "groundReversalSuccess": 0,
+          "groundReversalSlots": {},
+          "rollover54": 48,
+          "matRoll153": 0,
+          "pinEntries": 1,
+          "submissionEntries": 38,
+          "maxConsecutive97": 0
+        },
+        "normal": {
+          "groundStrike97": 0,
+          "runningGroundStrike98": 0,
+          "pickUp56Total": 0,
+          "pickUp56Full": 0,
+          "pickUp56Half": 0,
+          "stepOver158": 0,
+          "runHurdle159": 0,
+          "voluntaryRunsStoppedAtLying": 1,
+          "groundGrapple70Total": 80,
+          "groundGrappleSlots": {
+            "238": 8,
+            "240": 72
+          },
+          "groundReversalAttempts": 0,
+          "groundReversalRolled": 0,
+          "groundReversalWonRoll": 0,
+          "groundReversalWallFallback": 0,
+          "groundReversalSuccess": 0,
+          "groundReversalSlots": {},
+          "rollover54": 40,
+          "matRoll153": 0,
+          "pinEntries": 0,
+          "submissionEntries": 43,
+          "maxConsecutive97": 0
+        },
+        "hard": {
+          "groundStrike97": 0,
+          "runningGroundStrike98": 0,
+          "pickUp56Total": 0,
+          "pickUp56Full": 0,
+          "pickUp56Half": 0,
+          "stepOver158": 0,
+          "runHurdle159": 0,
+          "voluntaryRunsStoppedAtLying": 0,
+          "groundGrapple70Total": 164,
+          "groundGrappleSlots": {
+            "238": 48,
+            "240": 115
+          },
+          "groundReversalAttempts": 0,
+          "groundReversalRolled": 0,
+          "groundReversalWonRoll": 0,
+          "groundReversalWallFallback": 0,
+          "groundReversalSuccess": 0,
+          "groundReversalSlots": {},
+          "rollover54": 57,
+          "matRoll153": 0,
+          "pinEntries": 0,
+          "submissionEntries": 106,
+          "maxConsecutive97": 0
+        }
+      },
+      "totals": {
+        "groundStrike97": 0,
+        "runningGroundStrike98": 0,
+        "pickUp56Total": 0,
+        "pickUp56Full": 0,
+        "pickUp56Half": 0,
+        "stepOver158": 0,
+        "runHurdle159": 0,
+        "voluntaryRunsStoppedAtLying": 1,
+        "groundGrapple70Total": 300,
+        "groundGrappleSlots": {
+          "238": 67,
+          "240": 230
+        },
+        "groundReversalAttempts": 0,
+        "groundReversalRolled": 0,
+        "groundReversalWonRoll": 0,
+        "groundReversalWallFallback": 0,
+        "groundReversalSuccess": 0,
+        "groundReversalSlots": {},
+        "rollover54": 145,
+        "matRoll153": 0,
+        "pinEntries": 1,
+        "submissionEntries": 187,
+        "maxConsecutive97": 0
+      }
+    }
+  },
+  "optin": {
+    "certificates529": {
+      "totalPairs": 529,
+      "groundStrike": 529,
+      "groundRoll": 529,
+      "pickUp": 529,
+      "runHurdle": 529,
+      "stepOver": 0,
+      "matRoll": 0,
+      "groundOpenersTotal": 4140,
+      "groundOpenersMin": 6,
+      "groundOpenersMax": 8,
+      "groundOpenersMean": 7.83,
+      "sha256": "b644dc5ed3f694fd0e29e5f4f775b4e4c4baa053d001cb240cebef7e9a52ae75",
+      "perWrestler": {
+        "aki-man": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "al-snow": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "albert": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "andre-the-giant": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "big-boss-man": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "bradshaw": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 7,
+          "groundOpenerSlots": [
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "british-bulldog": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "buh-buh-ray-dudley": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "bull-buchanan": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 7,
+          "groundOpenerSlots": [
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "cactus-jack": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "chris-benoit": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 6,
+          "groundOpenerSlots": [
+            238,
+            240,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "chris-jericho": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "christian": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "chyna": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "crash": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "d-lo-brown": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "d-von-dudley": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "dean-malenko": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "eddie-guerrero": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "edge": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "essa-rios": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "faarooq": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "steve-austin": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": false,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        }
+      }
+    },
+    "m10_08": {
+      "totalRuns": 110,
+      "totalPairs": 55,
+      "identicalPairs": 55,
+      "pairDeterminismPct": 100,
+      "namedGaps": 0,
+      "nanViolations": 0,
+      "stallViolations": 0,
+      "pendingOver9": 0,
+      "totalUpdatesAll110": 396000,
+      "uniqueMatchups": 55,
+      "finishedUniqueMatches": 0,
+      "finishRatePct": 0,
+      "avgDurationUpdates": 3600,
+      "avgFinalHealthPerWrestler": 120.8,
+      "totalStrikeEffects": 737,
+      "totalPairedEffects": 908,
+      "totalWrenchEffects": 694,
+      "resultsByKind": {
+        "timeCap": 55
+      },
+      "orderedTraceAggregateSha256": "4fe3acbc9d77e917bf0c30641e3d648a1e9684ae28ce3b9ab2b1b1a148058eb9",
+      "byDifficulty": {
+        "easy": {
+          "groundStrike97": 64,
+          "runningGroundStrike98": 0,
+          "pickUp56Total": 18,
+          "pickUp56Full": 15,
+          "pickUp56Half": 3,
+          "stepOver158": 0,
+          "runHurdle159": 0,
+          "voluntaryRunsStoppedAtLying": 0,
+          "groundGrapple70Total": 57,
+          "groundGrappleSlots": {
+            "236": 23,
+            "240": 21,
+            "242": 3,
+            "244": 9,
+            "248": 1
+          },
+          "groundReversalAttempts": 2,
+          "groundReversalRolled": 2,
+          "groundReversalWonRoll": 0,
+          "groundReversalWallFallback": 0,
+          "groundReversalSuccess": 0,
+          "groundReversalSlots": {},
+          "rollover54": 1,
+          "matRoll153": 0,
+          "pinEntries": 0,
+          "submissionEntries": 68,
+          "maxConsecutive97": 2
+        },
+        "normal": {
+          "groundStrike97": 45,
+          "runningGroundStrike98": 1,
+          "pickUp56Total": 30,
+          "pickUp56Full": 26,
+          "pickUp56Half": 4,
+          "stepOver158": 0,
+          "runHurdle159": 0,
+          "voluntaryRunsStoppedAtLying": 0,
+          "groundGrapple70Total": 73,
+          "groundGrappleSlots": {
+            "236": 26,
+            "238": 11,
+            "240": 26,
+            "242": 1,
+            "244": 7,
+            "248": 2
+          },
+          "groundReversalAttempts": 11,
+          "groundReversalRolled": 11,
+          "groundReversalWonRoll": 0,
+          "groundReversalWallFallback": 0,
+          "groundReversalSuccess": 0,
+          "groundReversalSlots": {},
+          "rollover54": 5,
+          "matRoll153": 0,
+          "pinEntries": 0,
+          "submissionEntries": 76,
+          "maxConsecutive97": 2
+        },
+        "hard": {
+          "groundStrike97": 79,
+          "runningGroundStrike98": 0,
+          "pickUp56Total": 67,
+          "pickUp56Full": 58,
+          "pickUp56Half": 8,
+          "stepOver158": 0,
+          "runHurdle159": 0,
+          "voluntaryRunsStoppedAtLying": 0,
+          "groundGrapple70Total": 118,
+          "groundGrappleSlots": {
+            "236": 29,
+            "238": 4,
+            "240": 53,
+            "242": 1,
+            "244": 27,
+            "248": 2
+          },
+          "groundReversalAttempts": 23,
+          "groundReversalRolled": 20,
+          "groundReversalWonRoll": 1,
+          "groundReversalWallFallback": 0,
+          "groundReversalSuccess": 1,
+          "groundReversalSlots": {
+            "237": 1
+          },
+          "rollover54": 3,
+          "matRoll153": 0,
+          "pinEntries": 0,
+          "submissionEntries": 136,
+          "maxConsecutive97": 2
+        }
+      },
+      "totals": {
+        "groundStrike97": 188,
+        "runningGroundStrike98": 1,
+        "pickUp56Total": 115,
+        "pickUp56Full": 99,
+        "pickUp56Half": 15,
+        "stepOver158": 0,
+        "runHurdle159": 0,
+        "voluntaryRunsStoppedAtLying": 0,
+        "groundGrapple70Total": 248,
+        "groundGrappleSlots": {
+          "236": 78,
+          "238": 15,
+          "240": 100,
+          "242": 5,
+          "244": 43,
+          "248": 5
+        },
+        "groundReversalAttempts": 36,
+        "groundReversalRolled": 33,
+        "groundReversalWonRoll": 1,
+        "groundReversalWallFallback": 0,
+        "groundReversalSuccess": 1,
+        "groundReversalSlots": {
+          "237": 1
+        },
+        "rollover54": 9,
+        "matRoll153": 0,
+        "pinEntries": 0,
+        "submissionEntries": 280,
+        "maxConsecutive97": 2
+      }
+    },
+    "directedCases": {
+      "standingGroundStrike97": {
+        "faceUp": true,
+        "faceDown": true,
+        "sitting": true,
+        "allFours": true
+      },
+      "running98AndHurdle159": {
+        "saw98": true,
+        "saw159": true,
+        "resumed3": true
+      },
+      "pickUp56_57": {
+        "sawFull": true,
+        "sawHalf": true
+      },
+      "expandedHeadPound236": {
+        "sawHeadPoundOpener": true,
+        "sawHeadPoundHold": true
+      },
+      "groundReversal237_251": {
+        "centerReversalPlayed": true,
+        "centerRoseVia12157": true,
+        "ropeWallFallbackToOpener": true
+      }
+    }
+  },
+  "optinWithMatRoll153": {
+    "certificates529": {
+      "totalPairs": 529,
+      "groundStrike": 529,
+      "groundRoll": 529,
+      "pickUp": 529,
+      "runHurdle": 529,
+      "stepOver": 0,
+      "matRoll": 529,
+      "groundOpenersTotal": 4140,
+      "groundOpenersMin": 6,
+      "groundOpenersMax": 8,
+      "groundOpenersMean": 7.83,
+      "sha256": "61d931eef550975db1648768529ef4d253bce76ed5381c9cffc4f7df8f7a128f",
+      "perWrestler": {
+        "aki-man": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "al-snow": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "albert": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "andre-the-giant": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "big-boss-man": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "bradshaw": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 7,
+          "groundOpenerSlots": [
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "british-bulldog": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "buh-buh-ray-dudley": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "bull-buchanan": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 7,
+          "groundOpenerSlots": [
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "cactus-jack": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "chris-benoit": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 6,
+          "groundOpenerSlots": [
+            238,
+            240,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "chris-jericho": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "christian": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "chyna": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "crash": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "d-lo-brown": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "d-von-dudley": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "dean-malenko": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "eddie-guerrero": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "edge": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "essa-rios": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "faarooq": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        },
+        "steve-austin": {
+          "groundStrike": true,
+          "groundRoll": true,
+          "pickUp": true,
+          "runHurdle": true,
+          "stepOver": false,
+          "matRoll": true,
+          "groundOpenersCount": 8,
+          "groundOpenerSlots": [
+            236,
+            238,
+            240,
+            242,
+            244,
+            246,
+            248,
+            250
+          ]
+        }
+      }
+    },
+    "m10_08": {
+      "totalRuns": 110,
+      "totalPairs": 55,
+      "identicalPairs": 55,
+      "pairDeterminismPct": 100,
+      "namedGaps": 0,
+      "nanViolations": 0,
+      "stallViolations": 0,
+      "pendingOver9": 0,
+      "totalUpdatesAll110": 396000,
+      "uniqueMatchups": 55,
+      "finishedUniqueMatches": 0,
+      "finishRatePct": 0,
+      "avgDurationUpdates": 3600,
+      "avgFinalHealthPerWrestler": 124.9,
+      "totalStrikeEffects": 710,
+      "totalPairedEffects": 901,
+      "totalWrenchEffects": 605,
+      "resultsByKind": {
+        "timeCap": 55
+      },
+      "orderedTraceAggregateSha256": "b1c9348a09a8dda6b0aecd544be3dac604f70d04b5e462728a65cf2c8f26b27a",
+      "byDifficulty": {
+        "easy": {
+          "groundStrike97": 63,
+          "runningGroundStrike98": 1,
+          "pickUp56Total": 16,
+          "pickUp56Full": 14,
+          "pickUp56Half": 1,
+          "stepOver158": 0,
+          "runHurdle159": 0,
+          "voluntaryRunsStoppedAtLying": 0,
+          "groundGrapple70Total": 57,
+          "groundGrappleSlots": {
+            "236": 20,
+            "240": 22,
+            "242": 4,
+            "244": 9,
+            "248": 2
+          },
+          "groundReversalAttempts": 2,
+          "groundReversalRolled": 2,
+          "groundReversalWonRoll": 0,
+          "groundReversalWallFallback": 0,
+          "groundReversalSuccess": 0,
+          "groundReversalSlots": {},
+          "rollover54": 1,
+          "matRoll153": 12,
+          "pinEntries": 0,
+          "submissionEntries": 70,
+          "maxConsecutive97": 2
+        },
+        "normal": {
+          "groundStrike97": 48,
+          "runningGroundStrike98": 2,
+          "pickUp56Total": 24,
+          "pickUp56Full": 23,
+          "pickUp56Half": 1,
+          "stepOver158": 0,
+          "runHurdle159": 0,
+          "voluntaryRunsStoppedAtLying": 0,
+          "groundGrapple70Total": 60,
+          "groundGrappleSlots": {
+            "236": 21,
+            "240": 29,
+            "242": 1,
+            "244": 7,
+            "248": 2
+          },
+          "groundReversalAttempts": 7,
+          "groundReversalRolled": 7,
+          "groundReversalWonRoll": 0,
+          "groundReversalWallFallback": 0,
+          "groundReversalSuccess": 0,
+          "groundReversalSlots": {},
+          "rollover54": 2,
+          "matRoll153": 8,
+          "pinEntries": 0,
+          "submissionEntries": 66,
+          "maxConsecutive97": 2
+        },
+        "hard": {
+          "groundStrike97": 60,
+          "runningGroundStrike98": 1,
+          "pickUp56Total": 66,
+          "pickUp56Full": 58,
+          "pickUp56Half": 7,
+          "stepOver158": 0,
+          "runHurdle159": 0,
+          "voluntaryRunsStoppedAtLying": 0,
+          "groundGrapple70Total": 117,
+          "groundGrappleSlots": {
+            "236": 31,
+            "240": 60,
+            "244": 24,
+            "248": 2
+          },
+          "groundReversalAttempts": 15,
+          "groundReversalRolled": 15,
+          "groundReversalWonRoll": 0,
+          "groundReversalWallFallback": 0,
+          "groundReversalSuccess": 0,
+          "groundReversalSlots": {},
+          "rollover54": 1,
+          "matRoll153": 21,
+          "pinEntries": 0,
+          "submissionEntries": 127,
+          "maxConsecutive97": 2
+        }
+      },
+      "totals": {
+        "groundStrike97": 171,
+        "runningGroundStrike98": 4,
+        "pickUp56Total": 106,
+        "pickUp56Full": 95,
+        "pickUp56Half": 9,
+        "stepOver158": 0,
+        "runHurdle159": 0,
+        "voluntaryRunsStoppedAtLying": 0,
+        "groundGrapple70Total": 234,
+        "groundGrappleSlots": {
+          "236": 72,
+          "240": 111,
+          "242": 5,
+          "244": 40,
+          "248": 6
+        },
+        "groundReversalAttempts": 24,
+        "groundReversalRolled": 24,
+        "groundReversalWonRoll": 0,
+        "groundReversalWallFallback": 0,
+        "groundReversalSuccess": 0,
+        "groundReversalSlots": {},
+        "rollover54": 4,
+        "matRoll153": 41,
+        "pinEntries": 0,
+        "submissionEntries": 263,
+        "maxConsecutive97": 2
+      }
+    },
+    "directedCases": {
+      "standingGroundStrike97": {
+        "faceUp": true,
+        "faceDown": true,
+        "sitting": true,
+        "allFours": true
+      },
+      "running98AndHurdle159": {
+        "saw98": true,
+        "saw159": true,
+        "resumed3": true
+      },
+      "pickUp56_57": {
+        "sawFull": true,
+        "sawHalf": true
+      },
+      "expandedHeadPound236": {
+        "sawHeadPoundOpener": true,
+        "sawHeadPoundHold": true
+      },
+      "groundReversal237_251": {
+        "centerReversalPlayed": true,
+        "centerRoseVia12157": true,
+        "ropeWallFallbackToOpener": true
+      },
+      "matRoll153": {
+        "saw153": true
+      }
+    }
+  },
+  "comparison": {
+    "finishRatePct": {
+      "baseline": 1.8,
+      "optin": 0,
+      "optinWithMatRoll153": 0
+    },
+    "avgDurationUpdates": {
+      "baseline": 3583.2,
+      "optin": 3600,
+      "optinWithMatRoll153": 3600
+    },
+    "avgFinalHealthPerWrestler": {
+      "baseline": 123.1,
+      "optin": 120.8,
+      "optinWithMatRoll153": 124.9
+    },
+    "totalStrikeEffects": {
+      "baseline": 654,
+      "optin": 737,
+      "optinWithMatRoll153": 710
+    },
+    "totalPairedEffects": {
+      "baseline": 941,
+      "optin": 908,
+      "optinWithMatRoll153": 901
+    },
+    "totalWrenchEffects": {
+      "baseline": 506,
+      "optin": 694,
+      "optinWithMatRoll153": 605
+    },
+    "pinEntries": {
+      "baseline": 1,
+      "optin": 0,
+      "optinWithMatRoll153": 0
+    },
+    "submissionEntries": {
+      "baseline": 187,
+      "optin": 280,
+      "optinWithMatRoll153": 263
+    },
+    "voluntaryRunsStoppedAtLying": {
+      "baseline": 1,
+      "optin": 0,
+      "optinWithMatRoll153": 0
+    },
+    "groundOpenersMeanPerPair": {
+      "baseline": 0.87,
+      "optin": 7.83
+    }
+  }
+}
