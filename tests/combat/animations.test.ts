@@ -13,6 +13,8 @@ import schema from "../../data/schemas/animation-file-map.schema.json";
 import catalog from "../../data/animations/animations.json";
 import { animationFileIds, clipDefinition, clipGap, clipLoader, loadLocomotionClips, locomotionFiles } from "../../src/data/combat/animations";
 import { DIVE_OUTCOMES, DIVE_REACTION, diveOutcomeFiles, lyingDiveReaction } from "../../src/data/combat/diveOutcomes";
+import { PICK_UP_CHAINS, PICK_UP_FILES } from "../../src/data/combat/pickUp";
+import { RUN_HURDLE_FILE, STEP_OVER_FILE } from "../../src/data/combat/stepOver";
 import { researchCsv } from "../../src/data/combat/researchCsv";
 import { AnimationPlayer, multiplyQuaternion } from "../../src/game/combat/animation";
 import type { ClipLibrary, PoseQuaternion } from "../../src/game/combat/animation";
@@ -463,8 +465,8 @@ describe("ground-strike reaction clip data (GROUND-STRIKES-SPEC GS-D6)", () => {
       expect(byId.get(`unnamed-${file}`)).toMatchObject({ directory: "unidentified/unnamed", path: `unidentified/unnamed/unnamed-${file}.glb` });
       expect(byId.get(`unnamed-${file}`)!.notes).toEqual([expect.stringMatching(/^UNVERIFIED: GROUND-STRIKES-SPEC GS-D6\./)]);
     }
-    // 522 explicit rows before the ground-strikes packet; the catalog had 4,030 entries.
-    expect([fileMap.animations.length, catalog.animations.length]).toEqual([526, 4033]);
+    // 526 explicit rows after ground strikes + 64 pick-up rows (PS-D1); catalog stays at 4,033 entries.
+    expect([fileMap.animations.length, catalog.animations.length]).toEqual([590, 4033]);
   });
 
   it.each(fallbacks)("gives %i (%s) the UNVERIFIED fallback length %i and end code %i", async (file, _id, length, endCode) => {
@@ -479,5 +481,39 @@ describe("ground-strike reaction clip data (GROUND-STRIKES-SPEC GS-D6)", () => {
       expect(clipGap(file), String(file)).toBeNull();
       expect(clipDefinition(file).timingSource, String(file)).not.toBe("ground-reaction-fallback");
     }
+  });
+});
+
+describe("pick-up and step-over clip data (PICKUP-AND-STEPOVER-SPEC PS-D1, PS-D6, PS-D7)", () => {
+  it("resolves all 64 pick-up files with timingSource pick-up-fallback and reviewed placements", () => {
+    expect(PICK_UP_FILES).toHaveLength(64);
+    for (const file of PICK_UP_FILES) {
+      expect(clipGap(file), String(file)).toBeNull();
+      const def = clipDefinition(file);
+      expect(def.timingSource, String(file)).toBe("pick-up-fallback");
+      expect(def.length, String(file)).toBe(def.playedHalfFrames);
+    }
+    for (const chain of PICK_UP_CHAINS) {
+      const expectedStatus = chain.approach <= 2 ? "likely" : "hypothesis";
+      const actors = [chain.lift, chain.pull, chain.stand, chain.counter, chain.half].filter((f): f is number => f !== null);
+      for (const actor of actors) {
+        const rec = clipDefinition(actor + 1);
+        expect(rec.placement, String(actor + 1)).not.toBeNull();
+        expect(rec.placement!.status, String(actor + 1)).toBe(expectedStatus);
+        expect(rec.placement!.yaw, String(actor + 1)).toBe(chain.placement.yaw);
+        expect(rec.placement!.translation.x, String(actor + 1)).toBeCloseTo(chain.placement.translation.x, 6);
+        expect(rec.placement!.translation.y, String(actor + 1)).toBeCloseTo(chain.placement.translation.y, 6);
+        expect(rec.placement!.translation.z, String(actor + 1)).toBeCloseTo(chain.placement.translation.z, 6);
+      }
+    }
+    expect(clipDefinition(12178)).toMatchObject({ length: 22, endCode: 1, endTurn: 86.4, timingSource: "pick-up-fallback" });
+    expect(clipDefinition(12179)).toMatchObject({ length: 22, endCode: 4, endTurn: -178.9, timingSource: "pick-up-fallback" });
+  });
+
+  it("keeps 11979 (step-over) and 11980 (run hurdle) on engine-csv", () => {
+    expect(clipGap(STEP_OVER_FILE)).toBeNull();
+    expect(clipGap(RUN_HURDLE_FILE)).toBeNull();
+    expect(clipDefinition(STEP_OVER_FILE)).toMatchObject({ length: 24, endCode: 1, endTurn: 180, timingSource: "engine-csv" });
+    expect(clipDefinition(RUN_HURDLE_FILE)).toMatchObject({ length: 17, endCode: 12, timingSource: "engine-csv" });
   });
 });

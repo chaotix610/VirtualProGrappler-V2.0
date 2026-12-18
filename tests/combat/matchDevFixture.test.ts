@@ -57,10 +57,10 @@ it("resolves the authored players, their shared donor, and exactly 428 distinct 
   expect(a.moveset).toBe(combatCatalog.wrestlers.find(row => row.profile.id === "steve-austin")?.moveset);
   expect(b.moveset).toBe(a.moveset);
   expect(a.moveset.continuations.get(191)).toBe(310);
-  // GROUND-STRIKES-SPEC GS-D11: +12 shared ground reactions and Austin's 6 ground-strike actor files.
-  expect(strikeClipFiles([], combatCatalog)).toHaveLength(391);
-  expect(new Set(fixture.startupClipFiles).size).toBe(446);
-  expect(fixture.startupClipFiles).toHaveLength(446);
+  // GS-D11 (+12 shared, +6 Austin) + PS-D15 (+64 pick-up, +2 step-over/hurdle = +66 shared).
+  expect(strikeClipFiles([], combatCatalog)).toHaveLength(457);
+  expect(new Set(fixture.startupClipFiles).size).toBe(512);
+  expect(fixture.startupClipFiles).toHaveLength(512);
   expect(fixture.startupClipFiles).toEqual(expect.arrayContaining([11887, 11888, 11889, 12625, 13074, 13075]));
   expect(fixture.startupClipFiles.every(file => resources.clips.get(file).localChannels?.length)).toBe(true);
 });

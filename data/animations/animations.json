@@ -7547,12 +7547,16 @@
       "name": "Picking up a downed target, approach 1, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
       "duration_seconds": 0.8667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-1-step-2",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-1-step-2.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-1-step-2",
@@ -7561,12 +7565,31 @@
       "name": "Being picked up off the mat, approach 1, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
       "duration_seconds": 0.8667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-1-step-2",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-1-step-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-2-step-2",
@@ -7575,12 +7598,16 @@
       "name": "Picking up a downed target, approach 2, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
       "duration_seconds": 0.8667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-2-step-2",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-2-step-2.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-2-step-2",
@@ -7589,12 +7616,31 @@
       "name": "Being picked up off the mat, approach 2, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
       "duration_seconds": 0.8667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-2-step-2",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-2-step-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-1-step-3",
@@ -7603,7 +7649,7 @@
       "name": "Picking up a downed target, approach 1, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
@@ -7614,7 +7660,11 @@
           "id": "picking-up-a-downed-target-short-form-approach-1-step-2",
           "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-1-step-2.glb"
         }
-      ]
+      ],
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-1-step-3",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-1-step-3.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-1-step-3",
@@ -7623,7 +7673,7 @@
       "name": "Being picked up off the mat, approach 1, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
@@ -7634,7 +7684,26 @@
           "id": "being-picked-up-off-the-mat-short-form-approach-1-step-2",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-1-step-2.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-1-step-3",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-1-step-3.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-2-step-3",
@@ -7643,7 +7712,7 @@
       "name": "Picking up a downed target, approach 2, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
@@ -7654,7 +7723,11 @@
           "id": "picking-up-a-downed-target-short-form-approach-2-step-2",
           "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-2-step-2.glb"
         }
-      ]
+      ],
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-2-step-3",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-2-step-3.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-2-step-3",
@@ -7663,7 +7736,7 @@
       "name": "Being picked up off the mat, approach 2, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
@@ -7674,7 +7747,26 @@
           "id": "being-picked-up-off-the-mat-short-form-approach-2-step-2",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-2-step-2.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-2-step-3",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-2-step-3.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-1-step-4",
@@ -7683,7 +7775,7 @@
       "name": "Picking up a downed target, approach 1, step 4",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
@@ -7694,7 +7786,11 @@
           "id": "picking-up-a-downed-target-short-form-approach-1-step-3",
           "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-1-step-3.glb"
         }
-      ]
+      ],
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-1-step-4",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-1-step-4.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-1-step-4",
@@ -7703,7 +7799,7 @@
       "name": "Being picked up off the mat, approach 1, step 4",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 11,
       "played_half_frames": 20,
       "samples": 21,
@@ -7714,7 +7810,26 @@
           "id": "being-picked-up-off-the-mat-short-form-approach-1-step-3",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-1-step-3.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-1-step-4",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-1-step-4.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-2-step-4",
@@ -7723,7 +7838,7 @@
       "name": "Picking up a downed target, approach 2, step 4",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
@@ -7734,7 +7849,11 @@
           "id": "picking-up-a-downed-target-short-form-approach-2-step-3",
           "path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-2-step-3.glb"
         }
-      ]
+      ],
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-2-step-4",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-2-step-4.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-2-step-4",
@@ -7743,7 +7862,7 @@
       "name": "Being picked up off the mat, approach 2, step 4",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 11,
       "played_half_frames": 20,
       "samples": 21,
@@ -7754,7 +7873,26 @@
           "id": "being-picked-up-off-the-mat-short-form-approach-2-step-3",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-2-step-3.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-2-step-4",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-2-step-4.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-4-step-2",
@@ -7763,12 +7901,16 @@
       "name": "Picking up a downed target, approach 4, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
       "duration_seconds": 0.8667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-4-step-2",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-4-step-2.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-4-step-2",
@@ -7777,12 +7919,31 @@
       "name": "Being picked up off the mat, approach 4, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
       "duration_seconds": 0.8667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-4-step-2",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-4-step-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.14,
+          0.0,
+          0.79
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-3-step-2",
@@ -7791,12 +7952,16 @@
       "name": "Picking up a downed target, approach 3, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
       "duration_seconds": 0.8667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-3-step-2",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-3-step-2.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-3-step-2",
@@ -7805,12 +7970,31 @@
       "name": "Being picked up off the mat, approach 3, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
       "duration_seconds": 0.8667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-3-step-2",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-3-step-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.14,
+          0.0,
+          0.79
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-4-step-3",
@@ -7819,12 +8003,16 @@
       "name": "Picking up a downed target, approach 4, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 11,
       "played_half_frames": 20,
       "samples": 21,
       "duration_seconds": 0.6667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-4-step-3",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-4-step-3.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-4-step-3",
@@ -7833,12 +8021,31 @@
       "name": "Being picked up off the mat, approach 4, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 11,
       "played_half_frames": 20,
       "samples": 21,
       "duration_seconds": 0.6667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-4-step-3",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-4-step-3.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.14,
+          0.0,
+          0.79
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-3-step-3",
@@ -7847,12 +8054,16 @@
       "name": "Picking up a downed target, approach 3, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 10,
       "played_half_frames": 18,
       "samples": 19,
       "duration_seconds": 0.6,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-3-step-3",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-3-step-3.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-3-step-3",
@@ -7861,12 +8072,31 @@
       "name": "Being picked up off the mat, approach 3, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 10,
       "played_half_frames": 18,
       "samples": 19,
       "duration_seconds": 0.6,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-3-step-3",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-3-step-3.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.14,
+          0.0,
+          0.79
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-4-step-4",
@@ -7875,12 +8105,16 @@
       "name": "Picking up a downed target, approach 4, step 4",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 10,
       "played_half_frames": 18,
       "samples": 19,
       "duration_seconds": 0.6,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-4-step-4",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-4-step-4.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-4-step-4",
@@ -7889,12 +8123,31 @@
       "name": "Being picked up off the mat, approach 4, step 4",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 10,
       "played_half_frames": 18,
       "samples": 19,
       "duration_seconds": 0.6,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-4-step-4",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-4-step-4.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.14,
+          0.0,
+          0.79
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-3-step-4",
@@ -7903,12 +8156,16 @@
       "name": "Picking up a downed target, approach 3, step 4",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 10,
       "played_half_frames": 18,
       "samples": 19,
       "duration_seconds": 0.6,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-3-step-4",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-3-step-4.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-3-step-4",
@@ -7917,12 +8174,31 @@
       "name": "Being picked up off the mat, approach 3, step 4",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 10,
       "played_half_frames": 18,
       "samples": 19,
       "duration_seconds": 0.6,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-3-step-4",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-3-step-4.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.14,
+          0.0,
+          0.79
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-1-step-5",
@@ -7931,12 +8207,16 @@
       "name": "Picking up a downed target, approach 1, step 5",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
       "duration_seconds": 0.7333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-1-step-5",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-1-step-5.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-1-step-5",
@@ -7945,7 +8225,7 @@
       "name": "Being picked up off the mat, approach 1, step 5",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
@@ -7956,7 +8236,26 @@
           "id": "being-picked-up-off-the-mat-approach-2-step-5",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-2-step-5.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-1-step-5",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-1-step-5.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-2-step-5",
@@ -7965,12 +8264,16 @@
       "name": "Picking up a downed target, approach 2, step 5",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
       "duration_seconds": 0.7333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-2-step-5",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-2-step-5.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-2-step-5",
@@ -7979,7 +8282,7 @@
       "name": "Being picked up off the mat, approach 2, step 5",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
@@ -7990,7 +8293,26 @@
           "id": "being-picked-up-off-the-mat-approach-1-step-5",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-1-step-5.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-2-step-5",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-2-step-5.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "lying-on-the-mat-pose-25",
@@ -8051,12 +8373,16 @@
       "name": "Picking up a downed target, short form, approach 1, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 15,
       "played_half_frames": 28,
       "samples": 29,
       "duration_seconds": 0.9333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-short-form-approach-1-step-1",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-1-step-1.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-short-form-approach-1-step-1",
@@ -8065,12 +8391,31 @@
       "name": "Being picked up off the mat, short form, approach 1, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 15,
       "played_half_frames": 28,
       "samples": 29,
       "duration_seconds": 0.9333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-short-form-approach-1-step-1",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-1-step-1.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "picking-up-a-downed-target-short-form-approach-2-step-1",
@@ -8079,12 +8424,16 @@
       "name": "Picking up a downed target, short form, approach 2, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 15,
       "played_half_frames": 28,
       "samples": 29,
       "duration_seconds": 0.9333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-short-form-approach-2-step-1",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-2-step-1.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-short-form-approach-2-step-1",
@@ -8093,12 +8442,31 @@
       "name": "Being picked up off the mat, short form, approach 2, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 15,
       "played_half_frames": 28,
       "samples": 29,
       "duration_seconds": 0.9333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-short-form-approach-2-step-1",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-2-step-1.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "picking-up-a-downed-target-short-form-approach-1-step-2",
@@ -8107,7 +8475,7 @@
       "name": "Picking up a downed target, short form, approach 1, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
@@ -8118,7 +8486,11 @@
           "id": "picking-up-a-downed-target-approach-1-step-3",
           "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-1-step-3.glb"
         }
-      ]
+      ],
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-short-form-approach-1-step-2",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-1-step-2.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-short-form-approach-1-step-2",
@@ -8127,7 +8499,7 @@
       "name": "Being picked up off the mat, short form, approach 1, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
@@ -8138,7 +8510,26 @@
           "id": "being-picked-up-off-the-mat-approach-1-step-3",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-1-step-3.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-short-form-approach-1-step-2",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-1-step-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "picking-up-a-downed-target-short-form-approach-2-step-2",
@@ -8147,7 +8538,7 @@
       "name": "Picking up a downed target, short form, approach 2, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
@@ -8158,7 +8549,11 @@
           "id": "picking-up-a-downed-target-approach-2-step-3",
           "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-2-step-3.glb"
         }
-      ]
+      ],
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-short-form-approach-2-step-2",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-2-step-2.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-short-form-approach-2-step-2",
@@ -8167,7 +8562,7 @@
       "name": "Being picked up off the mat, short form, approach 2, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
@@ -8178,7 +8573,26 @@
           "id": "being-picked-up-off-the-mat-approach-2-step-3",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-2-step-3.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-short-form-approach-2-step-2",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-2-step-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "picking-up-a-downed-target-short-form-approach-1-step-3",
@@ -8187,7 +8601,7 @@
       "name": "Picking up a downed target, short form, approach 1, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
@@ -8198,7 +8612,11 @@
           "id": "picking-up-a-downed-target-approach-1-step-4",
           "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-1-step-4.glb"
         }
-      ]
+      ],
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-short-form-approach-1-step-3",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-1-step-3.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-short-form-approach-1-step-3",
@@ -8207,7 +8625,7 @@
       "name": "Being picked up off the mat, short form, approach 1, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 11,
       "played_half_frames": 20,
       "samples": 21,
@@ -8218,7 +8636,26 @@
           "id": "being-picked-up-off-the-mat-approach-1-step-4",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-1-step-4.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-short-form-approach-1-step-3",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-1-step-3.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "picking-up-a-downed-target-short-form-approach-2-step-3",
@@ -8227,7 +8664,7 @@
       "name": "Picking up a downed target, short form, approach 2, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
@@ -8238,7 +8675,11 @@
           "id": "picking-up-a-downed-target-approach-2-step-4",
           "path": "shared/ground/picking-up/picking-up-a-downed-target-approach-2-step-4.glb"
         }
-      ]
+      ],
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-short-form-approach-2-step-3",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-2-step-3.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-short-form-approach-2-step-3",
@@ -8247,7 +8688,7 @@
       "name": "Being picked up off the mat, short form, approach 2, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 11,
       "played_half_frames": 20,
       "samples": 21,
@@ -8258,7 +8699,26 @@
           "id": "being-picked-up-off-the-mat-approach-2-step-4",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-2-step-4.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-short-form-approach-2-step-3",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-2-step-3.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "rolling-on-the-mat-kind-2",
@@ -8343,12 +8803,16 @@
       "name": "Picking up a downed target, approach 4, step 5",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 15,
       "played_half_frames": 28,
       "samples": 29,
       "duration_seconds": 0.9333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-4-step-5",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-4-step-5.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-4-step-5",
@@ -8357,7 +8821,7 @@
       "name": "Being picked up off the mat, approach 4, step 5",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
@@ -8368,7 +8832,26 @@
           "id": "being-picked-up-off-the-mat-approach-3-step-5",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-3-step-5.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-4-step-5",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-4-step-5.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.14,
+          0.0,
+          0.79
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-3-step-5",
@@ -8377,12 +8860,16 @@
       "name": "Picking up a downed target, approach 3, step 5",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
       "duration_seconds": 0.8667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-3-step-5",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-3-step-5.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-3-step-5",
@@ -8391,7 +8878,7 @@
       "name": "Being picked up off the mat, approach 3, step 5",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 14,
       "played_half_frames": 26,
       "samples": 27,
@@ -8402,7 +8889,26 @@
           "id": "being-picked-up-off-the-mat-approach-4-step-5",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-4-step-5.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-3-step-5",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-3-step-5.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.14,
+          0.0,
+          0.79
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "lying-on-the-mat-pose-26",
@@ -8463,12 +8969,16 @@
       "name": "Picking up a downed target, short form, approach 4, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 13,
       "played_half_frames": 24,
       "samples": 25,
       "duration_seconds": 0.8,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-short-form-approach-4-step-1",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-4-step-1.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-short-form-approach-4-step-1",
@@ -8477,12 +8987,31 @@
       "name": "Being picked up off the mat, short form, approach 4, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 13,
       "played_half_frames": 24,
       "samples": 25,
       "duration_seconds": 0.8,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-short-form-approach-4-step-1",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-4-step-1.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.02,
+          0.0,
+          0.81
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "picking-up-a-downed-target-short-form-approach-3-step-1",
@@ -8491,12 +9020,16 @@
       "name": "Picking up a downed target, short form, approach 3, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 13,
       "played_half_frames": 24,
       "samples": 25,
       "duration_seconds": 0.8,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-short-form-approach-3-step-1",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-3-step-1.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-short-form-approach-3-step-1",
@@ -8505,12 +9038,31 @@
       "name": "Being picked up off the mat, short form, approach 3, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 13,
       "played_half_frames": 24,
       "samples": 25,
       "duration_seconds": 0.8,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-short-form-approach-3-step-1",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-3-step-1.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.02,
+          0.0,
+          0.81
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "picking-up-a-downed-target-short-form-approach-4-step-2",
@@ -8519,12 +9071,16 @@
       "name": "Picking up a downed target, short form, approach 4, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
       "duration_seconds": 0.7333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-short-form-approach-4-step-2",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-4-step-2.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-short-form-approach-4-step-2",
@@ -8533,12 +9089,31 @@
       "name": "Being picked up off the mat, short form, approach 4, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
       "duration_seconds": 0.7333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-short-form-approach-4-step-2",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-4-step-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.02,
+          0.0,
+          0.81
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "picking-up-a-downed-target-short-form-approach-3-step-2",
@@ -8547,12 +9122,16 @@
       "name": "Picking up a downed target, short form, approach 3, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
       "duration_seconds": 0.7333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-short-form-approach-3-step-2",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-3-step-2.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-short-form-approach-3-step-2",
@@ -8561,12 +9140,31 @@
       "name": "Being picked up off the mat, short form, approach 3, step 2",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 12,
       "played_half_frames": 22,
       "samples": 23,
       "duration_seconds": 0.7333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-short-form-approach-3-step-2",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-3-step-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.02,
+          0.0,
+          0.81
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "picking-up-a-downed-target-short-form-approach-4-step-3",
@@ -8575,12 +9173,16 @@
       "name": "Picking up a downed target, short form, approach 4, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 8,
       "played_half_frames": 14,
       "samples": 15,
       "duration_seconds": 0.4667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-short-form-approach-4-step-3",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-4-step-3.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-short-form-approach-4-step-3",
@@ -8589,7 +9191,7 @@
       "name": "Being picked up off the mat, short form, approach 4, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 8,
       "played_half_frames": 14,
       "samples": 15,
@@ -8600,7 +9202,26 @@
           "id": "being-picked-up-off-the-mat-short-form-approach-3-step-3",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-3-step-3.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-short-form-approach-4-step-3",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-4-step-3.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.02,
+          0.0,
+          0.81
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "picking-up-a-downed-target-short-form-approach-3-step-3",
@@ -8609,12 +9230,16 @@
       "name": "Picking up a downed target, short form, approach 3, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 8,
       "played_half_frames": 14,
       "samples": 15,
       "duration_seconds": 0.4667,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-short-form-approach-3-step-3",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-3-step-3.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-short-form-approach-3-step-3",
@@ -8623,7 +9248,7 @@
       "name": "Being picked up off the mat, short form, approach 3, step 3",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 8,
       "played_half_frames": 14,
       "samples": 15,
@@ -8634,7 +9259,26 @@
           "id": "being-picked-up-off-the-mat-short-form-approach-4-step-3",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-short-form-approach-4-step-3.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-short-form-approach-3-step-3",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-short-form-approach-3-step-3.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.02,
+          0.0,
+          0.81
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "rolling-on-the-mat-kind-4",
@@ -8733,12 +9377,16 @@
       "name": "Picking up a downed target, approach 1, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 10,
       "played_half_frames": 18,
       "samples": 19,
       "duration_seconds": 0.6,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-1-step-1",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-1-step-1.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-1-step-1",
@@ -8747,12 +9395,31 @@
       "name": "Being picked up off the mat, approach 1, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 10,
       "played_half_frames": 18,
       "samples": 19,
       "duration_seconds": 0.6,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-1-step-1",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-1-step-1.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-2-step-1",
@@ -8761,12 +9428,16 @@
       "name": "Picking up a downed target, approach 2, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 9,
       "played_half_frames": 16,
       "samples": 17,
       "duration_seconds": 0.5333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-2-step-1",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-2-step-1.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-2-step-1",
@@ -8775,12 +9446,31 @@
       "name": "Being picked up off the mat, approach 2, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 9,
       "played_half_frames": 16,
       "samples": 17,
       "duration_seconds": 0.5333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-2-step-1",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-2-step-1.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.06,
+          0.0,
+          0.76
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "likely"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-4-step-1",
@@ -8789,12 +9479,16 @@
       "name": "Picking up a downed target, approach 4, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 9,
       "played_half_frames": 16,
       "samples": 17,
       "duration_seconds": 0.5333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-4-step-1",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-4-step-1.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-4-step-1",
@@ -8803,7 +9497,7 @@
       "name": "Being picked up off the mat, approach 4, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 9,
       "played_half_frames": 16,
       "samples": 17,
@@ -8814,7 +9508,26 @@
           "id": "being-picked-up-off-the-mat-approach-3-step-1",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-3-step-1.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-4-step-1",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-4-step-1.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.14,
+          0.0,
+          0.79
+        ],
+        "yaw_degrees": 270.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          -0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "picking-up-a-downed-target-approach-3-step-1",
@@ -8823,12 +9536,16 @@
       "name": "Picking up a downed target, approach 3, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "actor",
       "keyframes": 9,
       "played_half_frames": 16,
       "samples": 17,
       "duration_seconds": 0.5333,
-      "shared_by_all_wrestlers": true
+      "shared_by_all_wrestlers": true,
+      "pair": {
+        "target_id": "being-picked-up-off-the-mat-approach-3-step-1",
+        "target_path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-3-step-1.glb"
+      }
     },
     {
       "id": "being-picked-up-off-the-mat-approach-3-step-1",
@@ -8837,7 +9554,7 @@
       "name": "Being picked up off the mat, approach 3, step 1",
       "group": "shared",
       "directory": "shared/ground/picking-up",
-      "role": null,
+      "role": "target",
       "keyframes": 9,
       "played_half_frames": 16,
       "samples": 17,
@@ -8848,7 +9565,26 @@
           "id": "being-picked-up-off-the-mat-approach-4-step-1",
           "path": "shared/ground/picking-up/being-picked-up-off-the-mat-approach-4-step-1.glb"
         }
-      ]
+      ],
+      "pair": {
+        "actor_id": "picking-up-a-downed-target-approach-3-step-1",
+        "actor_path": "shared/ground/picking-up/picking-up-a-downed-target-approach-3-step-1.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.14,
+          0.0,
+          0.79
+        ],
+        "yaw_degrees": 90.0,
+        "rotation_xyzw": [
+          0,
+          0.707107,
+          0,
+          0.707107
+        ],
+        "status": "hypothesis"
+      }
     },
     {
       "id": "pinning-approach-1-step-1",

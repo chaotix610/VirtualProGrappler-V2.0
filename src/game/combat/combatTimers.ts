@@ -50,6 +50,13 @@ export class CombatTimers {
 
   extendGetUp(w: Wrestler, updates: number): void { this.for(w).getUp.extend(updates); }
 
+  // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D8. Half pick-up preserves the pre-57 get-up countdown and knockdown count.
+  restoreGetUp(w: Wrestler, saved: Pick<TimerSnapshot, "getUp" | "knockdowns">): void {
+    const timers = this.for(w);
+    timers.getUp.start(saved.getUp);
+    timers.knockdowns = saved.knockdowns;
+  }
+
   /** Called on entry to numeric state 49, not on each lying update or same-leaf step. */
   recordKnockdown(w: Wrestler): number { return ++this.for(w).knockdowns; }
 

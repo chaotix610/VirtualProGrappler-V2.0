@@ -406,8 +406,8 @@ test("freezes gameplay at Start and keeps HUD, all developer panels and both aud
   await expect(fixture).toContainText("raw_is_war");
   await expect(fixture).toContainText("steve-austin");
   await expect(fixture).toContainText("157");
-  // 428 + 12 shared ground-strike reactions + Austin's 6 ground-strike actors (GROUND-STRIKES-SPEC GS-D11).
-  await expect(fixture).toContainText('"selectedClips": 446');
+  // 428 + 12 shared ground-strike reactions + Austin's 6 ground-strike actors (GS-D11) + 66 pick-up/step-over shared clips (PS-D15).
+  await expect(fixture).toContainText('"selectedClips": 512');
   await expect(fixture).toContainText("Normalized per model · 0.01 m/unit");
   await expect(fixture).toContainText(austinModelPath);
   await expect(fixture).toContainText(akiModelPath);
@@ -679,5 +679,235 @@ test("commits authored pinfall and submission results, prefers named gaps and re
     await button(page, "Reset match").click();
     expect(await tick(page)).toBe(0);
   }
+  checkErrors();
+});
+
+test("real P1 R picks up a lying opponent, held for the full pick-up and tapped for the half", async ({ page }, testInfo) => {
+  const checkErrors = watchErrors(page);
+  await launch(page);
+  await root(page).evaluate(element => {
+    const { session } = (element as MatchElement).__vueParentComponent.setupState;
+    const frame = session.frame.bind(session);
+    let time = performance.now();
+    session.frame = () => {};
+    Object.assign(window, { advanceMatch: (ticks: number) => frame(time += ticks * (1000 / 30)) });
+  });
+  const p1 = async () => (await snapshots(page))!.gameplay!.participants[0];
+  const p2 = async () => (await snapshots(page))!.gameplay!.participants[1];
+  const seatPair = () => root(page).evaluate(element => {
+    const { match, runtime } = (element as MatchElement).__vueParentComponent.setupState.session.run;
+    const [actor, target] = match.wrestlers;
+    match.rng.draw = () => 999;
+    actor.posture = Object.freeze({ lying: false, faceDown: false, sitting: false });
+    if (actor.state !== 1) match.setState(actor, 1);
+    target.body!.yaw = 0;
+    target.setEndPosture(46);
+    if (target.state !== 49) match.setState(target, 49);
+    else {
+      match.setState(target, 1);
+      target.setEndPosture(46);
+      match.setState(target, 49);
+    }
+    target.body!.rebasePelvis({ x: 0, z: 0 });
+    actor.body!.yaw = -90;
+    actor.body!.rebasePelvis({ x: 80, z: 0 });
+    runtime.timers.extendGetUp(target, 300);
+    for (const w of [actor, target]) {
+      w.body!.previousPosition = { ...w.body!.position };
+      w.body!.previousYaw = w.body!.yaw;
+      w.body!.commitPose(true);
+    }
+  });
+
+  await advance(page);
+  await advance(page, 16);
+
+  // Full pick-up: hold KeyE (R).
+  await seatPair();
+  await advance(page, 1);
+  await page.keyboard.down("KeyE");
+  try {
+    await advance(page, 1);
+    expect((await p1()).state).toMatchObject({ leaf: 56, clip: 12248 });
+    expect((await p2()).state).toMatchObject({ leaf: 57, clip: 12249 });
+    await page.screenshot({ path: testInfo.outputPath("pickup-56-57.png") });
+    for (let u = 0; u < 100 && (await p1()).state.leaf === 56; u++) await advance(page, 1);
+    expect((await p1()).state.leaf).toBe(48);
+    expect((await p2()).state.leaf).toBe(50);
+  } finally {
+    await page.keyboard.up("KeyE");
+  }
+  expect((await snapshots(page))?.blockReason).toBeNull();
+  expect((await snapshots(page))?.diagnostic).toBeNull();
+
+  // Half pick-up: one-update KeyE tap preserves saved getUp timer (PS-D8).
+  await seatPair();
+  await advance(page, 1);
+  const beforeGetUp = (await p2()).timers.getUp;
+  expect(beforeGetUp).toBeGreaterThan(100);
+  await page.keyboard.down("KeyE");
+  await advance(page, 1);
+  await page.keyboard.up("KeyE");
+  expect((await p1()).state).toMatchObject({ leaf: 56, clip: 12248 });
+  expect((await p2()).state).toMatchObject({ leaf: 57, clip: 12249 });
+  for (let u = 0; u < 80 && (await p1()).state.leaf === 56; u++) await advance(page, 1);
+  expect((await p1()).state.leaf).toBe(48);
+  expect((await p2()).state.leaf).toBe(49);
+  expect(Math.abs((await p2()).timers.getUp - beforeGetUp)).toBeLessThanOrEqual(2);
+  expect((await snapshots(page))?.blockReason).toBeNull();
+  expect((await snapshots(page))?.diagnostic).toBeNull();
+  checkErrors();
+});
+
+test("real P1 R still guards outside pick-up eligibility", async ({ page }) => {
+  const checkErrors = watchErrors(page);
+  await launch(page);
+  await root(page).evaluate(element => {
+    const { session } = (element as MatchElement).__vueParentComponent.setupState;
+    const frame = session.frame.bind(session);
+    let time = performance.now();
+    session.frame = () => {};
+    Object.assign(window, { advanceMatch: (ticks: number) => frame(time += ticks * (1000 / 30)) });
+  });
+  const p1 = async () => (await snapshots(page))!.gameplay!.participants[0];
+  await advance(page);
+  await advance(page, 16);
+
+  const cases = [
+    { name: "standing 80 cm ahead", lying: false, actorPos: { x: 0, z: -80 }, actorYaw: 0 },
+    { name: "lying 100 cm away", lying: true, actorPos: { x: 0, z: -100 }, actorYaw: 0 },
+    { name: "lying behind P1", lying: true, actorPos: { x: 0, z: -80 }, actorYaw: 180 },
+  ] as const;
+
+  for (const c of cases) {
+    await root(page).evaluate((element, cfg) => {
+      const { match, runtime } = (element as MatchElement).__vueParentComponent.setupState.session.run;
+      const [actor, target] = match.wrestlers;
+      actor.posture = Object.freeze({ lying: false, faceDown: false, sitting: false });
+      if (actor.state !== 1) match.setState(actor, 1);
+      target.body!.yaw = 90;
+      if (cfg.lying) {
+        if (target.state !== 1) match.setState(target, 1);
+        target.setEndPosture(46);
+        match.setState(target, 49);
+        runtime.timers.extendGetUp(target, 300);
+      } else {
+        target.posture = Object.freeze({ lying: false, faceDown: false, sitting: false });
+        if (target.state !== 1) match.setState(target, 1);
+      }
+      target.body!.rebasePelvis({ x: 0, z: 0 });
+      actor.body!.yaw = cfg.actorYaw;
+      actor.body!.rebasePelvis(cfg.actorPos);
+      for (const w of [actor, target]) {
+        w.body!.previousPosition = { ...w.body!.position };
+        w.body!.previousYaw = w.body!.yaw;
+        w.body!.commitPose(true);
+      }
+    }, c);
+
+    await page.keyboard.down("KeyE");
+    await advance(page, 1);
+    await page.keyboard.up("KeyE");
+    expect((await p1()).state.leaf, c.name).toBe(76);
+    for (let u = 0; u < 20 && (await p1()).state.leaf !== 1; u++) await advance(page, 1);
+    expect((await snapshots(page))?.blockReason).toBeNull();
+    expect((await snapshots(page))?.diagnostic).toBeNull();
+  }
+  checkErrors();
+});
+
+test("real P1 C-Down steps over a lying opponent and a run hurdles one", async ({ page }, testInfo) => {
+  const checkErrors = watchErrors(page);
+  await launch(page);
+  await root(page).evaluate(element => {
+    const { session } = (element as MatchElement).__vueParentComponent.setupState;
+    const frame = session.frame.bind(session);
+    let time = performance.now();
+    session.frame = () => {};
+    Object.assign(window, { advanceMatch: (ticks: number) => frame(time += ticks * (1000 / 30)) });
+  });
+  const p1 = async () => (await snapshots(page))!.gameplay!.participants[0];
+  const p2 = async () => (await snapshots(page))!.gameplay!.participants[1];
+  await advance(page);
+  await advance(page, 16);
+
+  // Step-over 158: P2 lying face up across P1's facing, pelvis 90 cm ahead.
+  await root(page).evaluate(element => {
+    const { match, runtime } = (element as MatchElement).__vueParentComponent.setupState.session.run;
+    const [actor, target] = match.wrestlers;
+    actor.posture = Object.freeze({ lying: false, faceDown: false, sitting: false });
+    if (actor.state !== 1) match.setState(actor, 1);
+    target.body!.yaw = 90;
+    target.setEndPosture(46);
+    match.setState(target, 49);
+    runtime.timers.extendGetUp(target, 300);
+    target.body!.rebasePelvis({ x: 0, z: 0 });
+    actor.body!.yaw = 0;
+    actor.body!.rebasePelvis({ x: 0, z: -90 });
+    for (const w of [actor, target]) {
+      w.body!.previousPosition = { ...w.body!.position };
+      w.body!.previousYaw = w.body!.yaw;
+      w.body!.commitPose(true);
+    }
+  });
+  await advance(page, 1);
+  const targetBefore = (await p2()).spatial.pose[0];
+
+  await page.keyboard.down("KeyK");
+  await advance(page, 1);
+  await page.keyboard.up("KeyK");
+  expect((await p1()).state).toMatchObject({ leaf: 158, clip: 11979 });
+  await advance(page, 10);
+  await page.screenshot({ path: testInfo.outputPath("stepover-158.png") });
+  for (let u = 0; u < 30 && (await p1()).state.leaf === 158; u++) await advance(page, 1);
+  expect((await p1()).state.leaf).toBe(48);
+  expect((await p2()).state.leaf).toBe(49);
+  const targetAfter = (await p2()).spatial.pose[0];
+  expect(Math.hypot(targetAfter.x - targetBefore.x, targetAfter.z - targetBefore.z)).toBeLessThan(0.01);
+  for (let u = 0; u < 5 && (await p1()).state.leaf !== 1; u++) await advance(page, 1);
+
+  // Run hurdle 159: P1 runs across the ring toward P2 lying perpendicular, 3 -> 159 (11980) -> 3.
+  await root(page).evaluate(element => {
+    const { match, runtime } = (element as MatchElement).__vueParentComponent.setupState.session.run;
+    const [actor, target] = match.wrestlers;
+    actor.posture = Object.freeze({ lying: false, faceDown: false, sitting: false });
+    if (actor.state !== 1) match.setState(actor, 1);
+    target.body!.yaw = 90;
+    target.setEndPosture(46);
+    if (target.state !== 49) match.setState(target, 49);
+    runtime.timers.extendGetUp(target, 300);
+    target.body!.rebasePelvis({ x: 0, z: 15 });
+    actor.body!.yaw = 0;
+    actor.body!.rebasePelvis({ x: 0, z: -185 });
+    for (const w of [actor, target]) {
+      w.body!.previousPosition = { ...w.body!.position };
+      w.body!.previousYaw = w.body!.yaw;
+      w.body!.commitPose(true);
+    }
+  });
+  await advance(page, 1);
+
+  await page.keyboard.down("KeyK");
+  await advance(page, 1);
+  await page.keyboard.up("KeyK");
+  expect((await p1()).state.leaf).toBe(3);
+
+  const states: number[] = [3];
+  let hurdleClip: number | null = null;
+  for (let u = 0; u < 45; u++) {
+    await advance(page, 1);
+    const s = (await p1()).state;
+    if (states.at(-1) !== s.leaf) states.push(s.leaf);
+    if (s.leaf === 159 && hurdleClip === null) {
+      hurdleClip = s.clip;
+      await page.screenshot({ path: testInfo.outputPath("hurdle-159.png") });
+    }
+    if (states.length >= 3 && states[0] === 3 && states[1] === 159 && states[2] === 3) break;
+  }
+  expect(hurdleClip).toBe(11980);
+  expect(states.slice(0, 3)).toEqual([3, 159, 3]);
+  expect((await p2()).state.leaf).toBe(49);
+  expect((await snapshots(page))?.blockReason).toBeNull();
+  expect((await snapshots(page))?.diagnostic).toBeNull();
   checkErrors();
 });

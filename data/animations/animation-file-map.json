@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905\u201311908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata. Package G adds reviewed shared mat clips and the visually reviewed ground move pairs. Package I adds the verified in-ring rear and mat-side corner lock-up identities. Package J adds the cross-rope lock-ups and apron grab attempts. The continuity-and-mat-gaps packet (MATREC-D1/D6) adds the 24 ground-drag entry, loop and let-go clips 12326\u201312331, 12334\u201312339, 12342\u201312347 and 12350\u201312355, identified by motion and verified from both embedded GLB file fields; the short variants 12332/12333, 12340/12341, 12348/12349 and 12356/12357 stay unmapped. Package K adds the elevated corner climb pairs and corner whip start and block pairs. The kick-catch packet (KC-D1) adds the catch pair 11888/11889, verified from both embedded GLB file fields. The dives-and-pins packet (DV-D12) adds the dive reaction 12627, the crouch dodge 12105 (verified against every decoded sample of its catalogued identical clip) and the 27 diver landing outcomes A+3 / A+4, verified from their embedded GLB file fields. The ground-strikes packet (GS-D6) adds the sitting / all-fours hit candidates 12205, 12219, 12230 and 12244, verified from their embedded GLB file fields.",
+  "description": "Explicit reviewed shared-animation identities: unique normalized source/catalog names, the one-sample stance mapping for file 12519, and file 12544 verified against every decoded sample of its catalogued identical clip. Not a complete shared-clip map. Move record-role joins are loaded separately. Files 11892/11893, 11905\u201311908 and 12168 are verified from the GLBs asset.extras.animation_file and animation extras.file metadata. Package G adds reviewed shared mat clips and the visually reviewed ground move pairs. Package I adds the verified in-ring rear and mat-side corner lock-up identities. Package J adds the cross-rope lock-ups and apron grab attempts. The continuity-and-mat-gaps packet (MATREC-D1/D6) adds the 24 ground-drag entry, loop and let-go clips 12326\u201312331, 12334\u201312339, 12342\u201312347 and 12350\u201312355, identified by motion and verified from both embedded GLB file fields; the short variants 12332/12333, 12340/12341, 12348/12349 and 12356/12357 stay unmapped. Package K adds the elevated corner climb pairs and corner whip start and block pairs. The kick-catch packet (KC-D1) adds the catch pair 11888/11889, verified from both embedded GLB file fields. The dives-and-pins packet (DV-D12) adds the dive reaction 12627, the crouch dodge 12105 (verified against every decoded sample of its catalogued identical clip) and the 27 diver landing outcomes A+3 / A+4, verified from their embedded GLB file fields. The ground-strikes packet (GS-D6) adds the sitting / all-fours hit candidates 12205, 12219, 12230 and 12244, verified from their embedded GLB file fields. The pick-up and step-over packet (PS-D1) restores the 64 pick-up files, verified from their embedded GLB file fields.",
   "animations": [
     {
       "file": 11737,
@@ -1127,6 +1127,118 @@
       "clipId": "getting-up-kind-5"
     },
     {
+      "file": 12174,
+      "clipId": "picking-up-a-downed-target-approach-1-step-2"
+    },
+    {
+      "file": 12175,
+      "clipId": "being-picked-up-off-the-mat-approach-1-step-2"
+    },
+    {
+      "file": 12176,
+      "clipId": "picking-up-a-downed-target-approach-2-step-2"
+    },
+    {
+      "file": 12177,
+      "clipId": "being-picked-up-off-the-mat-approach-2-step-2"
+    },
+    {
+      "file": 12178,
+      "clipId": "picking-up-a-downed-target-approach-1-step-3"
+    },
+    {
+      "file": 12179,
+      "clipId": "being-picked-up-off-the-mat-approach-1-step-3"
+    },
+    {
+      "file": 12180,
+      "clipId": "picking-up-a-downed-target-approach-2-step-3"
+    },
+    {
+      "file": 12181,
+      "clipId": "being-picked-up-off-the-mat-approach-2-step-3"
+    },
+    {
+      "file": 12182,
+      "clipId": "picking-up-a-downed-target-approach-1-step-4"
+    },
+    {
+      "file": 12183,
+      "clipId": "being-picked-up-off-the-mat-approach-1-step-4"
+    },
+    {
+      "file": 12184,
+      "clipId": "picking-up-a-downed-target-approach-2-step-4"
+    },
+    {
+      "file": 12185,
+      "clipId": "being-picked-up-off-the-mat-approach-2-step-4"
+    },
+    {
+      "file": 12186,
+      "clipId": "picking-up-a-downed-target-approach-4-step-2"
+    },
+    {
+      "file": 12187,
+      "clipId": "being-picked-up-off-the-mat-approach-4-step-2"
+    },
+    {
+      "file": 12188,
+      "clipId": "picking-up-a-downed-target-approach-3-step-2"
+    },
+    {
+      "file": 12189,
+      "clipId": "being-picked-up-off-the-mat-approach-3-step-2"
+    },
+    {
+      "file": 12190,
+      "clipId": "picking-up-a-downed-target-approach-4-step-3"
+    },
+    {
+      "file": 12191,
+      "clipId": "being-picked-up-off-the-mat-approach-4-step-3"
+    },
+    {
+      "file": 12192,
+      "clipId": "picking-up-a-downed-target-approach-3-step-3"
+    },
+    {
+      "file": 12193,
+      "clipId": "being-picked-up-off-the-mat-approach-3-step-3"
+    },
+    {
+      "file": 12194,
+      "clipId": "picking-up-a-downed-target-approach-4-step-4"
+    },
+    {
+      "file": 12195,
+      "clipId": "being-picked-up-off-the-mat-approach-4-step-4"
+    },
+    {
+      "file": 12196,
+      "clipId": "picking-up-a-downed-target-approach-3-step-4"
+    },
+    {
+      "file": 12197,
+      "clipId": "being-picked-up-off-the-mat-approach-3-step-4"
+    },
+    {
+      "file": 12198,
+      "clipId": "picking-up-a-downed-target-approach-1-step-5"
+    },
+    {
+      "file": 12199,
+      "clipId": "being-picked-up-off-the-mat-approach-1-step-5"
+    },
+    {
+      "file": 12200,
+      "clipId": "picking-up-a-downed-target-approach-2-step-5"
+    },
+    {
+      "file": 12201,
+      "clipId": "being-picked-up-off-the-mat-approach-2-step-5"
+    },
+    {
       "file": 12202,
       "clipId": "lying-on-the-mat-pose-25"
     },
@@ -1137,6 +1249,54 @@
     {
       "file": 12205,
       "clipId": "unnamed-12205"
+    },
+    {
+      "file": 12206,
+      "clipId": "picking-up-a-downed-target-short-form-approach-1-step-1"
+    },
+    {
+      "file": 12207,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-1-step-1"
+    },
+    {
+      "file": 12208,
+      "clipId": "picking-up-a-downed-target-short-form-approach-2-step-1"
+    },
+    {
+      "file": 12209,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-2-step-1"
+    },
+    {
+      "file": 12210,
+      "clipId": "picking-up-a-downed-target-short-form-approach-1-step-2"
+    },
+    {
+      "file": 12211,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-1-step-2"
+    },
+    {
+      "file": 12212,
+      "clipId": "picking-up-a-downed-target-short-form-approach-2-step-2"
+    },
+    {
+      "file": 12213,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-2-step-2"
+    },
+    {
+      "file": 12214,
+      "clipId": "picking-up-a-downed-target-short-form-approach-1-step-3"
+    },
+    {
+      "file": 12215,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-1-step-3"
+    },
+    {
+      "file": 12216,
+      "clipId": "picking-up-a-downed-target-short-form-approach-2-step-3"
+    },
+    {
+      "file": 12217,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-2-step-3"
     },
     {
       "file": 12218,
@@ -1151,6 +1311,22 @@
       "clipId": "getting-up-kind-6"
     },
     {
+      "file": 12223,
+      "clipId": "picking-up-a-downed-target-approach-4-step-5"
+    },
+    {
+      "file": 12224,
+      "clipId": "being-picked-up-off-the-mat-approach-4-step-5"
+    },
+    {
+      "file": 12225,
+      "clipId": "picking-up-a-downed-target-approach-3-step-5"
+    },
+    {
+      "file": 12226,
+      "clipId": "being-picked-up-off-the-mat-approach-3-step-5"
+    },
+    {
       "file": 12227,
       "clipId": "lying-on-the-mat-pose-26"
     },
@@ -1163,6 +1339,54 @@
       "clipId": "unnamed-12230"
     },
     {
+      "file": 12231,
+      "clipId": "picking-up-a-downed-target-short-form-approach-4-step-1"
+    },
+    {
+      "file": 12232,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-4-step-1"
+    },
+    {
+      "file": 12233,
+      "clipId": "picking-up-a-downed-target-short-form-approach-3-step-1"
+    },
+    {
+      "file": 12234,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-3-step-1"
+    },
+    {
+      "file": 12235,
+      "clipId": "picking-up-a-downed-target-short-form-approach-4-step-2"
+    },
+    {
+      "file": 12236,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-4-step-2"
+    },
+    {
+      "file": 12237,
+      "clipId": "picking-up-a-downed-target-short-form-approach-3-step-2"
+    },
+    {
+      "file": 12238,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-3-step-2"
+    },
+    {
+      "file": 12239,
+      "clipId": "picking-up-a-downed-target-short-form-approach-4-step-3"
+    },
+    {
+      "file": 12240,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-4-step-3"
+    },
+    {
+      "file": 12241,
+      "clipId": "picking-up-a-downed-target-short-form-approach-3-step-3"
+    },
+    {
+      "file": 12242,
+      "clipId": "being-picked-up-off-the-mat-short-form-approach-3-step-3"
+    },
+    {
       "file": 12243,
       "clipId": "rolling-on-the-mat-kind-4"
     },
@@ -1173,6 +1397,38 @@
     {
       "file": 12245,
       "clipId": "getting-up-kind-7"
+    },
+    {
+      "file": 12248,
+      "clipId": "picking-up-a-downed-target-approach-1-step-1"
+    },
+    {
+      "file": 12249,
+      "clipId": "being-picked-up-off-the-mat-approach-1-step-1"
+    },
+    {
+      "file": 12250,
+      "clipId": "picking-up-a-downed-target-approach-2-step-1"
+    },
+    {
+      "file": 12251,
+      "clipId": "being-picked-up-off-the-mat-approach-2-step-1"
+    },
+    {
+      "file": 12252,
+      "clipId": "picking-up-a-downed-target-approach-4-step-1"
+    },
+    {
+      "file": 12253,
+      "clipId": "being-picked-up-off-the-mat-approach-4-step-1"
+    },
+    {
+      "file": 12254,
+      "clipId": "picking-up-a-downed-target-approach-3-step-1"
+    },
+    {
+      "file": 12255,
+      "clipId": "being-picked-up-off-the-mat-approach-3-step-1"
     },
     {
       "file": 12256,

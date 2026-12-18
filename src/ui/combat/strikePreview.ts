@@ -29,10 +29,12 @@ import { selectMatRoll } from "@/game/combat/matRoll";
 import { GROUND_GRAPPLE_RANGE } from "@/game/combat/matRules";
 import type { RefereeCount } from "@/game/combat/matRules";
 import type { PairedMoveOptions } from "@/game/combat/pairedMoves";
+import { PickUp } from "@/game/combat/pickUp";
 import { Recovery } from "@/game/combat/recovery";
-import { GIANT_WEIGHT_CLASS } from "@/game/combat/reversalRules";
+import { GIANT_WEIGHT_CLASS, PICK_UP_ROLL_MAX_HEALTH, pickUpReversalChance } from "@/game/combat/reversalRules";
 import { Reversals } from "@/game/combat/reversals";
 import { CombatSpirit } from "@/game/combat/spirit";
+import { StepOver } from "@/game/combat/stepOver";
 import { StrikeCombat } from "@/game/combat/strikeCombat";
 import { runningAt } from "@/game/combat/strikeGeometry";
 import { Taunts } from "@/game/combat/taunts";
@@ -93,6 +95,8 @@ export interface StrikePreviewHooks {
   /** DIR-D1: use directedMatReleasePlayback when releasePlayback is omitted. */
   readonly directed?: boolean;
   readonly matRoll?: boolean; // VPG design: ROLLAWAY-153-SPEC RA-D11.
+  readonly pickUp?: boolean; // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D14.
+  readonly stepOver?: boolean; // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D14.
   readonly groundDrag?: MatOptions["groundDrag"];
   readonly submissionCrawl?: MatOptions["submissionCrawl"];
   readonly onGap?: (gap: CombatGap) => void;
@@ -152,6 +156,8 @@ export class StrikePreview {
   readonly lockupSpins: LockupSpins;
   readonly carries: Carries;
   readonly turnbuckle: Turnbuckle;
+  readonly pickUp: PickUp;
+  readonly stepOver: StepOver;
   readonly directed: boolean;
   handoff:number|null=null;
   handoffState:number|null=null;
@@ -299,7 +305,19 @@ export class StrikePreview {
         runningEvadeL:(w,m)=>this.reversals.requestRunningEvadeL(w,m),
       },
       mat:{rollover:(w,m)=>this.mat.requestRollover(w,m)},
-      handling:{dazedSpin:(w,m)=>this.lockupSpins.startDazed(w,m)},
+      handling:{
+        dazedSpin:(w,m)=>this.lockupSpins.startDazed(w,m),
+        // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D14. Human-only pick-up gated by StrikePreviewHooks.pickUp.
+        ...(hooks.pickUp ? { pickUp:(w,m)=>w.control.kind==="human" && this.pickUp.request(w,m) } : {}),
+      },
+      stepOver:{
+        crossing:w=>this.stepOver.crossing(w),
+        // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D14. Human-only 158/159 gated by StrikePreviewHooks.stepOver.
+        ...(hooks.stepOver ? {
+          stepOver:(w,m)=>w.control.kind==="human" && this.stepOver.stepOver(w,m),
+          hurdle:(w,body,m)=>w.control.kind==="human" && this.stepOver.hurdle(w,body,m),
+        } : {}),
+      },
       gettingUpTaunt:(w,m)=>this.taunts.requestGettingUp(w,m),
       // VPG design: GROUND-STRIKES-SPEC GS-D7, D10, D12.
       groundStrike:{
@@ -595,6 +613,49 @@ export class StrikePreview {
         this.spirit.change(w,move.record.diveMissSpirit);
         if(lying)this.condition.set(w,{lastDamage:25});
       },
+    });
+    this.pickUp = new PickUp({
+      states: this.motion.states,
+      clips,
+      // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D4.
+      roll: (actor, receiver, match) => {
+        const health = this.condition.snapshot(receiver).health;
+        const actorSpecial = this.spirit.snapshot(actor).special;
+        const receiverSpirit = this.spirit.snapshot(receiver);
+        if (health > PICK_UP_ROLL_MAX_HEALTH || (actorSpecial && !receiverSpirit.special)) return null;
+        return match.rng.roll(pickUpReversalChance(receiverSpirit.spirit));
+      },
+      // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D7.
+      backHold: (actor, receiver, match, existing) => this.grapples.prepareLockup(actor, receiver, {
+        strong: false, back: true, turnbuckle: false, defenderOnApron: false, attackerOnApron: false,
+        specialAtGrab: false, specialRequested: false, swapped: false, whipMode: false,
+      }, match, existing),
+      startStun: w => this.timers.startStun(w, { type: 2 }),
+      // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D8.
+      saveGetUp: w => this.timers.snapshot(w),
+      restoreGetUp: (w, saved) => this.timers.restoreGetUp(w, saved),
+      // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D3. Nonfatal diagnostic without stopping the match.
+      missing: (w, gap, file) => this.onGap?.(Object.freeze({
+        reason: `Missing ${gap}`,
+        participant: w.index,
+        state: w.state,
+        frame: w.frame,
+        move: this.activeMove(w),
+        clip: file,
+        path: clipPath(file),
+        dependency: gap,
+        error: `Animation file ${file} is not loaded`,
+      })),
+      afterUpdate: (w, m, boundary) => this.motion.physics(w, m, boundary),
+    });
+    this.stepOver = new StepOver({
+      states: this.motion.states,
+      clips,
+      geometry,
+      minimumWallRadius: this.motion.minimumWallRadius,
+      getUpRemaining: w => this.timers.snapshot(w).getUp,
+      resumeRun: (w, m) => this.motion.resumeRun(w, m),
+      afterUpdate: (w, m) => this.motion.physics(w, m),
     });
     this.motion.setPositionalActions({
       climb:(w,m,corner,side)=>this.turnbuckle.climb(w,m,corner,side),
