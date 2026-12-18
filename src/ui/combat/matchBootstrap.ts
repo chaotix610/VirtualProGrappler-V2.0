@@ -231,6 +231,9 @@ export function createMatch(
     ...hooks,
     directed: true,
     matRoll: hooks?.matRoll ?? true,
+    // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D14.
+    pickUp: hooks?.pickUp ?? true,
+    stepOver: hooks?.stepOver ?? true,
     refereeCount: hooks?.refereeCount ?? director.refereeCount,
     pinAllowed: hooks?.pinAllowed ?? director.pinAllowed,
     submissionAllowed: hooks?.submissionAllowed ?? director.submissionAllowed,

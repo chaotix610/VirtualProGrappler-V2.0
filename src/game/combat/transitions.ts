@@ -29,6 +29,11 @@ export function inTransition(w: Wrestler): boolean {
     case STATE.STRENGTH_ENTRY_RECEIVER:
     case STATE.STRENGTH_EXCHANGE_ACTOR:
     case STATE.STRENGTH_EXCHANGE_RECEIVER:
+    // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D15.
+    case STATE.PICK_UP_ACTOR:
+    case STATE.PICK_UP_RECEIVER:
+    case STATE.STEP_OVER:
+    case STATE.RUN_HURDLE:
       return true;
     case STATE.TURNBUCKLE_CLIMB:
       return w.step !== 3;

@@ -20,6 +20,8 @@ import { angleDifference, distance, rotate } from "../../src/game/combat/geometr
 import { clipDefinition, clipLoader } from "../../src/data/combat/animations";
 import { groundSetupPlayback } from "../../src/data/combat/matPlayback";
 import { groundGrappleClips } from "../../src/data/combat/groundGrappleClips";
+import { PICK_UP_FILES } from "../../src/data/combat/pickUp";
+import { RUN_HURDLE_FILE, STEP_OVER_FILE } from "../../src/data/combat/stepOver";
 import { matApproach } from "../../src/game/combat/matSelectors";
 import { VirtualPad } from "../../src/game/VirtualController";
 import animationCatalog from "../../data/animations/animations.json";
@@ -406,8 +408,9 @@ describe("strike preview data boundary",()=>{
     expect([209,210,211,212,213,214,215,216].map(slot=>availableAttack(austin,slot,combatCatalog)!.record.id).sort((a,b)=>a-b))
       .toEqual(expect.arrayContaining([1118,1149,1150,1163,1186,1217]));
     for(const file of actors){expect(files.has(file),String(file)).toBe(true);expect(shared.has(file),String(file)).toBe(false);}
-    expect(shared.size).toBe(379+reactions.length);
-    expect(files.size).toBe(428+reactions.length+actors.length);
+    for(const file of [...PICK_UP_FILES,STEP_OVER_FILE,RUN_HURDLE_FILE])expect(shared.has(file),String(file)).toBe(true);
+    expect(shared.size).toBe(379+reactions.length+PICK_UP_FILES.length+2);
+    expect(files.size).toBe(428+reactions.length+actors.length+PICK_UP_FILES.length+2);
   });
   it("loads numeric actor clips, taunt clips and both counter halves for the first four roster profiles",async()=>{
     const files=strikeClipFiles(movesets,combatCatalog);

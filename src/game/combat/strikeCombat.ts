@@ -20,7 +20,7 @@ import { Reactions } from "./reactions";
 import type { ReactionOptions } from "./reactions";
 import { StrikeCounters } from "./strikeCounters";
 import { StrikeInput } from "./strikeInput";
-import type { DefenseActions, HandlingInputActions, MatInputActions, StandingTauntActions } from "./strikeInput";
+import type { DefenseActions, HandlingInputActions, MatInputActions, StandingTauntActions, StepOverInputActions } from "./strikeInput";
 import { Strikes } from "./strikes";
 import type { StrikeOptions } from "./strikes";
 import type { Wrestler } from "./Wrestler";
@@ -58,6 +58,7 @@ export interface StrikeCombatOptions {
   readonly defense?:DefenseActions;
   readonly mat?:MatInputActions;
   readonly handling?:HandlingInputActions;
+  readonly stepOver?:StepOverInputActions;
   readonly gettingUpTaunt?:ReactionOptions["gettingUpTaunt"];
   /** Milestone 8 owns hold playback, pin/wrench/escape timers and submission resolution. */
   readonly prepareHold:(move:PairedMove,end:HoldEnding,match:Match)=>(()=>void)|null;
@@ -129,6 +130,6 @@ export class StrikeCombat {
       allowed:ground?.allowed ?? (()=>false),health:ground?.health ?? (w=>options.condition(w).health),
       getUpRemaining:ground?.getUpRemaining ?? (()=>0),missSpirit:ground?.missSpirit ?? (()=>{})});
     this.input=new StrikeInput(options.motion,this.strikes,this.guard,options.grab,options.taunt,options.defense,options.mat,options.handling,
-      {standing:(w,m)=>this.groundStrikes.standing(w,m),running:(w,m)=>this.groundStrikes.running(w,m)});
+      {standing:(w,m)=>this.groundStrikes.standing(w,m),running:(w,m)=>this.groundStrikes.running(w,m)},options.stepOver);
   }
 }

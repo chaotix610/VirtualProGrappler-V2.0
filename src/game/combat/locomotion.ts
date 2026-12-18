@@ -5,6 +5,7 @@
  * Read the public types and exported functions first; callers show how this
  * module participates in the larger data → rules → presentation pipeline.
  */
+import { HURDLE_EXIT_EASE_CM, HURDLE_TRIGGER_CM } from "../../data/combat/stepOver";
 import type { Body, BodySetup } from "./body";
 import { AnimationPlayer } from "./animation";
 import type { ClipLibrary } from "./animation";
@@ -25,7 +26,9 @@ import type { Wrestler } from "./Wrestler";
 
 // A solo handler can create one of these phases mid-turn. Only its new
 // paired handler can submit a sample for the shared boundary transaction.
-const SHARED_BOUNDARY_STATES = new Set([54, 55, 68, 69, 70, 71, 72, 73, 74, 75, 81, 82, 85, 86, 100, 101, 105, 106, 108, 109,
+// VPG design: PICKUP-AND-STEPOVER-SPEC PS-D9. Add 56/57 to SHARED_BOUNDARY_STATES.
+const SHARED_BOUNDARY_STATES = new Set([54, 55, STATE.PICK_UP_ACTOR, STATE.PICK_UP_RECEIVER,
+  68, 69, 70, 71, 72, 73, 74, 75, 81, 82, 85, 86, 100, 101, 105, 106, 108, 109,
   STATE.DAZED_SPIN_ACTOR, STATE.DAZED_SPIN_RECEIVER]);
 
 export interface MovementData {
@@ -61,6 +64,12 @@ export interface LocomotionActions {
   standing?(w:Wrestler,match:Match):boolean;
   running?(w:Wrestler,match:Match):boolean;
   blockedCollision?(w:Wrestler):void;
+  /** VPG design: PICKUP-AND-STEPOVER-SPEC PS-D10. Standing neutral C-Down step-over (158). */
+  stepOver?(w:Wrestler,match:Match):boolean;
+  /** VPG design: PICKUP-AND-STEPOVER-SPEC PS-D12. Voluntary runner hurdle (159) over a blocker. */
+  hurdle?(w:Wrestler,body:Wrestler,match:Match):boolean;
+  /** VPG design: PICKUP-AND-STEPOVER-SPEC PS-D11. Target excluded from collision while `w` crosses it. */
+  crossing?(w:Wrestler):Wrestler|null;
 }
 
 export interface PositionalActions {
@@ -204,6 +213,7 @@ export class Locomotion {
   private readonly whips = new WeakMap<Wrestler, WhippedRun>();
   private readonly finishingWhip = new WeakSet<Wrestler>();
   private readonly kneelRises = new WeakSet<Wrestler>();
+  private readonly resuming = new WeakSet<Wrestler>();
   private readonly apronCorners = new WeakMap<Wrestler, ApronCorner>();
   private readonly overTopFiles = new WeakMap<Wrestler, number>();
   private readonly ropeThrowLandings = new WeakSet<Wrestler>();
@@ -262,7 +272,9 @@ export class Locomotion {
       enter: w => {
         const b = this.body(w);
         if (!length(b.run.direction)) throw new Error("Use Locomotion.startRun to enter state 3");
-        if (b.run.bits & 0x20) this.play(w, 11839, true, false, true);
+        // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D13. Resume run cycle from sample 0 without run start.
+        if (this.resuming.delete(w)) this.play(w, b.movementStyle <= 3 ? 11839 : 11840 + b.movementStyle - 4, true, false, true);
+        else if (b.run.bits & 0x20) this.play(w, 11839, true, false, true);
         else this.play(w, b.movementStyle === 6 ? 11836 : 11835, false, false, true);
       },
       update: (w, m) => this.running(w, m) });
@@ -439,6 +451,20 @@ export class Locomotion {
   /** Enter state 48 through the kneel-to-stand clip 12157. */
   prepareKneelRise(w: Wrestler): void { this.kneelRises.add(w); }
 
+  // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D13. Re-enter state 3 on the run cycle from sample 0.
+  resumeRun(w: Wrestler, match: Match): void {
+    const b = this.body(w);
+    const keep = b.pelvis;
+    const ease = b.preparePoseStepLimit(HURDLE_EXIT_EASE_CM);
+    b.yaw = bearing(b.run.direction);
+    this.resuming.add(w);
+    match.setState(w, STATE.RUNNING);
+    b.rebasePelvis(keep);
+    ease();
+    b.previousPosition = { ...b.position };
+    b.previousYaw = b.yaw;
+  }
+
   prepareRopeThrowLanding(w: Wrestler): void { this.ropeThrowLandings.add(w); }
 
   // UNVERIFIED: MOVEMENT §3.7: shared pair translation using the attacker's existing walk rules.
@@ -561,9 +587,12 @@ export class Locomotion {
       this.walkApron(w, match);
       return;
     }
-    const corner = diagonalCorner(dpadDirection(w.pad.down));
+    const input = dpadDirection(w.pad.down);
+    const corner = diagonalCorner(input);
     if ((w.pad.down & BUTTON.C_DOWN) && corner !== null && this.inCorner(w)
       && this.positions.climb?.(w, match, corner)) return;
+    // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D10. Fresh neutral C-Down checks step-over 158 before starting Run.
+    if ((w.pad.pressed & BUTTON.C_DOWN) && !length(input) && this.actions.stepOver?.(w, match)) return;
     if (w.pad.pressed & BUTTON.C_DOWN && this.startRun(w, match)) {
       if (w.state === STATE.REBOUND) this.rebound(w, match);
       else this.running(w, match);
@@ -1139,7 +1168,9 @@ export class Locomotion {
       && !this.transits.has(other) && !(other.state === STATE.RUNNING && other.step === RUN_DUCK_STEP)
       && (!w.engagement || other.engagement!==w.engagement)
       && (!(b.run.bits & 0x20) || other !== this.whips.get(w)?.whipper)
-      && !this.options.pushExempt?.(w, other));
+      && !this.options.pushExempt?.(w, other)
+      // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D11. Exclude crossed body from both wrestlers' physics.
+      && this.actions.crossing?.(w) !== other && this.actions.crossing?.(other) !== w);
     if (!ducking && (w.state === 3 || w.state === 4 && w.step === 1)) {
       const otherRunner = others.find(other => (other.state === 3 || other.state === 4) && distance(b.pelvis, other.body!.pelvis) <= this.data.runnerCollisionDistance
         && Math.abs(angleDifference(bearing(b.run.direction), bearing(other.body!.run.direction))) >= 60);
@@ -1147,7 +1178,17 @@ export class Locomotion {
       else {
         const guard=others.find(other=>[76,77].includes(other.state) && distance(b.pelvis,other.body!.pelvis)<=66);
         if(guard){match.runnerHitsGuard(w,guard);this.actions.blockedCollision?.(guard);}
-        else if(others.some(other=>distance(b.pelvis,other.body!.pelvis)<=66))match.setState(w,1);
+        else {
+          const blocker = others.find(other => distance(b.pelvis, other.body!.pelvis) <= HURDLE_TRIGGER_CM);
+          if (blocker) {
+            // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D12. Voluntary runner hurdles eligible lying body.
+            if (this.actions.hurdle?.(w, blocker, match)) {
+              b.loc.updateSides(b.position, b.pelvis);
+              return;
+            }
+            match.setState(w, 1);
+          }
+        }
       }
     }
     const divisor=[7,34,35,36,37].includes(w.state)?2:4;

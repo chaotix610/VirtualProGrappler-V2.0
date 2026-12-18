@@ -12,6 +12,8 @@ import type { AttackCatalog, AttackMove } from "@/game/combat/attackSelection";
 import { availableAttack } from "@/game/combat/attackSelection";
 import { DIRECT_CHAIN_SLOTS } from "@/game/combat/grappleRules";
 import { groundStrikeSlots } from "./groundStrikes";
+import { PICK_UP_FILES } from "./pickUp";
+import { RUN_HURDLE_FILE, STEP_OVER_FILE } from "./stepOver";
 import type { ResolvedMoveset } from "./types";
 
 export const soloStrikeSlots:readonly number[]=Object.freeze([172,173,174,175,186,188,190,192,194,196,198,200,202,204,205,217]);
@@ -36,7 +38,9 @@ const sharedFiles=[...locomotionFiles,...packageKFiles,11858,11859,11877,11878,1
   11746,11747,11748,11749,...Array.from({length:24},(_,i)=>11797+i),
   ...Array.from({length:6},(_,i)=>11863+i),...Array.from({length:6},(_,i)=>11870+i),
   ...Array.from({length:10},(_,i)=>12531+i),12575,12576,12543,12544,
-  ...Array.from({length:10},(_,i)=>12565+i),...Array.from({length:10},(_,i)=>12579+i),12603,12168,...recoveryFiles,...sharedMatFiles,...groundDragFiles];
+  ...Array.from({length:10},(_,i)=>12565+i),...Array.from({length:10},(_,i)=>12579+i),12603,12168,...recoveryFiles,...sharedMatFiles,...groundDragFiles,
+  // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D15. Preload the 64 pick-up files and 11979/11980.
+  ...PICK_UP_FILES,STEP_OVER_FILE,RUN_HURDLE_FILE];
 
 export function strikeClipFiles(movesets:readonly ResolvedMoveset[],catalog:AttackCatalog):readonly number[] {
   const files=new Set(sharedFiles);
