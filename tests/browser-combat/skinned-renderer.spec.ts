@@ -448,23 +448,23 @@ async function checkBlendPelvis(page: Page, index: number, blending: boolean) {
 }
 
 async function startClotheslineCounter(page: Page) {
-  await hold(page, "ArrowRight", 21);
-  await page.keyboard.down("Escape");
+  await hold(page, "KeyD", 21);
+  await page.keyboard.down("KeyL");
   try {
     await step(page, 7);
-    await hold(page, "Enter");
-  } finally { await page.keyboard.up("Escape"); }
+    await hold(page, "KeyK");
+  } finally { await page.keyboard.up("KeyL"); }
   await step(page, 14);
   expect((await states(page))[0]).toMatchObject({ file: 15030, frame: 15 });
   await control(page, 1);
-  await hold(page, "KeyE", 2);
+  await hold(page, "BracketRight", 2);
   await expectPair(page, [101, 100], [15021, 15020]);
   expect((await states(page)).slice(0, 2).map(w => w.frame)).toEqual([0, 1]);
 }
 
 test("Form L aligns through walking, yaw wrap and a 0.90 m surface change", async ({ page }) => {
   await start(page);
-  await hold(page, "ArrowUp", 12);
+  await hold(page, "KeyW", 12);
   const walking = (await states(page))[0];
   expect(walking).toMatchObject({ state: 1, location: 1 });
   expect(walking.file).toBeGreaterThanOrEqual(11752);
@@ -480,11 +480,11 @@ test("Form L aligns through walking, yaw wrap and a 0.90 m surface change", asyn
   await checkAlignment(page, "walking yaw 179° to −179°");
 
   await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await page.keyboard.down("ArrowUp");
+  await page.keyboard.down("KeyW");
   try {
     await step(page, 30);
-    await tap(page, "KeyI");
-  } finally { await page.keyboard.up("ArrowUp"); }
+    await tap(page, "Semicolon");
+  } finally { await page.keyboard.up("KeyW"); }
   expect((await states(page))[0]).toMatchObject({ state: 110, file: 12109, frame: 0 });
   await step(page, 24);
   expect((await states(page))[0].file).toBe(12110);
@@ -493,11 +493,11 @@ test("Form L aligns through walking, yaw wrap and a 0.90 m surface change", asyn
   const apron = (await states(page))[0];
   expect(apron).toMatchObject({ state: 1, location: 2, y: 90 });
   await checkAlignment(page, "on apron");
-  await hold(page, "ArrowRight", 4);
+  await hold(page, "KeyD", 4);
   await step(page);
-  await page.keyboard.down("ArrowUp");
-  try { await tap(page, "KeyI"); }
-  finally { await page.keyboard.up("ArrowUp"); }
+  await page.keyboard.down("KeyW");
+  try { await tap(page, "Semicolon"); }
+  finally { await page.keyboard.up("KeyW"); }
   expect((await states(page))[0]).toMatchObject({ state: 110, file: 12128 });
   await step(page, 13);
   await checkAlignment(page, "descending to floor");
@@ -643,17 +643,17 @@ test("T5 shares near-rope counter translation and breaks prone on the next WebGL
 test("Form L aligns through front lock-up, the paired move and pin entry to hold", async ({ page }) => {
   const checkErrors = trackWebGLErrors(page);
   await start(page);
-  await hold(page, "ArrowRight", 17);
-  await hold(page, "Enter", 8);
+  await hold(page, "KeyD", 17);
+  await hold(page, "KeyK", 8);
   await step(page, 19);
   await expectPair(page, [81, 82], [11905, 11906], 0);
   await checkAlignment(page, "front lock-up entry", [0, 1]);
   await step(page, 6);
   await expectPair(page, [81, 82], [11905, 11906], 6);
   await checkAlignment(page, "front lock-up positioning");
-  await page.keyboard.down("ArrowDown");
-  try { await tap(page, "Escape"); }
-  finally { await page.keyboard.up("ArrowDown"); }
+  await page.keyboard.down("KeyS");
+  try { await tap(page, "KeyL"); }
+  finally { await page.keyboard.up("KeyS"); }
   await step(page);
   await expectPair(page, [85, 86], [13539, 13540]);
   await checkAlignment(page, "front grapple placement");
@@ -679,14 +679,14 @@ test("Form L aligns through front lock-up, the paired move and pin entry to hold
   await checkBlendPelvis(page, 1, true);
   await step(page);
   await checkBlendPelvis(page, 1, true);
-  await page.keyboard.down("ArrowLeft");
+  await page.keyboard.down("KeyA");
   try {
     await step(page, 4);
     await checkBlendPelvis(page, 1, false);
     await checkAlignment(page, "T3 after blend decay", [], 1e-6);
     await step(page, 16);
-  } finally { await page.keyboard.up("ArrowLeft"); }
-  await hold(page, "ArrowDown", 7);
+  } finally { await page.keyboard.up("KeyA"); }
+  await hold(page, "KeyS", 7);
   await step(page);
   await page.getByRole("checkbox", { name: "Sandbox referee count 0" }).check();
   await page.getByRole("button", { name: "Sandbox cover focused opponent" }).click();

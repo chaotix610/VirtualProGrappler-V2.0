@@ -178,7 +178,7 @@ describe("browser-to-virtual-pad adapter", () => {
     vi.stubGlobal("cancelAnimationFrame", cancel);
     const key = (type: string, repeat = false) => {
       const event = new Event(type, { cancelable: true });
-      Object.defineProperties(event, { code: { value: "Enter" }, key: { value: "Enter" }, repeat: { value: repeat } });
+      Object.defineProperties(event, { code: { value: "KeyK" }, key: { value: "k" }, repeat: { value: repeat } });
       events.dispatchEvent(event);
     };
     const pad = new VirtualPad();

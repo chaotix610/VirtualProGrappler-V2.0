@@ -63,16 +63,16 @@ it("holds the exact simulation and interpolation on pause or a hidden tab, with 
   const h = setup();
   h.ready();
   h.frame();
-  h.rawButton("ArrowRight", true);
+  h.rawButton("KeyD", true);
   h.updates(6);
   h.frame(UPDATE_MS / 2);
-  h.key("Space");
+  h.key("Enter");
   const frozen = h.session.snapshot();
   const lastFrame = h.render.mock.lastCall;
   h.frame(3000);
   expect(h.session.snapshot()).toEqual(frozen);
   expect(h.render.mock.lastCall).toBe(lastFrame);
-  h.key("Space");
+  h.key("Enter");
   h.frame(5000);
   expect(h.session.snapshot().gameplay).toEqual(frozen.gameplay);
   h.updates(1);
@@ -111,10 +111,10 @@ it("replays the same fresh pad sequence identically and retains presentation and
   h.ready();
   const replay = () => {
     h.frame();
-    h.rawButton("ArrowRight", true);
+    h.rawButton("KeyD", true);
     h.updates(21);
-    h.rawButton("ArrowRight", false);
-    h.key("Escape");
+    h.rawButton("KeyD", false);
+    h.key("KeyL");
     h.updates(28);
     const snapshot = h.session.snapshot();
     return { gameplay: snapshot.gameplay, effects: snapshot.effects.map(({ generation: _generation, ...entry }) => entry) };
@@ -201,7 +201,7 @@ it("holds a selected clip gate across pause and resumes at the same update when 
   enter!();
   match.rng.draw = () => 999;
   h.updates(8);
-  h.key("Enter");
+  h.key("KeyK");
   h.frame(600);
   const selected = h.session.snapshot();
   expect(selected).toMatchObject({
@@ -260,7 +260,7 @@ it("enforces delayed 30-update pre-bell hold, rearm on bell, official bell cue, 
   expect(h.session.snapshot().director).toMatchObject({ phase: "pre_bell", elapsedActiveTicks: 0, clock: "00:00" });
   expect(h.run.match.wrestlers.map(w => w.state)).toEqual([0, 0]);
   // Hold a movement key during pre-bell: it must be neutralized before the bell and rearmed at the bell.
-  h.rawButton("ArrowRight", true);
+  h.rawButton("KeyD", true);
   h.updates(30);
   expect(h.session.snapshot().director).toMatchObject({ phase: "pre_bell", preBellCompleted: 30, elapsedActiveTicks: 0 });
   expect(h.audio.playDirectorCue).not.toHaveBeenCalled();
@@ -270,7 +270,7 @@ it("enforces delayed 30-update pre-bell hold, rearm on bell, official bell cue, 
   expect(h.run.match.wrestlers.map(w => w.state)).toEqual([1, 1]);
   expect(h.run.match.wrestlers[0].pad.down).toBe(0);
   expect(h.audio.playDirectorCue).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ kind: "bell", tick: 30 }));
-  h.rawButton("ArrowRight", false);
+  h.rawButton("KeyD", false);
 
   // Advance to 1799 active updates: still active with 00:59 clock, no result yet.
   h.updates(1798);

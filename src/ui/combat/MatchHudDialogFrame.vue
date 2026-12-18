@@ -42,7 +42,10 @@
 
     <!-- Dialog content (slotted <h1> is positioned into the SVG header region) -->
     <div class="hud-dialog-body" :class="`hud-dialog-body--${variant}`">
-      <slot />
+      <div v-if="variant === 'pause'" class="hud-dialog-content hud-dialog-content--pause">
+        <slot />
+      </div>
+      <slot v-else />
     </div>
 
     <!-- Pause Menu bottom SVG cap (exact geometry from docs/ui/pause-menu.svg) -->
@@ -113,20 +116,42 @@ const HUD_FRAME_PATH =
   text-anchor: middle;
 }
 
-/* Pause variant body joins seamlessly between top & bottom SVG caps */
+/* Pause variant body joins seamlessly between top & bottom SVG caps at a fixed height */
 .hud-dialog-body--pause {
+  display: flex;
+  flex-direction: column;
   margin-inline: 1.74% 1.56%;
   margin-top: -1px;
   margin-bottom: -1px;
-  padding: 0.45rem 1.4rem 0.65rem;
+  padding: 0.75rem 1.4rem 0.85rem;
   border-left: 2px solid #01fdff;
   border-right: 2px solid #01fdff;
   background:
     linear-gradient(rgba(1, 253, 255, 0.25), rgba(1, 253, 255, 0.25)),
     rgba(4, 19, 24, 0.88);
-  max-height: calc(100dvh - 14rem);
+  height: min(68.75cqw, calc(100dvh - 14rem));
   overflow-y: auto;
+  scrollbar-width: thin;
   scrollbar-color: #01fdff rgba(4, 19, 24, 0.6);
+}
+
+.hud-dialog-body--pause::-webkit-scrollbar {
+  width: 8px;
+}
+
+.hud-dialog-body--pause::-webkit-scrollbar-track {
+  background: rgba(4, 19, 24, 0.6);
+}
+
+.hud-dialog-body--pause::-webkit-scrollbar-thumb {
+  background: rgba(1, 253, 255, 0.75);
+  border: 1px solid #041318;
+}
+
+.hud-dialog-content--pause {
+  margin: auto 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* HUD dialog variant body joins seamlessly under top SVG banner */
@@ -187,7 +212,7 @@ const HUD_FRAME_PATH =
   align-items: center;
   text-align: left;
   font-family: "Press Start 2P", var(--vpg-font-pixel, monospace);
-  font-size: clamp(0.62rem, 2.75cqw, 0.98rem);
+  font-size: clamp(0.55rem, 2.15cqw, 0.88rem);
   font-weight: 400;
   line-height: 1.25;
   text-transform: uppercase;
@@ -269,6 +294,34 @@ const HUD_FRAME_PATH =
 .hud-dialog-shell--hud :deep(button) {
   background: rgba(0, 104, 103, 0.35);
   border-color: rgba(0, 254, 252, 0.55);
+}
+
+.hud-dialog-shell--hud :deep(.hud-toggle-message) {
+  margin: 0.2rem 0 0.75rem;
+  text-align: center;
+}
+
+.hud-dialog-shell--hud :deep(.hud-toggle-choices) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.15rem;
+  padding: 1.35rem 0.75rem;
+}
+
+.hud-dialog-shell--hud :deep(.hud-toggle-slash) {
+  font-family: "Press Start 2P", var(--vpg-font-pixel, monospace);
+  font-size: clamp(0.75rem, 1.8vw, 0.96rem);
+  color: #ffffff;
+  text-shadow: 0 2px 0 #000000;
+  user-select: none;
+}
+
+.hud-dialog-shell--hud :deep(.hud-toggle-choices button) {
+  background: transparent;
+  border-color: transparent;
+  min-width: 4.5rem;
+  text-align: center;
 }
 
 .hud-dialog-shell :deep(button span) {

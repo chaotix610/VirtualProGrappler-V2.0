@@ -89,24 +89,24 @@ export async function leaveRing(page: Page, limit: "10" | "20") {
   // An immediate bell still rearms input on the first 30 Hz update. Let it
   // clear the loading/resume input before holding a gameplay direction.
   await page.waitForTimeout(150);
-  await page.keyboard.down("ArrowLeft");
+  await page.keyboard.down("KeyA");
   try {
-    await page.keyboard.press("KeyK", { delay: 100 }); // C-Down runs away from P2.
+    await page.keyboard.press("Period", { delay: 100 }); // C-Down runs away from P2.
     for (let attempt = 0; attempt < 24 && await countOut(page).count() === 0; attempt++) {
       // The tap must land at the ropes. Stop tapping once the referee starts counting.
-      await page.keyboard.press("KeyI", { delay: 100 });
+      await page.keyboard.press("Semicolon", { delay: 100 });
       await page.waitForTimeout(70);
     }
   } finally {
-    await page.keyboard.up("ArrowLeft");
+    await page.keyboard.up("KeyA");
   }
 
   await expect(countOut(page)).toHaveText(new RegExp(`Count-out · [1-9] / ${limit} P1$`));
-  await page.keyboard.down("ArrowLeft");
+  await page.keyboard.down("KeyA");
   try {
-    await page.keyboard.press("KeyI", { delay: 150 });
+    await page.keyboard.press("Semicolon", { delay: 150 });
   } finally {
-    await page.keyboard.up("ArrowLeft");
+    await page.keyboard.up("KeyA");
   }
 }
 

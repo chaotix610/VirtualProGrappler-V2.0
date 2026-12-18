@@ -298,28 +298,35 @@ describe("ProductionMatchPause", () => {
   const presentation = Object.freeze({ camera: "default", sfx: true, bgm: true });
   const DEV_TERMS = /Dev Outputs|Opponent Control|HUD|Overlay|Skeleton|Hit bounds|Focus lines|Floor walls|Reset match|Orbit|Diagnostic|seed|clip/i;
 
-  it("offers every player control and nothing from the development tool", () => {
+  it("offers every player control without <select> elements and nothing from the development tool", async () => {
     const { root, warnings } = mount(PauseDialog, { presentation, slots: [] });
     expect(heading(root)).toBe("Match paused");
+    expect(findAll(root, node => node.type === "select")).toEqual([]);
     expect(buttonNames(root)).toEqual([
-      "Resume", "Restart", "Sound Effects On", "Background Music On", "Exit to Setup", "Exit to Main Menu",
+      "Resume", "Restart", "Sound Effects On", "Background Music On", "Camera Angle Default", "Exit to Setup", "Exit to Main Menu",
     ]);
-    const selects = findAll(root, node => node.type === "select");
-    expect(selects).toHaveLength(1);
-    expect(squash(textOf(findAll(root, node => node.type === "label")[0]))).toMatch(/^Camera Angle/);
-    expect(findAll(selects[0], node => node.type === "option").map(node => [node.props.value, squash(textOf(node))]))
-      .toEqual([["default", "Default"], ["stageWide", "Stage Wide"], ["highAngle", "High Angle"]]);
     expect(CAMERA_CHOICES.map(choice => choice.label)).toEqual(["Default", "Stage Wide", "High Angle"]);
-    expect(selects[0].props.value).toBe("default");
     expect(buttonNamed(root, "Resume").props.disabled).toBe(false);
     expect(squash(textOf(root))).not.toMatch(DEV_TERMS);
     expect(byRole(root, "alert")).toEqual([]);
     expect(warnings).toEqual([]);
+
+    // Opening Camera Angle enters a match-dialog sub-view instead of a <select>.
+    click(buttonNamed(root, "Camera Angle Default"));
+    await Vue.nextTick();
+    expect(heading(root)).toBe("Camera Angle");
+    expect(findAll(root, node => node.type === "select")).toEqual([]);
+    expect(buttonNames(root)).toEqual(["Default", "Stage Wide", "High Angle", "Back"]);
+    expect(buttonNamed(root, "Default").props["aria-pressed"]).toBe(true);
+    click(buttonNamed(root, "Back"));
+    await Vue.nextTick();
+    expect(heading(root)).toBe("Match paused");
   });
 
-  it("emits each action with its value", () => {
+  it("emits each action, opens hud-dialog for audio toggles, and selects camera in match-dialog", async () => {
     const handlers = {
-      onResume: vi.fn(), onRestart: vi.fn(), onSetup: vi.fn(), "onMain-menu": vi.fn(), onAudio: vi.fn(), onCamera: vi.fn(),
+      onResume: vi.fn(), onRestart: vi.fn(), onSetup: vi.fn(), "onMain-menu": vi.fn(),
+      "onOpen-audio": vi.fn(), onCamera: vi.fn(), onSubview: vi.fn(),
     };
     const { root } = mount(PauseDialog, { presentation: { camera: "highAngle", sfx: true, bgm: false }, slots: [], ...handlers });
     click(buttonNamed(root, "Resume"));
@@ -328,20 +335,27 @@ describe("ProductionMatchPause", () => {
     click(buttonNamed(root, "Background Music Off"));
     click(buttonNamed(root, "Exit to Setup"));
     click(buttonNamed(root, "Exit to Main Menu"));
-    const select = findAll(root, node => node.type === "select")[0];
-    (select.props.onChange as (event: unknown) => void)({ target: { value: "stageWide" } });
+    expect(buttonNamed(root, "Sound Effects On").props["aria-pressed"]).toBe(true);
+    expect(buttonNamed(root, "Background Music Off").props["aria-pressed"]).toBe(false);
+
+    click(buttonNamed(root, "Camera Angle High Angle"));
+    await Vue.nextTick();
+    expect(heading(root)).toBe("Camera Angle");
+    expect(buttonNamed(root, "High Angle").props["aria-pressed"]).toBe(true);
+    click(buttonNamed(root, "Stage Wide"));
+    await Vue.nextTick();
+    expect(heading(root)).toBe("Match paused");
+
     expect(handlers.onResume).toHaveBeenCalledOnce();
     expect(handlers.onRestart).toHaveBeenCalledOnce();
     expect(handlers.onSetup).toHaveBeenCalledOnce();
     expect(handlers["onMain-menu"]).toHaveBeenCalledOnce();
-    expect(handlers.onAudio.mock.calls).toEqual([["sfx", false], ["bgm", true]]);
+    expect(handlers["onOpen-audio"].mock.calls).toEqual([["sfx"], ["bgm"]]);
     expect(handlers.onCamera.mock.calls).toEqual([["stageWide"]]);
-    expect(buttonNamed(root, "Sound Effects On").props["aria-pressed"]).toBe(true);
-    expect(buttonNamed(root, "Background Music Off").props["aria-pressed"]).toBe(false);
-    expect(select.props.value).toBe("highAngle");
+    expect(handlers.onSubview.mock.calls).toEqual([["camera"], ["main"]]);
   });
 
-  it("identifies disconnected slots, disables Resume and offers rejoin devices", () => {
+  it("identifies disconnected slots, disables Resume and offers rejoin devices via match-dialog without <select>", async () => {
     const onAssign = vi.fn();
     const slots = [{
       slot: 1, status: "Disconnected · Mock Pad", value: "disconnected",
@@ -353,24 +367,27 @@ describe("ProductionMatchPause", () => {
     }];
     const { root } = mount(PauseDialog, { presentation, slots, notice: "", onAssign });
     expect(heading(root)).toBe("Controller disconnected");
+    expect(findAll(root, node => node.type === "select")).toEqual([]);
     const [alert] = byRole(root, "alert");
     expect(squash(textOf(alert))).toMatch(/^P2 is disconnected\..*release and center every stick and button, then choose Resume\.$/);
     expect(byRole(root, "status").map(node => squash(textOf(node)))).toEqual(["P2 · Disconnected · Mock Pad"]);
     const resume = buttonNamed(root, "Resume");
     expect(resume.props.disabled).toBe(true);
     expect(resume.props["aria-disabled"]).toBe("true");
-    const labels = findAll(root, node => node.type === "label").map(node => squash(textOf(node)));
-    expect(labels[0]).toMatch(/^P2 Device/);
-    const device = findAll(root, node => node.type === "select")[0];
-    expect(device.props.value).toBe("disconnected");
-    expect(findAll(device, node => node.type === "option").map(node => [node.props.value, Boolean(node.props.disabled)]))
-      .toEqual([["unassigned", false], ["disconnected", true], ["9", false]]);
-    const target = { value: "9" };
-    (device.props.onChange as (event: unknown) => void)({ target });
-    expect(onAssign).toHaveBeenCalledWith(1, target);
     // Every other control stays available so P1 can still exit or restart.
     for (const name of ["Restart", "Exit to Setup", "Exit to Main Menu"]) expect(buttonNamed(root, name).props.disabled).toBeUndefined();
     expect(squash(textOf(root))).not.toMatch(DEV_TERMS);
+
+    click(buttonNamed(root, "P2 Device Disconnected · Mock Pad"));
+    await Vue.nextTick();
+    expect(heading(root)).toBe("P2 Device");
+    expect(findAll(root, node => node.type === "select")).toEqual([]);
+    expect(buttonNamed(root, "Disconnected · Mock Pad").props.disabled).toBe(true);
+    expect(buttonNamed(root, "Rejoin · Mock Pad").props.disabled).toBeUndefined();
+    click(buttonNamed(root, "Rejoin · Mock Pad"));
+    await Vue.nextTick();
+    expect(onAssign).toHaveBeenCalledWith(1, "9");
+    expect(heading(root)).toBe("Controller disconnected");
   });
 
   it("lists both slots when both humans disconnect", () => {

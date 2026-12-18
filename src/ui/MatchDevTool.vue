@@ -15,12 +15,13 @@
       <MatchDevOutputs :view="view" :fixture="fixtureDetails" :devices="devices" />
     </div>
 
-    <div v-if="view.screen !== 'running'" v-show="!view.confirmingExit" class="match-shade"
+    <div v-if="view.screen !== 'running'" v-show="!view.confirmingExit && !booleanPrompt" class="match-shade"
       :class="{ 'match-shade--orbit': view.deck === 'camera' && view.presentation.orbit }">
       <section ref="underlying" class="match-dialog" :class="`match-dialog--${view.screen}`"
         role="dialog" aria-modal="true" aria-labelledby="match-dialog-title">
         <MatchHudDialogFrame :variant="view.screen === 'paused' ? 'pause' : 'hud'" badge="CONTROLLER 1">
-          <MatchDevPause v-if="view.screen === 'paused'" :view="view" :session="session" :devices="devices" />
+          <MatchDevPause v-if="view.screen === 'paused'" :view="view" :session="session" :devices="devices"
+            @open-toggle="openBooleanPrompt" />
           <template v-else>
             <h1 id="match-dialog-title" :role="view.screen === 'loading' ? 'status' : undefined">{{ screenTitle }}</h1>
             <p v-if="view.screen === 'error'" role="alert" class="diagnostic">{{ view.error }}</p>
@@ -58,15 +59,29 @@
       </section>
     </div>
 
+    <div v-if="booleanPrompt" class="match-shade">
+      <section ref="booleanPanel" class="match-dialog match-dialog--boolean" role="dialog" aria-modal="true" aria-labelledby="match-toggle-title">
+        <MatchHudBooleanDialog
+          title-id="match-toggle-title"
+          :title="booleanPrompt.title"
+          :value="booleanPrompt.value"
+          :true-label="booleanPrompt.trueLabel"
+          :false-label="booleanPrompt.falseLabel"
+          @choose="chooseBooleanPrompt"
+        />
+      </section>
+    </div>
+
     <div v-if="view.confirmingExit" class="match-shade">
-      <section ref="confirmation" class="match-dialog match-dialog--confirm" role="alertdialog" aria-modal="true" aria-labelledby="match-exit-title">
-        <MatchHudDialogFrame variant="hud">
-          <h1 id="match-exit-title">Exit match?</h1>
-          <div class="dialog-actions">
-            <button @click="confirmExit">Yes</button>
-            <button data-initial @click="session.cancelExit()">No</button>
-          </div>
-        </MatchHudDialogFrame>
+      <section ref="confirmation" class="match-dialog match-dialog--confirm match-dialog--boolean" role="alertdialog" aria-modal="true" aria-labelledby="match-exit-title">
+        <MatchHudBooleanDialog
+          title-id="match-exit-title"
+          title="Exit match?"
+          :value="false"
+          true-label="Yes"
+          false-label="No"
+          @choose="yes => yes ? confirmExit() : session.cancelExit()"
+        />
       </section>
     </div>
   </main>
@@ -78,12 +93,12 @@ import { acquireAudioLease } from "@/audio/menuAudio";
 import { inputRouter, type RoutedMenuInput } from "@/game/InputRouter";
 import { menuDirection } from "@/game/VirtualController";
 import { nextSpatialElement } from "./spatialNavigation";
-import { stepSelectOption } from "./menuForm";
 import type { CpuDifficulty } from "@/game/combat/cpu/types";
 import type { DrawReason, MatchFinish } from "@/game/combat/director/types";
 import type { CombatModelResources } from "@/data/combat/hitRadii";
 import type { MatchArenaScene } from "@/renderer/MatchArenaScene";
-import MatchDevPause from "./combat/MatchDevPause.vue";
+import MatchDevPause, { type PauseBooleanPromptRequest } from "./combat/MatchDevPause.vue";
+import MatchHudBooleanDialog from "./combat/MatchHudBooleanDialog.vue";
 import MatchHudDialogFrame from "./combat/MatchHudDialogFrame.vue";
 import MatchParticipantHud from "./combat/MatchParticipantHud.vue";
 import MatchDevOutputs from "./combat/MatchDevOutputs.vue";
@@ -107,8 +122,10 @@ declare global {
 const emit = defineEmits<{ exit: [] }>();
 const canvas = ref<HTMLCanvasElement | null>(null);
 const underlying = ref<HTMLElement | null>(null);
+const booleanPanel = ref<HTMLElement | null>(null);
 const confirmation = ref<HTMLElement | null>(null);
 const pauseButton = ref<HTMLButtonElement | null>(null);
+const booleanPrompt = ref<PauseBooleanPromptRequest | null>(null);
 const fixtureDetails = shallowRef<FixtureSnapshot | null>(null);
 const devices = shallowRef(inputRouter.devices());
 const signalController = new AbortController();
@@ -122,6 +139,7 @@ let appliedPresentation: ReturnType<MatchDevSession["snapshot"]>["presentation"]
 let stopDevices: (() => void) | undefined;
 let frameId = 0;
 let focusBeforeExit: HTMLElement | null = null;
+let focusBeforePrompt: HTMLElement | null = null;
 let focused = true;
 
 const session = new MatchDevSession({
@@ -177,20 +195,26 @@ const hudParticipants = computed(() =>
   }),
 );
 
-const modal = () => view.value.confirmingExit ? confirmation.value : underlying.value;
-const fields = () => [...(modal()?.querySelectorAll<HTMLElement>("button:not(:disabled), select:not(:disabled)") ?? [])];
-const focusInitial = () => (modal()?.querySelector<HTMLElement>("[data-initial]") ?? fields()[0])?.focus();
-let editingSelect: HTMLSelectElement | null = null;
+const modal = () => view.value.confirmingExit ? confirmation.value : booleanPrompt.value ? booleanPanel.value : underlying.value;
+const fields = () => [...(modal()?.querySelectorAll<HTMLElement>("button:not(:disabled)") ?? [])];
+const focusInitial = () => (modal()?.querySelector<HTMLElement>("[data-initial]:not(:disabled)") ?? fields()[0])?.focus();
 
-function clearEditingSelect() {
-  if (!editingSelect) return;
-  delete editingSelect.dataset.menuEditing;
-  editingSelect = null;
+function openBooleanPrompt(request: PauseBooleanPromptRequest) {
+  focusBeforePrompt = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  booleanPrompt.value = request;
 }
 
-watch(() => [view.value.screen, view.value.deck, view.value.confirmingExit] as const, async (next, previous) => {
+function chooseBooleanPrompt(enabled: boolean) {
+  const prompt = booleanPrompt.value;
+  booleanPrompt.value = null;
+  prompt?.apply(enabled);
+}
+
+watch(() => [view.value.screen, view.value.deck, view.value.confirmingExit, booleanPrompt.value?.key ?? null] as const, async (next, previous) => {
+  if (next[0] !== "paused" || next[2]) {
+    booleanPrompt.value = null;
+  }
   if (next.every((value, index) => value === previous?.[index])) return;
-  clearEditingSelect();
   if (next[2] && !previous?.[2]) focusBeforeExit = document.activeElement as HTMLElement;
   await nextTick();
   if (signalController.signal.aborted) return;
@@ -199,12 +223,22 @@ watch(() => [view.value.screen, view.value.deck, view.value.confirmingExit] as c
     focusBeforeExit = null;
     return;
   }
+  if (!next[3] && previous?.[3] && next[0] === "paused" && !next[2]) {
+    const fallback = underlying.value?.querySelector<HTMLElement>(`[data-toggle-trigger="${previous[3]}"]`);
+    const target = focusBeforePrompt?.offsetParent && underlying.value?.contains(focusBeforePrompt) ? focusBeforePrompt : fallback;
+    if (target) {
+      target.focus();
+      focusBeforePrompt = null;
+      return;
+    }
+    focusBeforePrompt = null;
+  }
   if (next[0] === "running" && pauseButton.value) {
     if (previous?.[0] !== "loading") pauseButton.value.focus();
     return;
   }
-  if (next[0] === "paused" && next[1] === "main" && previous?.[1] !== "main") {
-    const action = underlying.value?.querySelector<HTMLElement>(`[data-open-deck="${previous?.[1]}"]`);
+  if (next[0] === "paused" && previous?.[1] && next[1] !== previous[1] && !next[2] && !next[3]) {
+    const action = underlying.value?.querySelector<HTMLElement>(`[data-open-deck="${previous[1]}"]`);
     if (action) { action.focus(); return; }
   }
   focusInitial();
@@ -212,15 +246,21 @@ watch(() => [view.value.screen, view.value.deck, view.value.confirmingExit] as c
 
 function keepModalFocus(event: FocusEvent) {
   const dialog = modal();
-  if (editingSelect && event.target !== editingSelect) clearEditingSelect();
   if (dialog?.offsetParent && event.target instanceof Node && !dialog.contains(event.target)) focusInitial();
+}
+
+function parentDeckFor(deck: typeof view.value.deck) {
+  if (deck === "cameraPreset") return "camera";
+  if (deck === "cpuDifficulty" || deck === "p2Device") return "opponent";
+  return "main";
 }
 
 function back() {
   if (view.value.confirmingExit) session.cancelExit();
+  else if (booleanPrompt.value) booleanPrompt.value = null;
   else if (view.value.screen === "paused") {
     if (view.value.deck === "main") session.resume();
-    else session.setDeck("main");
+    else session.setDeck(parentDeckFor(view.value.deck));
   } else if (view.value.screen === "running") session.pause();
   else session.requestExit();
 }
@@ -230,20 +270,6 @@ function onMenuInput({ input, event }: RoutedMenuInput): boolean {
   if (!event) void audio.retry();
   const choices = fields();
   const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  if (editingSelect && editingSelect === active && choices.includes(editingSelect)) {
-    if (input === "a" || input === "b") {
-      clearEditingSelect();
-      audio.playMenuCue(input === "b" ? "back" : "toggle");
-      return true;
-    }
-    const dir = menuDirection(input);
-    if (dir) {
-      if (stepSelectOption(editingSelect, dir === "left" || dir === "up" ? -1 : 1)) audio.playMenuCue("toggle");
-      return true;
-    }
-    return false;
-  }
-  clearEditingSelect();
   if (input === "b") {
     audio.playMenuCue("back");
     back();
@@ -259,12 +285,6 @@ function onMenuInput({ input, event }: RoutedMenuInput): boolean {
     }
     return true;
   }
-  if (input === "a" && active instanceof HTMLSelectElement && choices.includes(active)) {
-    editingSelect = active;
-    editingSelect.dataset.menuEditing = "true";
-    audio.playMenuCue("toggle");
-    return true;
-  }
   if (input === "a" && active instanceof HTMLButtonElement && choices.includes(active)) {
     active.click();
     return true;
@@ -277,11 +297,6 @@ function onKeyboard(event: KeyboardEvent) {
   if (event.key === "Escape" && !event.repeat) {
     event.preventDefault();
     event.stopPropagation();
-    if (editingSelect) {
-      clearEditingSelect();
-      audio.playMenuCue("back");
-      return;
-    }
     audio.playMenuCue("back");
     back();
   } else if (event.key === "Tab" && modal()) {
@@ -301,7 +316,6 @@ function onClickCue(event: MouseEvent) {
 }
 
 function retryAudio(event: Event) {
-  if (event.type === "pointerdown") clearEditingSelect();
   if (event.isTrusted) void audio.retry();
 }
 
@@ -384,7 +398,7 @@ onMounted(() => {
 
 function dispose() {
   if (signalController.signal.aborted) return;
-  clearEditingSelect();
+  booleanPrompt.value = null;
   cancelAnimationFrame(frameId);
   window.removeEventListener("keydown", retryAudio, true);
   window.removeEventListener("pointerdown", retryAudio, true);
@@ -424,6 +438,7 @@ onBeforeUnmount(dispose);
 .match-shade--orbit { pointer-events: none; }
 .match-dialog { box-sizing: border-box; width: min(100%, 36rem); max-height: 100%; padding: 0; border: none; background: transparent; box-shadow: none; pointer-events: auto; }
 .match-dialog--paused { width: min(100%, 31rem); }
+.match-dialog--boolean { width: min(100%, 34rem); }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.15rem; }
 .diagnostic { color: #fafd71; overflow-wrap: anywhere; }
 </style>

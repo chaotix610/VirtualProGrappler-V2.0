@@ -63,7 +63,7 @@ test("legacy settings hydrate once and survive real IndexedDB reload", async ({ 
   await page.goto("/"); await expect(page.locator(".items")).toBeVisible();
   let state = await stored(page);
   expect(state.settings.controls[0].bindings.a).toEqual(["ArrowUp"]);
-  expect(state.settings.controls[0].bindings.dpadUp).toEqual([]);
+  expect(state.settings.controls[0].bindings.controlStickUp).toEqual(["gamepad:axis:1:negative"]);
   expect(state.settings.controls[0].bindings.b).toEqual([]);
   expect(state.settings.audio).toEqual({ muted: true, volume: .25 });
   await page.reload(); await expect(page.locator(".items")).toBeVisible();

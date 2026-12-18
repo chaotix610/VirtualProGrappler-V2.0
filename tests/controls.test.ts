@@ -28,10 +28,10 @@ describe("controller bindings", () => {
   });
 
   it("moves an occupied binding and updates virtual navigation", () => {
-    expect(conflictForBinding("a", "ArrowUp")).toBe("dpadUp");
-    expect(bindInput("a", "ArrowUp").displaced).toBe("dpadUp");
-    expect(keysForControl("dpadUp")).toEqual([]);
-    expect(controlForBinding("Enter")).toBeNull();
+    expect(conflictForBinding("a", "ArrowUp")).toBe("controlStickUp");
+    expect(bindInput("a", "ArrowUp").displaced).toBe("controlStickUp");
+    expect(keysForControl("controlStickUp")).toEqual(["gamepad:axis:1:negative"]);
+    expect(controlForBinding("KeyK")).toBeNull();
     expect(virtualInputForBinding("ArrowUp")).toBe("a");
     expect(JSON.parse(saved.get(STORAGE_KEY)!).bindings.a).toEqual(["ArrowUp"]);
   });
@@ -43,8 +43,9 @@ describe("controller bindings", () => {
     },
   );
 
-  it("uses the rebound B input instead of keeping Escape as back", () => {
+  it("uses the rebound B input instead of keeping KeyL as back", () => {
     bindInput("b", "KeyX");
+    expect(virtualInputFor({ code: "KeyL", key: "l" } as KeyboardEvent)).toBeNull();
     expect(virtualInputFor({ code: "Escape", key: "Escape" } as KeyboardEvent)).toBeNull();
     expect(virtualInputForBinding("KeyX")).toBe("b");
   });
@@ -56,7 +57,8 @@ describe("controller bindings", () => {
     loadSavedBindings();
     expect(keysForControl("a")).toEqual(["mouse:0"]);
     expect(keysForControl("b")).toEqual([]);
-    expect(keysForControl("dpadUp")).toEqual(["ArrowUp"]);
+    expect(keysForControl("dpadUp")).toEqual(["gamepad:button:12", "KeyW"]);
+    expect(keysForControl("controlStickUp")).toEqual(["gamepad:axis:1:negative", "ArrowUp"]);
     expect(controlForBinding("KeyV")).toBeNull();
   });
 
@@ -70,7 +72,7 @@ describe("controller bindings", () => {
   it("restores defaults and clears saved overrides", () => {
     bindInput("a", "mouse:0");
     resetBindings();
-    expect(virtualInputForBinding("Enter")).toBe("a");
+    expect(virtualInputForBinding("KeyK")).toBe("a");
     expect(virtualInputForBinding("mouse:0")).toBeNull();
     expect(saved.has(STORAGE_KEY)).toBe(false);
   });
@@ -79,17 +81,24 @@ describe("controller bindings", () => {
 describe("per-player mappings", () => {
   beforeEach(() => applyPlayerMappings(defaultPlayerMappings()));
 
-  it("gives all 18 controls independent Standard Gamepad arrays and P1 both families", () => {
+  it("gives all 18 controls independent Standard Gamepad arrays and P1 exact default bindings", () => {
     const mappings = defaultPlayerMappings();
-    const expected = [
+    const expectedGamepad = [
       "button:12", "button:13", "button:14", "button:15",
       "axis:1:negative", "axis:1:positive", "axis:0:negative", "axis:0:positive",
       "axis:3:negative", "axis:3:positive", "axis:2:negative", "axis:2:positive",
       "button:0", "button:1", "button:6", "button:9", "button:4", "button:5",
     ];
+    const expectedKeyboard = [
+      "KeyW", "KeyS", "KeyA", "KeyD",
+      "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
+      "Semicolon", "Period", "Comma", "Slash",
+      "KeyK", "KeyL", "Space", "Enter", "BracketLeft", "BracketRight",
+    ];
     for (const [index, control] of PAD_CONTROLS.entries()) {
-      const raw = `gamepad:${expected[index]}`;
-      expect(mappings[0].bindings[control]).toEqual([...defaultMapping().bindings[control], raw]);
+      const raw = `gamepad:${expectedGamepad[index]}`;
+      expect(mappings[0].bindings[control]).toEqual([raw, expectedKeyboard[index]]);
+      expect(defaultMapping().bindings[control]).toEqual([raw, expectedKeyboard[index]]);
       for (const slot of [1, 2, 3] as const) expect(mappings[slot].bindings[control]).toEqual([raw]);
       expect(mappings[1].bindings[control]).not.toBe(mappings[2].bindings[control]);
     }

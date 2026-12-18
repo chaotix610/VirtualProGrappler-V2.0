@@ -11,7 +11,7 @@
       </div>
     </div>
 
-    <div v-if="dialog" v-show="!confirming" class="match-shade" :class="`match-shade--${dialog}`">
+    <div v-if="dialog" v-show="!confirming && !booleanPrompt" class="match-shade" :class="`match-shade--${dialog}`">
       <section ref="dialogPanel" class="match-dialog" :class="`match-dialog--${dialog}`"
         :role="dialog === 'recovery' ? 'alertdialog' : 'dialog'" aria-modal="true" aria-labelledby="production-dialog-title"
         :aria-describedby="dialog === 'recovery' ? 'production-recovery-message' : undefined"
@@ -24,9 +24,10 @@
               <button type="button" data-initial @click="leave('setup')">Cancel</button>
             </div>
           </template>
-          <ProductionMatchPause v-else-if="dialog === 'paused'" :presentation="view.presentation" :slots="pauseSlots"
-            :notice="deviceNotice" @resume="resume" @restart="requestConfirm('restart')" @setup="requestConfirm('setup')"
-            @main-menu="requestConfirm('main-menu')" @audio="setAudio" @camera="setCamera" @assign="assignDevice" />
+          <ProductionMatchPause v-else-if="dialog === 'paused'" ref="pauseRef" :presentation="view.presentation"
+            :slots="pauseSlots" :notice="deviceNotice" @resume="resume" @restart="requestConfirm('restart')"
+            @setup="requestConfirm('setup')" @main-menu="requestConfirm('main-menu')" @open-audio="openAudioPrompt"
+            @camera="setCamera" @assign="assignDevice" @subview="onPauseSubView" />
           <ProductionMatchResult v-else-if="dialog === 'result' && view.result" :result="view.result" :save-state="saveState"
             :save-error="saveError" @rematch="rematch" @setup="leave('setup')" @main-menu="leave('main-menu')"
             @retry-save="retrySave" />
@@ -40,6 +41,20 @@
             </div>
           </template>
         </MatchHudDialogFrame>
+      </section>
+    </div>
+
+    <div v-if="booleanPrompt" class="match-shade">
+      <section ref="booleanPanel" class="match-dialog match-dialog--boolean" role="dialog" aria-modal="true"
+        aria-labelledby="production-toggle-title">
+        <MatchHudBooleanDialog
+          title-id="production-toggle-title"
+          :title="booleanPrompt.title"
+          :value="booleanPrompt.value"
+          true-label="On"
+          false-label="Off"
+          @choose="chooseAudioPrompt"
+        />
       </section>
     </div>
 
@@ -94,9 +109,10 @@ import {
   MatchSelectionChangedError, MatchSession, type MatchAudioSwitch, type MatchResultCommitEvent,
   type MatchSessionAssets, type MatchSessionDiagnostic, type MatchSessionPresentation, type MatchSessionSnapshot,
 } from "./combat/matchSession";
+import MatchHudBooleanDialog from "./combat/MatchHudBooleanDialog.vue";
 import MatchHudDialogFrame from "./combat/MatchHudDialogFrame.vue";
 import MatchParticipantHud from "./combat/MatchParticipantHud.vue";
-import ProductionMatchPause, { type PauseSlotDevice } from "./combat/ProductionMatchPause.vue";
+import ProductionMatchPause, { type PauseSlotDevice, type PauseSubView } from "./combat/ProductionMatchPause.vue";
 import ProductionMatchResult from "./combat/ProductionMatchResult.vue";
 import {
   buildMatchCommitRequest, matchCommitEligible, recoveryView, saveFailureMessage, type MatchSaveState, type RecoveryView,
@@ -104,7 +120,7 @@ import {
 import {
   describeSlotDevice, isArenaLaunchError, resolveSinglesLaunch, type ResolvedSinglesLaunch, type SinglesSetupDraft,
 } from "./combat/singlesSetup";
-import { assignedDeviceValue, deviceOptions, selectDevice, stepSelectOption } from "./menuForm";
+import { assignedDeviceValue, deviceOptions, selectDeviceValue } from "./menuForm";
 
 type Dialog = "loading" | "paused" | "result" | "recovery";
 type Confirmable = "restart" | "setup" | "main-menu";
@@ -114,8 +130,12 @@ const emit = defineEmits<{ setup: []; "main-menu": [] }>();
 
 const canvas = ref<HTMLCanvasElement | null>(null);
 const dialogPanel = ref<HTMLElement | null>(null);
+const booleanPanel = ref<HTMLElement | null>(null);
 const confirmPanel = ref<HTMLElement | null>(null);
 const pauseButton = ref<HTMLButtonElement | null>(null);
+const pauseRef = ref<InstanceType<typeof ProductionMatchPause> | null>(null);
+const pauseSubView = ref<PauseSubView>("main");
+const booleanPrompt = ref<{ key: MatchAudioSwitch; title: string; value: boolean } | null>(null);
 const devices = shallowRef(inputRouter.devices());
 const deviceNotice = ref("");
 const confirming = ref<Confirmable | null>(null);
@@ -134,6 +154,7 @@ let focused = true;
 let stopDevices: (() => void) | undefined;
 let stopMenu: (() => void) | undefined;
 let focusBeforeConfirm: HTMLElement | null = null;
+let focusBeforePrompt: HTMLElement | null = null;
 /** The launch whose assets the current run uses. */
 let activeLaunch: ResolvedSinglesLaunch | null = null;
 /** The exact request Retry Saving resubmits (same `runId`). */
@@ -448,14 +469,29 @@ watch(() => view.value.presentation, presentation => {
 function pause(): void { session?.pause(); }
 function resume(): void { session?.resume(); }
 function rematch(): void { if (recovery.value?.canRematch !== false) void session?.rematch(); }
-function setAudio(key: MatchAudioSwitch, enabled: boolean): void { session?.setAudioSwitch(key, enabled); }
+function openAudioPrompt(key: MatchAudioSwitch): void {
+  focusBeforePrompt = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  booleanPrompt.value = {
+    key,
+    title: key === "sfx" ? "Sound Effects" : "Background Music",
+    value: view.value.presentation[key],
+  };
+}
+function chooseAudioPrompt(enabled: boolean): void {
+  const prompt = booleanPrompt.value;
+  booleanPrompt.value = null;
+  if (prompt) session?.setAudioSwitch(prompt.key, enabled);
+}
 function setCamera(mode: MatchCameraMode): void { session?.setCamera(mode); }
+function onPauseSubView(next: PauseSubView): void { pauseSubView.value = next; }
 
-function assignDevice(slot: 0 | 1, select: HTMLSelectElement): void {
-  deviceNotice.value = selectDevice(devices.value, slot, select);
+function assignDevice(slot: 0 | 1, value: string): void {
+  deviceNotice.value = selectDeviceValue(devices.value, slot, value);
 }
 
 function requestConfirm(action: Confirmable): void {
+  booleanPrompt.value = null;
+  focusBeforePrompt = null;
   focusBeforeConfirm = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   confirming.value = action;
 }
@@ -480,20 +516,15 @@ function leave(target: "setup" | "main-menu"): void {
   else emit("main-menu");
 }
 
-const modal = () => confirming.value ? confirmPanel.value : dialogPanel.value;
-const fields = () => [...(modal()?.querySelectorAll<HTMLElement>("button:not(:disabled), select:not(:disabled)") ?? [])];
+const modal = () => confirming.value ? confirmPanel.value : booleanPrompt.value ? booleanPanel.value : dialogPanel.value;
+const fields = () => [...(modal()?.querySelectorAll<HTMLElement>("button:not(:disabled)") ?? [])];
 const focusInitial = () => (modal()?.querySelector<HTMLElement>("[data-initial]:not(:disabled)") ?? fields()[0])?.focus();
 
-let editingSelect: HTMLSelectElement | null = null;
-
-function clearEditingSelect(): void {
-  if (!editingSelect) return;
-  delete editingSelect.dataset.menuEditing;
-  editingSelect = null;
-}
-
-watch(() => [dialog.value, confirming.value] as const, async (next, previous) => {
-  clearEditingSelect();
+watch(() => [dialog.value, confirming.value, booleanPrompt.value?.key ?? null, pauseSubView.value] as const, async (next, previous) => {
+  if (next[0] !== "paused") {
+    booleanPrompt.value = null;
+    pauseSubView.value = "main";
+  }
   await nextTick();
   if (disposed) return;
   if (!next[1] && previous?.[1]) {
@@ -502,48 +533,47 @@ watch(() => [dialog.value, confirming.value] as const, async (next, previous) =>
     focusBeforeConfirm = null;
     return;
   }
+  if (!next[2] && previous?.[2] && !next[1] && next[0] === "paused") {
+    const fallback = dialogPanel.value?.querySelector<HTMLElement>(`[data-audio-trigger="${previous[2]}"]`);
+    const target = focusBeforePrompt?.isConnected && dialogPanel.value?.contains(focusBeforePrompt) ? focusBeforePrompt : fallback;
+    if (target) { target.focus(); focusBeforePrompt = null; return; }
+    focusBeforePrompt = null;
+  }
+  if (next[0] === "paused" && next[3] === "main" && previous?.[3] && previous[3] !== "main" && !next[1] && !next[2]) {
+    const trigger = dialogPanel.value?.querySelector<HTMLElement>(`[data-subview-trigger="${previous[3]}"]`);
+    if (trigger) { trigger.focus(); return; }
+  }
   if (next[0] === null && !next[1]) {
     if (previous?.[0] === "paused") pauseButton.value?.focus();
     else if (document.activeElement instanceof HTMLElement && !document.activeElement.isConnected) document.activeElement.blur();
     return;
   }
-  if (next[0] !== previous?.[0] || next[1] !== previous?.[1]) focusInitial();
+  if (next[0] !== previous?.[0] || next[1] !== previous?.[1] || next[2] !== previous?.[2] || next[3] !== previous?.[3]) {
+    focusInitial();
+  }
 }, { immediate: true });
 
 function keepModalFocus(event: FocusEvent): void {
   const panel = modal();
-  if (editingSelect && event.target !== editingSelect) clearEditingSelect();
   if (panel && event.target instanceof Node && !panel.contains(event.target)) focusInitial();
 }
 
-/** B / Escape: cancel a confirmation, resume a pause or cancel loading. Results and recovery need an explicit choice. */
+/** B / Escape: cancel a confirmation/prompt, exit a pause sub-view, resume a pause or cancel loading. */
 function back(): boolean {
   if (confirming.value) cancelConfirm();
-  else if (dialog.value === "paused") resume();
-  else if (dialog.value === "loading") leave("setup");
+  else if (booleanPrompt.value) booleanPrompt.value = null;
+  else if (dialog.value === "paused") {
+    if (!pauseRef.value?.closeSubView()) resume();
+  } else if (dialog.value === "loading") leave("setup");
   else return false;
   return true;
 }
 
 function onMenuInput({ input, event }: RoutedMenuInput): boolean {
-  if (disposed || (!dialog.value && !confirming.value)) return false;
+  if (disposed || (!dialog.value && !confirming.value && !booleanPrompt.value)) return false;
   if (!event) void audio.retry();
   const choices = fields();
   const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  if (editingSelect && editingSelect === active && choices.includes(editingSelect)) {
-    if (input === "a" || input === "b") {
-      clearEditingSelect();
-      audio.playMenuCue(input === "b" ? "back" : "toggle");
-      return true;
-    }
-    const dir = menuDirection(input);
-    if (dir) {
-      if (stepSelectOption(editingSelect, dir === "left" || dir === "up" ? -1 : 1)) audio.playMenuCue("toggle");
-      return true;
-    }
-    return false;
-  }
-  clearEditingSelect();
   if (input === "b") {
     if (back()) audio.playMenuCue("back");
     return true;
@@ -558,12 +588,6 @@ function onMenuInput({ input, event }: RoutedMenuInput): boolean {
     }
     return true;
   }
-  if (input === "a" && active instanceof HTMLSelectElement && choices.includes(active)) {
-    editingSelect = active;
-    editingSelect.dataset.menuEditing = "true";
-    audio.playMenuCue("toggle");
-    return true;
-  }
   if (input === "a" && active instanceof HTMLButtonElement && choices.includes(active)) {
     active.click();
     return true;
@@ -572,15 +596,10 @@ function onMenuInput({ input, event }: RoutedMenuInput): boolean {
 }
 
 function onKeyboard(event: KeyboardEvent): void {
-  if (event.defaultPrevented || (!dialog.value && !confirming.value)) return;
+  if (event.defaultPrevented || (!dialog.value && !confirming.value && !booleanPrompt.value)) return;
   if (event.key === "Escape" && !event.repeat) {
     event.preventDefault();
     event.stopPropagation();
-    if (editingSelect) {
-      clearEditingSelect();
-      audio.playMenuCue("back");
-      return;
-    }
     if (back()) audio.playMenuCue("back");
   } else if (event.key === "Tab" && modal()) {
     event.preventDefault();
@@ -597,11 +616,10 @@ function onClickCue(event: MouseEvent): void {
   const button = event.target instanceof Element && event.target.closest("button:not(:disabled)");
   if (!button) return;
   const label = button.textContent?.trim() ?? "";
-  audio.playMenuCue(label === "Cancel" || label === "Resume" ? "back" : "select");
+  audio.playMenuCue(label === "Cancel" || label === "Resume" || label === "Back" ? "back" : "select");
 }
 
 function retryAudio(event: Event): void {
-  if (event.type === "pointerdown") clearEditingSelect();
   if (event.isTrusted) void audio.retry();
 }
 function visibility(): void { session?.setForeground(focused && !document.hidden); }
@@ -635,7 +653,7 @@ onMounted(() => {
 function dispose(): void {
   if (disposed) return;
   disposed = true;
-  clearEditingSelect();
+  booleanPrompt.value = null;
   cancelAnimationFrame(frameId);
   window.removeEventListener("keydown", retryAudio, true);
   window.removeEventListener("pointerdown", retryAudio, true);
@@ -667,6 +685,7 @@ onBeforeUnmount(dispose);
 .match-shade--result { place-items: end center; background: linear-gradient(to bottom, transparent 35%, #040a0ed0); }
 .match-dialog { box-sizing: border-box; width: min(100%, 36rem); max-height: 100%; padding: 0; border: none; background: transparent; box-shadow: none; pointer-events: auto; }
 .match-dialog--paused { width: min(100%, 31rem); }
+.match-dialog--boolean { width: min(100%, 34rem); }
 .loading-detail { margin: 0; color: #d8ffff; }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.15rem; }
 </style>

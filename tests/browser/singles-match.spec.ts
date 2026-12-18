@@ -23,7 +23,7 @@ async function assignPadTwo(page: Page) {
   await expect(selected(page, "Assigned Device")).toHaveText("Gamepad #2 · Pad Two");
   await button(page, "Back").click();
   await expect(button(page, "Controls")).toBeVisible();
-  await page.keyboard.press("Escape");
+  await page.keyboard.press("KeyL");
   await expectMainMenu(page);
 }
 
@@ -35,7 +35,7 @@ async function openArenaEditor(page: Page) {
 async function backFromEditor(page: Page) {
   await page.locator(".row--back").click();
   await expect(button(page, "Arena Editor")).toBeVisible();
-  await page.keyboard.press("Escape");
+  await page.keyboard.press("KeyL");
   await expectMainMenu(page);
 }
 
@@ -65,12 +65,26 @@ test("Exhibition rules, pause settings and an official 20-count finish survive a
   await button(page, "Pause").click();
   const paused = matchPaused(page);
   await expect(paused).toBeVisible();
+  expect(await paused.locator("select").count()).toBe(0);
+  const pauseBox = await paused.boundingBox();
+  expect(pauseBox).not.toBeNull();
   const frozen = await matchClock(page).innerText();
-  await select(page, "Camera Angle").selectOption({ label: "Stage Wide" });
-  for (const name of [/Sound Effects/, /Background Music/]) {
-    const toggle = paused.getByRole("button", { name });
+  await paused.getByRole("button", { name: /^Camera Angle/ }).click();
+  const cameraDialog = page.getByRole("dialog", { name: "Camera Angle", exact: true });
+  await expect(cameraDialog).toBeVisible();
+  expect(await cameraDialog.locator("select").count()).toBe(0);
+  const cameraBox = await cameraDialog.boundingBox();
+  expect(Math.abs(cameraBox!.width - pauseBox!.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(cameraBox!.height - pauseBox!.height)).toBeLessThanOrEqual(1);
+  await cameraDialog.getByRole("button", { name: "Stage Wide", exact: true }).click();
+  await expect(paused.getByRole("button", { name: /^Camera Angle/ })).toContainText("Stage Wide");
+  for (const label of ["Sound Effects", "Background Music"]) {
+    const toggle = paused.getByRole("button", { name: new RegExp(`^${label}`) });
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
     await toggle.click();
+    const prompt = page.getByRole("dialog", { name: label, exact: true });
+    await expect(prompt).toBeVisible();
+    await prompt.getByRole("button", { name: "Off", exact: true }).click();
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
   }
   await page.waitForTimeout(1_200);
@@ -92,7 +106,7 @@ test("Exhibition rules, pause settings and an official 20-count finish survive a
   await expect(countOut(page)).toHaveCount(0);
   await button(page, "Pause").click();
   await expect(paused).toBeVisible();
-  await expect(selected(page, "Camera Angle")).toHaveText("Stage Wide");
+  await expect(paused.getByRole("button", { name: /^Camera Angle/ })).toContainText("Stage Wide");
   await expect(paused.getByRole("button", { name: /Sound Effects/ })).toHaveAttribute("aria-pressed", "false");
   await expect(paused.getByRole("button", { name: /Background Music/ })).toHaveAttribute("aria-pressed", "false");
   await button(page, "Exit to Main Menu").click();
@@ -155,20 +169,20 @@ test("Single Play restores focus, and Controller 2 requires explicit rejoin befo
   await page.keyboard.press("ArrowDown");
   await expect(picker(page, "P2 Controller")).toBeFocused();
   await expect(picker(page, "P2 Controller").locator("option").filter({ hasText: "Controller 2" })).toBeDisabled();
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("KeyK");
   await expect(picker(page, "P2 Controller")).toHaveAttribute("data-menu-editing", "true");
   await page.keyboard.press("ArrowRight");
   await expect(selected(page, "P2 Controller")).toHaveText("CPU");
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("KeyK");
   await expect(picker(page, "P2 Controller")).not.toHaveAttribute("data-menu-editing", "true");
   await page.keyboard.press("ArrowDown");
   await expect(picker(page, "P2 CPU Difficulty")).toBeFocused();
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("KeyK");
   await page.keyboard.press("ArrowRight");
   await expect(selected(page, "P2 CPU Difficulty")).toHaveText("Hard");
   await page.keyboard.press("ArrowLeft");
   await expect(selected(page, "P2 CPU Difficulty")).toHaveText("Normal");
-  await page.keyboard.press("Escape");
+  await page.keyboard.press("KeyL");
   await expect(picker(page, "P2 CPU Difficulty")).toBeFocused();
   await expect(picker(page, "P2 CPU Difficulty")).not.toHaveAttribute("data-menu-editing", "true");
   await page.keyboard.press("ArrowUp");
@@ -197,7 +211,7 @@ test("Single Play restores focus, and Controller 2 requires explicit rejoin befo
   await expect(button(page, "Single Match")).toBeFocused();
   await expect(button(page, "Single Match")).toHaveClass(/item--active/);
 
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("KeyK");
   await picker(page, "P2 CPU Difficulty").selectOption({ label: "Hard" });
   await button(page, "Start Match").click();
   await expectRunning(page);
@@ -215,7 +229,7 @@ test("Single Play restores focus, and Controller 2 requires explicit rejoin befo
   await expect(exitConfirm.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await expect(exitConfirm.getByRole("button", { name: "Confirm", exact: true })).toBeFocused();
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("KeyK");
   await expectMainMenu(page);
 
   await assignPadTwo(page);
@@ -229,10 +243,14 @@ test("Single Play restores focus, and Controller 2 requires explicit rejoin befo
   const resume = button(page, "Resume");
   await expect(disconnected.getByRole("alert")).toContainText("P2 is disconnected");
   await expect(resume).toBeDisabled();
+  expect(await disconnected.locator("select").count()).toBe(0);
   const frozen = await matchClock(page).innerText();
   await page.evaluate(({ index, id }) => window.mockGamepads.connect(index, id, { buttons: { 0: 1 }, axes: { 0: 0.9 } }), pad);
   await expect(resume).toBeDisabled();
-  await select(page, "P2 Device").selectOption({ label: "Rejoin · Gamepad #2 · Pad Two" });
+  await disconnected.getByRole("button", { name: /^P2 Device/ }).click();
+  const deviceDialog = page.getByRole("dialog", { name: "P2 Device", exact: true });
+  await expect(deviceDialog).toBeVisible();
+  await deviceDialog.getByRole("button", { name: "Rejoin · Gamepad #2 · Pad Two", exact: true }).click();
   await expect(matchPaused(page)).toBeVisible();
   await expect(resume).toBeEnabled();
   await page.waitForTimeout(1_200);
@@ -282,7 +300,7 @@ test("a saved Monday Nitro canvas renders its imported texture and follows local
   await expect(selected(page, "Arena")).toHaveText("Magenta Nitro · Custom · Monday Nitro");
   await button(page, "Back").click();
   await expect(button(page, "Exhibition")).toBeFocused();
-  await page.keyboard.press("Escape");
+  await page.keyboard.press("KeyL");
   await expectMainMenu(page);
 
   await openArenaEditor(page);
@@ -355,13 +373,13 @@ test("production ignores dev flags and recovers from an aborted wrestler model w
   await page.unroute(model);
 
   await page.keyboard.down("ArrowUp");
-  await page.keyboard.down("KeyI");
+  await page.keyboard.down("Semicolon");
   try {
     await button(page, "Rematch").click();
     await expectRunning(page);
     await expect(matchClock(page)).toHaveText("00:00");
   } finally {
-    await page.keyboard.up("KeyI");
+    await page.keyboard.up("Semicolon");
     await page.keyboard.up("ArrowUp");
   }
   await expect(matchClock(page)).not.toHaveText("00:00");
@@ -383,7 +401,7 @@ test("production ignores dev flags and recovers from an aborted wrestler model w
   await expect(exitConfirm.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await expect(exitConfirm.getByRole("button", { name: "Confirm", exact: true })).toBeFocused();
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("KeyK");
   await expectMainMenu(page);
   expect(errors).toEqual([]);
 });

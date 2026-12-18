@@ -135,11 +135,11 @@ describe("session device ownership", () => {
     expect(f.router.devices().gamepads).toEqual([]);
     const listener = vi.fn(() => true);
     f.router.openMenu(listener);
-    f.key("keydown", "Enter");
+    f.key("keydown", "KeyK");
     expect(listener).toHaveBeenCalledWith(expect.objectContaining({ input: "a" }));
     f.router.dispose();
-    f.key("keyup", "Enter");
-    f.key("keydown", "Enter");
+    f.key("keyup", "KeyK");
+    f.key("keydown", "KeyK");
     expect(listener).toHaveBeenCalledTimes(1);
   });
 });
@@ -162,8 +162,8 @@ describe("match input boundaries", () => {
     expect(() => game.sourceFor(4 as never)).toThrow(RangeError);
     expect(() => f.router.beginMatch([idle] as unknown as WriterLayout, ignore)).toThrow(RangeError);
     f.poll();
-    f.key("keydown", "Enter");
-    f.key("keyup", "Enter");
+    f.key("keydown", "KeyK");
+    f.key("keyup", "KeyK");
     p2.buttons[0].pressed = p3.buttons[0].pressed = true;
     f.poll();
     f.router.devices();
@@ -175,7 +175,7 @@ describe("match input boundaries", () => {
     expect(p1Source.sample()).toMatchObject({ down: 0, pressed: 0 });
 
     game.setWriters([idle, human(1), human(2), human(0)]);
-    f.key("keydown", "ArrowLeft");
+    f.key("keydown", "KeyA");
     expect(game.prepareUpdate()).toEqual([0, 3]);
     expect(p1Source.sample()).toBe(EMPTY_PAD);
     expect(game.sourceFor(1).sample().down).toBe(BUTTON.A);
@@ -236,12 +236,12 @@ describe("match input boundaries", () => {
     game.prepareUpdate();
     expect(game.sourceFor(1).sample().pressed).toBe(BUTTON.START);
     expect(pauses).not.toHaveBeenCalled();
-    expect(f.key("keydown", "Space").defaultPrevented).toBe(true);
+    expect(f.key("keydown", "Enter").defaultPrevented).toBe(true);
     expect(game.sourceFor(0).sample()).toBe(EMPTY_PAD);
-    expect(f.key("keydown", "Space", true).defaultPrevented).toBe(false);
-    f.key("keyup", "Space");
-    f.key("keydown", "Space");
-    f.key("keyup", "Space");
+    expect(f.key("keydown", "Enter", true).defaultPrevented).toBe(false);
+    f.key("keyup", "Enter");
+    f.key("keydown", "Enter");
+    f.key("keyup", "Enter");
     expect(pauses).toHaveBeenCalledTimes(2);
     f.poll();
     expect(game.sourceFor(1).sample()).toEqual(EMPTY_PAD);
@@ -249,7 +249,7 @@ describe("match input boundaries", () => {
     const onBinding = vi.fn(), onCancel = vi.fn();
     f.router.openCapture(1, { onBinding, onCancel });
     f.poll();
-    f.key("keydown", "Enter");
+    f.key("keydown", "KeyK");
     expect(onBinding).not.toHaveBeenCalled();
     expect(game.sourceFor(0).sample()).toBe(EMPTY_PAD);
     pad.buttons[9].pressed = false;
@@ -263,10 +263,10 @@ describe("match input boundaries", () => {
     f.key("keydown", "Escape");
     expect(onCancel).toHaveBeenCalledWith("cancel");
     game.dispose();
-    f.key("keydown", "Enter", true);
+    f.key("keydown", "KeyK", true);
     expect(menu).not.toHaveBeenCalled();
-    f.key("keyup", "Enter");
-    f.key("keydown", "Enter");
+    f.key("keyup", "KeyK");
+    f.key("keydown", "KeyK");
     expect(menu).toHaveBeenCalledTimes(1);
     closeMenu();
   });
@@ -283,15 +283,15 @@ describe("match input boundaries", () => {
     f.dispatch("pointercancel", { pointerId: 1 });
     expect(source.sample().down).toBe(BUTTON.B);
     game.releaseDebugPointer(2);
-    f.key("keydown", "ArrowUp");
+    f.key("keydown", "KeyW");
     expect(source.sample().down).toBe(BUTTON.UP);
     f.dispatch("blur");
     expect(source.sample()).toBe(EMPTY_PAD);
     f.dispatch("focus");
     game.prepareUpdate();
-    f.key("keydown", "ArrowUp", true);
+    f.key("keydown", "KeyW", true);
     expect(source.sample()).toEqual(EMPTY_PAD);
-    f.key("keydown", "ArrowUp");
+    f.key("keydown", "KeyW");
     expect(source.sample().pressed).toBe(BUTTON.UP);
   });
 

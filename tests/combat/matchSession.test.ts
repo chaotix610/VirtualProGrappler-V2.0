@@ -112,7 +112,7 @@ function startLateLoad(h: ReturnType<typeof setup>) {
   enter!();
   match.rng.draw = () => 999;
   h.updates(8);
-  h.key("Enter");
+  h.key("KeyK");
   h.frame(600);
   expect(h.session.snapshot()).toMatchObject({ loadingMove: true, director: { elapsedActiveTicks: 9 } });
 }
@@ -147,7 +147,7 @@ it("launches Human vs CPU and retains camera and audio on a new seeded run", asy
   expect(first.cpuWriters[0]).toBeNull();
   expect(first.cpuWriters[1]?.controller.difficulty).toBe("normal");
   h.updates(1);
-  h.rawButton("ArrowRight", true);
+  h.rawButton("KeyD", true);
   h.updates(1);
   expect(first.match.wrestlers[0].pad.down).toBe(BUTTON.RIGHT);
   expect(first.cpuWriters[1]?.controller.diagnostic().writer).toBe("cpu");
@@ -184,13 +184,13 @@ it("runs two CPU slots with independent streams and keeps P1 mapped Start and me
   expect(left!.controller.diagnostic().decisionTick).not.toBeNull();
   expect(right!.controller.diagnostic().decisionTick).not.toBeNull();
   expect(h.run.match.rng.stateHex).toBe(before);
-  h.key("Space");
-  expect(h.session.snapshot()).toMatchObject({ screen: "paused", disconnectedSlots: [] });
   h.key("Enter");
+  expect(h.session.snapshot()).toMatchObject({ screen: "paused", disconnectedSlots: [] });
+  h.key("KeyK");
   expect(h.menuInput).toHaveBeenCalledWith(expect.objectContaining({ input: "a" }));
   h.frame(5_000);
   expect(h.run.match.tick).toBe(8);
-  h.key("Space");
+  h.key("Enter");
   h.frame(5_000);
   expect(h.run.match.tick).toBe(8);
   h.updates(1);
@@ -258,7 +258,7 @@ it.each([0, 30])("rearms held input at the %i-tick bell and discards elapsed tim
   const h = setup({ writers: HUMAN_IDLE, start: { preBellUpdates } });
   await h.launch();
   const [actor] = h.run.match.wrestlers;
-  h.rawButton("ArrowRight", true);
+  h.rawButton("KeyD", true);
   h.updates(preBellUpdates);
   expect(h.session.snapshot().director?.elapsedActiveTicks).toBe(0);
   expect(h.audio.playDirectorCue).not.toHaveBeenCalled();
@@ -358,7 +358,7 @@ it("observes one frozen result at the count-out latch before advancing the detac
   expect(override?.wrestler.body?.animation?.clip.file).toBe(taunt.master.actorFile);
   const finalRng = match.rng.stateHex;
   const finalFrame = winner.frame;
-  h.key("Enter");
+  h.key("KeyK");
   expect(h.menuInput).toHaveBeenCalledWith(expect.objectContaining({ input: "a" }));
   h.updates(160);
   expect(h.session.snapshot()).toMatchObject({ screen: "result", winnerPresentationActive: false, director: { phase: "finished" } });

@@ -41,7 +41,7 @@ test("two wrestlers receive independent inputs and disconnected players rejoin o
   await expect(p1).toContainText("x -110.0");
   await expect(p2).toContainText("x 110.0");
   await displayFrames(page);
-  await page.keyboard.down("ArrowRight");
+  await page.keyboard.down("KeyD");
   await gamepadInput(page, 3, { buttons: { 0: 1, 15: 1, 9: 1 }, axes: { 0: 0.525 } });
   await stepButton(page).click();
   await expect(down(page, 1)).toHaveText("0100");
@@ -73,7 +73,7 @@ test("two wrestlers receive independent inputs and disconnected players rejoin o
   await stepButton(page).click();
   await expect(down(page, 2)).toHaveText("8000");
   await expect(stick(page, 2)).toHaveText("-48, 0 · tilted");
-  await page.keyboard.up("ArrowRight");
+  await page.keyboard.up("KeyD");
 
   await device(page, 2).selectOption({ label: "Unassigned" });
   await device(page, 1).selectOption({ label: "Gamepad #4 · Twin Pad" });
@@ -95,7 +95,7 @@ test("four slots write independent pads and only P1 can pause or resume the cloc
   await device(page, 4).selectOption({ label: "Gamepad #6 · Third Pad" });
   await displayFrames(page);
   await page.getByRole("heading", { name: "Combat state machine" }).click();
-  await page.keyboard.down("KeyZ");
+  await page.keyboard.down("Space");
   await gamepadInput(page, 1, { buttons: { 9: 1 } });
   await gamepadInput(page, 3, { buttons: { 5: 1 } });
   await gamepadInput(page, 5, { buttons: { 0: 1 } });
@@ -110,31 +110,31 @@ test("four slots write independent pads and only P1 can pause or resume the cloc
   await gamepadInput(page, 1, { buttons: { 9: 0 } });
   await gamepadInput(page, 1, { buttons: { 9: 1 } });
   await expect(down(page, 2)).toHaveText("1000");
-  await page.keyboard.down("Space");
+  await page.keyboard.down("Enter");
   await expect(page.getByText("Match paused. Press P1 Start or Run to resume.")).toBeVisible();
   await expect(stepButton(page)).toBeDisabled();
   const stoppedAt = await tick(page).textContent();
   await gamepadInput(page, 1, { buttons: { 9: 0 } });
   await gamepadInput(page, 1, { buttons: { 9: 1 } });
   await expect(tick(page)).toHaveText(stoppedAt!);
-  await page.keyboard.up("Space");
-  await page.keyboard.press("Space");
+  await page.keyboard.up("Enter");
+  await page.keyboard.press("Enter");
   await expect(page.getByText("Match paused. Press P1 Start or Run to resume.")).toHaveCount(0);
   await expect.poll(() => tick(page).textContent()).not.toBe(stoppedAt);
   await expect(down(page, 1)).toHaveText("0000");
   await expect(down(page, 2)).toHaveText("0000");
   await expect(down(page, 4)).toHaveText("0000");
-  await page.keyboard.up("KeyZ");
+  await page.keyboard.up("Space");
 
-  await page.keyboard.down("ArrowDown");
+  await page.keyboard.down("KeyS");
   await expect(down(page, 1)).toHaveText("0400");
   await page.evaluate(() => window.dispatchEvent(new Event("blur")));
-  await page.keyboard.up("ArrowDown");
+  await page.keyboard.up("KeyS");
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await expect(down(page, 1)).toHaveText("0000");
-  await page.keyboard.down("ArrowDown");
+  await page.keyboard.down("KeyS");
   await expect(down(page, 1)).toHaveText("0400");
-  await page.keyboard.up("ArrowDown");
+  await page.keyboard.up("KeyS");
 });
 
 test("a rendered mode rebuilds for participant changes and a disconnect cancels an unresolved strike", async ({ page }) => {

@@ -28,7 +28,7 @@ import type { MatchWinnerPresentation } from "./matchWinnerPresentation";
 import type { CombatEffect } from "./strikePreview";
 
 export type { MatchResult, MatchScreen } from "./matchSession";
-export type PauseDeck = "main" | "opponent" | "outputs" | "camera";
+export type PauseDeck = "main" | "opponent" | "outputs" | "camera" | "cameraPreset" | "cpuDifficulty" | "p2Device";
 
 /** M10-08 CPU enablement gate flag; enabled after the full M10-08 gate passed. */
 export const MATCH_DEV_CPU_ENABLED = true;

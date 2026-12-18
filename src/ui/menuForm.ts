@@ -29,16 +29,20 @@ export function deviceOptions(snapshot: DeviceSnapshot, slot: PlayerSlot) {
   return options;
 }
 
-export function selectDevice(snapshot: DeviceSnapshot, slot: PlayerSlot, select: HTMLSelectElement): string {
-  const option = deviceOptions(snapshot, slot).find(choice => choice.value === select.value);
+export function selectDeviceValue(snapshot: DeviceSnapshot, slot: PlayerSlot, value: string): string {
+  const option = deviceOptions(snapshot, slot).find(choice => choice.value === value);
   if (option && !option.disabled) {
     const result = inputRouter.assignDevice(slot, option.device);
     if (result.ok) return "";
-    select.value = assignedDeviceValue(snapshot, slot);
     return result.message;
   }
-  select.value = assignedDeviceValue(snapshot, slot);
   return "That device is unavailable.";
+}
+
+export function selectDevice(snapshot: DeviceSnapshot, slot: PlayerSlot, select: HTMLSelectElement): string {
+  const message = selectDeviceValue(snapshot, slot, select.value);
+  if (message) select.value = assignedDeviceValue(snapshot, slot);
+  return message;
 }
 
 /** Step one enabled `<option>` in a `<select>` element and emit a change event when updated. */

@@ -26,10 +26,10 @@ test("assigns, captures, resolves conflict, persists a player profile and restor
   await expect(device(page)).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await expect(slot(page)).toBeFocused();
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("KeyK");
   await page.keyboard.press("ArrowRight");
   await expect(slot(page)).toHaveValue("1");
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("KeyK");
   await expect(device(page).locator(":checked")).toHaveText("Unassigned");
   await device(page).selectOption({ label: "Gamepad #4 · Twin Pad" });
   await expect(device(page).locator(":checked")).toHaveText("Gamepad #4 · Twin Pad");
@@ -56,7 +56,7 @@ test("assigns, captures, resolves conflict, persists a player profile and restor
   await expect(conflict.getByRole("button", { name: "Cancel" })).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await expect(conflict.getByRole("button", { name: "Replace" })).toBeFocused();
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("KeyK");
   await expect(conflict).toHaveCount(0);
   await expect(bindLabel(page, "A")).toHaveText("unbound");
   await expect(bindLabel(page, "B")).toHaveText("Gamepad Button 1");
@@ -127,12 +127,12 @@ test("P1 can recover with native controls, keep keyboard bindings and explicitly
   await controls(page);
   await expect(bindLabel(page, "L")).toHaveText("U");
   await row(page, "Start").click();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toContainText("Escape");
+  await page.keyboard.press("KeyL");
+  await expect(page.getByRole("dialog")).toContainText("B");
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await row(page, "Start").click();
   await page.getByRole("button", { name: "Cancel rebinding", exact: true }).click();
-  await expect(bindLabel(page, "Start")).toHaveText("Space");
+  await expect(bindLabel(page, "Start")).toHaveText("Enter, Gamepad Button 10");
 
   await device(page).selectOption({ label: "Gamepad #4 · P1 pad" });
   await row(page, "Reset Gamepad Bindings").click();

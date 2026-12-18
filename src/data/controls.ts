@@ -127,7 +127,11 @@ export function defaultMapping(slot?: PlayerSlot): ControlMapping {
   }
   if (slot !== 0) return cloneMapping(gamepad);
   const mapping = defaultMapping();
-  for (const control of PAD_CONTROLS) mapping.bindings[control].push(...gamepad.bindings[control]);
+  for (const control of PAD_CONTROLS) {
+    for (const binding of gamepad.bindings[control]) {
+      if (!mapping.bindings[control].includes(binding)) mapping.bindings[control].push(binding);
+    }
+  }
   return mapping;
 }
 

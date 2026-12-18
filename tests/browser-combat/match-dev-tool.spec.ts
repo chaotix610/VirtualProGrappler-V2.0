@@ -23,7 +23,7 @@ const austinModelPath = "assets/characters/models/steve_austin.glb";
 const snapshots = (page: Page) => page.evaluate(() => window.__matchDevTool?.snapshot());
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" });
 const tick = (page: Page) => page.evaluate(() => window.__matchDevTool?.snapshot().gameplay?.clock.tick ?? 0);
-const start = (page: Page) => page.keyboard.press("Space");
+const start = (page: Page) => page.keyboard.press("Enter");
 
 async function until(page: Page, ticks: number) {
   const end = await tick(page) + ticks;
@@ -104,7 +104,7 @@ test("launches from the root menu, confirms Exit, cleans the URL and preserves s
   const launcher = button(page, "Match Dev Tool");
   await launcher.focus();
   const menuListeners = await listeners();
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("KeyK");
   await expect(button(page, "Pause")).toBeVisible({ timeout: 60_000 });
   await start(page);
   await expect(page.getByRole("heading", { name: "Match paused" })).toBeVisible();
@@ -175,12 +175,46 @@ test("loads strict RAW assets with two skinned rigs and the approved alignment, 
   expect(initial.arena?.landmarks.some(row => row.name === "canvas")).toBe(true);
   expect(initial.arena?.lights.map(row => row.name)).toEqual(["arena-fill", "wrestler-fill", "wrestler-key"]);
   await start(page);
-  await expect(page.getByRole("heading", { name: "Match paused" })).toBeVisible();
+  const pauseDialog = page.getByRole("dialog", { name: "Match paused" });
+  await expect(pauseDialog).toBeVisible();
+  expect(await pauseDialog.locator("select").count()).toBe(0);
+  const mainBox = await pauseDialog.boundingBox();
+  expect(mainBox).not.toBeNull();
+  // Main pause list overflows the fixed-height body slightly and scrolls inside it without clipping or expanding the frame.
+  const bodyScroll = await pauseDialog.locator(".hud-dialog-body--pause").evaluate(el => ({
+    clientHeight: el.clientHeight,
+    scrollHeight: el.scrollHeight,
+  }));
+  expect(bodyScroll.clientHeight).toBeGreaterThan(150);
+  expect(bodyScroll.scrollHeight).toBeGreaterThanOrEqual(bodyScroll.clientHeight);
   await info.attach("RAW match camera", { body: await page.screenshot(), contentType: "image/png" });
   await button(page, "Camera & Overlays").click();
-  await page.getByLabel("Camera preset").selectOption("stageWide");
+  expect(await page.getByRole("dialog").locator("select").count()).toBe(0);
+  await button(page, /^Camera preset/).click();
+  const presetDialog = page.getByRole("dialog", { name: "Camera preset" });
+  await expect(presetDialog).toBeVisible();
+  expect(await presetDialog.locator("select").count()).toBe(0);
+  const presetBox = await presetDialog.boundingBox();
+  expect(presetBox).not.toBeNull();
+  expect(Math.abs(presetBox!.width - mainBox!.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(presetBox!.height - mainBox!.height)).toBeLessThanOrEqual(1);
+  // Fewer items stay vertically centered inside the same-size match-dialog.
+  const centering = await presetDialog.evaluate(dialog => {
+    const body = dialog.querySelector(".hud-dialog-body--pause")!.getBoundingClientRect();
+    const content = dialog.querySelector(".hud-dialog-content--pause")!.getBoundingClientRect();
+    const topSpace = content.top - body.top;
+    const bottomSpace = body.bottom - content.bottom;
+    return { diff: Math.abs(topSpace - bottomSpace), topSpace };
+  });
+  expect(centering.topSpace).toBeGreaterThan(10);
+  expect(centering.diff).toBeLessThanOrEqual(4);
+  await button(page, "Stage wide").click();
+  await expect(page.getByRole("heading", { name: "Camera & Overlays" })).toBeVisible();
   for (const label of ["Dev orbit", "Debug skeleton", "Hit bounds", "Focus lines", "Floor walls"]) {
     await button(page, new RegExp(`^${label}`)).click();
+    const toggleDialog = page.getByRole("dialog", { name: label });
+    await expect(toggleDialog).toBeVisible();
+    await toggleDialog.getByRole("button", { name: "On", exact: true }).click();
   }
   await expect.poll(async () => (await inspect()).arena?.camera).toMatchObject({ mode: "stageWide", orbitEnabled: true });
   await expect.poll(async () => (await inspect()).arena?.floorWalls).toBe(true);
@@ -203,7 +237,9 @@ test("loads strict RAW assets with two skinned rigs and the approved alignment, 
   await page.mouse.up();
   await expect.poll(async () => (await inspect()).arena?.camera.alpha).not.toBe(previousAngle);
   await button(page, /^Dev orbit/).click();
-  await page.getByLabel("Camera preset").selectOption("default");
+  await page.getByRole("dialog", { name: "Dev orbit" }).getByRole("button", { name: "Off", exact: true }).click();
+  await button(page, /^Camera preset/).click();
+  await button(page, "Match camera").click();
   await expect.poll(async () => (await inspect()).arena?.camera).toMatchObject({
     mode: "default", orbitEnabled: false, alpha: -Math.PI / 2,
   });
@@ -267,10 +303,10 @@ test("runs real P1 combat, preserves neutral Idle turns and gates Controller 2 t
   await addGamepads(page, [{ index: 3, id: "Second controller" }]);
   await launch(page);
   expect((await snapshots(page))?.opponent).toBe("idle");
-  await page.keyboard.down("ArrowRight");
+  await page.keyboard.down("KeyD");
   await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[0].spatial.x).toBeGreaterThan(12);
-  await page.keyboard.up("ArrowRight");
-  await page.keyboard.press("Escape");
+  await page.keyboard.up("KeyD");
+  await page.keyboard.press("KeyL");
   await expect.poll(async () => (await snapshots(page))!.effects.some(effect => effect.kind === "strike")).toBe(true);
   const hit = (await snapshots(page))!.gameplay!.participants[1];
   expect(hit.condition.health).toBeLessThan(255);
@@ -284,10 +320,11 @@ test("runs real P1 combat, preserves neutral Idle turns and gates Controller 2 t
   await expect(cpu).toBeEnabled();
   await cpu.click();
   await expect(cpu).toHaveAttribute("aria-pressed", "true");
-  const difficulty = page.getByLabel("CPU difficulty");
-  await expect(difficulty).toHaveValue("normal");
-  await difficulty.selectOption("hard");
-  await expect(difficulty).toHaveValue("hard");
+  expect(await page.getByRole("dialog").locator("select").count()).toBe(0);
+  await button(page, /^CPU difficulty/).click();
+  await expect(page.getByRole("heading", { name: "CPU difficulty" })).toBeVisible();
+  await button(page, "Hard").click();
+  await expect(button(page, /^CPU difficulty/)).toContainText("Hard");
   await button(page, "Back").click();
   await expect(button(page, /^Opponent Control/)).toContainText("CPU · Hard");
   await start(page);
@@ -311,15 +348,16 @@ test("runs real P1 combat, preserves neutral Idle turns and gates Controller 2 t
   await button(page, /^Opponent Control/).click();
   await button(page, "Controller 2").click();
   await expect(page.getByRole("status").filter({ hasText: "Unassigned" })).toBeVisible();
-  const select = page.getByLabel("P2 device");
-  await select.selectOption({ label: "Gamepad #4 · Second controller" });
+  await button(page, /^P2 device/).click();
+  await expect(page.getByRole("heading", { name: "P2 device" })).toBeVisible();
+  await button(page, "Gamepad #4 · Second controller").click();
   await expect(page.getByRole("status").filter({ hasText: "Connected · Gamepad #4 · Second controller" })).toBeVisible();
   await button(page, "Back").click();
   await start(page);
   await expect(button(page, "Pause")).toBeVisible();
   await displayFrames(page);
   const initialZ = (await snapshots(page))!.gameplay!.participants[0].spatial.z;
-  await page.keyboard.down("ArrowUp");
+  await page.keyboard.down("KeyW");
   await gamepadInput(page, 3, { axes: { 0: -0.8 }, buttons: { 9: 1, 5: 1 } });
   await expect.poll(async () => (await snapshots(page))!.gameplay!.participants.map(row => row.input.down)).toEqual([0x800, 0x10]);
   await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[1].state.leaf).toBe(76);
@@ -328,7 +366,7 @@ test("runs real P1 combat, preserves neutral Idle turns and gates Controller 2 t
   await until(page, 3);
   expect(await tick(page)).toBeGreaterThan(before);
   expect((await snapshots(page))?.screen).toBe("running");
-  await page.keyboard.up("ArrowUp");
+  await page.keyboard.up("KeyW");
   await page.evaluate(() => window.mockGamepads.disconnect(3));
   await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[1].input.stick.x).toBe(0);
   await expect(page.getByText(/P2 ·.*Second controller/)).toBeVisible();
@@ -337,7 +375,8 @@ test("runs real P1 combat, preserves neutral Idle turns and gates Controller 2 t
   await button(page, /^Opponent Control/).click();
   await expect(page.getByRole("status").filter({ hasText: "Disconnected · Gamepad #4 · Second controller" })).toBeVisible();
   await page.evaluate(() => window.mockGamepads.connect(3, "Second controller", { axes: { 0: -0.8 }, buttons: { 0: 1 } }));
-  await select.selectOption({ label: "Rejoin · Gamepad #4 · Second controller" });
+  await button(page, /^P2 device/).click();
+  await button(page, "Rejoin · Gamepad #4 · Second controller").click();
   await button(page, "Back").click();
   await start(page);
   await until(page, 5);
@@ -372,7 +411,7 @@ test("freezes gameplay at Start and keeps HUD, all developer panels and both aud
   ];
   expect(hudColors[0]).not.toBe(hudColors[1]);
   await expect(page.getByLabel("Match clock")).toContainText(/\d{2}:\d{2}/);
-  await page.keyboard.down("Escape");
+  await page.keyboard.down("KeyL");
   await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[0].state.leaf,
     { intervals: [5, 10, 20] }).toBe(34);
   await start(page);
@@ -381,16 +420,23 @@ test("freezes gameplay at Start and keeps HUD, all developer panels and both aud
   expect((await snapshots(page))!.gameplay).toEqual(frozen);
 
   await button(page, /^Sound Effects/).click();
+  const sfxDialog = page.getByRole("dialog", { name: "Sound Effects" });
+  await expect(sfxDialog).toBeVisible();
+  await sfxDialog.getByRole("button", { name: "Off", exact: true }).click();
   await expect(button(page, /^Sound Effects/)).toHaveAttribute("aria-pressed", "false");
   await expect(button(page, /^Background Music/)).toHaveAttribute("aria-pressed", "true");
   await button(page, /^Background Music/).click();
+  await page.getByRole("dialog", { name: "Background Music" }).getByRole("button", { name: "Off", exact: true }).click();
   await expect(button(page, /^Background Music/)).toHaveAttribute("aria-pressed", "false");
   await button(page, /^Sound Effects/).click();
+  await page.getByRole("dialog", { name: "Sound Effects" }).getByRole("button", { name: "On", exact: true }).click();
   await expect(button(page, /^Sound Effects/)).toHaveAttribute("aria-pressed", "true");
   await button(page, /^HUD/).click();
+  await page.getByRole("dialog", { name: "HUD" }).getByRole("button", { name: "Off", exact: true }).click();
   await button(page, /^Dev Outputs/).click();
   for (const panel of OUTPUT_PANELS) {
     await page.getByRole("dialog").getByRole("button", { name: `${panel} Off`, exact: true }).click();
+    await page.getByRole("dialog", { name: panel }).getByRole("button", { name: "On", exact: true }).click();
   }
   await start(page);
   await expect(page.getByRole("heading", { name: "Dev Outputs", exact: true })).toBeVisible();
@@ -399,7 +445,7 @@ test("freezes gameplay at Start and keeps HUD, all developer panels and both aud
   await expect(button(page, "Pause")).toBeVisible();
   expect(await tick(page)).toBeLessThan((frozen?.clock.tick ?? 0) + 15);
   await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[0].state.leaf).toBe(1);
-  await page.keyboard.up("Escape");
+  await page.keyboard.up("KeyL");
   await expect(page.getByRole("meter")).toHaveCount(0);
   for (const panel of OUTPUT_PANELS) await expect(page.getByRole("heading", { name: panel, exact: true })).toBeVisible();
   const fixture = page.getByRole("region", { name: "Fixture & Movesets" });
@@ -451,14 +497,14 @@ test("real floor whip hits the c1 post in RAW is WAR and leaves the runner face 
   const receiver = async () => (await snapshots(page))!.gameplay!.participants[1];
   await advance(page);
   await advance(page, 7);
-  await page.keyboard.down("ArrowUp");
-  await page.keyboard.down("ArrowLeft");
+  await page.keyboard.down("KeyW");
+  await page.keyboard.down("KeyA");
   try {
-    await page.keyboard.press("KeyK");
+    await page.keyboard.press("Period");
     await advance(page, 1);
   } finally {
-    await page.keyboard.up("ArrowLeft");
-    await page.keyboard.up("ArrowUp");
+    await page.keyboard.up("KeyA");
+    await page.keyboard.up("KeyW");
   }
   expect((await receiver()).state).toMatchObject({ leaf: 12, clip: 11982 });
   for (let i = 0; i < 75 && (await receiver()).state.leaf !== 22; i++) await advance(page, 1);
@@ -513,7 +559,7 @@ test("real P1 input rolls away from 49 and stands up", async ({ page }) => {
     expect(lying.state.leaf).toBe(49);
     expect(lying.timers.getUp).toBeGreaterThan(0);
 
-    if (roll) await page.keyboard.down("ArrowLeft");
+    if (roll) await page.keyboard.down("KeyA");
     try {
       await untilLeaf(roll ? 153 : 79, 12);
       if (roll) {
@@ -522,7 +568,7 @@ test("real P1 input rolls away from 49 and stands up", async ({ page }) => {
         expect([12135, 12137]).toContain(entry.clip);
       }
     } finally {
-      if (roll) await page.keyboard.up("ArrowLeft");
+      if (roll) await page.keyboard.up("KeyA");
     }
 
     await untilLeaf(48, 115);
@@ -547,11 +593,13 @@ test("commits authored pinfall and submission results, prefers named gaps and re
 
   await start(page);
   await button(page, /^HUD/).click();
+  await page.getByRole("dialog", { name: "HUD" }).getByRole("button", { name: "Off", exact: true }).click();
   await button(page, /^Opponent Control/).click();
   await button(page, "Controller 2").click();
   await button(page, "Back").click();
   await button(page, /^Dev Outputs/).click();
   await button(page, "Clock Off").click();
+  await page.getByRole("dialog", { name: "Clock" }).getByRole("button", { name: "On", exact: true }).click();
   await button(page, "Back").click();
   await button(page, "Reset match").click();
   expect(await tick(page)).toBe(0);
@@ -559,10 +607,10 @@ test("commits authored pinfall and submission results, prefers named gaps and re
 
   const replay = async () => {
     await advance(page);
-    await page.keyboard.down("ArrowRight");
+    await page.keyboard.down("KeyD");
     await advance(page, 21);
-    await page.keyboard.up("ArrowRight");
-    await page.keyboard.press("Escape");
+    await page.keyboard.up("KeyD");
+    await page.keyboard.press("KeyL");
     await advance(page, 28);
     const view = (await snapshots(page))!;
     return { game: view.gameplay, effects: view.effects.map(({ generation: _generation, ...event }) => event) };
@@ -576,6 +624,7 @@ test("commits authored pinfall and submission results, prefers named gaps and re
 
   await start(page);
   await button(page, /^HUD/).click();
+  await page.getByRole("dialog", { name: "HUD" }).getByRole("button", { name: "On", exact: true }).click();
   await button(page, "Reset match").click();
   await root(page).evaluate(element => {
     const { match, runtime } = (element as MatchElement).__vueParentComponent.setupState.session.run;
@@ -595,7 +644,7 @@ test("commits authored pinfall and submission results, prefers named gaps and re
   });
   await advance(page);
   await advance(page, 8);
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("KeyK");
   await advance(page, 1);
   expect((await snapshots(page))?.blockReason).toBe("Loading selected animation");
   expect((await snapshots(page))?.gameplay?.participants[0].state.move?.slot).toBe(77);

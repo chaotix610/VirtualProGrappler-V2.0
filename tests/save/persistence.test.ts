@@ -128,7 +128,7 @@ describe("settings migration and save validation", () => {
     const { workspace } = firstWorkspace({ getItem: (key) => legacy.get(key) ?? null });
     expect(workspace.settings.controls[0].bindings.a).toEqual(["ArrowUp"]);
     expect(workspace.settings.controls[0].bindings.b).toEqual([]);
-    expect(workspace.settings.controls[0].bindings.dpadUp).toEqual([]);
+    expect(workspace.settings.controls[0].bindings.controlStickUp).toEqual(["gamepad:axis:1:negative"]);
     expect(workspace.settings.audio).toEqual({ muted: true, volume: 1 });
     expect(legacy.size).toBe(2);
     validateWorkspace(workspace);
