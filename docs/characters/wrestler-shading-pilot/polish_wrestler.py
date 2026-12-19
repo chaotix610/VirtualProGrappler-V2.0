@@ -66,6 +66,7 @@ BASE = {
     "merge_distance": 1e-6,
     "sharp_angle": 80.0,          # dihedral angle above which an edge stays hard
     "seam_sharp_angle": 65.0,     # lower threshold on UV-seam / material edges
+    "smooth_bones": [],           # bone names kept smooth (no angle/seam hard splits)
     "bevel": False,
     "bevel_width": 0.0,
     "bevel_angle": 0.0,           # only edges at least this sharp are bevelled
@@ -407,9 +408,13 @@ def count_uv_seams(bm, uv_layer):
     return len(seams), sum(e.calc_length() for e in seams)
 
 
-def mark_hard_edges(bm, cfg, uv_layer):
+def mark_hard_edges(bm, cfg, uv_layer, joint_names=None):
     sharp_angle = math.radians(cfg["sharp_angle"])
     seam_angle = None if cfg["seam_sharp_angle"] is None else math.radians(cfg["seam_sharp_angle"])
+    smooth_bone_names = set(cfg.get("smooth_bones") or ())
+    smooth_groups = ({i for i, n in enumerate(joint_names) if n in smooth_bone_names}
+                     if joint_names and smooth_bone_names else set())
+    deform = bm.verts.layers.deform.verify() if smooth_groups else None
     stats = {"hard_edges": 0, "hard_edges_by_angle": 0, "hard_edges_on_seams": 0,
              "uv_seams": 0, "non_manifold": 0, "boundary": 0}
     for edge in bm.edges:
@@ -422,6 +427,9 @@ def mark_hard_edges(bm, cfg, uv_layer):
         seam = _is_seam(edge, uv_layer)
         edge.seam = seam
         stats["uv_seams"] += seam
+        if smooth_groups and all(any(g in smooth_groups for g in v[deform].keys()) for v in edge.verts):
+            edge.smooth = True
+            continue
         by_angle = angle > sharp_angle
         on_seam = not by_angle and seam and seam_angle is not None and angle > seam_angle
         edge.smooth = not (by_angle or on_seam)
@@ -848,11 +856,11 @@ def polish(input_path, output_path=None, preset="B", keep=False, overrides=None,
     joint_names, prims = read_source(original)
     bm, merge_stats = build_bmesh(joint_names, prims, cfg)
     uv_layer = bm.loops.layers.uv["UVMap"]
-    hard_stats = mark_hard_edges(bm, cfg, uv_layer) if not cfg["keep_source_normals"] else {}
+    hard_stats = mark_hard_edges(bm, cfg, uv_layer, joint_names) if not cfg["keep_source_normals"] else {}
     bevel_stats = {"bevelled_edges": 0, "bevel_faces": 0}
     if cfg["bevel"]:
         bevel_stats = bevel_edges(bm, cfg, uv_layer, prims)
-        hard_stats = mark_hard_edges(bm, cfg, uv_layer)   # chamfers soften what they replace
+        hard_stats = mark_hard_edges(bm, cfg, uv_layer, joint_names)   # chamfers soften what they replace
     bone, rigid_stats = enforce_rigid(bm)
     stem = os.path.splitext(os.path.basename(input_path))[0]
     ev = evaluate_mesh(bm, joint_names, prims, cfg, name or f"{stem}_{preset}", keep)

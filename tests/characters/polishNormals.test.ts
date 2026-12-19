@@ -12,7 +12,7 @@ import {
   CharacterLookBook, type CharacterManifest, type CostumeRecipe, type WrestlerDocument,
 } from "@/data/characters/characterLook";
 import {
-  polishNormals, PRESET_A, weightedNormalBase, type PolishPartInput,
+  HAND_BONES, polishNormals, PRESET_A, weightedNormalBase, type PolishPartInput,
 } from "@/data/characters/polishNormals";
 import { numericHitRadii } from "@/data/combat/hitRadii";
 import { COMBAT_MODEL_ROOT_SCALE } from "@/data/combat/skeleton";
@@ -96,7 +96,10 @@ describe("polishNormals (synthetic)", () => {
     expect(weightedNormalBase(75)).toBeCloseTo(12.5, 12);
     expect(weightedNormalBase(100)).toBe(32767);
     expect(weightedNormalBase(1)).toBe(1 / 32767);
-    expect(PRESET_A).toEqual({ mergeDistance: 1e-4, sharpAngle: 80, seamSharpAngle: 65, weight: 50, thresh: 0.01, uvEpsilon: 1e-6 });
+    expect(PRESET_A).toEqual({
+      mergeDistance: 1e-4, sharpAngle: 80, seamSharpAngle: 65, weight: 50, thresh: 0.01, uvEpsilon: 1e-6,
+      preserveBones: HAND_BONES,
+    });
   });
 
   it("unifies coincident same-bone vertices across parts and never merges across bones", () => {
@@ -286,11 +289,12 @@ describe("polishNormals on Character Creator wrestlers", () => {
     expect(times[10]).toBeLessThan(2);
   });
 
-  it("matches Blender 5.0.1 polish_wrestler.py --preset A on the-rock", async () => {
+  it("matches Blender 5.0.1 polish_wrestler.py --preset A on the-rock (unfiltered bones)", async () => {
     const fixture = JSON.parse((await read("tests/characters/fixtures/the-rock.blender-preset-a.normals.json")).toString("utf8")) as {
       parts: { slot: number; triangles: number; normals: string }[];
     };
-    const parts = await composed("the-rock", true);
+    const source = await composed("the-rock", false);
+    const { parts } = polishNormals(source, { preserveBones: [] });
     expect(fixture.parts.map(entry => entry.slot)).toEqual(parts.map(entry => entry.slot));
     const angles: number[] = [];
     parts.forEach((out, p) => {
@@ -307,6 +311,24 @@ describe("polishNormals on Character Creator wrestlers", () => {
     expect(angles).toHaveLength(790 * 3);
     expect(mean).toBeLessThan(0.05);
     expect(max).toBeLessThan(0.25);
+  });
+
+  it("preserves smooth authored normals on hand and finger bones without knuckle bevel splits", async () => {
+    const handBones = new Set(HAND_BONES);
+    for (const id of WRESTLERS) {
+      const source = await composed(id, false);
+      const parts = await composed(id, true);
+      parts.forEach((out, p) => {
+        const original = source[p];
+        const origVerts = original.positions.length / 3;
+        let allHand = true;
+        for (let v = 0; v < origVerts; v++) {
+          if (!handBones.has(original.jointsUint8[v * 4])) { allHand = false; continue; }
+          expect(angleDeg(normalOf(out, v), normalOf(original, v))).toBeLessThan(1e-4);
+        }
+        if (allHand) expect(out.positions.length).toBe(original.positions.length);
+      });
+    }
   });
 
   it("gives the creator preview and the compiled match GLB the same polished normals and material", async () => {

@@ -51,6 +51,12 @@ export interface PolishNormalsOptions {
   readonly thresh?: number;
   /** Largest UV distance at which both faces of an edge count as UV-continuous. */
   readonly uvEpsilon?: number;
+  /**
+   * Rigid bone indices whose vertices keep their unit-normalized authored
+   * normals instead of hard-edge splitting (defaults to hands & fingers, whose
+   * small low-poly knuckle prisms look hard-beveled if split at >80°).
+   */
+  readonly preserveBones?: readonly number[];
 }
 
 export interface PolishNormalsStats {
@@ -80,6 +86,9 @@ export interface PolishNormalsResult<T extends PolishPartInput> {
   readonly stats: PolishNormalsStats;
 }
 
+/** Hand & finger bones (`left-hand`, `left-fingers`, `right-hand`, `right-fingers`). */
+export const HAND_BONES: readonly number[] = Object.freeze([8, 9, 16, 17]);
+
 /** Preset A from the Stage 1 pilot, with the merge distance in runtime metres. */
 export const PRESET_A: Required<PolishNormalsOptions> = Object.freeze({
   mergeDistance: 1e-4,
@@ -88,6 +97,7 @@ export const PRESET_A: Required<PolishNormalsOptions> = Object.freeze({
   weight: 50,
   thresh: 0.01,
   uvEpsilon: 1e-6,
+  preserveBones: HAND_BONES,
 });
 
 const DEGREES = Math.PI / 180;
@@ -139,8 +149,9 @@ export function polishNormals<T extends PolishPartInput>(
   options: PolishNormalsOptions = {},
 ): PolishNormalsResult<T> {
   const {
-    mergeDistance, sharpAngle, seamSharpAngle, weight, thresh, uvEpsilon,
+    mergeDistance, sharpAngle, seamSharpAngle, weight, thresh, uvEpsilon, preserveBones,
   } = { ...PRESET_A, ...options };
+  const preserved = new Set(preserveBones);
   const sharpCos = Math.cos(sharpAngle * DEGREES);
   const seamCos = Math.cos(seamSharpAngle * DEGREES);
 
@@ -313,6 +324,7 @@ export function polishNormals<T extends PolishPartInput>(
     const b0 = (a0 + 1) % 3;
     const s1 = h1 % 3;
     const e1 = (s1 + 1) % 3;
+    if (preserved.has(bone[faceVertex[f0 * 3 + a0]]) && preserved.has(bone[faceVertex[f0 * 3 + b0]])) continue;
     // Consistent winding runs the shared edge in opposite directions.
     const flipped = faceNodes[f0 * 3 + a0] === faceNodes[f1 * 3 + s1];
     const a1 = flipped ? s1 : e1;
@@ -384,11 +396,12 @@ export function polishNormals<T extends PolishPartInput>(
     const copySource: number[] = [];
     const copyFan: number[] = [];
     const remapped = new Uint32Array(part.indices.length);
+    const partVertexBase = vertexBase[p];
     for (let t = 0; t < part.indices.length / 3; t++) {
       const f = faceBase[p] + t;
       for (let k = 0; k < 3; k++) {
         const v = part.indices[t * 3 + k];
-        if (!valid[f]) {
+        if (!valid[f] || preserved.has(bone[partVertexBase + v])) {
           remapped[t * 3 + k] = v;
           continue;
         }
@@ -440,7 +453,7 @@ export function polishNormals<T extends PolishPartInput>(
       normals[target * 3 + 1] = length > 0 ? y / length : 1;
       normals[target * 3 + 2] = length > 0 ? z / length : 0;
     };
-    for (let v = 0; v < vertices; v++) writeNormal(v, slotFan[v], v);
+    for (let v = 0; v < vertices; v++) writeNormal(v, preserved.has(bone[partVertexBase + v]) ? -1 : slotFan[v], v);
     copySource.forEach((source, index) => {
       const target = vertices + index;
       positions.set(part.positions.subarray(source * 3, source * 3 + 3), target * 3);
