@@ -173,7 +173,7 @@ test("loads strict RAW assets with two skinned rigs and the approved alignment, 
   const canvasBounds = initial.arena?.landmarks.find(row => row.name === "canvas")?.bounds;
   expect(canvasBounds?.max[1]).toBeCloseTo(0.90, 1);
   expect(initial.arena?.landmarks.some(row => row.name === "canvas")).toBe(true);
-  expect(initial.arena?.lights.map(row => row.name)).toEqual(["arena-fill", "wrestler-fill", "wrestler-key"]);
+  expect(initial.arena?.lights.map(row => row.name)).toEqual(["arena-fill", "wrestler-fill", "wrestler-key", "wrestler-rim"]);
   await start(page);
   const pauseDialog = page.getByRole("dialog", { name: "Match paused" });
   await expect(pauseDialog).toBeVisible();

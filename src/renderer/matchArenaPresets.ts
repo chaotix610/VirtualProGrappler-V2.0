@@ -94,9 +94,15 @@ const LIGHTING = Object.freeze({
   id: "D",
   arenaFill: 1,
   wrestlerFill: 0.55,
-  wrestlerGround: [0.35, 0.35, 0.35],
+  // Stage 2B: a darker underside lets the Preset-A normals model the body.
+  wrestlerGround: [0.24, 0.24, 0.26],
   wrestlerKey: 1.6,
   wrestlerKeyDirection: [0.35, -0.8, 0.6],
+  // Cool back light from behind the wrestlers toward the -Z match camera, so
+  // silhouettes separate from the dark arena. Lights wrestler primitives only.
+  wrestlerRim: 0.52,
+  wrestlerRimDirection: [-0.35, -0.45, -0.82],
+  wrestlerRimColor: [0.88, 0.93, 1],
   exposure: 1,
   contrast: 1,
   bloom: "lightCardBloom",

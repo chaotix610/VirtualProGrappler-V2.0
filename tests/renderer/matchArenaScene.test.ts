@@ -209,12 +209,20 @@ it("loads the actual RAW assets, positions both wrestlers, and splits lighting a
 
     const views = dev.inspect();
     const primitives = views.flatMap(view => view.primitiveIds);
-    const [ambient, fill, key] = data.lights;
+    expect(data.lights.map(light => light.name)).toEqual(["arena-fill", "wrestler-fill", "wrestler-key", "wrestler-rim"]);
+    const [ambient, fill, key, rim] = data.lights;
     expect(ambient).toMatchObject({ name: "arena-fill", intensity: 1 });
     expect(ambient.includedMeshes.length).toBeGreaterThan(100);
     expect(ambient.includedMeshes.some(id => primitives.includes(id))).toBe(false);
-    expect(fill).toMatchObject({ name: "wrestler-fill", intensity: 0.55, includedMeshes: primitives });
+    expect(fill).toMatchObject({ name: "wrestler-fill", intensity: 0.55, groundColor: [0.24, 0.24, 0.26], includedMeshes: primitives });
     expect(key).toMatchObject({ name: "wrestler-key", intensity: 1.6, direction: [0.35, -0.8, 0.6], includedMeshes: primitives });
+    // Stage 2B: cool back light toward the -Z match camera, scoped to the wrestlers only.
+    expect(rim).toMatchObject({
+      name: "wrestler-rim", intensity: 0.52, direction: [-0.35, -0.45, -0.82], diffuse: [0.88, 0.93, 1], includedMeshes: primitives,
+    });
+    expect(RAW_MATCH_ARENA_PRESET.lighting).toMatchObject({
+      id: "D", arenaFill: 1, wrestlerFill: 0.55, wrestlerKey: 1.6, wrestlerGround: [0.24, 0.24, 0.26], wrestlerRim: 0.52,
+    });
     for (const { index, status, joints, overlays } of views) {
       expect(status).toBe("ready");
       expect(overlays).toEqual({ skeleton: false, hitBounds: false, focus: false });

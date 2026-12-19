@@ -32,9 +32,13 @@ export function createRosterPreviewScene(engine: AbstractEngine): Scene {
   camera.minZ = 0.05;
   camera.fov = 0.7;
   const fill = new HemisphericLight("roster-preview-fill", Vector3.Up(), scene);
-  fill.intensity = 0.75;
-  fill.groundColor = new Color3(0.3, 0.3, 0.32);
+  fill.intensity = 0.58;
+  fill.groundColor = new Color3(0.22, 0.22, 0.25);
   const key = new DirectionalLight("roster-preview-key", new Vector3(-0.35, -0.8, -0.6), scene);
   key.intensity = 1.4;
+  // Cool back light from behind the wrestler toward the +Z camera.
+  const rim = new DirectionalLight("roster-preview-rim", new Vector3(0.35, -0.45, 0.82), scene);
+  rim.intensity = 0.52;
+  rim.diffuse = new Color3(0.88, 0.93, 1);
   return scene;
 }

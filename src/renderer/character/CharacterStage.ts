@@ -119,10 +119,14 @@ export class CharacterStage {
     canvas.addEventListener("wheel", this.cancelCameraMotion);
 
     const fill = new HemisphericLight("creator-fill", this.up, this.scene);
-    fill.intensity = 0.85;
-    fill.groundColor.set(0.28, 0.2, 0.36);
+    fill.intensity = 0.62;
+    fill.groundColor.set(0.2, 0.16, 0.26);
     const key = new DirectionalLight("creator-key", new Vector3(0.4, -1.15, -0.8), this.scene);
     key.intensity = 1.25;
+    // Cool back light from behind the wrestler toward the front camera.
+    const rim = new DirectionalLight("creator-rim", new Vector3(-0.35, -0.5, 0.8), this.scene);
+    rim.intensity = 0.48;
+    rim.diffuse.set(0.88, 0.93, 1);
     this.ringRoot = new TransformNode("creator-ring", this.scene);
     this.ringRoot.setEnabled(false);
 

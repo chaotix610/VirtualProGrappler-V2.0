@@ -6,9 +6,19 @@ import {
   type HdPicturePayload, type PicturePayload,
 } from "@/data/characters/characterLook";
 import { creatorAssetUrl } from "@/data/characters/creatorAssets";
+import { polishNormals, type PolishNormalsStats } from "@/data/characters/polishNormals";
 
 export type CreatorAssetBytes = (relativePath: string) => Promise<ArrayBuffer | Uint8Array>;
 export type CreatorPngEncoder = (rgba: Uint8ClampedArray, width: number, height: number) => Promise<Uint8Array>;
+
+export interface CharacterComposerOptions {
+  /**
+   * Recompute normals with the Preset-A shading pass (`polishNormals`) after
+   * skinning. On by default; turn it off only to compare against the source
+   * normals.
+   */
+  readonly polishNormals?: boolean;
+}
 
 interface PartGeometry {
   readonly positions: Float32Array;
@@ -149,7 +159,15 @@ export class CharacterComposer {
   private readonly palettes = new Map<string, Promise<Map<number, Uint8Array>>>();
   private readonly geometry = new Map<string, Promise<ReadonlyMap<string, PartGeometry>>>();
 
-  constructor(private readonly manifest: CharacterManifest, private readonly fetchBytes: CreatorAssetBytes = fetchCreatorBytes) {}
+  private readonly polish: boolean;
+
+  constructor(
+    private readonly manifest: CharacterManifest,
+    private readonly fetchBytes: CreatorAssetBytes = fetchCreatorBytes,
+    { polishNormals: polish = true }: CharacterComposerOptions = {},
+  ) {
+    this.polish = polish;
+  }
 
   private loadPalettes(): Promise<Map<number, Uint8Array>> {
     return cached(this.palettes, this.manifest.palettes, async () => {
@@ -224,7 +242,9 @@ export class CharacterComposer {
     };
   }
 
-  async buildParts(recipe: CostumeRecipe): Promise<{ parts: ComposedCharacterPart[]; problems: readonly string[] }> {
+  async buildParts(recipe: CostumeRecipe): Promise<{
+    parts: ComposedCharacterPart[]; problems: readonly string[]; shading?: PolishNormalsStats;
+  }> {
     const geometry = Promise.all(recipe.dressed.map(async ({ slot, bone, model }) => {
       const entry = this.manifest.models[model];
       if (!entry) throw new Error(`Model ${model} for slot ${slot} is missing from the creator manifest`);
@@ -253,7 +273,12 @@ export class CharacterComposer {
         rgba: tile.rgba, wrapU, wrapV,
       };
     });
-    return { parts, problems };
+    if (!this.polish) return { parts, problems };
+    // Every part now has its rigid bone, so the shading pass can merge same-bone
+    // vertices across parts. It changes normals only (and appends vertex copies
+    // where a vertex needs two normals); the manifest seam runs stay untouched.
+    const { parts: polished, stats } = polishNormals(parts);
+    return { parts: polished, problems, shading: stats };
   }
 }
 
