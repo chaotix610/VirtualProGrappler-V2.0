@@ -1,0 +1,907 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-18",
+  "tool": "Blender 5.0.1 + polish_wrestler.py Preset A + CharacterComposer.compileModularCharacterGlb",
+  "preset_a_config": {
+    "merge": true,
+    "merge_distance_m": 1e-06,
+    "merge_scope": "per_bone",
+    "sharp_angle_deg": 80.0,
+    "seam_sharp_angle_deg": 65.0,
+    "bevel": false,
+    "weighted_normals": true,
+    "wn_mode": "FACE_AREA",
+    "wn_weight": 50,
+    "wn_thresh": 0.01,
+    "wn_keep_sharp": true
+  },
+  "aki_man_bundled_glb": {
+    "path": "assets/characters/models/aki_man.glb",
+    "bytes_before": 4115648,
+    "bytes_after": 4112780,
+    "bytes_delta": -2868,
+    "vertices_before": 656,
+    "vertices_after": 601,
+    "triangles_before": 672,
+    "triangles_after": 672,
+    "triangles_delta_pct": 0.0,
+    "multi_vg": 0,
+    "verifier_gates_passed": 8,
+    "verifier_gates_total": 8,
+    "verifier_overall_pass": true,
+    "max_hit_radii_delta_cm": 0,
+    "max_dim_delta_m": 0,
+    "uv_drift": 0,
+    "image_byte_parity": true,
+    "animations": 119,
+    "babylon_nullengine_pass": true
+  },
+  "creator_wrestlers": {
+    "the-rock": {
+      "wrestler_json": "assets/characters/creator/wrestlers/the-rock.json",
+      "parts_count": 23,
+      "bytes_before": 563388,
+      "bytes_after": 565684,
+      "bytes_delta": 2296,
+      "unique_vertices_spatial": 408,
+      "unique_vertices_per_bone": 408,
+      "gltf_vertices_before": 698,
+      "gltf_vertices_after": 742,
+      "gltf_vertices_delta": 44,
+      "gltf_vertices_delta_pct": 6.3,
+      "triangles_before": 790,
+      "triangles_after": 790,
+      "triangles_delta_pct": 0.0,
+      "multi_vg": 0,
+      "rigid_single_bone_weight_1": true,
+      "uv": {
+        "corner_uvs_positions_bones_identical": true,
+        "max_uv_bounds_drift": 0.0
+      },
+      "numeric_hit_radii_orig_cm": [
+        41.6,
+        25.5,
+        28.75,
+        5,
+        18,
+        22,
+        24,
+        29,
+        12,
+        10,
+        19.5,
+        20,
+        22,
+        24,
+        21.75,
+        19.5,
+        12,
+        10,
+        20
+      ],
+      "numeric_hit_radii_polished_cm": [
+        41.6,
+        25.5,
+        28.75,
+        5,
+        18,
+        22,
+        24,
+        29,
+        12,
+        10,
+        19.5,
+        20,
+        22,
+        24,
+        21.75,
+        19.5,
+        12,
+        10,
+        20
+      ],
+      "numeric_hit_radii_max_abs_delta_cm": 0,
+      "babylon_nullengine": {
+        "pass": true,
+        "meshes": 23,
+        "joints": 19,
+        "materials": 23,
+        "textures": 23,
+        "max_joint_error_m": 2.072e-07
+      },
+      "image_bytes_sha256_identical": true,
+      "non_mesh_buffer_views_sha256_identical": true,
+      "cross_part_normal_seam_splits": {
+        "before": {
+          "shared_positions": 115,
+          "splits_gt_1deg": 17,
+          "splits_gt_5deg": 9,
+          "median_deg": 0.0,
+          "max_deg": 16.34,
+          "pairs_gt_5deg": {
+            "head <-> upper_body": {
+              "count_gt5": 4,
+              "max_deg": 13.02
+            },
+            "upper_body <-> upper_body_2": {
+              "count_gt5": 4,
+              "max_deg": 16.34
+            },
+            "face <-> upper_body": {
+              "count_gt5": 3,
+              "max_deg": 11.71
+            },
+            "lower_abdomen <-> lower_abdomen_2": {
+              "count_gt5": 2,
+              "max_deg": 6.6
+            },
+            "lower_abdomen <-> pelvis": {
+              "count_gt5": 1,
+              "max_deg": 9.13
+            },
+            "lower_abdomen <-> pelvis_2": {
+              "count_gt5": 1,
+              "max_deg": 9.13
+            }
+          }
+        },
+        "after": {
+          "shared_positions": 115,
+          "splits_gt_1deg": 1,
+          "splits_gt_5deg": 1,
+          "median_deg": 0.0,
+          "max_deg": 83.88,
+          "pairs_gt_5deg": {
+            "pelvis <-> pelvis_2": {
+              "count_gt5": 1,
+              "max_deg": 83.88
+            }
+          }
+        },
+        "cross_bone_coincident_positions": 0
+      },
+      "sharp_edges": {
+        "before": {
+          "interior_edges": 1183,
+          "sharp_45_total": 336,
+          "sharp_45_split": 3,
+          "sharp_45_smoothed": 333,
+          "sharp_60_total": 198,
+          "sharp_60_split": 3,
+          "sharp_60_smoothed": 195,
+          "sharp_80_total": 88,
+          "sharp_80_split": 1,
+          "sharp_80_smoothed": 87
+        },
+        "after": {
+          "interior_edges": 1183,
+          "sharp_45_total": 336,
+          "sharp_45_split": 95,
+          "sharp_45_smoothed": 241,
+          "sharp_60_total": 198,
+          "sharp_60_split": 95,
+          "sharp_60_smoothed": 103,
+          "sharp_80_total": 88,
+          "sharp_80_split": 81,
+          "sharp_80_smoothed": 7
+        }
+      },
+      "smooth_triangle_pct": {
+        "before": 99.75,
+        "after": 96.2
+      },
+      "blender_topology": {
+        "doubled_faces_kept_separate": 0,
+        "merged_vertices": 408,
+        "source_vertices": 698,
+        "hard_edges": 107,
+        "hard_edges_by_angle": 88,
+        "hard_edges_on_seams": 19,
+        "uv_seams": 257,
+        "non_manifold": 0,
+        "boundary": 4,
+        "multi_vg": 0,
+        "vertices_with_second_bone": 0,
+        "weights_renormalised_from_float_drift": 0,
+        "blender_vertices_final": 408,
+        "blender_triangles_final": 790
+      },
+      "cross_bone_triangles": {
+        "count": 180,
+        "pct": 22.78,
+        "by_part": {
+          "pelvis": 18,
+          "lower_abdomen": 19,
+          "upper_body": 6,
+          "head": 12,
+          "left_lower_leg": 24,
+          "left_forearm": 24,
+          "right_lower_leg": 24,
+          "right_forearm": 24,
+          "pelvis_2": 18,
+          "lower_abdomen_2": 11
+        }
+      },
+      "quirks": {
+        "boundary_edges_by_part": {
+          "neck": 4
+        },
+        "non_manifold_edges_by_part": {},
+        "hard_edges_by_part_or_seam": {
+          "left_fingers": 17,
+          "right_fingers": 17,
+          "left_hand": 14,
+          "right_hand": 14,
+          "left_foot": 11,
+          "right_foot": 11,
+          "pelvis": 4,
+          "pelvis_2": 4,
+          "face": 3,
+          "head <-> upper_body_2": 2,
+          "left_upper_leg": 2,
+          "right_upper_leg": 2,
+          "face <-> upper_body": 1,
+          "face <-> head": 1,
+          "left_lower_leg": 1,
+          "left_upper_arm": 1,
+          "right_lower_leg": 1,
+          "right_upper_arm": 1
+        },
+        "doubled_faces_by_part": {}
+      }
+    },
+    "steve-austin": {
+      "wrestler_json": "assets/characters/creator/wrestlers/steve-austin.json",
+      "parts_count": 23,
+      "bytes_before": 520936,
+      "bytes_after": 523176,
+      "bytes_delta": 2240,
+      "unique_vertices_spatial": 408,
+      "unique_vertices_per_bone": 408,
+      "gltf_vertices_before": 698,
+      "gltf_vertices_after": 741,
+      "gltf_vertices_delta": 43,
+      "gltf_vertices_delta_pct": 6.16,
+      "triangles_before": 790,
+      "triangles_after": 790,
+      "triangles_delta_pct": 0.0,
+      "multi_vg": 0,
+      "rigid_single_bone_weight_1": true,
+      "uv": {
+        "corner_uvs_positions_bones_identical": true,
+        "max_uv_bounds_drift": 0.0
+      },
+      "numeric_hit_radii_orig_cm": [
+        41.6,
+        25.5,
+        28.75,
+        5,
+        17.25,
+        22,
+        24,
+        29,
+        12,
+        10,
+        19.5,
+        20,
+        22,
+        24,
+        21.75,
+        19.5,
+        12,
+        10,
+        20
+      ],
+      "numeric_hit_radii_polished_cm": [
+        41.6,
+        25.5,
+        28.75,
+        5,
+        17.25,
+        22,
+        24,
+        29,
+        12,
+        10,
+        19.5,
+        20,
+        22,
+        24,
+        21.75,
+        19.5,
+        12,
+        10,
+        20
+      ],
+      "numeric_hit_radii_max_abs_delta_cm": 0,
+      "babylon_nullengine": {
+        "pass": true,
+        "meshes": 23,
+        "joints": 19,
+        "materials": 23,
+        "textures": 23,
+        "max_joint_error_m": 2.072e-07
+      },
+      "image_bytes_sha256_identical": true,
+      "non_mesh_buffer_views_sha256_identical": true,
+      "cross_part_normal_seam_splits": {
+        "before": {
+          "shared_positions": 115,
+          "splits_gt_1deg": 17,
+          "splits_gt_5deg": 6,
+          "median_deg": 0.0,
+          "max_deg": 16.34,
+          "pairs_gt_5deg": {
+            "upper_body <-> upper_body_2": {
+              "count_gt5": 4,
+              "max_deg": 16.34
+            },
+            "lower_abdomen <-> lower_abdomen_2": {
+              "count_gt5": 2,
+              "max_deg": 6.6
+            },
+            "head <-> upper_body": {
+              "count_gt5": 2,
+              "max_deg": 13.02
+            },
+            "lower_abdomen <-> pelvis": {
+              "count_gt5": 1,
+              "max_deg": 9.13
+            },
+            "lower_abdomen <-> pelvis_2": {
+              "count_gt5": 1,
+              "max_deg": 9.13
+            }
+          }
+        },
+        "after": {
+          "shared_positions": 115,
+          "splits_gt_1deg": 1,
+          "splits_gt_5deg": 1,
+          "median_deg": 0.0,
+          "max_deg": 83.88,
+          "pairs_gt_5deg": {
+            "pelvis <-> pelvis_2": {
+              "count_gt5": 1,
+              "max_deg": 83.88
+            }
+          }
+        },
+        "cross_bone_coincident_positions": 0
+      },
+      "sharp_edges": {
+        "before": {
+          "interior_edges": 1183,
+          "sharp_45_total": 330,
+          "sharp_45_split": 3,
+          "sharp_45_smoothed": 327,
+          "sharp_60_total": 201,
+          "sharp_60_split": 3,
+          "sharp_60_smoothed": 198,
+          "sharp_80_total": 87,
+          "sharp_80_split": 1,
+          "sharp_80_smoothed": 86
+        },
+        "after": {
+          "interior_edges": 1183,
+          "sharp_45_total": 330,
+          "sharp_45_split": 94,
+          "sharp_45_smoothed": 236,
+          "sharp_60_total": 201,
+          "sharp_60_split": 94,
+          "sharp_60_smoothed": 107,
+          "sharp_80_total": 87,
+          "sharp_80_split": 80,
+          "sharp_80_smoothed": 7
+        }
+      },
+      "smooth_triangle_pct": {
+        "before": 99.75,
+        "after": 96.2
+      },
+      "blender_topology": {
+        "doubled_faces_kept_separate": 0,
+        "merged_vertices": 408,
+        "source_vertices": 698,
+        "hard_edges": 105,
+        "hard_edges_by_angle": 87,
+        "hard_edges_on_seams": 18,
+        "uv_seams": 257,
+        "non_manifold": 0,
+        "boundary": 4,
+        "multi_vg": 0,
+        "vertices_with_second_bone": 0,
+        "weights_renormalised_from_float_drift": 0,
+        "blender_vertices_final": 408,
+        "blender_triangles_final": 790
+      },
+      "cross_bone_triangles": {
+        "count": 180,
+        "pct": 22.78,
+        "by_part": {
+          "pelvis": 18,
+          "lower_abdomen": 19,
+          "upper_body": 6,
+          "head": 12,
+          "left_lower_leg": 24,
+          "left_forearm": 24,
+          "right_lower_leg": 24,
+          "right_forearm": 24,
+          "pelvis_2": 18,
+          "lower_abdomen_2": 11
+        }
+      },
+      "quirks": {
+        "boundary_edges_by_part": {
+          "neck": 4
+        },
+        "non_manifold_edges_by_part": {},
+        "hard_edges_by_part_or_seam": {
+          "left_fingers": 17,
+          "right_fingers": 17,
+          "left_hand": 14,
+          "right_hand": 14,
+          "left_foot": 11,
+          "right_foot": 11,
+          "pelvis": 4,
+          "pelvis_2": 4,
+          "head <-> upper_body_2": 2,
+          "left_upper_leg": 2,
+          "right_upper_leg": 2,
+          "face": 2,
+          "face <-> upper_body": 1,
+          "left_lower_leg": 1,
+          "left_upper_arm": 1,
+          "right_lower_leg": 1,
+          "right_upper_arm": 1
+        },
+        "doubled_faces_by_part": {}
+      }
+    },
+    "undertaker": {
+      "wrestler_json": "assets/characters/creator/wrestlers/undertaker.json",
+      "parts_count": 23,
+      "bytes_before": 696964,
+      "bytes_after": 699100,
+      "bytes_delta": 2136,
+      "unique_vertices_spatial": 416,
+      "unique_vertices_per_bone": 416,
+      "gltf_vertices_before": 695,
+      "gltf_vertices_after": 736,
+      "gltf_vertices_delta": 41,
+      "gltf_vertices_delta_pct": 5.9,
+      "triangles_before": 786,
+      "triangles_after": 786,
+      "triangles_delta_pct": 0.0,
+      "multi_vg": 0,
+      "rigid_single_bone_weight_1": true,
+      "uv": {
+        "corner_uvs_positions_bones_identical": true,
+        "max_uv_bounds_drift": 0.0
+      },
+      "numeric_hit_radii_orig_cm": [
+        46.8,
+        27,
+        28.75,
+        5,
+        18.75,
+        23,
+        24,
+        29,
+        12,
+        10,
+        21,
+        22,
+        23,
+        24,
+        21.75,
+        21,
+        12,
+        10,
+        22
+      ],
+      "numeric_hit_radii_polished_cm": [
+        46.8,
+        27,
+        28.75,
+        5,
+        18.75,
+        23,
+        24,
+        29,
+        12,
+        10,
+        21,
+        22,
+        23,
+        24,
+        21.75,
+        21,
+        12,
+        10,
+        22
+      ],
+      "numeric_hit_radii_max_abs_delta_cm": 0,
+      "babylon_nullengine": {
+        "pass": true,
+        "meshes": 23,
+        "joints": 19,
+        "materials": 23,
+        "textures": 23,
+        "max_joint_error_m": 2.072e-07
+      },
+      "image_bytes_sha256_identical": true,
+      "non_mesh_buffer_views_sha256_identical": true,
+      "cross_part_normal_seam_splits": {
+        "before": {
+          "shared_positions": 105,
+          "splits_gt_1deg": 19,
+          "splits_gt_5deg": 9,
+          "median_deg": 0.0,
+          "max_deg": 16.74,
+          "pairs_gt_5deg": {
+            "head <-> upper_body": {
+              "count_gt5": 4,
+              "max_deg": 16.74
+            },
+            "upper_body <-> upper_body_2": {
+              "count_gt5": 4,
+              "max_deg": 16.34
+            },
+            "head <-> upper_body_2": {
+              "count_gt5": 4,
+              "max_deg": 14.58
+            },
+            "face <-> upper_body": {
+              "count_gt5": 3,
+              "max_deg": 10.09
+            },
+            "face <-> head": {
+              "count_gt5": 2,
+              "max_deg": 6.88
+            }
+          }
+        },
+        "after": {
+          "shared_positions": 105,
+          "splits_gt_1deg": 2,
+          "splits_gt_5deg": 2,
+          "median_deg": 0.0,
+          "max_deg": 69.52,
+          "pairs_gt_5deg": {
+            "left_lower_leg <-> left_upper_leg": {
+              "count_gt5": 1,
+              "max_deg": 69.52
+            },
+            "right_lower_leg <-> right_upper_leg": {
+              "count_gt5": 1,
+              "max_deg": 69.52
+            }
+          }
+        },
+        "cross_bone_coincident_positions": 0
+      },
+      "sharp_edges": {
+        "before": {
+          "interior_edges": 1167,
+          "sharp_45_total": 347,
+          "sharp_45_split": 5,
+          "sharp_45_smoothed": 342,
+          "sharp_60_total": 211,
+          "sharp_60_split": 3,
+          "sharp_60_smoothed": 208,
+          "sharp_80_total": 85,
+          "sharp_80_split": 3,
+          "sharp_80_smoothed": 82
+        },
+        "after": {
+          "interior_edges": 1167,
+          "sharp_45_total": 347,
+          "sharp_45_split": 98,
+          "sharp_45_smoothed": 249,
+          "sharp_60_total": 211,
+          "sharp_60_split": 98,
+          "sharp_60_smoothed": 113,
+          "sharp_80_total": 85,
+          "sharp_80_split": 80,
+          "sharp_80_smoothed": 5
+        }
+      },
+      "smooth_triangle_pct": {
+        "before": 99.75,
+        "after": 96.18
+      },
+      "blender_topology": {
+        "doubled_faces_kept_separate": 0,
+        "merged_vertices": 416,
+        "source_vertices": 695,
+        "hard_edges": 105,
+        "hard_edges_by_angle": 85,
+        "hard_edges_on_seams": 20,
+        "uv_seams": 246,
+        "non_manifold": 0,
+        "boundary": 24,
+        "multi_vg": 0,
+        "vertices_with_second_bone": 0,
+        "weights_renormalised_from_float_drift": 0,
+        "blender_vertices_final": 416,
+        "blender_triangles_final": 786
+      },
+      "cross_bone_triangles": {
+        "count": 156,
+        "pct": 19.85,
+        "by_part": {
+          "pelvis": 18,
+          "lower_abdomen": 19,
+          "upper_body": 6,
+          "head": 12,
+          "left_lower_leg": 12,
+          "left_forearm": 24,
+          "right_lower_leg": 12,
+          "right_forearm": 24,
+          "pelvis_2": 18,
+          "lower_abdomen_2": 11
+        }
+      },
+      "quirks": {
+        "boundary_edges_by_part": {
+          "left_lower_leg": 5,
+          "left_foot": 5,
+          "right_lower_leg": 5,
+          "right_foot": 5,
+          "neck": 4
+        },
+        "non_manifold_edges_by_part": {},
+        "hard_edges_by_part_or_seam": {
+          "left_fingers": 17,
+          "right_fingers": 17,
+          "left_hand": 14,
+          "right_hand": 14,
+          "left_foot": 11,
+          "right_foot": 11,
+          "pelvis": 3,
+          "left_lower_leg": 3,
+          "pelvis_2": 3,
+          "head <-> upper_body_2": 2,
+          "left_upper_leg": 2,
+          "right_upper_leg": 2,
+          "face": 2,
+          "face <-> upper_body": 1,
+          "left_upper_arm": 1,
+          "right_lower_leg": 1,
+          "right_upper_arm": 1
+        },
+        "doubled_faces_by_part": {}
+      }
+    },
+    "default": {
+      "wrestler_json": "assets/characters/creator/wrestlers/default.json",
+      "parts_count": 23,
+      "bytes_before": 577088,
+      "bytes_after": 579280,
+      "bytes_delta": 2192,
+      "unique_vertices_spatial": 408,
+      "unique_vertices_per_bone": 408,
+      "gltf_vertices_before": 709,
+      "gltf_vertices_after": 751,
+      "gltf_vertices_delta": 42,
+      "gltf_vertices_delta_pct": 5.92,
+      "triangles_before": 790,
+      "triangles_after": 790,
+      "triangles_delta_pct": 0.0,
+      "multi_vg": 0,
+      "rigid_single_bone_weight_1": true,
+      "uv": {
+        "corner_uvs_positions_bones_identical": true,
+        "max_uv_bounds_drift": 0.0
+      },
+      "numeric_hit_radii_orig_cm": [
+        41.6,
+        22.5,
+        28.75,
+        5,
+        17.25,
+        18,
+        24,
+        28,
+        12,
+        12,
+        19.5,
+        16,
+        18,
+        24,
+        21,
+        19.5,
+        12,
+        12,
+        16
+      ],
+      "numeric_hit_radii_polished_cm": [
+        41.6,
+        22.5,
+        28.75,
+        5,
+        17.25,
+        18,
+        24,
+        28,
+        12,
+        12,
+        19.5,
+        16,
+        18,
+        24,
+        21,
+        19.5,
+        12,
+        12,
+        16
+      ],
+      "numeric_hit_radii_max_abs_delta_cm": 0,
+      "babylon_nullengine": {
+        "pass": true,
+        "meshes": 23,
+        "joints": 19,
+        "materials": 23,
+        "textures": 23,
+        "max_joint_error_m": 2.072e-07
+      },
+      "image_bytes_sha256_identical": true,
+      "non_mesh_buffer_views_sha256_identical": true,
+      "cross_part_normal_seam_splits": {
+        "before": {
+          "shared_positions": 115,
+          "splits_gt_1deg": 19,
+          "splits_gt_5deg": 12,
+          "median_deg": 0.0,
+          "max_deg": 16.34,
+          "pairs_gt_5deg": {
+            "lower_abdomen <-> lower_abdomen_2": {
+              "count_gt5": 4,
+              "max_deg": 8.62
+            },
+            "face <-> upper_body": {
+              "count_gt5": 4,
+              "max_deg": 7.45
+            },
+            "head <-> upper_body": {
+              "count_gt5": 4,
+              "max_deg": 13.02
+            },
+            "upper_body <-> upper_body_2": {
+              "count_gt5": 4,
+              "max_deg": 16.34
+            },
+            "lower_abdomen_2 <-> upper_body": {
+              "count_gt5": 2,
+              "max_deg": 6.41
+            },
+            "lower_abdomen_2 <-> upper_body_2": {
+              "count_gt5": 2,
+              "max_deg": 6.41
+            },
+            "lower_abdomen <-> pelvis": {
+              "count_gt5": 1,
+              "max_deg": 11.25
+            },
+            "lower_abdomen_2 <-> pelvis": {
+              "count_gt5": 1,
+              "max_deg": 5.26
+            },
+            "lower_abdomen <-> pelvis_2": {
+              "count_gt5": 1,
+              "max_deg": 11.25
+            },
+            "lower_abdomen_2 <-> pelvis_2": {
+              "count_gt5": 1,
+              "max_deg": 5.26
+            }
+          }
+        },
+        "after": {
+          "shared_positions": 115,
+          "splits_gt_1deg": 1,
+          "splits_gt_5deg": 1,
+          "median_deg": 0.0,
+          "max_deg": 83.88,
+          "pairs_gt_5deg": {
+            "pelvis <-> pelvis_2": {
+              "count_gt5": 1,
+              "max_deg": 83.88
+            }
+          }
+        },
+        "cross_bone_coincident_positions": 0
+      },
+      "sharp_edges": {
+        "before": {
+          "interior_edges": 1183,
+          "sharp_45_total": 331,
+          "sharp_45_split": 3,
+          "sharp_45_smoothed": 328,
+          "sharp_60_total": 191,
+          "sharp_60_split": 3,
+          "sharp_60_smoothed": 188,
+          "sharp_80_total": 93,
+          "sharp_80_split": 1,
+          "sharp_80_smoothed": 92
+        },
+        "after": {
+          "interior_edges": 1183,
+          "sharp_45_total": 331,
+          "sharp_45_split": 93,
+          "sharp_45_smoothed": 238,
+          "sharp_60_total": 191,
+          "sharp_60_split": 93,
+          "sharp_60_smoothed": 98,
+          "sharp_80_total": 93,
+          "sharp_80_split": 82,
+          "sharp_80_smoothed": 11
+        }
+      },
+      "smooth_triangle_pct": {
+        "before": 99.75,
+        "after": 96.96
+      },
+      "blender_topology": {
+        "doubled_faces_kept_separate": 0,
+        "merged_vertices": 408,
+        "source_vertices": 709,
+        "hard_edges": 111,
+        "hard_edges_by_angle": 93,
+        "hard_edges_on_seams": 18,
+        "uv_seams": 266,
+        "non_manifold": 0,
+        "boundary": 4,
+        "multi_vg": 0,
+        "vertices_with_second_bone": 0,
+        "weights_renormalised_from_float_drift": 0,
+        "blender_vertices_final": 408,
+        "blender_triangles_final": 790
+      },
+      "cross_bone_triangles": {
+        "count": 180,
+        "pct": 22.78,
+        "by_part": {
+          "pelvis": 18,
+          "lower_abdomen": 19,
+          "upper_body": 6,
+          "head": 12,
+          "left_lower_leg": 24,
+          "left_forearm": 24,
+          "right_lower_leg": 24,
+          "right_forearm": 24,
+          "pelvis_2": 18,
+          "lower_abdomen_2": 11
+        }
+      },
+      "quirks": {
+        "boundary_edges_by_part": {
+          "neck": 4
+        },
+        "non_manifold_edges_by_part": {},
+        "hard_edges_by_part_or_seam": {
+          "left_fingers": 15,
+          "right_fingers": 15,
+          "left_hand": 14,
+          "right_hand": 14,
+          "left_foot": 12,
+          "right_foot": 12,
+          "pelvis": 6,
+          "pelvis_2": 6,
+          "face": 4,
+          "left_lower_leg": 3,
+          "head <-> upper_body_2": 2,
+          "right_lower_leg": 2,
+          "face <-> upper_body": 1,
+          "left_upper_leg": 1,
+          "left_forearm": 1,
+          "left_upper_arm": 1,
+          "right_upper_leg": 1,
+          "right_upper_arm": 1
+        },
+        "doubled_faces_by_part": {}
+      }
+    }
+  }
+}
