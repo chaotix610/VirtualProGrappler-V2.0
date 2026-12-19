@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, expect, it } from "vitest";
 import { BUTTON } from "@/game/combat/input/buttons";
+import { mirrorMatchHorizontalDpad } from "@/ui/combat/matchBootstrap";
 import { createController, loadFixture, sessionHarness } from "./matchDevHarness";
 
 let resources: Awaited<ReturnType<typeof loadFixture>>;
@@ -134,4 +135,27 @@ it.each([false, true])("keeps an armed C-Up transit and uses the eight-update ho
   h.updates(pause ? 18 : 24);
   expect(actor.state).toBe(110);
   expect(actor.body!.animation!.clip.file).toBe(pause ? 12110 : 12111);
+});
+
+it("aligns Match Dev human D-pad directions with the -Z match camera while keeping stick and neutral masks intact", () => {
+  expect(mirrorMatchHorizontalDpad(BUTTON.LEFT)).toBe(BUTTON.RIGHT);
+  expect(mirrorMatchHorizontalDpad(BUTTON.RIGHT)).toBe(BUTTON.LEFT);
+  expect(mirrorMatchHorizontalDpad(BUTTON.LEFT | BUTTON.RIGHT | BUTTON.A)).toBe(BUTTON.LEFT | BUTTON.RIGHT | BUTTON.A);
+  expect(mirrorMatchHorizontalDpad(BUTTON.UP | BUTTON.B)).toBe(BUTTON.UP | BUTTON.B);
+
+  const h = setup();
+  const [actor] = h.run.match.wrestlers;
+  const move = (key: string) => {
+    const start = { x: actor.body!.position.x, z: actor.body!.position.z };
+    h.rawButton(key, true);
+    h.updates(6);
+    h.rawButton(key, false);
+    h.updates(1);
+    return { dx: actor.body!.position.x - start.x, dz: actor.body!.position.z - start.z };
+  };
+
+  expect(move("KeyW").dz).toBeGreaterThan(10); // North (+Z)
+  expect(move("KeyS").dz).toBeLessThan(-10);   // South (-Z)
+  expect(move("KeyA").dx).toBeGreaterThan(10); // West / screen-left (+X)
+  expect(move("KeyD").dx).toBeLessThan(-10);   // East / screen-right (-X)
 });

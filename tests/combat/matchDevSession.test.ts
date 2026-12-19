@@ -111,9 +111,9 @@ it("replays the same fresh pad sequence identically and retains presentation and
   h.ready();
   const replay = () => {
     h.frame();
-    h.rawButton("KeyD", true);
+    h.rawButton("KeyA", true);
     h.updates(21);
-    h.rawButton("KeyD", false);
+    h.rawButton("KeyA", false);
     h.key("KeyL");
     h.updates(28);
     const snapshot = h.session.snapshot();

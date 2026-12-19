@@ -149,7 +149,9 @@ it("launches Human vs CPU and retains camera and audio on a new seeded run", asy
   h.updates(1);
   h.rawButton("KeyD", true);
   h.updates(1);
-  expect(first.match.wrestlers[0].pad.down).toBe(BUTTON.RIGHT);
+  // Under the right-handed -Z match camera, D-Pad Right (KeyD) maps to world -X (screen-right / east).
+  expect(first.match.wrestlers[0].pad.down).toBe(BUTTON.LEFT);
+  expect(first.match.wrestlers[0].body!.position.x).toBeLessThan(-110);
   expect(first.cpuWriters[1]?.controller.diagnostic().writer).toBe("cpu");
 
   h.session.setCamera("highAngle");
@@ -171,6 +173,27 @@ it("launches Human vs CPU and retains camera and audio on a new seeded run", asy
   expect(h.audio.release).not.toHaveBeenCalled();
   expect(h.disposeScene).toHaveBeenCalledTimes(1);
   expect(h.onCommitResult).not.toHaveBeenCalled();
+});
+
+it("aligns human D-pad directions with the right-handed -Z match camera (Up=+Z, Down=-Z, Left=+X, Right=-X)", async () => {
+  const h = setup({ writers: HUMAN_IDLE, start: { preBellUpdates: 0 } });
+  await h.launch();
+  const actor = h.run.match.wrestlers[0];
+  h.updates(1); // Tick 0 bell rearm
+
+  const move = (key: string) => {
+    const start = { x: actor.body!.position.x, z: actor.body!.position.z };
+    h.rawButton(key, true);
+    h.updates(6);
+    h.rawButton(key, false);
+    h.updates(1);
+    return { dx: actor.body!.position.x - start.x, dz: actor.body!.position.z - start.z };
+  };
+
+  expect(move("KeyW").dz).toBeGreaterThan(10); // North (+Z)
+  expect(move("KeyS").dz).toBeLessThan(-10);   // South (-Z)
+  expect(move("KeyA").dx).toBeGreaterThan(10); // West / screen-left (+X)
+  expect(move("KeyD").dx).toBeLessThan(-10);   // East / screen-right (-X)
 });
 
 it("runs two CPU slots with independent streams and keeps P1 mapped Start and menus", async () => {

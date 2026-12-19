@@ -6,7 +6,7 @@ import type { ControlHooks } from "@/game/combat/hooks";
 import { EMPTY_PAD, type PadSnapshot, type PadSource } from "@/game/combat/input/inputWords";
 import type { Match } from "@/game/combat/Match";
 import type { Wrestler } from "@/game/combat/Wrestler";
-import { matchPadSource, prepareMatchWriters, type MatchRun } from "./matchBootstrap";
+import { matchHumanRouterPort, matchPadSource, prepareMatchWriters, type MatchRun } from "./matchBootstrap";
 
 export type OpponentControl = "idle" | "controller2" | "cpu";
 
@@ -38,7 +38,7 @@ export class MatchDevInput {
     this.session = router.beginMatch([ROUTER_INITIAL[0], ROUTER_INITIAL[1]], onPauseInput);
     this.session.setPhase("paused");
     this.coordinator = new WriterCoordinator([PLAYER_ONE, IDLE], {
-      router: this.session,
+      router: matchHumanRouterPort(this.session),
       validHumanSlots: [0, 1],
       onCpuTurn: (wrestler, match, difficulty) => options.onCpuTurn?.(wrestler, match, difficulty) ?? EMPTY_PAD,
       onInvalidate: (index, newlyAcquiredCpu, next) => options.onInvalidate?.(index, newlyAcquiredCpu, next),

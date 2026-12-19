@@ -296,6 +296,51 @@ export interface CreateSinglesMatchOptions extends CreateMatchOptions {
   readonly hooks?: StrikePreviewHooks;
 }
 
+/**
+ * Mirror horizontal D-pad bits for human inputs under the right-handed `-Z`
+ * match camera (`MatchArenaScene` looks toward `+Z`, so screen-left/west is
+ * `+X` and screen-right/east is `-X`, opposite `dpadDirection`'s `+X = RIGHT`).
+ */
+export function mirrorMatchHorizontalDpad(bits: number): number {
+  const left = Boolean(bits & BUTTON.LEFT);
+  const right = Boolean(bits & BUTTON.RIGHT);
+  if (left === right) return bits;
+  return (bits & ~(BUTTON.LEFT | BUTTON.RIGHT)) | (left ? BUTTON.RIGHT : BUTTON.LEFT);
+}
+
+/** Adapt a human pad source to the match camera's horizontal screen axis. */
+export function matchHumanPadSource(source: PadSource): PadSource {
+  return {
+    sample() {
+      const pad = source.sample();
+      return {
+        ...pad,
+        down: mirrorMatchHorizontalDpad(pad.down),
+        pressed: mirrorMatchHorizontalDpad(pad.pressed),
+      };
+    },
+  };
+}
+
+/** Wrap a router session port so human match inputs align with the `-Z` match camera. */
+export function matchHumanRouterPort(
+  router: Pick<RouterSessionPort, "sourceFor" | "prepareUpdate"> & Partial<Pick<RouterSessionPort, "setWriters">>,
+): RouterSessionPort {
+  const sources = new Map<number, PadSource>();
+  return {
+    sourceFor(index) {
+      let wrapped = sources.get(index);
+      if (!wrapped) {
+        wrapped = matchHumanPadSource(router.sourceFor(index));
+        sources.set(index, wrapped);
+      }
+      return wrapped;
+    },
+    setWriters(layout) { router.setWriters?.(layout); },
+    prepareUpdate() { return router.prepareUpdate(); },
+  };
+}
+
 /** Start belongs to the P1 menu route and never becomes a wrestler input. */
 export function matchPadSource(source: PadSource): PadSource {
   return {
@@ -354,8 +399,7 @@ export function createSinglesMatch(
 ) {
   const cpuWriters: [ReturnType<typeof createHostCpuWriter> | null, ReturnType<typeof createHostCpuWriter> | null] = [null, null];
   const writers = new WriterCoordinator(layout, {
-    router: { sourceFor: index => options.router.sourceFor(index),
-      prepareUpdate: () => options.router.prepareUpdate(), setWriters() {} },
+    router: matchHumanRouterPort(options.router),
     validHumanSlots: [0, 1],
     onCpuTurn: (wrestler, match, difficulty) => cpuWriters[wrestler.index]?.step(wrestler, match, difficulty) ?? EMPTY_PAD,
     onInvalidate: (index, newlyAcquiredCpu) => cpuWriters[index]?.controller.invalidate(newlyAcquiredCpu),

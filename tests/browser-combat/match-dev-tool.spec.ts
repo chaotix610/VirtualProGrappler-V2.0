@@ -303,9 +303,9 @@ test("runs real P1 combat, preserves neutral Idle turns and gates Controller 2 t
   await addGamepads(page, [{ index: 3, id: "Second controller" }]);
   await launch(page);
   expect((await snapshots(page))?.opponent).toBe("idle");
-  await page.keyboard.down("KeyD");
+  await page.keyboard.down("KeyA");
   await expect.poll(async () => (await snapshots(page))!.gameplay!.participants[0].spatial.x).toBeGreaterThan(12);
-  await page.keyboard.up("KeyD");
+  await page.keyboard.up("KeyA");
   await page.keyboard.press("KeyL");
   await expect.poll(async () => (await snapshots(page))!.effects.some(effect => effect.kind === "strike")).toBe(true);
   const hit = (await snapshots(page))!.gameplay!.participants[1];
@@ -499,12 +499,12 @@ test("real floor whip hits the c1 post in RAW is WAR and leaves the runner face 
   await advance(page);
   await advance(page, 7);
   await page.keyboard.down("KeyW");
-  await page.keyboard.down("KeyA");
+  await page.keyboard.down("KeyD");
   try {
     await page.keyboard.press("Period");
     await advance(page, 1);
   } finally {
-    await page.keyboard.up("KeyA");
+    await page.keyboard.up("KeyD");
     await page.keyboard.up("KeyW");
   }
   expect((await receiver()).state).toMatchObject({ leaf: 12, clip: 11982 });
@@ -613,7 +613,7 @@ test("real P1 input rolls out under the ropes onto the floor (Stage B RA-D8) and
 
   const clipsSeen: number[] = [];
   let switchedToFloorOn12153 = false;
-  await page.keyboard.down("KeyA");
+  await page.keyboard.down("KeyD");
   try {
     for (let u = 0; u < 12; u++) {
       await advance(page, 1);
@@ -625,7 +625,7 @@ test("real P1 input rolls out under the ropes onto the floor (Stage B RA-D8) and
     }
     expect((await p1()).state).toMatchObject({ leaf: 153, step: 0, clip: 12136 });
   } finally {
-    await page.keyboard.up("KeyA");
+    await page.keyboard.up("KeyD");
   }
 
   // Advance through 12136 (15) -> 12142 (44) -> 12153 (33, floor) -> 12157 (10, floor) -> 48 -> 1.
@@ -690,9 +690,9 @@ test("commits authored pinfall and submission results, prefers named gaps and re
 
   const replay = async () => {
     await advance(page);
-    await page.keyboard.down("KeyD");
+    await page.keyboard.down("KeyA");
     await advance(page, 21);
-    await page.keyboard.up("KeyD");
+    await page.keyboard.up("KeyA");
     await page.keyboard.press("KeyL");
     await advance(page, 28);
     const view = (await snapshots(page))!;

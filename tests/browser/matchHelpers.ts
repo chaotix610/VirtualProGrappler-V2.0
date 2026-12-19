@@ -101,12 +101,12 @@ export async function expectWebGLFrame(page: Page) {
   }))).toBeGreaterThan(8);
 }
 
-/** P1 starts on the west side. Run to the nearest ropes and use C-Up twice. */
+/** P1 starts on the -X (screen-right / east) side. Run to the nearest ropes and use C-Up twice. */
 export async function leaveRing(page: Page, limit: "10" | "20") {
   // An immediate bell still rearms input on the first 30 Hz update. Let it
   // clear the loading/resume input before holding a gameplay direction.
   await page.waitForTimeout(150);
-  await page.keyboard.down("KeyA");
+  await page.keyboard.down("KeyD");
   try {
     await page.keyboard.press("Period", { delay: 100 }); // C-Down runs away from P2.
     for (let attempt = 0; attempt < 24 && await countOut(page).count() === 0; attempt++) {
@@ -115,15 +115,15 @@ export async function leaveRing(page: Page, limit: "10" | "20") {
       await page.waitForTimeout(70);
     }
   } finally {
-    await page.keyboard.up("KeyA");
+    await page.keyboard.up("KeyD");
   }
 
   await expect(countOut(page)).toHaveText(new RegExp(`Count-out · [1-9] / ${limit} P1$`));
-  await page.keyboard.down("KeyA");
+  await page.keyboard.down("KeyD");
   try {
     await page.keyboard.press("Semicolon", { delay: 150 });
   } finally {
-    await page.keyboard.up("KeyA");
+    await page.keyboard.up("KeyD");
   }
 }
 
