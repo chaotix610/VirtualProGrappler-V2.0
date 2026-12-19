@@ -64,7 +64,7 @@ import { DIVE_REACTION, lyingDiveReaction } from "@/data/combat/diveOutcomes";
 import type { MatRollPlan } from "@/data/combat/matRoll";
 import type { ActiveMoveIdentity } from "@/data/combat/types";
 import { movementData, ringGeometry } from "@/data/combat/movement";
-import { giantReversalActorRootRebaseFiles } from "@/data/combat/pairedHandoffs";
+import { fittedContinuationParents, giantReversalActorRootRebaseFiles } from "@/data/combat/pairedHandoffs";
 import { strengthFinishes } from "@/data/combat/testOfStrength";
 import { CARRIES, CARRY_TIMEOUT_UPDATES } from "@/data/combat/carries";
 
@@ -510,6 +510,19 @@ export class StrikePreview {
               if(file===undefined)return false;
               files.push(file);
             }
+          } else if(end.kind==="hold" || end.kind==="pin") {
+            // VPG design: WHIP-PERCH-POLISH-SPEC WP-D3. A hold or pin ending is ready only through a reviewed
+            // parent edge whose continuation pair loads and whose receiver placement (the edge's override, else
+            // the catalog row, as Mat.tryContinuationPlacement resolves it) is finite.
+            const next=end.continuation;
+            const edge=next ? fittedContinuationParents.get(next.master.actorFile) : undefined;
+            if(!next || !edge?.has(move.master.actorFile))return false;
+            let continuationPlacement: ReturnType<typeof reviewedMovePlacement>;
+            try { continuationPlacement=edge.get(move.master.actorFile) ?? reviewedMovePlacement(next.master.receiverFile); }
+            catch { return false; }
+            const {translation,yaw}=continuationPlacement;
+            if(![translation.x,translation.y,translation.z,yaw].every(Number.isFinite))return false;
+            files.push(next.master.actorFile,next.master.receiverFile);
           } else if(end.kind!=="link" || end.slot!==70)return false;
           for(const file of files) {
             try { clips.get(file); }

@@ -110,10 +110,18 @@ export const fittedContinuationParents: ReadonlyMap<number, ReadonlyMap<number, 
     [15219, null],
   ])],
   [13793, new Map([[13791, null]])],
-  [13807, new Map([[13805, null]])],
+  [13807, new Map<number, PairPlacement | null>([
+    [13805, null],
+    // VPG design: WHIP-PERCH-POLISH-SPEC WP-D4. Double Handed Choke Lift 3202 -> 3203.
+    [14869, { translation: { x: 13, y: 0, z: 29 }, yaw: 172.7 }],
+  ])],
   [13915, new Map([[15288, null]])],
   [14568, new Map([[14566, null]])],
   [14578, new Map([[14536, null]])],
   [15366, new Map([[13763, null]])],
   [15376, new Map([[15374, null]])],
+  // VPG design: WHIP-PERCH-POLISH-SPEC WP-D4. Whip-throw holds 3133, 3363 and 3483 from their openers.
+  [14840, new Map([[14838, null]])],
+  [14855, new Map([[14853, null]])],
+  [14999, new Map([[14997, null]])],
 ]);

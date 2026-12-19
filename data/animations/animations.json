@@ -74875,6 +74875,21 @@
       "pair": {
         "actor_id": "lou-thesz-press-pin-irish-whip-part-2",
         "actor_path": "moves/irish-whip/grapples/lou-thesz-press-pin-irish-whip-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          0.52
+        ],
+        "yaw_degrees": -179.6,
+        "rotation_xyzw": [
+          0.0,
+          -0.999994,
+          0.0,
+          0.003578
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -76845,18 +76860,18 @@
       },
       "placement": {
         "translation_m": [
+          0.08,
           0.0,
-          0.0,
-          0.58
+          0.66
         ],
-        "yaw_degrees": 180.0,
+        "yaw_degrees": 175.0,
         "rotation_xyzw": [
           0.0,
-          1.0,
+          0.999048,
           0.0,
-          0.0
+          0.043619
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {
@@ -76945,6 +76960,21 @@
       "pair": {
         "actor_id": "abdominal-stretch-irish-whip-part-2",
         "actor_path": "moves/irish-whip/grapples/abdominal-stretch-irish-whip-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.13,
+          0.0,
+          -0.18
+        ],
+        "yaw_degrees": 176.6,
+        "rotation_xyzw": [
+          0.0,
+          0.999549,
+          0.0,
+          0.030015
+        ],
+        "status": "likely"
       }
     },
     {
@@ -78039,9 +78069,9 @@
       },
       "placement": {
         "translation_m": [
+          -0.12,
           0.0,
-          0.0,
-          0.66
+          0.74
         ],
         "yaw_degrees": 180.0,
         "rotation_xyzw": [
@@ -78050,7 +78080,7 @@
           0.0,
           0.0
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {
@@ -78153,6 +78183,21 @@
       "pair": {
         "actor_id": "sleeper-hold-irish-whip-part-2",
         "actor_path": "moves/irish-whip/grapples/sleeper-hold-irish-whip-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          -0.14,
+          0.0,
+          0.74
+        ],
+        "yaw_degrees": 178.9,
+        "rotation_xyzw": [
+          0.0,
+          0.999955,
+          0.0,
+          0.009512
+        ],
+        "status": "likely"
       }
     },
     {
@@ -78832,9 +78877,9 @@
       },
       "placement": {
         "translation_m": [
+          0.16,
           0.0,
-          0.0,
-          0.78
+          0.74
         ],
         "yaw_degrees": 180.0,
         "rotation_xyzw": [
@@ -78843,7 +78888,7 @@
           0.0,
           0.0
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {
@@ -78971,9 +79016,9 @@
       },
       "placement": {
         "translation_m": [
+          -0.08,
           0.0,
-          0.0,
-          0.78
+          0.98
         ],
         "yaw_degrees": 180.0,
         "rotation_xyzw": [
@@ -78982,7 +79027,7 @@
           0.0,
           0.0
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {
@@ -79194,16 +79239,16 @@
       },
       "placement": {
         "translation_m": [
-          0.0,
+          0.2,
           0.0,
           0.66
         ],
-        "yaw_degrees": 180.0,
+        "yaw_degrees": 160.0,
         "rotation_xyzw": [
           0.0,
-          1.0,
+          0.984808,
           0.0,
-          0.0
+          0.173648
         ],
         "status": "hypothesis"
       }
@@ -80411,9 +80456,9 @@
       ],
       "placement": {
         "translation_m": [
+          0.04,
           0.0,
-          0.0,
-          0.1
+          0.78
         ],
         "yaw_degrees": 180.0,
         "rotation_xyzw": [
@@ -80422,7 +80467,7 @@
           0.0,
           0.0
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {
@@ -81823,9 +81868,9 @@
       },
       "placement": {
         "translation_m": [
+          -0.28,
           0.0,
-          0.0,
-          0.8
+          0.16
         ],
         "yaw_degrees": 180.0,
         "rotation_xyzw": [
@@ -81834,7 +81879,7 @@
           0.0,
           0.0
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {
@@ -84145,18 +84190,18 @@
       },
       "placement": {
         "translation_m": [
-          0.0,
+          -0.08,
           0.0,
           0.82
         ],
-        "yaw_degrees": 180.0,
+        "yaw_degrees": 185.0,
         "rotation_xyzw": [
           0.0,
-          1.0,
+          0.999048,
           0.0,
-          0.0
+          -0.043619
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {
@@ -84752,18 +84797,18 @@
       },
       "placement": {
         "translation_m": [
+          -0.16,
           0.0,
-          0.0,
-          0.1
+          0.5
         ],
-        "yaw_degrees": 180.0,
+        "yaw_degrees": 185.0,
         "rotation_xyzw": [
           0.0,
-          1.0,
+          0.999048,
           0.0,
-          0.0
+          -0.043619
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {
@@ -85047,16 +85092,16 @@
       },
       "placement": {
         "translation_m": [
+          0.24,
           0.0,
-          0.0,
-          0.82
+          0.74
         ],
-        "yaw_degrees": 180.0,
+        "yaw_degrees": 170.0,
         "rotation_xyzw": [
           0.0,
-          1.0,
+          0.996195,
           0.0,
-          0.0
+          0.087156
         ],
         "status": "hypothesis"
       }
@@ -86459,18 +86504,18 @@
       },
       "placement": {
         "translation_m": [
+          -0.12,
           0.0,
-          0.0,
-          0.66
+          0.58
         ],
-        "yaw_degrees": 180.0,
+        "yaw_degrees": 165.0,
         "rotation_xyzw": [
           0.0,
-          1.0,
+          0.991445,
           0.0,
-          0.0
+          0.130526
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {
@@ -87647,6 +87692,21 @@
       "pair": {
         "actor_id": "lou-thesz-press-knuckle-part-2",
         "actor_path": "moves/irish-whip/grapples/lou-thesz-press-knuckle-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.0,
+          0.0,
+          1.24
+        ],
+        "yaw_degrees": -179.9,
+        "rotation_xyzw": [
+          0.0,
+          -0.999999,
+          0.0,
+          0.001047
+        ],
+        "status": "hypothesis"
       }
     },
     {
@@ -88106,18 +88166,18 @@
       },
       "placement": {
         "translation_m": [
+          0.08,
           0.0,
-          0.0,
-          0.7
+          0.82
         ],
-        "yaw_degrees": 180.0,
+        "yaw_degrees": 175.0,
         "rotation_xyzw": [
           0.0,
-          1.0,
+          0.999048,
           0.0,
-          0.0
+          0.043619
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {
@@ -88190,6 +88250,21 @@
       "pair": {
         "actor_id": "crippler-crossface-irish-whip-special-part-2",
         "actor_path": "moves/irish-whip/grapples/crippler-crossface-irish-whip-special-part-2.glb"
+      },
+      "placement": {
+        "translation_m": [
+          0.08,
+          0.0,
+          1.07
+        ],
+        "yaw_degrees": 174.8,
+        "rotation_xyzw": [
+          0.0,
+          0.998971,
+          0.0,
+          0.045363
+        ],
+        "status": "likely"
       }
     },
     {
@@ -113247,7 +113322,7 @@
           0.0,
           1.0
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {

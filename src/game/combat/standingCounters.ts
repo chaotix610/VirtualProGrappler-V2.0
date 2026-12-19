@@ -55,6 +55,10 @@ const RUN_YAW_MIN = 1821 * 360 / 4096;
 const PERCH_MAX_UPDATES = 10;
 const PERCH_STEP = 6;
 const POST_CLEARANCE = 30;
+// VPG design: WHIP-PERCH-POLISH-SPEC WP-D8. The torso joints (pelvis, lower abdomen, upper body, neck, head)
+// and the RAW is WAR B2 post mesh top in world cm (the mat is at 90 cm).
+const PERCH_TORSO_JOINTS = [0, 1, 2, 3, 4] as const;
+const PERCH_POST_TOP = 231.3;
 
 function delta(to: Vec2, from: Vec2): Vec2 { return { x: to.x - from.x, z: to.z - from.z }; }
 function dot(a: Vec2, b: Vec2): number { return a.x * b.x + a.z * b.z; }
@@ -268,11 +272,13 @@ export class StandingCounters {
     // ring posts, as in every bundled arena. An edited arena that changes the post collision misses.
     const posts = this.options.geometry.ringside?.posts;
     if (posts?.length !== 4 || posts.some(post => post.collision !== "post")) return false;
+    // VPG design: WHIP-PERCH-POLISH-SPEC WP-D8. Only the torso joints are held to the ropes and posts (limbs
+    // may reach over the ropes and onto the turnbuckle), and the post only below the B2 post top.
+    const tolerance = receiver ? 4 : 0;
     for (const frame of clip.frames) {
-      const joints = frame.map(joint => worldPoint(joint, root, yaw));
-      if (!this.clearPosts(joints)) return false;
-      const tolerance = receiver ? 4 : 0;
-      if (joints.some(joint => this.ropes.some(wall => joint.y <= wall.yMax && signedDistance(joint, wall) < -tolerance))) {
+      const torso = PERCH_TORSO_JOINTS.map(index => worldPoint(frame[index], root, yaw));
+      if (!this.clearPosts(torso.filter(joint => joint.y < PERCH_POST_TOP))) return false;
+      if (torso.some(joint => this.ropes.some(wall => joint.y <= wall.yMax && signedDistance(joint, wall) < -tolerance))) {
         return false;
       }
     }

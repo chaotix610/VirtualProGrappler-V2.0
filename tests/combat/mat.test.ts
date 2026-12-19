@@ -1805,14 +1805,21 @@ describe("CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC runtime data", () => {
   });
 
   // VPG design: GROUND-MOVES-REMAINING-SPEC GM-D3 adds Ultimate Punching (15879 -> 15881): 23 -> 24.
-  it("CS-D1 keeps the 24 fitted continuation parents apart from the same-take parents", async () => {
+  // VPG design: WHIP-PERCH-POLISH-SPEC WP-D4 adds the whip holds 3133, 3363, 3483 and the Choke Lift's 3203: 24 -> 28.
+  it("CS-D1 keeps the 28 fitted continuation parents apart from the same-take parents", async () => {
     const { fittedContinuationParents, sameTakeContinuationParents } = await import("../../src/data/combat/pairedHandoffs");
     let count = 0;
     for (const [file, parents] of fittedContinuationParents) for (const parent of parents.keys()) {
       count++;
       expect(sameTakeContinuationParents.get(file)?.has(parent) ?? false, `${parent}->${file}`).toBe(false);
     }
-    expect(count).toBe(24);
+    expect(count).toBe(28);
     expect(fittedContinuationParents.get(15881)).toEqual(new Map([[15879, null]]));
+    expect(fittedContinuationParents.get(14840)).toEqual(new Map([[14838, null]]));
+    expect(fittedContinuationParents.get(14855)).toEqual(new Map([[14853, null]]));
+    expect(fittedContinuationParents.get(14999)).toEqual(new Map([[14997, null]]));
+    expect(fittedContinuationParents.get(13807)).toEqual(new Map([
+      [13805, null], [14869, { translation: { x: 13, y: 0, z: 29 }, yaw: 172.7 }],
+    ]));
   });
 });
