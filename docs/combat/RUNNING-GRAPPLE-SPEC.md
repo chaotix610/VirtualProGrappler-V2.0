@@ -1,6 +1,6 @@
 # Running grapples (slots 104/105, source labels 160/161)
 
-**Status: awaiting approval (`RG-D1..RG-D11`, drafted 2026-12-19 on `edded9b8`).**
+**Status: integrated (`RG-D1..RG-D11` approved with the widened `50 cm` `RG-D4` snap bound and merged 2026-12-19, `cc808a5e` / `9811e74f`, Orca Run `run_61dad3957048`).**
 The [evidence packet](../animations/running-grapple-packet.md) contains the
 source selectors, clip identities, the attempt measurements, the Blender-verified
 receiver placements, seams, ring fit, the engine probe and the M10-08 replay

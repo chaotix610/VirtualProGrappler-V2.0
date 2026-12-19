@@ -1,15 +1,40 @@
 # Project handoff
 
-## Start here: current state (2026-12-18)
+## Start here: current state (2026-12-19)
 
-- **Branch.** Item-3 Batch-5 combat integration is merged and verified on `main`
-  (latest code merge `fd60bb1f`, docs checkpoint
-  [§54](combat/IMPLEMENTATION-DECISIONS.md#54-item-3-batch-5-combat-slices-integrated-stage-b-153-rope-roll-out-ra-d8-whip-catches-9192--chained-handoffs--perch-grabs-136137-ct-d1d9-and-cpu-ai-opt-in-for-batch-34-moves-cpu-d1d8--2026-12-18)).
-- **Gate.** **1,809/1,809 Vitest in 86 files** (including 110 deterministic
+- **Branch.** Remaining Catalog Ground Moves (`GM-D1..GM-D10`) and Running
+  Grapple Moves (`RG-D1..RG-D11`, 50 cm `RG-D4` snap bound) are merged and
+  verified on `main` (merges `f4257da3` and `9811e74f`, docs checkpoint
+  [§55](combat/IMPLEMENTATION-DECISIONS.md#55-remaining-catalog-ground-moves-gm-d1gm-d10-and-running-grapple-moves-rg-d1rg-d11-50-cm-rg-d4-bound-integrated--2026-12-19)).
+- **Gate.** **1,899/1,899 Vitest in 90 files** (including 110 deterministic
   M10-08 replays at SHA-256 `4fe3acbc...` and 529 directed Singles certificates
-  at SHA-256 `b644dc5e...`), **24/24** production and **87/87** development
-  combat Chromium/WebGL. Tracked `dist/` is untouched (see the Git note in
-  [validation](#validation-and-session-notes)).
+  with 4,186 ground openers at SHA-256 `7c3a875f...`), **24/24** production and
+  **94/94** development combat Chromium/WebGL. Tracked `dist/` is untouched
+  (see the Git note in [validation](#validation-and-session-notes)).
+- **Integrated on 2026-12-19 (decision log §55, Orca Run `run_61dad3957048`):**
+  - **Remaining Catalog Ground Moves (`GM-D1..GM-D10`):** wrote all `71`
+    remaining ground receiver placements (`60` `likely` / `11` `hypothesis`,
+    zero `raw`; promoting Singles Armbar 01 part 2 `15740` and Release German
+    Suplex `16501` at `1.50 m` while keeping Eye Gouge part 2 `15902`
+    `hypothesis` under strict O1), added Ultimate Punching (`15879 → 15881`)
+    `-146.6°` turn-undo edge (`fittedContinuationParents` `23 → 24`), appended
+    `11` missing `continuationParents` (`273 → 284`) unlocking `33/36` custom
+    Character Creator ground moves on-demand (`+0` startup preload), added
+    `16500` to `ACTOR_LYING_FILES`, and generalized `groundMoveFits` to gate
+    Special-slot openers (`155–158`) with base-slot fallback near ropes/walls
+    (`529` certs `4,140 → 4,186`, Benoit `6 → 8`).
+  - **Running Grapple Moves (`RG-D1..RG-D11`, 50 cm `RG-D4` snap bound):**
+    wrote all `40` running-grapple receiver placements (`7` `likely` / `33`
+    `hypothesis`, zero `raw`; `11904` unmapped; Two-Handed Facebuster gated on
+    code `13`), implemented human-only voluntary running `A` down 2 updates
+    (`3 → 80 → 85/86` with `"running"` `EngagementKind`, `160/161` unallocated)
+    for front (`104`) and rear (`105`) running grapples with Strategy A
+    on-demand 3-clip staging (`+0` startup: `537` Match Dev / `914` Singles),
+    master start-clip motion & timing, swept contact + CT-D2 preflight with the
+    approved `50 cm` horizontal snap bound (connecting Swinging Neck Breaker at
+    `62–65 cm` body contact), `M + 2` execution carrying `M`'s damage/Spirit
+    once at completion, `107` front block → `108/109` counter (rear bypass),
+    and shared ring/floor paired boundary.
 - **Integrated on 2026-12-17 / 2026-12-18 (decision log §54, Orca Run `run_26245489d350`):**
   - **Stage B `153` Rope Roll-Out (`RA-D8`, `12141/12142` → floor; `RA-D13` deferred):**
     added `unnamed-12141` / `unnamed-12142` catalog, file-map, `recoveryFallbacks`,
@@ -37,7 +62,7 @@
     roll-away deferred), re-baselining M10-08 at 55/55 pair determinism and 0 gaps.
 - **Engine map.** [state-diagram.html](combat/state-diagram.html), rebuilt
   with `docs/combat/state-diagram/run_all.sh` (**214 states, 102 implemented,
-  804 edges, 32 pairs**).
+  805 edges, 32 pairs**).
 - **Interactive HFSM Editor (dev-only).** [HFSM-EDITOR.md](combat/HFSM-EDITOR.md):
   structured JSON HFSM model (`data/hfsm/wrestler-core.hfsm.json`), validator,
   deterministic runtime + `StateRegistry` bridge (`src/game/hfsm/`), dev Vite
@@ -476,13 +501,13 @@ TypeScript integration. Use an assigned Blender-enabled model for the remaining
 animation evidence.
 
 1. **Keep the combined Wave 4 + Wave 5 gate green.** Maintain the current
-   counts in [validation](#validation-and-session-notes) (**1,809** Vitest
-   tests across 86 files including 110 full 3,600-update M10-08 replays and
-   529 directed roster certificates, **24/24** production Chromium cases, and
-   **87/87** development combat Chromium cases). Preserve strict
-   missing-placement checks, zero forbidden `src/game/combat/` imports, zero
-   `grappleResources.ts` production callers, zero `legacy/aki_man_2x.glb`
-   runtime refs, and the lazy production entry graph.
+   counts in [validation](#validation-and-session-notes) (**1,899** Vitest
+   tests across 90 files including 110 full 3,600-update M10-08 replays and
+   529 directed roster certificates with 4,186 ground openers, **24/24**
+   production Chromium cases, and **94/94** development combat Chromium cases).
+   Preserve strict missing-placement checks, zero forbidden `src/game/combat/`
+   imports, zero `grappleResources.ts` production callers, zero
+   `legacy/aki_man_2x.glb` runtime refs, and the lazy production entry graph.
 2. **Championship / Survival Modes, Full S5 & Multi-Man Rules.**
    Specify and build Championship quest progression, Survival gauntlet, live
    unlockables (such as unlocking hidden `arena:budokan`), and multi-man/tag/
@@ -834,6 +859,12 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**Remaining Catalog Ground Moves (`GM-D1..GM-D10`) and Running Grapple Moves (`RG-D1..RG-D11`, 50 cm `RG-D4` bound) under Orca Run `run_61dad3957048`, on `main`, 2026-12-19.**
+- **Phase A audit & headless Blender 5.0.1 packets:** Codex `gpt-6.2-sol` baseline gate & contract audit (`56f6bdaa`, merged `62f761af`, [RUNNING-GRAPPLE-GROUND-CONTRACT-AUDIT.md](combat/RUNNING-GRAPPLE-GROUND-CONTRACT-AUDIT.md)); Claude `Opus 5.5` running-grapple Blender packet & spec (`50fc746a`, merged `4bbf6569`, [running-grapple-packet.md](animations/running-grapple-packet.md), [RUNNING-GRAPPLE-SPEC.md](combat/RUNNING-GRAPPLE-SPEC.md)); Claude `Opus 5.5` remaining-ground-moves Blender packet & spec (`ce0dab1e`, merged `9ef7eed3`, [ground-moves-remaining-packet.md](animations/ground-moves-remaining-packet.md), [GROUND-MOVES-REMAINING-SPEC.md](combat/GROUND-MOVES-REMAINING-SPEC.md)).
+- **Phase B1 — Remaining Catalog Ground Moves (`GM-D1..GM-D10`):** Claude `Opus 5.5` commit `aaf339d6` (merged `f4257da3`). Worker + coordinator gate: typecheck `0` errors, **1,850/1,850 Vitest in 89 files** (`529` Singles certificates `4,140 → 4,186` ground openers, Benoit `6 → 8`, SHA-256 `7c3a875f5d99e49a38332c1e6497dbb692b3331855996615c28aff3ce4037c4e`; `110` M10-08 replays **55/55 pair deterministic**, byte-identical `4fe3acbc...`; `+0` startup preload), static audit & temp Vite build clean (`0` dev-tool chunks, `dist/` untouched), **89/89** dev combat Chromium (`0` retries).
+- **Phase B2 — Running Grapple Moves (`RG-D1..RG-D11`, 50 cm `RG-D4` snap bound):** Codex `gpt-6.2-sol` commit `cc808a5e` (merged `9811e74f`). Worker + coordinator gate: typecheck `0` errors, **1,899/1,899 Vitest in 90 files** (`529` Singles certificates unchanged at `4,186` / `7c3a875f...`; `110` M10-08 replays **55/55 pair deterministic**, byte-identical `4fe3acbc...`; `+0` startup preload: `537` Match Dev / `914` Singles union), static audit & temp Vite build clean (`293` JS chunks, `0` dev-tool chunks, `dist/` untouched), **94/94** dev combat Chromium & **24/24** production Chromium (`0` retries). Coordinator verified `typecheck` (0 errors) + `98/98` focused Vitest on merged `main`.
+- **State map:** rebuilt (`docs/combat/state-diagram/run_all.sh`): **214 states (102 implemented), 805 edges, 32 pairs**.
 
 **Item-3 Batch-5 combat integration (Tasks C1–C3 under Orca Run `run_26245489d350`, on `main`), 2026-12-17 / 2026-12-18.**
 - **Phase A audit, Blender packet & CPU probe:** Codex `gpt-6.2-sol` baseline gate & audit (`c9046aa7` → `112339a7`, [ITEM3-BATCH5-CONTRACT-AUDIT.md](combat/ITEM3-BATCH5-CONTRACT-AUDIT.md), 79/79 merged dev combat Chromium after `9cdeb604` key sync); Gemini `4 Neon` CPU Batch 3/4 opt-in probe & spec (`f3849f92` → `9789f617`, [CPU-BATCH34-OPTIN-SPEC.md](combat/CPU-BATCH34-OPTIN-SPEC.md)); Claude `Opus 5.5` + Codex `gpt-6.2-sol` headless Blender 5.0.1 packet & spec (`a64c19c2` → `f523bc2c`, [chained-counters-tb-packet.md](animations/chained-counters-tb-packet.md), [CHAINED-COUNTERS-TB-SPEC.md](combat/CHAINED-COUNTERS-TB-SPEC.md)).

@@ -1,6 +1,6 @@
 # Remaining ground moves: placements, hand-offs and Character Creator parity (`GM-D1..GM-D10`)
 
-**Status: awaiting approval (Phase A3, docs only).** Evidence:
+**Status: integrated (`GM-D1..GM-D10` approved and merged 2026-12-19, `aaf339d6` / `f4257da3`, Orca Run `run_61dad3957048`).** Evidence:
 [remaining-ground-moves packet](../animations/ground-moves-remaining-packet.md). It was produced with headless Blender
 5.0.1 and four read-only Vitest probes (engine and CPU, each before and after the contract applied in memory). It
 includes `analysis.json` and five PNG contact sheets, and is reproducible with
