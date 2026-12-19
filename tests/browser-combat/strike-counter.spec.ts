@@ -2800,7 +2800,7 @@ for (const route of ["Swinging Neck Breaker", "Face Crusher 01", "miss", "block"
   });
 }
 
-async function seedWhipCatch(page: Page, route: "normal" | "strong" | "miss" | "special") {
+async function seedWhipCatch(page: Page, route: "normal" | "strong" | "miss" | "special" | "sleeper") {
   const actorIndex = route === "strong" ? 1 : 0;
   await reset(page);
   await control(page, actorIndex);
@@ -2826,7 +2826,7 @@ async function seedWhipCatch(page: Page, route: "normal" | "strong" | "miss" | "
     Object.assign(t, { speed: 1 });
     Object.assign(t.position, { x: 0, y: 90, z: 0 });
     if (special) strikePreview.spirit.startSpecial(actor, true);
-    strikePreview.motion.prepareWhippedRun(target, actor, match, null, route === "strong");
+    strikePreview.motion.prepareWhippedRun(target, actor, match, null, route === "strong" || route === "sleeper");
     match.setState(target, 3);
     t.rebasePelvis(special ? { x: 115, z: 93 } : route === "miss" ? { x: 90, z: 106 } : { x: 0, z: 120 });
     if (route === "miss") t.run.whipAMark = true;
@@ -2876,6 +2876,38 @@ test("real A catches normal and strong whip returns, and a miss preserves the ru
   checkRuntime();
 });
 
+// VPG design: WHIP-PERCH-POLISH-SPEC WP-D2–WP-D4. Austin's own 90/91 Sleeper Hold hands off to its allocated loop 301.
+test("real A catches a strong whip return into Sleeper Hold, holds 72/73 and releases", async ({ page }, info) => {
+  const checkRuntime = await loadPreview(page);
+  const { actor, target } = await seedWhipCatch(page, "sleeper");
+  await tap(page, "KeyK");
+  expect(await combatPose(page, 0)).toMatchObject({ state: 80, file: 14848 });
+  await stepUntil(page, actor, 91, 20);
+  await assertPair(page, [91, 92], [14853, 14854], 0);
+  expect(await combatPose(page, 0)).toMatchObject({ slot: 91, owner: 0, location: 1, effects: 0 });
+  await page.screenshot({ path: info.outputPath("sleeper-whip-catch-entry.png") });
+  await stepUntil(page, actor, 72, 24);
+  await assertPair(page, [72, 73], [14855, 14856]);
+  const hold = () => previewElement(page).evaluate(element => {
+    const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [austin, rock] = match.wrestlers;
+    return { phase: strikePreview.mat.submissionSnapshot(austin)?.phase ?? null, pending: strikePreview.mat.pending(austin),
+      engaged: austin.engagement !== null && austin.engagement === rock.engagement, effects: strikePreview.pairedEffects };
+  });
+  expect(await hold()).toEqual({ phase: "hold", pending: null, engaged: true, effects: 1 });
+  await page.screenshot({ path: info.outputPath("sleeper-whip-catch-hold.png") });
+  await combatUpdates(page, 10);
+  await assertPair(page, [72, 73], [14855, 14856]);
+  // The full-health receiver's escape timer runs out; the hold releases through the generic 48/49 clips.
+  await stepUntil(page, actor, 48, 60);
+  await expect(state(target)).toHaveText("49");
+  expect(await combatPose(page, 0)).toMatchObject({ file: 12519, effects: 1 });
+  await stepUntil(page, actor, 1, 12);
+  expect((await hold()).engaged).toBe(false);
+  await finishGroundStrike(page);
+  checkRuntime();
+});
+
 test("fresh real direction in Special catches a glancing whip return and links to slot 70", async ({ page }, info) => {
   const checkRuntime = await loadPreview(page);
   const { actor } = await seedWhipCatch(page, "special");
@@ -2890,7 +2922,8 @@ test("fresh real direction in Special catches a glancing whip return and links t
   checkRuntime();
 });
 
-test("real standing A throws an inward stable perch at two headings and misses protected and withheld targets", async ({ page }, info) => {
+// VPG design: WHIP-PERCH-POLISH-SPEC WP-D8. Austin's outward 142 Super Back Drop now passes the torso-only arc.
+test("real standing A throws an inward stable perch at two headings, lands an outward Super Back Drop and misses a protected target", async ({ page }, info) => {
   const checkRuntime = await loadPreview(page);
   for (const [corner, kind] of [[0, "inward"], [2, "inward"], [0, "outward"], [0, "protected"]] as const) {
     await reset(page);
@@ -2918,25 +2951,38 @@ test("real standing A throws an inward stable perch at two headings and misses p
     await combatUpdates(page, 12);
     await tap(page, "KeyK");
     const actor = players(page).nth(0);
-    if (kind !== "inward") {
+    if (kind === "protected") {
       await stepUntil(page, actor, 48, 32);
       expect(await combatPose(page, 1)).toMatchObject({ state: 10, location: 2048, effects: 0 });
       continue;
     }
+    const name = kind === "inward" ? "throw" : "super-back-drop";
     let lastY = (await combatPose(page, 1)).pelvisY;
     for (let i = 0; i < 30 && (await combatPose(page, 0)).state !== 136; i++) {
       lastY = (await combatPose(page, 1)).pelvisY;
       await step(page);
     }
-    await assertPair(page, [136, 137], [15720, 15721], 0);
+    await assertPair(page, [136, 137], kind === "inward" ? [15720, 15721] : [15724, 15725], 0);
+    expect(await combatPose(page, 0)).toMatchObject({ slot: kind === "inward" ? 141 : 142, owner: 0, effects: 0 });
     const entry = await combatPose(page, 1);
     expect(Math.abs(entry.pelvisY - lastY)).toBeLessThan(1);
-    await page.screenshot({ path: info.outputPath(`perch-throw-c${corner}-entry.png`) });
+    await page.screenshot({ path: info.outputPath(`perch-${name}-c${corner}-entry.png`) });
     await combatUpdates(page, 17);
-    await page.screenshot({ path: info.outputPath(`perch-throw-c${corner}-arc.png`) });
-    await stepUntil(page, actor, 48, 45);
+    await page.screenshot({ path: info.outputPath(`perch-${name}-c${corner}-arc.png`) });
+    if (kind === "inward") {
+      await stepUntil(page, actor, 48, 45);
+      expect(await combatPose(page, 1)).toMatchObject({ state: 49, location: 1, endCode: 28, effects: 1 });
+      await page.screenshot({ path: info.outputPath(`perch-${name}-c${corner}-landing.png`) });
+      continue;
+    }
+    // Both wrestlers finish lying (actor code 20, receiver code 28) inside the ring, then the attacker rises.
+    await stepUntil(page, actor, 49, 110);
+    expect(await combatPose(page, 0)).toMatchObject({ location: 1, endCode: 20, effects: 1 });
     expect(await combatPose(page, 1)).toMatchObject({ state: 49, location: 1, endCode: 28, effects: 1 });
-    await page.screenshot({ path: info.outputPath(`perch-throw-c${corner}-landing.png`) });
+    await page.screenshot({ path: info.outputPath(`perch-${name}-c${corner}-landing.png`) });
+    await stepUntil(page, actor, 79, 20);
+    await stepUntil(page, actor, 1, 120);
+    expect((await combatPose(page, 0)).effects).toBe(1);
   }
   await finishGroundStrike(page);
   checkRuntime();

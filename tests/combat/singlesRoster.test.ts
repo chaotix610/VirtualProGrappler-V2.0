@@ -8,6 +8,7 @@
 import { readFile } from "node:fs/promises";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import counterEvidence from "../../docs/animations/chained-counters-tb-packet/analysis.json";
+import whipPerchEvidence from "../../docs/animations/whip-perch-polish-packet/analysis.json";
 import { clipDefinition, clipGap } from "@/data/combat/animations";
 import { combatCatalog } from "@/data/combat/catalog";
 import { CombatModelResources } from "@/data/combat/hitRadii";
@@ -253,17 +254,28 @@ describe("singles roster resources and CPU certificates", () => {
     expect(backGrappleOwners).toBe(20);
   });
 
-  it("certifies the staged CT-D9 candidates and all 28 catalog placements including withheld moves", () => {
+  // VPG design: WHIP-PERCH-POLISH-SPEC WP-D1, WP-D4, WP-D8 and WP-D9. The packet's 20 rows supersede 15 of the 28
+  // CT rows (11 likely, 4 hypothesis) and add the five continuation receivers; the other 13 CT rows are unchanged.
+  it("certifies the staged CT-D9 candidates, the 28 CT and 20 WP catalog placements including withheld moves", () => {
     const rows = counterEvidence.proposed_data["data/animations/animations.json"].set_placement;
+    const polished = whipPerchEvidence.proposed_data["data/animations/animations.json"].set_placement;
     expect(rows).toHaveLength(28);
-    for (const row of rows) {
+    expect(polished).toHaveLength(20);
+    const superseding = new Map(polished.map(row => [row.file, row]));
+    expect(rows.filter(row => superseding.has(row.file))).toHaveLength(15);
+    for (const row of [...rows.filter(row => !superseding.has(row.file)), ...polished]) {
       const definition = clipDefinition(row.file), master = combatCatalog.masters.get(row.master)!;
       const [x, y, z] = row.placement.translation_m.map(metres => metres * 100);
       expect(master).toMatchObject({ actorFile: row.actor_file, receiverFile: row.file, record: row.record });
-      expect(definition).toMatchObject({ id: row.catalog_id, path: row.path,
-        placement: { status: "hypothesis", translation: { x: expect.closeTo(x), y: expect.closeTo(y), z: expect.closeTo(z) },
-          yaw: row.placement.yaw_degrees } });
+      expect(definition, String(row.file)).toMatchObject({ id: row.catalog_id, path: row.path,
+        placement: { status: superseding.has(row.file) ? row.placement.status : "hypothesis",
+          translation: { x: expect.closeTo(x), y: expect.closeTo(y), z: expect.closeTo(z) }, yaw: row.placement.yaw_degrees } });
     }
+    expect(polished.filter(row => row.placement.status === "likely").map(row => row.master).sort((a, b) => a - b))
+      .toEqual([3132, 3133, 3152, 3202, 3222, 3302, 3342, 3352, 3362, 3363, 3432, 3482, 3483, 4250]);
+    // WP-D4: the Choke Lift's shared hold receiver keeps its ground-grapple row; the whip edge carries an override.
+    expect(clipDefinition(13808).placement).toEqual({ translation: { x: 0, y: 0, z: 18 }, yaw: 178.5, status: "likely" });
+    expect(clipDefinition(15723).placement?.status).toBe("hypothesis");
     for (const id of IDS) {
       const moveset = singlesRosterRecord(id).moveset;
       const startup = strikeClipFiles([moveset], combatCatalog);
