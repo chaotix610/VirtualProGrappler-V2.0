@@ -1,0 +1,7181 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-19T01:36:44.658Z",
+    "rosterCount": 23,
+    "all23Rigid": true,
+    "all23Have19BonesAndCatalogHierarchy": true,
+    "all23MatchWrestlerRestPose": true,
+    "all23Have119Animations": true,
+    "byteLengthRange": {
+      "min": 4115648,
+      "max": 6492536,
+      "total": 140290604
+    },
+    "vertexCountRange": {
+      "min": 656,
+      "max": 747
+    },
+    "triangleCountRange": {
+      "min": 672,
+      "max": 826
+    },
+    "uniquePositionGlobalRange": {
+      "min": 346,
+      "max": 434
+    },
+    "flatTrianglePctRange": {
+      "min": 0.24,
+      "max": 0.3
+    },
+    "cornersMatchingFaceNormalPctRange": {
+      "min": 0.25,
+      "max": 0.76
+    },
+    "indexedVerticesReusePctRange": {
+      "min": 70.27,
+      "max": 86.77
+    },
+    "metallicFactorsAcrossRoster": [
+      0,
+      1
+    ],
+    "roughnessFactorsAcrossRoster": [
+      1
+    ],
+    "doubleSidedAcrossRoster": [
+      true,
+      false
+    ],
+    "alphaModesAcrossRoster": [
+      "MASK"
+    ],
+    "pelvisHitRadiusRangeCm": {
+      "min": {
+        "id": "chyna",
+        "cm": 32.49999
+      },
+      "max": {
+        "id": "cactus_jack",
+        "cm": 66.299982
+      }
+    }
+  },
+  "jointOrder": [
+    "pelvis",
+    "lower-abdomen",
+    "upper-body",
+    "neck",
+    "head",
+    "left-lower-leg",
+    "left-upper-leg",
+    "left-foot",
+    "left-hand",
+    "left-fingers",
+    "left-forearm",
+    "left-upper-arm",
+    "right-lower-leg",
+    "right-upper-leg",
+    "right-foot",
+    "right-forearm",
+    "right-hand",
+    "right-fingers",
+    "right-upper-arm"
+  ],
+  "modelBoneOrder": [
+    "Pelvis",
+    "LowerAbdomen",
+    "UpperBody",
+    "Neck",
+    "Head",
+    "LeftLowerLeg",
+    "LeftUpperLeg",
+    "LeftFoot",
+    "LeftHand",
+    "LeftFingers",
+    "LeftForearm",
+    "LeftUpperArm",
+    "RightLowerLeg",
+    "RightUpperLeg",
+    "RightFoot",
+    "RightForearm",
+    "RightHand",
+    "RightFingers",
+    "RightUpperArm"
+  ],
+  "rosterModels": [
+    {
+      "id": "aki_man",
+      "path": "assets/characters/models/aki_man.glb",
+      "byteLength": 4115648,
+      "jsonChunkBytes": 1432148,
+      "binChunkBytes": 2683472,
+      "sha256": "0fde1ffb1e0acbfac21e2148cd98c69d9b264a1539d5dce7f6d1953452919dab",
+      "asset": {
+        "generator": "VPG character rebuild on the Steve Austin rig (tools/rebuild-character-on-austin-rig.mjs)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 21,
+        "indexedPrimitives": 21,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 656,
+        "triangleCount": 672,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 346,
+        "uniquePositionSumWithinPrimitives": 446,
+        "vertexToUniqueGlobalRatio": 1.896,
+        "indexedVerticesReusedByMultipleTris": 461,
+        "indexedVerticesReusePct": 70.27,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "20/21",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 670,
+          "flatTrianglePct": 0.3,
+          "cornersMatchingFaceNormalPct": 0.5,
+          "globalCoincidentPosClusters": 183,
+          "globalCoincidentIdenticalNormals": 85,
+          "globalCoincidentDivergentNormals": 98,
+          "withinPrimCoincidentPosClusters": 129,
+          "withinPrimIdenticalNormals": 129,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 76,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 170.82
+        },
+        "uvs": {
+          "presentOnAllPrimitives": false,
+          "finite": true,
+          "minU": 0.00104,
+          "maxU": 0.97705,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 21,
+        "metallicFactors": [
+          0,
+          1
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true,
+          false
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 20,
+        "imageCount": 20,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "1024x256",
+          "1024x512",
+          "2048x256",
+          "256x512",
+          "512x512"
+        ],
+        "totalEmbeddedImageBytes": 607396,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2036712
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "akiman",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 656,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.965070986,
+          "maxY": 0.987004433,
+          "height": 1.952075419,
+          "xSpan": 0.701869605,
+          "zSpan": 0.394801773
+        },
+        "normalizedHitRadiiCm": [
+          41.600005,
+          25.500003,
+          28.749998,
+          5,
+          18.750003,
+          22.000004,
+          25.000002,
+          29.000003,
+          11.000002,
+          10.000002,
+          21.000004,
+          20.000003,
+          22.000004,
+          25.000002,
+          21.750002,
+          21.000004,
+          11.000002,
+          10.000002,
+          20.000003
+        ],
+        "rawHitRadiiCm": [
+          45.62153,
+          27.96512,
+          31.529296,
+          5.483356,
+          20.56259,
+          24.126772,
+          27.416783,
+          31.80347,
+          12.063386,
+          10.966715,
+          23.030101,
+          21.933429,
+          24.126772,
+          27.416783,
+          23.852602,
+          23.030101,
+          12.063386,
+          10.966715,
+          21.933429
+        ]
+      }
+    },
+    {
+      "id": "al_snow",
+      "path": "assets/characters/models/al_snow.glb",
+      "byteLength": 6305380,
+      "jsonChunkBytes": 2622524,
+      "binChunkBytes": 3682828,
+      "sha256": "1f350c57ef2ea9537e8fe25e2b1e81416ca081274e8eafd665e7c563b884c597",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 698,
+        "triangleCount": 790,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 408,
+        "uniquePositionSumWithinPrimitives": 535,
+        "vertexToUniqueGlobalRatio": 1.711,
+        "indexedVerticesReusedByMultipleTris": 598,
+        "indexedVerticesReusePct": 85.67,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 788,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.59,
+          "globalCoincidentPosClusters": 208,
+          "globalCoincidentIdenticalNormals": 189,
+          "globalCoincidentDivergentNormals": 19,
+          "withinPrimCoincidentPosClusters": 129,
+          "withinPrimIdenticalNormals": 129,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 129,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 16.74
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 941038,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "alsnow",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 698,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.723802803,
+          "zSpan": 0.394801625
+        },
+        "normalizedHitRadiiCm": [
+          41.599986,
+          25.499993,
+          28.749991,
+          4.999998,
+          18.749994,
+          21.999992,
+          23.999995,
+          28.999993,
+          11.999997,
+          9.999998,
+          19.499996,
+          19.999994,
+          21.999992,
+          23.999995,
+          21.749995,
+          19.499996,
+          11.999997,
+          9.999998,
+          19.999994
+        ],
+        "rawHitRadiiCm": [
+          45.621509,
+          27.965109,
+          31.529289,
+          5.483355,
+          20.56258,
+          24.126759,
+          26.320104,
+          31.803459,
+          13.160052,
+          10.96671,
+          21.385085,
+          21.933419,
+          24.126759,
+          26.320104,
+          23.852594,
+          21.385085,
+          13.160052,
+          10.96671,
+          21.933419
+        ]
+      }
+    },
+    {
+      "id": "albert",
+      "path": "assets/characters/models/albert.glb",
+      "byteLength": 5959188,
+      "jsonChunkBytes": 2621104,
+      "binChunkBytes": 3338056,
+      "sha256": "da925fed89f7133a73c72dd549e4b5953ad309bab13ced607d3b1d74735dab06",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 699,
+        "triangleCount": 794,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 420,
+        "uniquePositionSumWithinPrimitives": 537,
+        "vertexToUniqueGlobalRatio": 1.664,
+        "indexedVerticesReusedByMultipleTris": 604,
+        "indexedVerticesReusePct": 86.41,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 792,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.5,
+          "globalCoincidentPosClusters": 206,
+          "globalCoincidentIdenticalNormals": 190,
+          "globalCoincidentDivergentNormals": 16,
+          "withinPrimCoincidentPosClusters": 128,
+          "withinPrimIdenticalNormals": 128,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 128,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 16.34
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 596194,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "albert",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 699,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.745736239,
+          "zSpan": 0.405768228
+        },
+        "normalizedHitRadiiCm": [
+          46.799985,
+          26.999991,
+          28.749991,
+          4.999998,
+          17.999996,
+          22.999993,
+          23.999995,
+          28.999993,
+          11.999997,
+          9.999998,
+          20.999994,
+          21.999994,
+          22.999993,
+          23.999995,
+          21.749995,
+          20.999994,
+          11.999997,
+          9.999998,
+          21.999994
+        ],
+        "rawHitRadiiCm": [
+          51.324199,
+          29.610114,
+          31.529289,
+          5.483355,
+          19.740078,
+          25.223431,
+          26.320104,
+          31.803459,
+          13.160052,
+          10.96671,
+          23.03009,
+          24.126761,
+          25.223431,
+          26.320104,
+          23.852594,
+          23.03009,
+          13.160052,
+          10.96671,
+          24.126761
+        ]
+      }
+    },
+    {
+      "id": "andre_the_giant",
+      "path": "assets/characters/models/andre_the_giant.glb",
+      "byteLength": 6167292,
+      "jsonChunkBytes": 2621956,
+      "binChunkBytes": 3545308,
+      "sha256": "ad61ea5ad9d98effeb923f398b53de62ba2e3c4106c1218196ebd4ccf7e9f763",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 701,
+        "triangleCount": 798,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 412,
+        "uniquePositionSumWithinPrimitives": 539,
+        "vertexToUniqueGlobalRatio": 1.701,
+        "indexedVerticesReusedByMultipleTris": 603,
+        "indexedVerticesReusePct": 86.02,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 796,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.5,
+          "globalCoincidentPosClusters": 208,
+          "globalCoincidentIdenticalNormals": 191,
+          "globalCoincidentDivergentNormals": 17,
+          "withinPrimCoincidentPosClusters": 128,
+          "withinPrimIdenticalNormals": 128,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 128,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 15.76
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 803325,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "andrethegiant",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 701,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.723802803,
+          "zSpan": 0.44963509
+        },
+        "normalizedHitRadiiCm": [
+          50.699986,
+          28.499992,
+          29.999991,
+          4.999998,
+          17.999996,
+          22.999993,
+          28.999991,
+          28.999993,
+          13.999997,
+          9.999998,
+          22.499994,
+          21.999994,
+          22.999993,
+          28.999991,
+          21.749995,
+          22.499994,
+          13.999997,
+          9.999998,
+          21.999994
+        ],
+        "rawHitRadiiCm": [
+          55.601217,
+          31.255122,
+          32.900128,
+          5.483355,
+          19.740078,
+          25.223431,
+          31.803457,
+          31.803459,
+          15.353394,
+          10.96671,
+          24.675097,
+          24.126761,
+          25.223431,
+          31.803457,
+          23.852594,
+          24.675097,
+          15.353394,
+          10.96671,
+          24.126761
+        ]
+      }
+    },
+    {
+      "id": "big_boss_man",
+      "path": "assets/characters/models/big_boss_man.glb",
+      "byteLength": 6069376,
+      "jsonChunkBytes": 2621692,
+      "binChunkBytes": 3447656,
+      "sha256": "0671e470826af8b51133718e57bc13ab1fd535ec54c62c68b0300ce9864c9ad2",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 733,
+        "triangleCount": 826,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 426,
+        "uniquePositionSumWithinPrimitives": 555,
+        "vertexToUniqueGlobalRatio": 1.721,
+        "indexedVerticesReusedByMultipleTris": 633,
+        "indexedVerticesReusePct": 86.36,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 824,
+          "flatTrianglePct": 0.24,
+          "cornersMatchingFaceNormalPct": 0.4,
+          "globalCoincidentPosClusters": 222,
+          "globalCoincidentIdenticalNormals": 182,
+          "globalCoincidentDivergentNormals": 40,
+          "withinPrimCoincidentPosClusters": 140,
+          "withinPrimIdenticalNormals": 140,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 140,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 35.25
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 703831,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "bigbossman",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 733,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.745736239,
+          "zSpan": 0.416734926
+        },
+        "normalizedHitRadiiCm": [
+          46.799985,
+          28.499992,
+          28.749991,
+          4.999998,
+          17.249995,
+          24.999991,
+          23.999995,
+          28.999993,
+          11.999997,
+          9.999998,
+          20.999994,
+          21.999994,
+          24.999991,
+          23.999995,
+          21.749995,
+          20.999994,
+          11.999997,
+          9.999998,
+          21.999994
+        ],
+        "rawHitRadiiCm": [
+          51.324199,
+          31.255122,
+          31.529289,
+          5.483355,
+          18.917574,
+          27.416772,
+          26.320105,
+          31.803459,
+          13.160052,
+          10.96671,
+          23.03009,
+          24.126761,
+          27.416772,
+          26.320105,
+          23.852594,
+          23.03009,
+          13.160052,
+          10.96671,
+          24.126761
+        ]
+      }
+    },
+    {
+      "id": "bradshaw",
+      "path": "assets/characters/models/bradshaw.glb",
+      "byteLength": 6191148,
+      "jsonChunkBytes": 2622008,
+      "binChunkBytes": 3569112,
+      "sha256": "99795a4bc2429cc9245454be7ff1603fdb5cce00958f5047ea5b0f8261c38519",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 705,
+        "triangleCount": 802,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 424,
+        "uniquePositionSumWithinPrimitives": 543,
+        "vertexToUniqueGlobalRatio": 1.663,
+        "indexedVerticesReusedByMultipleTris": 608,
+        "indexedVerticesReusePct": 86.24,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 800,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.33,
+          "globalCoincidentPosClusters": 208,
+          "globalCoincidentIdenticalNormals": 180,
+          "globalCoincidentDivergentNormals": 28,
+          "withinPrimCoincidentPosClusters": 128,
+          "withinPrimIdenticalNormals": 128,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 128,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 35.25
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 826881,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "bradshaw",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 705,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.745736239,
+          "zSpan": 0.416734926
+        },
+        "normalizedHitRadiiCm": [
+          46.799985,
+          28.499992,
+          28.749991,
+          4.999998,
+          18.749994,
+          22.999993,
+          23.999995,
+          28.999993,
+          11.999997,
+          9.999998,
+          20.999994,
+          21.999994,
+          22.999993,
+          23.999995,
+          21.749995,
+          20.999994,
+          11.999997,
+          9.999998,
+          21.999994
+        ],
+        "rawHitRadiiCm": [
+          51.324199,
+          31.255122,
+          31.529289,
+          5.483355,
+          20.56258,
+          25.223431,
+          26.320104,
+          31.803459,
+          13.160052,
+          10.96671,
+          23.03009,
+          24.126761,
+          25.223431,
+          26.320104,
+          23.852594,
+          23.03009,
+          13.160052,
+          10.96671,
+          24.126761
+        ]
+      }
+    },
+    {
+      "id": "british_bulldog",
+      "path": "assets/characters/models/british_bulldog.glb",
+      "byteLength": 6185492,
+      "jsonChunkBytes": 2622024,
+      "binChunkBytes": 3563440,
+      "sha256": "f7c915f03518af75c93d5ebb55f0a22c676182d0315b9a2bd472cf9c0570aaea",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 698,
+        "triangleCount": 790,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 408,
+        "uniquePositionSumWithinPrimitives": 535,
+        "vertexToUniqueGlobalRatio": 1.711,
+        "indexedVerticesReusedByMultipleTris": 598,
+        "indexedVerticesReusePct": 85.67,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 788,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.68,
+          "globalCoincidentPosClusters": 208,
+          "globalCoincidentIdenticalNormals": 189,
+          "globalCoincidentDivergentNormals": 19,
+          "withinPrimCoincidentPosClusters": 129,
+          "withinPrimIdenticalNormals": 129,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 129,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 26.56
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 821661,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "britishbulldog",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 698,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.723802803,
+          "zSpan": 0.394801625
+        },
+        "normalizedHitRadiiCm": [
+          41.599986,
+          25.499993,
+          28.749991,
+          4.999998,
+          17.249995,
+          21.999992,
+          23.999995,
+          28.999993,
+          11.999997,
+          9.999998,
+          19.499996,
+          19.999994,
+          21.999992,
+          23.999995,
+          21.749995,
+          19.499996,
+          11.999997,
+          9.999998,
+          19.999994
+        ],
+        "rawHitRadiiCm": [
+          45.621509,
+          27.965109,
+          31.529289,
+          5.483355,
+          18.917574,
+          24.126759,
+          26.320104,
+          31.803459,
+          13.160052,
+          10.96671,
+          21.385085,
+          21.933419,
+          24.126759,
+          26.320104,
+          23.852594,
+          21.385085,
+          13.160052,
+          10.96671,
+          21.933419
+        ]
+      }
+    },
+    {
+      "id": "buh_buh_ray_dudley",
+      "path": "assets/characters/models/buh_buh_ray_dudley.glb",
+      "byteLength": 6245120,
+      "jsonChunkBytes": 2623560,
+      "binChunkBytes": 3621532,
+      "sha256": "0c9057c51b923f627b7b508a79add4352e6fd681590307ecebbc4871a2c37f78",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 24,
+        "indexedPrimitives": 24,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 727,
+        "triangleCount": 818,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 434,
+        "uniquePositionSumWithinPrimitives": 561,
+        "vertexToUniqueGlobalRatio": 1.675,
+        "indexedVerticesReusedByMultipleTris": 627,
+        "indexedVerticesReusePct": 86.24,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 816,
+          "flatTrianglePct": 0.24,
+          "cornersMatchingFaceNormalPct": 0.57,
+          "globalCoincidentPosClusters": 212,
+          "globalCoincidentIdenticalNormals": 195,
+          "globalCoincidentDivergentNormals": 17,
+          "withinPrimCoincidentPosClusters": 132,
+          "withinPrimIdenticalNormals": 132,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 132,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 16.34
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 24,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 24,
+        "imageCount": 24,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 878067,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "buhbuhraydudley",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 727,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.965070459,
+          "height": 1.93014085,
+          "xSpan": 0.745736239,
+          "zSpan": 0.482535224
+        },
+        "normalizedHitRadiiCm": [
+          57.199984,
+          29.999991,
+          28.749991,
+          4.999998,
+          17.249995,
+          21.999992,
+          23.999995,
+          28.999993,
+          11.999997,
+          9.999998,
+          20.999994,
+          21.999994,
+          21.999992,
+          23.999995,
+          21.749995,
+          20.999994,
+          11.999997,
+          9.999998,
+          21.999994
+        ],
+        "rawHitRadiiCm": [
+          62.729579,
+          32.900128,
+          31.529289,
+          5.483355,
+          18.917574,
+          24.126759,
+          26.320104,
+          31.803459,
+          13.160052,
+          10.96671,
+          23.03009,
+          24.126761,
+          24.126759,
+          26.320104,
+          23.852594,
+          23.03009,
+          13.160052,
+          10.96671,
+          24.126761
+        ]
+      }
+    },
+    {
+      "id": "bull_buchanan",
+      "path": "assets/characters/models/bull_buchanan.glb",
+      "byteLength": 6042548,
+      "jsonChunkBytes": 2621592,
+      "binChunkBytes": 3420928,
+      "sha256": "971dc558b42c8446cb5b766673d325674cd89db85605d4146b3376464d0d17fb",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 723,
+        "triangleCount": 810,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 418,
+        "uniquePositionSumWithinPrimitives": 545,
+        "vertexToUniqueGlobalRatio": 1.73,
+        "indexedVerticesReusedByMultipleTris": 623,
+        "indexedVerticesReusePct": 86.17,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 808,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.58,
+          "globalCoincidentPosClusters": 220,
+          "globalCoincidentIdenticalNormals": 193,
+          "globalCoincidentDivergentNormals": 27,
+          "withinPrimCoincidentPosClusters": 140,
+          "withinPrimIdenticalNormals": 140,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 140,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 16.34
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 677715,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "bullbuchanan",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 723,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.723802803,
+          "zSpan": 0.394801625
+        },
+        "normalizedHitRadiiCm": [
+          41.599986,
+          25.499993,
+          28.749991,
+          4.999998,
+          17.999996,
+          24.999991,
+          24.999995,
+          28.999993,
+          11.999997,
+          9.999998,
+          19.499996,
+          19.999994,
+          24.999991,
+          24.999995,
+          21.749995,
+          19.499996,
+          11.999997,
+          9.999998,
+          19.999994
+        ],
+        "rawHitRadiiCm": [
+          45.621509,
+          27.965109,
+          31.529289,
+          5.483355,
+          19.740078,
+          27.416772,
+          27.416776,
+          31.803459,
+          13.160052,
+          10.96671,
+          21.385085,
+          21.933419,
+          27.416772,
+          27.416776,
+          23.852594,
+          21.385085,
+          13.160052,
+          10.96671,
+          21.933419
+        ]
+      }
+    },
+    {
+      "id": "cactus_jack",
+      "path": "assets/characters/models/cactus_jack.glb",
+      "byteLength": 6492536,
+      "jsonChunkBytes": 2624000,
+      "binChunkBytes": 3868508,
+      "sha256": "dcefa80a720426c0b2ad9ce871f5d735747474d43c7754b27d3751b3e86f1e3b",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 24,
+        "indexedPrimitives": 24,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 747,
+        "triangleCount": 822,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 432,
+        "uniquePositionSumWithinPrimitives": 567,
+        "vertexToUniqueGlobalRatio": 1.729,
+        "indexedVerticesReusedByMultipleTris": 629,
+        "indexedVerticesReusePct": 84.2,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 820,
+          "flatTrianglePct": 0.24,
+          "cornersMatchingFaceNormalPct": 0.32,
+          "globalCoincidentPosClusters": 221,
+          "globalCoincidentIdenticalNormals": 195,
+          "globalCoincidentDivergentNormals": 26,
+          "withinPrimCoincidentPosClusters": 146,
+          "withinPrimIdenticalNormals": 146,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 146,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 58.12
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 24,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 24,
+        "imageCount": 24,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 1123980,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "cactusjack",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 747,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.723802803,
+          "zSpan": 0.559302193
+        },
+        "normalizedHitRadiiCm": [
+          66.299982,
+          32.99999,
+          32.499989,
+          4.999998,
+          18.749994,
+          22.999993,
+          28.999991,
+          28.999993,
+          13.999997,
+          9.999998,
+          22.499994,
+          21.999994,
+          22.999993,
+          28.999991,
+          21.749995,
+          22.499994,
+          13.999997,
+          9.999998,
+          21.999994
+        ],
+        "rawHitRadiiCm": [
+          72.709285,
+          36.190141,
+          35.641804,
+          5.483355,
+          20.56258,
+          25.223431,
+          31.803457,
+          31.803459,
+          15.353394,
+          10.96671,
+          24.675097,
+          24.126761,
+          25.223431,
+          31.803457,
+          23.852594,
+          24.675097,
+          15.353394,
+          10.96671,
+          24.126761
+        ]
+      }
+    },
+    {
+      "id": "chris_benoit",
+      "path": "assets/characters/models/chris_benoit.glb",
+      "byteLength": 6268264,
+      "jsonChunkBytes": 2622284,
+      "binChunkBytes": 3645952,
+      "sha256": "6fca9cb05c887236d7889be7571635f23e35cae7a536abcc5cde823f73c1ff02",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 698,
+        "triangleCount": 790,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 408,
+        "uniquePositionSumWithinPrimitives": 535,
+        "vertexToUniqueGlobalRatio": 1.711,
+        "indexedVerticesReusedByMultipleTris": 598,
+        "indexedVerticesReusePct": 85.67,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 788,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.68,
+          "globalCoincidentPosClusters": 208,
+          "globalCoincidentIdenticalNormals": 189,
+          "globalCoincidentDivergentNormals": 19,
+          "withinPrimCoincidentPosClusters": 129,
+          "withinPrimIdenticalNormals": 129,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 129,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 26.56
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 904154,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "chrisbenoit",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 698,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.723802803,
+          "zSpan": 0.394801625
+        },
+        "normalizedHitRadiiCm": [
+          41.599986,
+          25.499993,
+          28.749991,
+          4.999998,
+          17.249995,
+          21.999992,
+          23.999995,
+          28.999993,
+          11.999997,
+          9.999998,
+          19.499996,
+          19.999994,
+          21.999992,
+          23.999995,
+          21.749995,
+          19.499996,
+          11.999997,
+          9.999998,
+          19.999994
+        ],
+        "rawHitRadiiCm": [
+          45.621509,
+          27.965109,
+          31.529289,
+          5.483355,
+          18.917574,
+          24.126759,
+          26.320104,
+          31.803459,
+          13.160052,
+          10.96671,
+          21.385085,
+          21.933419,
+          24.126759,
+          26.320104,
+          23.852594,
+          21.385085,
+          13.160052,
+          10.96671,
+          21.933419
+        ]
+      }
+    },
+    {
+      "id": "chris_jericho",
+      "path": "assets/characters/models/chris_jericho.glb",
+      "byteLength": 6249820,
+      "jsonChunkBytes": 2622204,
+      "binChunkBytes": 3627588,
+      "sha256": "f87b2b9d9c3e08c5b3b24c30710f81591ab1121dfd6349fe9d32e4df28a447b8",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 698,
+        "triangleCount": 790,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 408,
+        "uniquePositionSumWithinPrimitives": 535,
+        "vertexToUniqueGlobalRatio": 1.711,
+        "indexedVerticesReusedByMultipleTris": 598,
+        "indexedVerticesReusePct": 85.67,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 788,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.59,
+          "globalCoincidentPosClusters": 208,
+          "globalCoincidentIdenticalNormals": 191,
+          "globalCoincidentDivergentNormals": 17,
+          "withinPrimCoincidentPosClusters": 129,
+          "withinPrimIdenticalNormals": 129,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 129,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 16.74
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 885798,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "chrisjericho",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 698,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.723802803,
+          "zSpan": 0.394801625
+        },
+        "normalizedHitRadiiCm": [
+          41.599986,
+          25.499993,
+          28.749991,
+          4.999998,
+          18.749994,
+          21.999992,
+          23.999995,
+          28.999993,
+          11.999997,
+          9.999998,
+          19.499996,
+          19.999994,
+          21.999992,
+          23.999995,
+          21.749995,
+          19.499996,
+          11.999997,
+          9.999998,
+          19.999994
+        ],
+        "rawHitRadiiCm": [
+          45.621509,
+          27.965109,
+          31.529289,
+          5.483355,
+          20.56258,
+          24.126759,
+          26.320104,
+          31.803459,
+          13.160052,
+          10.96671,
+          21.385085,
+          21.933419,
+          24.126759,
+          26.320104,
+          23.852594,
+          21.385085,
+          13.160052,
+          10.96671,
+          21.933419
+        ]
+      }
+    },
+    {
+      "id": "christian",
+      "path": "assets/characters/models/christian.glb",
+      "byteLength": 6334968,
+      "jsonChunkBytes": 2622616,
+      "binChunkBytes": 3712324,
+      "sha256": "7e3972d29ad6380e1bbd8da9d3344204ba2fc1c4e16f784fdcac3c315721b725",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 697,
+        "triangleCount": 790,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 408,
+        "uniquePositionSumWithinPrimitives": 535,
+        "vertexToUniqueGlobalRatio": 1.708,
+        "indexedVerticesReusedByMultipleTris": 599,
+        "indexedVerticesReusePct": 85.94,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 788,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.59,
+          "globalCoincidentPosClusters": 208,
+          "globalCoincidentIdenticalNormals": 189,
+          "globalCoincidentDivergentNormals": 19,
+          "withinPrimCoincidentPosClusters": 128,
+          "withinPrimIdenticalNormals": 128,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 128,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 16.74
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 970591,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "christian",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 697,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.67993599,
+          "zSpan": 0.394801624
+        },
+        "normalizedHitRadiiCm": [
+          41.599986,
+          22.499993,
+          28.749991,
+          4.999998,
+          18.749994,
+          17.999995,
+          23.999995,
+          27.999992,
+          11.999997,
+          11.999997,
+          19.499995,
+          15.999995,
+          17.999995,
+          23.999995,
+          20.999994,
+          19.499995,
+          11.999997,
+          11.999997,
+          15.999995
+        ],
+        "rawHitRadiiCm": [
+          45.621509,
+          24.675096,
+          31.529289,
+          5.483355,
+          20.56258,
+          19.740077,
+          26.320104,
+          30.706787,
+          13.160052,
+          13.160052,
+          21.385084,
+          17.546735,
+          19.740077,
+          26.320104,
+          23.03009,
+          21.385084,
+          13.160052,
+          13.160052,
+          17.546735
+        ]
+      }
+    },
+    {
+      "id": "chyna",
+      "path": "assets/characters/models/chyna.glb",
+      "byteLength": 6300272,
+      "jsonChunkBytes": 2622488,
+      "binChunkBytes": 3677756,
+      "sha256": "1a81e7fd6274a5797837225a5b96eefe16af222153603c2b72dd4352a2071ddf",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 703,
+        "triangleCount": 808,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 427,
+        "uniquePositionSumWithinPrimitives": 544,
+        "vertexToUniqueGlobalRatio": 1.646,
+        "indexedVerticesReusedByMultipleTris": 610,
+        "indexedVerticesReusePct": 86.77,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 806,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.25,
+          "globalCoincidentPosClusters": 205,
+          "globalCoincidentIdenticalNormals": 188,
+          "globalCoincidentDivergentNormals": 17,
+          "withinPrimCoincidentPosClusters": 125,
+          "withinPrimIdenticalNormals": 125,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 125,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 60.15
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 935595,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "chyna",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 703,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.965070389,
+          "maxY": 0.954103743,
+          "height": 1.919174132,
+          "xSpan": 0.614135699,
+          "zSpan": 0.350934677
+        },
+        "normalizedHitRadiiCm": [
+          32.49999,
+          16.499995,
+          22.499993,
+          4.999998,
+          17.249995,
+          17.999994,
+          19.999996,
+          23.999994,
+          9.999997,
+          10.999997,
+          13.499997,
+          12.999997,
+          17.999994,
+          19.999996,
+          17.999996,
+          13.499997,
+          9.999997,
+          10.999997,
+          12.999997
+        ],
+        "rawHitRadiiCm": [
+          35.641805,
+          18.09507,
+          24.675095,
+          5.483355,
+          18.917574,
+          19.740076,
+          21.933421,
+          26.320104,
+          10.96671,
+          12.063381,
+          14.805058,
+          14.256723,
+          19.740076,
+          21.933421,
+          19.740078,
+          14.805058,
+          10.96671,
+          12.063381,
+          14.256723
+        ]
+      }
+    },
+    {
+      "id": "crash",
+      "path": "assets/characters/models/crash.glb",
+      "byteLength": 6179864,
+      "jsonChunkBytes": 2621976,
+      "binChunkBytes": 3557860,
+      "sha256": "6b3696e7347b718d309290aeb49566fe5e3e4f6b1f5937d8ce599924ff21e654",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 699,
+        "triangleCount": 794,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 410,
+        "uniquePositionSumWithinPrimitives": 537,
+        "vertexToUniqueGlobalRatio": 1.705,
+        "indexedVerticesReusedByMultipleTris": 603,
+        "indexedVerticesReusePct": 86.27,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 792,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.76,
+          "globalCoincidentPosClusters": 208,
+          "globalCoincidentIdenticalNormals": 189,
+          "globalCoincidentDivergentNormals": 19,
+          "withinPrimCoincidentPosClusters": 128,
+          "withinPrimIdenticalNormals": 128,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 128,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 16.34
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 815993,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "crash",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 699,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.965070459,
+          "height": 1.93014085,
+          "xSpan": 0.67993599,
+          "zSpan": 0.394801624
+        },
+        "normalizedHitRadiiCm": [
+          41.599986,
+          22.499993,
+          28.749991,
+          4.999998,
+          17.249995,
+          17.999995,
+          23.999995,
+          27.999992,
+          11.999997,
+          11.999997,
+          19.499995,
+          15.999995,
+          17.999995,
+          23.999995,
+          20.999994,
+          19.499995,
+          11.999997,
+          11.999997,
+          15.999995
+        ],
+        "rawHitRadiiCm": [
+          45.621509,
+          24.675096,
+          31.529289,
+          5.483355,
+          18.917574,
+          19.740077,
+          26.320104,
+          30.706787,
+          13.160052,
+          13.160052,
+          21.385084,
+          17.546735,
+          19.740077,
+          26.320104,
+          23.03009,
+          21.385084,
+          13.160052,
+          13.160052,
+          17.546735
+        ]
+      }
+    },
+    {
+      "id": "d_lo_brown",
+      "path": "assets/characters/models/d_lo_brown.glb",
+      "byteLength": 6008296,
+      "jsonChunkBytes": 2621392,
+      "binChunkBytes": 3386876,
+      "sha256": "93ee598cd46ed14b3f20699e375460372b8062005dc7d014ae47b55c850bb5d6",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 700,
+        "triangleCount": 794,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 410,
+        "uniquePositionSumWithinPrimitives": 537,
+        "vertexToUniqueGlobalRatio": 1.707,
+        "indexedVerticesReusedByMultipleTris": 602,
+        "indexedVerticesReusePct": 86,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 792,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.76,
+          "globalCoincidentPosClusters": 208,
+          "globalCoincidentIdenticalNormals": 191,
+          "globalCoincidentDivergentNormals": 17,
+          "withinPrimCoincidentPosClusters": 129,
+          "withinPrimIdenticalNormals": 129,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 129,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 16.34
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 644968,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "dlobrown",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 700,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.965070459,
+          "height": 1.93014085,
+          "xSpan": 0.723802803,
+          "zSpan": 0.394801625
+        },
+        "normalizedHitRadiiCm": [
+          41.599986,
+          25.499993,
+          28.749991,
+          4.999998,
+          17.249995,
+          21.999992,
+          23.999995,
+          28.999993,
+          11.999997,
+          9.999998,
+          19.499996,
+          19.999994,
+          21.999992,
+          23.999995,
+          21.749995,
+          19.499996,
+          11.999997,
+          9.999998,
+          19.999994
+        ],
+        "rawHitRadiiCm": [
+          45.621509,
+          27.965109,
+          31.529289,
+          5.483355,
+          18.917574,
+          24.126759,
+          26.320104,
+          31.803459,
+          13.160052,
+          10.96671,
+          21.385085,
+          21.933419,
+          24.126759,
+          26.320104,
+          23.852594,
+          21.385085,
+          13.160052,
+          10.96671,
+          21.933419
+        ]
+      }
+    },
+    {
+      "id": "d_von_dudley",
+      "path": "assets/characters/models/d_von_dudley.glb",
+      "byteLength": 6167072,
+      "jsonChunkBytes": 2621952,
+      "binChunkBytes": 3545092,
+      "sha256": "b21caa72e545279904a209eb13e766321f040da7fa22087acaff1a9073b4afbb",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 708,
+        "triangleCount": 806,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 416,
+        "uniquePositionSumWithinPrimitives": 545,
+        "vertexToUniqueGlobalRatio": 1.702,
+        "indexedVerticesReusedByMultipleTris": 608,
+        "indexedVerticesReusePct": 85.88,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 804,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.66,
+          "globalCoincidentPosClusters": 210,
+          "globalCoincidentIdenticalNormals": 180,
+          "globalCoincidentDivergentNormals": 30,
+          "withinPrimCoincidentPosClusters": 129,
+          "withinPrimIdenticalNormals": 129,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 129,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 30.62
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 802698,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "dvondudley",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 708,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.723802803,
+          "zSpan": 0.394801625
+        },
+        "normalizedHitRadiiCm": [
+          41.599986,
+          28.499992,
+          28.749991,
+          4.999998,
+          17.249995,
+          21.999992,
+          23.999995,
+          28.999993,
+          11.999997,
+          9.999998,
+          19.499996,
+          19.999994,
+          21.999992,
+          23.999995,
+          21.749995,
+          19.499996,
+          11.999997,
+          9.999998,
+          19.999994
+        ],
+        "rawHitRadiiCm": [
+          45.621509,
+          31.255122,
+          31.529289,
+          5.483355,
+          18.917574,
+          24.126759,
+          26.320104,
+          31.803459,
+          13.160052,
+          10.96671,
+          21.385085,
+          21.933419,
+          24.126759,
+          26.320104,
+          23.852594,
+          21.385085,
+          13.160052,
+          10.96671,
+          21.933419
+        ]
+      }
+    },
+    {
+      "id": "dean_malenko",
+      "path": "assets/characters/models/dean_malenko.glb",
+      "byteLength": 6131312,
+      "jsonChunkBytes": 2621864,
+      "binChunkBytes": 3509420,
+      "sha256": "ec23ad2494eb335f5409d154545e7b02b82689aa05b77d558e3dc2eda4bee8eb",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 698,
+        "triangleCount": 790,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 408,
+        "uniquePositionSumWithinPrimitives": 535,
+        "vertexToUniqueGlobalRatio": 1.711,
+        "indexedVerticesReusedByMultipleTris": 598,
+        "indexedVerticesReusePct": 85.67,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 788,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.68,
+          "globalCoincidentPosClusters": 208,
+          "globalCoincidentIdenticalNormals": 189,
+          "globalCoincidentDivergentNormals": 19,
+          "withinPrimCoincidentPosClusters": 129,
+          "withinPrimIdenticalNormals": 129,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 129,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 26.56
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 767643,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "deanmalenko",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 698,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.723802803,
+          "zSpan": 0.394801625
+        },
+        "normalizedHitRadiiCm": [
+          41.599986,
+          25.499993,
+          28.749991,
+          4.999998,
+          17.249995,
+          21.999992,
+          23.999995,
+          28.999993,
+          11.999997,
+          9.999998,
+          19.499996,
+          19.999994,
+          21.999992,
+          23.999995,
+          21.749995,
+          19.499996,
+          11.999997,
+          9.999998,
+          19.999994
+        ],
+        "rawHitRadiiCm": [
+          45.621509,
+          27.965109,
+          31.529289,
+          5.483355,
+          18.917574,
+          24.126759,
+          26.320104,
+          31.803459,
+          13.160052,
+          10.96671,
+          21.385085,
+          21.933419,
+          24.126759,
+          26.320104,
+          23.852594,
+          21.385085,
+          13.160052,
+          10.96671,
+          21.933419
+        ]
+      }
+    },
+    {
+      "id": "eddie_guerrero",
+      "path": "assets/characters/models/eddie_guerrero.glb",
+      "byteLength": 6252752,
+      "jsonChunkBytes": 2622224,
+      "binChunkBytes": 3630500,
+      "sha256": "b26351baaacc0903494da8b7619c6c582506248ff5e86a95dbbb9f3f79ea10c2",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 697,
+        "triangleCount": 790,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 408,
+        "uniquePositionSumWithinPrimitives": 535,
+        "vertexToUniqueGlobalRatio": 1.708,
+        "indexedVerticesReusedByMultipleTris": 599,
+        "indexedVerticesReusePct": 85.94,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 788,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.59,
+          "globalCoincidentPosClusters": 208,
+          "globalCoincidentIdenticalNormals": 181,
+          "globalCoincidentDivergentNormals": 27,
+          "withinPrimCoincidentPosClusters": 128,
+          "withinPrimIdenticalNormals": 128,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 128,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 21.77
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 888770,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "eddieguerrero",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 697,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.67993599,
+          "zSpan": 0.394801624
+        },
+        "normalizedHitRadiiCm": [
+          41.599986,
+          22.499993,
+          28.749991,
+          4.999998,
+          18.749994,
+          17.999995,
+          23.999995,
+          27.999992,
+          11.999997,
+          11.999997,
+          19.499995,
+          15.999995,
+          17.999995,
+          23.999995,
+          20.999994,
+          19.499995,
+          11.999997,
+          11.999997,
+          15.999995
+        ],
+        "rawHitRadiiCm": [
+          45.621509,
+          24.675096,
+          31.529289,
+          5.483355,
+          20.56258,
+          19.740077,
+          26.320104,
+          30.706787,
+          13.160052,
+          13.160052,
+          21.385084,
+          17.546735,
+          19.740077,
+          26.320104,
+          23.03009,
+          21.385084,
+          13.160052,
+          13.160052,
+          17.546735
+        ]
+      }
+    },
+    {
+      "id": "edge",
+      "path": "assets/characters/models/edge.glb",
+      "byteLength": 6304468,
+      "jsonChunkBytes": 2622512,
+      "binChunkBytes": 3681928,
+      "sha256": "293aab4a08a5c943498f1a760a8eac6919ea75bb91c126e7bc68ae4098603577",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 697,
+        "triangleCount": 790,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 408,
+        "uniquePositionSumWithinPrimitives": 535,
+        "vertexToUniqueGlobalRatio": 1.708,
+        "indexedVerticesReusedByMultipleTris": 599,
+        "indexedVerticesReusePct": 85.94,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 788,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.59,
+          "globalCoincidentPosClusters": 208,
+          "globalCoincidentIdenticalNormals": 189,
+          "globalCoincidentDivergentNormals": 19,
+          "withinPrimCoincidentPosClusters": 128,
+          "withinPrimIdenticalNormals": 128,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 128,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 16.74
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 940204,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "edge",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 697,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.67993599,
+          "zSpan": 0.394801624
+        },
+        "normalizedHitRadiiCm": [
+          41.599986,
+          22.499993,
+          28.749991,
+          4.999998,
+          18.749994,
+          17.999995,
+          23.999995,
+          27.999992,
+          11.999997,
+          11.999997,
+          19.499995,
+          15.999995,
+          17.999995,
+          23.999995,
+          20.999994,
+          19.499995,
+          11.999997,
+          11.999997,
+          15.999995
+        ],
+        "rawHitRadiiCm": [
+          45.621509,
+          24.675096,
+          31.529289,
+          5.483355,
+          20.56258,
+          19.740077,
+          26.320104,
+          30.706787,
+          13.160052,
+          13.160052,
+          21.385084,
+          17.546735,
+          19.740077,
+          26.320104,
+          23.03009,
+          21.385084,
+          13.160052,
+          13.160052,
+          17.546735
+        ]
+      }
+    },
+    {
+      "id": "essa_rios",
+      "path": "assets/characters/models/essa_rios.glb",
+      "byteLength": 6272724,
+      "jsonChunkBytes": 2622312,
+      "binChunkBytes": 3650384,
+      "sha256": "7133146b831f810e37982f9864f2dcc342fe86ad4886ffb69b4d08f2b8dccd9c",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 697,
+        "triangleCount": 790,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 408,
+        "uniquePositionSumWithinPrimitives": 535,
+        "vertexToUniqueGlobalRatio": 1.708,
+        "indexedVerticesReusedByMultipleTris": 599,
+        "indexedVerticesReusePct": 85.94,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 788,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.59,
+          "globalCoincidentPosClusters": 208,
+          "globalCoincidentIdenticalNormals": 189,
+          "globalCoincidentDivergentNormals": 19,
+          "withinPrimCoincidentPosClusters": 128,
+          "withinPrimIdenticalNormals": 128,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 128,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 16.74
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 908655,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "essarios",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 697,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.976037178,
+          "height": 1.941107568,
+          "xSpan": 0.67993599,
+          "zSpan": 0.394801624
+        },
+        "normalizedHitRadiiCm": [
+          41.599986,
+          22.499993,
+          28.749991,
+          4.999998,
+          18.749994,
+          17.999995,
+          23.999995,
+          27.999992,
+          11.999997,
+          11.999997,
+          19.499995,
+          15.999995,
+          17.999995,
+          23.999995,
+          20.999994,
+          19.499995,
+          11.999997,
+          11.999997,
+          15.999995
+        ],
+        "rawHitRadiiCm": [
+          45.621509,
+          24.675096,
+          31.529289,
+          5.483355,
+          20.56258,
+          19.740077,
+          26.320104,
+          30.706787,
+          13.160052,
+          13.160052,
+          21.385084,
+          17.546735,
+          19.740077,
+          26.320104,
+          23.03009,
+          21.385084,
+          13.160052,
+          13.160052,
+          17.546735
+        ]
+      }
+    },
+    {
+      "id": "faarooq",
+      "path": "assets/characters/models/faarooq.glb",
+      "byteLength": 6183028,
+      "jsonChunkBytes": 2621984,
+      "binChunkBytes": 3561016,
+      "sha256": "c17204d4740a2d4d0a16187d85b3c7b6496e8d3cc36a8a8370a126a90a378aad",
+      "asset": {
+        "generator": "VPG Engine character export (WWF No Mercy data read with AKI Anvil)",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 23,
+        "indexedPrimitives": 23,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 707,
+        "triangleCount": 806,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 426,
+        "uniquePositionSumWithinPrimitives": 545,
+        "vertexToUniqueGlobalRatio": 1.66,
+        "indexedVerticesReusedByMultipleTris": 612,
+        "indexedVerticesReusePct": 86.56,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 804,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.66,
+          "globalCoincidentPosClusters": 208,
+          "globalCoincidentIdenticalNormals": 180,
+          "globalCoincidentDivergentNormals": 28,
+          "withinPrimCoincidentPosClusters": 128,
+          "withinPrimIdenticalNormals": 128,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 128,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 30.62
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 0.00415,
+          "maxU": 0.98853,
+          "minV": 0.00415,
+          "maxV": 0.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 23,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 23,
+        "imageCount": 23,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "256x128",
+          "256x512",
+          "512x256",
+          "512x512",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 818665,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2699480
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "faarooq",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 707,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.96507039,
+          "maxY": 0.965070459,
+          "height": 1.93014085,
+          "xSpan": 0.723802803,
+          "zSpan": 0.394801625
+        },
+        "normalizedHitRadiiCm": [
+          41.599986,
+          28.499992,
+          28.749991,
+          4.999998,
+          17.249995,
+          22.999993,
+          23.999995,
+          28.999993,
+          11.999997,
+          9.999998,
+          19.499996,
+          19.999994,
+          22.999993,
+          23.999995,
+          21.749995,
+          19.499996,
+          11.999997,
+          9.999998,
+          19.999994
+        ],
+        "rawHitRadiiCm": [
+          45.621509,
+          31.255122,
+          31.529289,
+          5.483355,
+          18.917574,
+          25.223431,
+          26.320104,
+          31.803459,
+          13.160052,
+          10.96671,
+          21.385085,
+          21.933419,
+          25.223431,
+          26.320104,
+          23.852594,
+          21.385085,
+          13.160052,
+          10.96671,
+          21.933419
+        ]
+      }
+    },
+    {
+      "id": "steve_austin",
+      "path": "assets/characters/models/steve_austin.glb",
+      "byteLength": 5864036,
+      "jsonChunkBytes": 1422496,
+      "binChunkBytes": 4441512,
+      "sha256": "0de554c25e0a46b32df1ee2565542de35fabd886d4e36d030a06c7c8c207edba",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v5.0.21",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 13,
+        "indexedPrimitives": 13,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 708,
+        "triangleCount": 790,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 408,
+        "uniquePositionSumWithinPrimitives": 527,
+        "vertexToUniqueGlobalRatio": 1.735,
+        "indexedVerticesReusedByMultipleTris": 604,
+        "indexedVerticesReusePct": 85.31,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 2,
+          "smoothTriangles": 788,
+          "flatTrianglePct": 0.25,
+          "cornersMatchingFaceNormalPct": 0.68,
+          "globalCoincidentPosClusters": 211,
+          "globalCoincidentIdenticalNormals": 194,
+          "globalCoincidentDivergentNormals": 17,
+          "withinPrimCoincidentPosClusters": 137,
+          "withinPrimIdenticalNormals": 137,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 129,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 16.34
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": -0.00391,
+          "maxU": 1.00781,
+          "minV": 0,
+          "maxV": 1.00195
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 13,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 13,
+        "imageCount": 13,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "1024x512",
+          "128x256",
+          "256x512",
+          "512x256"
+        ],
+        "totalEmbeddedImageBytes": 2362020,
+        "samplers": [
+          {
+            "magFilter": 9728,
+            "minFilter": 9984
+          }
+        ],
+        "animationCount": 119,
+        "totalAnimChannels": 6902,
+        "totalAnimSamplers": 6902,
+        "totalAnimationBytes": 2036712
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "steveaustin",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              1,
+              0,
+              6.123234262925839e-17
+            ],
+            "scale": [
+              0.010966712608933449,
+              0.010966712608933449,
+              0.010966712608933449
+            ],
+            "hasMatrix": false
+          },
+          {
+            "index": 21,
+            "name": "root_motion",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            -1,
+            -1.38577390306424e-22,
+            -7.549790126404332e-8,
+            6.217248937900877e-14
+          ],
+          [
+            -1,
+            -6.878402612226229e-23,
+            -7.549790126404332e-8,
+            6.128431095930864e-14
+          ],
+          [
+            1,
+            -1.16160916875272e-22,
+            7.549790126404332e-8,
+            3.552713678800501e-15
+          ],
+          [
+            1,
+            -2.0747147830218272e-22,
+            7.549790126404332e-8,
+            1.1546319456101628e-14
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 708,
+        "bindPoseDimensionsMetres": {
+          "minY": -0.965070748,
+          "maxY": 0.976037417,
+          "height": 1.941108164,
+          "xSpan": 0.723803041,
+          "zSpan": 0.3948017
+        },
+        "normalizedHitRadiiCm": [
+          41.6,
+          25.500001,
+          28.750001,
+          5,
+          17.25,
+          22,
+          24.000001,
+          29,
+          12.000001,
+          10.000001,
+          19.5,
+          20.000001,
+          22,
+          24.000001,
+          21.75,
+          19.5,
+          12.000001,
+          10.000001,
+          20.000001
+        ],
+        "rawHitRadiiCm": [
+          45.621525,
+          27.965118,
+          31.5293,
+          5.483356,
+          18.917579,
+          24.126768,
+          26.320111,
+          31.803467,
+          13.160056,
+          10.966714,
+          21.38509,
+          21.933426,
+          24.126768,
+          26.320111,
+          23.8526,
+          21.38509,
+          13.160056,
+          10.966714,
+          21.933426
+        ]
+      }
+    }
+  ],
+  "legacyReference": {
+    "note": "Historical regression evidence (CHAR-D5). Must NOT be modified; SHA-256 and exact dimensions are pinned in tests/combat/rigAudit.test.ts.",
+    "model": {
+      "id": "legacy/aki_man_2x",
+      "path": "assets/characters/models/legacy/aki_man_2x.glb",
+      "byteLength": 94792,
+      "jsonChunkBytes": 30168,
+      "binChunkBytes": 64596,
+      "sha256": "5ebd18f227fba1ce360451274f2887f5bd7e8ff228014412c710bbeeb8120be3",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v5.0.21",
+        "version": "2.0"
+      },
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 20,
+        "indexedPrimitives": 20,
+        "nonIndexedPrimitives": 0,
+        "vertexCount": 652,
+        "triangleCount": 670,
+        "degenerateTriangles": 0,
+        "uniquePositionCountGlobal": 342,
+        "uniquePositionSumWithinPrimitives": 442,
+        "vertexToUniqueGlobalRatio": 1.906,
+        "indexedVerticesReusedByMultipleTris": 459,
+        "indexedVerticesReusePct": 70.4,
+        "attributes": {
+          "POSITION": "all",
+          "NORMAL": "all",
+          "TEXCOORD_0": "all",
+          "JOINTS_0": "all",
+          "WEIGHTS_0": "all"
+        },
+        "normals": {
+          "presentOnAllPrimitives": true,
+          "minLength": 1,
+          "maxLength": 1,
+          "nonUnitCount": 0,
+          "nanOrZeroCount": 0,
+          "flatTriangles": 0,
+          "smoothTriangles": 670,
+          "flatTrianglePct": 0,
+          "cornersMatchingFaceNormalPct": 0.2,
+          "globalCoincidentPosClusters": 183,
+          "globalCoincidentIdenticalNormals": 85,
+          "globalCoincidentDivergentNormals": 98,
+          "withinPrimCoincidentPosClusters": 129,
+          "withinPrimIdenticalNormals": 129,
+          "withinPrimDivergentNormals": 0,
+          "withinPrimSameUvDivergentNormals": 0,
+          "withinPrimDiffUvIdenticalNormals": 80,
+          "withinPrimDiffUvDivergentNormals": 0,
+          "maxCoincidentNormalAngleDeg": 170.82
+        },
+        "uvs": {
+          "presentOnAllPrimitives": true,
+          "finite": true,
+          "minU": 2.00208,
+          "maxU": 4.97705,
+          "minV": 2.00415,
+          "maxV": 2.98853
+        }
+      },
+      "materialsAndTextures": {
+        "materialCount": 20,
+        "metallicFactors": [
+          0
+        ],
+        "roughnessFactors": [
+          1
+        ],
+        "doubleSidedValues": [
+          true
+        ],
+        "alphaModes": [
+          "MASK"
+        ],
+        "extraMaps": {
+          "normalTexture": 0,
+          "occlusionTexture": 0,
+          "emissiveTexture": 0,
+          "metallicRoughnessTexture": 0
+        },
+        "extensionsUsed": [],
+        "textureCount": 20,
+        "imageCount": 20,
+        "imageMimeTypes": [
+          "image/png"
+        ],
+        "imageResolutions": [
+          "128x32",
+          "32x64",
+          "64x32",
+          "64x64"
+        ],
+        "totalEmbeddedImageBytes": 25420,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987,
+            "wrapS": 10497,
+            "wrapT": 33648
+          },
+          {
+            "magFilter": 9729,
+            "minFilter": 9987,
+            "wrapS": 33648,
+            "wrapT": 33648
+          }
+        ],
+        "animationCount": 0,
+        "totalAnimChannels": 0,
+        "totalAnimSamplers": 0,
+        "totalAnimationBytes": 0
+      },
+      "rig": {
+        "hasSkin": true,
+        "skinCount": 1,
+        "rootNodes": [
+          {
+            "index": 20,
+            "name": "aki-man",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.02199999988079071,
+              0.02199999988079071,
+              0.02199999988079071
+            ],
+            "hasMatrix": false
+          }
+        ],
+        "skinJointCount": 19,
+        "skinJointOrder": [
+          "Pelvis",
+          "LowerAbdomen",
+          "UpperBody",
+          "Neck",
+          "Head",
+          "LeftUpperArm",
+          "LeftForearm",
+          "LeftHand",
+          "LeftFingers",
+          "RightUpperArm",
+          "RightForearm",
+          "RightHand",
+          "RightFingers",
+          "LeftUpperLeg",
+          "LeftLowerLeg",
+          "LeftFoot",
+          "RightUpperLeg",
+          "RightLowerLeg",
+          "RightFoot"
+        ],
+        "all19BonesPresent": true,
+        "hierarchyMatchesCatalog": true,
+        "restMatchesExpected": true,
+        "restSample": [
+          [
+            0,
+            10.000000953674316,
+            0
+          ],
+          [
+            -1,
+            -1.6132849222268352e-23,
+            -7.549790126404332e-8,
+            5.870373360594011e-14
+          ],
+          [
+            -1,
+            -1.2192432202704222e-23,
+            -7.549790126404332e-8,
+            5.482781587138989e-14
+          ],
+          [
+            1,
+            7.42828788808576e-23,
+            7.549790126404332e-8,
+            9.04981859307756e-15
+          ],
+          [
+            -1,
+            -2.81786037836994e-23,
+            -7.549790126404332e-8,
+            3.312665812098053e-15
+          ]
+        ],
+        "rigidSkinning": true,
+        "nonRigidVertices": 0,
+        "skinnedVertices": 652,
+        "bindPoseDimensionsMetres": {
+          "minY": -1.936000762,
+          "maxY": 1.980000687,
+          "height": 3.916001449,
+          "xSpan": 1.40800006,
+          "zSpan": 0.792000148
+        },
+        "normalizedHitRadiiCm": [
+          41.600005,
+          25.500004,
+          28.750001,
+          0,
+          18.750002,
+          22.000005,
+          25.000003,
+          29.000004,
+          11.000002,
+          10.000002,
+          21.000005,
+          20.000005,
+          22.000005,
+          25.000003,
+          21.750003,
+          21.000005,
+          11.000002,
+          10.000002,
+          20.000005
+        ],
+        "rawHitRadiiCm": [
+          91.520011,
+          56.100009,
+          63.250001,
+          0,
+          41.250004,
+          48.40001,
+          55.000006,
+          63.800009,
+          24.200005,
+          22.000005,
+          46.200011,
+          44.00001,
+          48.40001,
+          55.000006,
+          47.850007,
+          46.200011,
+          24.200005,
+          22.000005,
+          44.00001
+        ]
+      }
+    }
+  },
+  "cawCreatorSample": {
+    "totalCreatorGlbFilesInRepo": 546,
+    "sampledCount": 10,
+    "samples": [
+      {
+        "category": "body-standard",
+        "path": "assets/characters/creator/meshes/bodies/set-00.glb",
+        "byteLength": 39388,
+        "asset": {
+          "version": "2.0",
+          "generator": "VPG Create-A-Wrestler AKI exporter"
+        },
+        "nodeCount": 20,
+        "nodeNames": [
+          "pelvis",
+          "pelvis_2",
+          "lower_abdomen",
+          "lower_abdomen_2",
+          "upper_body",
+          "upper_body_2",
+          "left_lower_leg",
+          "left_upper_leg",
+          "left_foot",
+          "left_hand",
+          "left_fingers",
+          "left_forearm",
+          "left_upper_arm",
+          "right_lower_leg",
+          "right_upper_leg",
+          "right_foot",
+          "right_forearm",
+          "right_hand",
+          "right_fingers",
+          "right_upper_arm"
+        ],
+        "hasSkins": false,
+        "hasAnimations": false,
+        "hasMaterials": false,
+        "hasTextures": false,
+        "geometry": {
+          "meshCount": 20,
+          "primitiveCount": 20,
+          "indexedPrimitives": 20,
+          "nonIndexedPrimitives": 0,
+          "vertexCount": 609,
+          "triangleCount": 669,
+          "degenerateTriangles": 0,
+          "uniquePositionCountGlobal": 349,
+          "uniquePositionSumWithinPrimitives": 453,
+          "vertexToUniqueGlobalRatio": 1.745,
+          "indexedVerticesReusedByMultipleTris": 517,
+          "indexedVerticesReusePct": 84.89,
+          "attributes": {
+            "POSITION": "all",
+            "NORMAL": "all",
+            "TEXCOORD_0": "all"
+          },
+          "normals": {
+            "presentOnAllPrimitives": true,
+            "minLength": 1,
+            "maxLength": 1,
+            "nonUnitCount": 0,
+            "nanOrZeroCount": 0,
+            "flatTriangles": 0,
+            "smoothTriangles": 669,
+            "flatTrianglePct": 0,
+            "cornersMatchingFaceNormalPct": 0.4,
+            "globalCoincidentPosClusters": 188,
+            "globalCoincidentIdenticalNormals": 178,
+            "globalCoincidentDivergentNormals": 10,
+            "withinPrimCoincidentPosClusters": 122,
+            "withinPrimIdenticalNormals": 122,
+            "withinPrimDivergentNormals": 0,
+            "withinPrimSameUvDivergentNormals": 0,
+            "withinPrimDiffUvIdenticalNormals": 122,
+            "withinPrimDiffUvDivergentNormals": 0,
+            "maxCoincidentNormalAngleDeg": 16.34
+          },
+          "uvs": {
+            "presentOnAllPrimitives": true,
+            "finite": true,
+            "minU": 0.26563,
+            "maxU": 63.26563,
+            "minV": 0.26563,
+            "maxV": 63.26563
+          }
+        },
+        "materialsAndTextures": {
+          "materialCount": 0,
+          "textureCount": 0,
+          "animationCount": 0
+        }
+      },
+      {
+        "category": "body-heavy",
+        "path": "assets/characters/creator/meshes/bodies/set-06.glb",
+        "byteLength": 40172,
+        "asset": {
+          "version": "2.0",
+          "generator": "VPG Create-A-Wrestler AKI exporter"
+        },
+        "nodeCount": 20,
+        "nodeNames": [
+          "pelvis",
+          "pelvis_2",
+          "lower_abdomen",
+          "lower_abdomen_2",
+          "upper_body",
+          "upper_body_2",
+          "left_lower_leg",
+          "left_upper_leg",
+          "left_foot",
+          "left_hand",
+          "left_fingers",
+          "left_forearm",
+          "left_upper_arm",
+          "right_lower_leg",
+          "right_upper_leg",
+          "right_foot",
+          "right_forearm",
+          "right_hand",
+          "right_fingers",
+          "right_upper_arm"
+        ],
+        "hasSkins": false,
+        "hasAnimations": false,
+        "hasMaterials": false,
+        "hasTextures": false,
+        "geometry": {
+          "meshCount": 20,
+          "primitiveCount": 20,
+          "indexedPrimitives": 20,
+          "nonIndexedPrimitives": 0,
+          "vertexCount": 627,
+          "triangleCount": 703,
+          "degenerateTriangles": 0,
+          "uniquePositionCountGlobal": 367,
+          "uniquePositionSumWithinPrimitives": 471,
+          "vertexToUniqueGlobalRatio": 1.708,
+          "indexedVerticesReusedByMultipleTris": 539,
+          "indexedVerticesReusePct": 85.96,
+          "attributes": {
+            "POSITION": "all",
+            "NORMAL": "all",
+            "TEXCOORD_0": "all"
+          },
+          "normals": {
+            "presentOnAllPrimitives": true,
+            "minLength": 1,
+            "maxLength": 1,
+            "nonUnitCount": 0,
+            "nanOrZeroCount": 0,
+            "flatTriangles": 0,
+            "smoothTriangles": 703,
+            "flatTrianglePct": 0,
+            "cornersMatchingFaceNormalPct": 0,
+            "globalCoincidentPosClusters": 190,
+            "globalCoincidentIdenticalNormals": 186,
+            "globalCoincidentDivergentNormals": 4,
+            "withinPrimCoincidentPosClusters": 122,
+            "withinPrimIdenticalNormals": 122,
+            "withinPrimDivergentNormals": 0,
+            "withinPrimSameUvDivergentNormals": 0,
+            "withinPrimDiffUvIdenticalNormals": 122,
+            "withinPrimDiffUvDivergentNormals": 0,
+            "maxCoincidentNormalAngleDeg": 14.22
+          },
+          "uvs": {
+            "presentOnAllPrimitives": true,
+            "finite": true,
+            "minU": 0.26563,
+            "maxU": 63.26563,
+            "minV": 0.26563,
+            "maxV": 63.26563
+          }
+        },
+        "materialsAndTextures": {
+          "materialCount": 0,
+          "textureCount": 0,
+          "animationCount": 0
+        }
+      },
+      {
+        "category": "head-male",
+        "path": "assets/characters/creator/meshes/heads/male-s0-h00.glb",
+        "byteLength": 5192,
+        "asset": {
+          "version": "2.0",
+          "generator": "VPG Create-A-Wrestler AKI exporter"
+        },
+        "nodeCount": 2,
+        "nodeNames": [
+          "head",
+          "face"
+        ],
+        "hasSkins": false,
+        "hasAnimations": false,
+        "hasMaterials": false,
+        "hasTextures": false,
+        "geometry": {
+          "meshCount": 2,
+          "primitiveCount": 2,
+          "indexedPrimitives": 2,
+          "nonIndexedPrimitives": 0,
+          "vertexCount": 84,
+          "triangleCount": 119,
+          "degenerateTriangles": 0,
+          "uniquePositionCountGlobal": 66,
+          "uniquePositionSumWithinPrimitives": 78,
+          "vertexToUniqueGlobalRatio": 1.273,
+          "indexedVerticesReusedByMultipleTris": 80,
+          "indexedVerticesReusePct": 95.24,
+          "attributes": {
+            "POSITION": "all",
+            "NORMAL": "all",
+            "TEXCOORD_0": "all"
+          },
+          "normals": {
+            "presentOnAllPrimitives": true,
+            "minLength": 1,
+            "maxLength": 1,
+            "nonUnitCount": 0,
+            "nanOrZeroCount": 0,
+            "flatTriangles": 0,
+            "smoothTriangles": 119,
+            "flatTrianglePct": 0,
+            "cornersMatchingFaceNormalPct": 0.56,
+            "globalCoincidentPosClusters": 15,
+            "globalCoincidentIdenticalNormals": 15,
+            "globalCoincidentDivergentNormals": 0,
+            "withinPrimCoincidentPosClusters": 6,
+            "withinPrimIdenticalNormals": 6,
+            "withinPrimDivergentNormals": 0,
+            "withinPrimSameUvDivergentNormals": 0,
+            "withinPrimDiffUvIdenticalNormals": 6,
+            "withinPrimDiffUvDivergentNormals": 0,
+            "maxCoincidentNormalAngleDeg": 0
+          },
+          "uvs": {
+            "presentOnAllPrimitives": true,
+            "finite": true,
+            "minU": 0.26563,
+            "maxU": 31.26563,
+            "minV": 2.26563,
+            "maxV": 63.26563
+          }
+        },
+        "materialsAndTextures": {
+          "materialCount": 0,
+          "textureCount": 0,
+          "animationCount": 0
+        }
+      },
+      {
+        "category": "head-female",
+        "path": "assets/characters/creator/meshes/heads/female-s7-h22.glb",
+        "byteLength": 5084,
+        "asset": {
+          "version": "2.0",
+          "generator": "VPG Create-A-Wrestler AKI exporter"
+        },
+        "nodeCount": 2,
+        "nodeNames": [
+          "head",
+          "face"
+        ],
+        "hasSkins": false,
+        "hasAnimations": false,
+        "hasMaterials": false,
+        "hasTextures": false,
+        "geometry": {
+          "meshCount": 2,
+          "primitiveCount": 2,
+          "indexedPrimitives": 2,
+          "nonIndexedPrimitives": 0,
+          "vertexCount": 82,
+          "triangleCount": 111,
+          "degenerateTriangles": 0,
+          "uniquePositionCountGlobal": 63,
+          "uniquePositionSumWithinPrimitives": 73,
+          "vertexToUniqueGlobalRatio": 1.302,
+          "indexedVerticesReusedByMultipleTris": 74,
+          "indexedVerticesReusePct": 90.24,
+          "attributes": {
+            "POSITION": "all",
+            "NORMAL": "all",
+            "TEXCOORD_0": "all"
+          },
+          "normals": {
+            "presentOnAllPrimitives": true,
+            "minLength": 1,
+            "maxLength": 1,
+            "nonUnitCount": 0,
+            "nanOrZeroCount": 0,
+            "flatTriangles": 0,
+            "smoothTriangles": 111,
+            "flatTrianglePct": 0,
+            "cornersMatchingFaceNormalPct": 0.3,
+            "globalCoincidentPosClusters": 18,
+            "globalCoincidentIdenticalNormals": 18,
+            "globalCoincidentDivergentNormals": 0,
+            "withinPrimCoincidentPosClusters": 9,
+            "withinPrimIdenticalNormals": 9,
+            "withinPrimDivergentNormals": 0,
+            "withinPrimSameUvDivergentNormals": 0,
+            "withinPrimDiffUvIdenticalNormals": 9,
+            "withinPrimDiffUvDivergentNormals": 0,
+            "maxCoincidentNormalAngleDeg": 0
+          },
+          "uvs": {
+            "presentOnAllPrimitives": true,
+            "finite": true,
+            "minU": 0.26563,
+            "maxU": 31.26563,
+            "minV": 0.26563,
+            "maxV": 62.26563
+          }
+        },
+        "materialsAndTextures": {
+          "materialCount": 0,
+          "textureCount": 0,
+          "animationCount": 0
+        }
+      },
+      {
+        "category": "hat-gear",
+        "path": "assets/characters/creator/meshes/hats/hat-0-1-0.glb",
+        "byteLength": 6004,
+        "asset": {
+          "version": "2.0",
+          "generator": "VPG Create-A-Wrestler AKI exporter"
+        },
+        "nodeCount": 3,
+        "nodeNames": [
+          "hat",
+          "head",
+          "face"
+        ],
+        "hasSkins": false,
+        "hasAnimations": false,
+        "hasMaterials": false,
+        "hasTextures": false,
+        "geometry": {
+          "meshCount": 3,
+          "primitiveCount": 3,
+          "indexedPrimitives": 3,
+          "nonIndexedPrimitives": 0,
+          "vertexCount": 86,
+          "triangleCount": 119,
+          "degenerateTriangles": 0,
+          "uniquePositionCountGlobal": 66,
+          "uniquePositionSumWithinPrimitives": 85,
+          "vertexToUniqueGlobalRatio": 1.303,
+          "indexedVerticesReusedByMultipleTris": 84,
+          "indexedVerticesReusePct": 97.67,
+          "attributes": {
+            "POSITION": "all",
+            "NORMAL": "all",
+            "TEXCOORD_0": "all"
+          },
+          "normals": {
+            "presentOnAllPrimitives": true,
+            "minLength": 1,
+            "maxLength": 1,
+            "nonUnitCount": 0,
+            "nanOrZeroCount": 0,
+            "flatTriangles": 0,
+            "smoothTriangles": 119,
+            "flatTrianglePct": 0,
+            "cornersMatchingFaceNormalPct": 0,
+            "globalCoincidentPosClusters": 17,
+            "globalCoincidentIdenticalNormals": 2,
+            "globalCoincidentDivergentNormals": 15,
+            "withinPrimCoincidentPosClusters": 1,
+            "withinPrimIdenticalNormals": 1,
+            "withinPrimDivergentNormals": 0,
+            "withinPrimSameUvDivergentNormals": 0,
+            "withinPrimDiffUvIdenticalNormals": 1,
+            "withinPrimDiffUvDivergentNormals": 0,
+            "maxCoincidentNormalAngleDeg": 33.69
+          },
+          "uvs": {
+            "presentOnAllPrimitives": true,
+            "finite": true,
+            "minU": 0.26563,
+            "maxU": 49.26563,
+            "minV": 0.26563,
+            "maxV": 62.26563
+          }
+        },
+        "materialsAndTextures": {
+          "materialCount": 0,
+          "textureCount": 0,
+          "animationCount": 0
+        }
+      },
+      {
+        "category": "extra-hair-or-gear",
+        "path": "assets/characters/creator/meshes/extras/extras-g1-set0.glb",
+        "byteLength": 1680,
+        "asset": {
+          "version": "2.0",
+          "generator": "VPG Create-A-Wrestler AKI exporter"
+        },
+        "nodeCount": 1,
+        "nodeNames": [
+          "extra_0"
+        ],
+        "hasSkins": false,
+        "hasAnimations": false,
+        "hasMaterials": false,
+        "hasTextures": false,
+        "geometry": {
+          "meshCount": 1,
+          "primitiveCount": 1,
+          "indexedPrimitives": 1,
+          "nonIndexedPrimitives": 0,
+          "vertexCount": 18,
+          "triangleCount": 10,
+          "degenerateTriangles": 0,
+          "uniquePositionCountGlobal": 12,
+          "uniquePositionSumWithinPrimitives": 12,
+          "vertexToUniqueGlobalRatio": 1.5,
+          "indexedVerticesReusedByMultipleTris": 10,
+          "indexedVerticesReusePct": 55.56,
+          "attributes": {
+            "POSITION": "all",
+            "NORMAL": "all",
+            "TEXCOORD_0": "all"
+          },
+          "normals": {
+            "presentOnAllPrimitives": true,
+            "minLength": 1,
+            "maxLength": 1,
+            "nonUnitCount": 0,
+            "nanOrZeroCount": 0,
+            "flatTriangles": 0,
+            "smoothTriangles": 10,
+            "flatTrianglePct": 0,
+            "cornersMatchingFaceNormalPct": 10,
+            "globalCoincidentPosClusters": 6,
+            "globalCoincidentIdenticalNormals": 6,
+            "globalCoincidentDivergentNormals": 0,
+            "withinPrimCoincidentPosClusters": 6,
+            "withinPrimIdenticalNormals": 6,
+            "withinPrimDivergentNormals": 0,
+            "withinPrimSameUvDivergentNormals": 0,
+            "withinPrimDiffUvIdenticalNormals": 6,
+            "withinPrimDiffUvDivergentNormals": 0,
+            "maxCoincidentNormalAngleDeg": 0
+          },
+          "uvs": {
+            "presentOnAllPrimitives": true,
+            "finite": true,
+            "minU": 1.26563,
+            "maxU": 28.26563,
+            "minV": 3.26563,
+            "maxV": 58.26563
+          }
+        },
+        "materialsAndTextures": {
+          "materialCount": 0,
+          "textureCount": 0,
+          "animationCount": 0
+        }
+      },
+      {
+        "category": "swap-upper",
+        "path": "assets/characters/creator/meshes/swaps/upper-k10-set0.glb",
+        "byteLength": 15460,
+        "asset": {
+          "version": "2.0",
+          "generator": "VPG Create-A-Wrestler AKI exporter"
+        },
+        "nodeCount": 8,
+        "nodeNames": [
+          "lower_abdomen",
+          "lower_abdomen_2",
+          "upper_body",
+          "upper_body_2",
+          "left_upper_arm",
+          "left_forearm",
+          "right_upper_arm",
+          "right_forearm"
+        ],
+        "hasSkins": false,
+        "hasAnimations": false,
+        "hasMaterials": false,
+        "hasTextures": false,
+        "geometry": {
+          "meshCount": 8,
+          "primitiveCount": 8,
+          "indexedPrimitives": 8,
+          "nonIndexedPrimitives": 0,
+          "vertexCount": 229,
+          "triangleCount": 271,
+          "degenerateTriangles": 0,
+          "uniquePositionCountGlobal": 155,
+          "uniquePositionSumWithinPrimitives": 189,
+          "vertexToUniqueGlobalRatio": 1.477,
+          "indexedVerticesReusedByMultipleTris": 203,
+          "indexedVerticesReusePct": 88.65,
+          "attributes": {
+            "POSITION": "all",
+            "NORMAL": "all",
+            "TEXCOORD_0": "all"
+          },
+          "normals": {
+            "presentOnAllPrimitives": true,
+            "minLength": 1,
+            "maxLength": 1,
+            "nonUnitCount": 0,
+            "nanOrZeroCount": 0,
+            "flatTriangles": 0,
+            "smoothTriangles": 271,
+            "flatTrianglePct": 0,
+            "cornersMatchingFaceNormalPct": 0.12,
+            "globalCoincidentPosClusters": 60,
+            "globalCoincidentIdenticalNormals": 52,
+            "globalCoincidentDivergentNormals": 8,
+            "withinPrimCoincidentPosClusters": 36,
+            "withinPrimIdenticalNormals": 36,
+            "withinPrimDivergentNormals": 0,
+            "withinPrimSameUvDivergentNormals": 0,
+            "withinPrimDiffUvIdenticalNormals": 36,
+            "withinPrimDiffUvDivergentNormals": 0,
+            "maxCoincidentNormalAngleDeg": 16.34
+          },
+          "uvs": {
+            "presentOnAllPrimitives": true,
+            "finite": true,
+            "minU": 0.26563,
+            "maxU": 63.26563,
+            "minV": 0.26563,
+            "maxV": 63.26563
+          }
+        },
+        "materialsAndTextures": {
+          "materialCount": 0,
+          "textureCount": 0,
+          "animationCount": 0
+        }
+      },
+      {
+        "category": "swap-boots",
+        "path": "assets/characters/creator/meshes/swaps/boots-k1-column0.glb",
+        "byteLength": 5500,
+        "asset": {
+          "version": "2.0",
+          "generator": "VPG Create-A-Wrestler AKI exporter"
+        },
+        "nodeCount": 2,
+        "nodeNames": [
+          "left_foot",
+          "right_foot"
+        ],
+        "hasSkins": false,
+        "hasAnimations": false,
+        "hasMaterials": false,
+        "hasTextures": false,
+        "geometry": {
+          "meshCount": 2,
+          "primitiveCount": 2,
+          "indexedPrimitives": 2,
+          "nonIndexedPrimitives": 0,
+          "vertexCount": 98,
+          "triangleCount": 90,
+          "degenerateTriangles": 0,
+          "uniquePositionCountGlobal": 52,
+          "uniquePositionSumWithinPrimitives": 52,
+          "vertexToUniqueGlobalRatio": 1.885,
+          "indexedVerticesReusedByMultipleTris": 81,
+          "indexedVerticesReusePct": 82.65,
+          "attributes": {
+            "POSITION": "all",
+            "NORMAL": "all",
+            "TEXCOORD_0": "all"
+          },
+          "normals": {
+            "presentOnAllPrimitives": true,
+            "minLength": 1,
+            "maxLength": 1,
+            "nonUnitCount": 0,
+            "nanOrZeroCount": 0,
+            "flatTriangles": 0,
+            "smoothTriangles": 90,
+            "flatTrianglePct": 0,
+            "cornersMatchingFaceNormalPct": 0,
+            "globalCoincidentPosClusters": 34,
+            "globalCoincidentIdenticalNormals": 34,
+            "globalCoincidentDivergentNormals": 0,
+            "withinPrimCoincidentPosClusters": 34,
+            "withinPrimIdenticalNormals": 34,
+            "withinPrimDivergentNormals": 0,
+            "withinPrimSameUvDivergentNormals": 0,
+            "withinPrimDiffUvIdenticalNormals": 34,
+            "withinPrimDiffUvDivergentNormals": 0,
+            "maxCoincidentNormalAngleDeg": 0
+          },
+          "uvs": {
+            "presentOnAllPrimitives": true,
+            "finite": true,
+            "minU": 0.26563,
+            "maxU": 63.26563,
+            "minV": 0.26563,
+            "maxV": 31.26563
+          }
+        },
+        "materialsAndTextures": {
+          "materialCount": 0,
+          "textureCount": 0,
+          "animationCount": 0
+        }
+      },
+      {
+        "category": "swap-gloves",
+        "path": "assets/characters/creator/meshes/swaps/gloves-k7-column0.glb",
+        "byteLength": 8948,
+        "asset": {
+          "version": "2.0",
+          "generator": "VPG Create-A-Wrestler AKI exporter"
+        },
+        "nodeCount": 4,
+        "nodeNames": [
+          "left_hand",
+          "left_fingers",
+          "right_hand",
+          "right_fingers"
+        ],
+        "hasSkins": false,
+        "hasAnimations": false,
+        "hasMaterials": false,
+        "hasTextures": false,
+        "geometry": {
+          "meshCount": 4,
+          "primitiveCount": 4,
+          "indexedPrimitives": 4,
+          "nonIndexedPrimitives": 0,
+          "vertexCount": 152,
+          "triangleCount": 120,
+          "degenerateTriangles": 0,
+          "uniquePositionCountGlobal": 72,
+          "uniquePositionSumWithinPrimitives": 72,
+          "vertexToUniqueGlobalRatio": 2.111,
+          "indexedVerticesReusedByMultipleTris": 102,
+          "indexedVerticesReusePct": 67.11,
+          "attributes": {
+            "POSITION": "all",
+            "NORMAL": "all",
+            "TEXCOORD_0": "all"
+          },
+          "normals": {
+            "presentOnAllPrimitives": true,
+            "minLength": 1,
+            "maxLength": 1,
+            "nonUnitCount": 0,
+            "nanOrZeroCount": 0,
+            "flatTriangles": 0,
+            "smoothTriangles": 120,
+            "flatTrianglePct": 0,
+            "cornersMatchingFaceNormalPct": 0,
+            "globalCoincidentPosClusters": 48,
+            "globalCoincidentIdenticalNormals": 48,
+            "globalCoincidentDivergentNormals": 0,
+            "withinPrimCoincidentPosClusters": 48,
+            "withinPrimIdenticalNormals": 48,
+            "withinPrimDivergentNormals": 0,
+            "withinPrimSameUvDivergentNormals": 0,
+            "withinPrimDiffUvIdenticalNormals": 48,
+            "withinPrimDiffUvDivergentNormals": 0,
+            "maxCoincidentNormalAngleDeg": 0
+          },
+          "uvs": {
+            "presentOnAllPrimitives": true,
+            "finite": true,
+            "minU": 0.26563,
+            "maxU": 31.26563,
+            "minV": 0.26563,
+            "maxV": 15.26563
+          }
+        },
+        "materialsAndTextures": {
+          "materialCount": 0,
+          "textureCount": 0,
+          "animationCount": 0
+        }
+      },
+      {
+        "category": "swap-entrance",
+        "path": "assets/characters/creator/meshes/swaps/entrance-k1-set0.glb",
+        "byteLength": 27868,
+        "asset": {
+          "version": "2.0",
+          "generator": "VPG Create-A-Wrestler AKI exporter"
+        },
+        "nodeCount": 14,
+        "nodeNames": [
+          "pelvis",
+          "pelvis_2",
+          "lower_abdomen",
+          "lower_abdomen_2",
+          "upper_body",
+          "upper_body_2",
+          "left_upper_arm",
+          "left_forearm",
+          "left_upper_leg",
+          "left_lower_leg",
+          "right_upper_arm",
+          "right_forearm",
+          "right_upper_leg",
+          "right_lower_leg"
+        ],
+        "hasSkins": false,
+        "hasAnimations": false,
+        "hasMaterials": false,
+        "hasTextures": false,
+        "geometry": {
+          "meshCount": 14,
+          "primitiveCount": 14,
+          "indexedPrimitives": 14,
+          "nonIndexedPrimitives": 0,
+          "vertexCount": 424,
+          "triangleCount": 513,
+          "degenerateTriangles": 0,
+          "uniquePositionCountGlobal": 270,
+          "uniquePositionSumWithinPrimitives": 352,
+          "vertexToUniqueGlobalRatio": 1.57,
+          "indexedVerticesReusedByMultipleTris": 373,
+          "indexedVerticesReusePct": 87.97,
+          "attributes": {
+            "POSITION": "all",
+            "NORMAL": "all",
+            "TEXCOORD_0": "all"
+          },
+          "normals": {
+            "presentOnAllPrimitives": true,
+            "minLength": 1,
+            "maxLength": 1,
+            "nonUnitCount": 0,
+            "nanOrZeroCount": 0,
+            "flatTriangles": 0,
+            "smoothTriangles": 513,
+            "flatTrianglePct": 0,
+            "cornersMatchingFaceNormalPct": 0.52,
+            "globalCoincidentPosClusters": 121,
+            "globalCoincidentIdenticalNormals": 106,
+            "globalCoincidentDivergentNormals": 15,
+            "withinPrimCoincidentPosClusters": 68,
+            "withinPrimIdenticalNormals": 68,
+            "withinPrimDivergentNormals": 0,
+            "withinPrimSameUvDivergentNormals": 0,
+            "withinPrimDiffUvIdenticalNormals": 68,
+            "withinPrimDiffUvDivergentNormals": 0,
+            "maxCoincidentNormalAngleDeg": 36.86
+          },
+          "uvs": {
+            "presentOnAllPrimitives": true,
+            "finite": true,
+            "minU": 0.26563,
+            "maxU": 63.26563,
+            "minV": 0.26563,
+            "maxV": 63.26563
+          }
+        },
+        "materialsAndTextures": {
+          "materialCount": 0,
+          "textureCount": 0,
+          "animationCount": 0
+        }
+      }
+    ]
+  }
+}
