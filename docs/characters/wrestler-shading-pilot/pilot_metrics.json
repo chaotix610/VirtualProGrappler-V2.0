@@ -1,0 +1,1608 @@
+{
+ "generated": "2026-12-18",
+ "tool": "docs/characters/wrestler-shading-pilot/polish_wrestler.py (Blender 5.0.1)",
+ "recommended_preset": "A",
+ "hit_radii": "numericHitRadii(buffer, { rootScale: 0.01 }) in cm, joint order = jointNames",
+ "bind_dimensions": "rig-audit skinned bind pose [minY, maxY, height, xSpan, zSpan] in metres",
+ "joint_names": [
+  "pelvis",
+  "lower-abdomen",
+  "upper-body",
+  "neck",
+  "head",
+  "left-lower-leg",
+  "left-upper-leg",
+  "left-foot",
+  "left-hand",
+  "left-fingers",
+  "left-forearm",
+  "left-upper-arm",
+  "right-lower-leg",
+  "right-upper-leg",
+  "right-foot",
+  "right-forearm",
+  "right-hand",
+  "right-fingers",
+  "right-upper-arm"
+ ],
+ "preset_config": {
+  "A": {
+   "bevel": false,
+   "bevel_angle": 0.0,
+   "bevel_min_length": 0.0,
+   "bevel_width": 0.0,
+   "keep_source_normals": false,
+   "merge": true,
+   "merge_distance": 1e-06,
+   "preset": "A",
+   "seam_sharp_angle": 65.0,
+   "sharp_angle": 80.0,
+   "weighted_normals": true,
+   "wn_mode": "FACE_AREA",
+   "wn_thresh": 0.01,
+   "wn_weight": 50
+  },
+  "B": {
+   "bevel": true,
+   "bevel_angle": 70.0,
+   "bevel_min_length": 0.03,
+   "bevel_width": 0.005,
+   "keep_source_normals": false,
+   "merge": true,
+   "merge_distance": 1e-06,
+   "preset": "B",
+   "seam_sharp_angle": 65.0,
+   "sharp_angle": 80.0,
+   "weighted_normals": true,
+   "wn_mode": "FACE_AREA",
+   "wn_thresh": 0.01,
+   "wn_weight": 50
+  },
+  "C": {
+   "bevel": true,
+   "bevel_angle": 75.0,
+   "bevel_min_length": 0.02,
+   "bevel_width": 0.01,
+   "keep_source_normals": false,
+   "merge": true,
+   "merge_distance": 1e-06,
+   "preset": "C",
+   "seam_sharp_angle": 65.0,
+   "sharp_angle": 80.0,
+   "weighted_normals": true,
+   "wn_mode": "FACE_AREA_WITH_ANGLE",
+   "wn_thresh": 0.01,
+   "wn_weight": 50
+  }
+ },
+ "models": {
+  "steve_austin": {
+   "original": {
+    "bytes": 5864036,
+    "vertices": 708,
+    "triangles": 790,
+    "primitives": 13,
+    "materials": 13,
+    "textures": 13,
+    "images": 13,
+    "animations": 119,
+    "nodes": 22,
+    "rigid_single_bone_weight_1": true,
+    "max_normal_length_error": 7.896461751144557e-08,
+    "sha256": "0de554c25e0a46b32df1ee2565542de35fabd886d4e36d030a06c7c8c207edba",
+    "multi_vg": 0,
+    "hit_radii_cm": [
+     41.600000219637685,
+     25.500000691601166,
+     28.75000097956446,
+     4.9999998158991845,
+     17.250000206857813,
+     21.999999829112447,
+     24.000000849515096,
+     29.000000190872974,
+     12.000000806938743,
+     10.00000089175019,
+     19.500000350104848,
+     20.000001018673764,
+     21.999999829112497,
+     24.00000084951532,
+     21.75000014315476,
+     19.50000035010484,
+     12.00000080693874,
+     10.000000891750197,
+     20.000001018673775
+    ],
+    "bind_dimensions_m": [
+     -0.9650707477428978,
+     0.9760374167008256,
+     1.9411081644437234,
+     0.7238030413018489,
+     0.3948016995802609
+    ]
+   },
+   "roundtrip_preset_none_byte_identical": true,
+   "json_number_style": "py",
+   "presets": {
+    "A": {
+     "bytes": 5865544,
+     "vertices": 737,
+     "triangles": 790,
+     "primitives": 13,
+     "materials": 13,
+     "textures": 13,
+     "images": 13,
+     "animations": 119,
+     "nodes": 22,
+     "rigid_single_bone_weight_1": true,
+     "max_normal_length_error": 4.295940581044988e-08,
+     "vertices_delta_pct": 4.1,
+     "triangles_delta_pct": 0.0,
+     "bytes_delta": 1508,
+     "multi_vg": 0,
+     "rig_animation_material_texture_bytes_unchanged": true,
+     "blender": {
+      "bevel_faces": 0,
+      "bevelled_edges": 0,
+      "blender_triangles_final": 790,
+      "blender_vertices_final": 408,
+      "boundary": 4,
+      "doubled_faces_kept_separate": 0,
+      "hard_edges": 105,
+      "hard_edges_by_angle": 87,
+      "hard_edges_on_seams": 18,
+      "merged_vertices": 408,
+      "multi_vg": 0,
+      "non_manifold": 0,
+      "source_vertices": 708,
+      "uv_seams": 257,
+      "vertices_with_second_bone": 0,
+      "weights_renormalised_from_float_drift": 0
+     },
+     "uv": {
+      "corner_uvs_positions_bones_identical_to_original": true,
+      "uv_bounds_per_material_within_original": true,
+      "uv_bounds_before": [
+       [
+        -0.00390625,
+        0.0
+       ],
+       [
+        1.0078125,
+        1.001953125
+       ]
+      ],
+      "uv_bounds_after": [
+       [
+        -0.00390625,
+        0.0
+       ],
+       [
+        1.0078125,
+        1.001953125
+       ]
+      ],
+      "uv_seam_edges": 257,
+      "uv_seams_before_after_bevel": [
+       257,
+       257
+      ],
+      "uv_seam_length_before_after_bevel_m": [
+       null,
+       null
+      ],
+      "bevel_uv_vertices_reprojected": 0,
+      "bevel_uv_max_change_from_bmesh": 0.0,
+      "bevel_uv_tears_repaired": 0
+     },
+     "hit_radii_cm": [
+      41.600000219637685,
+      25.500000691601166,
+      28.75000097956446,
+      4.9999998158991845,
+      17.250000206857813,
+      21.999999829112447,
+      24.000000849515096,
+      29.000000190872974,
+      12.000000806938743,
+      10.00000089175019,
+      19.500000350104848,
+      20.000001018673764,
+      21.999999829112497,
+      24.00000084951532,
+      21.75000014315476,
+      19.50000035010484,
+      12.00000080693874,
+      10.000000891750197,
+      20.000001018673775
+     ],
+     "hit_radii_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "hit_radii_max_abs_delta_cm": 0.0,
+     "hit_radii_max_delta_joint": "pelvis",
+     "bind_dimensions_m": [
+      -0.9650707477428978,
+      0.9760374167008256,
+      1.9411081644437234,
+      0.7238030413018489,
+      0.3948016995802609
+     ],
+     "bind_dimensions_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bind_dimensions_max_abs_delta_cm": 0.0
+    },
+    "B": {
+     "bytes": 5872384,
+     "vertices": 842,
+     "triangles": 1018,
+     "primitives": 13,
+     "materials": 13,
+     "textures": 13,
+     "images": 13,
+     "animations": 119,
+     "nodes": 22,
+     "rigid_single_bone_weight_1": true,
+     "max_normal_length_error": 4.295940581044988e-08,
+     "vertices_delta_pct": 18.93,
+     "triangles_delta_pct": 28.86,
+     "bytes_delta": 8348,
+     "multi_vg": 0,
+     "rig_animation_material_texture_bytes_unchanged": true,
+     "blender": {
+      "bevel_faces": 48,
+      "bevel_uv_max_change_from_bmesh": 0.015322069686661888,
+      "bevel_uv_tears_repaired": 0,
+      "bevel_uv_vertices_changed": 147,
+      "bevel_uv_vertices_reprojected": 147,
+      "bevel_vertex_max_distance_from_source_surface_m": 0.002884424061397576,
+      "bevel_vertices_off_source_surface": 2,
+      "bevelled_edges": 20,
+      "blender_triangles_final": 1018,
+      "blender_vertices_final": 522,
+      "boundary": 4,
+      "doubled_faces_kept_separate": 0,
+      "hard_edges": 97,
+      "hard_edges_by_angle": 79,
+      "hard_edges_on_seams": 18,
+      "merged_vertices": 408,
+      "multi_vg": 0,
+      "non_manifold": 0,
+      "source_vertices": 708,
+      "uv_seam_length_after_bevel": 21.308754926547408,
+      "uv_seam_length_before_bevel": 21.308754926547408,
+      "uv_seams": 257,
+      "uv_seams_after_bevel": 257,
+      "uv_seams_before_bevel": 257,
+      "vertices_with_second_bone": 0,
+      "weights_renormalised_from_float_drift": 0
+     },
+     "uv": {
+      "corner_uvs_positions_bones_identical_to_original": false,
+      "uv_bounds_per_material_within_original": true,
+      "uv_bounds_before": [
+       [
+        -0.00390625,
+        0.0
+       ],
+       [
+        1.0078125,
+        1.001953125
+       ]
+      ],
+      "uv_bounds_after": [
+       [
+        -0.00390625,
+        0.0
+       ],
+       [
+        1.0078125,
+        1.001953125
+       ]
+      ],
+      "uv_seam_edges": 257,
+      "uv_seams_before_after_bevel": [
+       257,
+       257
+      ],
+      "uv_seam_length_before_after_bevel_m": [
+       21.308754926547408,
+       21.308754926547408
+      ],
+      "bevel_uv_vertices_reprojected": 147,
+      "bevel_uv_max_change_from_bmesh": 0.015322069686661888,
+      "bevel_uv_tears_repaired": 0
+     },
+     "hit_radii_cm": [
+      41.600000219637685,
+      25.500000691601166,
+      28.75000097956446,
+      4.9999998158991845,
+      16.890917905848525,
+      21.999999829112447,
+      24.000000849515096,
+      29.000000190872974,
+      12.000000806938743,
+      10.00000089175019,
+      19.500000350104848,
+      19.902172129958068,
+      21.999999829112497,
+      24.00000084951532,
+      21.75000014315476,
+      19.50000035010484,
+      12.00000080693874,
+      10.000000891750197,
+      19.902172129958075
+     ],
+     "hit_radii_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.3590823010092876,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.0978288887156964,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.09782888871569995
+     ],
+     "hit_radii_max_abs_delta_cm": 0.3590823010092876,
+     "hit_radii_max_delta_joint": "head",
+     "bind_dimensions_m": [
+      -0.9650707477428978,
+      0.9760374167008256,
+      1.9411081644437234,
+      0.7238030413018489,
+      0.3948016995802609
+     ],
+     "bind_dimensions_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bind_dimensions_max_abs_delta_cm": 0.0
+    },
+    "C": {
+     "bytes": 5868988,
+     "vertices": 789,
+     "triangles": 912,
+     "primitives": 13,
+     "materials": 13,
+     "textures": 13,
+     "images": 13,
+     "animations": 119,
+     "nodes": 22,
+     "rigid_single_bone_weight_1": true,
+     "max_normal_length_error": 4.280209520146627e-08,
+     "vertices_delta_pct": 11.44,
+     "triangles_delta_pct": 15.44,
+     "bytes_delta": 4952,
+     "multi_vg": 0,
+     "rig_animation_material_texture_bytes_unchanged": true,
+     "blender": {
+      "bevel_faces": 24,
+      "bevel_uv_max_change_from_bmesh": 0.030644169175646108,
+      "bevel_uv_tears_repaired": 0,
+      "bevel_uv_vertices_changed": 78,
+      "bevel_uv_vertices_reprojected": 78,
+      "bevel_vertex_max_distance_from_source_surface_m": 0.005768848667774215,
+      "bevel_vertices_off_source_surface": 2,
+      "bevelled_edges": 10,
+      "blender_triangles_final": 912,
+      "blender_vertices_final": 469,
+      "boundary": 4,
+      "doubled_faces_kept_separate": 0,
+      "hard_edges": 97,
+      "hard_edges_by_angle": 79,
+      "hard_edges_on_seams": 18,
+      "merged_vertices": 408,
+      "multi_vg": 0,
+      "non_manifold": 0,
+      "source_vertices": 708,
+      "uv_seam_length_after_bevel": 21.308754926547408,
+      "uv_seam_length_before_bevel": 21.308754926547408,
+      "uv_seams": 257,
+      "uv_seams_after_bevel": 257,
+      "uv_seams_before_bevel": 257,
+      "vertices_with_second_bone": 0,
+      "weights_renormalised_from_float_drift": 1
+     },
+     "uv": {
+      "corner_uvs_positions_bones_identical_to_original": false,
+      "uv_bounds_per_material_within_original": true,
+      "uv_bounds_before": [
+       [
+        -0.00390625,
+        0.0
+       ],
+       [
+        1.0078125,
+        1.001953125
+       ]
+      ],
+      "uv_bounds_after": [
+       [
+        -0.00390625,
+        0.0
+       ],
+       [
+        1.0078125,
+        1.001953125
+       ]
+      ],
+      "uv_seam_edges": 257,
+      "uv_seams_before_after_bevel": [
+       257,
+       257
+      ],
+      "uv_seam_length_before_after_bevel_m": [
+       21.308754926547408,
+       21.308754926547408
+      ],
+      "bevel_uv_vertices_reprojected": 78,
+      "bevel_uv_max_change_from_bmesh": 0.030644169175646108,
+      "bevel_uv_tears_repaired": 0
+     },
+     "hit_radii_cm": [
+      41.600000219637685,
+      25.500000691601166,
+      28.75000097956446,
+      4.9999998158991845,
+      16.897773187680215,
+      21.999999829112447,
+      24.000000849515096,
+      29.000000190872974,
+      12.000000806938743,
+      10.00000089175019,
+      19.500000350104848,
+      20.000001018673764,
+      21.999999829112497,
+      24.00000084951532,
+      21.75000014315476,
+      19.50000035010484,
+      12.00000080693874,
+      10.000000891750197,
+      20.000001018673775
+     ],
+     "hit_radii_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.35222701917759736,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "hit_radii_max_abs_delta_cm": 0.35222701917759736,
+     "hit_radii_max_delta_joint": "head",
+     "bind_dimensions_m": [
+      -0.9650707477428978,
+      0.9760374167008256,
+      1.9411081644437234,
+      0.7238030413018489,
+      0.3948016995802609
+     ],
+     "bind_dimensions_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bind_dimensions_max_abs_delta_cm": 0.0
+    }
+   },
+   "export": {
+    "path": "docs/characters/wrestler-shading-pilot/exports/steve_austin.glb",
+    "preset": "A",
+    "bytes": 5865544,
+    "sha256": "914c834d486f38e460bff825957ca801a9bb4a49e4ce60df16f8b803e496b8b1"
+   },
+   "animation_pose_check": {
+    "action": "big_clothesline",
+    "frame": 12,
+    "bind_keys_original_polished_common": [
+     408,
+     408,
+     408
+    ],
+    "max_posed_vertex_deviation_m": 5.960464477539063e-08
+   }
+  },
+  "aki_man": {
+   "original": {
+    "bytes": 4115648,
+    "vertices": 656,
+    "triangles": 672,
+    "primitives": 21,
+    "materials": 21,
+    "textures": 20,
+    "images": 20,
+    "animations": 119,
+    "nodes": 22,
+    "rigid_single_bone_weight_1": true,
+    "max_normal_length_error": 4.650980334197641e-08,
+    "sha256": "0fde1ffb1e0acbfac21e2148cd98c69d9b264a1539d5dce7f6d1953452919dab",
+    "multi_vg": 0,
+    "hit_radii_cm": [
+     41.60000474669596,
+     25.50000272974536,
+     28.749997582657464,
+     4.9999998158991845,
+     18.750003104862227,
+     22.000003863374964,
+     25.00000163427807,
+     29.000002738437058,
+     11.000002356823767,
+     10.000002165532381,
+     21.000003884767896,
+     20.000003438766804,
+     22.000003863374893,
+     25.000001634277993,
+     21.750002053827806,
+     21.000003884767892,
+     11.00000235682376,
+     10.000002165532335,
+     20.000003438766804
+    ],
+    "bind_dimensions_m": [
+     -0.9650709861614843,
+     0.98700443315357,
+     1.9520754193150545,
+     0.7018696049706452,
+     0.39480177268813976
+    ]
+   },
+   "roundtrip_preset_none_byte_identical": true,
+   "json_number_style": "js",
+   "presets": {
+    "A": {
+     "bytes": 4112780,
+     "vertices": 601,
+     "triangles": 672,
+     "primitives": 21,
+     "materials": 21,
+     "textures": 20,
+     "images": 20,
+     "animations": 119,
+     "nodes": 22,
+     "rigid_single_bone_weight_1": true,
+     "max_normal_length_error": 4.2949917844481433e-08,
+     "vertices_delta_pct": -8.38,
+     "triangles_delta_pct": 0.0,
+     "bytes_delta": -2868,
+     "multi_vg": 0,
+     "rig_animation_material_texture_bytes_unchanged": true,
+     "blender": {
+      "bevel_faces": 0,
+      "bevelled_edges": 0,
+      "blender_triangles_final": 672,
+      "blender_vertices_final": 353,
+      "boundary": 4,
+      "doubled_faces_kept_separate": 0,
+      "hard_edges": 99,
+      "hard_edges_by_angle": 77,
+      "hard_edges_on_seams": 22,
+      "merged_vertices": 353,
+      "multi_vg": 0,
+      "non_manifold": 0,
+      "source_vertices": 656,
+      "uv_seams": 162,
+      "vertices_with_second_bone": 0,
+      "weights_renormalised_from_float_drift": 0
+     },
+     "uv": {
+      "corner_uvs_positions_bones_identical_to_original": true,
+      "uv_bounds_per_material_within_original": true,
+      "uv_bounds_before": [
+       [
+        0.00103759765625,
+        0.004149913787841797
+       ],
+       [
+        0.9770510196685791,
+        0.988525390625
+       ]
+      ],
+      "uv_bounds_after": [
+       [
+        0.00103759765625,
+        0.004149913787841797
+       ],
+       [
+        0.9770510196685791,
+        0.988525390625
+       ]
+      ],
+      "uv_seam_edges": 162,
+      "uv_seams_before_after_bevel": [
+       162,
+       162
+      ],
+      "uv_seam_length_before_after_bevel_m": [
+       null,
+       null
+      ],
+      "bevel_uv_vertices_reprojected": 0,
+      "bevel_uv_max_change_from_bmesh": 0.0,
+      "bevel_uv_tears_repaired": 0
+     },
+     "hit_radii_cm": [
+      41.60000474669596,
+      25.50000272974536,
+      28.749997582657464,
+      4.9999998158991845,
+      18.750003104862227,
+      22.000003863374964,
+      25.00000163427807,
+      29.000002738437058,
+      11.000002356823767,
+      10.000002165532381,
+      21.000003884767896,
+      20.000003438766804,
+      22.000003863374893,
+      25.000001634277993,
+      21.750002053827806,
+      21.000003884767892,
+      11.00000235682376,
+      10.000002165532335,
+      20.000003438766804
+     ],
+     "hit_radii_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "hit_radii_max_abs_delta_cm": 0.0,
+     "hit_radii_max_delta_joint": "pelvis",
+     "bind_dimensions_m": [
+      -0.9650709861614843,
+      0.98700443315357,
+      1.9520754193150545,
+      0.7018696049706452,
+      0.39480177268813976
+     ],
+     "bind_dimensions_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bind_dimensions_max_abs_delta_cm": 0.0
+    },
+    "B": {
+     "bytes": 4118920,
+     "vertices": 688,
+     "triangles": 938,
+     "primitives": 21,
+     "materials": 21,
+     "textures": 20,
+     "images": 20,
+     "animations": 119,
+     "nodes": 22,
+     "rigid_single_bone_weight_1": true,
+     "max_normal_length_error": 4.002802123093119e-08,
+     "vertices_delta_pct": 4.88,
+     "triangles_delta_pct": 39.58,
+     "bytes_delta": 3272,
+     "multi_vg": 0,
+     "rig_animation_material_texture_bytes_unchanged": true,
+     "blender": {
+      "bevel_faces": 86,
+      "bevel_uv_max_change_from_bmesh": 0.028557760623900752,
+      "bevel_uv_tears_repaired": 0,
+      "bevel_uv_vertices_changed": 195,
+      "bevel_uv_vertices_reprojected": 195,
+      "bevel_vertex_max_distance_from_source_surface_m": 0.0005277279668436871,
+      "bevel_vertices_off_source_surface": 1,
+      "bevelled_edges": 52,
+      "blender_triangles_final": 938,
+      "blender_vertices_final": 486,
+      "boundary": 4,
+      "doubled_faces_kept_separate": 0,
+      "hard_edges": 63,
+      "hard_edges_by_angle": 41,
+      "hard_edges_on_seams": 22,
+      "merged_vertices": 353,
+      "multi_vg": 0,
+      "non_manifold": 0,
+      "source_vertices": 656,
+      "uv_seam_length_after_bevel": 16.876050658524036,
+      "uv_seam_length_before_bevel": 16.876050658524036,
+      "uv_seams": 162,
+      "uv_seams_after_bevel": 162,
+      "uv_seams_before_bevel": 162,
+      "vertices_with_second_bone": 0,
+      "weights_renormalised_from_float_drift": 15
+     },
+     "uv": {
+      "corner_uvs_positions_bones_identical_to_original": false,
+      "uv_bounds_per_material_within_original": true,
+      "uv_bounds_before": [
+       [
+        0.00103759765625,
+        0.004149913787841797
+       ],
+       [
+        0.9770510196685791,
+        0.988525390625
+       ]
+      ],
+      "uv_bounds_after": [
+       [
+        0.00103759765625,
+        0.004150390625
+       ],
+       [
+        0.97705078125,
+        0.988525390625
+       ]
+      ],
+      "uv_seam_edges": 162,
+      "uv_seams_before_after_bevel": [
+       162,
+       162
+      ],
+      "uv_seam_length_before_after_bevel_m": [
+       16.876050658524036,
+       16.876050658524036
+      ],
+      "bevel_uv_vertices_reprojected": 195,
+      "bevel_uv_max_change_from_bmesh": 0.028557760623900752,
+      "bevel_uv_tears_repaired": 0
+     },
+     "hit_radii_cm": [
+      41.60000474669596,
+      25.50000272974536,
+      28.749997582657464,
+      4.9999998158991845,
+      18.750003104862227,
+      22.000003863374964,
+      25.00000163427807,
+      29.000002738437058,
+      11.000002356823765,
+      10.000001566532086,
+      21.000003884767896,
+      19.82441053755708,
+      22.000003863374893,
+      25.000001634277993,
+      21.750002053827806,
+      21.000003884767892,
+      11.000002356823758,
+      9.880941890022628,
+      19.824409858175656
+     ],
+     "hit_radii_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.7763568394002505e-15,
+      -5.990002946987261e-07,
+      0.0,
+      -0.17559290120972548,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.7763568394002505e-15,
+      -0.11906027550970677,
+      -0.1755935805911477
+     ],
+     "hit_radii_max_abs_delta_cm": 0.1755935805911477,
+     "hit_radii_max_delta_joint": "right-upper-arm",
+     "bind_dimensions_m": [
+      -0.9650709861614843,
+      0.98700443315357,
+      1.9520754193150545,
+      0.7018696049706452,
+      0.39480177268813976
+     ],
+     "bind_dimensions_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bind_dimensions_max_abs_delta_cm": 0.0
+    },
+    "C": {
+     "bytes": 4117272,
+     "vertices": 661,
+     "triangles": 898,
+     "primitives": 21,
+     "materials": 21,
+     "textures": 20,
+     "images": 20,
+     "animations": 119,
+     "nodes": 22,
+     "rigid_single_bone_weight_1": true,
+     "max_normal_length_error": 4.0660797839819907e-08,
+     "vertices_delta_pct": 0.76,
+     "triangles_delta_pct": 33.63,
+     "bytes_delta": 1624,
+     "multi_vg": 0,
+     "rig_animation_material_texture_bytes_unchanged": true,
+     "blender": {
+      "bevel_faces": 82,
+      "bevel_uv_max_change_from_bmesh": 0.0442906200893607,
+      "bevel_uv_tears_repaired": 0,
+      "bevel_uv_vertices_changed": 169,
+      "bevel_uv_vertices_reprojected": 170,
+      "bevel_vertex_max_distance_from_source_surface_m": 0.0008184793042727449,
+      "bevel_vertices_off_source_surface": 2,
+      "bevelled_edges": 54,
+      "blender_triangles_final": 898,
+      "blender_vertices_final": 466,
+      "boundary": 4,
+      "doubled_faces_kept_separate": 0,
+      "hard_edges": 55,
+      "hard_edges_by_angle": 33,
+      "hard_edges_on_seams": 22,
+      "merged_vertices": 353,
+      "multi_vg": 0,
+      "non_manifold": 0,
+      "source_vertices": 656,
+      "uv_seam_length_after_bevel": 16.876050658524036,
+      "uv_seam_length_before_bevel": 16.876050658524036,
+      "uv_seams": 162,
+      "uv_seams_after_bevel": 162,
+      "uv_seams_before_bevel": 162,
+      "vertices_with_second_bone": 0,
+      "weights_renormalised_from_float_drift": 14
+     },
+     "uv": {
+      "corner_uvs_positions_bones_identical_to_original": false,
+      "uv_bounds_per_material_within_original": true,
+      "uv_bounds_before": [
+       [
+        0.00103759765625,
+        0.004149913787841797
+       ],
+       [
+        0.9770510196685791,
+        0.988525390625
+       ]
+      ],
+      "uv_bounds_after": [
+       [
+        0.00103759765625,
+        0.004150390625
+       ],
+       [
+        0.97705078125,
+        0.988525390625
+       ]
+      ],
+      "uv_seam_edges": 162,
+      "uv_seams_before_after_bevel": [
+       162,
+       162
+      ],
+      "uv_seam_length_before_after_bevel_m": [
+       16.876050658524036,
+       16.876050658524036
+      ],
+      "bevel_uv_vertices_reprojected": 170,
+      "bevel_uv_max_change_from_bmesh": 0.0442906200893607,
+      "bevel_uv_tears_repaired": 0
+     },
+     "hit_radii_cm": [
+      41.60000474669596,
+      25.50000272974536,
+      28.749997582657464,
+      4.9999998158991845,
+      18.750003104862227,
+      22.000003863374964,
+      25.00000163427807,
+      29.000002738437058,
+      11.00000232303477,
+      10.042923370208603,
+      21.000003884767896,
+      20.000003438766804,
+      22.000003863374893,
+      25.000001634277993,
+      21.750002053827806,
+      21.000003884767892,
+      11.000002323034764,
+      9.815349969489564,
+      20.000003438766804
+     ],
+     "hit_radii_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -3.3788996489647616e-08,
+      0.0429212046762224,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -3.3788996489647616e-08,
+      -0.18465219604277117,
+      0.0
+     ],
+     "hit_radii_max_abs_delta_cm": 0.18465219604277117,
+     "hit_radii_max_delta_joint": "right-fingers",
+     "bind_dimensions_m": [
+      -0.9650709861614843,
+      0.98700443315357,
+      1.9520754193150545,
+      0.7018696049706452,
+      0.39480177268813976
+     ],
+     "bind_dimensions_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bind_dimensions_max_abs_delta_cm": 0.0
+    }
+   },
+   "export": {
+    "path": "docs/characters/wrestler-shading-pilot/exports/aki_man.glb",
+    "preset": "A",
+    "bytes": 4112780,
+    "sha256": "4377da0781864a514124314b04e3a02a262dea4f4e0fe14e5f2bf3f73d200d23"
+   },
+   "animation_pose_check": {
+    "action": "big_clothesline",
+    "frame": 12,
+    "bind_keys_original_polished_common": [
+     353,
+     353,
+     353
+    ],
+    "max_posed_vertex_deviation_m": 9.593617083322926e-07
+   }
+  },
+  "cactus_jack": {
+   "original": {
+    "bytes": 6492536,
+    "vertices": 747,
+    "triangles": 822,
+    "primitives": 24,
+    "materials": 24,
+    "textures": 24,
+    "images": 24,
+    "animations": 119,
+    "nodes": 22,
+    "rigid_single_bone_weight_1": true,
+    "max_normal_length_error": 3.440611573424235e-08,
+    "sha256": "dcefa80a720426c0b2ad9ce871f5d735747474d43c7754b27d3751b3e86f1e3b",
+    "multi_vg": 0,
+    "hit_radii_cm": [
+     66.29998225219238,
+     32.99999022472891,
+     32.499989292005026,
+     4.999998457136383,
+     18.74999418780676,
+     22.99999292962155,
+     28.999991018527123,
+     28.9999933970588,
+     13.999996857825886,
+     9.999997792043352,
+     22.499993789776994,
+     21.99999418253834,
+     22.999992929621538,
+     28.999991018526956,
+     21.749995047794133,
+     22.49999378977698,
+     13.999996857825886,
+     9.999997792043356,
+     21.999994182538313
+    ],
+    "bind_dimensions_m": [
+     -0.9650703901150208,
+     0.9760371782822429,
+     1.9411075683972636,
+     0.7238028028832705,
+     0.5593021933362938
+    ]
+   },
+   "roundtrip_preset_none_byte_identical": true,
+   "json_number_style": "py",
+   "presets": {
+    "A": {
+     "bytes": 6494524,
+     "vertices": 786,
+     "triangles": 822,
+     "primitives": 24,
+     "materials": 24,
+     "textures": 24,
+     "images": 24,
+     "animations": 119,
+     "nodes": 22,
+     "rigid_single_bone_weight_1": true,
+     "max_normal_length_error": 3.908990309220428e-08,
+     "vertices_delta_pct": 5.22,
+     "triangles_delta_pct": 0.0,
+     "bytes_delta": 1988,
+     "multi_vg": 0,
+     "rig_animation_material_texture_bytes_unchanged": true,
+     "blender": {
+      "bevel_faces": 0,
+      "bevelled_edges": 0,
+      "blender_triangles_final": 822,
+      "blender_vertices_final": 438,
+      "boundary": 32,
+      "doubled_faces_kept_separate": 4,
+      "hard_edges": 110,
+      "hard_edges_by_angle": 93,
+      "hard_edges_on_seams": 17,
+      "merged_vertices": 438,
+      "multi_vg": 0,
+      "non_manifold": 0,
+      "source_vertices": 747,
+      "uv_seams": 268,
+      "vertices_with_second_bone": 0,
+      "weights_renormalised_from_float_drift": 0
+     },
+     "uv": {
+      "corner_uvs_positions_bones_identical_to_original": true,
+      "uv_bounds_per_material_within_original": true,
+      "uv_bounds_before": [
+       [
+        0.004150390625,
+        0.004150390625
+       ],
+       [
+        0.988525390625,
+        0.988525390625
+       ]
+      ],
+      "uv_bounds_after": [
+       [
+        0.004150390625,
+        0.004150390625
+       ],
+       [
+        0.988525390625,
+        0.988525390625
+       ]
+      ],
+      "uv_seam_edges": 268,
+      "uv_seams_before_after_bevel": [
+       268,
+       268
+      ],
+      "uv_seam_length_before_after_bevel_m": [
+       null,
+       null
+      ],
+      "bevel_uv_vertices_reprojected": 0,
+      "bevel_uv_max_change_from_bmesh": 0.0,
+      "bevel_uv_tears_repaired": 0
+     },
+     "hit_radii_cm": [
+      66.29998225219238,
+      32.99999022472891,
+      32.499989292005026,
+      4.999998457136383,
+      18.74999418780676,
+      22.99999292962155,
+      28.999991018527123,
+      28.9999933970588,
+      13.999996857825886,
+      9.999997792043352,
+      22.499993789776994,
+      21.99999418253834,
+      22.999992929621538,
+      28.999991018526956,
+      21.749995047794133,
+      22.49999378977698,
+      13.999996857825886,
+      9.999997792043356,
+      21.999994182538313
+     ],
+     "hit_radii_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "hit_radii_max_abs_delta_cm": 0.0,
+     "hit_radii_max_delta_joint": "pelvis",
+     "bind_dimensions_m": [
+      -0.9650703901150208,
+      0.9760371782822429,
+      1.9411075683972636,
+      0.7238028028832705,
+      0.5593021933362938
+     ],
+     "bind_dimensions_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bind_dimensions_max_abs_delta_cm": 0.0
+    },
+    "B": {
+     "bytes": 6502492,
+     "vertices": 909,
+     "triangles": 1082,
+     "primitives": 24,
+     "materials": 24,
+     "textures": 24,
+     "images": 24,
+     "animations": 119,
+     "nodes": 22,
+     "rigid_single_bone_weight_1": true,
+     "max_normal_length_error": 4.0384581900809735e-08,
+     "vertices_delta_pct": 21.69,
+     "triangles_delta_pct": 31.63,
+     "bytes_delta": 9956,
+     "multi_vg": 0,
+     "rig_animation_material_texture_bytes_unchanged": true,
+     "blender": {
+      "bevel_faces": 52,
+      "bevel_uv_max_change_from_bmesh": 0.014791556449330279,
+      "bevel_uv_tears_repaired": 0,
+      "bevel_uv_vertices_changed": 165,
+      "bevel_uv_vertices_reprojected": 165,
+      "bevel_vertex_max_distance_from_source_surface_m": 0.002884423267273749,
+      "bevel_vertices_off_source_surface": 2,
+      "bevelled_edges": 20,
+      "blender_triangles_final": 1082,
+      "blender_vertices_final": 568,
+      "boundary": 32,
+      "doubled_faces_kept_separate": 4,
+      "hard_edges": 104,
+      "hard_edges_by_angle": 87,
+      "hard_edges_on_seams": 17,
+      "merged_vertices": 438,
+      "multi_vg": 0,
+      "non_manifold": 0,
+      "source_vertices": 747,
+      "uv_seam_length_after_bevel": 25.02966931089759,
+      "uv_seam_length_before_bevel": 25.02966931089759,
+      "uv_seams": 268,
+      "uv_seams_after_bevel": 268,
+      "uv_seams_before_bevel": 268,
+      "vertices_with_second_bone": 0,
+      "weights_renormalised_from_float_drift": 3
+     },
+     "uv": {
+      "corner_uvs_positions_bones_identical_to_original": false,
+      "uv_bounds_per_material_within_original": true,
+      "uv_bounds_before": [
+       [
+        0.004150390625,
+        0.004150390625
+       ],
+       [
+        0.988525390625,
+        0.988525390625
+       ]
+      ],
+      "uv_bounds_after": [
+       [
+        0.004150390625,
+        0.004150390625
+       ],
+       [
+        0.988525390625,
+        0.988525390625
+       ]
+      ],
+      "uv_seam_edges": 268,
+      "uv_seams_before_after_bevel": [
+       268,
+       268
+      ],
+      "uv_seam_length_before_after_bevel_m": [
+       25.02966931089759,
+       25.02966931089759
+      ],
+      "bevel_uv_vertices_reprojected": 165,
+      "bevel_uv_max_change_from_bmesh": 0.014791556449330279,
+      "bevel_uv_tears_repaired": 0
+     },
+     "hit_radii_cm": [
+      66.29998225219238,
+      32.99999022472891,
+      32.499989292005026,
+      4.999998457136383,
+      18.39091290586942,
+      22.99999292962155,
+      28.999991018527123,
+      28.9999933970588,
+      13.999996857825886,
+      9.999997792043352,
+      22.499993789776994,
+      21.95937736623304,
+      22.999992929621538,
+      28.999991018526956,
+      21.749995047794133,
+      22.49999378977698,
+      13.999996857825886,
+      9.999997792043356,
+      21.959377366233014
+     ],
+     "hit_radii_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.359081281937339,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.04061681630530245,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.0406168163052989
+     ],
+     "hit_radii_max_abs_delta_cm": 0.359081281937339,
+     "hit_radii_max_delta_joint": "head",
+     "bind_dimensions_m": [
+      -0.9650703901150208,
+      0.9760371782822429,
+      1.9411075683972636,
+      0.7238028028832705,
+      0.5593021933362938
+     ],
+     "bind_dimensions_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bind_dimensions_max_abs_delta_cm": 0.0
+    },
+    "C": {
+     "bytes": 6498772,
+     "vertices": 851,
+     "triangles": 966,
+     "primitives": 24,
+     "materials": 24,
+     "textures": 24,
+     "images": 24,
+     "animations": 119,
+     "nodes": 22,
+     "rigid_single_bone_weight_1": true,
+     "max_normal_length_error": 4.842287404382972e-08,
+     "vertices_delta_pct": 13.92,
+     "triangles_delta_pct": 17.52,
+     "bytes_delta": 6236,
+     "multi_vg": 0,
+     "rig_animation_material_texture_bytes_unchanged": true,
+     "blender": {
+      "bevel_faces": 27,
+      "bevel_uv_max_change_from_bmesh": 0.014177790418108627,
+      "bevel_uv_tears_repaired": 0,
+      "bevel_uv_vertices_changed": 91,
+      "bevel_uv_vertices_reprojected": 91,
+      "bevel_vertex_max_distance_from_source_surface_m": 0.005768847352008289,
+      "bevel_vertices_off_source_surface": 2,
+      "bevelled_edges": 11,
+      "blender_triangles_final": 966,
+      "blender_vertices_final": 510,
+      "boundary": 32,
+      "doubled_faces_kept_separate": 4,
+      "hard_edges": 104,
+      "hard_edges_by_angle": 87,
+      "hard_edges_on_seams": 17,
+      "merged_vertices": 438,
+      "multi_vg": 0,
+      "non_manifold": 0,
+      "source_vertices": 747,
+      "uv_seam_length_after_bevel": 25.02966931089759,
+      "uv_seam_length_before_bevel": 25.02966931089759,
+      "uv_seams": 268,
+      "uv_seams_after_bevel": 268,
+      "uv_seams_before_bevel": 268,
+      "vertices_with_second_bone": 0,
+      "weights_renormalised_from_float_drift": 0
+     },
+     "uv": {
+      "corner_uvs_positions_bones_identical_to_original": false,
+      "uv_bounds_per_material_within_original": true,
+      "uv_bounds_before": [
+       [
+        0.004150390625,
+        0.004150390625
+       ],
+       [
+        0.988525390625,
+        0.988525390625
+       ]
+      ],
+      "uv_bounds_after": [
+       [
+        0.004150390625,
+        0.004150390625
+       ],
+       [
+        0.988525390625,
+        0.988525390625
+       ]
+      ],
+      "uv_seam_edges": 268,
+      "uv_seams_before_after_bevel": [
+       268,
+       268
+      ],
+      "uv_seam_length_before_after_bevel_m": [
+       25.02966931089759,
+       25.02966931089759
+      ],
+      "bevel_uv_vertices_reprojected": 91,
+      "bevel_uv_max_change_from_bmesh": 0.014177790418108627,
+      "bevel_uv_tears_repaired": 0
+     },
+     "hit_radii_cm": [
+      66.29998225219238,
+      32.99999022472891,
+      32.499989292005026,
+      4.999998457136383,
+      18.397767168629166,
+      22.99999292962155,
+      28.999991018527123,
+      28.9999933970588,
+      13.999996857825886,
+      9.999997792043352,
+      22.499993789776994,
+      21.91875987054632,
+      22.999992929621538,
+      28.999991018526956,
+      21.749995047794133,
+      22.49999378977698,
+      13.999996857825886,
+      9.999997792043356,
+      21.9187598705463
+     ],
+     "hit_radii_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.3522270191775938,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.08123431199202003,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.08123431199201292
+     ],
+     "hit_radii_max_abs_delta_cm": 0.3522270191775938,
+     "hit_radii_max_delta_joint": "head",
+     "bind_dimensions_m": [
+      -0.9650703901150208,
+      0.9760371782822429,
+      1.9411075683972636,
+      0.7238028028832705,
+      0.5593021933362938
+     ],
+     "bind_dimensions_delta_cm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bind_dimensions_max_abs_delta_cm": 0.0
+    }
+   },
+   "export": {
+    "path": "docs/characters/wrestler-shading-pilot/exports/cactus_jack.glb",
+    "preset": "A",
+    "bytes": 6494524,
+    "sha256": "7b4a17c9190ec051c30e48f15f8c28cb676e17935f12ac01c2f4cdf055534fd1"
+   },
+   "animation_pose_check": {
+    "action": "big_clothesline",
+    "frame": 12,
+    "bind_keys_original_polished_common": [
+     432,
+     432,
+     432
+    ],
+    "max_posed_vertex_deviation_m": 2.384185791015625e-07
+   }
+  }
+ },
+ "roster_normal_split_survey": {
+  "aki_man": {
+   "split_positions_over_5deg": 91,
+   "max_normal_split_deg": 112.6
+  },
+  "big_boss_man": {
+   "split_positions_over_5deg": 30,
+   "max_normal_split_deg": 35.2
+  },
+  "bradshaw": {
+   "split_positions_over_5deg": 25,
+   "max_normal_split_deg": 35.2
+  },
+  "d_von_dudley": {
+   "split_positions_over_5deg": 22,
+   "max_normal_split_deg": 30.6
+  },
+  "faarooq": {
+   "split_positions_over_5deg": 22,
+   "max_normal_split_deg": 30.6
+  },
+  "cactus_jack": {
+   "split_positions_over_5deg": 19,
+   "max_normal_split_deg": 58.1
+  },
+  "bull_buchanan": {
+   "split_positions_over_5deg": 17,
+   "max_normal_split_deg": 16.3
+  },
+  "chyna": {
+   "split_positions_over_5deg": 16,
+   "max_normal_split_deg": 60.1
+  },
+  "christian": {
+   "split_positions_over_5deg": 14,
+   "max_normal_split_deg": 16.7
+  },
+  "edge": {
+   "split_positions_over_5deg": 14,
+   "max_normal_split_deg": 16.7
+  },
+  "essa_rios": {
+   "split_positions_over_5deg": 14,
+   "max_normal_split_deg": 16.7
+  },
+  "eddie_guerrero": {
+   "split_positions_over_5deg": 13,
+   "max_normal_split_deg": 21.8
+  },
+  "chris_jericho": {
+   "split_positions_over_5deg": 12,
+   "max_normal_split_deg": 16.7
+  },
+  "al_snow": {
+   "split_positions_over_5deg": 11,
+   "max_normal_split_deg": 16.7
+  },
+  "buh_buh_ray_dudley": {
+   "split_positions_over_5deg": 11,
+   "max_normal_split_deg": 16.3
+  },
+  "crash": {
+   "split_positions_over_5deg": 11,
+   "max_normal_split_deg": 16.3
+  },
+  "albert": {
+   "split_positions_over_5deg": 10,
+   "max_normal_split_deg": 16.3
+  },
+  "andre_the_giant": {
+   "split_positions_over_5deg": 9,
+   "max_normal_split_deg": 15.8
+  },
+  "british_bulldog": {
+   "split_positions_over_5deg": 9,
+   "max_normal_split_deg": 26.6
+  },
+  "chris_benoit": {
+   "split_positions_over_5deg": 9,
+   "max_normal_split_deg": 26.6
+  },
+  "d_lo_brown": {
+   "split_positions_over_5deg": 9,
+   "max_normal_split_deg": 16.3
+  },
+  "dean_malenko": {
+   "split_positions_over_5deg": 9,
+   "max_normal_split_deg": 26.6
+  },
+  "steve_austin": {
+   "split_positions_over_5deg": 6,
+   "max_normal_split_deg": 16.3
+  }
+ }
+}
