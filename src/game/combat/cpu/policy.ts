@@ -50,6 +50,7 @@ export const CPU_PRESETS: Readonly<Record<CpuDifficulty, CpuPreset>> = Object.fr
     mashInterval: 9,
     tauntOpportunity: 130,
     specialPreference: 500,
+    runningGrapple: 250,
     runningGroundStrike: 500,
     pickUpOpportunity: 120,
     matRollOpportunity: 150,
@@ -66,6 +67,7 @@ export const CPU_PRESETS: Readonly<Record<CpuDifficulty, CpuPreset>> = Object.fr
     mashInterval: 6,
     tauntOpportunity: 100,
     specialPreference: 750,
+    runningGrapple: 400,
     runningGroundStrike: 650,
     pickUpOpportunity: 200,
     matRollOpportunity: 300,
@@ -82,6 +84,7 @@ export const CPU_PRESETS: Readonly<Record<CpuDifficulty, CpuPreset>> = Object.fr
     mashInterval: 3,
     tauntOpportunity: 80,
     specialPreference: 900,
+    runningGrapple: 550,
     runningGroundStrike: 800,
     pickUpOpportunity: 280,
     matRollOpportunity: 450,
@@ -148,6 +151,7 @@ export interface PolicyState {
   readonly lastRolloverTick: number | null;
   readonly consecutiveGroundStrikes: number;
   readonly runGroundStrike: TokenDecision | null;
+  readonly runningGrappleToken: number | null;
   readonly matRoll: TokenDecision | null;
   readonly threat: ThreatObservation | null;
   readonly navigation: NavigationState;
@@ -161,6 +165,7 @@ export const INITIAL_POLICY_STATE: PolicyState = Object.freeze({
   lastRolloverTick: null,
   consecutiveGroundStrikes: 0,
   runGroundStrike: null,
+  runningGrappleToken: null,
   matRoll: null,
   threat: null,
   navigation: INITIAL_NAVIGATION_STATE,
@@ -454,11 +459,20 @@ export function decidePolicy(
       self.leaf === 78 || self.leaf === 79 ? "get-up-finish" : "non-controllable");
   }
 
-  // Voluntary running (state 3): running strike (7) or running ground strike (98) vs run-through / hurdle (159).
+  // Voluntary running (state 3): grapple, strike, or continue navigating.
   if (self.leaf === 3) {
+    const grapple = actions.find(a => a.cls === "runningGrapple");
+    let runningGrappleToken = state.runningGrappleToken;
+    if (grapple && runningGrappleToken !== visibleAction.self.token) {
+      // The first eligible sample consumes the opportunity, including a declined or aborted hold.
+      runningGrappleToken = visibleAction.self.token;
+      if (policyChance(rng, preset.runningGrapple)) {
+        return make({ threat: nextThreat, runningGrappleToken, lastDecisionTick: tick }, grapple, null, tick, null);
+      }
+    }
     const runningStrike = actions.find(a => a.cls === "runningStrike") ?? null;
     if (runningStrike) {
-      return make({ threat: nextThreat, lastDecisionTick: tick, consecutiveGroundStrikes: baseGroundStrikes },
+      return make({ threat: nextThreat, runningGrappleToken, lastDecisionTick: tick, consecutiveGroundStrikes: baseGroundStrikes },
         runningStrike, null, tick, null);
     }
     const runGroundStrike = actions.find(a => a.cls === "runningGroundStrike") ?? null;
@@ -472,13 +486,14 @@ export function decidePolicy(
       }
       if (nextRunGround.active) {
         return make({
-          threat: nextThreat, lastDecisionTick: tick, runGroundStrike: nextRunGround,
+          threat: nextThreat, lastDecisionTick: tick, runningGrappleToken, runGroundStrike: nextRunGround,
           consecutiveGroundStrikes: baseGroundStrikes + 1,
         }, runGroundStrike, null, tick, null);
       }
     }
     const nav = stepNavigation(perception, state.navigation, geometry, certificate, options);
-    return make({ threat: nextThreat, navigation: nav.state, runGroundStrike: nextRunGround, consecutiveGroundStrikes: baseGroundStrikes },
+    return make({ threat: nextThreat, navigation: nav.state, runningGrappleToken, runGroundStrike: nextRunGround,
+      consecutiveGroundStrikes: baseGroundStrikes },
       nav.action, nav.pad, state.lastDecisionTick, null);
   }
 

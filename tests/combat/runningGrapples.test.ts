@@ -10,7 +10,7 @@ import { distance, heading, rotate } from "@/game/combat/geometry";
 import { LOCATION } from "@/game/combat/location";
 import { Match } from "@/game/combat/Match";
 import { pairedReceiverTransform } from "@/game/combat/pairedMoves";
-import { runningGrappleSlot } from "@/game/combat/runningGrapples";
+import { runningGrappleFiles, runningGrappleRecoveryFiles, runningGrappleSelection, runningGrappleSlot } from "@/game/combat/runningGrapples";
 import { sweptGrabContact } from "@/game/combat/standingCounters";
 import { STATE } from "@/game/combat/types";
 import type { Wrestler } from "@/game/combat/Wrestler";
@@ -29,6 +29,14 @@ const placement = (file: number) => clipDefinition(file).placement!;
 const frontFiles = [16724, 16725, 16726] as const;
 const faceFiles = [16759, 16760, 16761] as const;
 const germanFiles = [16779, 16780, 16781] as const;
+const promoted = [
+  { master: 3660, slot: 105, actorState: 48, startGap: 200 },
+  { master: 3590, slot: 104, actorState: 48, startGap: 215 },
+  { master: 3540, slot: 104, actorState: 49, startGap: 260 },
+  { master: 3580, slot: 104, actorState: 49, startGap: 260 },
+  { master: 3600, slot: 104, actorState: 49, startGap: 220 },
+  { master: 3710, slot: 105, actorState: 48, startGap: 260 },
+] as const;
 let clips: StrikeClipLibrary;
 beforeAll(async () => {
   clips = await loadStrikeClips([austin.moveset], combatCatalog, async path =>
@@ -85,7 +93,7 @@ async function begin(h: Host, files: readonly number[] = frontFiles) {
   expect(h.actor.state).toBe(STATE.RUNNING);
   expect(h.preview.loadingMove).toBe(true);
   expect(h.stage.mock.calls.flatMap(([group]) => group)).toEqual(files);
-  await vi.waitFor(() => expect(h.preview.loadingMove).toBe(false));
+  await vi.waitFor(() => expect(h.preview.loadingMove).toBe(false), { interval: 1 });
   h.pad.setInput("a", false);
   h.match.update();
   expect(h.actor).toMatchObject({ state: STATE.GRAPPLE_ATTEMPT, step: 3, frame: 0 });
@@ -136,11 +144,11 @@ describe("running grapple input", () => {
 
   it.each([
     "CPU", "whipped", "weapon", "lying", "cornered", "stuck runner", "apron", "other surface", "transition", "unavailable",
-    "running attempt", "stairs", "Bulldog", "Neck Breaker", "Two-Handed Facebuster",
+    "running attempt", "stairs", "Head Scissor Takedown 02", "Jump Swinging DDT", "Half Nelson Suplex",
   ])("keeps running with %s", kind => {
-    const gated: Record<string, number> = { Bulldog: 3660, "Neck Breaker": 3590, "Two-Handed Facebuster": 3710 };
+    const gated: Record<string, number> = { "Head Scissor Takedown 02": 3550, "Jump Swinging DDT": 3570, "Half Nelson Suplex": 3690 };
     const h = host({ cpu: kind === "CPU", floor: kind === "stairs",
-      slot: kind === "Two-Handed Facebuster" || kind === "Bulldog" ? 105 : 104, master: gated[kind] });
+      slot: kind === "Half Nelson Suplex" ? 105 : 104, master: gated[kind] });
     if (kind === "whipped") h.actor.body!.run.bits |= 0x20;
     if (kind === "weapon") h.actor.hasWeapon = true;
     if (kind === "lying") h.target.setEndPosture(20);
@@ -189,6 +197,56 @@ describe("running grapple input", () => {
 });
 
 describe("running grapple contact and recovery", () => {
+  it.each(promoted)("checks master $master across 62–95 cm contact and its approved release", async config => {
+    const moveset = withMaster(config.slot, config.master);
+    const selection = runningGrappleSelection(moveset, config.slot, combatCatalog)!;
+    const files = runningGrappleFiles(selection);
+    const timing = combatCatalog.timings.get(files[0])!;
+    for (let gap = 62; gap <= 95; gap++) {
+      const h = host(config);
+      await begin(h, files);
+      const lineX = h.actor.body!.position.x;
+      placePelvis(h.target, { x: lineX, z: 200 });
+      advance(h, timing.windowBegin - 1);
+      const contact = nextPelvis(h.actor);
+      for (let frame = timing.windowBegin; frame <= timing.windowEnd && h.actor.state === 80; frame++) {
+        // The evidence's V3 fixture uses the first sample of stance with a fixed facing and pelvis.
+        h.target.body!.yaw = config.slot === 104 ? 180 : 0;
+        h.target.body!.animation = new AnimationPlayer(clips.get(12519), false, false);
+        placePelvis(h.target, { x: lineX, z: contact.z + gap });
+        h.match.update();
+      }
+      if (config.master === 3660 && gap >= 89) {
+        expect(h.actor.state, `Bulldog at ${gap} cm`).toBe(80);
+        placePelvis(h.target, { x: contact.x - 150, z: contact.z + gap });
+        advanceUntil(h, () => h.actor.state === 48, timing.length);
+        expect(h.effects).toEqual([]);
+        continue;
+      }
+      expect([h.actor.state, h.target.state], `master ${config.master}, ${gap} cm`).toEqual([85, 86]);
+      if (gap !== 62) continue;
+      advanceUntil(h, () => h.actor.state === config.actorState, 100);
+      expect(h.target.state).toBe(49);
+      expect(h.preview.pairedEffects).toBe(1);
+      if (config.actorState === 49) {
+        advanceUntil(h, () => h.actor.state === 79, 180);
+      } else if (config.master === 3710) {
+        expect(h.actor.lastEndCode).toBe(13);
+        expect(h.actor.body!.animation!.clip.file).toBe(12519);
+      }
+      advanceUntil(h, () => h.actor.state === 1, 70);
+      expect(h.gaps).toEqual([]);
+    }
+  });
+
+  it.each([3610, 3620])("rejects a lying actor ending outside the reviewed files for master %i", master => {
+    const moveset = withMaster(104, master);
+    const { move } = runningGrappleSelection(moveset, 104, combatCatalog)!;
+    const code = combatCatalog.timings.get(move.master.actorFile)!.endCode;
+    expect(code).toBeGreaterThanOrEqual(20);
+    expect(runningGrappleRecoveryFiles(moveset, move, code, 20, combatCatalog)).toBeNull();
+  });
+
   it.each([
     [16724, 54, 20, 21, 169, 174], [16684, 56, 15, 16, 135, 142],
     [16759, 55, 19, 20, 157, 164], [16769, 47, 20, 21, 171, 178],

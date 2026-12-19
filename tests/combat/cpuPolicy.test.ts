@@ -561,17 +561,17 @@ describe("M10-04 / M10-05 — Gestures, presets, delayed single-attempt reaction
     expect(CPU_PRESETS.easy).toEqual({
       difficulty: "easy", decisionCadence: 12, reactionDelay: 8, guardEvade: 220, timedCounter: 100,
       strongPreference: 200, grapplePreference: 300, runPreference: 150, mashInterval: 9, tauntOpportunity: 130, specialPreference: 500,
-      runningGroundStrike: 500, pickUpOpportunity: 120, matRollOpportunity: 150,
+      runningGrapple: 250, runningGroundStrike: 500, pickUpOpportunity: 120, matRollOpportunity: 150,
     });
     expect(CPU_PRESETS.normal).toEqual({
       difficulty: "normal", decisionCadence: 8, reactionDelay: 5, guardEvade: 480, timedCounter: 300,
       strongPreference: 400, grapplePreference: 450, runPreference: 275, mashInterval: 6, tauntOpportunity: 100, specialPreference: 750,
-      runningGroundStrike: 650, pickUpOpportunity: 200, matRollOpportunity: 300,
+      runningGrapple: 400, runningGroundStrike: 650, pickUpOpportunity: 200, matRollOpportunity: 300,
     });
     expect(CPU_PRESETS.hard).toEqual({
       difficulty: "hard", decisionCadence: 5, reactionDelay: 3, guardEvade: 660, timedCounter: 520,
       strongPreference: 550, grapplePreference: 600, runPreference: 400, mashInterval: 3, tauntOpportunity: 80, specialPreference: 900,
-      runningGroundStrike: 800, pickUpOpportunity: 280, matRollOpportunity: 450,
+      runningGrapple: 550, runningGroundStrike: 800, pickUpOpportunity: 280, matRollOpportunity: 450,
     });
   });
 
@@ -791,6 +791,91 @@ describe("M10-04 / M10-05 — Gestures, presets, delayed single-attempt reaction
     const emptyCpu = new CpuController({ wrestlerIndex: 1, matchSeed: 42n, difficulty: "normal" });
     const emptyPad = emptyCpu.step(makeFacts({ tick: 0 }), emptyCertificate(), nav);
     expect(emptyPad.pressed).toBe(0);
+  });
+});
+
+describe("RGP-D11/D13 running grapple policy", () => {
+  const certificate = buildCapabilityCertificate({
+    key: "running grapple", capabilities: new Set([104, 105]), slotCertified: () => false,
+    runningGrapple: { front: { slot: 104, master: 3640, holdCm: [248, 287] }, back: { slot: 105, master: 3660, holdCm: [122, 242] } },
+    mash: { submissionCrawlSupported: false },
+  });
+
+  function runFacts(gap = 260, self: Partial<MemberFacts> = {}, focus: Partial<MemberFacts> = {}): PerceptionFacts {
+    return makeFacts({
+      self: makeMember({ leaf: 3, visible: { actionId: 3, phase: "run", running: "voluntary", approaching: false, key: "3:run:voluntary" }, ...self }),
+      focus: makeMember({ index: 1, pelvis: { x: 0, y: 110, z: gap }, yaw: 180, ...focus }),
+    });
+  }
+
+  it.each([
+    [247.99, 0, 180, null], [248, 1, 180, 104], [287, -1, 180, 104], [287.01, 0, 180, null],
+    [260, 1.01, 180, null], [260, 0, 90, 104], [200, 0, 89.99, 105], [200, 0, 90, null],
+    [122, 0, 0, 105], [242, 0, 0, 105], [242.01, 0, 0, null],
+  ] as const)("checks hold gap %s, aim %s and target yaw %s", (gap, yaw, targetYaw, slot) => {
+    const action = legalActions(runFacts(gap, { yaw }, { yaw: targetYaw }), certificate).find(a => a.cls === "runningGrapple");
+    if (slot === null) expect(action).toBeUndefined();
+    else expect(action).toMatchObject({ id: "runningGrapple:A", branches: [slot], progress: [3, 80, 85],
+      gesture: { kind: "hold", button: BUTTON.A, samples: 2 } });
+  });
+
+  it("requires a certified side and an eligible live target", () => {
+    expect(legalActions(runFacts(), emptyCertificate()).some(a => a.cls === "runningGrapple")).toBe(false);
+    const ineligible: Partial<MemberFacts>[] = [
+      ...[3, 4, 49, 80, 107].map(leaf => ({ leaf })), { attackable: false }, { runningGrappleTarget: false },
+      { posture: { lying: true, faceDown: false, sitting: false } }, { surface: "apron" },
+    ];
+    for (const focus of ineligible) {
+      expect(legalActions(runFacts(260, {}, focus), certificate).some(a => a.cls === "runningGrapple")).toBe(false);
+    }
+  });
+
+  it("uses the engine's inclusive facing boundary on a diagonal", () => {
+    const aim = -166.1130935862034;
+    const diagonal = runFacts(279, { yaw: aim }, { pelvis: { x: -67, y: 110, z: -271 }, yaw: aim - 90 });
+    expect(legalActions(diagonal, certificate).find(a => a.cls === "runningGrapple")?.branches).toEqual([104]);
+  });
+
+  it.each([0, 999])("only rolls once per run after the action first becomes legal (draw %s)", draw => {
+    const cpu = new CpuController({ matchSeed: 42n, wrestlerIndex: 0, difficulty: "hard" });
+    const rng = vi.spyOn(cpu.rng, "draw").mockReturnValue(draw);
+    const geometry = defaultNavGeometry();
+    cpu.step(runFacts(300), certificate, geometry);
+    expect(rng).not.toHaveBeenCalled();
+    const first = cpu.step({ ...runFacts(), tick: 1 }, certificate, geometry);
+    expect(rng).toHaveBeenCalledTimes(1);
+    expect(first.pressed & BUTTON.A).toBe(draw === 0 ? BUTTON.A : 0);
+    for (let tick = 2; tick <= 5; tick++) {
+      const pad = cpu.step({ ...runFacts(), tick }, certificate, geometry);
+      expect(pad.down & BUTTON.A).toBe(draw === 0 && tick === 2 ? BUTTON.A : 0);
+      expect(pad.pressed & BUTTON.A).toBe(0);
+    }
+    expect(rng).toHaveBeenCalledTimes(1);
+    cpu.step({ ...makeFacts({ self: makeMember({ leaf: 48 }) }), tick: 6 }, certificate, geometry);
+    cpu.step({ ...runFacts(), tick: 7 }, certificate, geometry);
+    expect(rng).toHaveBeenCalledTimes(2);
+  });
+
+  it("revalidates the second hold sample and releases on lost focus, changed side, whip or count-out return", () => {
+    const floor = { surface: "floor" as const, position: { x: 0, y: 0, z: 0 } };
+    const aborts = [
+      [runFacts(), runFacts(260, {}, { index: 2 })],
+      [runFacts(), runFacts(260, {}, { yaw: 0 })],
+      [runFacts(), runFacts(260, {}, { surface: "apron" })],
+      [runFacts(), runFacts(260, { visible: { ...runFacts().self.visible, running: "whipped" } })],
+      [runFacts(260, floor, floor), { ...runFacts(260, floor, floor), director: {
+        clockTicks: 1, pinCount: 0, countOutActive: true, countOutCount: 1, outside: [true, true],
+      } } satisfies PerceptionFacts],
+    ] as const;
+    for (const [first, invalidated] of aborts) {
+      const cpu = new CpuController({ matchSeed: 42n, wrestlerIndex: 0, difficulty: "hard" });
+      const rng = vi.spyOn(cpu.rng, "draw").mockReturnValue(0);
+      const geometry = defaultNavGeometry();
+      expect(cpu.step(first, certificate, geometry).down).toBe(BUTTON.A);
+      expect(cpu.step({ ...invalidated, tick: 1 }, certificate, geometry)).toEqual(EMPTY_PAD);
+      expect(cpu.diagnostic().withheld).toBe("gesture-aborted");
+      expect(rng).toHaveBeenCalledTimes(1);
+    }
   });
 });
 

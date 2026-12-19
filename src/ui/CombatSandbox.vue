@@ -525,6 +525,7 @@ function rebuildCpuCertificate() {
       pinSupported: sandboxCount.value,
       pinHoldReleaseSupported: false,
       submissionCrawlSupported: true,
+      runningGrappleSupported: true,
     },
   );
 }

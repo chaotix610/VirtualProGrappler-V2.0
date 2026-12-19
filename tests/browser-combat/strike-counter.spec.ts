@@ -2647,7 +2647,15 @@ test("real B at a sitting opponent plays the sitting flinch", async ({ page }) =
   checkRuntime();
 });
 
-type RunningGrappleCase = "Swinging Neck Breaker" | "Face Crusher 01" | "miss" | "block" | "rope slide";
+type RunningGrappleCase = "Swinging Neck Breaker" | "Face Crusher 01" | "Monkey Flip" | "Bulldog" | "miss" | "block" | "rope slide";
+
+async function expectRunningGrappleWebGL(page: Page) {
+  const canvas = page.getByLabel("Ring and animated wrestler skeletons");
+  expect(await canvas.evaluate(node => {
+    const gl = (node as HTMLCanvasElement).getContext("webgl2");
+    return Boolean(gl && !gl.isContextLost() && gl.getError() === gl.NO_ERROR);
+  })).toBe(true);
+}
 
 function runningGrappleReadout(page: Page) {
   return previewElement(page).evaluate(element => {
@@ -2657,6 +2665,7 @@ function runningGrappleReadout(page: Page) {
       gap: strikePreview.namedGap() ?? strikePreview.runningGrappleGap,
       members: match.wrestlers.slice(0, 2).map(w => ({
         state: w.state, frame: w.frame, file: w.body!.animation!.clip.file, position: w.body!.position,
+        pelvis: w.body!.pelvis, pad: { down: w.pad.down, pressed: w.pad.pressed },
         location: w.body!.loc.bits, touched: w.body!.loc.touched,
         health: strikePreview.condition.snapshot(w).health, spirit: strikePreview.spirit.snapshot(w).spirit,
         stun: strikePreview.timers.snapshot(w).stun, move: strikePreview.activeMove(w),
@@ -2676,8 +2685,12 @@ async function seedRunningGrapple(page: Page, route: RunningGrappleCase) {
     const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
     const module = "/src/data/combat/catalog.ts";
     const { combatCatalog } = await import(/* @vite-ignore */ module) as typeof import("../../src/data/combat/catalog");
-    const rear = route === "Face Crusher 01";
-    const owner = combatCatalog.wrestlers.find(w => rear ? w.moveset.slots.get(105)?.master === 3670 : w.profile.id === "steve-austin")!;
+    const rear = route === "Face Crusher 01" || route === "Bulldog";
+    const owner = combatCatalog.wrestlers.find(w => {
+      if (route === "Face Crusher 01") return w.moveset.slots.get(105)?.master === 3670;
+      if (route === "Monkey Flip") return w.moveset.slots.get(104)?.master === 3580;
+      return w.profile.id === "steve-austin";
+    })!;
     const [actor, target, ...others] = match.wrestlers;
     Object.assign(actor, owner);
     if (route === "Swinging Neck Breaker") {
@@ -2687,6 +2700,7 @@ async function seedRunningGrapple(page: Page, route: RunningGrappleCase) {
       Object.assign(target, { profile, moveset });
     }
     const lane = route === "rope slide" ? { x: 164, start: -90, end: 180 }
+      : route === "Bulldog" ? { x: 0, start: -110, end: 110 }
       : { x: 0, start: -130, end: route === "miss" ? 215 : 130 };
     Object.assign(actor.body!.position, { x: lane.x, y: 90, z: lane.start });
     Object.assign(target.body!.position, { x: lane.x, y: 90, z: lane.end });
@@ -2794,11 +2808,111 @@ for (const route of ["Swinging Neck Breaker", "Face Crusher 01", "miss", "block"
     expect(requested).toHaveLength(3);
     expect((await runningGrappleReadout(page)).gap).toBeNull();
     await expect(page.getByRole("alert")).toHaveCount(0);
-    const canvas = page.getByLabel("Ring and animated wrestler skeletons");
-    expect(await canvas.evaluate(node => (node as HTMLCanvasElement).getContext("webgl2")?.isContextLost())).toBe(false);
+    await expectRunningGrappleWebGL(page);
     checkRuntime();
   });
 }
+
+for (const { route, slot, files, finish } of [
+  { route: "Monkey Flip", slot: 104, files: [16714, 16715, 16716], finish: 49 },
+  { route: "Bulldog", slot: 105, files: [16754, 16755, 16756], finish: 48 },
+] as const) {
+  test(`real running A connects ${route} and plays its approved recovery`, async ({ page }) => {
+    const checkRuntime = await loadPreview(page);
+    await seedRunningGrapple(page, route);
+    const actor = players(page).nth(0);
+    await tap(page, "Period");
+    await expect(state(actor)).toHaveText("3");
+    await page.keyboard.down("KeyK");
+    try {
+      await step(page);
+      await step(page);
+    } finally {
+      await page.keyboard.up("KeyK");
+    }
+    await expect(stepButton(page)).toBeEnabled();
+    await step(page);
+    expect((await runningGrappleReadout(page)).members[0]).toMatchObject({ state: 80, frame: 0, file: files[0] });
+    await stepUntil(page, actor, 85, 24);
+    await assertPair(page, [85, 86], [files[1], files[2]], 0);
+    expect((await runningGrappleReadout(page)).members[0].move?.slot).toBe(slot);
+    await stepUntil(page, actor, finish, 100);
+    await assertPair(page, [finish, 49]);
+    if (finish === 49) await stepUntil(page, actor, 79, 40);
+    await stepUntil(page, actor, 1, 80);
+    expect(await runningGrappleReadout(page)).toMatchObject({ pairedEffects: 1, gap: null });
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expectRunningGrappleWebGL(page);
+    checkRuntime();
+  });
+}
+
+test("Hard CPU Austin runs and connects Swinging Neck Breaker with a forced token", async ({ page }) => {
+  const checkRuntime = await loadPreview(page);
+  await page.getByLabel("Match input mode").selectOption("two");
+  await expect(players(page)).toHaveCount(2);
+  await expect(stepButton(page)).toBeEnabled();
+  await page.getByRole("combobox", { name: "P2 control", exact: true }).selectOption("cpu");
+  await page.getByLabel("P2 difficulty").selectOption("hard");
+  const a = await previewElement(page).evaluate(async element => {
+    const rngModule = "/src/game/combat/rng.ts";
+    const policyModule = "/src/game/combat/cpu/policy.ts";
+    const buttonsModule = "/src/game/combat/input/buttons.ts";
+    const { SeededRng } = await import(/* @vite-ignore */ rngModule) as typeof import("../../src/game/combat/rng");
+    const { cpuStream } = await import(/* @vite-ignore */ policyModule) as typeof import("../../src/game/combat/cpu/policy");
+    const { BUTTON } = await import(/* @vite-ignore */ buttonsModule) as typeof import("../../src/game/combat/input/buttons");
+    const draw = SeededRng.prototype.draw;
+    let first = true;
+    SeededRng.prototype.draw = function () {
+      if (this.stream !== cpuStream(1)) return draw.call(this);
+      if (first) { first = false; return 999; } // Decline the opening taunt.
+      return 0; // Accept the voluntary run and its grapple token.
+    };
+    const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const [human, cpu] = match.wrestlers;
+    human.body!.yaw = 180;
+    cpu.body!.yaw = 0;
+    human.body!.rebasePelvis({ x: 0, z: 148 });
+    cpu.body!.rebasePelvis({ x: 0, z: -148 });
+    human.body!.commitPose(true);
+    cpu.body!.commitPose(true);
+    refresh();
+    return BUTTON.A;
+  });
+  const requested: string[] = [];
+  page.on("request", request => {
+    if (/\/running-grapple\/.*\.glb$/.test(request.url())) requested.push(request.url());
+  });
+  const actor = players(page).nth(1);
+  await stepUntil(page, actor, 3, 6);
+  let startedHold = false;
+  for (let i = 0; i < 4 && !startedHold; i++) {
+    const { members: [human, cpu] } = await runningGrappleReadout(page);
+    const gap = distance(human.pelvis, cpu.pelvis);
+    await step(page);
+    const { members } = await runningGrappleReadout(page);
+    startedHold = Boolean(members[1].pad.pressed & a);
+    if (startedHold) {
+      expect(gap).toBeGreaterThanOrEqual(248);
+      expect(gap).toBeLessThanOrEqual(287);
+    }
+  }
+  expect(startedHold).toBe(true);
+  await step(page);
+  expect((await runningGrappleReadout(page)).members[1].pad.down & a).toBe(a);
+  await expect(stepButton(page)).toBeEnabled();
+  await step(page);
+  expect((await runningGrappleReadout(page)).members[1]).toMatchObject({ state: 80, frame: 0, file: 16724, move: { slot: 104 } });
+  await stepUntil(page, actor, 85, 22);
+  await assertPair(page, [86, 85], [16726, 16725], 0);
+  await stepUntil(page, actor, 48, 100);
+  await assertPair(page, [49, 48]);
+  expect(requested).toHaveLength(3);
+  expect(await runningGrappleReadout(page)).toMatchObject({ pairedEffects: 1, gap: null });
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expectRunningGrappleWebGL(page);
+  checkRuntime();
+});
 
 async function seedWhipCatch(page: Page, route: "normal" | "strong" | "miss" | "special" | "sleeper") {
   const actorIndex = route === "strong" ? 1 : 0;

@@ -220,7 +220,7 @@ export class MatchDevSession {
       },
     );
 
-    this.cpuWriter = createHostCpuWriter(this.run, prepared.clips, 1, fixture.seed, this.input.difficulty);
+    this.cpuWriter = createHostCpuWriter(this.run, prepared.clips, 1, fixture.seed, this.input.difficulty, { runningGrappleSupported: true });
     this.cpuDiagnostic = idleCpuDiagnostic("idle");
 
     this.director = this.run.director?.snapshot() ?? null;

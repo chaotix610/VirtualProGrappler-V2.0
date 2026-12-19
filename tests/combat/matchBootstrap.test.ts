@@ -50,7 +50,7 @@ it.each([false, true])("builds two actual-pair CPU writers with isolated streams
   expect(run.match.rng.stateHex).toBe(combatRng);
   for (const index of [0, 1] as const) {
     const expected = buildHostCapabilityCertificate(participants[index], [participants[1 - index]], {
-      clips: prepared.clips, directed: true, pinSupported: false, submissionCrawlSupported: true,
+      clips: prepared.clips, directed: true, pinSupported: false, submissionCrawlSupported: true, runningGrappleSupported: true,
     });
     const actual = run.cpuWriters[index]!.certificate;
     expect(actual).toEqual(expected);

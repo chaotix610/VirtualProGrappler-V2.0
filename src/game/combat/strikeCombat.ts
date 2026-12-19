@@ -18,6 +18,7 @@ import type { Locomotion } from "./locomotion";
 import type { PairedMoveOptions } from "./pairedMoves";
 import { Reactions } from "./reactions";
 import type { ReactionOptions } from "./reactions";
+import type { RunningGrappleAllowed } from "./runningGrapples";
 import { StrikeCounters } from "./strikeCounters";
 import { StrikeInput } from "./strikeInput";
 import type { DefenseActions, HandlingInputActions, MatInputActions, StandingTauntActions, StepOverInputActions } from "./strikeInput";
@@ -56,6 +57,7 @@ export interface StrikeCombatOptions {
   readonly grab?:(w:Wrestler,match:Match)=>boolean;
   readonly specialCatch?:(w:Wrestler,match:Match)=>boolean;
   readonly runningGrab?:(w:Wrestler,match:Match,held:boolean)=>boolean;
+  readonly runningGrappleAllowed?: RunningGrappleAllowed;
   readonly taunt?:StandingTauntActions;
   readonly defense?:DefenseActions;
   readonly mat?:MatInputActions;
@@ -134,6 +136,7 @@ export class StrikeCombat {
       allowed:ground?.allowed ?? (()=>false),health:ground?.health ?? (w=>options.condition(w).health),
       getUpRemaining:ground?.getUpRemaining ?? (()=>0),missSpirit:ground?.missSpirit ?? (()=>{})});
     this.input=new StrikeInput(options.motion,this.strikes,this.guard,options.grab,options.taunt,options.defense,options.mat,options.handling,
-      {standing:(w,m)=>this.groundStrikes.standing(w,m),running:(w,m)=>this.groundStrikes.running(w,m)},options.stepOver,options.specialCatch,options.runningGrab);
+      {standing:(w,m)=>this.groundStrikes.standing(w,m),running:(w,m)=>this.groundStrikes.running(w,m)},
+      options.stepOver,options.specialCatch,options.runningGrab,options.runningGrappleAllowed);
   }
 }

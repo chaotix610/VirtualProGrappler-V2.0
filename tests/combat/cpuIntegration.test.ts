@@ -4,7 +4,8 @@
  *
  * CPU-SPEC §M10-08 (CPU-D1–D8) & continuity-and-mat-gaps-packet (MATREC-D1–D7).
  */
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { createHash } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { clipDefinition, groundDragFiles } from "@/data/combat/animations";
 import { combatCatalog } from "@/data/combat/catalog";
 import { InputRouter, type InputRouterEnvironment } from "@/game/InputRouter";
@@ -50,6 +51,9 @@ interface CpuRigOptions {
   readonly submissionCrawlSupported?: boolean;
   readonly groundStrikeSupported?: boolean;
   readonly groundReversalSupported?: boolean;
+  readonly runningGrappleSupported?: boolean;
+  readonly resources?: Awaited<ReturnType<typeof loadFixture>>;
+  readonly loadMoveClips?: typeof loaded.prepared.clips.load;
   readonly certificateOverrides?: Partial<Record<number, CapabilityCertificate>>;
   readonly neutralOnFirstTurn?: boolean;
 }
@@ -70,7 +74,7 @@ interface TraceRow {
 }
 
 function createCpuMatchRig(options: CpuRigOptions) {
-  const { fixture, prepared } = loaded;
+  const { fixture, prepared } = options.resources ?? loaded;
   const controllers = [0, 1].map(index => {
     const w = options.writers[index];
     return new CpuController({
@@ -119,7 +123,7 @@ function createCpuMatchRig(options: CpuRigOptions) {
       ...cpuOptInHooks(w => certificates?.[w.index]),
       ...options.hooks,
     },
-    options.director === null ? undefined : { director: options.director ?? {} },
+    { director: options.director === null ? undefined : options.director ?? {}, loadMoveClips: options.loadMoveClips },
   );
 
   ports = createRuntimePerceptionPorts(run.runtime, run.director);
@@ -135,6 +139,7 @@ function createCpuMatchRig(options: CpuRigOptions) {
       pinSupported: directed || run.runtime.sandboxRefereeCount !== null,
       pinHoldReleaseSupported: directed,
       submissionCrawlSupported: options.submissionCrawlSupported ?? true,
+      runningGrappleSupported: options.runningGrappleSupported ?? false,
       ...(options.groundStrikeSupported !== undefined ? { groundStrikeSupported: options.groundStrikeSupported } : {}),
       ...(options.groundReversalSupported !== undefined ? { groundReversalSupported: options.groundReversalSupported } : {}),
       ...(options.hooks?.pickUp !== undefined ? { pickUpSupported: options.hooks.pickUp } : {}),
@@ -224,6 +229,7 @@ interface SinglesAuditSummary {
   readonly sawApproach: boolean;
   readonly sawOffense: boolean;
   readonly sawRecovery: boolean;
+  readonly runningGrapples: readonly { attempts: number; connects: number }[];
 }
 
 async function runAuditedSingles(
@@ -232,7 +238,7 @@ async function runAuditedSingles(
   maxUpdates: number,
   humanScript?: CpuRigOptions["humanScript"],
 ): Promise<SinglesAuditSummary> {
-  const rig = createCpuMatchRig({ seed, writers, humanScript, hooks: { matRoll: true } });
+  const rig = createCpuMatchRig({ seed, writers, humanScript, runningGrappleSupported: true, hooks: { matRoll: true } });
   const { match, runtime, director } = rig.run;
   const trace: TraceRow[] = [];
   const pendingDecisionAge = [0, 0];
@@ -245,6 +251,9 @@ async function runAuditedSingles(
   let sawApproach = false;
   let sawOffense = false;
   let sawRecovery = false;
+  const runningGrapples = [{ attempts: 0, connects: 0 }, { attempts: 0, connects: 0 }];
+  const previousAttempts = [false, false];
+  const connected = new WeakSet<object>();
   const initialDistance = Math.hypot(
     match.wrestlers[0].body!.pelvis.x - match.wrestlers[1].body!.pelvis.x,
     match.wrestlers[0].body!.pelvis.z - match.wrestlers[1].body!.pelvis.z,
@@ -256,7 +265,8 @@ async function runAuditedSingles(
     trace.push(row);
 
     // 1. No unexpected gaps.
-    expect(runtime.namedGap(), `Unexpected gap at tick ${match.tick} seed=${seed} writers=${row.writers.join(",")}`).toBeNull();
+    expect(runtime.namedGap() ?? runtime.runningGrappleGap,
+      `Unexpected gap at tick ${match.tick} seed=${seed} writers=${row.writers.join(",")}`).toBeNull();
 
     // 2. Valid N64 words & exactly one sample per wrestler per update.
     for (let i = 0; i < 2; i++) {
@@ -271,6 +281,13 @@ async function runAuditedSingles(
       // 3. No forbidden / unsupported leaves or elevated corner slots or CPU C-Left during state 70.
       const isCpu = writers[i].kind === "cpu";
       if (isCpu) {
+        if (w.runningGrappleAttempt && !previousAttempts[i]) runningGrapples[i].attempts++;
+        previousAttempts[i] = w.runningGrappleAttempt;
+        const pair = w.engagement;
+        if (pair?.kind === "running" && pair.actor === w && !connected.has(pair)) {
+          runningGrapples[i].connects++;
+          connected.add(pair);
+        }
         expect(FORBIDDEN_LEAVES.has(w.state), `CPU ${i} entered forbidden state ${w.state} at tick ${match.tick}`).toBe(false);
         const activeMove = runtime.activeMove(w);
         if (activeMove && activeMove.owner === i && activeMove.slot !== null) {
@@ -291,6 +308,8 @@ async function runAuditedSingles(
 
       // 5. No 180-update stall in controllable state (1 or voluntary 3) for CPU.
       const b = w.body!;
+      const { x, y, z } = b.position;
+      if (![x, y, z, b.yaw].every(Number.isFinite)) throw new Error(`Non-finite pose for wrestler ${i} at tick ${match.tick}`);
       const h0 = runtime.condition.snapshot(match.wrestlers[0]).health;
       const h1 = runtime.condition.snapshot(match.wrestlers[1]).health;
       const anchor = stallAnchor[i];
@@ -351,10 +370,40 @@ async function runAuditedSingles(
     sawApproach,
     sawOffense,
     sawRecovery,
+    runningGrapples,
   };
 }
 
 describe("M10-08 CPU Enablement Gate", () => {
+  const hash = createHash("sha256");
+  const runningByDifficulty = {
+    easy: { attempts: 0, connects: 0 }, normal: { attempts: 0, connects: 0 }, hard: { attempts: 0, connects: 0 },
+  };
+  let replayCount = 0, updateCount = 0;
+  function recordReplayPair(first: SinglesAuditSummary, second: SinglesAuditSummary, writers: readonly EffectiveWriter[]) {
+    expect(second.runningGrapples).toEqual(first.runningGrapples);
+    for (const result of [first, second]) {
+      const digest = createHash("sha256").update(JSON.stringify(result.trace)).digest("hex");
+      hash.update(digest + "\n");
+      replayCount++;
+      updateCount += result.updates;
+      writers.forEach((writer, index) => {
+        if (writer.kind !== "cpu") return;
+        const total = runningByDifficulty[writer.difficulty];
+        const stats = result.runningGrapples[index];
+        total.attempts += stats.attempts;
+        total.connects += stats.connects;
+      });
+    }
+  }
+
+  afterAll(() => {
+    if (replayCount === 110) {
+      console.info(`RGP-D12 110 M10-08 replays SHA-256 ${hash.digest("hex")}, ${updateCount} updates, ` +
+        `55/55 identical pairs, running grapples ${JSON.stringify(runningByDifficulty)}`);
+    }
+  });
+
   it("builds reviewed host capability certificates for Austin/AKI Man and rejects unsafe branches", () => {
     const { fixture, prepared } = loaded;
     const [austin, aki] = fixture.participants;
@@ -439,6 +488,7 @@ describe("M10-08 CPU Enablement Gate", () => {
         expect(second.updates, `${label} seed=${seed} replay length mismatch`).toBe(first.updates);
         expect(second.result, `${label} seed=${seed} replay result mismatch`).toBe(first.result);
         expect(second.trace, `${label} seed=${seed} replay trace mismatch`).toEqual(first.trace);
+        recordReplayPair(first, second, writers);
       }
     }
   }, 180_000);
@@ -458,6 +508,7 @@ describe("M10-08 CPU Enablement Gate", () => {
 
           const second = await runAuditedSingles(seed, writers, MAX_SINGLES_UPDATES, scriptedHumanPad);
           expect(second.trace).toEqual(first.trace);
+          recordReplayPair(first, second, writers);
         }
       }
     }
@@ -1536,6 +1587,112 @@ describe("M10-08 CPU Enablement Gate", () => {
       // Private CPU RNG stream stays completely distinct from combat RNG.
       expect(isolatedCpu.rng.stateHex).not.toBe(replayRig.run.match.rng.stateHex);
     });
+  });
+});
+
+describe("RGP-D10–D13 running grapple CPU opt-in", () => {
+  const front = [16724, 16725, 16726] as const;
+  const back = [16754, 16755, 16756] as const;
+
+  function setRun(rig: ReturnType<typeof createCpuMatchRig>, index: 0 | 1, rear: boolean) {
+    const { match, runtime } = rig.run;
+    const actor = match.wrestlers[index], focus = match.wrestlers[1 - index];
+    const gap = rear ? 205 : 265;
+    actor.body!.yaw = 0;
+    focus.body!.yaw = rear ? 0 : 180;
+    actor.body!.rebasePelvis({ x: 0, z: -gap / 2 });
+    focus.body!.rebasePelvis({ x: 0, z: gap / 2 });
+    expect(runtime.motion.startRun(actor, match)).toBe(true);
+    actor.body!.rebasePelvis({ x: 0, z: -gap / 2 });
+    return { actor, focus };
+  }
+
+  it.each([{ index: 0, rear: false, slot: 104, files: front }, { index: 1, rear: true, slot: 105, files: back }] as const)(
+    "runs and connects cold slot $slot through the CPU pad writer", async ({ index, rear, slot, files }) => {
+      const resources = await loadFixture();
+      const library = resources.prepared.clips;
+      for (const file of files) expect(() => library.get(file)).toThrow();
+      const loadMoveClips = vi.fn(library.load);
+      const hard = { kind: "cpu", difficulty: "hard" } as const, human = { kind: "human", slot: 0 } as const;
+      const rig = createCpuMatchRig({ seed: 42n, writers: index === 0 ? [hard, human] : [human, hard],
+        resources, loadMoveClips, runningGrappleSupported: true });
+      const { actor, focus } = setRun(rig, index, rear);
+      const rng = vi.spyOn(rig.controllers[index].rng, "draw").mockReturnValue(0);
+      await rig.stepOne();
+      expect(actor.pad.pressed & BUTTON.A).toBe(BUTTON.A);
+      expect(actor.state).toBe(3);
+      expect(loadMoveClips).not.toHaveBeenCalled();
+      await rig.stepOne();
+      expect(actor.pad.down & BUTTON.A).toBe(BUTTON.A);
+      expect(actor.pad.pressed & BUTTON.A).toBe(0);
+      expect(actor.state).toBe(3);
+      expect(loadMoveClips.mock.calls.flatMap(([group]) => group)).toEqual(files);
+      await rig.stepOne();
+      expect(actor.pad.down & BUTTON.A).toBe(0);
+      expect(actor).toMatchObject({ state: 80, frame: 0 });
+      expect(actor.body!.animation!.clip.file).toBe(files[0]);
+      expect(rng).toHaveBeenCalledTimes(1);
+      for (let i = 0; i < 24 && actor.state === 80; i++) await rig.stepOne();
+      const { match, runtime } = rig.run;
+      expect([actor.state, focus.state]).toEqual([85, 86]);
+      expect(runtime.activeMove(actor)).toMatchObject({ slot });
+      expect(actor.body!.animation!.clip.file).toBe(files[1]);
+      expect(focus.body!.animation!.clip.file).toBe(files[2]);
+      expect([actor.input.sampleCount, focus.input.sampleCount]).toEqual([match.tick, match.tick]);
+      expect(runtime.namedGap() ?? runtime.runningGrappleGap).toBeNull();
+    }, 60_000,
+  );
+
+  it("requires both CPU locks, defaults to on-demand resources and preserves human entry", async () => {
+    const [actorSetup, opponentSetup] = loaded.fixture.participants;
+    const files = loaded.fixture.startupClipFiles;
+    const clips = { get(file: number) {
+      if (!files.includes(file)) throw new Error(`Clip ${file} requires staging`);
+      return loaded.prepared.clips.get(file);
+    } };
+    const options = { clips, directed: true, pinSupported: true, submissionCrawlSupported: true };
+    for (const support of [{ runningGrappleSupported: false }, { runningGrappleSupported: true, onDemandRunningGrapples: false }]) {
+      expect(buildHostCapabilityCertificate(actorSetup, [opponentSetup], { ...options, ...support }).runningGrapple)
+        .toEqual({ front: null, back: null });
+    }
+    for (const supported of [false, true]) {
+      const rig = createCpuMatchRig({ seed: 42n, writers: [{ kind: "cpu", difficulty: "hard" }, { kind: "idle" }],
+        runningGrappleSupported: supported, hooks: supported ? { runningGrappleAllowed: w => w.control.kind === "human" } : undefined });
+      const { actor } = setRun(rig, 0, false);
+      vi.spyOn(rig.controllers[0].rng, "draw").mockReturnValue(0);
+      for (let i = 0; i < 3; i++) {
+        await rig.stepOne();
+        expect(actor.state).toBe(3);
+        if (i < 2) expect(Boolean(actor.pad.down & BUTTON.A)).toBe(supported);
+      }
+      expect(rig.run.runtime.activeMove(actor)).toBeNull();
+    }
+
+    let hold = true;
+    const rig = createCpuMatchRig({ seed: 42n, writers: [{ kind: "human", slot: 0 }, { kind: "idle" }],
+      humanScript: (_slot, w) => hold ? padWord(BUTTON.A, w.pad.down & BUTTON.A ? 0 : BUTTON.A) : EMPTY_PAD });
+    const { actor } = setRun(rig, 0, false);
+    await rig.stepOne();
+    await rig.stepOne();
+    hold = false;
+    await rig.stepOne();
+    expect(actor).toMatchObject({ state: 80, frame: 0 });
+  });
+
+  it("drops a staged CPU press on writer handoff", async () => {
+    const rig = createCpuMatchRig({ seed: 42n, writers: [{ kind: "cpu", difficulty: "hard" }, { kind: "idle" }], runningGrappleSupported: true });
+    const { actor } = setRun(rig, 0, false);
+    vi.spyOn(rig.controllers[0].rng, "draw").mockReturnValue(0);
+    await rig.stepOne();
+    await rig.stepOne();
+    expect(actor.state).toBe(3);
+    expect(actor.pad.down & BUTTON.A).toBe(BUTTON.A);
+    rig.coordinator.setWriters([{ kind: "human", slot: 0 }, { kind: "idle" }]);
+    await rig.stepOne();
+    expect(actor.state).toBe(3);
+    expect(actor.pad.down & BUTTON.A).toBe(0);
+    expect(rig.run.runtime.activeMove(actor)).toBeNull();
+    expect(rig.run.runtime.runningGrappleGap).toBeNull();
   });
 });
 
