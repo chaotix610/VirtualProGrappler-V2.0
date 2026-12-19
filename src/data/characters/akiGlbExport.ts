@@ -21,6 +21,11 @@ export interface AkiGlbOptions {
 }
 
 const GLTF_WRAP: Record<WrapMode, number> = { clamp: 33071, mirror: 33648, repeat: 10497 };
+/** LINEAR magnification; LINEAR_MIPMAP_LINEAR (trilinear) minification, so loaders build mipmaps. */
+const MAG_FILTER_LINEAR = 9729;
+const MIN_FILTER_LINEAR_MIPMAP_LINEAR = 9987;
+/** Preset-A material: matte skin and cloth with a soft specular lobe (Stage 2B, down from 0.9). */
+export const AKI_GLB_ROUGHNESS = 0.76;
 const FLOAT = 5126;
 const ARRAY_BUFFER = 34962;
 const ELEMENT_ARRAY_BUFFER = 34963;
@@ -71,7 +76,10 @@ export function buildAkiCharacterGlb(
     const key = `${wrapU}:${wrapV}`;
     const existing = samplerIndices.get(key);
     if (existing !== undefined) return existing;
-    const index = samplers.push({ magFilter: 9729, minFilter: 9729, wrapS: GLTF_WRAP[wrapU], wrapT: GLTF_WRAP[wrapV] }) - 1;
+    const index = samplers.push({
+      magFilter: MAG_FILTER_LINEAR, minFilter: MIN_FILTER_LINEAR_MIPMAP_LINEAR,
+      wrapS: GLTF_WRAP[wrapU], wrapT: GLTF_WRAP[wrapV],
+    }) - 1;
     samplerIndices.set(key, index);
     return index;
   }
@@ -122,7 +130,7 @@ export function buildAkiCharacterGlb(
     meshes: [{ name, primitives }],
     materials: parts.map((part, index) => ({
       name: `${part.name}_mat`, doubleSided: true, alphaMode: "MASK", alphaCutoff: 0.5,
-      pbrMetallicRoughness: { baseColorTexture: { index }, metallicFactor: 0, roughnessFactor: 0.9 },
+      pbrMetallicRoughness: { baseColorTexture: { index }, metallicFactor: 0, roughnessFactor: AKI_GLB_ROUGHNESS },
     })),
     textures: parts.map((part, source) => ({ source, sampler: sampler(part.wrapU, part.wrapV) })),
     images: parts.map(part => ({ name: `${part.name}_tex`, mimeType: "image/png", bufferView: bufferView(part.pngBytes) })),

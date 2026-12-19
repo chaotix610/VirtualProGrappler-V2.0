@@ -47,9 +47,13 @@ export class CombatDebugScene {
 
     const fill = new HemisphericLight("combat-fill", new Vector3(0, 1, 0), this.scene);
     fill.intensity = .55;
-    fill.groundColor = new Color3(.35, .35, .35);
+    fill.groundColor = new Color3(.24, .24, .26);
     const key = new DirectionalLight("combat-key", new Vector3(.35, -.8, -.6), this.scene);
     key.intensity = 1.6;
+    // Cool back light toward the +Z camera; the mat and ring lines keep their old lighting.
+    const rim = new DirectionalLight("combat-rim", new Vector3(-.35, -.45, .82), this.scene);
+    rim.intensity = .5;
+    rim.diffuse = new Color3(.88, .93, 1);
 
     const ground = MeshBuilder.CreateGround("mat", { width: 4.6, height: 4.6 }, this.scene);
     ground.position.y = geometry.matHeight * METRES_PER_GAME_UNIT;
@@ -69,6 +73,7 @@ export class CombatDebugScene {
     }
     const boundary = MeshBuilder.CreateLineSystem("ring-bounds", { lines }, this.scene);
     boundary.color = new Color3(.6, .7, .8);
+    rim.excludedMeshes.push(ground, boundary);
     this.resize = new ResizeObserver(() => this.engine.resize());
     this.resize.observe(canvas);
   }

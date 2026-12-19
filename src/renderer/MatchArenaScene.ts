@@ -310,6 +310,8 @@ export class MatchArenaScene {
         lights: this.scene.lights.map(light => ({
           name: light.name, intensity: light.intensity,
           direction: light instanceof DirectionalLight || light instanceof HemisphericLight ? light.direction.asArray() : null,
+          diffuse: light.diffuse.asArray(),
+          groundColor: light instanceof HemisphericLight ? light.groundColor.asArray() : null,
           includedMeshes: light.includedOnlyMeshes.map(mesh => mesh.uniqueId),
         })),
         bloom: Boolean(this.scene.getGlowLayerByName(this.preset.lighting.bloom)),
@@ -451,5 +453,9 @@ export class MatchArenaScene {
     const key = new DirectionalLight("wrestler-key", new Vector3(...lighting.wrestlerKeyDirection), this.scene);
     key.intensity = lighting.wrestlerKey;
     key.includedOnlyMeshes = primitives;
+    const rim = new DirectionalLight("wrestler-rim", new Vector3(...lighting.wrestlerRimDirection), this.scene);
+    rim.intensity = lighting.wrestlerRim;
+    rim.diffuse = new Color3(...lighting.wrestlerRimColor);
+    rim.includedOnlyMeshes = primitives;
   }
 }

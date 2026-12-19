@@ -1,7 +1,7 @@
 import {
-  AnimationGroup, LoadAssetContainerAsync, Mesh, Quaternion, TransformNode, Vector3,
+  AnimationGroup, LoadAssetContainerAsync, Mesh, PBRMaterial, Quaternion, Texture, TransformNode, Vector3,
 } from "@babylonjs/core";
-import type { AssetContainer, InstantiatedEntries, Scene } from "@babylonjs/core";
+import type { AssetContainer, InstantiatedEntries, Material, Scene } from "@babylonjs/core";
 import "@babylonjs/loaders/glTF";
 import { GLTFLoaderAnimationStartMode } from "@babylonjs/loaders/glTF";
 import { COMBAT_MODEL_ROOT_SCALE, jointNames, jointParents, modelBoneNames } from "@/data/combat/skeleton";
@@ -19,6 +19,35 @@ const PELVIS_UPRIGHT_MAX_DEG = 45;
 const FLIP_GUARD_MIN_DEG = 90;
 const RAD_TO_DEG = 180 / Math.PI;
 
+/** Runtime wrestler material polish (Stage 2B): soft specular instead of chalky roughness 1.0/0.9. */
+export const WRESTLER_MATERIAL_POLISH = Object.freeze({
+  roughness: 0.76,
+  samplingMode: Texture.TRILINEAR_SAMPLINGMODE,
+  anisotropicFilteringLevel: 4,
+});
+
+/**
+ * Applies the wrestler material polish to loaded glTF PBR materials. Fully
+ * transparent utility materials (AKI Man's hidden neck quad) are skipped, and
+ * metallic, alpha mode, alpha cut-off, culling, two-sided lighting and texture
+ * wrapping are left as loaded. Trilinear sampling only uses mipmaps that the
+ * texture already has. Returns the number of materials changed.
+ */
+export function polishWrestlerMaterials(materials: readonly Material[]): number {
+  let polished = 0;
+  for (const material of materials) {
+    if (!(material instanceof PBRMaterial) || material.alpha <= 0) continue;
+    material.roughness = WRESTLER_MATERIAL_POLISH.roughness;
+    const texture = material.albedoTexture;
+    if (texture instanceof Texture) {
+      texture.updateSamplingMode(WRESTLER_MATERIAL_POLISH.samplingMode);
+      texture.anisotropicFilteringLevel = WRESTLER_MATERIAL_POLISH.anisotropicFilteringLevel;
+    }
+    polished++;
+  }
+  return polished;
+}
+
 /** The scene supplies a URL; headless rigs can pass the same GLB as bytes. */
 export async function loadCharacterContainer(
   scene: Scene, source: string | Uint8Array, skipMaterials = false,
@@ -32,6 +61,7 @@ export async function loadCharacterContainer(
     group.stop();
     group.dispose();
   }
+  if (!skipMaterials) polishWrestlerMaterials(container.materials);
   return container;
 }
 

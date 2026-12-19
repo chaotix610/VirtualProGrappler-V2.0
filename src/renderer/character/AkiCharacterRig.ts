@@ -184,8 +184,10 @@ export class AkiCharacterRig {
       mesh.alwaysSelectAsActiveMesh = true;
       mesh.isPickable = false;
 
+      // Mipmapped trilinear sampling, like the compiled match GLB's sampler.
       texture = RawTexture.CreateRGBATexture(Uint8Array.from(data.rgba), data.width, data.height,
-        this.scene, false, false, Texture.BILINEAR_SAMPLINGMODE);
+        this.scene, true, false, Texture.TRILINEAR_SAMPLINGMODE);
+      texture.anisotropicFilteringLevel = 4;
       texture.wrapU = WRAP_MODE[data.wrapU];
       texture.wrapV = WRAP_MODE[data.wrapV];
       texture.hasAlpha = true;
@@ -194,7 +196,9 @@ export class AkiCharacterRig {
       material.twoSidedLighting = true;
       material.transparencyMode = Material.MATERIAL_ALPHATEST;
       material.alphaCutOff = 0.5;
-      material.specularColor.set(0.08, 0.08, 0.08);
+      // A soft, tight highlight so the Preset-A normals and hard edges read in the creator.
+      material.specularColor.set(0.14, 0.14, 0.14);
+      material.specularPower = 32;
       mesh.material = material;
 
       const part = { data, mesh, material, texture };

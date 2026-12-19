@@ -1,0 +1,197 @@
+{
+  "the-rock": {
+    "triangles": 790,
+    "typescript": {
+      "vertices": 742,
+      "mergedVertices": 408,
+      "hardEdges": 107
+    },
+    "blender": {
+      "vertices": 742,
+      "mergedVertices": 408,
+      "hardEdges": 107,
+      "hardEdgesByAngle": 88,
+      "hardEdgesOnSeams": 19
+    },
+    "positionMismatches": 0,
+    "uvMismatches": 0,
+    "typescriptVsBlender": {
+      "corners": 2370,
+      "meanDeg": 0.001927367715310552,
+      "medianDeg": 0.001576923160415172,
+      "p95Deg": 0.0036124769191872397,
+      "p99Deg": 0.004330321670892067,
+      "maxDeg": 0.0525069507180692,
+      "over0_1Deg": 0,
+      "over1Deg": 0,
+      "over5Deg": 0
+    },
+    "sourceNormalsVsBlender": {
+      "corners": 2370,
+      "meanDeg": 13.580896128928602,
+      "medianDeg": 6.8663171507684995,
+      "p95Deg": 55.052441415261946,
+      "p99Deg": 70.74089586802562,
+      "maxDeg": 98.97150840377489,
+      "over0_1Deg": 2357,
+      "over1Deg": 2274,
+      "over5Deg": 1419
+    }
+  },
+  "steve-austin": {
+    "triangles": 790,
+    "typescript": {
+      "vertices": 741,
+      "mergedVertices": 408,
+      "hardEdges": 105
+    },
+    "blender": {
+      "vertices": 741,
+      "mergedVertices": 408,
+      "hardEdges": 105,
+      "hardEdgesByAngle": 87,
+      "hardEdgesOnSeams": 18
+    },
+    "positionMismatches": 0,
+    "uvMismatches": 0,
+    "typescriptVsBlender": {
+      "corners": 2370,
+      "meanDeg": 0.0018984700178732142,
+      "medianDeg": 0.0015860745385641495,
+      "p95Deg": 0.003544225632222832,
+      "p99Deg": 0.003964524472472433,
+      "maxDeg": 0.0525069507180692,
+      "over0_1Deg": 0,
+      "over1Deg": 0,
+      "over5Deg": 0
+    },
+    "sourceNormalsVsBlender": {
+      "corners": 2370,
+      "meanDeg": 13.366232336312864,
+      "medianDeg": 6.554386316984684,
+      "p95Deg": 55.052441415261946,
+      "p99Deg": 70.74089586802562,
+      "maxDeg": 98.97150840377489,
+      "over0_1Deg": 2357,
+      "over1Deg": 2279,
+      "over5Deg": 1391
+    }
+  },
+  "undertaker": {
+    "triangles": 786,
+    "typescript": {
+      "vertices": 736,
+      "mergedVertices": 416,
+      "hardEdges": 105
+    },
+    "blender": {
+      "vertices": 736,
+      "mergedVertices": 416,
+      "hardEdges": 105,
+      "hardEdgesByAngle": 85,
+      "hardEdgesOnSeams": 20
+    },
+    "positionMismatches": 0,
+    "uvMismatches": 0,
+    "typescriptVsBlender": {
+      "corners": 2358,
+      "meanDeg": 0.0018217869014161597,
+      "medianDeg": 0.001535267346157093,
+      "p95Deg": 0.0036145770513920645,
+      "p99Deg": 0.004330321670892067,
+      "maxDeg": 0.06256931404265108,
+      "over0_1Deg": 0,
+      "over1Deg": 0,
+      "over5Deg": 0
+    },
+    "sourceNormalsVsBlender": {
+      "corners": 2358,
+      "meanDeg": 13.47793181177768,
+      "medianDeg": 6.554386316984684,
+      "p95Deg": 54.45858962199981,
+      "p99Deg": 70.74089586802562,
+      "maxDeg": 98.97150840377489,
+      "over0_1Deg": 2345,
+      "over1Deg": 2248,
+      "over5Deg": 1372
+    }
+  },
+  "kane": {
+    "triangles": 790,
+    "typescript": {
+      "vertices": 741,
+      "mergedVertices": 408,
+      "hardEdges": 105
+    },
+    "blender": {
+      "vertices": 741,
+      "mergedVertices": 408,
+      "hardEdges": 105,
+      "hardEdgesByAngle": 89,
+      "hardEdgesOnSeams": 16
+    },
+    "positionMismatches": 0,
+    "uvMismatches": 0,
+    "typescriptVsBlender": {
+      "corners": 2370,
+      "meanDeg": 0.0020732171526088813,
+      "medianDeg": 0.00160677705122741,
+      "p95Deg": 0.0036124769191872397,
+      "p99Deg": 0.004330321670892067,
+      "maxDeg": 0.06256931404265108,
+      "over0_1Deg": 0,
+      "over1Deg": 0,
+      "over5Deg": 0
+    },
+    "sourceNormalsVsBlender": {
+      "corners": 2370,
+      "meanDeg": 13.43033038416121,
+      "medianDeg": 6.8663171507684995,
+      "p95Deg": 55.052441415261946,
+      "p99Deg": 70.74089586802562,
+      "maxDeg": 98.97150840377489,
+      "over0_1Deg": 2357,
+      "over1Deg": 2266,
+      "over5Deg": 1414
+    }
+  },
+  "default": {
+    "triangles": 790,
+    "typescript": {
+      "vertices": 751,
+      "mergedVertices": 408,
+      "hardEdges": 111
+    },
+    "blender": {
+      "vertices": 751,
+      "mergedVertices": 408,
+      "hardEdges": 111,
+      "hardEdgesByAngle": 93,
+      "hardEdgesOnSeams": 18
+    },
+    "positionMismatches": 0,
+    "uvMismatches": 0,
+    "typescriptVsBlender": {
+      "corners": 2370,
+      "meanDeg": 0.001643558186734883,
+      "medianDeg": 0.0015744336080954528,
+      "p95Deg": 0.0034521742743021263,
+      "p99Deg": 0.003983100027628928,
+      "maxDeg": 0.004419444135839908,
+      "over0_1Deg": 0,
+      "over1Deg": 0,
+      "over5Deg": 0
+    },
+    "sourceNormalsVsBlender": {
+      "corners": 2370,
+      "meanDeg": 13.018086599035437,
+      "medianDeg": 6.341322993517022,
+      "p95Deg": 52.81261234554114,
+      "p99Deg": 70.74089586802562,
+      "maxDeg": 98.97150888196151,
+      "over0_1Deg": 2352,
+      "over1Deg": 2218,
+      "over5Deg": 1376
+    }
+  }
+}
