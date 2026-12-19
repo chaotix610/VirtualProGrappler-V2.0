@@ -757,6 +757,67 @@ for (const { inward, actor, yaw } of [{ inward: true, actor: 0, yaw: 180 }, { in
   });
 }
 
+// VPG design: GROUND-MOVES-REMAINING-SPEC GM-D2/GM-D6; UNVERIFIED: GM-D7 (Special! opener wall fit).
+for (const { fits, anchorZ } of [{ fits: true, anchorZ: 120 }, { fits: false, anchorZ: -120 }]) {
+  test(`real A in Special! ${fits ? "lands Benoit's Release German Suplex with both wrestlers lying"
+    : "falls back from the German suplex to Knee Stomp near the ropes"}`, async ({ page }, info) => {
+    const files = groundRequests(page);
+    const checkRuntime = await loadPreview(page);
+    await page.getByLabel("Match input mode").selectOption("two");
+    await expect(players(page)).toHaveCount(2);
+    await page.getByRole("combobox", { name: "P2 control", exact: true }).selectOption("idle");
+    await reset(page);
+    // The Sandbox selects models only, so P1 takes Chris Benoit's own profile and moveset here. Austin lies face
+    // down 1.2 m off centre; Benoit kneels at his feet. Thrown toward the centre the suplex fits; toward the ropes not.
+    await previewElement(page).evaluate(async (element, anchorZ) => {
+      const module = "/src/data/combat/singlesRoster.ts";
+      const { singlesRosterRecord } = await import(/* @vite-ignore */ module);
+      const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+      const [actor, defender] = match.wrestlers;
+      const benoit = singlesRosterRecord("chris-benoit");
+      Object.assign(actor, { profile: benoit.profile, moveset: benoit.moveset });
+      Object.assign(actor.body!.position, { x: 0, y: 90, z: anchorZ - 70 });
+      Object.assign(defender.body!.position, { x: 0, y: 90, z: anchorZ });
+      actor.body!.yaw = 0;
+      defender.body!.yaw = 0;
+      actor.body!.focus = defender;
+      defender.setEndPosture(47);
+      match.setState(defender, 49);
+      strikePreview.timers.extendGetUp(defender, 300);
+      strikePreview.spirit.set(actor, { spirit: 100, mode: "special", timer: 600 });
+      for (const w of [actor, defender]) w.body!.commitPose(true);
+      refresh();
+    }, anchorZ);
+    await tap(page, "KeyK");
+    await assertPair(page, [70, 71], [12168, 12521]);
+    expect(files).toEqual([]);
+    await step(page, 10);
+    await expect(stepButton(page)).toBeEnabled();
+    if (!fits) await step(page);
+    await assertPair(page, [85, 86], fits ? [16500, 16501] : [16502, 16503]);
+    expect(await groundResult(page)).toMatchObject({ actor: 0, slot: fits ? 158 : 242, effects: 0 });
+    expect([...files].sort()).toEqual(fits
+      ? ["release-german-suplex-lower-body-facing-down-target.glb", "release-german-suplex-lower-body-facing-down.glb"]
+      : ["knee-stomp-lower-body-facing-down-target.glb", "knee-stomp-lower-body-facing-down.glb",
+        "release-german-suplex-lower-body-facing-down-target.glb", "release-german-suplex-lower-body-facing-down.glb"]);
+    await untilCornerEnds(page, 120);
+    // GM-D6: the suplex leaves Benoit lying (end code 20) next to Austin instead of jumping him to stance.
+    if (fits) await assertPair(page, [49, 49], [12877, 12878], 0);
+    else await assertPair(page, [48, 49]);
+    const end = await cornerPair(page);
+    expect(end.effects).toBe(1);
+    if (fits) expect(end.members[0].endCode).toBe(20);
+    for (const member of end.members) expect(Math.max(Math.abs(member.pelvis.x), Math.abs(member.pelvis.z))).toBeLessThan(230);
+    const gap = await previewElement(page).evaluate(element =>
+      (element as PreviewElement).__vueParentComponent.setupState.strikePreview.namedGap());
+    expect(gap).toBeNull();
+    await expect(page.getByText(/Preview paused:/)).toHaveCount(0);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await page.screenshot({ path: info.outputPath(fits ? "ground-158-release-german-suplex.png" : "ground-158-fallback-242.png") });
+    checkRuntime();
+  });
+}
+
 for (const outcome of ["kick-out", "release", "missing referee count"] as const) {
   test(`real knockdown and sandbox cover play entry and hold through ${outcome}`, async ({ page }) => {
     const checkRuntime=await loadPreview(page);

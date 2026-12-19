@@ -1351,6 +1351,50 @@ describe("Milestone 8 — Ground grapples (70/71), Special! steal, type-0 revers
     expect(open.gaps).toEqual([]);
   });
 
+  // UNVERIFIED: GROUND-MOVES-REMAINING-SPEC GM-D7.
+  it("falls back from a Special! ground opener (158) to the base slot (242) on LOCATION.FLOOR near a floor wall", () => {
+    const benoit = combatCatalog.wrestlers.find(w => w.profile.id === "chris-benoit")!;
+    const special = availableAttack(benoit.moveset, 158, combatCatalog)!;
+    const base = availableAttack(benoit.moveset, 242, combatCatalog)!;
+    expect([special.master.actorFile, base.master.actorFile]).toEqual([16500, 16502]);
+    // The Special! opener travels 80 along the actor's facing; the base opener stays in place.
+    const movingClips = new Map<number, AnimationClip>([16500, 16501].map(file => [file, makeMovingClip(file, 4, 0, 80)]));
+    // Floor barricade along z = -500 with inward normal (0, 1) (blocking -z travel).
+    const floorWall = {
+      id: 902, side: 0, location: LOCATION.FLOOR, collision: "fixture" as const,
+      a: { x: 400, z: -500 }, b: { x: -400, z: -500 }, normal: { x: 0, z: 1 },
+      yMin: -50, yMax: 200, type: 8, flags: 0,
+    };
+    const runCase = (actorZ: number, specialMode: boolean) => {
+      const h = createHarness({ customClips: movingClips, floorWalls: [floorWall], movesets: [benoit.moveset, combatCatalog.wrestlers[1].moveset] });
+      const [actor, defender] = h.players;
+      actor.body!.loc.bits = LOCATION.FLOOR;
+      defender.body!.loc.bits = LOCATION.FLOOR;
+      // Actor 20 toward the defender's feet (-45 along yaw 0), facing -z: the move travels toward the barricade.
+      Object.assign(actor.body!.position, { x: 0, y: 0, z: actorZ });
+      Object.assign(defender.body!.position, { x: 0, y: 0, z: actorZ + 20 });
+      actor.body!.yaw = 180;
+      defender.body!.yaw = 0;
+      actor.body!.commitPose(true);
+      defender.body!.commitPose(true);
+      h.match.setState(defender, 49);
+      defender.posture = { lying: true, faceDown: true, sitting: false };
+      h.timers.extendGetUp(defender, 20);
+      if (specialMode) h.spirit.set(actor, { spirit: 100, mode: "special", timer: 300 });
+      expect(h.mat.requestGroundGrapple(actor, defender, h.match)).toBe(true);
+      expect(h.mat.groundSnapshot(actor)).toMatchObject({ atHead: false, posture: { faceDown: true } });
+      for (let tick = 0; tick < 10 && actor.state !== 85; tick++) h.ticks(1);
+      return { states: [actor.state, defender.state], slot: actor.engagement?.move?.move.slot, gaps: h.missingGaps };
+    };
+
+    // Near the barricade (z=-450, -80 travel reaches past z=-500): the base slot plays, with no gap.
+    expect(runCase(-450, true)).toEqual({ states: [85, 86], slot: 242, gaps: [] });
+    // Open floor (z=-250): the Special! opener plays.
+    expect(runCase(-250, true)).toEqual({ states: [85, 86], slot: 158, gaps: [] });
+    // Without Special! the base slot plays at the barricade as before (base slots are not gated).
+    expect(runCase(-450, false)).toEqual({ states: [85, 86], slot: 242, gaps: [] });
+  });
+
   it("runs standing C-Left rollover (54/55) when supplied and flips lying faceDown posture", () => {
     const h = createHarness();
     const [actor, target] = h.players;
@@ -1760,13 +1804,15 @@ describe("CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC runtime data", () => {
       .toEqual([100, 110, 140, 140, 80, 110, 130, 100]);
   });
 
-  it("CS-D1 keeps the 23 fitted continuation parents apart from the same-take parents", async () => {
+  // VPG design: GROUND-MOVES-REMAINING-SPEC GM-D3 adds Ultimate Punching (15879 -> 15881): 23 -> 24.
+  it("CS-D1 keeps the 24 fitted continuation parents apart from the same-take parents", async () => {
     const { fittedContinuationParents, sameTakeContinuationParents } = await import("../../src/data/combat/pairedHandoffs");
     let count = 0;
     for (const [file, parents] of fittedContinuationParents) for (const parent of parents.keys()) {
       count++;
       expect(sameTakeContinuationParents.get(file)?.has(parent) ?? false, `${parent}->${file}`).toBe(false);
     }
-    expect(count).toBe(23);
+    expect(count).toBe(24);
+    expect(fittedContinuationParents.get(15881)).toEqual(new Map([[15879, null]]));
   });
 });

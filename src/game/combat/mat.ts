@@ -312,6 +312,8 @@ interface ActiveGroundGrapple {
   readonly complete: [boolean, boolean];
   kneelStart: { readonly position: Vec2; readonly yaw: number } | null;
   stealRequested: boolean;
+  /** UNVERIFIED: GROUND-MOVES-REMAINING-SPEC GM-D7. The Special! opener failed its wall fit; play the base slot. */
+  specialUnfit: boolean;
   executing: boolean;
   finished: boolean;
   drag: ActiveDrag | null;
@@ -933,6 +935,7 @@ export class Mat {
       complete: [false, false],
       kneelStart: null,
       stealRequested,
+      specialUnfit: false,
       executing: false,
       finished: false,
       drag: null,
@@ -1697,15 +1700,26 @@ export class Mat {
   }
 
   // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC §11 Q3, CPU-BATCH34-OPTIN-SPEC CPU-D4.
-  private groundReversalFits(actor: Wrestler, reversal: AttackMove): boolean {
+  // UNVERIFIED: GROUND-MOVES-REMAINING-SPEC GM-D7. Generalised from the ground reversal fit to any paired ground move.
+  // Both clips play from where the move would start them, against the ring walls (or the floor walls outside).
+  // `anchor` is the receiver an anchored opener keeps in place; without it the actor stays and the receiver is placed.
+  private groundMoveFits(actor: Wrestler, move: AttackMove, anchor: Wrestler | null = null): boolean {
     const floor = actor.body!.loc.bits === LOCATION.FLOOR;
     const walls = (floor ? this.options.floorWalls : this.options.walls)
       ?.filter(wall => wall.location & (floor ? LOCATION.FLOOR : LOCATION.RING));
     if (!walls?.length) return true;
-    const { actorFile, receiverFile } = reversal.master;
-    const { position, yaw } = actor.body!;
-    const receiver = pairedReceiverTransform(position, yaw, this.options.placement(receiverFile));
-    const playback = [{ file: actorFile, position, yaw }, { file: receiverFile, ...receiver }];
+    const { actorFile, receiverFile } = move.master;
+    const placement = this.options.placement(receiverFile);
+    let start: { position: Vec3; yaw: number }, receiver: { position: Vec3; yaw: number };
+    if (anchor) {
+      const { x, z, yaw } = anchoredActorTransform(anchor, placement);
+      start = { position: { x, y: anchor.body!.position.y - placement.translation.y, z }, yaw };
+      receiver = { position: anchor.body!.position, yaw: anchor.body!.yaw };
+    } else {
+      start = { position: actor.body!.position, yaw: actor.body!.yaw };
+      receiver = pairedReceiverTransform(start.position, start.yaw, placement);
+    }
+    const playback = [{ file: actorFile, ...start }, { file: receiverFile, ...receiver }];
     return playback.every(({ file, position, yaw }) => {
       const player = new AnimationPlayer(this.options.clips.get(file), false, true);
       const origin = { ...position };
@@ -1766,7 +1780,7 @@ export class Mat {
         this.reportGap(active.receiver, "ground reversal", match);
         return;
       }
-      if (this.groundReversalFits(active.receiver, reversal)) {
+      if (this.groundMoveFits(active.receiver, reversal)) {
         this.clearPairGaps(active.actor, active.receiver);
         active.finished = true;
         const updated = startReversal();
@@ -1780,16 +1794,26 @@ export class Mat {
       pair.reversal.reversed = false;
     }
 
-    const attack = choice.owner.moveset && availableAttack(choice.owner.moveset, choice.slot, this.options.catalog);
-    const resources = attack && this.options.groundMoveResources?.(pair, choice.owner, attack);
+    // UNVERIFIED: GROUND-MOVES-REMAINING-SPEC GM-D7. A Special! opener (155-158) that does not fit falls back to
+    // the actor's class base slot (236 / 238 / 240 / 242), as §11 Q3 does for reversals. Base slots play as before.
+    const { owner, slot } = active.specialUnfit ? { owner: active.actor, slot: choice.baseSlot } : choice;
+    const attack = owner.moveset && availableAttack(owner.moveset, slot, this.options.catalog);
+    const resources = attack && this.options.groundMoveResources?.(pair, owner, attack);
     if (resources === "loading") return;
     if (resources === "missing") {
       this.reportGap(active.actor, "ground move", match);
       return;
     }
+    const anchorReceiver = Boolean(this.options.groundMoveResources);
+    if (attack && slot !== choice.baseSlot
+      && !this.groundMoveFits(active.actor, attack, anchorReceiver ? active.receiver : null)) {
+      active.specialUnfit = true;
+      this.executeGroundGrapple(pair, active, match);
+      return;
+    }
     const startMove = this.tryPreparePairedMove(
-      choice.owner,
-      choice.slot,
+      owner,
+      slot,
       active.actor,
       active.receiver,
       match,
@@ -1797,7 +1821,7 @@ export class Mat {
       STATE.MOVE_RECEIVER,
       pair,
       "move",
-      Boolean(this.options.groundMoveResources),
+      anchorReceiver,
     );
     if (!startMove) {
       this.reportGap(active.actor, "ground move", match);

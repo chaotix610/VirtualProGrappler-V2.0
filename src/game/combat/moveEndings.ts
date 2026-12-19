@@ -20,6 +20,8 @@ const ACTOR_LYING_FILES: ReadonlySet<number> = new Set([
   15456,
   // UNVERIFIED: CHAINED-COUNTERS-TB-SPEC CT-D3.
   14897, 14928, 15724,
+  // VPG design: GROUND-MOVES-REMAINING-SPEC GM-D6.
+  16500,
 ]);
 const ELEVATED_ACTOR_PERCH_FILES: ReadonlySet<number> = new Set([15718, 15704]);
 

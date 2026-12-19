@@ -6,10 +6,13 @@
  * module participates in the larger data → rules → presentation pipeline.
  */
 import { readFile } from "node:fs/promises";
+import Ajv2020 from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
 import animationCatalog from "../../data/animations/animations.json";
+import animationSchema from "../../data/schemas/animations.schema.json";
 import continuationSeamsPacket from "../../docs/animations/continuation-seams-packet/analysis.json";
 import groundGrapplePacket from "../../docs/animations/ground-grapples-packet/analysis.json";
+import groundMovesRemainingPacket from "../../docs/animations/ground-moves-remaining-packet/analysis.json";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { animationFileIds, clipDefinition, clipGap, clipLoader, moveFileMappingCount } from "../../src/data/combat/animations";
 import { groundGrappleClips } from "../../src/data/combat/groundGrappleClips";
@@ -20,7 +23,11 @@ describe("normalized combat data", () => {
     const entries = new Map(animationCatalog.animations.map(clip => [clip.id, clip]));
     expect(groundGrapplePacket.proposed_data).toHaveLength(80);
     // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D5/CS-D8 replace 33 of these rows.
-    const superseded = new Map(continuationSeamsPacket.proposed_data.catalog_placements.map(row => [row.id, row.placement]));
+    // VPG design: GROUND-MOVES-REMAINING-SPEC GM-D2 replaces three more (15740, 15902, 16501).
+    const superseded = new Map<string, object>([
+      ...continuationSeamsPacket.proposed_data.catalog_placements.map(row => [row.id, row.placement] as const),
+      ...groundMovesRemainingPacket.proposed_data.catalog_placements.map(row => [row.id, row.placement] as const),
+    ]);
     for (const proposal of groundGrapplePacket.proposed_data) {
       const clip = entries.get(proposal.catalog_id)!;
       expect(clip.path).toBe(proposal.path);
@@ -56,8 +63,9 @@ describe("normalized combat data", () => {
     // Unreviewed continuations stay opener-only for humans and rejected for CPU.
     expect(groundGrappleClips(bradshaw, eyeGouge, combatCatalog)).toEqual([15899, 15900]);
     expect(groundGrappleClips(bradshaw, eyeGouge, combatCatalog, { cpu: true })).toBeNull();
-    expect(groundGrappleClips(benoit, armbar01, combatCatalog)).toEqual([15737, 15738]);
-    expect(groundGrappleClips(benoit, armbar01, combatCatalog, { cpu: true })).toBeNull();
+    // VPG design: GROUND-MOVES-REMAINING-SPEC GM-D2. Armbar 01 part 2 is reviewed, so both paths load the hold.
+    expect(groundGrappleClips(benoit, armbar01, combatCatalog)).toEqual([15737, 15738, 15739, 15740]);
+    expect(groundGrappleClips(benoit, armbar01, combatCatalog, { cpu: true })).toEqual([15737, 15738, 15739, 15740]);
     const mismatched = { ...headPound, master: { ...headPound.master, actorFile: 15975 } };
     expect(groundGrappleClips(austin, mismatched, combatCatalog)).toBeNull();
   });
@@ -251,9 +259,71 @@ describe("CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC catalog rows", () => {
     const entries = new Map(animationCatalog.animations.map(clip => [clip.id, clip]));
     const rows = continuationSeamsPacket.proposed_data.catalog_placements;
     expect(rows).toHaveLength(47);
+    // VPG design: GROUND-MOVES-REMAINING-SPEC GM-D2 re-measures the German suplex receiver (16501).
+    const superseded = new Map(groundMovesRemainingPacket.proposed_data.catalog_placements.map(row => [row.id, row.placement]));
+    expect(rows.filter(row => superseded.has(row.id)).map(row => row.file)).toEqual([16501]);
     for (const row of rows) {
       expect(animationFileIds.get(row.file), String(row.file)).toBe(row.id);
-      expect(entries.get(row.id)?.placement, row.id).toEqual(row.placement);
+      expect(entries.get(row.id)?.placement, row.id).toEqual(superseded.get(row.id) ?? row.placement);
     }
+  });
+});
+
+describe("GROUND-MOVES-REMAINING-SPEC catalog rows", () => {
+  const entries = new Map(animationCatalog.animations.map(clip => [clip.id, clip]));
+  const rows = groundMovesRemainingPacket.proposed_data.catalog_placements;
+
+  it("applies the 71 measured rows (GM-D1/GM-D2/GM-D5/GM-D8), keyed by id, path and file, never raw", () => {
+    const validate = new Ajv2020({ allErrors: true, strict: false })
+      .compile({ ...animationSchema.$defs.placement, $defs: animationSchema.$defs });
+    expect(rows).toHaveLength(71);
+    expect(new Set(rows.map(row => row.id)).size).toBe(71);
+    expect(rows.filter(row => row.placement.status === "likely")).toHaveLength(60);
+    expect(rows.filter(row => row.placement.status === "hypothesis").map(row => row.file)).toEqual([
+      15750, 15752, 15902, 16036, 16259, 16261, 16269, 16271, 16279, 16281, 16289,
+    ]);
+    for (const row of rows) {
+      const clip = entries.get(row.id)!;
+      expect(clip.path, row.id).toBe(row.path);
+      expect(animationFileIds.get(row.file), row.id).toBe(row.id);
+      const placement = clip.placement!;
+      expect(placement, row.id).toEqual(row.placement);
+      expect(placement, row.id).not.toHaveProperty("raw");
+      expect(validate(placement), `${row.id}: ${JSON.stringify(validate.errors)}`).toBe(true);
+      expect(placement.translation_m[1]).toBe(0);
+      // 0.01 m / 0.5° grid, rotation_xyzw to 6 dp and consistent with the yaw.
+      const onGrid = (value: number) => Math.abs(value - Math.round(value)) < 1e-9;
+      expect(placement.translation_m.every((value: number) => onGrid(value * 100)), row.id).toBe(true);
+      expect(onGrid(placement.yaw_degrees * 2), row.id).toBe(true);
+      const halfYaw = placement.yaw_degrees * Math.PI / 360;
+      [0, Math.sin(halfYaw), 0, Math.cos(halfYaw)].forEach((value, index) => {
+        expect(Math.abs(placement.rotation_xyzw[index] - value), row.id).toBeLessThanOrEqual(1e-6);
+        expect(onGrid(placement.rotation_xyzw[index] * 1e6), row.id).toBe(true);
+      });
+    }
+  });
+
+  it("leaves every moves/ground/ receiver reviewed (likely or hypothesis) without raw", () => {
+    const receivers = animationCatalog.animations.filter(clip => clip.path.startsWith("moves/ground/") && clip.role === "target");
+    expect(receivers).toHaveLength(148);
+    for (const clip of receivers) {
+      expect(["likely", "hypothesis"], clip.id).toContain(clip.placement?.status);
+      expect(clip.placement, clip.id).not.toHaveProperty("raw");
+    }
+  });
+
+  it("writes the three Singles receivers as GM-D2 approves", () => {
+    const at = (file: number) => clipDefinition(file).placement;
+    expect(entries.get(animationFileIds.get(15740)!)?.placement).toMatchObject({
+      translation_m: [0.21, 0, 0.25], yaw_degrees: -2.5, status: "likely",
+    });
+    expect(entries.get(animationFileIds.get(16501)!)?.placement).toMatchObject({
+      translation_m: [0, 0, 1.5], yaw_degrees: 0, status: "likely",
+    });
+    // Strict O1: Eye Gouge part 2 stays hypothesis.
+    expect(entries.get(animationFileIds.get(15902)!)?.placement).toMatchObject({
+      translation_m: [-0.01, 0, 1.02], yaw_degrees: -0.5, status: "hypothesis",
+    });
+    expect(at(16501)?.translation).toMatchObject({ x: 0, z: 150 });
   });
 });
