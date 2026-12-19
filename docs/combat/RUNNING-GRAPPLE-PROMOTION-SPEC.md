@@ -1,6 +1,6 @@
 # Running-grapple promotion and CPU opt-in (`RGP-D1..RGP-D13`)
 
-**Status: Phase A1 proposal, awaiting approval.** Nothing here is implemented.
+**Status: integrated (`RGP-D1..RGP-D13` approved with engine-confirmed `RGP-D12` hold bands and merged 2026-12-19, `aff89037` / `96bd2db7`, Orca Run `run_f042453815a7`).**
 
 - **Evidence.** [running-grapple-promotion-packet.md](../animations/running-grapple-promotion-packet.md), with
   [analysis.json](../animations/running-grapple-promotion-packet/analysis.json) (`proposed_data`) and the contact sheets

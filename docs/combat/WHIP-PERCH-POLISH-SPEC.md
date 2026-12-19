@@ -1,6 +1,6 @@
 # Whip-throw and perch-grab polish (Phase A2)
 
-**Status: proposed (`WP-D1..WP-D10`), awaiting approval.** The [evidence packet](../animations/whip-perch-polish-packet.md) holds the methods, measurements and contact sheets. The [machine-readable evidence](../animations/whip-perch-polish-packet/analysis.json) holds the exact rows (`proposed_data`). Base: `main` `ea2b5bca`.
+**Status: integrated (`WP-D1..WP-D9` approved and merged 2026-12-19, `388f3d6a` / `e2af454c`, Orca Run `run_f042453815a7`).** The [evidence packet](../animations/whip-perch-polish-packet.md) holds the methods, measurements and contact sheets. The [machine-readable evidence](../animations/whip-perch-polish-packet/analysis.json) holds the exact rows (`proposed_data`). Base: `main` `ea2b5bca`.
 
 This spec covers every whip throw and perch grab still gated after Batch 5 ([CHAINED-COUNTERS-TB-SPEC](CHAINED-COUNTERS-TB-SPEC.md) CT-D3 and CT-D6):
 

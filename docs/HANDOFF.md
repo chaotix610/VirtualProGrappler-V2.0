@@ -2,15 +2,37 @@
 
 ## Start here: current state (2026-12-19)
 
-- **Branch.** Remaining Catalog Ground Moves (`GM-D1..GM-D10`) and Running
-  Grapple Moves (`RG-D1..RG-D11`, 50 cm `RG-D4` snap bound) are merged and
-  verified on `main` (merges `f4257da3` and `9811e74f`, docs checkpoint
-  [§55](combat/IMPLEMENTATION-DECISIONS.md#55-remaining-catalog-ground-moves-gm-d1gm-d10-and-running-grapple-moves-rg-d1rg-d11-50-cm-rg-d4-bound-integrated--2026-12-19)).
-- **Gate.** **1,899/1,899 Vitest in 90 files** (including 110 deterministic
+- **Branch.** 1v1 Combat Polish (`WP-D1..WP-D9` whip-throw & perch-grab polish +
+  `RGP-D1..RGP-D13` running-grapple promotions & CPU opt-in) is merged and
+  verified on `main` (merges `e2af454c` and `96bd2db7`, docs checkpoint
+  [§56](combat/IMPLEMENTATION-DECISIONS.md#56-1v1-combat-polish-integrated-whip-throw--perch-grab-polish-wp-d1wp-d9-and-running-grapple-promotions--cpu-opt-in-rgp-d1rgp-d13--2026-12-19)).
+- **Gate.** **1,949/1,949 Vitest in 90 files** (including 110 deterministic
   M10-08 replays at SHA-256 `4fe3acbc...` and 529 directed Singles certificates
-  with 4,186 ground openers at SHA-256 `7c3a875f...`), **24/24** production and
-  **94/94** development combat Chromium/WebGL. Tracked `dist/` is untouched
-  (see the Git note in [validation](#validation-and-session-notes)).
+  with 483 front / 529 rear running grapples & 4,186 ground openers at SHA-256
+  `eeba7eba...`), **24/24** production and **98/98** development combat
+  Chromium/WebGL. Tracked `dist/` is untouched (see the Git note in
+  [validation](#validation-and-session-notes)).
+- **Integrated on 2026-12-19 (decision log §56, Orca Run `run_f042453815a7`):**
+  - **Whip-Throw & Perch-Grab Polish (`WP-D1..WP-D9`):** wrote `20` mesh-reviewed
+    receiver rows (zero `raw`), promoted `+10` whip throws (`11 → 21` in
+    `approvedThrowRecords`, incl. `4` hold continuations `3132/3202/3362/3482`
+    wired into `91/92 → 72/73` via `WP-D3` standing-counter `ready` & `4` new
+    `fittedContinuationParents` edges `24 → 28`), and enabled **Super Back Drop**
+    (`4250`, slot `142`, `15725` `likely`) under `WP-D8`'s torso-only
+    `clearPerchArc` rule (`Rack Em Up` `4230`, `3162`, `3242`, `3252`, `3392`
+    stay gated; `+0` startup preload).
+  - **Running-Grapple Promotions & CPU Opt-In (`RGP-D1..RGP-D13`):** promoted
+    **5** `-1A` families with refined skinned-mesh placements (`Bulldog`,
+    `Neck Breaker`, `Head Scissor Takedown 01`, `Monkey Flip`,
+    `Rock Spinning DDT`) + `Two-Handed Facebuster` connect repair (`16771`,
+    ungating code `13`), raising playable Singles coverage `17/46 → 44/46`
+    (`21/23` front `104`, `23/23` rear `105`); wired `16690/16715/16750` into
+    `ACTOR_LYING_FILES` + `49/49` checks; enabled pad-only CPU running-grapple
+    opt-in under Strategy A (`+0` startup: `537` Match Dev / `914` Singles) with
+    two-lock `runningGrappleAllowed`, `runningGrapple:A` (`250/400/550‰`
+    once-per-run roll), and `12` engine-confirmed `RGP-D12` `±1°` hold bands
+    (Swinging Neck Breaker `248–287 cm`, Bulldog `122–242 cm`, keeping `50 cm`
+    snap & collision unchanged).
 - **Integrated on 2026-12-19 (decision log §55, Orca Run `run_61dad3957048`):**
   - **Remaining Catalog Ground Moves (`GM-D1..GM-D10`):** wrote all `71`
     remaining ground receiver placements (`60` `likely` / `11` `hypothesis`,
@@ -62,7 +84,7 @@
     roll-away deferred), re-baselining M10-08 at 55/55 pair determinism and 0 gaps.
 - **Engine map.** [state-diagram.html](combat/state-diagram.html), rebuilt
   with `docs/combat/state-diagram/run_all.sh` (**214 states, 102 implemented,
-  805 edges, 32 pairs**).
+  808 edges, 32 pairs**).
 - **Interactive HFSM Editor (dev-only).** [HFSM-EDITOR.md](combat/HFSM-EDITOR.md):
   structured JSON HFSM model (`data/hfsm/wrestler-core.hfsm.json`), validator,
   deterministic runtime + `StateRegistry` bridge (`src/game/hfsm/`), dev Vite
@@ -501,13 +523,14 @@ TypeScript integration. Use an assigned Blender-enabled model for the remaining
 animation evidence.
 
 1. **Keep the combined Wave 4 + Wave 5 gate green.** Maintain the current
-   counts in [validation](#validation-and-session-notes) (**1,899** Vitest
+   counts in [validation](#validation-and-session-notes) (**1,949** Vitest
    tests across 90 files including 110 full 3,600-update M10-08 replays and
-   529 directed roster certificates with 4,186 ground openers, **24/24**
-   production Chromium cases, and **94/94** development combat Chromium cases).
-   Preserve strict missing-placement checks, zero forbidden `src/game/combat/`
-   imports, zero `grappleResources.ts` production callers, zero
-   `legacy/aki_man_2x.glb` runtime refs, and the lazy production entry graph.
+   529 directed roster certificates with 483 front / 529 rear running grapples
+   and 4,186 ground openers, **24/24** production Chromium cases, and **98/98**
+   development combat Chromium cases). Preserve strict missing-placement
+   checks, zero forbidden `src/game/combat/` imports, zero
+   `grappleResources.ts` production callers, zero `legacy/aki_man_2x.glb`
+   runtime refs, and the lazy production entry graph.
 2. **Championship / Survival Modes, Full S5 & Multi-Man Rules.**
    Specify and build Championship quest progression, Survival gauntlet, live
    unlockables (such as unlocking hidden `arena:budokan`), and multi-man/tag/
@@ -859,6 +882,12 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**1v1 Combat Polish (`WP-D1..WP-D9` whip-throw & perch-grab polish + `RGP-D1..RGP-D13` running-grapple promotions & CPU opt-in) under Orca Run `run_f042453815a7`, on `main`, 2026-12-19.**
+- **Phase A audit & headless Blender 5.0.1 skinned-mesh packets:** Codex `gpt-6.2-sol` contract audit & CPU feasibility probe (`9bee0a9d`, merged `92cb8301`, [V1-POLISH-CPU-RG-AUDIT.md](combat/V1-POLISH-CPU-RG-AUDIT.md)); Claude `Opus 5.5` running-grapple promotion packet & spec (`d2625407`, merged `f1baa496`, [running-grapple-promotion-packet.md](animations/running-grapple-promotion-packet.md), [RUNNING-GRAPPLE-PROMOTION-SPEC.md](combat/RUNNING-GRAPPLE-PROMOTION-SPEC.md)); Claude `Opus 5.5` whip-throw & perch-grab polish packet & spec (`3187c0e0`, merged `305d76ef`, [whip-perch-polish-packet.md](animations/whip-perch-polish-packet.md), [WHIP-PERCH-POLISH-SPEC.md](combat/WHIP-PERCH-POLISH-SPEC.md)).
+- **Phase B1 — Whip-Throw & Perch-Grab Polish (`WP-D1..WP-D9`):** Claude `Opus 5.5` commit `388f3d6a` (merged `e2af454c`). Worker + coordinator gate: typecheck `0` errors, **1,921/1,921 Vitest in 90 files** (`529` Singles certificates `4,186` openers `7c3a875f...` and `110` M10-08 replays `4fe3acbc...` byte-identical; `+0` startup preload: `537` Match Dev / `914` Singles), static audit & temp Vite build clean (`293` JS chunks, `0` dev-tool chunks, `dist/` untouched), **95/95** dev combat Chromium (`0` retries).
+- **Phase B2 — Running-Grapple Promotions & CPU Opt-In (`RGP-D1..RGP-D13`):** Codex `gpt-6.2-sol` commit `aff89037` (merged `96bd2db7`). Worker + coordinator gate: typecheck `0` errors, **1,949/1,949 Vitest in 90 files** (`529` Singles certificates: `483` front / `529` rear running grapples, `4,186` ground openers, new SHA-256 `eeba7eba18a275d1956034ce39304e1aa6dae734512725a53c638c80562e242c`; `110` M10-08 replays **55/55 pair deterministic**, `396,000` updates, `0` gaps/stalls/NaNs/pending>9, SHA-256 `4fe3acbc9d77e917bf0c30641e3d648a1e9684ae28ce3b9ab2b1b1a148058eb9`; `+0` startup preload: `537` Match Dev / `914` Singles), static audit & temp Vite build clean (`293` JS chunks, `0` dev-tool chunks, `dist/` untouched), **98/98** dev combat Chromium & **24/24** production Chromium (`0` retries). Coordinator verified `typecheck` (0 errors) + `179/179` focused Vitest on merged `main`.
+- **State map:** rebuilt (`docs/combat/state-diagram/run_all.sh`): **214 states (102 implemented), 808 edges, 32 pairs**.
 
 **Remaining Catalog Ground Moves (`GM-D1..GM-D10`) and Running Grapple Moves (`RG-D1..RG-D11`, 50 cm `RG-D4` bound) under Orca Run `run_61dad3957048`, on `main`, 2026-12-19.**
 - **Phase A audit & headless Blender 5.0.1 packets:** Codex `gpt-6.2-sol` baseline gate & contract audit (`56f6bdaa`, merged `62f761af`, [RUNNING-GRAPPLE-GROUND-CONTRACT-AUDIT.md](combat/RUNNING-GRAPPLE-GROUND-CONTRACT-AUDIT.md)); Claude `Opus 5.5` running-grapple Blender packet & spec (`50fc746a`, merged `4bbf6569`, [running-grapple-packet.md](animations/running-grapple-packet.md), [RUNNING-GRAPPLE-SPEC.md](combat/RUNNING-GRAPPLE-SPEC.md)); Claude `Opus 5.5` remaining-ground-moves Blender packet & spec (`ce0dab1e`, merged `9ef7eed3`, [ground-moves-remaining-packet.md](animations/ground-moves-remaining-packet.md), [GROUND-MOVES-REMAINING-SPEC.md](combat/GROUND-MOVES-REMAINING-SPEC.md)).
