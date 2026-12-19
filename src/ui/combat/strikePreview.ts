@@ -35,6 +35,8 @@ import { PickUp } from "@/game/combat/pickUp";
 import { Recovery } from "@/game/combat/recovery";
 import { GIANT_WEIGHT_CLASS, PICK_UP_ROLL_MAX_HEALTH, pickUpReversalChance } from "@/game/combat/reversalRules";
 import { Reversals } from "@/game/combat/reversals";
+import { runningGrappleFiles } from "@/game/combat/runningGrapples";
+import type { RunningGrappleSelection } from "@/game/combat/runningGrapples";
 import { CombatSpirit } from "@/game/combat/spirit";
 import { StandingCounters } from "@/game/combat/standingCounters";
 import { StepOver } from "@/game/combat/stepOver";
@@ -185,6 +187,7 @@ export class StrikePreview {
   private readonly onGap?: (gap: CombatGap) => void;
   private hitKind: HitKind = "wrench";
   private gap: CombatGap | null = null;
+  runningGrappleGap: (CombatGap & { readonly tick: number }) | null = null;
   private readonly clipFailures = new WeakMap<object, ClipFailure>();
   private readonly selectedMoves = new WeakMap<Engagement, ActiveMoveIdentity>();
   private readonly loadingMoves=new Set<object>();
@@ -304,18 +307,22 @@ export class StrikePreview {
         const gap=this.recovery.pending(w);
         if(gap)this.matGap(w,m,gap);else this.motion.physics(w,m);
       }});
-    const reviewedGroundPlacement: PairedMoveOptions["placement"] = file => {
+    const reviewedMovePlacement: PairedMoveOptions["placement"] = file => {
       const clip=combatCatalog.clip(file);
       if(clip.path.startsWith("assets/animations/moves/ground/") && clip.placement?.status!=="likely") {
         throw new Error(`Ground animation file ${file} placement status ${clip.placement?.status ?? "missing"} is not reviewed`);
       }
+      if (clip.path.startsWith("assets/animations/moves/running/running-grapple/") && clip.placement?.status !== "likely") {
+        throw new Error(`Running grapple animation file ${file} placement status ${clip.placement?.status ?? "missing"} is not reviewed`);
+      }
       return placement(file);
     };
-    this.combat=new StrikeCombat({motion:this.motion,geometry,clips,catalog:combatCatalog,timings:combatCatalog.timings,placement:reviewedGroundPlacement,
+    this.combat=new StrikeCombat({motion:this.motion,geometry,clips,catalog:combatCatalog,timings:combatCatalog.timings,placement:reviewedMovePlacement,
       radii,
       condition:timerCondition,injury:w=>this.condition.injury(w),companion:()=>false,
       dazedStrike:(a,t,behind,m)=>this.reversals.dazedStrike(a,t,behind,m),
       grab:(w,m)=>this.grapples.request(w,m),
+      runningGrab:(w,m,held)=>this.grapples.requestRunning(w,m,held),
       specialCatch:(w,m)=>this.grapples.requestSpecialCatch(w,m),
       taunt:{corner:(w,m)=>this.taunts.requestCorner(w,m),standing:(w,m)=>this.taunts.requestStanding(w,m)},
       defense:{
@@ -392,7 +399,7 @@ export class StrikePreview {
       clips,
       catalog:combatCatalog,
       moves:this.combat.counters.moves,
-      placement:reviewedGroundPlacement,
+      placement:reviewedMovePlacement,
       spirit:this.spirit,
       condition:this.condition,
       walls:geometry.walls,
@@ -439,8 +446,8 @@ export class StrikePreview {
       // UNVERIFIED: REVERSALS §4.1: provisional grapple-block clip 11878 until kind-1/2/#1/#2 selector is traced.
       blockPlayback:()=>({file:11878}),
       // Both source variants share the same samples. Use the first CSV pair.
-      grabCounter:(grabber,contact)=>{
-        if(!inRingHold(grabber,contact.target,contact.hold))return null;
+      grabCounter:(grabber,contact,_match,running)=>{
+        if(!inRingHold(grabber,contact.target,contact.hold) && !(running && bothOnFloor(grabber,contact.target)))return null;
         const placement=combatCatalog.clip(11859).placement;
         return placement && {actorFile:11858,receiverFile:11859,placement,geometry};
       },
@@ -464,6 +471,24 @@ export class StrikePreview {
       afterUpdate: (w, m, boundary) => this.motion.physics(w, m, boundary),
     });
     this.grapples=new Grapples({states:this.motion.states,clips,catalog:combatCatalog,moves:this.combat.counters.moves,
+      running: {
+        geometry, timings: combatCatalog.timings,
+        reviewedPlacement: file => {
+          if (clipGap(file) || clipDefinition(file).placement?.status !== "likely") return null;
+          return reviewedMovePlacement(file);
+        },
+        stage: (w, selection, tick, complete) => this.stageRunningGrapple(w, selection, tick, complete),
+        clearRun: w => this.motion.clearCaughtRun(w),
+        endingReady: (actorEnd, receiverEnd) => {
+          const lying = lyingPoseFile(receiverEnd);
+          if ((actorEnd !== 1 && actorEnd !== 2) || lying === undefined) return false;
+          try {
+            clips.get(actorEnd === 2 ? 12157 : 12519);
+            clips.get(lying);
+            return true;
+          } catch { return false; }
+        },
+      },
       standingCounters:new StandingCounters({
         catalog:combatCatalog,clips,timings:combatCatalog.timings,geometry,moves:this.combat.counters.moves,placement,
         ready:(actor,receiver,move)=>{
@@ -558,7 +583,7 @@ export class StrikePreview {
           ? this.lockupSpins.fits(pair) : undefined;
         return lockupPick(pair,pad,this.spirit.isCompanion(pair.receiver),ropeThrow,spinFits);
       },
-      grabResponse:(w,contact,m)=>this.reversals.grabResponse(w,contact,m),
+      grabResponse:(w,contact,m,running)=>this.reversals.grabResponse(w,contact,m,running),
       checkReversal:(defender,pair,m)=>this.reversals.checkLockupReversal(defender,pair,m),
       reversedMove:(pair,choice,m)=>this.reversals.reversedMove(pair,choice,m),
       moveResources:(pair,choice,attack,carry)=>this.preflightMove(pair,choice,attack,carry),
@@ -718,7 +743,10 @@ export class StrikePreview {
 
   get loadingMove():boolean { return this.loadingMoves.size>0; }
 
-  discardLoads(): void { this.loadingMoves.clear(); }
+  discardLoads(): void {
+    this.loadingMoves.clear();
+    this.grapples.discardRunningRequests();
+  }
 
   namedGap(): CombatGap | null { return this.gap; }
 
@@ -726,9 +754,31 @@ export class StrikePreview {
     const pair = w.engagement;
     const paired = pair?.move ?? this.carries.move(w);
     return paired ? this.moveIdentity(paired.owner, paired.move)
-      : this.mat.activeMove(w) ?? this.combat.strikes.activeMove(w) ?? this.combat.groundStrikes.activeMove(w)
+      : this.runningMove(w) ?? this.mat.activeMove(w) ?? this.combat.strikes.activeMove(w) ?? this.combat.groundStrikes.activeMove(w)
         ?? this.turnbuckle.activeMove(w) ?? this.taunts.activeMove(w)
         ?? (pair && (pair.kind === "ground" || pair.kind === "lockup") ? this.selectedMoves.get(pair) : null) ?? null;
+  }
+
+  private runningMove(w: Wrestler): ActiveMoveIdentity | null {
+    const move = this.grapples.runningMove(w);
+    return move && this.moveIdentity(w, move);
+  }
+
+  private stageRunningGrapple(w: Wrestler, selection: RunningGrappleSelection, tick: number, complete: (ready: boolean) => void): void {
+    const request = {};
+    const dependency = "running grapple playback";
+    this.runningGrappleGap = null;
+    // RG-D10 stages only the start and the selected -1A pair.
+    this.stageClips(request, new Map(runningGrappleFiles(selection).map(file => [file, dependency])), gap => {
+      complete(gap === null);
+      const failure = this.clipFailures.get(request);
+      if (!failure) return;
+      this.runningGrappleGap = Object.freeze({
+        tick, reason: "Missing " + dependency, participant: w.index, state: w.state, frame: w.frame,
+        move: this.moveIdentity(w, selection.start), clip: failure.file, path: failure.path, dependency, error: failure.error,
+      });
+      this.onGap?.(this.runningGrappleGap);
+    });
   }
 
   clocks(w: Wrestler) {
@@ -789,7 +839,7 @@ export class StrikePreview {
 
   selectionPending(w: Wrestler): boolean {
     return (w.state === STATE.WEAK_STRIKE && this.combat.strikes.isPending(w))
-      || (w.state === STATE.GRAPPLE_ATTEMPT && this.grapples.grabAttempt(w)?.strong === null);
+      || (w.state === STATE.GRAPPLE_ATTEMPT && !w.runningGrappleAttempt && this.grapples.grabAttempt(w)?.strong === null);
   }
 
   submissionNoCrawl(pair: Engagement): boolean | null {
@@ -946,6 +996,7 @@ export class StrikePreview {
     }
     this.sandboxRefereeCount=null;
     this.gap=null;
+    this.runningGrappleGap=null;
     this.handoff=null;this.handoffState=null;this.nextSlot=null;this.handoffReason=null;
     this.strikeEffects=0;this.pairedEffects=0;this.wrenchEffects=0;this.blockEffects=0;this.freshCuts=0;
   }

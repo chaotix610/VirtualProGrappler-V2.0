@@ -6,6 +6,7 @@
  * module participates in the larger data → rules → presentation pipeline.
  */
 import { AnimationPlayer } from "./animation";
+import type { MoveRecord } from "../../data/combat/types";
 import type { AnimationClip, ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
@@ -54,6 +55,7 @@ export interface PairedMove {
   readonly crossRope?:boolean;
   readonly anchored?:boolean;
   readonly blendEntry?:boolean;
+  readonly effectRecord?:MoveRecord;
   /** HANDLING-STATES-SPEC §4: the carry loop and finish that follow an un-reversed lift. */
   readonly continuation?:CarryPlan;
   readonly lastTick:[number,number];
@@ -108,6 +110,7 @@ export class PairedMoves {
     continuation?:CarryPlan,
     placementOverride?:PairPlacement,
     entry?:StandingPairEntry,
+    effectRecord?:MoveRecord,
   ):()=>Engagement {
     if(!owner.moveset || !actor.body || !receiver.body)throw new Error("Paired moves require a moveset and two bodies");
     for(const w of [owner,actor,receiver])if(match.wrestlers[w.index]!==w)throw new Error("Move members belong to another match");
@@ -133,7 +136,8 @@ export class PairedMoves {
       const blendEntry=Boolean(entry) || existing?.kind==="testOfStrength"
         || (existing?.kind==="counter" && (actor.state===105 || actor.state===106));
       const instance:PairedMove={owner,move,actor,receiver,actorClip,receiverClip,swap,crossRope,anchored,blendEntry,
-        ...(continuation ? {continuation} : {}),lastTick:[-1,-1],complete:[false,false],frame:0,finished:false};
+        ...(continuation ? {continuation} : {}),...(effectRecord ? {effectRecord} : {}),
+        lastTick:[-1,-1],complete:[false,false],frame:0,finished:false};
       instance.lastTick[0]=this.processedAt.get(actor)??-1;
       instance.lastTick[1]=this.processedAt.get(receiver)??-1;
       // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D2.

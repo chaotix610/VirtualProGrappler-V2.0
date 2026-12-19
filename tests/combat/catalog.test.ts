@@ -13,10 +13,66 @@ import animationSchema from "../../data/schemas/animations.schema.json";
 import continuationSeamsPacket from "../../docs/animations/continuation-seams-packet/analysis.json";
 import groundGrapplePacket from "../../docs/animations/ground-grapples-packet/analysis.json";
 import groundMovesRemainingPacket from "../../docs/animations/ground-moves-remaining-packet/analysis.json";
+import runningGrapplePacket from "../../docs/animations/running-grapple-packet/analysis.json";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { animationFileIds, clipDefinition, clipGap, clipLoader, moveFileMappingCount } from "../../src/data/combat/animations";
 import { groundGrappleClips } from "../../src/data/combat/groundGrappleClips";
+import { resolveMatchDevFixture } from "../../src/data/combat/matchDevFixture";
+import { singlesRosterEntries, singlesRosterRecord } from "../../src/data/combat/singlesRoster";
+import { strikeClipFiles } from "../../src/data/combat/strikeClips";
 import { availableAttack } from "../../src/game/combat/attackSelection";
+import { runningGrappleFiles, runningGrappleSelection } from "../../src/game/combat/runningGrapples";
+
+describe("RUNNING-GRAPPLE-SPEC catalog rows", () => {
+  it("applies all 40 paired placements verbatim with validated identities and no raw fields", () => {
+    const validate = new Ajv2020({ allErrors: true, strict: false })
+      .compile({ ...animationSchema.$defs.placement, $defs: animationSchema.$defs });
+    const entries = new Map(animationCatalog.animations.map(clip => [clip.id, clip]));
+    const rows = runningGrapplePacket.proposed_data.placements;
+    expect(rows).toHaveLength(40);
+    expect(rows.filter(row => row.placement.status === "likely")).toHaveLength(7);
+    expect(rows.filter(row => row.placement.status === "hypothesis")).toHaveLength(33);
+    for (const row of rows) {
+      const id = animationFileIds.get(row.file)!;
+      const clip = entries.get(id)!;
+      expect(clip).toMatchObject({ path: row.path, role: "target", moves: expect.arrayContaining([
+        expect.objectContaining({ record: row.record, role: "target" }),
+      ]) });
+      expect(combatCatalog.masters.get(row.master)).toMatchObject({
+        record: row.record, actorFile: row.actor_file, receiverFile: row.file, familyBase: row.family,
+      });
+      expect(clip.pair && "actor_path" in clip.pair && clip.pair.actor_path).toBe(clipDefinition(row.actor_file).path.replace("assets/animations/", ""));
+      expect(clip.placement, id).toEqual(row.placement);
+      expect(clip.placement, id).not.toHaveProperty("raw");
+      expect(validate(clip.placement), `${id}: ${JSON.stringify(validate.errors)}`).toBe(true);
+    }
+  });
+
+  it("resolves all 46 playable starters and their -1A pairs with zero startup preload", () => {
+    const movesets = singlesRosterEntries().map(({ id }) => singlesRosterRecord(id).moveset);
+    const startup = strikeClipFiles(movesets, combatCatalog);
+    expect(startup).toHaveLength(914);
+    expect(resolveMatchDevFixture().startupClipFiles).toHaveLength(537);
+    let playable = 0, reviewed = 0;
+    for (const moveset of movesets) {
+      for (const slot of [104, 105] as const) {
+        const selection = runningGrappleSelection(moveset, slot, combatCatalog)!;
+        expect(selection.move.master.id).toBe(selection.start.master.id + 2);
+        expect(selection.start.record).toMatchObject({ baseDamage: 15, ownSpiritGain: 3, theirSpiritChange: -2 });
+        expect(selection.move.record).toMatchObject({ baseDamage: 0, reversible: false, worksOnGiant: true });
+        for (const file of runningGrappleFiles(selection)) {
+          expect(clipDefinition(file)).toMatchObject({ timingSource: "move-csv", path: expect.stringContaining("/running-grapple/") });
+          expect(startup).not.toContain(file);
+        }
+        if (clipDefinition(selection.move.master.receiverFile).placement?.status === "likely") reviewed++;
+        playable++;
+      }
+    }
+    expect({ playable, reviewed }).toEqual({ playable: 46, reviewed: 17 });
+    expect(clipGap(11904)).toBe("identity");
+    expect(combatCatalog.timings.has(11904)).toBe(false);
+  });
+});
 
 describe("normalized combat data", () => {
   it("uses the 80 ground receiver placements from the evidence packet", () => {

@@ -2647,6 +2647,159 @@ test("real B at a sitting opponent plays the sitting flinch", async ({ page }) =
   checkRuntime();
 });
 
+type RunningGrappleCase = "Swinging Neck Breaker" | "Face Crusher 01" | "miss" | "block" | "rope slide";
+
+function runningGrappleReadout(page: Page) {
+  return previewElement(page).evaluate(element => {
+    const { match, strikePreview } = (element as PreviewElement).__vueParentComponent.setupState;
+    return {
+      tick: match.tick, loading: strikePreview.loadingMove, pairedEffects: strikePreview.pairedEffects,
+      gap: strikePreview.namedGap() ?? strikePreview.runningGrappleGap,
+      members: match.wrestlers.slice(0, 2).map(w => ({
+        state: w.state, frame: w.frame, file: w.body!.animation!.clip.file, position: w.body!.position,
+        location: w.body!.loc.bits, touched: w.body!.loc.touched,
+        health: strikePreview.condition.snapshot(w).health, spirit: strikePreview.spirit.snapshot(w).spirit,
+        stun: strikePreview.timers.snapshot(w).stun, move: strikePreview.activeMove(w),
+      })),
+    };
+  });
+}
+
+async function seedRunningGrapple(page: Page, route: RunningGrappleCase) {
+  await reset(page);
+  await control(page, 0);
+  if (route === "Swinging Neck Breaker") {
+    await page.getByLabel("P2 model").selectOption("assets/characters/models/aki_man.glb");
+    await expect(page.getByText("P2 hit radii · Aki Man · normalized 0.01 m/unit", { exact: true })).toBeVisible();
+  }
+  await previewElement(page).evaluate(async (element, route) => {
+    const { match, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const module = "/src/data/combat/catalog.ts";
+    const { combatCatalog } = await import(/* @vite-ignore */ module) as typeof import("../../src/data/combat/catalog");
+    const rear = route === "Face Crusher 01";
+    const owner = combatCatalog.wrestlers.find(w => rear ? w.moveset.slots.get(105)?.master === 3670 : w.profile.id === "steve-austin")!;
+    const [actor, target, ...others] = match.wrestlers;
+    Object.assign(actor, owner);
+    if (route === "Swinging Neck Breaker") {
+      const rosterModule = "/src/data/combat/singlesRoster.ts";
+      const { singlesRosterRecord } = await import(/* @vite-ignore */ rosterModule) as typeof import("../../src/data/combat/singlesRoster");
+      const { profile, moveset } = singlesRosterRecord("aki-man");
+      Object.assign(target, { profile, moveset });
+    }
+    const lane = route === "rope slide" ? { x: 164, start: -90, end: 180 }
+      : { x: 0, start: -130, end: route === "miss" ? 215 : 130 };
+    Object.assign(actor.body!.position, { x: lane.x, y: 90, z: lane.start });
+    Object.assign(target.body!.position, { x: lane.x, y: 90, z: lane.end });
+    actor.body!.yaw = 0;
+    target.body!.yaw = rear ? 0 : 180;
+    actor.body!.focus = target;
+    target.body!.focus = actor;
+    for (const [i, other] of others.entries()) {
+      Object.assign(other.body!.position, { x: i ? -180 : 180, y: 90, z: -190 });
+      other.body!.available = false;
+    }
+    for (const w of match.wrestlers) w.body!.commitPose(true);
+    refresh();
+  }, route);
+}
+
+for (const route of ["Swinging Neck Breaker", "Face Crusher 01", "miss", "block", "rope slide"] as const) {
+  test(`real running A plays ${route} with one on-demand animation pause`, async ({ page }, info) => {
+    const checkRuntime = await loadPreview(page);
+    await seedRunningGrapple(page, route);
+    const rear = route === "Face Crusher 01";
+    const files = rear ? [16759, 16760, 16761] : [16724, 16725, 16726];
+    const requested: string[] = [];
+    let release!: () => void;
+    const download = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**/running-grapple/*.glb", async request => {
+      requested.push(new URL(request.request().url()).pathname.split("/").at(-1)!);
+      await download;
+      await request.continue();
+    });
+    await tap(page, "Period");
+    await expect(state(players(page).nth(0))).toHaveText("3");
+    await page.keyboard.down("KeyK");
+    try {
+      await step(page);
+      const before = await runningGrappleReadout(page);
+      expect(before.loading).toBe(false);
+      expect(before.members[0].state).toBe(3);
+      await step(page);
+      const staged = await runningGrappleReadout(page);
+      expect(staged).toMatchObject({ tick: before.tick + 1, loading: true });
+      expect(staged.members[0]).toMatchObject({ state: 3, move: { slot: rear ? 105 : 104 } });
+      await expect(stepButton(page)).toBeDisabled();
+      await expect.poll(() => requested.length).toBe(3);
+      expect((await runningGrappleReadout(page)).tick).toBe(staged.tick);
+    } finally {
+      await page.keyboard.up("KeyK");
+      release();
+    }
+    await expect(stepButton(page)).toBeEnabled();
+    await step(page);
+    const attempt = await runningGrappleReadout(page);
+    expect(attempt.members[0]).toMatchObject({ state: 80, frame: 0, file: files[0] });
+    expect(attempt.pairedEffects).toBe(0);
+    const actor = players(page).nth(0);
+    if (route === "block") {
+      await combatUpdates(page, 18);
+      await control(page, 1);
+      await tap(page, "BracketLeft");
+      await assertPair(page, [80, 107], [16724, 11878]);
+      await step(page);
+      await assertPair(page, [109, 108], [11859, 11858]);
+      await stepUntil(page, actor, 51, 25);
+      expect((await runningGrappleReadout(page)).pairedEffects).toBe(0);
+    } else if (route === "miss") {
+      await combatUpdates(page, 53);
+      expect((await runningGrappleReadout(page)).members[0]).toMatchObject({ state: 80, file: 16724, frame: 53 });
+      await step(page);
+      expect((await runningGrappleReadout(page)).members[0]).toMatchObject({ state: 48, file: 12519 });
+      await stepUntil(page, actor, 1, 10);
+      const miss = await runningGrappleReadout(page);
+      expect(miss.pairedEffects).toBe(0);
+      for (const member of miss.members) expect(member).toMatchObject({ health: 255, spirit: 50, stun: 0 });
+    } else {
+      await combatUpdates(page, rear ? 18 : 19);
+      await assertPair(page, [80, 1]);
+      await stepUntil(page, actor, 85, 2);
+      await assertPair(page, [85, 86], [files[1], files[2]], 0);
+      const started = await runningGrappleReadout(page);
+      expect(started.pairedEffects).toBe(0);
+      await page.screenshot({ path: info.outputPath("running-grapple-connect.png") });
+      let touched = false;
+      for (let frame = 0; frame < 90 && await state(actor).textContent() === "85"; frame++) {
+        await combatUpdates(page, 1);
+        const { members, gap, loading } = await runningGrappleReadout(page);
+        expect(gap).toBeNull();
+        expect(loading).toBe(false);
+        for (const member of members) {
+          expect(member.location).toBe(1);
+          expect(Math.max(Math.abs(member.position.x), Math.abs(member.position.z))).toBeLessThan(245);
+          touched ||= member.touched.length > 0;
+        }
+      }
+      if (route === "rope slide") expect(touched).toBe(true);
+      await assertPair(page, [48, 49]);
+      const finished = await runningGrappleReadout(page);
+      expect(finished.members[0]).toMatchObject({ file: rear ? 12519 : 12157, spirit: 53 });
+      expect(finished.members[1].health).toBeLessThan(started.members[1].health);
+      expect(finished.members[1].spirit).toBe(48);
+      expect(finished.pairedEffects).toBe(1);
+      await stepUntil(page, actor, 1, 40);
+      expect((await runningGrappleReadout(page)).pairedEffects).toBe(1);
+    }
+    expect(new Set(requested).size).toBe(3);
+    expect(requested).toHaveLength(3);
+    expect((await runningGrappleReadout(page)).gap).toBeNull();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    const canvas = page.getByLabel("Ring and animated wrestler skeletons");
+    expect(await canvas.evaluate(node => (node as HTMLCanvasElement).getContext("webgl2")?.isContextLost())).toBe(false);
+    checkRuntime();
+  });
+}
+
 async function seedWhipCatch(page: Page, route: "normal" | "strong" | "miss" | "special") {
   const actorIndex = route === "strong" ? 1 : 0;
   await reset(page);

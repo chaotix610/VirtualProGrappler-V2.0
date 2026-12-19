@@ -55,6 +55,7 @@ export interface StrikeCombatOptions {
   readonly dazedStrike?:StrikeOptions["dazedStrike"];
   readonly grab?:(w:Wrestler,match:Match)=>boolean;
   readonly specialCatch?:(w:Wrestler,match:Match)=>boolean;
+  readonly runningGrab?:(w:Wrestler,match:Match,held:boolean)=>boolean;
   readonly taunt?:StandingTauntActions;
   readonly defense?:DefenseActions;
   readonly mat?:MatInputActions;
@@ -102,7 +103,7 @@ export class StrikeCombat {
           // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D9. A ground reversal's winner ends
           // kneeling (end code 2); rise from that kneel, and keep both drawn pelvises.
           // UNVERIFIED: CHAINED-COUNTERS-TB-SPEC CT-D3.
-          if(pair.kind==="whipCatch" || move.actor.state===STATE.PERCH_GRAB_ACTOR ||
+          if(pair.kind==="whipCatch" || pair.kind==="running" || move.actor.state===STATE.PERCH_GRAB_ACTOR ||
             move.move.slot>=237 && move.move.slot<=251 && move.move.slot%2===1) {
             const bodies=[move.actor.body!,move.receiver.body!],pelvises=bodies.map(body=>body.pelvis);
             return ()=>{
@@ -133,6 +134,6 @@ export class StrikeCombat {
       allowed:ground?.allowed ?? (()=>false),health:ground?.health ?? (w=>options.condition(w).health),
       getUpRemaining:ground?.getUpRemaining ?? (()=>0),missSpirit:ground?.missSpirit ?? (()=>{})});
     this.input=new StrikeInput(options.motion,this.strikes,this.guard,options.grab,options.taunt,options.defense,options.mat,options.handling,
-      {standing:(w,m)=>this.groundStrikes.standing(w,m),running:(w,m)=>this.groundStrikes.running(w,m)},options.stepOver,options.specialCatch);
+      {standing:(w,m)=>this.groundStrikes.standing(w,m),running:(w,m)=>this.groundStrikes.running(w,m)},options.stepOver,options.specialCatch,options.runningGrab);
   }
 }

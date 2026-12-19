@@ -64,6 +64,7 @@
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-if="handoff !== null" role="status">Player {{ handoff + 1 }} reached state {{ strikePreview?.handoffState }}<template v-if="strikePreview?.nextSlot">, next slot {{ strikePreview.nextSlot }}</template>. Preview paused: {{ strikePreview?.handoffReason ?? 'hold or positional gameplay is not implemented yet' }}. Reset to restart.</p>
     <p v-else-if="loadingMove" role="status">Loading selected grapple animations…</p>
+    <p v-else-if="runningGrappleGap" role="status">{{ runningGrappleGap }}</p>
     <p v-if="swapping" role="status">Preparing the selected model · paused at tick {{ tick }}.</p>
     <p v-if="strikePreview" class="motion">Effect dispatches: strikes {{ effects.strikes }} · counters {{ effects.counters }} · blocks {{ effects.blocks }} · cuts {{ effects.cuts }}.</p>
     <section v-if="movement" class="ring-view" aria-label="Locomotion preview">
@@ -90,7 +91,7 @@
         </div>
       </div>
       <p>D-pad walks · C-Down starts a run · fresh D-pad/C-Down stops it · C-Right cycles focus. C-Up with a direction at the ropes or skirt switches surfaces. Hold C-Up for 8 updates to cross both edges. L ducks around while running in the strike preview.</p>
-      <p v-if="strikePreview">Tap B for a weak strike or hold for 8 updates for a strong strike. Tap or hold A for a weak or strong grab. In a lock-up, A or B with the D-pad selects a move. R breaks off ordinary and back corner lock-ups. While standing, time L against a front grab or use R to guard against strikes. A fresh guard counters. B strikes while running. Stick ↑/←/→ taunts (or mocks on an opposite swing within 7 updates), Stick ↓ kneels, D-pad into a corner + Stick taunts in 28, and Stick when Full starts Special!. Switch Human pad to control a defender.</p>
+      <p v-if="strikePreview">Tap B for a weak strike or hold for 8 updates for a strong strike. Tap or hold A for a weak or strong grab. In a lock-up, A or B with the D-pad selects a move. R breaks off ordinary and back corner lock-ups. While standing, time L against a front grab or use R to guard against strikes. A fresh guard counters. B strikes while running. Hold A while running to attempt an available running grapple. Stick ↑/←/→ taunts (or mocks on an opposite swing within 7 updates), Stick ↓ kneels, D-pad into a corner + Stick taunts in 28, and Stick when Full starts Special!. Switch Human pad to control a defender.</p>
     </section>
     <section class="trace" aria-label="Tick ordering">
       <span>Last player pass <strong>{{ turnOrder }}</strong></span>
@@ -218,6 +219,7 @@ const strikePreview = shallowRef<StrikePreview | null>(null);
 const handoff = ref<number|null>(null);
 const simulationFailed = ref(false);
 const loadingMove = ref(false);
+const runningGrappleGap = ref("");
 const sandboxCount = ref(false);
 const effects = shallowRef({strikes:0,counters:0,blocks:0,cuts:0});
 const cpuGateEnabled = computed(() => MATCH_DEV_CPU_ENABLED);
@@ -458,6 +460,8 @@ function refresh() {
   const strike=strikePreview.value;
   handoff.value=strike?.handoff ?? null;
   loadingMove.value=strike?.loadingMove ?? false;
+  const gap = strike?.runningGrappleGap;
+  runningGrappleGap.value = gap ? `${gap.reason} · file ${gap.clip} · ${gap.error}` : "";
   effects.value={strikes:strike?.strikeEffects ?? 0,counters:strike?.pairedEffects ?? 0,blocks:strike?.blockEffects ?? 0,cuts:strike?.freshCuts ?? 0};
   tick.value = match.tick;
   nextStart.value = match.start + 1;

@@ -203,7 +203,7 @@ export class CombatCondition {
 
   /** DAMAGE-SYSTEM §5.2: called once at paired-move completion; sets KO/bleeding condition flags without 46/47. */
   applyPairedHit(move: PairedMove, match: Match): HitOutcome {
-    return this.applyRecordHit(move.actor, move.owner, move.receiver, move.move.record, move.move.slot, match);
+    return this.applyRecordHit(move.actor, move.owner, move.receiver, move.effectRecord ?? move.move.record, move.move.slot, match);
   }
 
   applyRecordHit(

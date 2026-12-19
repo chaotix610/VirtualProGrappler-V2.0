@@ -11,7 +11,7 @@ import type { AnimationClip, ClipLibrary } from "./animation";
 import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
 import type { Engagement, EngagementKind } from "./Engagement";
-import { clampLockupTravel, inRingHold } from "./frontLockup";
+import { bothOnFloor, clampLockupTravel, inRingHold } from "./frontLockup";
 import { bearing, distance, rotate } from "./geometry";
 import type { RingGeometry, Vec2 } from "./geometry";
 import { chainedCandidates, chainSide } from "./chainedGrapples";
@@ -74,7 +74,7 @@ export interface ReversalsOptions {
   readonly companion: (w: Wrestler) => boolean;
   readonly isDerivedReversalSlot?: (baseSlot: number, reversalSlot: number) => boolean;
   readonly blockPlayback: (w: Wrestler, match: Match) => { readonly file: number } | null;
-  readonly grabCounter: (grabber: Wrestler, contact: GrabContact, match: Match) => GrabCounterPlan | null;
+  readonly grabCounter: (grabber: Wrestler, contact: GrabContact, match: Match, running?: boolean) => GrabCounterPlan | null;
   readonly grabCounterEnd?: (actor: Wrestler, receiver: Wrestler, receiverNext: number, match: Match) => void;
   readonly dazedCounterStart?: (target: Wrestler, match: Match) => void;
   readonly runningEvadeL?: (w: Wrestler, match: Match) => (() => void) | null;
@@ -403,15 +403,15 @@ export class Reversals {
   }
 
   /** Blueprint §5.2 & REVERSALS §§3.6, 4.1, 7.2: exceptional grab responses in priority order. */
-  grabResponse(grabber: Wrestler, contact: GrabContact, match: Match): (() => void) | false | null {
+  grabResponse(grabber: Wrestler, contact: GrabContact, match: Match, running = false): (() => void) | false | null {
     const { target } = contact;
     const state = target.state;
 
     if (state === STATE.GRAPPLE_BLOCK) {
-      if (!inRingHold(grabber, target, contact.hold)) return false;
+      if (!inRingHold(grabber, target, contact.hold) && !(running && bothOnFloor(grabber, target))) return false;
       // UNVERIFIED: back-corner-counter-packet §7.13. Rear contact bypasses a standing block.
       if (contact.hold.back || !this.isInCounterWindow(target, match)) return false;
-      const plan = this.options.grabCounter(grabber, contact, match);
+      const plan = this.options.grabCounter(grabber, contact, match, running);
       if (!plan || !this.canStartGrabCounter(plan)) {
         this.reportGap(grabber, "grab counter", match);
         return null;
@@ -610,7 +610,8 @@ export class Reversals {
         return { x: origin.x + local.x, z: origin.z + local.z };
       });
     const posed = [...startingJoints(actorClip, blocker.position, blocker.yaw), ...startingJoints(receiverClip, endpoint, receiverYaw)];
-    const shift = clampLockupTravel(plan.geometry, blocker.position, endpoint, { x: 0, z: 0 }, posed);
+    const shift = bothOnFloor(actor, receiver) ? { x: 0, z: 0 }
+      : clampLockupTravel(plan.geometry, blocker.position, endpoint, { x: 0, z: 0 }, posed);
     blocker.position.x += shift.x;
     blocker.position.z += shift.z;
     grabber.position.x = endpoint.x + shift.x;

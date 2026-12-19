@@ -21,7 +21,7 @@ interface BoundarySample {
   readonly solved: boolean;
 }
 
-export type EngagementKind = "grab" | "lockup" | "move" | "whip" | "whipCatch" |
+export type EngagementKind = "grab" | "lockup" | "move" | "running" | "whip" | "whipCatch" |
   "pin" | "submission" | "carry" | "counter" | "ground" | "handling" | "apron" |
   "turnbuckle" | "chained" | "option" | "testOfStrength";
 
