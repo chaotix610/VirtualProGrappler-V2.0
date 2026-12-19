@@ -46,7 +46,8 @@ const AUDIT: readonly Row[] = [
   ["buh-buh-ray-dudley", "BUH BUH RAY DUDLEY", "BUH BUH", "R", "buh_buh_ray_dudley", 57.20, 17.25, 275, 0x800, 2, 537, 17104, [10, [7, 8], [7, 7], 8]],
   ["bull-buchanan", "BULL BUCHANAN", "BUCHANAN", "R", "bull_buchanan", 41.60, 18.00, 297, 0x800, 2, 540, 17087, [10, [8, 8], [7, 7], 7]],
   ["cactus-jack", "CACTUS JACK", "CACTUS", "R", "cactus_jack", 66.30, 18.75, 287, 0x800, 2, 545, 17428, [10, [7, 8], [6, 6], 8]],
-  ["chris-benoit", "CHRIS BENOIT", "BENOIT", "R", "chris_benoit", 41.60, 17.25, 220, 0x400, 3, 548, 17244, [6, [7, 8], [7, 7], 6]],
+  // VPG design: GROUND-MOVES-REMAINING-SPEC GM-D2. Armbar 01 (155) and the German suplex (158) certify: 6 -> 8.
+  ["chris-benoit", "CHRIS BENOIT", "BENOIT", "R", "chris_benoit", 41.60, 17.25, 220, 0x400, 3, 548, 17244, [6, [7, 8], [7, 7], 8]],
   ["chris-jericho", "CHRIS JERICHO", "JERICHO", "R", "chris_jericho", 41.60, 18.75, 225, 0x400, 2, 540, 17087, [6, [8, 8], [8, 8], 8]],
   ["christian", "CHRISTIAN", "CHRISTIAN", "R", "christian", 41.60, 18.75, 215, 0x400, 3, 538, 17462, [9, [7, 8], [8, 8], 8]],
   ["chyna", "CHYNA", "CHYNA", "R", "chyna", 32.50, 17.25, 140, 0x400, 2, 538, 17087, [10, [7, 8], [8, 8], 8]],
@@ -320,6 +321,7 @@ describe("singles roster resources and CPU certificates", () => {
       actions.filter(action => action.cls === "pick" && action.id !== "pick:front:whip");
 
     let certified = 0;
+    let groundOpeners = 0;
     let largestStartup = 0;
     const essaVsAndre: { weak?: readonly CpuAction[]; strong?: readonly CpuAction[] } = {};
     for (const [actorId, , , , , , , , , , , , [strikes, weakRange, strongRange, ground]] of AUDIT) {
@@ -350,6 +352,7 @@ describe("singles roster resources and CPU certificates", () => {
         expect(neutral.filter(action => action.cls === "guard" || action.cls === "grappleBlock").map(action => action.cls), label)
           .toEqual(["guard", "grappleBlock"]);
         expect(certificate.groundOpeners.length, label).toBe(ground);
+        groundOpeners += certificate.groundOpeners.length;
         // CPU-BATCH34-OPTIN-SPEC CPU-D1..CPU-D7: Batch 3/4 opt-in capabilities certified across all 529 directed pairs.
         expect(certificate.groundStrike, label).toBe(true);
         expect(certificate.defense.groundRoll, label).toBe(true);
@@ -369,6 +372,8 @@ describe("singles roster resources and CPU certificates", () => {
       expect([Math.min(...strongCounts), Math.max(...strongCounts)], actorId).toEqual(strongRange);
     }
     expect(certified).toBe(23 * 23);
+    // VPG design: GROUND-MOVES-REMAINING-SPEC GM-D10: 4,140 -> 4,186 ground openers (Benoit +2 over 23 opponents).
+    expect(groundOpeners).toBe(4186);
     expect(largestStartup).toBe(609);
 
     // GP-D1/GP-D2 fill the giant fallback for picks that could only release before.

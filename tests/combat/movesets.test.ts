@@ -16,10 +16,13 @@ import { rosterSource } from "../../src/data/combat/profiles";
 import { storedMaster } from "../../src/data/combat/masters";
 
 describe("moveset setup (MOVE-SYSTEM §4.2)", () => {
-  it("validates 13 fixed masters and 273 explicit continuation parents", () => {
+  it("validates 13 fixed masters and 284 explicit continuation parents", () => {
     expect(new Ajv().validate(schema,setup)).toBe(true);
     expect(new Set(setup.fixedSlots.map(entry=>entry.slot)).size).toBe(13);
-    expect(setup.continuationParents).toHaveLength(273);
+    // VPG design: GROUND-MOVES-REMAINING-SPEC GM-D4 appends 11 played hold masters (273 → 284).
+    expect(setup.continuationParents).toHaveLength(284);
+    expect(new Set(setup.continuationParents).size).toBe(284);
+    expect(setup.continuationParents.slice(-11)).toEqual([11540,11550,11610,11620,11640,11650,11700,11740,11750,16660,16670]);
     expect(setup.emptyContinuationParents).toEqual([12320,12420,12440,12470,12480,12490,12520,12530]);
     const counts=new Map<string,number>();
     for (const slot of combatCatalog.slots.values()) counts.set(slot.fill,(counts.get(slot.fill) ?? 0)+1);

@@ -83,6 +83,8 @@ export function chainedLinkPlacement(record: number, link: number, destinationMa
 // UNVERIFIED: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D2.
 // Continuation actor file, then parent actor file. A null override uses the receiver's catalog placement.
 export const fittedContinuationParents: ReadonlyMap<number, ReadonlyMap<number, PairPlacement | null>> = new Map([
+  // VPG design: GROUND-MOVES-REMAINING-SPEC GM-D3.
+  [15881, new Map([[15879, null]])],
   [13335, new Map([[13333, null]])],
   [13599, new Map<number, PairPlacement | null>([
     [13597, null],
