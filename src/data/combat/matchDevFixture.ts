@@ -3,6 +3,7 @@ import { requireAsset, resolveAsset } from "../assets";
 import { stageById } from "../stages";
 import type { AnimationClip } from "@/game/combat/animation";
 import type { BodySetup } from "@/game/combat/body";
+import { runningGrappleFiles, runningGrappleSelection } from "@/game/combat/runningGrapples";
 import { clipDefinition, clipLoader, type ClipBytes } from "./animations";
 import { combatCatalog } from "./catalog";
 import { CombatModelResources } from "./hitRadii";
@@ -93,11 +94,23 @@ export function resolveMatchDevFixture(
   if (!stage) throw new Error(`data/environments/stages.json: missing stage ${arena.stage}`);
   const startupClipFiles = strikeClipFiles(players.map(player => player.moveset), combatCatalog);
   for (const file of startupClipFiles) requireAsset(clipDefinition(file).path);
+  const runningGrapples = ([104, 105] as const).flatMap(slot => {
+    const selection = runningGrappleSelection(donor.moveset, slot, combatCatalog);
+    if (!selection) return [];
+    const files = runningGrappleFiles(selection);
+    const receiver = clipDefinition(files[2]);
+    return [Object.freeze({
+      slot, name: selection.start.record.name, files,
+      placement: receiver.placement?.status ?? null,
+      actorEnd: clipDefinition(files[1]).endCode,
+    })];
+  });
   return Object.freeze({
     seed: 42n,
     participants: Object.freeze(players),
     arena, arenaPath, stage, resolveAsset,
     startupClipFiles,
+    runningGrapples: Object.freeze(runningGrapples),
     hitRadii: MATCH_DEV_HIT_RADII,
   });
 }

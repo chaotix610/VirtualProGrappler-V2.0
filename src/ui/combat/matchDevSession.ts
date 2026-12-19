@@ -139,13 +139,14 @@ export class MatchDevSession {
   }
 
   snapshot() {
+    const diagnostic = this.diagnostic ?? this.run?.runtime.runningGrappleGap ?? null;
     return Object.freeze({
       screen: this.screen, deck: this.deck, confirmingExit: this.confirmingExit, generation: this.generation,
       presentation: this.presentation, opponent: this.input.opponent, difficulty: this.input.difficulty,
       cpuEnabled: this.cpuEnabled, gameplay: this.gameplay, director: this.director,
       directorCues: this.directorCues, cpu: this.cpuDiagnostic,
       winnerPresentationActive: Boolean(this.winnerPresentation && !this.winnerPresentation.done),
-      effects: this.effects, result: this.result, diagnostic: this.diagnostic, error: this.error,
+      effects: this.effects, result: this.result, diagnostic, error: this.error,
       blockReason: this.confirmingExit ? "Exit confirmation" : this.screen !== "running" ? this.screen
         : !this.foreground ? "Inactive tab" : this.waiting ? "Loading selected animation" : null,
     });

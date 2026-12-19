@@ -40,6 +40,8 @@ export class Wrestler {
   ranThisUpdate = false;
   rerun = false;
   strikeReaction: StrikeReaction | null = null;
+  hasWeapon = false;
+  runningGrappleAttempt = false;
   // UNVERIFIED: MOVE-SYSTEM §10.2: the hit-count reset is untraced; retain the capped count.
   strikeHitCount = 0;
   private currentPosture: EndPosture = Object.freeze({lying:false,faceDown:false,sitting:false});

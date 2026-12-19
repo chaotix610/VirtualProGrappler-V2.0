@@ -19,6 +19,11 @@ export function grabHandRadius(pelvis: Vec2, hand: Vec2): number {
   return BODY_RADIUS * 0.8 + distance(pelvis, hand) / 2;
 }
 
+export function isGrabTarget(target: Wrestler): boolean {
+  return Boolean(target.body?.available && !target.engagement && !target.posture.lying &&
+    TARGET_STATES.has(target.state) && !target.runningGrappleAttempt && !inTransition(target));
+}
+
 function crossesRope(from: Vec2, to: Vec2, wall: Wall): boolean {
   const { a, b, normal } = wall;
   const start = (from.x - a.x) * normal.x + (from.z - a.z) * normal.z;
@@ -45,8 +50,7 @@ export function grabContacts(grabber: Wrestler, wrestlers: readonly Wrestler[], 
   const contacts: GrabContact[] = [];
   for (const target of [...wrestlers].sort((a, b) => a.index - b.index)) {
     const other = target.body;
-    if (target === grabber || !other?.available || !(other.loc.bits & targets) ||
-        target.engagement || target.posture.lying || !TARGET_STATES.has(target.state) || inTransition(target)) continue;
+    if (target === grabber || !other || !(other.loc.bits & targets) || !isGrabTarget(target)) continue;
     // UNVERIFIED: apron-lockup-m9-packet §8.4. Both sides of a cross-rope
     // grab must be on the same rope sector, excluding reach around a corner.
     const targetOnApron = other.loc.bits === LOCATION.APRON;

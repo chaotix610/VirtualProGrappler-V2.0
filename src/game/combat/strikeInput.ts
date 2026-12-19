@@ -57,6 +57,7 @@ export class StrikeInput {
     private readonly ground?:GroundStrikeInputActions,
     stepOver?:StepOverInputActions,
     private readonly specialCatch?:(w:Wrestler,match:Match)=>boolean,
+    private readonly runningGrab?:(w:Wrestler,match:Match,held:boolean)=>boolean,
   ) {
     motion.setActions({
       standing:(w,m)=>this.standing(w,m),
@@ -105,6 +106,8 @@ export class StrikeInput {
     }
     if(w.pad.pressed&BUTTON.R && this.defense?.runningEvadeR?.(w,match))return true;
     if(w.pad.pressed&BUTTON.L && this.defense?.runningEvadeL?.(w,match))return true;
-    return false;
+    // RUNNING-GRAPPLE-SPEC RG-D2/RG-D11. A staged selection survives release of A.
+    return w.control.kind === "human" && !w.hasWeapon &&
+      (this.runningGrab?.(w, match, Boolean(w.pad.down & w.pad.downLast & BUTTON.A)) ?? false);
   }
 }

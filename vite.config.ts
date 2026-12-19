@@ -24,6 +24,7 @@ export default defineConfig({
     host: "localhost",
   },
   build: {
+    outDir: process.env.VPG_BUILD_DIR ?? "dist",
     chunkSizeWarningLimit: 4000,
   },
 });

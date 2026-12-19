@@ -10,7 +10,7 @@ import { LOCATION } from "./location";
 import { RUN_DUCK_STEP } from "./locomotion";
 import type { Match } from "./Match";
 import { pairedReceiverTransform } from "./pairedMoves";
-import type { PairedMoveOptions, PairedMoves, StandingPairEntry } from "./pairedMoves";
+import type { PairPlacement, PairedMoveOptions, PairedMoves, StandingPairEntry } from "./pairedMoves";
 import { inHitWindow } from "./strikeGeometry";
 import { STATE } from "./types";
 import type { Wrestler } from "./Wrestler";
@@ -37,7 +37,7 @@ export interface PerchApproach {
   updates: number;
 }
 
-interface ContactSample { actor: readonly Vec3[]; runner: readonly Vec3[] }
+export interface ContactSample { actor: readonly Vec3[]; runner: readonly Vec3[] }
 interface Options {
   readonly catalog: AttackCatalog;
   readonly clips: ClipLibrary;
@@ -92,6 +92,32 @@ function discInterval(start: Vec2, end: Vec2, radius: number): readonly [number,
   const root = Math.sqrt(discriminant);
   const first = Math.max(0, (-b - root) / a), last = Math.min(1, (-b + root) / a);
   return first <= last ? [first, last] : null;
+}
+
+function clearPosts(geometry: RingGeometry, points: readonly Vec2[]): boolean {
+  return !geometry.ringside?.posts.some(post => points.some(point => distance(point, post) < POST_CLEARANCE));
+}
+
+function legalSnap(geometry: RingGeometry, walls: readonly Wall[], from: Vec2, to: Vec2): boolean {
+  return walls.every(wall => (signedDistance(from, wall) >= 0) === (signedDistance(to, wall) >= 0)) &&
+    !geometry.ringside?.posts.some(post => discInterval(delta(from, post), delta(to, post), POST_CLEARANCE));
+}
+
+// VPG design: CHAINED-COUNTERS-TB-SPEC CT-D2.
+export function standingPairEntry(
+  actor: Wrestler, receiver: Wrestler, actorClip: AnimationClip, receiverClip: AnimationClip,
+  placement: PairPlacement, geometry: RingGeometry, horizontalLimit: number,
+): StandingPairEntry | null {
+  const body = actor.body!, other = receiver.body!, pelvis = body.pelvis;
+  const firstActor = rotate(actorClip.frames[0][0], body.yaw);
+  const position = { x: pelvis.x - firstActor.x, y: body.position.y, z: pelvis.z - firstActor.z };
+  const placed = pairedReceiverTransform(position, body.yaw, placement);
+  const firstReceiver = worldPoint(receiverClip.frames[0][0], placed.position, placed.yaw);
+  const ropes = geometry.walls.filter(wall => wall.collision === "ropes" && (wall.location & LOCATION.RING));
+  if (distance(firstReceiver, other.pelvis) > horizontalLimit || Math.abs(firstReceiver.y - other.pelvis.y) > 15 ||
+    !legalSnap(geometry, ropes, body.position, position) || !legalSnap(geometry, ropes, other.position, placed.position) ||
+    !clearPosts(geometry, [pelvis, firstReceiver])) return null;
+  return { position, yaw: body.yaw, anchored: false };
 }
 
 // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D2.
@@ -165,18 +191,11 @@ export class StandingCounters {
     const { actorFile, receiverFile } = attempt.move.master;
     const actorClip = this.clip(actor, actorFile), receiverClip = this.clip(actor, receiverFile);
     if (!actorClip || !receiverClip) return false;
-    const a = rotate(actorClip.frames[0][0], b.yaw), pelvis = current.actor[0];
-    const position = { x: pelvis.x - a.x, y: b.position.y, z: pelvis.z - a.z };
     const placement = this.options.placement(receiverFile);
-    const placed = pairedReceiverTransform(position, b.yaw, placement);
-    const first = worldPoint(receiverClip.frames[0][0], placed.position, placed.yaw);
-    // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D2.
-    if (distance(first, current.runner[0]) > 45 || Math.abs(first.y - current.runner[0].y) > 15 ||
-      !this.legalSnap(b.position, position) || !this.legalSnap(other.position, placed.position) ||
-      !this.clearPosts([pelvis, first])) return false;
+    const entry = standingPairEntry(actor, target, actorClip, receiverClip, placement, this.options.geometry, 45);
+    if (!entry) return false;
     const start = this.options.moves.prepare(actor, attempt.move, actor, target, match,
-      STATE.WHIP_CATCH_ACTOR, STATE.WHIP_CATCH_RECEIVER, undefined, "whipCatch", null, undefined, placement,
-      { position, yaw: b.yaw, anchored: false });
+      STATE.WHIP_CATCH_ACTOR, STATE.WHIP_CATCH_RECEIVER, undefined, "whipCatch", null, undefined, placement, entry);
     start();
     this.options.clearRun(target);
     return true;
@@ -265,12 +284,11 @@ export class StandingCounters {
   }
 
   private clearPosts(points: readonly Vec2[]): boolean {
-    return !this.options.geometry.ringside?.posts.some(post => points.some(point => distance(point, post) < POST_CLEARANCE));
+    return clearPosts(this.options.geometry, points);
   }
 
   private legalSnap(from: Vec2, to: Vec2): boolean {
-    return this.ropes.every(wall => (signedDistance(from, wall) >= 0) === (signedDistance(to, wall) >= 0)) &&
-      !this.options.geometry.ringside?.posts.some(post => discInterval(delta(from, post), delta(to, post), POST_CLEARANCE));
+    return legalSnap(this.options.geometry, this.ropes, from, to);
   }
 
   private attack(actor: Wrestler, slot: number): AttackMove | null {
