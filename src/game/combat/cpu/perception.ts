@@ -8,6 +8,7 @@
  * objects; `PerceptionObserver` and the policy operate solely on frozen values.
  */
 import type { Engagement } from "../Engagement";
+import { isGrabTarget } from "../frontLockup";
 import { LOCATION } from "../location";
 import type { LocomotionAffordances } from "../locomotion";
 import type { LockupPhaseSnapshot } from "../grapples";
@@ -16,7 +17,7 @@ import type { Match } from "../Match";
 import { inTransition } from "../transitions";
 import { STATE } from "../types";
 import type { Wrestler } from "../Wrestler";
-import { legalActions, spacingOf } from "./actions";
+import { isCpuRunningGrappleTargetState, legalActions, spacingOf } from "./actions";
 import type {
   AffordanceFacts, CapabilityCertificate, CpuPerception, DirectorTimingView, EngagementFacts, EngagementPhase,
   EngagementView, MemberFacts, MemberView, PerceptionFacts, Point3, SpiritModeView, SurfaceView, VisibleActionView,
@@ -96,6 +97,7 @@ function copyMemberView(m: MemberFacts): MemberView {
     index: m.index,
     available: m.available,
     attackable: m.attackable,
+    runningGrappleTarget: m.runningGrappleTarget,
     position: copyPoint(m.position),
     pelvis: copyPoint(m.pelvis),
     head: m.head ? copyPoint(m.head) : null,
@@ -289,6 +291,7 @@ export class PerceptionAdapter {
       index: w.index,
       available: b.available,
       attackable: b.available && !inTransition(w),
+      runningGrappleTarget: isCpuRunningGrappleTargetState(w.state) && isGrabTarget(w),
       position: copyPoint(b.position),
       pelvis,
       head,

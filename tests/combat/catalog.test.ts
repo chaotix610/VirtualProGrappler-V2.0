@@ -14,6 +14,7 @@ import continuationSeamsPacket from "../../docs/animations/continuation-seams-pa
 import groundGrapplePacket from "../../docs/animations/ground-grapples-packet/analysis.json";
 import groundMovesRemainingPacket from "../../docs/animations/ground-moves-remaining-packet/analysis.json";
 import runningGrapplePacket from "../../docs/animations/running-grapple-packet/analysis.json";
+import runningGrapplePromotionPacket from "../../docs/animations/running-grapple-promotion-packet/analysis.json";
 import { combatCatalog } from "../../src/data/combat/catalog";
 import { animationFileIds, clipDefinition, clipGap, clipLoader, moveFileMappingCount } from "../../src/data/combat/animations";
 import { groundGrappleClips } from "../../src/data/combat/groundGrappleClips";
@@ -28,10 +29,15 @@ describe("RUNNING-GRAPPLE-SPEC catalog rows", () => {
     const validate = new Ajv2020({ allErrors: true, strict: false })
       .compile({ ...animationSchema.$defs.placement, $defs: animationSchema.$defs });
     const entries = new Map(animationCatalog.animations.map(clip => [clip.id, clip]));
-    const rows = runningGrapplePacket.proposed_data.placements;
+    const promotedRows = runningGrapplePromotionPacket.proposed_data.placements;
+    const promotions = new Map(promotedRows.map(row => [row.file, row.placement]));
+    expect(promotions.size).toBe(6);
+    const rows = runningGrapplePacket.proposed_data.placements.map(row => ({
+      ...row, placement: promotions.get(row.file) ?? row.placement,
+    }));
     expect(rows).toHaveLength(40);
-    expect(rows.filter(row => row.placement.status === "likely")).toHaveLength(7);
-    expect(rows.filter(row => row.placement.status === "hypothesis")).toHaveLength(33);
+    expect(rows.filter(row => row.placement.status === "likely")).toHaveLength(12);
+    expect(rows.filter(row => row.placement.status === "hypothesis")).toHaveLength(28);
     for (const row of rows) {
       const id = animationFileIds.get(row.file)!;
       const clip = entries.get(id)!;
@@ -68,7 +74,7 @@ describe("RUNNING-GRAPPLE-SPEC catalog rows", () => {
         playable++;
       }
     }
-    expect({ playable, reviewed }).toEqual({ playable: 46, reviewed: 17 });
+    expect({ playable, reviewed }).toEqual({ playable: 46, reviewed: 44 });
     expect(clipGap(11904)).toBe("identity");
     expect(combatCatalog.timings.has(11904)).toBe(false);
   });

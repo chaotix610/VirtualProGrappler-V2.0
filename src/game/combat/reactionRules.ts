@@ -106,3 +106,7 @@ export function endState(code: number): number {
   if (code === 7 || code === 8) return 24;
   return code === 10 ? 52 : 1;
 }
+
+export function lyingPoseFile(code: number): number | undefined {
+  return code >= 20 && code <= 43 ? 12877 + code - 20 : [12202, 12227, 12520, 12521][code - 44];
+}

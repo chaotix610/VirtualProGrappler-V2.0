@@ -5,6 +5,7 @@
  * Expected values are the audited table in
  * docs/combat/PRODUCTION-SINGLES-CONTRACT.md#playable-roster-audit.
  */
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import counterEvidence from "../../docs/animations/chained-counters-tb-packet/analysis.json";
@@ -334,6 +335,8 @@ describe("singles roster resources and CPU certificates", () => {
 
     let certified = 0;
     let groundOpeners = 0;
+    let runningFront = 0, runningBack = 0;
+    const digest = createHash("sha256");
     let largestStartup = 0;
     const essaVsAndre: { weak?: readonly CpuAction[]; strong?: readonly CpuAction[] } = {};
     for (const [actorId, , , , , , , , , , , , [strikes, weakRange, strongRange, ground]] of AUDIT) {
@@ -354,9 +357,17 @@ describe("singles roster resources and CPU certificates", () => {
         expect(() => {
           certificate = buildHostCapabilityCertificate(actor, [opponent], {
             clips, directed: true, pinSupported: true, pinHoldReleaseSupported: true, submissionCrawlSupported: true,
+            runningGrappleSupported: true,
           });
         }, `${actorId} vs ${opponentId}`).not.toThrow();
         const label = `${actorId} vs ${opponentId}`;
+        const { front, back } = certificate.runningGrapple;
+        if (actorId === "al-snow" || actorId === "essa-rios") expect(front, label).toBeNull();
+        else expect(front, label).toMatchObject({ slot: 104, master: actor.moveset.slots.get(104)?.master });
+        expect(back, label).toMatchObject({ slot: 105, master: actor.moveset.slots.get(105)?.master });
+        runningFront += Number(front !== null);
+        runningBack += Number(back !== null);
+        digest.update(`${actorId}>${opponentId}:${JSON.stringify(certificate)}\n`);
         const neutral = legalActions(standing, certificate);
         expect(neutral.filter(action => action.cls === "strike").length, label).toBe(strikes);
         expect(neutral.filter(action => action.cls === "grapple").map(action => action.id), label)
@@ -384,6 +395,8 @@ describe("singles roster resources and CPU certificates", () => {
       expect([Math.min(...strongCounts), Math.max(...strongCounts)], actorId).toEqual(strongRange);
     }
     expect(certified).toBe(23 * 23);
+    expect([runningFront, runningBack]).toEqual([483, 529]);
+    console.info(`RGP-D12 529 Singles certificates SHA-256 ${digest.digest("hex")}`);
     // VPG design: GROUND-MOVES-REMAINING-SPEC GM-D10: 4,140 -> 4,186 ground openers (Benoit +2 over 23 opponents).
     expect(groundOpeners).toBe(4186);
     expect(largestStartup).toBe(609);

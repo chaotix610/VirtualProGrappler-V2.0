@@ -33,10 +33,11 @@ import { attackEnding } from "@/game/combat/moveEndings";
 import type { PairedMoveOptions } from "@/game/combat/pairedMoves";
 import { PickUp } from "@/game/combat/pickUp";
 import { Recovery } from "@/game/combat/recovery";
+import { lyingPoseFile } from "@/game/combat/reactionRules";
 import { GIANT_WEIGHT_CLASS, PICK_UP_ROLL_MAX_HEALTH, pickUpReversalChance } from "@/game/combat/reversalRules";
 import { Reversals } from "@/game/combat/reversals";
 import { runningGrappleFiles } from "@/game/combat/runningGrapples";
-import type { RunningGrappleSelection } from "@/game/combat/runningGrapples";
+import type { RunningGrappleAllowed, RunningGrappleSelection } from "@/game/combat/runningGrapples";
 import { CombatSpirit } from "@/game/combat/spirit";
 import { StandingCounters } from "@/game/combat/standingCounters";
 import { StepOver } from "@/game/combat/stepOver";
@@ -108,6 +109,7 @@ export interface StrikePreviewHooks {
   readonly stepOverAllowed?: (w: Wrestler) => boolean;
   readonly hurdleAllowed?: (w: Wrestler) => boolean;
   readonly matRollAllowed?: (w: Wrestler) => boolean;
+  readonly runningGrappleAllowed?: RunningGrappleAllowed;
   readonly groundDrag?: MatOptions["groundDrag"];
   readonly submissionCrawl?: MatOptions["submissionCrawl"];
   readonly onGap?: (gap: CombatGap) => void;
@@ -134,10 +136,6 @@ export interface CombatGap {
 
 function clipPath(file: number): string | null {
   return clipGap(file) ? null : clipDefinition(file).path;
-}
-
-function lyingPoseFile(code: number): number | undefined {
-  return code >= 20 && code <= 43 ? 12877 + code - 20 : [12202,12227,12520,12521][code - 44];
 }
 
 function atHead(actor: Wrestler, target: Wrestler): boolean {
@@ -191,6 +189,7 @@ export class StrikePreview {
   private readonly clipFailures = new WeakMap<object, ClipFailure>();
   private readonly selectedMoves = new WeakMap<Engagement, ActiveMoveIdentity>();
   private readonly loadingMoves=new Set<object>();
+  private readonly runningLoads = new WeakMap<Wrestler, object>();
   private readonly moveLoads=new WeakMap<Engagement,{slot:number;result:"loading"|FrontClipGap|"lock-up carry playback"|null}>();
   private readonly groundLoads=new WeakMap<Engagement,{slot:number;result:"loading"|"missing"|null}>();
   private readonly positionalLoads = new Map<number, { status: "loading" | "ready" | "missing" }>();
@@ -323,6 +322,7 @@ export class StrikePreview {
       dazedStrike:(a,t,behind,m)=>this.reversals.dazedStrike(a,t,behind,m),
       grab:(w,m)=>this.grapples.request(w,m),
       runningGrab:(w,m,held)=>this.grapples.requestRunning(w,m,held),
+      runningGrappleAllowed: hooks.runningGrappleAllowed,
       specialCatch:(w,m)=>this.grapples.requestSpecialCatch(w,m),
       taunt:{corner:(w,m)=>this.taunts.requestCorner(w,m),standing:(w,m)=>this.taunts.requestStanding(w,m)},
       defense:{
@@ -479,12 +479,10 @@ export class StrikePreview {
         },
         stage: (w, selection, tick, complete) => this.stageRunningGrapple(w, selection, tick, complete),
         clearRun: w => this.motion.clearCaughtRun(w),
-        endingReady: (actorEnd, receiverEnd) => {
-          const lying = lyingPoseFile(receiverEnd);
-          if ((actorEnd !== 1 && actorEnd !== 2) || lying === undefined) return false;
+        allowed: hooks.runningGrappleAllowed,
+        endingReady: files => {
           try {
-            clips.get(actorEnd === 2 ? 12157 : 12519);
-            clips.get(lying);
+            for (const file of files) clips.get(file);
             return true;
           } catch { return false; }
         },
@@ -779,10 +777,12 @@ export class StrikePreview {
 
   private stageRunningGrapple(w: Wrestler, selection: RunningGrappleSelection, tick: number, complete: (ready: boolean) => void): void {
     const request = {};
+    this.runningLoads.set(w, request);
     const dependency = "running grapple playback";
     this.runningGrappleGap = null;
     // RG-D10 stages only the start and the selected -1A pair.
     this.stageClips(request, new Map(runningGrappleFiles(selection).map(file => [file, dependency])), gap => {
+      this.runningLoads.delete(w);
       complete(gap === null);
       const failure = this.clipFailures.get(request);
       if (!failure) return;
@@ -861,6 +861,10 @@ export class StrikePreview {
   }
 
   cancelPendingDecision(w: Wrestler, match: Match): void {
+    this.grapples.discardRunningRequests(w);
+    const loading = this.runningLoads.get(w);
+    if (loading) this.loadingMoves.delete(loading);
+    this.runningLoads.delete(w);
     if (this.selectionPending(w)) {
       match.setState(w, STATE.STANDING);
     }

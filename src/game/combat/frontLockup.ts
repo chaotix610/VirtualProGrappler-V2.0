@@ -21,8 +21,10 @@ export function grabHandRadius(pelvis: Vec2, hand: Vec2): number {
 
 export function isGrabTarget(target: Wrestler): boolean {
   return Boolean(target.body?.available && !target.engagement && !target.posture.lying &&
-    TARGET_STATES.has(target.state) && !target.runningGrappleAttempt && !inTransition(target));
+    isGrabTargetState(target.state) && !target.runningGrappleAttempt && !inTransition(target));
 }
+
+export function isGrabTargetState(state: number): boolean { return TARGET_STATES.has(state); }
 
 function crossesRope(from: Vec2, to: Vec2, wall: Wall): boolean {
   const { a, b, normal } = wall;

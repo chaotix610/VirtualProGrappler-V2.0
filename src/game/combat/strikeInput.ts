@@ -10,6 +10,8 @@ import { BUTTON, DPAD, STICK_TILT } from "./input/buttons";
 import type { Guard } from "./guard";
 import type { Locomotion, LocomotionActions } from "./locomotion";
 import type { Match } from "./Match";
+import { humanRunningGrappleOnly, runningGrappleSlot } from "./runningGrapples";
+import type { RunningGrappleAllowed } from "./runningGrapples";
 import type { Strikes } from "./strikes";
 import { inTransition } from "./transitions";
 import type { Wrestler } from "./Wrestler";
@@ -58,6 +60,7 @@ export class StrikeInput {
     stepOver?:StepOverInputActions,
     private readonly specialCatch?:(w:Wrestler,match:Match)=>boolean,
     private readonly runningGrab?:(w:Wrestler,match:Match,held:boolean)=>boolean,
+    private readonly runningGrappleAllowed: RunningGrappleAllowed = humanRunningGrappleOnly,
   ) {
     motion.setActions({
       standing:(w,m)=>this.standing(w,m),
@@ -107,7 +110,9 @@ export class StrikeInput {
     if(w.pad.pressed&BUTTON.R && this.defense?.runningEvadeR?.(w,match))return true;
     if(w.pad.pressed&BUTTON.L && this.defense?.runningEvadeL?.(w,match))return true;
     // RUNNING-GRAPPLE-SPEC RG-D2/RG-D11. A staged selection survives release of A.
-    return w.control.kind === "human" && !w.hasWeapon &&
-      (this.runningGrab?.(w, match, Boolean(w.pad.down & w.pad.downLast & BUTTON.A)) ?? false);
+    if (w.hasWeapon || !this.runningGrab) return false;
+    const target = body.focus;
+    if (target?.body && !this.runningGrappleAllowed(w, runningGrappleSlot(w, target))) return false;
+    return this.runningGrab(w, match, Boolean(w.pad.down & w.pad.downLast & BUTTON.A));
   }
 }

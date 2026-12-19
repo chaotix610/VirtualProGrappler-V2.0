@@ -6,15 +6,18 @@
  * CPU-SPEC M10-03/M10-04 (CPU-D3, CPU-D4, CPU-D6). Pure functions over frozen
  * facts and a normalized capability certificate.
  */
+import { isGrabTargetState } from "../frontLockup";
 import { lockupOptionAvailable, projectLockupPick } from "../grappleRules";
 import type { LockupHold } from "../grappleRules";
 import { BUTTON, STICK_LIMIT } from "../input/buttons";
 import { EMPTY_PAD, HOLD_UPDATES } from "../input/inputWords";
 import type { PadSnapshot } from "../input/inputWords";
 import { GROUND_GRAPPLE_RANGE } from "../matRules";
+import { runningGrappleSlotFor } from "../runningGrapples";
+import { STATE } from "../types";
 import type {
-  CapabilityCertificate, CardinalDirection, CertifiedGroundOpener, CertifiedLockupPick, CertifiedStrike, CpuAction,
-  GestureSpec, LockupVariant, MemberFacts, PerceptionFacts, Point3, SpacingView,
+  CapabilityCertificate, CardinalDirection, CertifiedGroundOpener, CertifiedLockupPick, CertifiedRunningGrapple, CertifiedStrike, CpuAction,
+  GestureSpec, LockupVariant, MemberFacts, MemberView, PerceptionFacts, Point3, SpacingView,
 } from "./types";
 
 /** M10-04: standing grab reach and aim (the runtime's contact gates). */
@@ -106,6 +109,7 @@ export interface CertificateInput {
   readonly slotCertified: (slot: number) => boolean;
   readonly strikes?: readonly CertifiedStrike[];
   readonly runningStrike?: boolean;
+  readonly runningGrapple?: Partial<CapabilityCertificate["runningGrapple"]>;
   readonly runningEvade?: Partial<CapabilityCertificate["runningEvade"]>;
   readonly grabs?: Partial<Record<LockupVariant, boolean>>;
   readonly lockupRelease?: Partial<Record<LockupVariant, boolean>>;
@@ -207,10 +211,18 @@ export function buildCapabilityCertificate(input: CertificateInput): CapabilityC
       || picks.some(pick => pick.variant === variant && pick.strong === strong && !pick.special));
     return [variant, Boolean(input.grabs?.[variant]) && covered];
   })) as Record<LockupVariant, boolean>;
+  const certifyRunning = (entry: CertifiedRunningGrapple | null | undefined, slot: 104 | 105) => {
+    if (entry?.slot !== slot || !input.capabilities.has(slot)) return null;
+    return Object.freeze({ ...entry, holdCm: Object.freeze([...entry.holdCm] as const) });
+  };
   return Object.freeze({
     key: input.key,
     strikes: Object.freeze(strikes),
     runningStrike: Boolean(input.runningStrike),
+    runningGrapple: Object.freeze({
+      front: certifyRunning(input.runningGrapple?.front, 104),
+      back: certifyRunning(input.runningGrapple?.back, 105),
+    }),
     runningEvade: Object.freeze({ r: Boolean(input.runningEvade?.r), l: Boolean(input.runningEvade?.l) }),
     grabs: Object.freeze(grabs),
     lockupPicks: Object.freeze(picks),
@@ -331,6 +343,19 @@ function isUnsupportedTarget(focus: MemberFacts): boolean {
     || focus.visible.phase === "other";
 }
 
+export function isCpuRunningGrappleTargetState(leaf: number): boolean {
+  return isGrabTargetState(leaf) && leaf !== STATE.RUNNING && leaf !== STATE.REBOUND && leaf !== STATE.GRAPPLE_ATTEMPT &&
+    leaf !== STATE.GRAPPLE_BLOCK && leaf !== STATE.CORNER_STUCK;
+}
+
+/** Matches the engine's surface and facing gates using the committed poses. */
+export function cpuRunningGrappleSlot(self: MemberView, focus: MemberView, spacing: SpacingView): 104 | 105 | null {
+  if (!spacing.sameSurface || (self.surface !== "ring" && self.surface !== "floor") ||
+      (self.surface === "floor" && (self.position.y !== 0 || focus.position.y !== 0)) ||
+      !focus.attackable || focus.posture.lying || focus.runningGrappleTarget === false || !isCpuRunningGrappleTargetState(focus.leaf)) return null;
+  return runningGrappleSlotFor(self.pelvis, focus.pelvis, focus.yaw);
+}
+
 function apronGrabCovered(certificate: CapabilityCertificate, apronActor: boolean, strong: boolean): boolean {
   return certificate.grabs.apron && (certificate.lockupRelease.apron
     || certificate.lockupPicks.some(pick => pick.variant === "apron" && pick.apronActor === apronActor && pick.strong === strong && !pick.special));
@@ -439,6 +464,14 @@ export function legalActions(facts: PerceptionFacts, certificate: CapabilityCert
   const spacing = focus && focus.available ? spacingOf(self, focus) : null;
 
   if (leaf === 3 && self.visible.running === "voluntary") {
+    if (focus && spacing && Math.abs(spacing.facingError) <= 1) {
+      const slot = cpuRunningGrappleSlot(self, focus, spacing);
+      const running = slot === 104 ? certificate.runningGrapple.front : slot === 105 ? certificate.runningGrapple.back : null;
+      if (running && spacing.distance >= running.holdCm[0] && spacing.distance <= running.holdCm[1]) {
+        actions.push(action("runningGrapple:A", "runningGrapple", gesture("hold", BUTTON.A, { samples: 2 }),
+          [running.slot], "runningGrapple", [3, 80, 85]));
+      }
+    }
     if (focus && spacing && spacing.sameSurface && !isUnsupportedTarget(focus)) {
       if (certificate.runningStrike && !focus.posture.lying
           && spacing.distance <= STRIKE_REACH && Math.abs(spacing.facingError) <= STRIKE_AIM_DEGREES) {

@@ -137346,9 +137346,9 @@
       },
       "placement": {
         "translation_m": [
-          0.3,
+          0.34,
           0.0,
-          0.88
+          0.84
         ],
         "yaw_degrees": 180.0,
         "rotation_xyzw": [
@@ -137357,7 +137357,7 @@
           0.0,
           0.0
         ],
-        "status": "hypothesis"
+        "status": "likely"
       },
       "identical_to": [
         {
@@ -137692,7 +137692,7 @@
       },
       "placement": {
         "translation_m": [
-          0.0,
+          0.04,
           0.0,
           0.96
         ],
@@ -137703,7 +137703,7 @@
           0.0,
           0.0
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {
@@ -139502,7 +139502,7 @@
         "translation_m": [
           0.0,
           0.0,
-          0.82
+          0.74
         ],
         "yaw_degrees": 180.0,
         "rotation_xyzw": [
@@ -139511,7 +139511,7 @@
           0.0,
           0.0
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {
@@ -142104,9 +142104,9 @@
       },
       "placement": {
         "translation_m": [
-          -0.34,
+          -0.3,
           0.0,
-          0.58
+          0.54
         ],
         "yaw_degrees": 180.0,
         "rotation_xyzw": [
@@ -142115,7 +142115,7 @@
           0.0,
           0.0
         ],
-        "status": "hypothesis"
+        "status": "likely"
       }
     },
     {
@@ -142480,9 +142480,9 @@
       },
       "placement": {
         "translation_m": [
-          0.3,
+          0.34,
           0.0,
-          0.66
+          0.62
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [
@@ -142491,7 +142491,7 @@
           0.0,
           1.0
         ],
-        "status": "hypothesis"
+        "status": "likely"
       },
       "identical_to": [
         {
@@ -143347,9 +143347,9 @@
       },
       "placement": {
         "translation_m": [
+          -0.04,
           0.0,
-          0.0,
-          0.42
+          0.46
         ],
         "yaw_degrees": 0.0,
         "rotation_xyzw": [

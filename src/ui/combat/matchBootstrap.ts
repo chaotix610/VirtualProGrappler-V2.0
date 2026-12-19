@@ -20,7 +20,7 @@ import type { BodySetup } from "@/game/combat/body";
 import { buildCapabilityCertificate } from "@/game/combat/cpu/actions";
 import { CpuController } from "@/game/combat/cpu/controller";
 import { PerceptionAdapter, type RuntimePerceptionPorts } from "@/game/combat/cpu/perception";
-import type { CapabilityCertificate, CertifiedGroundOpener, CertifiedStrike, CpuDifficulty } from "@/game/combat/cpu/types";
+import type { CapabilityCertificate, CertifiedGroundOpener, CertifiedRunningGrapple, CertifiedStrike, CpuDifficulty } from "@/game/combat/cpu/types";
 import { WriterCoordinator, type RouterSessionPort } from "@/game/combat/cpu/writers";
 import { MatchDirector } from "@/game/combat/director/MatchDirector";
 import { DEFAULT_START, STANDARD_SINGLES } from "@/game/combat/director/rules";
@@ -40,6 +40,7 @@ import { attackEnding, ContinuationResolutionError } from "@/game/combat/moveEnd
 import type { PairedMoveOptions } from "@/game/combat/pairedMoves";
 import { endState } from "@/game/combat/reactionRules";
 import { GIANT_WEIGHT_CLASS, resolveLockupReversal, SPECIAL_GRAPPLE_SLOTS } from "@/game/combat/reversalRules";
+import { runningGrappleFiles, runningGrappleRecoveryFiles, runningGrappleSelection } from "@/game/combat/runningGrapples";
 import { STATE } from "@/game/combat/types";
 import { resolveWinnerTauntClip } from "./matchWinnerPresentation";
 import { StrikePreview, type StrikePreviewHooks } from "./strikePreview";
@@ -101,18 +102,21 @@ export interface HostCertificateOptions {
   readonly stepOverSupported?: boolean;
   readonly standingStepOverSupported?: boolean;
   readonly matRollSupported?: boolean;
+  readonly runningGrappleSupported?: boolean;
+  readonly onDemandRunningGrapples?: boolean;
 }
 
 /** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D1. Shared two-lock gate callbacks for StrikePreviewHooks. */
 export function cpuOptInHooks(
   certificateFor: (w: Wrestler) => CapabilityCertificate | null | undefined,
-): Pick<StrikePreviewHooks, "groundStrikeAllowed" | "pickUpAllowed" | "stepOverAllowed" | "hurdleAllowed" | "matRollAllowed"> {
+): Pick<StrikePreviewHooks, "groundStrikeAllowed" | "pickUpAllowed" | "stepOverAllowed" | "hurdleAllowed" | "matRollAllowed" | "runningGrappleAllowed"> {
   return Object.freeze({
     groundStrikeAllowed: w => w.control.kind === "human" || Boolean(certificateFor(w)?.groundStrike),
     pickUpAllowed: w => w.control.kind === "human" || Boolean(certificateFor(w)?.pickUp),
     stepOverAllowed: w => w.control.kind === "human" || Boolean(certificateFor(w)?.stepOver),
     hurdleAllowed: w => w.control.kind === "human" || Boolean(certificateFor(w)?.runHurdle),
     matRollAllowed: w => w.control.kind === "human" || Boolean(certificateFor(w)?.matRoll),
+    runningGrappleAllowed: (w, slot) => w.control.kind === "human" || Boolean(certificateFor(w)?.runningGrapple[slot === 104 ? "front" : "back"]),
   });
 }
 
@@ -358,6 +362,7 @@ export function prepareMatchWriters({ match, runtime }: MatchRun, writers: Write
 /** Create an independent controller and certify its moves against its actual opponent. */
 export function createHostCpuWriter(
   run: MatchRun, clips: ClipLibrary, index: SinglesPlayerSlot, seed: bigint, difficulty: CpuDifficulty,
+  options: Pick<HostCertificateOptions, "runningGrappleSupported"> = {},
 ) {
   const actor = run.match.wrestlers[index];
   const opponent = run.match.wrestlers[1 - index];
@@ -381,6 +386,7 @@ export function createHostCpuWriter(
       stepOverSupported: Boolean(run.director),
       standingStepOverSupported: false,
       matRollSupported: false,
+      runningGrappleSupported: options.runningGrappleSupported,
     },
   );
   return {
@@ -417,7 +423,9 @@ export function createSinglesMatch(
   });
   for (const index of [0, 1] as const) {
     const writer = layout[index];
-    if (writer.kind === "cpu") cpuWriters[index] = createHostCpuWriter(run, prepared.clips, index, seed, writer.difficulty);
+    if (writer.kind === "cpu") {
+      cpuWriters[index] = createHostCpuWriter(run, prepared.clips, index, seed, writer.difficulty, { runningGrappleSupported: true });
+    }
   }
   return {
     ...run,
@@ -534,12 +542,23 @@ function holdForLockupSlot(slot: number): LockupHold | null {
   return null;
 }
 
-/**
- * M10-03 host capability certificate builder. Reuses `availableAttack`,
- * `attackEnding`, `frontGrappleClips`, `groundGrappleClips`, reviewed placements,
- * loaded startup clips, and the host's pin/release/crawl capabilities so the
- * CPU policy never chooses an unreviewed or unsupported branch.
- */
+// RGP-D12. Intersect the live, two-sample hold results at every sampled aim from −1° to +1°.
+const RUNNING_GRAPPLE_HOLD_CM: Readonly<Partial<Record<number, CertifiedRunningGrapple["holdCm"]>>> = {
+  3520: [199, 287],
+  3530: [83, 287],
+  3540: [146, 287],
+  3580: [79, 287],
+  3590: [161, 242],
+  3600: [79, 259],
+  3640: [248, 287],
+  3660: [122, 242],
+  3670: [79, 259],
+  3680: [79, 259],
+  3700: [79, 287],
+  3710: [79, 290],
+};
+
+/** M10-03: certify the reviewed routes and recovery resources for this host. */
 export function buildHostCapabilityCertificate(
   actor: HostCertificateParticipant,
   opponents: readonly HostCertificateParticipant[],
@@ -552,6 +571,23 @@ export function buildHostCapabilityCertificate(
     catch { return false; }
   };
   const allLoaded = (files: readonly number[]): boolean => files.every(hasLoaded);
+
+  const certifyRunningGrapple = (slot: 104 | 105): CertifiedRunningGrapple | null => {
+    if (!options.runningGrappleSupported) return null;
+    const selection = runningGrappleSelection(actor.moveset, slot, combatCatalog);
+    if (!selection) return null;
+    const master = selection.start.master.id;
+    const holdCm = RUNNING_GRAPPLE_HOLD_CM[master];
+    const files = runningGrappleFiles(selection);
+    const [startFile, actorFile, receiverFile] = files;
+    if (!holdCm || files.some(file => clipGap(file)) || clipDefinition(receiverFile).placement?.status !== "likely" ||
+        (options.onDemandRunningGrapples === false && !allLoaded(files))) return null;
+    const timings = combatCatalog.timings;
+    const actorTiming = timings.get(actorFile), receiverTiming = timings.get(receiverFile);
+    if (!timings.has(startFile) || !actorTiming || !receiverTiming) return null;
+    const recovery = runningGrappleRecoveryFiles(actor.moveset, selection.move, actorTiming.endCode, receiverTiming.endCode, combatCatalog);
+    return recovery && allLoaded(recovery) ? { slot, master, holdCm } : null;
+  };
 
   const validatePairedEnding = (
     ownerMoveset: ResolvedMoveset,
@@ -838,6 +874,7 @@ export function buildHostCapabilityCertificate(
     slotCertified,
     strikes: STRIKE_DESCRIPTORS,
     runningStrike,
+    runningGrapple: { front: certifyRunningGrapple(104), back: certifyRunningGrapple(105) },
     runningEvade: { r: evadeR, l: evadeL },
     grabs: {
       front: allLoaded([11892, 11893, 11905, 11906]),

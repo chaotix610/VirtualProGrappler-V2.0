@@ -11,7 +11,7 @@ import { EMPTY_PAD } from "../input/inputWords";
 import type { PadSnapshot } from "../input/inputWords";
 import type { NavigationGeometry } from "../locomotion";
 import type { SeededRng } from "../rng";
-import { gestureSamples } from "./actions";
+import { cpuRunningGrappleSlot, gestureSamples } from "./actions";
 import { PerceptionObserver } from "./perception";
 import { createCpuRng, decidePolicy, DEFAULT_CPU_DIFFICULTY, getCpuPreset, INITIAL_POLICY_STATE } from "./policy";
 import type { PolicyState } from "./policy";
@@ -48,12 +48,18 @@ function validatePad(pad: PadSnapshot): PadSnapshot {
 }
 
 function gestureStillValid(active: ActiveGesture, perception: CpuPerception): boolean {
-  const { self, engagement, timing } = perception;
+  const { self, focus, spacing, engagement, timing } = perception;
   if (!self.available) return false;
 
   // Count-out return preempts ordinary standing/non-transit gestures.
   if (timing.director?.countOutActive && self.surface !== "ring" && active.action.cls !== "transit" && active.action.cls !== "mash") {
     return false;
+  }
+
+  if (active.action.cls === "runningGrapple" && (active.samples[active.cursor].down & active.action.gesture.button)) {
+    return self.leaf === 3 && perception.visibleAction.self.running === "voluntary" && !engagement &&
+      perception.focusIndex === active.startedFocusIndex && self.surface === active.startedSurface && Boolean(focus && spacing &&
+        cpuRunningGrappleSlot(self, focus, spacing) === active.action.branches[0]);
   }
 
   // Expected state progress (e.g. 1 -> 34/80 -> 81, or 1 -> 110/111).
@@ -62,7 +68,7 @@ function gestureStillValid(active: ActiveGesture, perception: CpuPerception): bo
   // Unexpected engagement appearance/change aborts unresolved standing gestures.
   if (active.startedEngagementId === null && engagement !== null) {
     if (active.action.cls !== "grapple" && active.action.cls !== "ground" && active.action.cls !== "rollover"
-        && active.action.cls !== "pickUp") {
+        && active.action.cls !== "pickUp" && active.action.cls !== "runningGrapple") {
       return false;
     }
   } else if (active.startedEngagementId !== null && engagement?.id !== active.startedEngagementId) {

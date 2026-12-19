@@ -20,13 +20,12 @@ export type { LockupPick } from "./grappleRules";
 import { BUTTON, DPAD } from "./input/buttons";
 import { LOCATION } from "./location";
 import type { Match } from "./Match";
-import { attackEnding } from "./moveEndings";
 import type { PairedMoves } from "./pairedMoves";
 import { dazedButton } from "./reversalRules";
 import type { StateRegistry } from "./stateRegistry";
 import { standingPairEntry, sweptGrabContact } from "./standingCounters";
 import type { PerchApproach, StandingCounters, StandingCounterTarget, WhipCatchAttempt } from "./standingCounters";
-import { isRunningGrappleTarget, runningGrappleSelection, runningGrappleSlot } from "./runningGrapples";
+import { humanRunningGrappleOnly, isRunningGrappleTarget, runningGrappleRecoveryFiles, runningGrappleSelection, runningGrappleSlot } from "./runningGrapples";
 import type { RunningGrappleAttempt, RunningGrappleOptions } from "./runningGrapples";
 import { inHitWindow } from "./strikeGeometry";
 import { inTransition } from "./transitions";
@@ -218,13 +217,21 @@ export class Grapples {
       (request?.revision === w.stateRevision && request.status === "loading" ? request.attempt.start : null);
   }
 
-  discardRunningRequests(): void { this.runningRequests = new WeakMap(); }
+  discardRunningRequests(w?: Wrestler): void {
+    if (w) this.runningRequests.delete(w);
+    else this.runningRequests = new WeakMap();
+  }
 
   requestRunning(w: Wrestler, match: Match, held: boolean): boolean {
     const { running, catalog } = this.options, body = w.body;
     if (!running || !w.moveset || w.state !== STATE.RUNNING || w.engagement || !body?.animation) return false;
+    const allowed = running.allowed ?? humanRunningGrappleOnly;
     const staged = this.runningRequests.get(w);
     if (staged?.revision === w.stateRevision) {
+      if (!allowed(w, staged.attempt.slot)) {
+        this.runningRequests.delete(w);
+        return false;
+      }
       if (staged.status === "loading") return true;
       if (staged.status === "missing" && held) return false;
       this.runningRequests.delete(w);
@@ -242,12 +249,13 @@ export class Grapples {
     }
     const target = body.focus;
     if (!held || !target || !isRunningGrappleTarget(w, target)) return false;
-    const selection = runningGrappleSelection(w.moveset, runningGrappleSlot(w, target), catalog);
+    const slot = runningGrappleSlot(w, target);
+    if (!allowed(w, slot)) return false;
+    const selection = runningGrappleSelection(w.moveset, slot, catalog);
     if (!selection || !running.reviewedPlacement(selection.move.master.receiverFile)) return false;
     const timing = running.timings.get(selection.start.master.actorFile);
     const actorTiming = running.timings.get(selection.move.master.actorFile);
-    // RG-D7 leaves the Two-Handed Facebuster's untraced ending gated.
-    if (!timing || !actorTiming || actorTiming.endCode === 13) return false;
+    if (!timing || !actorTiming) return false;
     const attempt = { ...selection, target, timing, previous: null, contacted: false };
     const request: RunningGrappleRequest = { revision: w.stateRevision, attempt, status: "loading" };
     this.runningRequests.set(w, request);
@@ -445,9 +453,9 @@ export class Grapples {
     const { actorFile, receiverFile } = move.master;
     const actorTiming = timings.get(actorFile), receiverTiming = timings.get(receiverFile);
     const placement = reviewedPlacement(receiverFile);
-    if (!actorTiming || !receiverTiming || !placement || !endingReady(actorTiming.endCode, receiverTiming.endCode)) return false;
-    const end = attackEnding(actor.moveset!, move, actorTiming.endCode, receiverTiming.endCode, this.options.catalog);
-    if (end.kind !== "release" || end.actorState !== STATE.BACK_TO_STANCE || end.receiverState !== STATE.LYING) return false;
+    if (!actorTiming || !receiverTiming || !placement) return false;
+    const recoveryFiles = runningGrappleRecoveryFiles(actor.moveset!, move, actorTiming.endCode, receiverTiming.endCode, this.options.catalog);
+    if (!recoveryFiles || !endingReady(recoveryFiles)) return false;
     const actorClip = this.options.clips.get(actorFile), receiverClip = this.options.clips.get(receiverFile);
     if (actorClip.length !== actorTiming.length || actorClip.endCode !== actorTiming.endCode ||
       receiverClip.length !== receiverTiming.length || receiverClip.endCode !== receiverTiming.endCode) return false;

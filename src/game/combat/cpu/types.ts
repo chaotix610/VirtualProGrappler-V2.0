@@ -33,6 +33,8 @@ export interface CpuPreset {
   readonly tauntOpportunity: number;
   /** Full activation / certified Special! pick when eligible (‰). */
   readonly specialPreference: number;
+  /** Once-per-run running grapple chance (‰). */
+  readonly runningGrapple: number;
   /** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D3. Chance (‰) per voluntary run at a lying foe to throw 98 vs run through / hurdle 159. */
   readonly runningGroundStrike: number;
   /** VPG design: CPU-BATCH34-OPTIN-SPEC CPU-D5. Base chance (‰) to pick up (56/57) a lying foe when off cooldown. */
@@ -73,6 +75,8 @@ export interface MemberFacts {
   readonly available: boolean;
   /** Available and out of a protected transition. Individual attacks still have their own target rules. */
   readonly attackable: boolean;
+  /** Live target eligibility, including a grab attempt still shown as stance. */
+  readonly runningGrappleTarget?: boolean;
   readonly position: Point3;
   readonly pelvis: Point3;
   readonly head: Point3 | null;
@@ -199,7 +203,7 @@ export interface TimingView {
 
 export type ActionClass =
   | "taunt" | "strike" | "grapple" | "ground" | "groundStrike" | "runningGroundStrike" | "pickUp" | "stepOver"
-  | "matRoll" | "rollover" | "run" | "runningStrike" | "evade" | "guard"
+  | "matRoll" | "rollover" | "run" | "runningStrike" | "runningGrapple" | "evade" | "guard"
   | "grappleBlock" | "counter" | "pick" | "special" | "release" | "mash" | "transit";
 
 /** A pad recipe. Directions are D-pad bits kept through the release sample. */
@@ -275,11 +279,18 @@ export interface CertifiedGroundOpener {
   readonly slot: number;
 }
 
+export type CertifiedRunningGrapple = {
+  readonly slot: 104 | 105;
+  readonly master: number;
+  readonly holdCm: readonly [number, number];
+};
+
 /** M10-03: what this roster/moveset and arena may legally attempt. */
 export interface CapabilityCertificate {
   readonly key: string;
   readonly strikes: readonly CertifiedStrike[];
   readonly runningStrike: boolean;
+  readonly runningGrapple: { readonly front: CertifiedRunningGrapple | null; readonly back: CertifiedRunningGrapple | null };
   readonly runningEvade: { readonly r: boolean; readonly l: boolean };
   readonly grabs: Readonly<Record<LockupVariant, boolean>>;
   readonly lockupPicks: readonly CertifiedLockupPick[];
