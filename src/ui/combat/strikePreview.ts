@@ -299,7 +299,9 @@ export class StrikePreview {
           opponentRunningAtYou:others.some(other=>runningAt(other,w)),
         };
       },
-      gettingUpTaunt:(w,m)=>this.taunts.requestGettingUp(w,m),
+      // VPG design: MISSING-1V1-PART1-SPEC M1-D1. A latched recovering attack wins over the getting-up taunt.
+      recoveringAttack:(w,m)=>this.combat.strikes.requestRecovering(w,m),
+      gettingUpTaunt:(w,m)=>!this.combat.strikes.recoveringLatched(w) && this.taunts.requestGettingUp(w,m),
       awaitsCounterContact:(w,m)=>this.combat.strikes.awaitsCounterContact(w,m),
       missing:(w,gap,m)=>this.matGap(w,m,gap),
       afterUpdate:(w,m)=>{
@@ -324,6 +326,10 @@ export class StrikePreview {
       runningGrab:(w,m,held)=>this.grapples.requestRunning(w,m,held),
       runningGrappleAllowed: hooks.runningGrappleAllowed,
       specialCatch:(w,m)=>this.grapples.requestSpecialCatch(w,m),
+      // VPG design: MISSING-1V1-PART1-SPEC M1-D9.
+      secondRope:(w,m)=>this.turnbuckle.secondRope(w,m),
+      // UNVERIFIED: MISSING-1V1-PART1-SPEC M1-D3. Contact rises at once; a whiff waits as a missed dive does.
+      selfFall:(w,connected)=>this.condition.set(w,{lastDamage:connected?0:25}),
       taunt:{corner:(w,m)=>this.taunts.requestCorner(w,m),standing:(w,m)=>this.taunts.requestStanding(w,m)},
       defense:{
         grappleBlock:(w,m)=>this.reversals.requestGrappleBlock(w,m),
@@ -671,7 +677,10 @@ export class StrikePreview {
         this.apronTaunts.delete(w);
         return this.taunts.requestApron(w,m);
       },
-      apronStrike:(w,m)=>this.combat.strikes.start(w,m,32,219),
+      apronStrike:(w,m,state,slot)=>this.combat.strikes.start(w,m,state,slot),
+      // VPG design: MISSING-1V1-PART1-SPEC M1-D9/M1-D12.
+      inCorner:w=>this.motion.inCorner(w),
+      kneelRise:w=>this.motion.prepareKneelRise(w),
       diveHit:(w,target,move,behind,m)=>{
         // VPG design: DIVES-AND-PINS-SPEC DV-D2. A guard facing a blockable dive ducks it.
         if((target.state===76 || target.state===77) && !behind && !(move.record.flags&0x100000)) {

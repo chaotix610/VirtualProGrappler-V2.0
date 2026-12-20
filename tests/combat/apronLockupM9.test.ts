@@ -528,8 +528,9 @@ it("keeps the additional handling paths and unused animation identities deferred
   const leaves = Array.from({ length: 211 }, (_, i) => i).filter(id => {
     try { s.match.states.get(id); return true; } catch { return false; }
   });
-  // This range excludes VPG's 1000–1007 leaves. CT-D2/D4 add four source leaves.
-  expect(leaves).toHaveLength(94);
+  // This range excludes VPG's 1000–1007 leaves. CT-D2/D4 add four source leaves; MISSING-1V1-PART1-SPEC
+  // M1-D5/M1-D9 add apron strike 31 and second-rope dive 116.
+  expect(leaves).toHaveLength(96);
   expect(s.match.states.get(22)).toMatchObject({ parent: "Moving.Whipped" });
   expect(s.match.states.get(104)).toMatchObject({ parent: "Reacting" });
   expect(s.match.states.get(158)).toMatchObject({ parent: "Control.Approach" });

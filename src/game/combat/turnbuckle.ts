@@ -6,7 +6,7 @@ import { angleDifference, bearing, distance, heading, rotate, turnToward, unit }
 import type { RingGeometry, Vec2 } from "./geometry";
 import { BUTTON } from "./input/buttons";
 import { LOCATION, MAT_HEIGHT } from "./location";
-import { dpadDirection } from "./locomotion";
+import { diagonalCorner, dpadDirection } from "./locomotion";
 import type { Match } from "./Match";
 import { endState } from "./reactionRules";
 import type { StateRegistry } from "./stateRegistry";
@@ -22,6 +22,14 @@ const HOLD_PERCH = BUTTON.A | BUTTON.B | BUTTON.C_DOWN;
 const FLYING_SLOTS = [256, 257, 261, 262, 263, 264];
 const PERCH_FILE = 12092;
 const GRAVITY = 0.7; // UNVERIFIED: Package H inc 2 D11, game units per update squared.
+// UNVERIFIED: MISSING-1V1-PART1-SPEC M1-D10. The second-rope diver stands 66 cm in from the corner point.
+const SECOND_ROPE_STAND = 66.0;
+// UNVERIFIED: MISSING-1V1-PART1-SPEC M1-D11. Clip-frame strike-point centroid at each slot-270 file's first
+// hit-window sample.
+const SECOND_ROPE_AIM: ReadonlyMap<number, { readonly x: number; readonly z: number }> = new Map([
+  [16813, { x: 0.1, z: -48.8 }], [16814, { x: 0.1, z: -84.2 }], [16815, { x: -0.1, z: -30.6 }],
+  [16816, { x: 9.7, z: -35.1 }], [16817, { x: 15.8, z: -68.1 }],
+]);
 
 interface Climb {
   readonly corner: number;
@@ -75,7 +83,12 @@ interface TurnbuckleOptions {
   readonly startSpecial: (w: Wrestler) => void;
   readonly completeTaunt: (w: Wrestler, move: AttackMove) => void;
   readonly apronTaunt: (w: Wrestler, m: Match) => boolean;
-  readonly apronStrike: (w: Wrestler, m: Match) => boolean;
+  /** MISSING-1V1-PART1-SPEC M1-D5: start apron strike 31 (slot 218, into the ring) or 32 (slot 219, to the floor). */
+  readonly apronStrike: (w: Wrestler, m: Match, state: 31 | 32, slot: 218 | 219) => boolean;
+  /** MISSING-1V1-PART1-SPEC M1-D9: D-pad diagonal into a corner within the corner radius (Locomotion.inCorner). */
+  readonly inCorner?: (w: Wrestler) => boolean;
+  /** CS-D9: enter state 48 through the kneel-to-stand clip 12157. */
+  readonly kneelRise?: (w: Wrestler) => void;
   /** DV-D1–D3: a standing target was hit. "dodged" turns the dive into a miss. */
   readonly diveHit: (w: Wrestler, target: Wrestler, move: AttackMove, behind: boolean, m: Match) => "hit" | "dodged";
   /** DV-D4/D5/D8: the lying hit (99 + damage), at the diver's landing when the record has an outcome row. */
@@ -91,13 +104,18 @@ export class Turnbuckle {
   private readonly climbs = new WeakMap<Wrestler, Climb>();
   private readonly dives = new WeakMap<Wrestler, Dive>();
   private readonly apronRequests = new WeakMap<Wrestler, { move: AttackMove; target: Wrestler; revision: number }>();
+  private readonly apronStrikes = new WeakMap<Wrestler, { move: AttackMove; revision: number }>();
+  private readonly secondRopeRequests = new WeakMap<Wrestler, {
+    move: AttackMove; target: Wrestler; corner: number; revision: number;
+  }>();
 
   constructor(private readonly options: TurnbuckleOptions) {
     options.states.define({ id: 10, name: "turnbuckle climb and perch", parent: "Moving.Turnbuckle",
       update: (w, m) => this.climbing(w, m), exit: w => this.climbs.delete(w) });
-    for (const id of [117, 121, 122, 123]) {
-      options.states.define({ id, name: "positional dive", parent: "Attacking.Dives",
-        update: (w, m) => this.diving(w, m), exit: w => this.dives.delete(w) });
+    // VPG design: MISSING-1V1-PART1-SPEC M1-D9. 116 is the second-rope dive.
+    for (const id of [STATE.SECOND_ROPE_DIVE, 117, 121, 122, 123]) {
+      options.states.define({ id, name: id === STATE.SECOND_ROPE_DIVE ? "second-rope dive" : "positional dive",
+        parent: "Attacking.Dives", update: (w, m) => this.diving(w, m), exit: w => this.dives.delete(w) });
     }
   }
 
@@ -178,8 +196,13 @@ export class Turnbuckle {
       this.apronRequests.delete(w);
       request = undefined;
     }
+    let strike = this.apronStrikes.get(w);
+    if (strike && strike.revision !== w.stateRevision) {
+      this.apronStrikes.delete(w);
+      strike = undefined;
+    }
     const input = rotate({ ...dpadDirection(w.pad.down), y: 0 }, -b.loc.baseSide * 90);
-    if (!request && input.z > 0.5 && (w.pad.pressed & BUTTON.A) && target?.body?.loc.bits === LOCATION.FLOOR) {
+    if (!request && !strike && input.z > 0.5 && (w.pad.pressed & BUTTON.A) && target?.body?.loc.bits === LOCATION.FLOOR) {
       const move = this.move(w, 271);
       if (move) {
         request = { move, target, revision: w.stateRevision };
@@ -193,10 +216,84 @@ export class Turnbuckle {
       }
       return true;
     }
-    if ((w.pad.down | w.pad.pressed) & BUTTON.B && target?.body?.loc.bits === LOCATION.FLOOR && !inTransition(target)) {
-      if (this.options.apronStrike(w, match)) return true;
+    if (!strike && (w.pad.down | w.pad.pressed) & BUTTON.B) {
+      if (w.control.kind === "human") {
+        const slot = this.apronStrikeSlot(input.z, target);
+        if (slot === 219 && this.options.apronStrike(w, match, STATE.APRON_STRIKE_TO_FLOOR, 219)) return true;
+        const move = slot === 218 ? this.move(w, 218) : null;
+        if (move) {
+          strike = { move, revision: w.stateRevision };
+          this.apronStrikes.set(w, strike);
+        }
+      } else if (target?.body?.loc.bits === LOCATION.FLOOR && !inTransition(target)) {
+        if (this.options.apronStrike(w, match, STATE.APRON_STRIKE_TO_FLOOR, 219)) return true;
+      }
+    }
+    if (strike) {
+      // VPG design: MISSING-1V1-PART1-SPEC M1-D7. Slot 218 stages its actor file on demand, as 271 and 234 do.
+      if (this.options.resource(w, strike.move.master.actorFile)) {
+        this.apronStrikes.delete(w);
+        this.options.apronStrike(w, match, STATE.APRON_STRIKE_TO_RING, 218);
+      }
+      return true;
     }
     return this.options.apronTaunt(w, match);
+  }
+
+  /**
+   * VPG design: MISSING-1V1-PART1-SPEC M1-D5. A human's apron B: D-pad inward kicks into the ring (218), outward
+   * to the floor (219); a neutral or along-apron D-pad follows the focus. A focus in transition on the chosen side,
+   * or on the apron (220/221 stay deferred), declines.
+   */
+  private apronStrikeSlot(inward: number, target: Wrestler | null): 218 | 219 | null {
+    const bits = target?.body?.loc.bits, busy = Boolean(target && inTransition(target));
+    const ring = bits === LOCATION.RING, floor = bits === LOCATION.FLOOR;
+    if (inward < -0.5) return ring && busy ? null : 218;
+    if (inward > 0.5) return floor && busy ? null : 219;
+    if (ring && !busy) return 218;
+    return floor && !busy ? 219 : null;
+  }
+
+  /**
+   * VPG design: MISSING-1V1-PART1-SPEC M1-D9/M1-D13. A human's A in a ring corner (D-pad into it) at a lying ring
+   * focus starts the slot-270 second-rope dive. The request is latched for this state entry while its actor file
+   * loads on demand. True while staging or once 116 started; false lets A fall through to the grab.
+   */
+  secondRope(w: Wrestler, match: Match): boolean {
+    const b = w.body;
+    if (!b) return false;
+    let request = this.secondRopeRequests.get(w);
+    if (request && request.revision !== w.stateRevision) {
+      this.secondRopeRequests.delete(w);
+      request = undefined;
+    }
+    if (!request) {
+      if (w.control.kind !== "human" || w.state !== STATE.STANDING || w.engagement || b.loc.bits !== LOCATION.RING
+        || !(w.pad.pressed & BUTTON.A) || !this.options.inCorner?.(w)) return false;
+      const corner = diagonalCorner(dpadDirection(w.pad.down)), target = b.focus;
+      if (corner === null || !target || !this.secondRopeTarget(target)) return false;
+      const move = this.move(w, 270);
+      if (!move) return false;
+      request = { move, target, corner, revision: w.stateRevision };
+      this.secondRopeRequests.set(w, request);
+    }
+    if (!this.resources(w, request.move.master.actorFile)) return true;
+    this.secondRopeRequests.delete(w);
+    if (!this.secondRopeTarget(request.target)) return false;
+    const { move, target, corner } = request;
+    const point = this.options.geometry.corners[corner], outward = unit(point);
+    b.position.x = point.x - outward.x * SECOND_ROPE_STAND;
+    b.position.z = point.z - outward.z * SECOND_ROPE_STAND;
+    b.yaw = bearing(outward);
+    // UNVERIFIED: MISSING-1V1-PART1-SPEC M1-D9. Keep the target down until the flight ends, as climb() does.
+    this.options.extendGetUp(target, this.options.timings.get(move.master.actorFile)!.rawBytes[12]);
+    this.launch(w, target, move, match, STATE.SECOND_ROPE_DIVE, bearing(outward) + 180, 20);
+    return true;
+  }
+
+  private secondRopeTarget(target: Wrestler): boolean {
+    return Boolean(target.body?.available && !target.engagement && target.body.loc.bits === LOCATION.RING
+      && target.posture.lying && !inTransition(target));
   }
 
   private climbing(w: Wrestler, match: Match): void {
@@ -304,19 +401,25 @@ export class Turnbuckle {
     const b = w.body!, aim = target.body!.joints[move.record.diveAimJoint - 1] ?? target.body!.pelvis;
     const yaw = turnToward(reference, bearing({ x: aim.x - b.position.x, z: aim.z - b.position.z }), clamp);
     const factor = [0.70, 0.85, 1.00, 1.15, 1.30][w.profile?.parameters[20] ?? 2] ?? 1;
-    const maxTravel = 2 * move.record.diveReach * factor, minTravel = state === 117 ? 60 : state === 122 ? 120 : 100;
+    // UNVERIFIED: MISSING-1V1-PART1-SPEC M1-D11. The second-rope dive has no minimum travel.
+    const maxTravel = 2 * move.record.diveReach * factor, minTravel = state === STATE.SECOND_ROPE_DIVE ? 0
+      : state === 117 ? 60 : state === 122 ? 120 : 100;
     const landingCode = timing.locationCode === 2 || state === 117 || state === 122 && target.body!.loc.bits === LOCATION.FLOOR
       ? 2 : state === 122 ? 3 : 1;
     // VPG design: DIVES-AND-PINS-SPEC DV-D11. Slots 269–271 reverse the strike: the apron dive turns like flag 8.
-    const bodyYaw = yaw + (move.record.flags & 8 || state === 117 ? 180 : 0);
+    // VPG design: MISSING-1V1-PART1-SPEC M1-D10. The second-rope clips face the corner and dive back into the ring.
+    const bodyYaw = yaw + (move.record.flags & 8 || state === 117 || state === STATE.SECOND_ROPE_DIVE ? 180 : 0);
     let travelYaw = yaw, travel = Math.min(maxTravel, Math.max(minTravel, distance(b.position, aim)));
     const coverAim = DIVE_OUTCOMES.get(clip.file)?.coverAim;
+    const secondRopeAim = state === STATE.SECOND_ROPE_DIVE ? SECOND_ROPE_AIM.get(clip.file) : undefined;
     const posture = target.posture;
-    if (move.record.endsInPin && coverAim && posture.lying && !posture.faceDown && !posture.sitting
-      && landingCode === 1 && target.body!.loc.bits === LOCATION.RING) {
+    const steer = secondRopeAim ?? (move.record.endsInPin && coverAim && posture.lying && !posture.faceDown && !posture.sitting
+      && landingCode === 1 && target.body!.loc.bits === LOCATION.RING ? coverAim : undefined);
+    if (steer) {
       // VPG design: DIVES-AND-PINS-SPEC DV-D7. Steer the travel so the landing root sits where the cover
-      // puts the target's aim joint; the body keeps the unsteered yaw.
-      const offset = rotate({ x: coverAim.x, y: 0, z: coverAim.z }, bodyYaw);
+      // puts the target's aim joint; the body keeps the unsteered yaw. MISSING-1V1-PART1-SPEC M1-D11 steers
+      // the second-rope dive the same way, so its strike point meets the aim joint.
+      const offset = rotate({ x: steer.x, y: 0, z: steer.z }, bodyYaw);
       const end = { x: aim.x - offset.x, z: aim.z - offset.z };
       travelYaw = turnToward(reference, bearing({ x: end.x - b.position.x, z: end.z - b.position.z }), clamp);
       travel = Math.min(maxTravel, Math.max(minTravel, distance(b.position, end)));
@@ -390,10 +493,15 @@ export class Turnbuckle {
     // until code-driven descent reaches the landing surface.
     const open = dive.flightEnd === 255;
     const endCode = open ? 20 : player.clip.endCode;
+    // VPG design: MISSING-1V1-PART1-SPEC M1-D12. The second-rope diver's clip carries 0.19–1.12 m of travel
+    // without root motion; the next clip starts at its landed pelvis (and rises from the kneel for code 2).
+    const endpoint = w.state === STATE.SECOND_ROPE_DIVE ? b.pelvis : null;
     if (!open || !this.options.synthesizeLying?.(w)) b.yaw += player.clip.endTurn;
     w.setEndPosture(endCode);
     if (!dive.hit) this.options.diveMiss(w, dive.move, w.posture.lying);
+    if (endpoint && endCode === 2) this.options.kneelRise?.(w);
     match.setState(w, endState(endCode));
+    if (endpoint) b.rebasePelvis(endpoint);
   }
 
   /**

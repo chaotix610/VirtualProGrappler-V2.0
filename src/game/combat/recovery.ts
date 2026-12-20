@@ -74,6 +74,11 @@ export interface RecoveryOptions {
   readonly forceFifteen: (w: Wrestler, match: Match) => boolean | null;
   // UNVERIFIED: HFSM-BLUEPRINT §7.2: preflight the untraced success action before executing it once.
   readonly prepareLyingEntrySuccess: (w: Wrestler, match: Match) => (() => void) | null;
+  /**
+   * VPG design: MISSING-1V1-PART1-SPEC M1-D1. Checked in 79 before the getting-up taunt; true when the recovering
+   * attack (37) started. A latched press keeps the get-up advancing until the entry sample.
+   */
+  readonly recoveringAttack?: (w: Wrestler, match: Match) => boolean;
   readonly gettingUpTaunt?: (w: Wrestler, match: Match) => boolean;
   readonly awaitsCounterContact?: (w: Wrestler, match: Match) => boolean;
   readonly missing: (w: Wrestler, gap: RecoveryGap, match: Match) => void;
@@ -298,6 +303,7 @@ export class Recovery {
   private recovering(w: Wrestler, match: Match): void {
     const instance = this.instance(w);
     if (!this.initializeRecovery(w, instance, match)) return;
+    if (w.state === 79 && this.options.recoveringAttack?.(w, match)) return;
     if (w.state === 79 && this.options.gettingUpTaunt?.(w, match)) return;
     if (this.advance(w, match, instance.playback)) this.finish(w, match, instance.remainingPhases.shift());
   }
