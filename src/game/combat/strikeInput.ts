@@ -45,6 +45,11 @@ export interface GroundStrikeInputActions {
   running(w: Wrestler, match: Match): boolean;
 }
 
+export interface RopeApronDiveActions {
+  readonly running: (w: Wrestler, match: Match) => boolean;
+  readonly standing: (w: Wrestler, match: Match) => boolean;
+}
+
 /** Blueprint §6: a milestone-4 extension of the existing locomotion handlers. */
 export class StrikeInput {
   constructor(
@@ -63,6 +68,7 @@ export class StrikeInput {
     private readonly runningGrappleAllowed: RunningGrappleAllowed = humanRunningGrappleOnly,
     /** MISSING-1V1-PART1-SPEC M1-D9: true when a corner A started (or is staging) the second-rope dive 116. */
     private readonly secondRope?:(w:Wrestler,match:Match)=>boolean,
+    private readonly ropeApronDives?:RopeApronDiveActions,
   ) {
     motion.setActions({
       standing:(w,m)=>this.standing(w,m),
@@ -80,6 +86,7 @@ export class StrikeInput {
     if(w.pad.down&BUTTON.R){this.guard.start(w,match);return true;}
     // VPG design: MISSING-1V1-PART1-SPEC M1-D9. Corner A at a lying opponent dives before any grab claims A.
     if(this.secondRope?.(w,match))return true;
+    if(this.ropeApronDives?.standing(w,match))return true;
     if(w.pad.pressed&BUTTON.A && this.grab?.(w,match))return true;
     // VPG design: GROUND-STRIKES-SPEC GS-D1. B next to a lying focus starts 97 on the press, with no tap/hold wait.
     if((w.pad.down|w.pad.pressed)&BUTTON.B && this.ground?.standing(w,match))return true;
@@ -113,6 +120,7 @@ export class StrikeInput {
     }
     if(w.pad.pressed&BUTTON.R && this.defense?.runningEvadeR?.(w,match))return true;
     if(w.pad.pressed&BUTTON.L && this.defense?.runningEvadeL?.(w,match))return true;
+    if(this.ropeApronDives?.running(w,match))return true;
     // RUNNING-GRAPPLE-SPEC RG-D2/RG-D11. A staged selection survives release of A.
     if (w.hasWeapon || !this.runningGrab) return false;
     const target = body.focus;

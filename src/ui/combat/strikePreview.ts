@@ -328,6 +328,7 @@ export class StrikePreview {
       specialCatch:(w,m)=>this.grapples.requestSpecialCatch(w,m),
       // VPG design: MISSING-1V1-PART1-SPEC M1-D9.
       secondRope:(w,m)=>this.turnbuckle.secondRope(w,m),
+      ropeApronDives:{running:(w,m)=>this.turnbuckle.runningDive(w,m),standing:(w,m)=>this.turnbuckle.ropeDive(w,m)},
       // UNVERIFIED: MISSING-1V1-PART1-SPEC M1-D3. Contact rises at once; a whiff waits as a missed dive does.
       selfFall:(w,connected)=>this.condition.set(w,{lastDamage:connected?0:25}),
       taunt:{corner:(w,m)=>this.taunts.requestCorner(w,m),standing:(w,m)=>this.taunts.requestStanding(w,m)},
@@ -680,7 +681,8 @@ export class StrikePreview {
       apronStrike:(w,m,state,slot)=>this.combat.strikes.start(w,m,state,slot),
       // VPG design: MISSING-1V1-PART1-SPEC M1-D9/M1-D12.
       inCorner:w=>this.motion.inCorner(w),
-      kneelRise:w=>this.motion.prepareKneelRise(w),
+      contactWalls:w=>this.motion.contactWalls(w.body!),
+      prepareKneelRise:w=>this.motion.prepareKneelRise(w),
       diveHit:(w,target,move,behind,m)=>{
         // VPG design: DIVES-AND-PINS-SPEC DV-D2. A guard facing a blockable dive ducks it.
         if((target.state===76 || target.state===77) && !behind && !(move.record.flags&0x100000)) {
@@ -756,6 +758,7 @@ export class StrikePreview {
     this.motion.setPositionalActions({
       climb:(w,m,corner,side)=>this.turnbuckle.climb(w,m,corner,side),
       apron:(w,m)=>this.turnbuckle.apron(w,m),
+      stagingDive:w=>this.turnbuckle.stagingDive(w),
       whipSpirit:w=>this.spirit.snapshot(w).spirit,
       whipCornerAttack:(w,m)=>this.combat.strikes.start(w,m,26,207),
     });
@@ -871,6 +874,7 @@ export class StrikePreview {
 
   cancelPendingDecision(w: Wrestler, match: Match): void {
     this.grapples.discardRunningRequests(w);
+    this.turnbuckle.discardDiveRequest(w);
     const loading = this.runningLoads.get(w);
     if (loading) this.loadingMoves.delete(loading);
     this.runningLoads.delete(w);

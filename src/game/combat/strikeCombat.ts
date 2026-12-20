@@ -21,6 +21,7 @@ import type { ReactionOptions } from "./reactions";
 import type { RunningGrappleAllowed } from "./runningGrapples";
 import { StrikeCounters } from "./strikeCounters";
 import { StrikeInput } from "./strikeInput";
+import type { RopeApronDiveActions } from "./strikeInput";
 import type { DefenseActions, HandlingInputActions, MatInputActions, StandingTauntActions, StepOverInputActions } from "./strikeInput";
 import { Strikes } from "./strikes";
 import type { StrikeOptions } from "./strikes";
@@ -60,6 +61,7 @@ export interface StrikeCombatOptions {
   readonly runningGrappleAllowed?: RunningGrappleAllowed;
   /** MISSING-1V1-PART1-SPEC M1-D9: the corner A second-rope dive, checked before grab. */
   readonly secondRope?:(w:Wrestler,match:Match)=>boolean;
+  readonly ropeApronDives?: RopeApronDiveActions;
   /** MISSING-1V1-PART1-SPEC M1-D3: a recovering attack ended lying. */
   readonly selfFall?:StrikeOptions["selfFall"];
   readonly taunt?:StandingTauntActions;
@@ -141,6 +143,6 @@ export class StrikeCombat {
       getUpRemaining:ground?.getUpRemaining ?? (()=>0),missSpirit:ground?.missSpirit ?? (()=>{})});
     this.input=new StrikeInput(options.motion,this.strikes,this.guard,options.grab,options.taunt,options.defense,options.mat,options.handling,
       {standing:(w,m)=>this.groundStrikes.standing(w,m),running:(w,m)=>this.groundStrikes.running(w,m)},
-      options.stepOver,options.specialCatch,options.runningGrab,options.runningGrappleAllowed,options.secondRope);
+      options.stepOver,options.specialCatch,options.runningGrab,options.runningGrappleAllowed,options.secondRope,options.ropeApronDives);
   }
 }

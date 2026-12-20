@@ -2,17 +2,16 @@
  * Executable design note. Teaching focus: the smallest fixture and assertion that document this subsystem's intended behavior.
  * File: tests/browser-combat/missing-1v1-part1.spec.ts
  *
- * MISSING-1V1-PART1-SPEC M1-D15: real keyboard input in the development combat sandbox reaches the slot-217
- * recovering attack (79 → 37), the slot-218 apron strike into the ring (31) and the slot-270 second-rope dive (116),
- * with WebGL rendering and no console, page, request or clip-gap errors. Staging only places wrestlers; every move
- * starts from the pad.
+ * Real keyboard input in the development combat sandbox covers the recovering attack (37), apron strike (31),
+ * second-rope dive (116), and rope, apron, and springboard dives (113, 118–120). The pad starts each move.
  */
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import type { combatCatalog } from "../../src/data/combat/catalog";
 import type { Match } from "../../src/game/combat/Match";
 import type { StrikePreview } from "../../src/ui/combat/strikePreview";
 
 interface PreviewElement extends HTMLElement {
-  __vueParentComponent: { setupState: { match: Match; refresh: () => void; strikePreview: StrikePreview } };
+  __vueParentComponent: { setupState: { match: Match; refresh: () => void; strikePreview: StrikePreview; catalog: typeof combatCatalog } };
 }
 interface Readout {
   readonly tick: number;
@@ -121,10 +120,15 @@ async function stage(page: Page, settings: {
   austin: { x: number; z: number; yaw: number; code: number };
   lying?: 0 | 1;
   gettingUp?: 0 | 1;
+  owner?: "steve-austin" | "chris-jericho";
 }): Promise<void> {
   await previewElement(page).evaluate((element, s) => {
-    const { match, strikePreview, refresh } = (element as PreviewElement).__vueParentComponent.setupState;
+    const { match, strikePreview, refresh, catalog } = (element as PreviewElement).__vueParentComponent.setupState;
     const [rock, austin, taker, kane] = match.wrestlers;
+    if (s.owner) {
+      const owner = catalog.wrestlers.find(row => row.profile.id === s.owner)!;
+      Object.assign(rock, { profile: owner.profile, moveset: owner.moveset });
+    }
     for (const [w, x, z] of [[taker, -200, -200], [kane, 200, -200]] as const) {
       Object.assign(w.body!.position, { x, z });
       w.body!.loc.updateSides(w.body!.position, w.body!.pelvis);
@@ -303,5 +307,100 @@ test("real corner A stages Austin's Diving Elbow, dives off the second rope in 1
   expect(targetLeaves.has(99)).toBe(true);
   expect(last.strikeEffects).toBe(1);
   expect(last.members[1].spirit).toBeGreaterThanOrEqual(spirit);
+  await runtime.check();
+});
+
+// MISSING-1V1-DIVES-SPEC MD-D2/MD-D10. Stage only the starting positions and roster selection.
+async function untilP1(page: Page, updates: number, done: (frame: Readout) => boolean): Promise<Readout> {
+  let frame = await readout(page);
+  for (let i = 0; i < updates && !done(frame); i++) {
+    await step(page);
+    frame = await readout(page);
+  }
+  expect(done(frame), JSON.stringify(frame.members[0])).toBe(true);
+  return frame;
+}
+
+async function holdForUpdate(page: Page, ...keys: string[]): Promise<void> {
+  for (const key of keys) await page.keyboard.down(key);
+  try { await step(page); }
+  finally { for (const key of keys.reverse()) await page.keyboard.up(key); }
+}
+
+test("real Run and held A stage both Baseball Slide clips and return to the ring mat in 48", async ({ page }) => {
+  const runtime = await loadPreview(page);
+  await reset(page);
+  await control(page, 0);
+  await stage(page, { owner: "steve-austin",
+    rock: { x: 0, z: 0, yaw: 0, code: 1 }, austin: { x: 0, z: 332, yaw: 180, code: 2 },
+  });
+  await holdForUpdate(page, "Period");
+  expect((await readout(page)).members[0]).toMatchObject({ state: 3, location: 1 });
+  await page.keyboard.down("KeyK");
+  try {
+    await untilP1(page, 10, frame => frame.members[0].state === 113);
+  } finally { await page.keyboard.up("KeyK"); }
+  expect((await readout(page)).members[0]).toMatchObject({ state: 113, file: 16800, frame: 0, slot: 265 });
+  await step(page);
+  expect((await readout(page)).members[0]).toMatchObject({ state: 113, file: 16801, frame: 0, location: 1 });
+  const end = await untilP1(page, 55, frame => frame.members[0].state !== 113);
+  expect(end.members[0]).toMatchObject({ state: 48, file: 12157, location: 1, position: { y: 90 } });
+  expect(end.strikeEffects).toBe(1);
+  await runtime.check();
+});
+
+test("real tangent Run and held A launch Austin's apron elbow into a clean floor landing", async ({ page }) => {
+  const runtime = await loadPreview(page);
+  await reset(page);
+  await control(page, 0);
+  await stage(page, { owner: "steve-austin",
+    rock: { x: 0, z: 265, yaw: 180, code: 3 }, austin: { x: 12, z: 458, yaw: 180, code: 2 },
+  });
+  await holdForUpdate(page, "KeyD", "Period");
+  expect((await readout(page)).members[0]).toMatchObject({ state: 3, file: 11839, location: 2, position: { x: 12, z: 265 } });
+  await holdForUpdate(page, "KeyK");
+  const start = await untilP1(page, 3, frame => frame.members[0].state === 118);
+  expect(start.members[0]).toMatchObject({ file: 16822, frame: 0, slot: 272, location: 2 });
+  const end = await untilP1(page, 40, frame => frame.members[0].state !== 118);
+  expect(end.members[0]).toMatchObject({ state: 49, file: 12878, location: 4, position: { y: 0 } });
+  expect(end.members[0].pelvis.z).toBeGreaterThan(310);
+  expect(end.strikeEffects).toBe(1);
+  await runtime.check();
+});
+
+test("real inward D-pad and A slingshot into the ring and rise through 12157", async ({ page }) => {
+  const runtime = await loadPreview(page);
+  await reset(page);
+  await control(page, 0);
+  await stage(page, { owner: "chris-jericho",
+    rock: { x: 0, z: 265, yaw: 180, code: 3 }, austin: { x: 0, z: 110, yaw: 0, code: 1 },
+  });
+  await holdForUpdate(page, "KeyS", "KeyK");
+  const start = await untilP1(page, 3, frame => frame.members[0].state === 119);
+  expect(start.members[0]).toMatchObject({ file: 16873, frame: 0, slot: 273, location: 2 });
+  expect(start.members[0].position.z).toBeCloseTo(256.8);
+  const end = await untilP1(page, 72, frame => frame.members[0].state !== 119);
+  expect(end.members[0]).toMatchObject({ state: 48, file: 12157, location: 1, position: { y: 90 } });
+  expect(end.strikeEffects).toBe(1);
+  await runtime.check();
+});
+
+test("real Run rebounds across the ring and fresh A springboards Jericho into a Lionsault", async ({ page }) => {
+  const runtime = await loadPreview(page);
+  await reset(page);
+  await control(page, 0);
+  await stage(page, { owner: "chris-jericho",
+    rock: { x: 0, z: -182, yaw: 180, code: 1 }, austin: { x: 72, z: 149, yaw: 0, code: 1 },
+  });
+  await holdForUpdate(page, "KeyS", "Period");
+  await untilP1(page, 8, frame => frame.members[0].state === 4);
+  await untilP1(page, 68, frame => frame.members[0].state === 3 && frame.members[0].position.z >= 110);
+  await tap(page, "KeyK");
+  const start = await untilP1(page, 3, frame => frame.members[0].state === 120);
+  expect(start.members[0]).toMatchObject({ file: 16880, frame: 0, slot: 278, location: 1 });
+  expect(start.members[0].position.z).toBeCloseTo(180.3);
+  const end = await untilP1(page, 45, frame => frame.members[0].state !== 120);
+  expect(end.members[0]).toMatchObject({ state: 49, file: 12878, location: 1, position: { y: 90 } });
+  expect(end.members[0].pelvis.z).toBeLessThan(150);
   await runtime.check();
 });
