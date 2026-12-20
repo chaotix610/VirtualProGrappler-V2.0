@@ -1,0 +1,4775 @@
+{
+ "packet": "docs/animations/missing-1v1-part1-packet.md",
+ "spec": "docs/combat/MISSING-1V1-PART1-SPEC.md",
+ "base": {
+  "commit": "cb5da70ca7fddecd7f82022d602671d2b2531251",
+  "subject": "Docs: record 1v1 combat polish WP-D1..D9 & RGP-D1..D13 (\u00a756) and rebuild state map"
+ },
+ "blender": "5.0.1",
+ "confirmed": {
+  "form_l_max_joint_error_m": 6.660634732646997e-08,
+  "code": {
+   "strike_states": {
+    "ref": "src/game/combat/strikes.ts:25",
+    "text": "const strikeStates = [[34,\"weak strike\"],[35,\"strong strike\"],[36,\"strike at a runner\"],[37,\"recovering attack\"],[7,\"running strike\"],"
+   },
+   "strike_start_states": {
+    "ref": "src/game/combat/strikes.ts:67",
+    "text": "start(w:Wrestler,match:Match,state:7|26|32|34|35|36|37,slot:number,runningFlag?:0x8|0x10):boolean {"
+   },
+   "strike_flags_37": {
+    "ref": "src/game/combat/strikes.ts:117",
+    "text": "const flags=state===34?HIT.WEAK:state===35||state===32?HIT.STRONG:state===26?0x8000:state===36?HIT.AT_RUNNER:state===37?HIT.RECOVERING:runningFlag??HIT.RUNNING;"
+   },
+   "strike_end_48": {
+    "ref": "src/game/combat/strikes.ts:176",
+    "text": "const next=instance.move.record.noReturnToStance?endState(player.clip.endCode):48;"
+   },
+   "strike_reversed": {
+    "ref": "src/game/combat/strikes.ts:184",
+    "text": "const reversed=[61,269,270,271,278].includes(slot) || slot===207 && Boolean(record.flags&0x100000) || Boolean(w.body!.loc.bits&0x400);"
+   },
+   "strike_219_flip": {
+    "ref": "src/game/combat/strikes.ts:185",
+    "text": "const yaw = slot===219 ? w.body!.yaw + 180 : w.body!.yaw;"
+   },
+   "strike_219_counter": {
+    "ref": "src/game/combat/strikes.ts:190",
+    "text": "if(slot===219 && !behind && age<3 && !this.options.guardStatus(target).companion"
+   },
+   "strike_apron_block": {
+    "ref": "src/game/combat/strikes.ts:192",
+    "text": "if(w.state===26 || w.state===32) {"
+   },
+   "guard_answer_states": {
+    "ref": "src/game/combat/guardRules.ts:33",
+    "text": "if(![7,34,35,36,37].includes(strike.state))throw new Error(\"This guard chooser requires an ordinary milestone-4 strike\");"
+   },
+   "guard_fresh_not_37": {
+    "ref": "src/game/combat/guardRules.ts:35",
+    "text": "const fresh=!guard.companion && guard.age<3 && ![36,37].includes(strike.state);"
+   },
+   "solo_strike_slots": {
+    "ref": "src/data/combat/strikeClips.ts:20",
+    "text": "export const soloStrikeSlots:readonly number[]=Object.freeze([172,173,174,175,186,188,190,192,194,196,198,200,202,204,205,217]);"
+   },
+   "strike_clip_preload": {
+    "ref": "src/data/combat/strikeClips.ts:59",
+    "text": "for(const slot of [...soloStrikeSlots,...groundStrikeSlots,...tauntSlots,...evasionSlots,207,219]) {"
+   },
+   "recovery_taunt_hook": {
+    "ref": "src/game/combat/recovery.ts:301",
+    "text": "if (w.state === 79 && this.options.gettingUpTaunt?.(w, match)) return;"
+   },
+   "recovery_phase_rebase": {
+    "ref": "src/game/combat/recovery.ts:364",
+    "text": "if (pelvis && (following.playback.turn || following.playback.rebase)) body.rebasePelvis(pelvis);"
+   },
+   "getting_up_taunt": {
+    "ref": "src/game/combat/taunts.ts:148",
+    "text": "requestGettingUp(w: Wrestler, match: Match): boolean {"
+   },
+   "corner_taunt": {
+    "ref": "src/game/combat/taunts.ts:111",
+    "text": "requestCorner(w: Wrestler, match: Match): boolean {"
+   },
+   "in_corner": {
+    "ref": "src/game/combat/locomotion.ts:507",
+    "text": "inCorner(w: Wrestler): boolean {"
+   },
+   "corner_approach": {
+    "ref": "src/game/combat/locomotion.ts:621",
+    "text": "if (corner !== null && b.loc.bits === LOCATION.RING) step = Math.min(step, distance(b.position, cornerApproach(this.geometry.corners[corner], this.minimumWallRadius)));"
+   },
+   "back_to_stance_kneel": {
+    "ref": "src/game/combat/locomotion.ts:264",
+    "text": "else if (this.kneelRises.delete(w)) this.play(w, 12157, false, true, true);"
+   },
+   "prepare_kneel_rise": {
+    "ref": "src/game/combat/strikeCombat.ts:112",
+    "text": "if(end.actorState===STATE.BACK_TO_STANCE && move.actorClip.endCode===2)options.motion.prepareKneelRise(move.actor);"
+   },
+   "standing_input_order": {
+    "ref": "src/game/combat/strikeInput.ts:75",
+    "text": "if(this.taunt?.corner?.(w,match))return true;"
+   },
+   "standing_grab": {
+    "ref": "src/game/combat/strikeInput.ts:79",
+    "text": "if(w.pad.pressed&BUTTON.A && this.grab?.(w,match))return true;"
+   },
+   "tb_states": {
+    "ref": "src/game/combat/turnbuckle.ts:98",
+    "text": "for (const id of [117, 121, 122, 123]) {"
+   },
+   "tb_apron_271": {
+    "ref": "src/game/combat/turnbuckle.ts:183",
+    "text": "const move = this.move(w, 271);"
+   },
+   "tb_apron_strike": {
+    "ref": "src/game/combat/turnbuckle.ts:197",
+    "text": "if (this.options.apronStrike(w, match)) return true;"
+   },
+   "tb_launch": {
+    "ref": "src/game/combat/turnbuckle.ts:302",
+    "text": "private launch(w: Wrestler, target: Wrestler, move: AttackMove, match: Match, state: number, reference: number, clamp: number): void {"
+   },
+   "tb_min_travel": {
+    "ref": "src/game/combat/turnbuckle.ts:307",
+    "text": "const maxTravel = 2 * move.record.diveReach * factor, minTravel = state === 117 ? 60 : state === 122 ? 120 : 100;"
+   },
+   "tb_body_yaw": {
+    "ref": "src/game/combat/turnbuckle.ts:311",
+    "text": "const bodyYaw = yaw + (move.record.flags & 8 || state === 117 ? 180 : 0);"
+   },
+   "tb_cover_aim": {
+    "ref": "src/game/combat/turnbuckle.ts:313",
+    "text": "const coverAim = DIVE_OUTCOMES.get(clip.file)?.coverAim;"
+   },
+   "tb_play_no_root": {
+    "ref": "src/game/combat/turnbuckle.ts:326",
+    "text": "this.play(w, clip.file, false, false);"
+   },
+   "tb_closed_height": {
+    "ref": "src/game/combat/turnbuckle.ts:351",
+    "text": ": dive.startHeight + (dive.endHeight - dive.startHeight) * age / duration + 0.08 * age * (duration - age);"
+   },
+   "tb_lying_hit_now": {
+    "ref": "src/game/combat/turnbuckle.ts:370",
+    "text": "else this.options.diveLyingHit(w, target, dive.move, match);"
+   },
+   "tb_end_state": {
+    "ref": "src/game/combat/turnbuckle.ts:396",
+    "text": "match.setState(w, endState(endCode));"
+   },
+   "tb_resources": {
+    "ref": "src/game/combat/turnbuckle.ts:285",
+    "text": "private resources(w: Wrestler, actorFile: number): boolean {"
+   },
+   "over_top_rebase": {
+    "ref": "src/game/combat/locomotion.ts:340",
+    "text": "const b = this.body(w), clip = b.animation!.clip, endpoint = b.pelvis;"
+   },
+   "walking_style_editor": {
+    "ref": "src/data/characters/movesetEditor.ts:61",
+    "text": "if (id.includes(\"taunt\") || id === \"walking_style\") return \"taunts\";"
+   }
+  },
+  "ring_b2": {
+   "rope_tiers_above_mat": [
+    [
+     0.379,
+     0.416
+    ],
+    [
+     0.742,
+     0.779
+    ],
+    [
+     1.175,
+     1.212
+    ]
+   ],
+   "rope_planes_abs": [
+    2.283,
+    2.317
+   ],
+   "post_c0": {
+    "y": [
+     0.908,
+     2.313
+    ],
+    "xz_min": [
+     2.665,
+     2.666
+    ],
+    "xz_max": [
+     2.808,
+     2.809
+    ]
+   },
+   "pads_c0": {
+    "turnbuckle-pad-nw-bottom": {
+     "y": [
+      1.199,
+      2.098
+     ],
+     "xz_min": [
+      2.3,
+      2.302
+     ],
+     "xz_max": [
+      2.682,
+      2.684
+     ]
+    },
+    "turnbuckle-pad-nw-middle": {
+     "y": [
+      1.566,
+      1.763
+     ],
+     "xz_min": [
+      2.3,
+      2.302
+     ],
+     "xz_max": [
+      2.554,
+      2.555
+     ]
+    },
+    "turnbuckle-pad-nw-top": {
+     "y": [
+      1.986,
+      2.182
+     ],
+     "xz_min": [
+      2.3,
+      2.302
+     ],
+     "xz_max": [
+      2.554,
+      2.555
+     ]
+    }
+   },
+   "canvas": {
+    "y": 0.9,
+    "half": 2.8
+   }
+  },
+  "states_registered_at_head": {
+   "31": null,
+   "32": "apron strike to floor",
+   "33": null,
+   "37": "recovering attack",
+   "115": null,
+   "116": null,
+   "117": "positional dive",
+   "121": "positional dive",
+   "123": "positional dive"
+  },
+  "startup_preload": {
+   "singles_files": 914,
+   "match_dev_files": 537,
+   "eager_delta_by_slot": {
+    "217": {
+     "singles_files": [
+      15726,
+      15727,
+      15729,
+      15731,
+      15733,
+      15734
+     ],
+     "singles_new": [],
+     "dev_files": [
+      15727
+     ],
+     "dev_new": []
+    },
+    "218": {
+     "singles_files": [
+      16861,
+      16863
+     ],
+     "singles_new": [
+      16861,
+      16863
+     ],
+     "dev_files": [
+      16861
+     ],
+     "dev_new": [
+      16861
+     ]
+    },
+    "219": {
+     "singles_files": [
+      16864,
+      16865
+     ],
+     "singles_new": [],
+     "dev_files": [
+      16864
+     ],
+     "dev_new": []
+    },
+    "220": {
+     "singles_files": [
+      17302
+     ],
+     "singles_new": [
+      17302
+     ],
+     "dev_files": [
+      17302
+     ],
+     "dev_new": [
+      17302
+     ]
+    },
+    "221": {
+     "singles_files": [
+      17303
+     ],
+     "singles_new": [
+      17303
+     ],
+     "dev_files": [
+      17303
+     ],
+     "dev_new": [
+      17303
+     ]
+    },
+    "225": {
+     "singles_files": [
+      17512,
+      17513,
+      17514,
+      17515,
+      17517
+     ],
+     "singles_new": [
+      17512,
+      17513,
+      17514,
+      17515,
+      17517
+     ],
+     "dev_files": [
+      17513
+     ],
+     "dev_new": [
+      17513
+     ]
+    },
+    "270": {
+     "singles_files": [
+      16814,
+      16816,
+      16817
+     ],
+     "singles_new": [
+      16814,
+      16816,
+      16817
+     ],
+     "dev_files": [
+      16817
+     ],
+     "dev_new": [
+      16817
+     ]
+    }
+   }
+  },
+  "roster": {
+   "217": {
+    "reference_64": {
+     "9160": 8,
+     "9170": 1,
+     "9180": 8,
+     "9190": 5,
+     "9200": 1,
+     "9210": 29,
+     "9220": 9,
+     "9250": 1,
+     "9260": 2
+    },
+    "singles": {
+     "9160": 1,
+     "9180": 3,
+     "9190": 4,
+     "9200": 1,
+     "9210": 10,
+     "9220": 4
+    }
+   },
+   "218": {
+    "reference_64": {
+     "4450": 5,
+     "4460": 57,
+     "4470": 2
+    },
+    "singles": {
+     "4450": 1,
+     "4460": 22
+    }
+   },
+   "219": {
+    "reference_64": {
+     "4480": 50,
+     "4490": 14
+    },
+    "singles": {
+     "4480": 18,
+     "4490": 5
+    }
+   },
+   "225": {
+    "reference_64": {
+     "16020": 45,
+     "16050": 1,
+     "16060": 1,
+     "16070": 1,
+     "16090": 1,
+     "16100": 3,
+     "16110": 1,
+     "16120": 2,
+     "16130": 9
+    },
+    "singles": {
+     "16020": 18,
+     "16050": 1,
+     "16060": 2,
+     "16070": 1,
+     "16100": 1
+    }
+   },
+   "270": {
+    "reference_64": {
+     "12730": 8,
+     "12740": 8,
+     "12750": 15,
+     "12760": 1
+    },
+    "singles": {
+     "12730": 4,
+     "12740": 5,
+     "12750": 6
+    }
+   }
+  },
+  "hit_test": "jointStrikeConnects uses geometry.ts distance() (XZ only): each strike joint is a vertical cylinder gated to [target lowest joint, +180 cm] (src/game/combat/strikeGeometry.ts:55-56, geometry.ts:49)",
+  "dive_replica_matches_probe": {
+   "runs": 395,
+   "matched": 394
+  }
+ },
+ "measured": {
+  "217": {
+   "clips": [
+    {
+     "file": 15726,
+     "name": "Body Tackle",
+     "master": 9160,
+     "record": 1256,
+     "samples": 33,
+     "window": [
+      10,
+      12
+     ],
+     "end_code": 2,
+     "end_turn": 0.0,
+     "travel_m": 1.1,
+     "pelvis_y_m": [
+      0.88,
+      0.68
+     ],
+     "entry_seam_cm": {
+      "after_first_getup_clip": {
+       "face up (12153)": 32.6,
+       "face down (12158)": 38.9,
+       "sitting (12220)": 60.7,
+       "sitting face down (12245)": 34.1
+      },
+      "kneel_rise_f0": 32.1,
+      "kneel_rise_last": 3.5,
+      "proposed_sample": 9,
+      "proposed": 2.8,
+      "stance_12519": 4.8,
+      "worst_if_started_at_press_after_sample": 3.5
+     },
+     "exit_seam_cm": {
+      "head_48_stance": 39.3,
+      "kneel_rise_12157": 4.4
+     },
+     "engine": {
+      "entry_used": "standing",
+      "hits": "21/31",
+      "effective_hit_cm": [
+       66.0,
+       199
+      ],
+      "reactions": [
+       45
+      ],
+      "entry_step_cm": [
+       2.8,
+       5.6
+      ],
+      "exit_step_cm": [
+       42.2,
+       81.6
+      ],
+      "back_turned_target_hits": "11/16"
+     },
+     "mesh_gap_cm": {
+      "mid": 0.1,
+      "edge": 16.2
+     }
+    },
+    {
+     "file": 15727,
+     "name": "Rising Clothesline",
+     "master": 9220,
+     "record": 1262,
+     "samples": 41,
+     "window": [
+      8,
+      10
+     ],
+     "end_code": 2,
+     "end_turn": 0.0,
+     "travel_m": 1.47,
+     "pelvis_y_m": [
+      0.71,
+      0.68
+     ],
+     "entry_seam_cm": {
+      "after_first_getup_clip": {
+       "face up (12153)": 14.1,
+       "face down (12158)": 9.2,
+       "sitting (12220)": 63.2,
+       "sitting face down (12245)": 5.5
+      },
+      "kneel_rise_f0": 4.0,
+      "kneel_rise_last": 33.0,
+      "proposed_sample": 0,
+      "proposed": 4.0,
+      "stance_12519": 34.7,
+      "worst_if_started_at_press_after_sample": 33.0
+     },
+     "exit_seam_cm": {
+      "head_48_stance": 40.1,
+      "kneel_rise_12157": 5.7
+     },
+     "engine": {
+      "entry_used": "kneel",
+      "hits": "18/31",
+      "effective_hit_cm": [
+       60.2,
+       168
+      ],
+      "reactions": [
+       45
+      ],
+      "entry_step_cm": [
+       4.0,
+       8.5
+      ],
+      "exit_step_cm": [
+       40.1,
+       75.8
+      ],
+      "back_turned_target_hits": "9/16"
+     },
+     "mesh_gap_cm": {
+      "mid": 1.5,
+      "edge": 16.7
+     }
+    },
+    {
+     "file": 15728,
+     "name": "Sweep",
+     "master": 9260,
+     "record": 1266,
+     "samples": 41,
+     "window": [
+      10,
+      13
+     ],
+     "end_code": 1,
+     "end_turn": 180.0,
+     "travel_m": 0.87,
+     "pelvis_y_m": [
+      0.69,
+      0.9
+     ],
+     "entry_seam_cm": {
+      "after_first_getup_clip": {
+       "face up (12153)": 11.1,
+       "face down (12158)": 9.3,
+       "sitting (12220)": 61.1,
+       "sitting face down (12245)": 1.4
+      },
+      "kneel_rise_f0": 1.9,
+      "kneel_rise_last": 35.6,
+      "proposed_sample": 0,
+      "proposed": 1.9,
+      "stance_12519": 37.2,
+      "worst_if_started_at_press_after_sample": 35.6
+     },
+     "exit_seam_cm": {
+      "head_48_stance": 0.1
+     },
+     "engine": {
+      "entry_used": "kneel",
+      "hits": "21/31",
+      "effective_hit_cm": [
+       60.2,
+       198
+      ],
+      "reactions": [
+       45
+      ],
+      "entry_step_cm": [
+       1.9,
+       3.6
+      ],
+      "exit_step_cm": [
+       6.5,
+       18.1
+      ],
+      "back_turned_target_hits": "11/16"
+     },
+     "mesh_gap_cm": {
+      "mid": 0.0,
+      "edge": 12.8
+     }
+    },
+    {
+     "file": 15729,
+     "name": "Jumping Wheel Kick",
+     "master": 9190,
+     "record": 1259,
+     "samples": 37,
+     "window": [
+      16,
+      19
+     ],
+     "end_code": 46,
+     "end_turn": 90.4,
+     "travel_m": 1.86,
+     "pelvis_y_m": [
+      0.9,
+      0.18
+     ],
+     "entry_seam_cm": {
+      "after_first_getup_clip": {
+       "face up (12153)": 44.1,
+       "face down (12158)": 48.8,
+       "sitting (12220)": 63.9,
+       "sitting face down (12245)": 45.0
+      },
+      "kneel_rise_f0": 43.5,
+      "kneel_rise_last": 20.5,
+      "proposed_sample": 10,
+      "proposed": 20.5,
+      "stance_12519": 20.8,
+      "worst_if_started_at_press_after_sample": 20.5
+     },
+     "exit_seam_cm": {
+      "head_48_stance": 101.6,
+      "lying_49": 10.5
+     },
+     "engine": {
+      "entry_used": "standing",
+      "hits": "29/31",
+      "effective_hit_cm": [
+       66.0,
+       279
+      ],
+      "reactions": [
+       45
+      ],
+      "entry_step_cm": [
+       20.7,
+       67.5
+      ],
+      "exit_step_cm": [
+       100.8,
+       150.8
+      ],
+      "back_turned_target_hits": "15/16"
+     },
+     "mesh_gap_cm": {
+      "mid": 0.4,
+      "edge": 18.2
+     }
+    },
+    {
+     "file": 15730,
+     "name": "Side Sweep",
+     "master": 9250,
+     "record": 1265,
+     "samples": 101,
+     "window": [
+      14,
+      16
+     ],
+     "end_code": 2,
+     "end_turn": 0.0,
+     "travel_m": 1.25,
+     "pelvis_y_m": [
+      0.66,
+      0.67
+     ],
+     "entry_seam_cm": {
+      "after_first_getup_clip": {
+       "face up (12153)": 10.4,
+       "face down (12158)": 11.0,
+       "sitting (12220)": 59.3,
+       "sitting face down (12245)": 4.2
+      },
+      "kneel_rise_f0": 5.1,
+      "kneel_rise_last": 37.6,
+      "proposed_sample": 0,
+      "proposed": 5.1,
+      "stance_12519": 39.2,
+      "worst_if_started_at_press_after_sample": 37.6
+     },
+     "exit_seam_cm": {
+      "head_48_stance": 37.3,
+      "kneel_rise_12157": 3.1
+     },
+     "engine": {
+      "entry_used": "kneel",
+      "hits": "25/31",
+      "effective_hit_cm": [
+       60.2,
+       238
+      ],
+      "reactions": [
+       45
+      ],
+      "entry_step_cm": [
+       5.1,
+       13
+      ],
+      "exit_step_cm": [
+       38.2,
+       70.6
+      ],
+      "back_turned_target_hits": "13/16"
+     },
+     "mesh_gap_cm": {
+      "mid": 6.0,
+      "edge": 1.8
+     }
+    },
+    {
+     "file": 15731,
+     "name": "High Flipping Dropkick",
+     "master": 9180,
+     "record": 1258,
+     "samples": 53,
+     "window": [
+      19,
+      22
+     ],
+     "end_code": 2,
+     "end_turn": -3.9,
+     "travel_m": 0.68,
+     "pelvis_y_m": [
+      0.92,
+      0.66
+     ],
+     "entry_seam_cm": {
+      "after_first_getup_clip": {
+       "face up (12153)": 34.1,
+       "face down (12158)": 37.8,
+       "sitting (12220)": 65.4,
+       "sitting face down (12245)": 34.0
+      },
+      "kneel_rise_f0": 32.1,
+      "kneel_rise_last": 7.8,
+      "proposed_sample": 9,
+      "proposed": 7.5,
+      "stance_12519": 8.7,
+      "worst_if_started_at_press_after_sample": 7.8
+     },
+     "exit_seam_cm": {
+      "head_48_stance": 41.3,
+      "kneel_rise_12157": 7.3
+     },
+     "engine": {
+      "entry_used": "standing",
+      "hits": "24/31",
+      "effective_hit_cm": [
+       66.0,
+       229
+      ],
+      "reactions": [
+       45
+      ],
+      "entry_step_cm": [
+       7.5,
+       16.7
+      ],
+      "exit_step_cm": [
+       41.3,
+       74.9
+      ],
+      "back_turned_target_hits": "12/16"
+     },
+     "mesh_gap_cm": {
+      "mid": 0.3,
+      "edge": 15.0
+     }
+    },
+    {
+     "file": 15732,
+     "name": "Rolling Wheel Kick",
+     "master": 9230,
+     "record": 1263,
+     "samples": 57,
+     "window": [
+      18,
+      21
+     ],
+     "end_code": 2,
+     "end_turn": 179.3,
+     "travel_m": 2.58,
+     "pelvis_y_m": [
+      0.91,
+      0.69
+     ],
+     "entry_seam_cm": {
+      "after_first_getup_clip": {
+       "face up (12153)": 35.2,
+       "face down (12158)": 41.6,
+       "sitting (12220)": 63.3,
+       "sitting face down (12245)": 36.9
+      },
+      "kneel_rise_f0": 35.0,
+      "kneel_rise_last": 2.7,
+      "proposed_sample": 10,
+      "proposed": 2.7,
+      "stance_12519": 2.7,
+      "worst_if_started_at_press_after_sample": 2.7
+     },
+     "exit_seam_cm": {
+      "head_48_stance": 37.6,
+      "kneel_rise_12157": 3.2
+     },
+     "engine": {
+      "entry_used": "standing",
+      "hits": "31/31",
+      "effective_hit_cm": [
+       66.0,
+       299
+      ],
+      "reactions": [
+       45
+      ],
+      "entry_step_cm": [
+       3.5,
+       5.9
+      ],
+      "exit_step_cm": [
+       37.6,
+       77.7
+      ],
+      "back_turned_target_hits": "16/16"
+     },
+     "mesh_gap_cm": {
+      "mid": 0.6,
+      "edge": 13.2
+     }
+    },
+    {
+     "file": 15733,
+     "name": "Low Blow",
+     "master": 9210,
+     "record": 1261,
+     "samples": 35,
+     "window": [
+      10,
+      12
+     ],
+     "end_code": 2,
+     "end_turn": 0.0,
+     "travel_m": 0.23,
+     "pelvis_y_m": [
+      0.68,
+      0.68
+     ],
+     "entry_seam_cm": {
+      "after_first_getup_clip": {
+       "face up (12153)": 10.3,
+       "face down (12158)": 12.6,
+       "sitting (12220)": 57.4,
+       "sitting face down (12245)": 5.7
+      },
+      "kneel_rise_f0": 6.0,
+      "kneel_rise_last": 35.9,
+      "proposed_sample": 0,
+      "proposed": 6.0,
+      "stance_12519": 37.5,
+      "worst_if_started_at_press_after_sample": 35.9
+     },
+     "exit_seam_cm": {
+      "head_48_stance": 36.7,
+      "kneel_rise_12157": 2.3
+     },
+     "engine": {
+      "entry_used": "kneel",
+      "hits": "17/31",
+      "effective_hit_cm": [
+       60.2,
+       158
+      ],
+      "reactions": [
+       45
+      ],
+      "entry_step_cm": [
+       6.0,
+       21.1
+      ],
+      "exit_step_cm": [
+       36.7,
+       72.9
+      ],
+      "back_turned_target_hits": "9/16"
+     },
+     "mesh_gap_cm": {
+      "mid": 0.4,
+      "edge": 21.0
+     }
+    },
+    {
+     "file": 15734,
+     "name": "Jumping Side Hook Kick",
+     "master": 9200,
+     "record": 1260,
+     "samples": 35,
+     "window": [
+      19,
+      21
+     ],
+     "end_code": 1,
+     "end_turn": 75.2,
+     "travel_m": 0.8,
+     "pelvis_y_m": [
+      0.73,
+      0.9
+     ],
+     "entry_seam_cm": {
+      "after_first_getup_clip": {
+       "face up (12153)": 15.4,
+       "face down (12158)": 11.2,
+       "sitting (12220)": 63.9,
+       "sitting face down (12245)": 8.0
+      },
+      "kneel_rise_f0": 6.4,
+      "kneel_rise_last": 30.7,
+      "proposed_sample": 1,
+      "proposed": 4.6,
+      "stance_12519": 32.4,
+      "worst_if_started_at_press_after_sample": 30.7
+     },
+     "exit_seam_cm": {
+      "head_48_stance": 3.5
+     },
+     "engine": {
+      "entry_used": "kneel",
+      "hits": "19/31",
+      "effective_hit_cm": [
+       60.2,
+       178
+      ],
+      "reactions": [
+       45
+      ],
+      "entry_step_cm": [
+       6.4,
+       14.2
+      ],
+      "exit_step_cm": [
+       6.6,
+       15.4
+      ],
+      "back_turned_target_hits": "10/16"
+     },
+     "mesh_gap_cm": {
+      "mid": 0.0,
+      "edge": 21.1
+     }
+    },
+    {
+     "file": 15735,
+     "name": "Side Haymaker",
+     "master": 9240,
+     "record": 1264,
+     "samples": 37,
+     "window": [
+      10,
+      12
+     ],
+     "end_code": 1,
+     "end_turn": 0.0,
+     "travel_m": 0.27,
+     "pelvis_y_m": [
+      0.72,
+      0.9
+     ],
+     "entry_seam_cm": {
+      "after_first_getup_clip": {
+       "face up (12153)": 18.4,
+       "face down (12158)": 9.8,
+       "sitting (12220)": 67.7,
+       "sitting face down (12245)": 10.1
+      },
+      "kneel_rise_f0": 9.2,
+      "kneel_rise_last": 33.6,
+      "proposed_sample": 1,
+      "proposed": 9.1,
+      "stance_12519": 35.3,
+      "worst_if_started_at_press_after_sample": 33.6
+     },
+     "exit_seam_cm": {
+      "head_48_stance": 5.6
+     },
+     "engine": {
+      "entry_used": "kneel",
+      "hits": "17/31",
+      "effective_hit_cm": [
+       60.2,
+       158
+      ],
+      "reactions": [
+       45
+      ],
+      "entry_step_cm": [
+       9.2,
+       15
+      ],
+      "exit_step_cm": [
+       5.6,
+       6.1
+      ],
+      "back_turned_target_hits": "9/16"
+     },
+     "mesh_gap_cm": {
+      "mid": 0.3,
+      "edge": 11.7
+     }
+    },
+    {
+     "file": 15736,
+     "name": "Chop",
+     "master": 9170,
+     "record": 1257,
+     "samples": 40,
+     "window": [
+      8,
+      10
+     ],
+     "end_code": 1,
+     "end_turn": -59.8,
+     "travel_m": 0.405,
+     "pelvis_y_m": [
+      0.67,
+      0.9
+     ],
+     "entry_seam_cm": {
+      "after_first_getup_clip": {
+       "face up (12153)": 13.3,
+       "face down (12158)": 9.7,
+       "sitting (12220)": 60.5,
+       "sitting face down (12245)": 5.9
+      },
+      "kneel_rise_f0": 6.3,
+      "kneel_rise_last": 36.9,
+      "proposed_sample": 0,
+      "proposed": 6.3,
+      "stance_12519": 38.6,
+      "worst_if_started_at_press_after_sample": 36.9
+     },
+     "exit_seam_cm": {
+      "head_48_stance": 3.4
+     },
+     "engine": {
+      "entry_used": "kneel",
+      "hits": "20/31",
+      "effective_hit_cm": [
+       60.2,
+       188
+      ],
+      "reactions": [
+       45
+      ],
+      "entry_step_cm": [
+       6.3,
+       14.8
+      ],
+      "exit_step_cm": [
+       3.3,
+       8
+      ],
+      "back_turned_target_hits": "10/16"
+     },
+     "mesh_gap_cm": {
+      "mid": 0.1,
+      "edge": 4.4
+     }
+    }
+   ],
+   "kneel_rise_samples": 11
+  },
+  "218": {
+   "clips": [
+    {
+     "slot": 218,
+     "file": 16861,
+     "name": "Middle Kick",
+     "master": 4460,
+     "record": 738,
+     "samples": 23,
+     "window": [
+      7,
+      8
+     ],
+     "end_code": 1,
+     "facing_f0_deg": -1.4,
+     "travel_m": [
+      0.0,
+      0.01
+     ],
+     "strike_radial_m": [
+      2.268,
+      2.638
+     ],
+     "strike_height_m": [
+      0.84,
+      1.026
+     ],
+     "rope_gaps": [
+      "middle-top"
+     ],
+     "deepest_joint_radial_m": {
+      "radial": 2.263,
+      "frame": 2,
+      "crosses_rope_plane": true
+     },
+     "entry_seam_11745_cm": 2.9,
+     "exit_seam_11745_cm": 2.6,
+     "ring_b2": {
+      "rope_bottom": {
+       "frames_touching": 0,
+       "core_pairs": 0,
+       "nearest_cm": 10.2,
+       "nearest_joint": 6
+      },
+      "rope_middle": {
+       "frames_touching": 0,
+       "core_pairs": 0,
+       "nearest_cm": 12.1,
+       "nearest_joint": 12
+      },
+      "rope_top": {
+       "frames_touching": 9,
+       "core_pairs": 0,
+       "nearest_cm": 0.1,
+       "nearest_joint": 17
+      }
+     },
+     "engine": {
+      "hits": "14/19",
+      "hit_target_radial_cm": [
+       158,
+       184.1
+      ],
+      "miss_target_radial_cm": [
+       139,
+       159
+      ],
+      "reactions": [
+       53
+      ],
+      "guard_reactions": [
+       76,
+       77
+      ],
+      "lateral_hits": {
+       "-60": 0,
+       "-30": 1,
+       "30": 1,
+       "60": 1
+      }
+     },
+     "mesh_gap_cm": {
+      "195": 13.5
+     }
+    },
+    {
+     "slot": 218,
+     "file": 16862,
+     "name": "Roundhouse Kick",
+     "master": 4470,
+     "record": 739,
+     "samples": 37,
+     "window": [
+      8,
+      10
+     ],
+     "end_code": 1,
+     "facing_f0_deg": 0.0,
+     "travel_m": [
+      0.0,
+      0.0
+     ],
+     "strike_radial_m": [
+      2.014,
+      2.565
+     ],
+     "strike_height_m": [
+      1.06,
+      1.622
+     ],
+     "rope_gaps": [
+      "above top",
+      "middle-top"
+     ],
+     "deepest_joint_radial_m": {
+      "radial": 2.004,
+      "frame": 12,
+      "crosses_rope_plane": true
+     },
+     "entry_seam_11745_cm": 0.3,
+     "exit_seam_11745_cm": 1.0,
+     "ring_b2": {
+      "rope_bottom": {
+       "frames_touching": 0,
+       "core_pairs": 0,
+       "nearest_cm": 9.5,
+       "nearest_joint": 6
+      },
+      "rope_middle": {
+       "frames_touching": 0,
+       "core_pairs": 0,
+       "nearest_cm": 0.7,
+       "nearest_joint": 9
+      },
+      "rope_top": {
+       "frames_touching": 16,
+       "core_pairs": 0,
+       "nearest_cm": 0.1,
+       "nearest_joint": 17
+      }
+     },
+     "engine": {
+      "hits": "18/19",
+      "hit_target_radial_cm": [
+       137.9,
+       190.3
+      ],
+      "miss_target_radial_cm": [
+       139,
+       139
+      ],
+      "reactions": [
+       51,
+       53
+      ],
+      "guard_reactions": [
+       76,
+       77
+      ],
+      "lateral_hits": {
+       "-60": 1,
+       "-30": 1,
+       "30": 1,
+       "60": 0
+      }
+     },
+     "mesh_gap_cm": {
+      "160": 20.2,
+      "195": 2.2
+     }
+    },
+    {
+     "slot": 218,
+     "file": 16863,
+     "name": "Elbow Smash",
+     "master": 4450,
+     "record": 737,
+     "samples": 29,
+     "window": [
+      12,
+      14
+     ],
+     "end_code": 1,
+     "facing_f0_deg": 0.0,
+     "travel_m": [
+      0.0,
+      0.0
+     ],
+     "strike_radial_m": [
+      2.079,
+      2.247
+     ],
+     "strike_height_m": [
+      1.291,
+      1.503
+     ],
+     "rope_gaps": [
+      "above top"
+     ],
+     "deepest_joint_radial_m": {
+      "radial": 2.079,
+      "frame": 13,
+      "crosses_rope_plane": true
+     },
+     "entry_seam_11745_cm": 0.3,
+     "exit_seam_11745_cm": 1.5,
+     "ring_b2": {
+      "rope_bottom": {
+       "frames_touching": 0,
+       "core_pairs": 0,
+       "nearest_cm": 6.1,
+       "nearest_joint": 13
+      },
+      "rope_middle": {
+       "frames_touching": 0,
+       "core_pairs": 0,
+       "nearest_cm": 8.3,
+       "nearest_joint": 13
+      },
+      "rope_top": {
+       "frames_touching": 12,
+       "core_pairs": 0,
+       "nearest_cm": 0.0,
+       "nearest_joint": 8
+      }
+     },
+     "engine": {
+      "hits": "16/19",
+      "hit_target_radial_cm": [
+       152,
+       189
+      ],
+      "miss_target_radial_cm": [
+       139,
+       149
+      ],
+      "reactions": [
+       53
+      ],
+      "guard_reactions": [
+       76,
+       77
+      ],
+      "lateral_hits": {
+       "-60": 1,
+       "-30": 1,
+       "30": 1,
+       "60": 1
+      }
+     },
+     "mesh_gap_cm": {
+      "160": 10.4,
+      "195": 0.0
+     }
+    },
+    {
+     "slot": 219,
+     "file": 16864,
+     "name": "Strong Kick",
+     "master": 4480,
+     "record": 740,
+     "samples": 27,
+     "window": [
+      11,
+      12
+     ],
+     "end_code": 1,
+     "facing_f0_deg": -8.7,
+     "travel_m": [
+      0.0,
+      -0.02
+     ],
+     "strike_radial_m": [
+      2.735,
+      3.203
+     ],
+     "strike_height_m": [
+      0.209,
+      0.882
+     ],
+     "rope_gaps": [
+      "below bottom",
+      "bottom-middle",
+      "middle-top"
+     ],
+     "deepest_joint_radial_m": {
+      "radial": 1.936,
+      "frame": 14,
+      "crosses_rope_plane": true
+     },
+     "entry_seam_11745_cm": 4.2,
+     "exit_seam_11745_cm": 1.8,
+     "ring_b2": {
+      "rope_bottom": {
+       "frames_touching": 12,
+       "core_pairs": 0,
+       "nearest_cm": 0.0,
+       "nearest_joint": 5
+      },
+      "rope_middle": {
+       "frames_touching": 0,
+       "core_pairs": 0,
+       "nearest_cm": 4.5,
+       "nearest_joint": 6
+      },
+      "rope_top": {
+       "frames_touching": 17,
+       "core_pairs": 72,
+       "nearest_cm": 0.0,
+       "nearest_joint": 10
+      }
+     },
+     "engine": {
+      "hits": "19/19",
+      "hit_target_radial_cm": [
+       327.3,
+       387
+      ],
+      "miss_target_radial_cm": null,
+      "reactions": [
+       53
+      ],
+      "guard_reactions": [
+       76,
+       77
+      ],
+      "lateral_hits": {}
+     },
+     "mesh_gap_cm": {}
+    },
+    {
+     "slot": 219,
+     "file": 16865,
+     "name": "Weak Kick",
+     "master": 4490,
+     "record": 741,
+     "samples": 23,
+     "window": [
+      11,
+      12
+     ],
+     "end_code": 1,
+     "facing_f0_deg": -4.2,
+     "travel_m": [
+      0.0,
+      -0.01
+     ],
+     "strike_radial_m": [
+      2.71,
+      3.279
+     ],
+     "strike_height_m": [
+      0.405,
+      0.823
+     ],
+     "rope_gaps": [
+      "bottom-middle",
+      "middle-top"
+     ],
+     "deepest_joint_radial_m": {
+      "radial": 2.043,
+      "frame": 12,
+      "crosses_rope_plane": true
+     },
+     "entry_seam_11745_cm": 2.4,
+     "exit_seam_11745_cm": 1.6,
+     "ring_b2": {
+      "rope_bottom": {
+       "frames_touching": 4,
+       "core_pairs": 0,
+       "nearest_cm": 0.4,
+       "nearest_joint": 5
+      },
+      "rope_middle": {
+       "frames_touching": 0,
+       "core_pairs": 0,
+       "nearest_cm": 5.2,
+       "nearest_joint": 6
+      },
+      "rope_top": {
+       "frames_touching": 14,
+       "core_pairs": 122,
+       "nearest_cm": 0.0,
+       "nearest_joint": 10
+      }
+     },
+     "engine": {
+      "hits": "19/19",
+      "hit_target_radial_cm": [
+       327.3,
+       383
+      ],
+      "miss_target_radial_cm": null,
+      "reactions": [
+       53
+      ],
+      "guard_reactions": [
+       76,
+       77
+      ],
+      "lateral_hits": {}
+     },
+     "mesh_gap_cm": {}
+    },
+    {
+     "slot": 220,
+     "file": 17302,
+     "name": "Apron kick, left",
+     "master": 12960,
+     "record": 1683,
+     "samples": 21,
+     "window": [
+      9,
+      11
+     ],
+     "end_code": 1,
+     "facing_f0_deg": 8.7,
+     "travel_m": [
+      0.02,
+      0.0
+     ],
+     "strike_radial_m": [
+      2.657,
+      2.725
+     ],
+     "strike_height_m": [
+      0.865,
+      1.167
+     ],
+     "rope_gaps": [
+      "middle-top"
+     ],
+     "deepest_joint_radial_m": {
+      "radial": 2.314,
+      "frame": 11,
+      "crosses_rope_plane": false
+     },
+     "entry_seam_11745_cm": 3.9,
+     "exit_seam_11745_cm": 2.3,
+     "ring_b2": {
+      "rope_bottom": {
+       "frames_touching": 0,
+       "core_pairs": 0,
+       "nearest_cm": 3.9,
+       "nearest_joint": 13
+      },
+      "rope_middle": {
+       "frames_touching": 0,
+       "core_pairs": 0,
+       "nearest_cm": 3.6,
+       "nearest_joint": 6
+      },
+      "rope_top": {
+       "frames_touching": 12,
+       "core_pairs": 0,
+       "nearest_cm": 0.0,
+       "nearest_joint": 17
+      }
+     },
+     "engine": null,
+     "mesh_gap_cm": {}
+    },
+    {
+     "slot": 221,
+     "file": 17303,
+     "name": "Apron kick, right",
+     "master": 12970,
+     "record": 1684,
+     "samples": 23,
+     "window": [
+      9,
+      10
+     ],
+     "end_code": 1,
+     "facing_f0_deg": 3.2,
+     "travel_m": [
+      0.0,
+      0.0
+     ],
+     "strike_radial_m": [
+      2.89,
+      3.281
+     ],
+     "strike_height_m": [
+      1.193,
+      1.331
+     ],
+     "rope_gaps": [
+      "above top"
+     ],
+     "deepest_joint_radial_m": {
+      "radial": 2.198,
+      "frame": 2,
+      "crosses_rope_plane": true
+     },
+     "entry_seam_11745_cm": 1.8,
+     "exit_seam_11745_cm": 1.7,
+     "ring_b2": {
+      "rope_bottom": {
+       "frames_touching": 0,
+       "core_pairs": 0,
+       "nearest_cm": 7.7,
+       "nearest_joint": 13
+      },
+      "rope_middle": {
+       "frames_touching": 0,
+       "core_pairs": 0,
+       "nearest_cm": 12.7,
+       "nearest_joint": 6
+      },
+      "rope_top": {
+       "frames_touching": 22,
+       "core_pairs": 0,
+       "nearest_cm": 0.0,
+       "nearest_joint": 9
+      }
+     },
+     "engine": null,
+     "mesh_gap_cm": {}
+    }
+   ],
+   "rope_plane_m": 2.283,
+   "rope_tiers_above_mat_m": [
+    [
+     0.379,
+     0.416
+    ],
+    [
+     0.742,
+     0.779
+    ],
+    [
+     1.175,
+     1.212
+    ]
+   ]
+  },
+  "225": {
+   "clips": [
+    {
+     "file": 17512,
+     "name": "GENERIC 01",
+     "masters": [
+      16020
+     ],
+     "samples": 39,
+     "end_code": 50,
+     "repeat": 1,
+     "loop_seam_cm": 1.2,
+     "root_travel_m": [
+      0.0,
+      0.0
+     ],
+     "pelvis_y_m": [
+      0.93,
+      0.97
+     ],
+     "planted_slip_cm_per_update": 3.11,
+     "nearest_match_walk": {
+      "style": 6,
+      "file": 11788,
+      "pose_cm": 5.5
+     },
+     "match_run_11839_pose_cm": 17.7,
+     "entry_seam_11737_cm": 15.6,
+     "exit_seam_11737_cm": 15.8,
+     "reference_roster": 45
+    },
+    {
+     "file": 17513,
+     "name": "Austin",
+     "masters": [
+      16060
+     ],
+     "samples": 31,
+     "end_code": 0,
+     "repeat": 1,
+     "loop_seam_cm": 1.6,
+     "root_travel_m": [
+      0.0,
+      0.0
+     ],
+     "pelvis_y_m": [
+      0.89,
+      0.98
+     ],
+     "planted_slip_cm_per_update": 5.75,
+     "nearest_match_walk": {
+      "style": 6,
+      "file": 11788,
+      "pose_cm": 8.2
+     },
+     "match_run_11839_pose_cm": 15.1,
+     "entry_seam_11737_cm": 19.9,
+     "exit_seam_11737_cm": 19.3,
+     "reference_roster": 1
+    },
+    {
+     "file": 17514,
+     "name": "D'lo",
+     "masters": [
+      16070
+     ],
+     "samples": 31,
+     "end_code": 52,
+     "repeat": 1,
+     "loop_seam_cm": 1.5,
+     "root_travel_m": [
+      0.0,
+      0.0
+     ],
+     "pelvis_y_m": [
+      0.88,
+      0.97
+     ],
+     "planted_slip_cm_per_update": 5.91,
+     "nearest_match_walk": {
+      "style": 4,
+      "file": 11776,
+      "pose_cm": 9.1
+     },
+     "match_run_11839_pose_cm": 15.4,
+     "entry_seam_11737_cm": 18.9,
+     "exit_seam_11737_cm": 18.8,
+     "reference_roster": 1
+    },
+    {
+     "file": 17515,
+     "name": "Al",
+     "masters": [
+      16050
+     ],
+     "samples": 29,
+     "end_code": 0,
+     "repeat": 1,
+     "loop_seam_cm": 0.8,
+     "root_travel_m": [
+      0.0,
+      0.0
+     ],
+     "pelvis_y_m": [
+      0.89,
+      0.94
+     ],
+     "planted_slip_cm_per_update": 3.16,
+     "nearest_match_walk": {
+      "style": 0,
+      "file": 11752,
+      "pose_cm": 8.3
+     },
+     "match_run_11839_pose_cm": 16.5,
+     "entry_seam_11737_cm": 6.1,
+     "exit_seam_11737_cm": 6.3,
+     "reference_roster": 1
+    },
+    {
+     "file": 17516,
+     "name": "Godfather",
+     "masters": [
+      16090
+     ],
+     "samples": 37,
+     "end_code": 52,
+     "repeat": 1,
+     "loop_seam_cm": 1.3,
+     "root_travel_m": [
+      0.0,
+      -0.01
+     ],
+     "pelvis_y_m": [
+      0.92,
+      0.97
+     ],
+     "planted_slip_cm_per_update": 2.59,
+     "nearest_match_walk": {
+      "style": 6,
+      "file": 11788,
+      "pose_cm": 11.4
+     },
+     "match_run_11839_pose_cm": 14.0,
+     "entry_seam_11737_cm": 17.3,
+     "exit_seam_11737_cm": 17.4,
+     "reference_roster": 1
+    },
+    {
+     "file": 17517,
+     "name": "Mankind",
+     "masters": [
+      16100
+     ],
+     "samples": 29,
+     "end_code": 51,
+     "repeat": 1,
+     "loop_seam_cm": 0.6,
+     "root_travel_m": [
+      0.0,
+      0.0
+     ],
+     "pelvis_y_m": [
+      0.89,
+      0.95
+     ],
+     "planted_slip_cm_per_update": 3.29,
+     "nearest_match_walk": {
+      "style": 0,
+      "file": 11752,
+      "pose_cm": 8.3
+     },
+     "match_run_11839_pose_cm": 18.3,
+     "entry_seam_11737_cm": 10.9,
+     "exit_seam_11737_cm": 10.8,
+     "reference_roster": 3
+    },
+    {
+     "file": 17518,
+     "name": "Gangrel",
+     "masters": [
+      16080
+     ],
+     "samples": 39,
+     "end_code": 54,
+     "repeat": 1,
+     "loop_seam_cm": 0.9,
+     "root_travel_m": [
+      0.0,
+      0.0
+     ],
+     "pelvis_y_m": [
+      0.93,
+      0.97
+     ],
+     "planted_slip_cm_per_update": 3.49,
+     "nearest_match_walk": {
+      "style": 6,
+      "file": 11788,
+      "pose_cm": 12.7
+     },
+     "match_run_11839_pose_cm": 18.9,
+     "entry_seam_11737_cm": 19.7,
+     "exit_seam_11737_cm": 19.9,
+     "reference_roster": 0
+    },
+    {
+     "file": 17519,
+     "name": "Women",
+     "masters": [
+      16130
+     ],
+     "samples": 37,
+     "end_code": 50,
+     "repeat": 1,
+     "loop_seam_cm": 1.2,
+     "root_travel_m": [
+      0.0,
+      0.0
+     ],
+     "pelvis_y_m": [
+      0.95,
+      0.97
+     ],
+     "planted_slip_cm_per_update": 2.05,
+     "nearest_match_walk": {
+      "style": 6,
+      "file": 11788,
+      "pose_cm": 4.9
+     },
+     "match_run_11839_pose_cm": 19.1,
+     "entry_seam_11737_cm": 16.1,
+     "exit_seam_11737_cm": 15.5,
+     "reference_roster": 9
+    },
+    {
+     "file": 17520,
+     "name": "Too Cool",
+     "masters": [
+      16120
+     ],
+     "samples": 33,
+     "end_code": 0,
+     "repeat": 1,
+     "loop_seam_cm": 2.5,
+     "root_travel_m": [
+      0.01,
+      0.01
+     ],
+     "pelvis_y_m": [
+      0.76,
+      1.02
+     ],
+     "planted_slip_cm_per_update": 6.24,
+     "nearest_match_walk": {
+      "style": 0,
+      "file": 11752,
+      "pose_cm": 22.5
+     },
+     "match_run_11839_pose_cm": 19.0,
+     "entry_seam_11737_cm": 35.1,
+     "exit_seam_11737_cm": 35.5,
+     "reference_roster": 2
+    },
+    {
+     "file": 17521,
+     "name": "Tazz",
+     "masters": [
+      16110
+     ],
+     "samples": 33,
+     "end_code": 0,
+     "repeat": 1,
+     "loop_seam_cm": 1.1,
+     "root_travel_m": [
+      0.0,
+      0.0
+     ],
+     "pelvis_y_m": [
+      0.88,
+      0.95
+     ],
+     "planted_slip_cm_per_update": 4.41,
+     "nearest_match_walk": {
+      "style": 4,
+      "file": 11776,
+      "pose_cm": 10.4
+     },
+     "match_run_11839_pose_cm": 13.5,
+     "entry_seam_11737_cm": 23.1,
+     "exit_seam_11737_cm": 23.8,
+     "reference_roster": 1
+    },
+    {
+     "file": 17522,
+     "name": "GENERIC 02",
+     "masters": [
+      16030
+     ],
+     "samples": 33,
+     "end_code": 0,
+     "repeat": 1,
+     "loop_seam_cm": 2.2,
+     "root_travel_m": [
+      0.0,
+      0.0
+     ],
+     "pelvis_y_m": [
+      0.91,
+      0.96
+     ],
+     "planted_slip_cm_per_update": 4.88,
+     "nearest_match_walk": {
+      "style": 4,
+      "file": 11776,
+      "pose_cm": 7.9
+     },
+     "match_run_11839_pose_cm": 13.4,
+     "entry_seam_11737_cm": 18.8,
+     "exit_seam_11737_cm": 18.6,
+     "reference_roster": 0
+    },
+    {
+     "file": 17523,
+     "name": "RUN",
+     "masters": [
+      16040
+     ],
+     "samples": 19,
+     "end_code": 12,
+     "repeat": 1,
+     "loop_seam_cm": 3.5,
+     "root_travel_m": [
+      0.0,
+      -0.01
+     ],
+     "pelvis_y_m": [
+      0.87,
+      0.92
+     ],
+     "planted_slip_cm_per_update": 15.13,
+     "nearest_match_walk": {
+      "style": 4,
+      "file": 11776,
+      "pose_cm": 13.6
+     },
+     "match_run_11839_pose_cm": 0.0,
+     "entry_seam_11737_cm": 25.1,
+     "exit_seam_11737_cm": 24.8,
+     "reference_roster": 0
+    }
+   ],
+   "match_walks": {
+    "0": {
+     "samples": 25,
+     "loop_seam_cm": 1.5,
+     "root_travel_m": [
+      0.0,
+      0.0
+     ],
+     "pelvis_y_m": [
+      0.89,
+      0.95
+     ],
+     "planted_slip_cm_per_update": 4.67,
+     "planted_samples": 21,
+     "facing_f0_deg": -14.3,
+     "file": 11752
+    },
+    "1": {
+     "samples": 19,
+     "loop_seam_cm": 1.1,
+     "root_travel_m": [
+      0.0,
+      0.0
+     ],
+     "pelvis_y_m": [
+      0.92,
+      0.95
+     ],
+     "planted_slip_cm_per_update": 2.26,
+     "planted_samples": 16,
+     "facing_f0_deg": -18.6,
+     "file": 11758
+    },
+    "2": {
+     "samples": 15,
+     "loop_seam_cm": 1.2,
+     "root_travel_m": [
+      0.0,
+      0.0
+     ],
+     "pelvis_y_m": [
+      0.87,
+      0.88
+     ],
+     "planted_slip_cm_per_update": -0.07,
+     "planted_samples": 13,
+     "facing_f0_deg": -14.5,
+     "file": 11764
+    },
+    "3": {
+     "samples": 21,
+     "loop_seam_cm": 0.9,
+     "root_travel_m": [
+      0.0,
+      0.0
+     ],
+     "pelvis_y_m": [
+      0.89,
+      0.91
+     ],
+     "planted_slip_cm_per_update": 0.16,
+     "planted_samples": 18,
+     "facing_f0_deg": -14.1,
+     "file": 11770
+    },
+    "4": {
+     "samples": 33,
+     "loop_seam_cm": 2.3,
+     "root_travel_m": [
+      0.0,
+      0.0
+     ],
+     "pelvis_y_m": [
+      0.87,
+      0.95
+     ],
+     "planted_slip_cm_per_update": 4.99,
+     "planted_samples": 26,
+     "facing_f0_deg": -12.0,
+     "file": 11776
+    },
+    "5": {
+     "samples": 47,
+     "loop_seam_cm": 0.9,
+     "root_travel_m": [
+      0.0,
+      0.0
+     ],
+     "pelvis_y_m": [
+      0.95,
+      0.97
+     ],
+     "planted_slip_cm_per_update": 1.54,
+     "planted_samples": 44,
+     "facing_f0_deg": -37.1,
+     "file": 11782
+    },
+    "6": {
+     "samples": 33,
+     "loop_seam_cm": 1.2,
+     "root_travel_m": [
+      0.0,
+      0.01
+     ],
+     "pelvis_y_m": [
+      0.92,
+      0.96
+     ],
+     "planted_slip_cm_per_update": 3.61,
+     "planted_samples": 30,
+     "facing_f0_deg": -0.9,
+     "file": 11788
+    }
+   }
+  },
+  "270": {
+   "clips": [
+    {
+     "file": 16813,
+     "name": "Rikishi Banzai Drop",
+     "masters": [
+      12760
+     ],
+     "record": 1661,
+     "samples": 141,
+     "t11_t12": [
+      104,
+      120
+     ],
+     "window": [
+      119,
+      121
+     ],
+     "end_code": 13,
+     "end_turn": 60.1,
+     "flags": 8192,
+     "dive_reach": 50,
+     "dive_aim_joint": 5,
+     "strike_points": [
+      1,
+      1,
+      1
+     ],
+     "dive_strike_points": [
+      1,
+      2,
+      7,
+      14
+     ],
+     "base_damage": 25,
+     "dive_miss_spirit": -10,
+     "ends_in_pin": false,
+     "climb_onset_frame": 1,
+     "on_rope_frames": [
+      26,
+      69
+     ],
+     "sole_above_mat_m": [
+      0.722,
+      0.784
+     ],
+     "corner_distance_fit_m": [
+      0.576,
+      0.637,
+      0.597
+     ],
+     "perch_facing_deg": [
+      -1.9,
+      9.2
+     ],
+     "pelvis_m": {
+      "t11": [
+       0.01,
+       1.83,
+       -0.04
+      ],
+      "t12": [
+       0.0,
+       0.66,
+       -0.43
+      ],
+      "end": [
+       0.0,
+       0.9,
+       -0.19
+      ]
+     },
+     "strike_centroid_m": {
+      "t11": [
+       0.007,
+       1.836,
+       -0.03
+      ],
+      "t12": [
+       0.001,
+       0.671,
+       -0.429
+      ],
+      "window": [
+       0.001,
+       0.597,
+       -0.488
+      ]
+     },
+     "end_seams_cm": {
+      "stance_12519_rebased": 10.1,
+      "stance_12519_at_root": 25.1
+     },
+     "engine_head": {
+      "hits": "69/75",
+      "hit_along_cm": [
+       60,
+       300
+      ],
+      "travel_cm": [
+       100.0,
+       100.1
+      ],
+      "overshoot_cm": [
+       -186.2,
+       170.3
+      ],
+      "exit_pop_cm": [
+       19.0,
+       19.1
+      ],
+      "end_states": [
+       48
+      ],
+      "centroid_error_cm": [
+       1.2,
+       198.8
+      ]
+     },
+     "proposed_min0": {
+      "hits": "69/75",
+      "hit_along_cm": [
+       60,
+       300
+      ],
+      "miss_along_cm": [
+       270,
+       300
+      ],
+      "travel_cm": [
+       2.8,
+       100.0
+      ],
+      "centroid_error_cm": [
+       0.2,
+       193.4
+      ],
+      "reachable_runs": 19,
+      "reachable_along_cm": [
+       60,
+       260
+      ],
+      "centroid_error_reachable_cm": [
+       0.2,
+       5.7
+      ],
+      "head_centroid_error_same_runs_cm": [
+       1.2,
+       91.3
+      ]
+     },
+     "proposed_min100": {
+      "hits": "69/75",
+      "hit_along_cm": [
+       60,
+       300
+      ],
+      "miss_along_cm": [
+       270,
+       300
+      ],
+      "travel_cm": [
+       100.0,
+       100.0
+      ],
+      "centroid_error_cm": [
+       1.2,
+       193.4
+      ],
+      "reachable_runs": 0,
+      "reachable_along_cm": null,
+      "centroid_error_reachable_cm": null,
+      "head_centroid_error_same_runs_cm": null
+     },
+     "mesh_gap_at_head_hit_cm": {
+      "150": 63.7,
+      "250": 56.7
+     },
+     "ring_b2_climb": {
+      "d0.45:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 5.1,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 11.9,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.6,
+        "frames_touching": 7
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 16
+       },
+       "rope_top": {
+        "core_pairs": 97,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 20
+       },
+       "foot_to_middle_rope_min_cm": 0.1
+      },
+      "d0.5:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 9.2,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 16.4,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 1.1,
+        "frames_touching": 5
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 38
+       },
+       "rope_top": {
+        "core_pairs": 50,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 26
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.566:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 12.0,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 22.7,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 6
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 42
+       },
+       "rope_top": {
+        "core_pairs": 11,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 47
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.62:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 12.6,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 27.9,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 7
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 42
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 49
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.66:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 13.2,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 31.6,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 7
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 40
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 48
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.7:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 14.6,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 35.3,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 4
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 39
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 49
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.566:y-20": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 5.2,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 31.9,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 7
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 42
+       },
+       "rope_top": {
+        "core_pairs": 27,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 49
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.566:y-10": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 12.5,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 23.9,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 7
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 42
+       },
+       "rope_top": {
+        "core_pairs": 25,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 49
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.566:y+10": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 12.9,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 27.5,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 7
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 42
+       },
+       "rope_top": {
+        "core_pairs": 5,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 47
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.566:y+20": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 4.5,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 32.5,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.2,
+        "frames_touching": 8
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 42
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 48
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      }
+     }
+    },
+    {
+     "file": 16814,
+     "name": "Corner Sling Body Splash",
+     "masters": [
+      12730
+     ],
+     "record": 1658,
+     "samples": 79,
+     "t11_t12": [
+      46,
+      55
+     ],
+     "window": [
+      55,
+      56
+     ],
+     "end_code": 2,
+     "end_turn": 0.0,
+     "flags": 8192,
+     "dive_reach": 75,
+     "dive_aim_joint": 3,
+     "strike_points": [
+      1,
+      2,
+      3
+     ],
+     "dive_strike_points": [
+      1,
+      2,
+      7,
+      14
+     ],
+     "base_damage": 15,
+     "dive_miss_spirit": -10,
+     "ends_in_pin": false,
+     "climb_onset_frame": 16,
+     "on_rope_frames": [
+      26,
+      26
+     ],
+     "sole_above_mat_m": [
+      0.854,
+      0.854
+     ],
+     "corner_distance_fit_m": [
+      0.46,
+      0.46,
+      0.46
+     ],
+     "perch_facing_deg": [
+      0.9,
+      0.9
+     ],
+     "pelvis_m": {
+      "t11": [
+       0.0,
+       1.83,
+       -0.37
+      ],
+      "t12": [
+       0.0,
+       0.54,
+       -0.855
+      ],
+      "end": [
+       0.0,
+       0.68,
+       -1.12
+      ]
+     },
+     "strike_centroid_m": {
+      "t11": [
+       0.0,
+       1.814,
+       -0.378
+      ],
+      "t12": [
+       0.001,
+       0.533,
+       -0.842
+      ],
+      "window": [
+       0.001,
+       0.533,
+       -0.842
+      ]
+     },
+     "end_seams_cm": {
+      "kneel_rise_12157_rebased": 3.3,
+      "kneel_rise_12157_at_root": 111.6,
+      "stance_12519_rebased": 38.1
+     },
+     "engine_head": {
+      "hits": "75/75",
+      "hit_along_cm": [
+       60,
+       300
+      ],
+      "travel_cm": [
+       100.0,
+       150.1
+      ],
+      "overshoot_cm": [
+       -6.4,
+       220.9
+      ],
+      "exit_pop_cm": [
+       111.9,
+       112.1
+      ],
+      "end_states": [
+       48
+      ],
+      "centroid_error_cm": [
+       0.6,
+       204.6
+      ]
+     },
+     "proposed_min0": {
+      "hits": "75/75",
+      "hit_along_cm": [
+       60,
+       300
+      ],
+      "miss_along_cm": null,
+      "travel_cm": [
+       2.9,
+       150.0
+      ],
+      "centroid_error_cm": [
+       0.0,
+       199.3
+      ],
+      "reachable_runs": 44,
+      "reachable_along_cm": [
+       120,
+       300
+      ],
+      "centroid_error_reachable_cm": [
+       0.0,
+       0.0
+      ],
+      "head_centroid_error_same_runs_cm": [
+       5.8,
+       97.1
+      ]
+     },
+     "proposed_min100": {
+      "hits": "75/75",
+      "hit_along_cm": [
+       60,
+       300
+      ],
+      "miss_along_cm": null,
+      "travel_cm": [
+       100.0,
+       150.0
+      ],
+      "centroid_error_cm": [
+       0.0,
+       199.3
+      ],
+      "reachable_runs": 14,
+      "reachable_along_cm": [
+       220,
+       300
+      ],
+      "centroid_error_reachable_cm": [
+       0.0,
+       0.0
+      ],
+      "head_centroid_error_same_runs_cm": [
+       5.8,
+       49.1
+      ]
+     },
+     "mesh_gap_at_head_hit_cm": {
+      "150": 87.8,
+      "250": 39.7
+     },
+     "ring_b2_climb": {
+      "d0.45:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 7.2,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 30.3,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 1.5,
+        "frames_touching": 3
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.7,
+        "frames_touching": 3
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 15
+       },
+       "foot_to_middle_rope_min_cm": 0.7
+      },
+      "d0.5:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 9.1,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 34.6,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 1.7,
+        "frames_touching": 2
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 2
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 14
+       },
+       "foot_to_middle_rope_min_cm": 0.1
+      },
+      "d0.566:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 13.2,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 40.6,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 1.4,
+        "frames_touching": 1
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 1
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 13
+       },
+       "foot_to_middle_rope_min_cm": 0.1
+      },
+      "d0.62:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 17.8,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 45.6,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 2.7,
+        "frames_touching": 0
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 1
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 13
+       },
+       "foot_to_middle_rope_min_cm": 0.1
+      },
+      "d0.66:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 21.4,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 49.3,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 4.8,
+        "frames_touching": 0
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.4,
+        "frames_touching": 1
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 13
+       },
+       "foot_to_middle_rope_min_cm": 0.4
+      },
+      "d0.7:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 24.9,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 53.1,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 7.3,
+        "frames_touching": 0
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 1
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 8
+       },
+       "foot_to_middle_rope_min_cm": 0.1
+      },
+      "d0.566:y-20": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 5.4,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 47.8,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 5.5,
+        "frames_touching": 0
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.3,
+        "frames_touching": 1
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 14
+       },
+       "foot_to_middle_rope_min_cm": 0.3
+      },
+      "d0.566:y-10": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 8.5,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 42.0,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 2.3,
+        "frames_touching": 0
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 1
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 13
+       },
+       "foot_to_middle_rope_min_cm": 0.1
+      },
+      "d0.566:y+10": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 10.5,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 42.3,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 1.3,
+        "frames_touching": 1
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.3,
+        "frames_touching": 1
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 13
+       },
+       "foot_to_middle_rope_min_cm": 0.3
+      },
+      "d0.566:y+20": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 5.0,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 47.5,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 2.3,
+        "frames_touching": 1
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 1
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 14
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      }
+     }
+    },
+    {
+     "file": 16815,
+     "name": "Bounce Sling Splash",
+     "masters": [
+      12720
+     ],
+     "record": 1657,
+     "samples": 113,
+     "t11_t12": [
+      79,
+      89
+     ],
+     "window": [
+      89,
+      91
+     ],
+     "end_code": 2,
+     "end_turn": 0.0,
+     "flags": 8192,
+     "dive_reach": 75,
+     "dive_aim_joint": 3,
+     "strike_points": [
+      1,
+      2,
+      3
+     ],
+     "dive_strike_points": [
+      1,
+      2,
+      7,
+      14
+     ],
+     "base_damage": 20,
+     "dive_miss_spirit": -10,
+     "ends_in_pin": false,
+     "climb_onset_frame": 1,
+     "on_rope_frames": [
+      30,
+      64
+     ],
+     "sole_above_mat_m": [
+      0.707,
+      0.719
+     ],
+     "corner_distance_fit_m": [
+      0.577,
+      0.582,
+      0.58
+     ],
+     "perch_facing_deg": [
+      1.0,
+      2.0
+     ],
+     "pelvis_m": {
+      "t11": [
+       0.0,
+       1.785,
+       -0.295
+      ],
+      "t12": [
+       0.0,
+       0.355,
+       -0.32
+      ],
+      "end": [
+       0.0,
+       0.69,
+       -0.67
+      ]
+     },
+     "strike_centroid_m": {
+      "t11": [
+       0.001,
+       1.781,
+       -0.283
+      ],
+      "t12": [
+       -0.001,
+       0.357,
+       -0.306
+      ],
+      "window": [
+       -0.001,
+       0.357,
+       -0.306
+      ]
+     },
+     "end_seams_cm": {
+      "kneel_rise_12157_rebased": 2.5,
+      "kneel_rise_12157_at_root": 67.2,
+      "stance_12519_rebased": 37.4
+     },
+     "engine_head": {
+      "hits": "75/75",
+      "hit_along_cm": [
+       60,
+       300
+      ],
+      "travel_cm": [
+       100.0,
+       150.1
+      ],
+      "overshoot_cm": [
+       -51.3,
+       178.6
+      ],
+      "exit_pop_cm": [
+       66.9,
+       67.1
+      ],
+      "end_states": [
+       48
+      ],
+      "centroid_error_cm": [
+       2.2,
+       151.1
+      ]
+     },
+     "proposed_min0": {
+      "hits": "75/75",
+      "hit_along_cm": [
+       60,
+       300
+      ],
+      "miss_along_cm": null,
+      "travel_cm": [
+       2.2,
+       150.0
+      ],
+      "centroid_error_cm": [
+       0.0,
+       99.1
+      ],
+      "reachable_runs": 41,
+      "reachable_along_cm": [
+       70,
+       260
+      ],
+      "centroid_error_reachable_cm": [
+       0.0,
+       0.0
+      ],
+      "head_centroid_error_same_runs_cm": [
+       2.2,
+       92.2
+      ]
+     },
+     "proposed_min100": {
+      "hits": "75/75",
+      "hit_along_cm": [
+       60,
+       300
+      ],
+      "miss_along_cm": null,
+      "travel_cm": [
+       100.0,
+       150.0
+      ],
+      "centroid_error_cm": [
+       0.0,
+       146.4
+      ],
+      "reachable_runs": 15,
+      "reachable_along_cm": [
+       170,
+       260
+      ],
+      "centroid_error_reachable_cm": [
+       0.0,
+       0.0
+      ],
+      "head_centroid_error_same_runs_cm": [
+       2.2,
+       30.6
+      ]
+     },
+     "mesh_gap_at_head_hit_cm": {
+      "150": 66.8,
+      "250": 42.8
+     },
+     "ring_b2_climb": {
+      "d0.45:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 5.1,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 12.7,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 8
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.2,
+        "frames_touching": 14
+       },
+       "rope_top": {
+        "core_pairs": 99,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 15
+       },
+       "foot_to_middle_rope_min_cm": 0.2
+      },
+      "d0.5:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 9.2,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 17.1,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.6,
+        "frames_touching": 6
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 24
+       },
+       "rope_top": {
+        "core_pairs": 51,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 25
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.566:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 12.6,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 22.9,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 6
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 25
+       },
+       "rope_top": {
+        "core_pairs": 11,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 31
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.62:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 13.2,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 27.8,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 8
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 24
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 32
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.66:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 13.8,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 31.5,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 8
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 23
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 33
+       },
+       "foot_to_middle_rope_min_cm": 0.1
+      },
+      "d0.7:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 15.1,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 35.3,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 6
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 21
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 33
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.566:y-20": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 5.2,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 31.8,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 8
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 23
+       },
+       "rope_top": {
+        "core_pairs": 27,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 33
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.566:y-10": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 13.2,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 24.1,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 4
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 25
+       },
+       "rope_top": {
+        "core_pairs": 25,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 33
+       },
+       "foot_to_middle_rope_min_cm": 0.1
+      },
+      "d0.566:y+10": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 6.0,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 27.6,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 6
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 24
+       },
+       "rope_top": {
+        "core_pairs": 5,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 32
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.566:y+20": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 3.8,
+        "nearest_cm": 0.0,
+        "frames_touching": 3
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 38.4,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 8
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 24
+       },
+       "rope_top": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 31
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      }
+     }
+    },
+    {
+     "file": 16816,
+     "name": "Jumping Leg Drop",
+     "masters": [
+      12750
+     ],
+     "record": 1660,
+     "samples": 108,
+     "t11_t12": [
+      70,
+      86
+     ],
+     "window": [
+      86,
+      87
+     ],
+     "end_code": 20,
+     "end_turn": -179.6,
+     "flags": 8192,
+     "dive_reach": 75,
+     "dive_aim_joint": 4,
+     "strike_points": [
+      13,
+      6,
+      1
+     ],
+     "dive_strike_points": [
+      15,
+      13,
+      14
+     ],
+     "base_damage": 15,
+     "dive_miss_spirit": -10,
+     "ends_in_pin": false,
+     "climb_onset_frame": 3,
+     "on_rope_frames": [
+      54,
+      56
+     ],
+     "sole_above_mat_m": [
+      0.855,
+      0.857
+     ],
+     "corner_distance_fit_m": [
+      0.655,
+      0.674,
+      0.665
+     ],
+     "perch_facing_deg": [
+      -180.0,
+      179.8
+     ],
+     "pelvis_m": {
+      "t11": [
+       0.0,
+       1.62,
+       -0.05
+      ],
+      "t12": [
+       0.0,
+       0.13,
+       0.0
+      ],
+      "end": [
+       0.0,
+       0.18,
+       -0.34
+      ]
+     },
+     "strike_centroid_m": {
+      "t11": [
+       0.151,
+       1.285,
+       0.124
+      ],
+      "t12": [
+       0.097,
+       0.219,
+       -0.351
+      ],
+      "window": [
+       0.097,
+       0.219,
+       -0.351
+      ]
+     },
+     "end_seams_cm": {
+      "lying_12520_rebased": 3.2,
+      "lying_12520_at_root": 43.3
+     },
+     "engine_head": {
+      "hits": "75/75",
+      "hit_along_cm": [
+       60,
+       300
+      ],
+      "travel_cm": [
+       100.0,
+       150.1
+      ],
+      "overshoot_cm": [
+       -108.4,
+       169.6
+      ],
+      "exit_pop_cm": [
+       42.9,
+       43.1
+      ],
+      "end_states": [
+       49
+      ],
+      "centroid_error_cm": [
+       9.8,
+       178.7
+      ]
+     },
+     "proposed_min0": {
+      "hits": "75/75",
+      "hit_along_cm": [
+       60,
+       300
+      ],
+      "miss_along_cm": null,
+      "travel_cm": [
+       9.7,
+       150.0
+      ],
+      "centroid_error_cm": [
+       0.0,
+       158.8
+      ],
+      "reachable_runs": 25,
+      "reachable_along_cm": [
+       80,
+       280
+      ],
+      "centroid_error_reachable_cm": [
+       0.0,
+       0.0
+      ],
+      "head_centroid_error_same_runs_cm": [
+       10.4,
+       70.3
+      ]
+     },
+     "proposed_min100": {
+      "hits": "75/75",
+      "hit_along_cm": [
+       60,
+       300
+      ],
+      "miss_along_cm": null,
+      "travel_cm": [
+       100.0,
+       150.0
+      ],
+      "centroid_error_cm": [
+       0.0,
+       177.6
+      ],
+      "reachable_runs": 11,
+      "reachable_along_cm": [
+       150,
+       280
+      ],
+      "centroid_error_reachable_cm": [
+       0.0,
+       0.0
+      ],
+      "head_centroid_error_same_runs_cm": [
+       10.4,
+       36.4
+      ]
+     },
+     "mesh_gap_at_head_hit_cm": {
+      "150": 11.8,
+      "250": 17.8
+     },
+     "ring_b2_climb": {
+      "d0.45:y+0": {
+       "pad": {
+        "core_pairs": 192,
+        "deepest_inside_cm": 4.1,
+        "nearest_cm": 0.1,
+        "frames_touching": 7
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 21.4,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 18
+       },
+       "rope_middle": {
+        "core_pairs": 272,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 19
+       },
+       "rope_top": {
+        "core_pairs": 715,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 25
+       },
+       "foot_to_middle_rope_min_cm": 0.6
+      },
+      "d0.5:y+0": {
+       "pad": {
+        "core_pairs": 62,
+        "deepest_inside_cm": 6.6,
+        "nearest_cm": 0.0,
+        "frames_touching": 2
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 25.9,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 17
+       },
+       "rope_middle": {
+        "core_pairs": 234,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 18
+       },
+       "rope_top": {
+        "core_pairs": 652,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 33
+       },
+       "foot_to_middle_rope_min_cm": 0.2
+      },
+      "d0.566:y+0": {
+       "pad": {
+        "core_pairs": 35,
+        "deepest_inside_cm": 4.3,
+        "nearest_cm": 2.1,
+        "frames_touching": 1
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 32.1,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 16
+       },
+       "rope_middle": {
+        "core_pairs": 167,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 16
+       },
+       "rope_top": {
+        "core_pairs": 299,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 30
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.62:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.6,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 37.3,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 14
+       },
+       "rope_middle": {
+        "core_pairs": 72,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 14
+       },
+       "rope_top": {
+        "core_pairs": 65,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 32
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.66:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 4.5,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 41.2,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 12
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 8
+       },
+       "rope_top": {
+        "core_pairs": 48,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 33
+       },
+       "foot_to_middle_rope_min_cm": 0.1
+      },
+      "d0.7:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 8.4,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 45.1,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 4
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 7
+       },
+       "rope_top": {
+        "core_pairs": 54,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 30
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.566:y-20": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 6.1,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 38.9,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 15
+       },
+       "rope_middle": {
+        "core_pairs": 126,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 17
+       },
+       "rope_top": {
+        "core_pairs": 276,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 33
+       },
+       "foot_to_middle_rope_min_cm": 0.2
+      },
+      "d0.566:y-10": {
+       "pad": {
+        "core_pairs": 16,
+        "deepest_inside_cm": 4.0,
+        "nearest_cm": 3.0,
+        "frames_touching": 1
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 32.2,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 15
+       },
+       "rope_middle": {
+        "core_pairs": 147,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 17
+       },
+       "rope_top": {
+        "core_pairs": 240,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 33
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.566:y+10": {
+       "pad": {
+        "core_pairs": 19,
+        "deepest_inside_cm": 3.8,
+        "nearest_cm": 3.3,
+        "frames_touching": 1
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 32.4,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 17
+       },
+       "rope_middle": {
+        "core_pairs": 127,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 17
+       },
+       "rope_top": {
+        "core_pairs": 245,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 32
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.566:y+20": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 1.2,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 38.9,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 16
+       },
+       "rope_middle": {
+        "core_pairs": 125,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 17
+       },
+       "rope_top": {
+        "core_pairs": 266,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 33
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      }
+     }
+    },
+    {
+     "file": 16817,
+     "name": "Diving Elbow",
+     "masters": [
+      12740
+     ],
+     "record": 1659,
+     "samples": 112,
+     "t11_t12": [
+      70,
+      83
+     ],
+     "window": [
+      82,
+      84
+     ],
+     "end_code": 21,
+     "end_turn": -179.6,
+     "flags": 8192,
+     "dive_reach": 75,
+     "dive_aim_joint": 3,
+     "strike_points": [
+      16,
+      19,
+      14
+     ],
+     "dive_strike_points": [
+      17,
+      16,
+      19
+     ],
+     "base_damage": 15,
+     "dive_miss_spirit": -10,
+     "ends_in_pin": false,
+     "climb_onset_frame": 3,
+     "on_rope_frames": [
+      54,
+      56
+     ],
+     "sole_above_mat_m": [
+      0.855,
+      0.857
+     ],
+     "corner_distance_fit_m": [
+      0.655,
+      0.674,
+      0.665
+     ],
+     "perch_facing_deg": [
+      -180.0,
+      179.8
+     ],
+     "pelvis_m": {
+      "t11": [
+       0.0,
+       1.52,
+       -0.13
+      ],
+      "t12": [
+       0.0,
+       0.525,
+       -0.185
+      ],
+      "end": [
+       0.0,
+       0.185,
+       -0.65
+      ]
+     },
+     "strike_centroid_m": {
+      "t11": [
+       0.15,
+       1.967,
+       -0.563
+      ],
+      "t12": [
+       0.159,
+       0.38,
+       -0.741
+      ],
+      "window": [
+       0.158,
+       0.408,
+       -0.681
+      ]
+     },
+     "end_seams_cm": {
+      "lying_12521_rebased": 4.3,
+      "lying_12521_at_root": 55.2
+     },
+     "engine_head": {
+      "hits": "75/75",
+      "hit_along_cm": [
+       60,
+       300
+      ],
+      "travel_cm": [
+       100.0,
+       150.1
+      ],
+      "overshoot_cm": [
+       -53.3,
+       176.8
+      ],
+      "exit_pop_cm": [
+       54.9,
+       55.1
+      ],
+      "end_states": [
+       49
+      ],
+      "centroid_error_cm": [
+       15.8,
+       181.5
+      ]
+     },
+     "proposed_min0": {
+      "hits": "75/75",
+      "hit_along_cm": [
+       60,
+       300
+      ],
+      "miss_along_cm": null,
+      "travel_cm": [
+       15.8,
+       150.0
+      ],
+      "centroid_error_cm": [
+       3.2,
+       158.1
+      ],
+      "reachable_runs": 27,
+      "reachable_along_cm": [
+       150,
+       290
+      ],
+      "centroid_error_reachable_cm": [
+       3.7,
+       10.5
+      ],
+      "head_centroid_error_same_runs_cm": [
+       15.8,
+       61.7
+      ]
+     },
+     "proposed_min100": {
+      "hits": "75/75",
+      "hit_along_cm": [
+       60,
+       300
+      ],
+      "miss_along_cm": null,
+      "travel_cm": [
+       100.0,
+       150.0
+      ],
+      "centroid_error_cm": [
+       1.2,
+       167.6
+      ],
+      "reachable_runs": 15,
+      "reachable_along_cm": [
+       200,
+       290
+      ],
+      "centroid_error_reachable_cm": [
+       7.2,
+       10.5
+      ],
+      "head_centroid_error_same_runs_cm": [
+       15.8,
+       42.1
+      ]
+     },
+     "mesh_gap_at_head_hit_cm": {
+      "150": 109.3,
+      "250": 64.5
+     },
+     "ring_b2_climb": {
+      "d0.45:y+0": {
+       "pad": {
+        "core_pairs": 192,
+        "deepest_inside_cm": 4.1,
+        "nearest_cm": 0.1,
+        "frames_touching": 7
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 21.4,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 18
+       },
+       "rope_middle": {
+        "core_pairs": 272,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 19
+       },
+       "rope_top": {
+        "core_pairs": 715,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 25
+       },
+       "foot_to_middle_rope_min_cm": 0.6
+      },
+      "d0.5:y+0": {
+       "pad": {
+        "core_pairs": 62,
+        "deepest_inside_cm": 6.6,
+        "nearest_cm": 0.0,
+        "frames_touching": 2
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 25.9,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 17
+       },
+       "rope_middle": {
+        "core_pairs": 234,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 18
+       },
+       "rope_top": {
+        "core_pairs": 652,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 33
+       },
+       "foot_to_middle_rope_min_cm": 0.2
+      },
+      "d0.566:y+0": {
+       "pad": {
+        "core_pairs": 35,
+        "deepest_inside_cm": 4.3,
+        "nearest_cm": 2.1,
+        "frames_touching": 1
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 32.1,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 16
+       },
+       "rope_middle": {
+        "core_pairs": 167,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 16
+       },
+       "rope_top": {
+        "core_pairs": 299,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 30
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.62:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.6,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 37.3,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 14
+       },
+       "rope_middle": {
+        "core_pairs": 72,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 14
+       },
+       "rope_top": {
+        "core_pairs": 65,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 32
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.66:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 4.5,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 41.2,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 12
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 8
+       },
+       "rope_top": {
+        "core_pairs": 48,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 33
+       },
+       "foot_to_middle_rope_min_cm": 0.1
+      },
+      "d0.7:y+0": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 8.4,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 45.1,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 4
+       },
+       "rope_middle": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 7
+       },
+       "rope_top": {
+        "core_pairs": 54,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 30
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.566:y-20": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 6.1,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 38.9,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 15
+       },
+       "rope_middle": {
+        "core_pairs": 126,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 17
+       },
+       "rope_top": {
+        "core_pairs": 276,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 33
+       },
+       "foot_to_middle_rope_min_cm": 0.2
+      },
+      "d0.566:y-10": {
+       "pad": {
+        "core_pairs": 16,
+        "deepest_inside_cm": 4.0,
+        "nearest_cm": 3.0,
+        "frames_touching": 1
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 32.2,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 15
+       },
+       "rope_middle": {
+        "core_pairs": 147,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 17
+       },
+       "rope_top": {
+        "core_pairs": 240,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 33
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.566:y+10": {
+       "pad": {
+        "core_pairs": 19,
+        "deepest_inside_cm": 3.8,
+        "nearest_cm": 3.3,
+        "frames_touching": 1
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 32.4,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.1,
+        "frames_touching": 17
+       },
+       "rope_middle": {
+        "core_pairs": 127,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 16
+       },
+       "rope_top": {
+        "core_pairs": 245,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 32
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      },
+      "d0.566:y+20": {
+       "pad": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 1.2,
+        "frames_touching": 0
+       },
+       "post": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 38.9,
+        "frames_touching": 0
+       },
+       "rope_bottom": {
+        "core_pairs": 0,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 16
+       },
+       "rope_middle": {
+        "core_pairs": 125,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 17
+       },
+       "rope_top": {
+        "core_pairs": 266,
+        "deepest_inside_cm": 0.0,
+        "nearest_cm": 0.0,
+        "frames_touching": 33
+       },
+       "foot_to_middle_rope_min_cm": 0.0
+      }
+     }
+    }
+   ],
+   "aim_offsets_cm": {
+    "16813": {
+     "x": 0.1,
+     "z": -48.8,
+     "frame": 119
+    },
+    "16814": {
+     "x": 0.1,
+     "z": -84.2,
+     "frame": 55
+    },
+    "16815": {
+     "x": -0.1,
+     "z": -30.6,
+     "frame": 89
+    },
+    "16816": {
+     "x": 9.7,
+     "z": -35.1,
+     "frame": 86
+    },
+    "16817": {
+     "x": 15.8,
+     "z": -68.1,
+     "frame": 82
+    }
+   },
+   "lying_target_push_before_hit_cm": [
+    0.0,
+    89.5
+   ],
+   "probe_stand_in": "state 123 launch with flag 8, corner inward 225 deg, clamp 20 (116 is unregistered at HEAD)"
+  }
+ },
+ "proposed_data": {
+  "data/animations/animations.json": {
+   "set_placement": [],
+   "note": "No catalog change: all 31 in-scope clips (217: 11, 218: 3, 225: 12, 270: 5) and the 219/220/221 controls are solo actor clips with no pair or placement. Zero raw fields."
+  },
+  "phase_b_constants": {
+   "M1-D2 recovering attack entry sample (12157 sample index by actor file)": {
+    "15726": 9,
+    "15727": 0,
+    "15728": 0,
+    "15729": 10,
+    "15730": 0,
+    "15731": 9,
+    "15732": 10,
+    "15733": 0,
+    "15734": 1,
+    "15735": 1,
+    "15736": 0
+   },
+   "M1-D10 second-rope stand distance cm": 66.0,
+   "M1-D11 second-rope aim offset cm (clip frame, dive strike-point centroid at the window's first sample)": {
+    "16813": {
+     "x": 0.1,
+     "z": -48.8
+    },
+    "16814": {
+     "x": 0.1,
+     "z": -84.2
+    },
+    "16815": {
+     "x": -0.1,
+     "z": -30.6
+    },
+    "16816": {
+     "x": 9.7,
+     "z": -35.1
+    },
+    "16817": {
+     "x": 15.8,
+     "z": -68.1
+    }
+   },
+   "M1-D11 second-rope minimum travel cm": 0,
+   "M1-D10 second-rope reference / clamp / body turn": {
+    "reference": "corner inward",
+    "clamp_deg": 20,
+    "body_yaw_offset_deg": 180
+   }
+  }
+ },
+ "untraced_or_deferred": [
+  "217: the source's get-up window (+0xB2) length and whether a phase-1 press is latched are untraced (M1-D1).",
+  "217: 78 (quick recovery) does not lead to 37 in nm-player-states; kept out (M1-D1).",
+  "218: the D-pad edge tables 0x8014D220 / 0x8014D218 are read as toward / away from the ring (inferred from the slot names).",
+  "218: no source counter for 218 (219's apron counter is the only one); kind-2 apron counter 13070/13071 stays unwired (AG-D4).",
+  "225: the entrance code that decodes slot 225 is untraced; no entrance director exists (MATCH-DIRECTOR-SPEC).",
+  "270: the source minimum travel for state 116 is untraced (VPG uses 100 for every state but 117/122).",
+  "270: the probe launches through the private Turnbuckle.launch with state 123 as a stand-in; Phase B must re-probe 116.",
+  "270: the lying target is shoved up to 90 cm by body separation while the diver is airborne (all dives; deferred).",
+  "220/221: both wrestlers on the apron (state 33, category 112 fixed fills) - out of scope, deferred."
+ ],
+ "sheets": [
+  "docs/animations/missing-1v1-part1-packet/screenshots/ducking_strike.png",
+  "docs/animations/missing-1v1-part1-packet/screenshots/apron_inside.png",
+  "docs/animations/missing-1v1-part1-packet/screenshots/walking_style.png",
+  "docs/animations/missing-1v1-part1-packet/screenshots/second_rope.png"
+ ]
+}
