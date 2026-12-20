@@ -938,8 +938,10 @@ it("loads apron taunt 234 and apron dive 271 on demand and finishes the dive on 
     expect([w.state, b.position.y, b.loc.bits]).toEqual([117, MAT_HEIGHT, LOCATION.APRON]);
     if (!reaction && s.receiver.state === 45) reaction = [s.receiver.state, file(s.receiver)];
   }
+  const landing = { ...b.pelvis };
   s.tick();
   expect([w.state, b.position.y, b.loc.bits]).toEqual([49, 0, LOCATION.FLOOR]);
+  expect(Math.hypot(b.pelvis.x - landing.x, b.pelvis.y - landing.y, b.pelvis.z - landing.z)).toBeLessThanOrEqual(6);
   // The floor target faces the apron, so the dive hits it from the front.
   expect(reaction).toEqual([45, 12626]);
   expect(s.preview.strikeEffects).toBe(1);

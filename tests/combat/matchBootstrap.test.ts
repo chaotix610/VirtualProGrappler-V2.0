@@ -57,7 +57,7 @@ it.each([false, true])("builds two actual-pair CPU writers with isolated streams
   }
 });
 
-it("uses the same 104 leaves and clip selection as the preview with separate mutable matches", () => {
+it("uses the same 110 leaves and clip selection as the preview with separate mutable matches", () => {
   const { fixture, prepared } = loaded;
   const rows = fixture.participants.map(row => ({ ...row, source: UNCONNECTED_PAD }));
   const first = createMatch(prepared, rows, 42n);
@@ -76,9 +76,8 @@ it("uses the same 104 leaves and clip selection as the preview with separate mut
     catch { return ""; }
   });
   expect(registered(first.runtime)).toEqual(registered(sandbox));
-  // GROUND-STRIKES-SPEC (97, 98) + PICKUP-AND-STEPOVER-SPEC (56, 57, 158, 159) joined the 92 registered leaves. CT-D2/D4 add four more.
-  // MISSING-1V1-PART1-SPEC M1-D5/M1-D9 add apron strike 31 and second-rope dive 116.
-  expect(registered(sandbox).filter(Boolean)).toHaveLength(104);
+  // MD-D1 adds six rope and apron dives to the 104 registered leaves.
+  expect(registered(sandbox).filter(Boolean)).toHaveLength(110);
   expect(sandbox.sandboxRefereeCount).toBeNull();
   const referenceRows = combatCatalog.wrestlers.slice(0, 4);
   const four = createMatch(prepared, referenceRows.map((row, index) => ({
