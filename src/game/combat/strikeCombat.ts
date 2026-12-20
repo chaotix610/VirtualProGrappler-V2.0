@@ -58,6 +58,10 @@ export interface StrikeCombatOptions {
   readonly specialCatch?:(w:Wrestler,match:Match)=>boolean;
   readonly runningGrab?:(w:Wrestler,match:Match,held:boolean)=>boolean;
   readonly runningGrappleAllowed?: RunningGrappleAllowed;
+  /** MISSING-1V1-PART1-SPEC M1-D9: the corner A second-rope dive, checked before grab. */
+  readonly secondRope?:(w:Wrestler,match:Match)=>boolean;
+  /** MISSING-1V1-PART1-SPEC M1-D3: a recovering attack ended lying. */
+  readonly selfFall?:StrikeOptions["selfFall"];
   readonly taunt?:StandingTauntActions;
   readonly defense?:DefenseActions;
   readonly mat?:MatInputActions;
@@ -129,7 +133,7 @@ export class StrikeCombat {
     this.strikes=new Strikes({states,clips:options.clips,catalog:options.catalog,timings:options.timings,reactions:this.reactions,guard:this.guard,radii:options.radii,
       guardStatus:w=>({...options.condition(w),companion:options.companion(w),location:w.body!.loc.bits}),
       counter:this.counters.counter.bind(this.counters),apronCounter:options.apronCounter,dazedStrike:options.dazedStrike,
-      tauntSpirit:options.tauntSpirit,afterUpdate});
+      tauntSpirit:options.tauntSpirit,kneelRise:w=>options.motion.prepareKneelRise(w),selfFall:options.selfFall,afterUpdate});
     const ground=options.groundStrike;
     this.groundStrikes=new GroundStrikes({states,clips:options.clips,catalog:options.catalog,timings:options.timings,reactions:this.reactions,afterUpdate,
       // VPG design: GROUND-STRIKES-SPEC GS-D12. No hooks, no ground strikes.
@@ -137,6 +141,6 @@ export class StrikeCombat {
       getUpRemaining:ground?.getUpRemaining ?? (()=>0),missSpirit:ground?.missSpirit ?? (()=>{})});
     this.input=new StrikeInput(options.motion,this.strikes,this.guard,options.grab,options.taunt,options.defense,options.mat,options.handling,
       {standing:(w,m)=>this.groundStrikes.standing(w,m),running:(w,m)=>this.groundStrikes.running(w,m)},
-      options.stepOver,options.specialCatch,options.runningGrab,options.runningGrappleAllowed);
+      options.stepOver,options.specialCatch,options.runningGrab,options.runningGrappleAllowed,options.secondRope);
   }
 }

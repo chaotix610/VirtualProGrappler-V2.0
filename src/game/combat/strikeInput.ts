@@ -61,6 +61,8 @@ export class StrikeInput {
     private readonly specialCatch?:(w:Wrestler,match:Match)=>boolean,
     private readonly runningGrab?:(w:Wrestler,match:Match,held:boolean)=>boolean,
     private readonly runningGrappleAllowed: RunningGrappleAllowed = humanRunningGrappleOnly,
+    /** MISSING-1V1-PART1-SPEC M1-D9: true when a corner A started (or is staging) the second-rope dive 116. */
+    private readonly secondRope?:(w:Wrestler,match:Match)=>boolean,
   ) {
     motion.setActions({
       standing:(w,m)=>this.standing(w,m),
@@ -76,6 +78,8 @@ export class StrikeInput {
     // VPG design: PICKUP-AND-STEPOVER-SPEC PS-D2. Fresh R picks up eligible lying focus; otherwise R guards.
     if((w.pad.pressed&BUTTON.R) && this.handling?.pickUp?.(w,match))return true;
     if(w.pad.down&BUTTON.R){this.guard.start(w,match);return true;}
+    // VPG design: MISSING-1V1-PART1-SPEC M1-D9. Corner A at a lying opponent dives before any grab claims A.
+    if(this.secondRope?.(w,match))return true;
     if(w.pad.pressed&BUTTON.A && this.grab?.(w,match))return true;
     // VPG design: GROUND-STRIKES-SPEC GS-D1. B next to a lying focus starts 97 on the press, with no tap/hold wait.
     if((w.pad.down|w.pad.pressed)&BUTTON.B && this.ground?.standing(w,match))return true;

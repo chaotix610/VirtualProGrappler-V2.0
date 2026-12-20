@@ -1161,7 +1161,7 @@ export class Locomotion {
     }
     const positionalStun = this.positionalStuns.get(w);
     if (positionalStun?.fixture) this.constrainFixturePose(b, positionalStun.fixture);
-    if (this.transits.has(w) || positionalStun || [10, 52, 62, 63, 117, 121, 122, 123, 134, 135, 156, 157].includes(w.state)
+    if (this.transits.has(w) || positionalStun || [10, 52, 62, 63, 116, 117, 121, 122, 123, 134, 135, 156, 157].includes(w.state)
       || w.state === STATE.OVER_TOP_ROPE || w.state === STATE.WHIPPED_WALL_CRASH || w.engagement?.move?.crossRope
       || b.loc.bits === LOCATION.TURNBUCKLE) {
       b.loc.updateSides(b.position, b.pelvis);
