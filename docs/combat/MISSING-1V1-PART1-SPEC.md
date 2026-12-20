@@ -1,6 +1,6 @@
 # Missing 1v1 Moves, Part 1: Slots `217`, `218`, `225`, and `270` (`M1-D1..M1-D15`)
 
-**Status: awaiting approval (`M1-D1..M1-D15`, Phase A1, 2026-12-19, Orca Run `run_ffac29e809b9`).**
+**Status: integrated on `main` (`M1-D1..M1-D15`, commit `d08844f5`, merge `4e8bfe91`, 2026-12-19, Orca Run `run_ffac29e809b9`).**
 
 - **Evidence packet.** [missing-1v1-part1-packet.md](../animations/missing-1v1-part1-packet.md), with machine-readable measurements and `proposed_data` in [analysis.json](../animations/missing-1v1-part1-packet/analysis.json) and multi-angle skinned-mesh contact sheets in [screenshots/](../animations/missing-1v1-part1-packet/screenshots/).
 - **Base commit.** `main` `cb5da70c` (post-§56, 1,949/1,949 Vitest, 110 M10-08 replays at `4fe3acbc...`, 529 Singles certificates at `eeba7eba...` with 4,186 ground openers, 914 Singles / 537 Match Dev startup files).

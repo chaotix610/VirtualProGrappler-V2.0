@@ -2,16 +2,35 @@
 
 ## Start here: current state (2026-12-19)
 
-- **Branch.** 1v1 Combat Polish (`WP-D1..WP-D9` whip-throw & perch-grab polish +
-  `RGP-D1..RGP-D13` running-grapple promotions & CPU opt-in) is merged and
-  verified on `main` (merges `e2af454c` and `96bd2db7`, docs checkpoint
-  [§56](combat/IMPLEMENTATION-DECISIONS.md#56-1v1-combat-polish-integrated-whip-throw--perch-grab-polish-wp-d1wp-d9-and-running-grapple-promotions--cpu-opt-in-rgp-d1rgp-d13--2026-12-19)).
-- **Gate.** **1,949/1,949 Vitest in 90 files** (including 110 deterministic
+- **Branch.** All remaining playable 1v1 move types from `moves.xlsx`
+  (`M1-D1..M1-D15` slots `217, 218, 225, 270` + `MD-D1..MD-D11` rope/apron/
+  springboard dives `265–269, 272–275, 278`) are merged and verified on `main`
+  (merges `4e8bfe91` and `166e184a`, docs checkpoint
+  [§57](combat/IMPLEMENTATION-DECISIONS.md#57-remaining-1v1-move-types-closed-out-movesxlsx-audit-slots-217-218-225-265270-272275-278-m1-d1m1-d15--md-d1md-d11--2026-12-19)).
+- **Gate.** **2,029/2,029 Vitest in 92 files** (including 110 deterministic
   M10-08 replays at SHA-256 `4fe3acbc...` and 529 directed Singles certificates
   with 483 front / 529 rear running grapples & 4,186 ground openers at SHA-256
-  `eeba7eba...`), **24/24** production and **98/98** development combat
+  `eeba7eba...`), **24/24** production and **105/105** development combat
   Chromium/WebGL. Tracked `dist/` is untouched (see the Git note in
   [validation](#validation-and-session-notes)).
+- **Integrated on 2026-12-19 (decision log §57, Orca Run `run_ffac29e809b9`):**
+  - **Standing, Apron Kick & 2nd-Rope Moves (`M1-D1..M1-D15`, slots `217, 218, 225, 270`):**
+    wired human-only slot `217` recovering attack (`79 R+B → 37` latched to
+    per-file `12157` samples, `CS-D9` kneel-rise & `15729 → 49`), registered
+    state `31` apron attack to inside (`218`, inward `b.yaw`, guard-block without
+    counter, on-demand `+0`), closed slot `225` (`walking_style`) as
+    entrance-only, and registered state `116` 2nd-turnbuckle dive (`270`,
+    `66.0 cm` stand facing corner, per-file `DV-D7` aim offsets with
+    `minTravel = 0`, exit pelvis rebase, no auto-pin, `+0` startup preload);
+    added `31/32/116` to CPU `ATTACK_LEAVES`.
+  - **Rope, Apron & Springboard Dives (`MD-D1..MD-D11`, slots `265–269, 272–275, 278`):**
+    registered states `113, 114, 115, 118, 119, 120` (human-only, Strategy A
+    `+0` startup preload: `537` Match Dev / `914` Singles, `0` catalog edits)
+    across Models R/A/D, 1D apron running (`12.0 u/upd` for `272`), `267`
+    zero-damage diving taunt, empty-`268` no-op (`MD-D6(a)`), `12157` kneel-rise,
+    and dive-exit `rebasePelvis` applied to all 6 new states plus existing
+    state `117` (`271`, `MD-D7`), closing out every playable 1v1 combat move
+    type in `moves.xlsx`.
 - **Integrated on 2026-12-19 (decision log §56, Orca Run `run_f042453815a7`):**
   - **Whip-Throw & Perch-Grab Polish (`WP-D1..WP-D9`):** wrote `20` mesh-reviewed
     receiver rows (zero `raw`), promoted `+10` whip throws (`11 → 21` in
@@ -83,8 +102,8 @@
     purposeful `56/57` pick-ups, and `159` run hurdles (`158` step-over & `153`
     roll-away deferred), re-baselining M10-08 at 55/55 pair determinism and 0 gaps.
 - **Engine map.** [state-diagram.html](combat/state-diagram.html), rebuilt
-  with `docs/combat/state-diagram/run_all.sh` (**214 states, 102 implemented,
-  808 edges, 32 pairs**).
+  with `docs/combat/state-diagram/run_all.sh` (**214 states, 110 implemented,
+  846 edges, 32 pairs**).
 - **Interactive HFSM Editor (dev-only).** [HFSM-EDITOR.md](combat/HFSM-EDITOR.md):
   structured JSON HFSM model (`data/hfsm/wrestler-core.hfsm.json`), validator,
   deterministic runtime + `StateRegistry` bridge (`src/game/hfsm/`), dev Vite
@@ -95,21 +114,20 @@
   (`4 Neon` / `antigravity`) integrates one local commit per task, and the
   coordinator reviews, merges with `--no-ff`, rebuilds the state map, and
   verifies the merged gate.
-- **Next.** Core 1v1 Singles combat (**Item 3**) is functionally complete
-  (**102** implemented states, full human + CPU parity). Pick up
+- **Next.** Core 1v1 Singles combat (**Item 3**) and every playable 1v1 move
+  type in `moves.xlsx` are complete (**110** implemented states). Pick up
   [Next work, in order](#next-work-in-order):
   - **Item 2A — Multi-Man / Tag / Triple-Threat / Handicap Rules** (3–4 active
     wrestlers in Production Match & Match Director, 4P CPU targeting, tag states
     `148/149/168/169`, partner back-hold options `127/128` & `129/130`,
-    double-team `131–133`);
+    double-team `131–133` & the 5 remaining double-team move types);
   - **Item 2B — Championship / Survival Modes & Full Persistence S5** (quest
     progression, survival gauntlet, live unlockables like `arena:budokan`);
   - **Item 2C — Weapons / DQ / Cage (`208/209`, `194–206`) / Ladder (`170–189`)**;
   - Optional polish: **`ARENA-D7`** far-barricade / announce-table, **`STAGE-D8`**
     Royal Rumble aisle walls / walkway, **`RA-D13`** post-match loser roll, and
-    mesh-level review of gated `Rack Em Up` / `Super Back Drop` / 13
-    low-confidence whip throws (`58/59`, `60/61`, `102/103` remain deferred/closed
-    pending source evidence).
+    gated `Rack Em Up` / remaining 4 low-confidence whip throws (`3162, 3242, 3252, 3392`;
+    `58/59`, `60/61`, `102/103` remain deferred/closed pending source evidence).
 
 Reviewed **2026-10-26** against the source, catalogs and test suite. Combined
 Wave 4 + Wave 5 release integration status was updated **2026-12-09**. The
@@ -523,10 +541,10 @@ TypeScript integration. Use an assigned Blender-enabled model for the remaining
 animation evidence.
 
 1. **Keep the combined Wave 4 + Wave 5 gate green.** Maintain the current
-   counts in [validation](#validation-and-session-notes) (**1,949** Vitest
-   tests across 90 files including 110 full 3,600-update M10-08 replays and
+   counts in [validation](#validation-and-session-notes) (**2,029** Vitest
+   tests across 92 files including 110 full 3,600-update M10-08 replays and
    529 directed roster certificates with 483 front / 529 rear running grapples
-   and 4,186 ground openers, **24/24** production Chromium cases, and **98/98**
+   and 4,186 ground openers, **24/24** production Chromium cases, and **105/105**
    development combat Chromium cases). Preserve strict missing-placement
    checks, zero forbidden `src/game/combat/` imports, zero
    `grappleResources.ts` production callers, zero `legacy/aki_man_2x.glb`
@@ -599,12 +617,13 @@ animation evidence.
    `e46f3392`); and pad-only CPU AI opt-in `CPU-D1..CPU-D8` (Strategy A `+0`
    preload + floor `groundReversalFits` hardening + M10-08 re-baselining,
    `6060db76`, merged `fd60bb1f`).
-   Core 1v1 Singles combat is functionally complete (**102** states); continue
-   with **Item 2** (Multi-Man / Tag / Triple-Threat / Handicap, Championship /
-   Survival / full S5, Weapons / DQ / Cage / Ladder) or optional polish
-   (`ARENA-D7`, `STAGE-D8` Royal Rumble aisle walls / walkway, `RA-D13`, and
-   mesh review of gated `Rack Em Up` / `Super Back Drop` / 13 low-confidence
-   whip throws).
+   Core 1v1 Singles combat and every playable 1v1 move type in `moves.xlsx` are
+   complete (**110** states; see [§55](combat/IMPLEMENTATION-DECISIONS.md#55-remaining-catalog-ground-moves-gm-d1gm-d10-and-running-grapple-moves-rg-d1rg-d11-50-cm-rg-d4-bound-integrated--2026-12-19)–[§57](combat/IMPLEMENTATION-DECISIONS.md#57-remaining-1v1-move-types-closed-out-movesxlsx-audit-slots-217-218-225-265270-272275-278-m1-d1m1-d15--md-d1md-d11--2026-12-19));
+   continue with **Item 2** (Multi-Man / Tag / Triple-Threat / Handicap +
+   double-team move types, Championship / Survival / full S5, Weapons / DQ /
+   Cage / Ladder) or optional polish (`ARENA-D7`, `STAGE-D8` Royal Rumble aisle
+   walls / walkway, `RA-D13`, and gated `Rack Em Up` / 4 remaining
+   low-confidence whip throws).
 
 Do not re-ask settled decisions: front diagonals use Up/Down priority; finisher
 steal precedes **Run → L → C-Up → C-Right → A → B**; positioning gets six full
@@ -882,6 +901,12 @@ are complete and pushed on `chaotix610/continue-project-implementation`:
   [Stage 1C checkpoint](combat/IMPLEMENTATION-DECISIONS.md#38-wave-4-stage-1c-wrestler-persistence--2026-11-29)
 
 ## Validation and session notes
+
+**Remaining 1v1 Move Types (`moves.xlsx` audit: `M1-D1..M1-D15` slots `217, 218, 225, 270` + `MD-D1..MD-D11` rope/apron/springboard dives `265–269, 272–275, 278`) under Orca Run `run_ffac29e809b9`, on `main`, 2026-12-19.**
+- **Phase A audit & headless Blender 5.0.1 skinned-mesh packets:** Codex `gpt-6.2-sol` 14-slot contract audit (`b366b6b0`, merged `8e6c72b6`, [MISSING-1V1-MOVES-CONTRACT-AUDIT.md](combat/MISSING-1V1-MOVES-CONTRACT-AUDIT.md)); Gemini/`antigravity` part-1 packet & spec (`6e898b19`, merged `573caa0e`, [missing-1v1-part1-packet.md](animations/missing-1v1-part1-packet.md), [MISSING-1V1-PART1-SPEC.md](combat/MISSING-1V1-PART1-SPEC.md)) and dives packet & spec (`7fe246b8`, merged `10138319`, [missing-1v1-dives-packet.md](animations/missing-1v1-dives-packet.md), [MISSING-1V1-DIVES-SPEC.md](combat/MISSING-1V1-DIVES-SPEC.md)).
+- **Phase B1 — Standing, Apron Kick & 2nd-Rope Moves (`M1-D1..M1-D15`):** Claude `Opus 5.5` commit `d08844f5` (merged `4e8bfe91`). Worker + coordinator gate: typecheck `0` errors, **1,997/1,997 Vitest in 91 files** (`529` Singles certificates `eeba7eba...` and `110` M10-08 replays `4fe3acbc...` byte-identical; `+0` startup preload: `537` Match Dev / `914` Singles), real state-`116` re-probe verified (`16813–16817`), static audit & temp Vite build clean (`293` JS chunks, `0` dev-tool chunks, `dist/` untouched), **101/101** dev combat Chromium (`0` retries).
+- **Phase B2 — Rope, Apron & Springboard Dives (`MD-D1..MD-D11`):** Codex `gpt-6.2-sol` commit `6fafb3fb` (merged `166e184a`). Worker + coordinator gate: typecheck `0` errors, **2,029/2,029 Vitest in 92 files** (`529` Singles certificates `483` front / `529` rear / `4,186` ground openers SHA-256 `eeba7eba18a275d1956034ce39304e1aa6dae734512725a53c638c80562e242c` and `110` M10-08 replays **55/55 pair deterministic**, `396,000` updates, SHA-256 `4fe3acbc9d77e917bf0c30641e3d648a1e9684ae28ce3b9ab2b1b1a148058eb9` byte-identical; `+0` startup preload: `537` Match Dev / `914` Singles), static audit & temp Vite build clean (`293` JS chunks, `0` dev-tool chunks, `dist/` untouched), **105/105** dev combat Chromium & **24/24** production Chromium (`0` retries). Coordinator verified `typecheck` (0 errors) + `311/311` focused Vitest on merged `main`.
+- **State map:** rebuilt (`docs/combat/state-diagram/run_all.sh`): **214 states (110 implemented), 846 edges, 32 pairs**.
 
 **1v1 Combat Polish (`WP-D1..WP-D9` whip-throw & perch-grab polish + `RGP-D1..RGP-D13` running-grapple promotions & CPU opt-in) under Orca Run `run_f042453815a7`, on `main`, 2026-12-19.**
 - **Phase A audit & headless Blender 5.0.1 skinned-mesh packets:** Codex `gpt-6.2-sol` contract audit & CPU feasibility probe (`9bee0a9d`, merged `92cb8301`, [V1-POLISH-CPU-RG-AUDIT.md](combat/V1-POLISH-CPU-RG-AUDIT.md)); Claude `Opus 5.5` running-grapple promotion packet & spec (`d2625407`, merged `f1baa496`, [running-grapple-promotion-packet.md](animations/running-grapple-promotion-packet.md), [RUNNING-GRAPPLE-PROMOTION-SPEC.md](combat/RUNNING-GRAPPLE-PROMOTION-SPEC.md)); Claude `Opus 5.5` whip-throw & perch-grab polish packet & spec (`3187c0e0`, merged `305d76ef`, [whip-perch-polish-packet.md](animations/whip-perch-polish-packet.md), [WHIP-PERCH-POLISH-SPEC.md](combat/WHIP-PERCH-POLISH-SPEC.md)).
