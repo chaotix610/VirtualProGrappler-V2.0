@@ -12,7 +12,7 @@ import type { AttackCatalog, AttackMove } from "./attackSelection";
 import type { CarryPlan } from "./carries";
 import { bothOnFloor, grabContacts } from "./frontLockup";
 import type { Engagement } from "./Engagement";
-import { distance, heading, rotate } from "./geometry";
+import { heading, rotate } from "./geometry";
 import type { Vec2 } from "./geometry";
 import { grabTiming, inGrabWindow, lockupPickDuration } from "./grappleRules";
 import type { LockupMoveChoice, LockupPick } from "./grappleRules";
@@ -20,12 +20,13 @@ export type { LockupPick } from "./grappleRules";
 import { BUTTON, DPAD } from "./input/buttons";
 import { LOCATION } from "./location";
 import type { Match } from "./Match";
+import { isDownedMatContact } from "./matSelectors";
 import type { PairedMoves } from "./pairedMoves";
 import { dazedButton } from "./reversalRules";
 import type { StateRegistry } from "./stateRegistry";
 import { standingPairEntry, sweptGrabContact } from "./standingCounters";
 import type { PerchApproach, StandingCounters, StandingCounterTarget, WhipCatchAttempt } from "./standingCounters";
-import { humanRunningGrappleOnly, isRunningGrappleTarget, runningGrappleRecoveryFiles, runningGrappleSelection, runningGrappleSlot } from "./runningGrapples";
+import { humanRunningGrappleOnly, isRunningGrappleTarget, runningGrappleContact, runningGrappleRecoveryFiles, runningGrappleSelection, runningGrappleSlot } from "./runningGrapples";
 import type { RunningGrappleAttempt, RunningGrappleOptions } from "./runningGrapples";
 import { inHitWindow } from "./strikeGeometry";
 import { inTransition } from "./transitions";
@@ -222,9 +223,16 @@ export class Grapples {
     else this.runningRequests = new WeakMap();
   }
 
+  runningContactTarget(w: Wrestler): Wrestler | null {
+    const request = this.runningRequests.get(w);
+    return request?.revision === w.stateRevision && request.attempt.atContact && request.status !== "missing"
+      ? request.attempt.target : null;
+  }
+
   requestRunning(w: Wrestler, match: Match, held: boolean): boolean {
     const { running, catalog } = this.options, body = w.body;
-    if (!running || !w.moveset || w.state !== STATE.RUNNING || w.engagement || !body?.animation) return false;
+    if (!running || !w.moveset || w.state !== STATE.RUNNING || w.engagement || !body?.animation ||
+      body.run.bits & 0x20 || w.hasWeapon) return false;
     const allowed = running.allowed ?? humanRunningGrappleOnly;
     const staged = this.runningRequests.get(w);
     if (staged?.revision === w.stateRevision) {
@@ -237,18 +245,26 @@ export class Grapples {
       this.runningRequests.delete(w);
       const { attempt } = staged;
       if (staged.status === "missing" || !isRunningGrappleTarget(w, attempt.target)) return false;
+      if (attempt.atContact && !runningGrappleContact(w, attempt.target, running.runStep(w), running.geometry)) return false;
+      const contactPelvis = attempt.atContact ? body.pelvis : null;
       const player = this.player({ file: attempt.timing.file, loop: false, rootMotion: true });
+      // Enter the authored contact portion when the run already supplied the approach travel.
+      if (attempt.atContact) player.elapsed = attempt.timing.windowBegin - 1;
       match.setState(w, STATE.GRAPPLE_ATTEMPT);
       this.grabs.get(w)!.running = attempt;
       w.runningGrappleAttempt = true;
       body.animation = player;
-      w.frame = 0;
+      w.frame = player.frame;
+      if (contactPelvis) body.rebasePelvis(contactPelvis);
       running.clearRun(w);
       match.setState(w, STATE.GRAPPLE_ATTEMPT, 3);
       return true;
     }
     const target = body.focus;
-    if (!held || !target || !isRunningGrappleTarget(w, target)) return false;
+    const fresh = w.control.kind === "human" && match.tick > body.run.startedAt && Boolean(w.pad.pressed & BUTTON.A);
+    if ((!held && !fresh) || !target || !isRunningGrappleTarget(w, target)) return false;
+    const atContact = fresh && runningGrappleContact(w, target, running.runStep(w), running.geometry);
+    if (!held && !atContact) return false;
     const slot = runningGrappleSlot(w, target);
     if (!allowed(w, slot)) return false;
     const selection = runningGrappleSelection(w.moveset, slot, catalog);
@@ -256,7 +272,7 @@ export class Grapples {
     const timing = running.timings.get(selection.start.master.actorFile);
     const actorTiming = running.timings.get(selection.move.master.actorFile);
     if (!timing || !actorTiming) return false;
-    const attempt = { ...selection, target, timing, previous: null, contacted: false };
+    const attempt = { ...selection, target, timing, atContact, previous: null, contacted: false };
     const request: RunningGrappleRequest = { revision: w.stateRevision, attempt, status: "loading" };
     this.runningRequests.set(w, request);
     running.stage(w, selection, match.tick, ready => { request.status = ready ? "ready" : "missing"; });
@@ -284,7 +300,7 @@ export class Grapples {
   request(w: Wrestler, match: Match): boolean {
     if(w.state!==1 || w.engagement)return false;
     const target=w.body?.focus;
-    if(target?.state===STATE.LYING && !target.engagement && target.body?.available && w.body && Boolean(w.body.loc.bits&target.body.loc.bits) && distance(w.body.pelvis,target.body.pelvis)<100) {
+    if(target && isDownedMatContact(w,target)) {
       if(this.options.groundGrapple)return this.options.groundGrapple(w,target,match);
       this.missing(w,"ground grapple",match);return true; // Milestone 8 owns 70/71.
     }
@@ -418,6 +434,8 @@ export class Grapples {
   }
 
   private advanceRunning(w: Wrestler, attempt: RunningGrappleAttempt, match: Match): void {
+    if (attempt.atContact && w.frame === attempt.timing.windowBegin - 1 &&
+      this.connectRunning(w, attempt, match, true)) return;
     this.advance(w);
     const { windowBegin, windowEnd, length } = attempt.timing;
     const inWindow = inHitWindow(w.frame, windowBegin, windowEnd, length);
@@ -426,19 +444,24 @@ export class Grapples {
     if (w.body!.animation!.done) this.miss(w, match);
   }
 
-  private connectRunning(actor: Wrestler, attempt: RunningGrappleAttempt, match: Match): boolean {
-    const { target, move, start } = attempt, { geometry, timings, reviewedPlacement, endingReady, clearRun } = this.options.running!;
+  private connectRunning(actor: Wrestler, attempt: RunningGrappleAttempt, match: Match, atContact = false): boolean {
+    const { target, move, start } = attempt;
+    const { geometry, timings, reviewedPlacement, endingReady, clearRun, runStep } = this.options.running!;
     if (!isRunningGrappleTarget(actor, target)) {
       attempt.previous = null;
       return false;
     }
     const body = actor.body!;
-    const current = { actor: body.joints, runner: target.body!.joints };
-    const previous = attempt.previous;
-    attempt.previous = current;
-    const contact = grabContacts(actor, [target], geometry)?.[0];
-    // The sweep sees the target moving opposite the attempt heading in the actor's frame.
-    if (!contact && !(previous && sweptGrabContact(previous, current, body.yaw, heading(body.yaw + 180)))) return false;
+    if (atContact) {
+      if (!runningGrappleContact(actor, target, runStep(actor), geometry)) return false;
+    } else {
+      const current = { actor: body.joints, runner: target.body!.joints };
+      const previous = attempt.previous;
+      attempt.previous = current;
+      const contact = grabContacts(actor, [target], geometry)?.[0];
+      // The sweep sees the target moving opposite the attempt heading in the actor's frame.
+      if (!contact && !(previous && sweptGrabContact(previous, current, body.yaw, heading(body.yaw + 180)))) return false;
+    }
     attempt.contacted = true;
 
     // UNVERIFIED: RUNNING-GRAPPLE-SPEC RG-D8

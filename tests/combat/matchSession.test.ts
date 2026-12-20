@@ -1,18 +1,25 @@
-import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { combatCatalog } from "@/data/combat/catalog";
+import { loadMatchResources } from "@/data/combat/matchResources";
+import { ringGeometry } from "@/data/combat/movement";
+import { resolveSinglesWrestler } from "@/data/combat/singlesRoster";
 import { applyPlayerMappings, defaultPlayerMappings, exportPlayerMappings } from "@/data/controls";
 import { InputRouter } from "@/game/InputRouter";
 import { availableAttack } from "@/game/combat/attackSelection";
 import { UPDATE_MS } from "@/game/combat/fixedTick";
+import { angleDifference, bearing, distance, unit, type Vec2 } from "@/game/combat/geometry";
 import { BUTTON } from "@/game/combat/input/buttons";
+import { LOCATION } from "@/game/combat/location";
+import { endPosture } from "@/game/combat/reactionRules";
 import { STATE } from "@/game/combat/types";
-import type { SinglesMatchRun } from "@/ui/combat/matchBootstrap";
+import type { Wrestler } from "@/game/combat/Wrestler";
+import { prepareMatch, type SinglesMatchRun } from "@/ui/combat/matchBootstrap";
 import {
   MatchSelectionChangedError, MatchSession, randomMatchSeed, type MatchResultCommitEvent,
   type MatchSessionAssets, type MatchSessionDiagnostic, type MatchSessionOptions, type MatchSessionPresentation,
   type SinglesWriterLayout,
 } from "@/ui/combat/matchSession";
-import { createController, loadFixture } from "./matchDevHarness";
+import { bytes, createController, loadFixture } from "./matchDevHarness";
 
 let resources: Awaited<ReturnType<typeof loadFixture>>;
 const releases: Array<() => void> = [];
@@ -35,7 +42,7 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-function setup(options: Partial<MatchSessionOptions> = {}) {
+function setup(options: Partial<MatchSessionOptions> = {}, combat?: Pick<MatchSessionAssets, "prepared" | "participants">) {
   const window = new EventTarget();
   const pads: (ReturnType<typeof createController> | null)[] = [];
   let poll: FrameRequestCallback | undefined;
@@ -54,8 +61,8 @@ function setup(options: Partial<MatchSessionOptions> = {}) {
   const setCamera = vi.fn();
   const disposeScene = vi.fn();
   const assets: MatchSessionAssets = {
-    prepared: resources.prepared,
-    participants: [resources.fixture.participants[0], resources.fixture.participants[1]],
+    prepared: combat?.prepared ?? resources.prepared,
+    participants: combat?.participants ?? [resources.fixture.participants[0], resources.fixture.participants[1]],
     arenaKey: "raw", originSaveId: "save-1", presentation: { render, dispose: disposeScene, setCamera },
   };
   const load = vi.fn(async (_signal: AbortSignal) => assets);
@@ -91,6 +98,338 @@ function setup(options: Partial<MatchSessionOptions> = {}) {
     },
   };
 }
+
+describe("Production Singles combat inputs with bundled wrestler resources", () => {
+  const participants = [resolveSinglesWrestler("steve-austin", 0), resolveSinglesWrestler("chris-benoit", 1)] as const;
+  let prepared: MatchSessionAssets["prepared"];
+  beforeAll(async () => {
+    prepared = await prepareMatch(participants, (movesets, modelPaths) => loadMatchResources({ movesets, modelPaths, bytes }));
+  }, 30_000);
+
+  async function launch() {
+    const h = setup({ writers: HUMAN_IDLE }, { participants, prepared });
+    await h.launch();
+    h.updates(1); // Bell rearm before the first input.
+    expect(h.session.snapshot().screen).toBe("running");
+    return h;
+  }
+
+  async function advanceUntil(h: Awaited<ReturnType<typeof launch>>, predicate: () => boolean, limit: number) {
+    const states = new Set<string>();
+    for (let update = 0; update < limit && !predicate(); update++) {
+      if (h.session.snapshot().loadingMove) {
+        await vi.waitFor(() => expect(h.run.runtime.loadingMove).toBe(false));
+        h.frame();
+      }
+      h.updates(1);
+      expect(h.session.snapshot().screen).toBe("running");
+      states.add(h.run.match.wrestlers.map(w => `${w.state}/${file(w)}`).join(", "));
+    }
+    expect(predicate(), `state and clip history: ${[...states].join(" → ")}`).toBe(true);
+  }
+
+  function place(w: Wrestler, position: Vec2, yaw: number) {
+    const body = w.body!;
+    Object.assign(body.position, position);
+    body.yaw = yaw;
+    body.commitPose(true);
+  }
+
+  const file = (w: Wrestler) => w.body!.animation!.clip.file;
+
+  it.each(["held", "tapped"])("lands an off-center Irish whip on a %s diagonal and accepts a corner move", async direction => {
+    const h = await launch();
+    const { match, runtime } = h.run;
+    const [actor, target] = match.wrestlers;
+    place(actor, { x: 125, z: -135 }, 0);
+    place(target, { x: 125, z: -61 }, 180);
+    const cornerIndex = 3; // Up + Right in the match camera is world -X, +Z.
+    const corner = ringGeometry.corners[cornerIndex];
+    h.key("KeyK");
+    await advanceUntil(h, () => actor.engagement !== null && runtime.grapples.lockupPhase(actor.engagement)?.phase === "picking", 30);
+    expect(actor.engagement!.hold.turnbuckle).toBe(false);
+
+    if (direction === "tapped") {
+      h.key("KeyW");
+      h.key("KeyD");
+      h.key("Period");
+      h.updates(1);
+    } else {
+      h.rawButton("KeyW", true);
+      h.rawButton("KeyD", true);
+      h.key("Period");
+      h.updates(1);
+      h.rawButton("KeyW", false);
+      h.rawButton("KeyD", false);
+    }
+    expect([actor.state, target.state, file(target)]).toEqual([11, 12, 11982]);
+    await advanceUntil(h, () => target.state === STATE.RUNNING, 55);
+    expect(target.body!.run.corner).toBe(cornerIndex);
+    expect(target.body!.run.bits & 0x20).toBe(0x20);
+    await advanceUntil(h, () => target.state === STATE.CORNER_STUCK && file(target) === 12052, 95);
+    expect(target.body!.animation!.loop).toBe(false);
+    await advanceUntil(h, () => file(target) === 12056, 35);
+    expect(target.state).toBe(STATE.CORNER_STUCK);
+    expect([file(target), target.lastEndCode, target.body!.loc.bits]).toEqual([12056, 7, LOCATION.RING]);
+    expect(target.body!.animation!.loop).toBe(true);
+    expect(distance(target.body!.position, corner)).toBeCloseTo(56.6);
+    const outward = unit(corner);
+    expect(angleDifference(target.body!.yaw, bearing(outward) + 180)).toBeCloseTo(0);
+
+    place(actor, { x: target.body!.pelvis.x - outward.x * 72, z: target.body!.pelvis.z - outward.z * 72 }, bearing(outward));
+    h.key("KeyK");
+    await advanceUntil(h, () => actor.engagement !== null && runtime.grapples.lockupPhase(actor.engagement)?.phase === "picking", 30);
+    expect(actor.engagement).toMatchObject({ kind: "lockup", corner: cornerIndex, hold: { turnbuckle: true, back: false } });
+    expect([file(actor), file(target)]).toEqual([11913, 11914]);
+    h.key("KeyK");
+    await advanceUntil(h, () => actor.state === STATE.MOVE_ACTOR && target.state === STATE.MOVE_RECEIVER, 30);
+    expect(runtime.activeMove(actor)?.slot).toBe(108);
+  });
+
+  it.each([
+    { approach: "front", targetYaw: 180, slot: 104, tap: true },
+    { approach: "rear", targetYaw: 0, slot: 105, tap: false },
+  ])("connects a fresh running A from the $approach after staging the assigned three clips", async ({ targetYaw, slot, tap }) => {
+    const h = await launch();
+    const { match, runtime } = h.run;
+    const [actor, target] = match.wrestlers;
+    place(actor, { x: 0, z: -82 }, 0);
+    place(target, { x: 0, z: 0 }, targetYaw);
+    const start = availableAttack(actor.moveset!, slot, combatCatalog)!;
+    const move = combatCatalog.masters.get(start.master.id + 2)!;
+    const files = [start.master.actorFile, move.actorFile, move.receiverFile];
+    for (const file of files) expect(() => prepared.clips.get(file)).toThrow(/not loaded/);
+    const stage = vi.spyOn(prepared.clips, "load");
+    h.key("Period");
+    h.updates(1);
+    expect(actor.state).toBe(STATE.RUNNING);
+    expect(actor.body!.position.z).toBeGreaterThan(-82);
+    expect(distance(actor.body!.pelvis, target.body!.pelvis)).toBeLessThan(78);
+    expect(target.state).toBe(STATE.STANDING);
+
+    h.rawButton("KeyK", true);
+    if (tap) h.rawButton("KeyK", false);
+    h.updates(1);
+    if (!tap) h.rawButton("KeyK", false);
+    expect(actor.pad.pressed & BUTTON.A).toBe(BUTTON.A);
+    expect(actor.pad.down & BUTTON.A).toBe(tap ? 0 : BUTTON.A);
+    expect(h.session.snapshot().loadingMove).toBe(true);
+    expect(actor.engagement).toBeNull();
+    const approachPoint = { ...actor.body!.pelvis };
+    const receiverPoint = { ...target.body!.pelvis };
+    await advanceUntil(h, () => actor.state === STATE.GRAPPLE_ATTEMPT, 6);
+    expect(stage.mock.calls.flatMap(([group]) => group)).toEqual(files);
+    expect([actor.pad.down & BUTTON.A, file(actor)]).toEqual([0, start.master.actorFile]);
+    expect(distance(approachPoint, actor.body!.pelvis)).toBeLessThan(20);
+    await advanceUntil(h, () => actor.state === STATE.MOVE_ACTOR && target.state === STATE.MOVE_RECEIVER, 12);
+    expect(actor.engagement).toBe(target.engagement);
+    expect(actor.engagement?.kind).toBe("running");
+    expect([file(actor), file(target)]).toEqual([move.actorFile, move.receiverFile]);
+    expect(distance(receiverPoint, target.body!.pelvis)).toBeLessThanOrEqual(50);
+    const before = runtime.condition.snapshot(target).health;
+    await advanceUntil(h, () => target.state === STATE.LYING, 150);
+    expect(runtime.condition.snapshot(target).health).toBeLessThan(before);
+    expect(runtime.pairedEffects).toBe(1);
+    expect(match.engagements).toHaveLength(0);
+  });
+
+  it("keeps the existing running strike priority when A and B are tapped together", async () => {
+    const h = await launch();
+    const [actor, target] = h.run.match.wrestlers;
+    place(actor, { x: 0, z: -87 }, 0);
+    place(target, { x: 0, z: 0 }, 180);
+    const stage = vi.spyOn(prepared.clips, "load");
+    h.key("Period");
+    h.updates(1);
+    expect(actor.state).toBe(STATE.RUNNING);
+    h.key("KeyK");
+    h.key("KeyL");
+    h.updates(1);
+    expect(actor.pad.pressed & (BUTTON.A | BUTTON.B)).toBe(BUTTON.A | BUTTON.B);
+    expect(actor.state).toBe(STATE.RUNNING_STRIKE);
+    expect(stage).not.toHaveBeenCalled();
+  });
+
+  it("ignores a fresh running A while moving away from the nearby standing target", async () => {
+    const h = await launch();
+    const [actor, target] = h.run.match.wrestlers;
+    place(actor, { x: 0, z: -54 }, 0);
+    place(target, { x: 0, z: 0 }, 180);
+    h.rawButton("KeyS", true);
+    h.key("Period");
+    h.updates(1);
+    h.rawButton("KeyS", false);
+    expect(actor.state).toBe(STATE.RUNNING);
+    expect(distance(actor.body!.pelvis, target.body!.pelvis)).toBeLessThan(78);
+    const stage = vi.spyOn(prepared.clips, "load");
+    const before = actor.body!.position.z;
+    h.key("KeyK");
+    h.updates(1);
+    expect(actor.pad.pressed & BUTTON.A).toBe(BUTTON.A);
+    expect(actor.state).toBe(STATE.RUNNING);
+    expect(actor.body!.position.z).toBeLessThan(before);
+    expect(stage).not.toHaveBeenCalled();
+    expect(h.run.match.engagements).toHaveLength(0);
+  });
+
+  it.each(["pause", "blur"])("discards a staged running grapple across a genuine %s", async interruption => {
+    const h = await launch();
+    const [actor, target] = h.run.match.wrestlers;
+    place(actor, { x: 0, z: -82 }, 0);
+    place(target, { x: 0, z: 0 }, 180);
+    const gate = deferred<void>();
+    const load = prepared.clips.load;
+    const stage = vi.spyOn(prepared.clips, "load").mockImplementation(async files => {
+      await gate.promise;
+      return load(files);
+    });
+    h.key("Period");
+    h.updates(1);
+    h.key("KeyK");
+    h.updates(1);
+    expect(h.session.snapshot().loadingMove).toBe(true);
+    if (interruption === "pause") {
+      h.key("Enter");
+      expect(h.session.snapshot().screen).toBe("paused");
+    } else {
+      h.session.setForeground(false);
+    }
+    gate.resolve();
+    await vi.waitFor(() => expect(h.run.runtime.loadingMove).toBe(false));
+    if (interruption === "pause") h.key("Enter");
+    else h.session.setForeground(true);
+    h.frame();
+    for (let update = 0; update < 6; update++) {
+      h.updates(1);
+      expect(actor.runningGrappleAttempt).toBe(false);
+      expect(actor.engagement).toBeNull();
+    }
+    expect(stage).toHaveBeenCalledTimes(3);
+    expect(h.session.snapshot()).toMatchObject({ screen: "running", loadingMove: false });
+  });
+
+  const postures = [
+    { name: "face-up", code: 46, setupFile: 12520, z: -70, atHead: true, slot: 236, rollCode: 47, rollFile: 12521 },
+    { name: "face-down", code: 47, setupFile: 12521, z: -70, atHead: false, slot: 242, rollCode: 46, rollFile: 12520 },
+    { name: "sitting-up", code: 44, setupFile: 12202, z: -70, atHead: true, slot: 244, rollCode: 47, rollFile: 12521 },
+    { name: "all-fours", code: 45, setupFile: 12227, z: 70, atHead: true, slot: 246, rollCode: 46, rollFile: 12520 },
+  ];
+
+  function downed(h: Awaited<ReturnType<typeof launch>>, code: number, z: number) {
+    const { match, runtime } = h.run;
+    const [actor, target] = match.wrestlers;
+    place(actor, { x: 0, z }, z < 0 ? 0 : 180);
+    place(target, { x: 0, z: 0 }, 0);
+    target.setEndPosture(code);
+    match.setState(target, STATE.LYING);
+    runtime.timers.extendGetUp(target, 200);
+    expect(distance(actor.body!.pelvis, target.body!.pelvis)).toBeLessThan(100);
+    return { actor, target };
+  }
+
+  it.each(postures)("plays the $name ground slot after a single standing A tap", async ({ code, setupFile, z, atHead, slot }) => {
+    const h = await launch();
+    const { actor, target } = downed(h, code, z);
+    const { runtime } = h.run;
+    expect(file(target)).toBe(setupFile);
+    h.key("KeyK");
+    h.updates(1);
+    expect([actor.state, target.state, file(actor), file(target)]).toEqual([70, 71, 12168, setupFile]);
+    expect(runtime.mat.groundSnapshot(actor)).toMatchObject({ atHead, posture: endPosture(code) });
+    const move = availableAttack(actor.moveset!, slot, combatCatalog)!;
+    await advanceUntil(h, () => actor.state === STATE.MOVE_ACTOR && target.state === STATE.MOVE_RECEIVER, 35);
+    expect(runtime.activeMove(actor)?.slot).toBe(slot);
+    expect([file(actor), file(target)]).toEqual([move.master.actorFile, move.master.receiverFile]);
+  });
+
+  it.each([
+    { input: "A", key: "KeyK", states: [70, 71] },
+    { input: "C-Left", key: "Comma", states: [54, 55] },
+  ])("accepts standing $input at the downed target's head outside pelvis range", async ({ key, states }) => {
+    const h = await launch();
+    const { actor, target } = downed(h, 20, -70);
+    expect(file(target)).toBe(12877);
+    const head = target.body!.joints[4], pelvis = target.body!.pelvis;
+    const outward = unit({ x: head.x - pelvis.x, z: head.z - pelvis.z });
+    place(actor, { x: head.x + outward.x * 50, z: head.z + outward.z * 50 }, bearing(outward) + 180);
+    expect(distance(actor.body!.pelvis, pelvis)).toBeGreaterThan(100);
+    expect(distance(actor.body!.pelvis, head)).toBeLessThan(66);
+    h.key(key);
+    h.updates(1);
+    expect([actor.state, target.state]).toEqual(states);
+    if (key === "KeyK") {
+      expect(file(target)).toBe(12877);
+      expect(h.run.runtime.mat.groundSnapshot(actor)?.atHead).toBe(true);
+    } else {
+      expect(distance(pelvis, target.body!.pelvis)).toBeLessThan(20);
+    }
+  });
+
+  it.each(["KeyK", "Comma"])("protects the getting-up target from a fresh %s tap", async key => {
+    const h = await launch();
+    const { target } = downed(h, 46, -70);
+    h.run.match.setState(target, STATE.GETTING_UP);
+    expect(target.posture.lying).toBe(true);
+    h.key(key);
+    h.updates(16);
+    expect(target.state).toBe(STATE.GETTING_UP);
+    expect(h.run.match.engagements).toHaveLength(0);
+    expect(h.session.snapshot().screen).toBe("running");
+  });
+
+  it.each(postures)("rolls $name into the opposite flat lying pose on a standing C-Left tap", async ({ code, z, rollCode, rollFile }) => {
+    const h = await launch();
+    const { actor, target } = downed(h, code, z);
+    const startingPelvis = { ...target.body!.pelvis };
+    h.key("Comma");
+    h.updates(1);
+    expect([actor.state, target.state]).toEqual([STATE.ROLLOVER_ACTOR, STATE.ROLLOVER_RECEIVER]);
+    expect(actor.engagement).toBe(target.engagement);
+    expect(distance(startingPelvis, target.body!.pelvis)).toBeLessThan(20);
+    if (code === 44 || code === 45) {
+      const bridge = code === 44 ? 12204 : 12229;
+      expect(file(target)).toBe(bridge);
+      await advanceUntil(h, () => file(target) !== bridge, target.body!.animation!.clip.length + 5);
+      expect([actor.state, target.state]).toEqual([STATE.ROLLOVER_ACTOR, STATE.ROLLOVER_RECEIVER]);
+      expect(actor.engagement).toBe(target.engagement);
+    }
+    const rollout = target.body!.animation!.clip;
+    expect(endPosture(rollout.endCode)).toEqual(endPosture(rollCode));
+    let lastPairedPelvis = { ...target.body!.pelvis };
+    await advanceUntil(h, () => {
+      if (target.state === STATE.LYING) return true;
+      lastPairedPelvis = { ...target.body!.pelvis };
+      return false;
+    }, rollout.length + 5);
+    expect(h.run.match.engagements).toHaveLength(0);
+    expect(distance(lastPairedPelvis, target.body!.pelvis)).toBeLessThan(20);
+    expect(target.lastEndCode).toBe(rollCode);
+    expect(target.posture).toEqual(endPosture(rollCode));
+    expect(file(target)).toBe(rollFile);
+    expect(target.body!.animation!.loop).toBe(true);
+  });
+
+  it("holds C-Left inside a ground engagement to drag, then plays the paired let-go", async () => {
+    const h = await launch();
+    const { actor, target } = downed(h, 46, -70);
+    const origin = { ...target.body!.pelvis };
+    h.key("KeyK");
+    h.updates(1);
+    const ground = actor.engagement;
+    expect(ground?.kind).toBe("ground");
+    h.rawButton("Comma", true);
+    await advanceUntil(h, () => file(actor) === 12328, 100);
+    expect([actor.state, target.state, file(target)]).toEqual([70, 71, 12329]);
+    expect(actor.engagement).toBe(ground);
+    h.rawButton("Comma", false);
+    await advanceUntil(h, () => file(actor) === 12330, 100);
+    expect(file(target)).toBe(12331);
+    expect(distance(origin, target.body!.pelvis)).toBeGreaterThan(10);
+    await advanceUntil(h, () => file(actor) === 12168, 100);
+    expect([actor.state, target.state, file(target)]).toEqual([70, 71, 12520]);
+    expect(target.posture).toEqual(endPosture(46));
+  });
+});
 
 function ringOut(run: SinglesMatchRun, slot: 0 | 1) {
   const body = run.match.wrestlers[slot].body!;

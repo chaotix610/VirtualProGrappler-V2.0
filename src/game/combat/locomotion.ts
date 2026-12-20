@@ -13,6 +13,7 @@ import { bodyPush, floorWallPush, solvePairBoundary, wallPush, wallSphere } from
 import type { PairBoundaryMode } from "./Engagement";
 import { angleDifference, bearing, cornerApproach, distance, heading, length, rotate, sideOf, turnToward, unit } from "./geometry";
 import type { RingGeometry, SolidCollision, Vec2, Wall } from "./geometry";
+import { grabTiming } from "./grappleRules";
 import { BUTTON, DPAD } from "./input/buttons";
 import { HOLD_UPDATES } from "./input/inputWords";
 import { LOCATION } from "./location";
@@ -53,7 +54,7 @@ export interface LocomotionOptions {
   readonly injury?: (wrestler: Wrestler) => { readonly limb: number | null; readonly stamina: number };
   /** Condition/timer integration, before state-1 input can start another action. */
   readonly standingUpdate?: (wrestler: Wrestler, match: Match) => void;
-  readonly startPositionalStun?: (wrestler: Wrestler) => void;
+  readonly startPositionalStun?: (wrestler: Wrestler, minimumUpdates?: number) => void;
   readonly startWallCrashStun?: (wrestler: Wrestler) => void;
   readonly healthRatio?: (wrestler: Wrestler) => number;
   readonly positionalStunRemaining?: (wrestler: Wrestler) => number;
@@ -86,6 +87,7 @@ export interface PositionalActions {
 
 interface WhippedRun {
   readonly whipper: Wrestler;
+  readonly directCorner: boolean;
   cornerChecked: boolean;
   ropeChecked: boolean;
 }
@@ -100,6 +102,7 @@ interface Transit {
 interface PositionalStun {
   readonly alternate: boolean;
   readonly fixture?: FixtureContact;
+  readonly cornerImpact?: Vec2;
   hit?: () => boolean;
   stagger: boolean;
 }
@@ -436,10 +439,14 @@ export class Locomotion {
 
   selectFocus(w: Wrestler, match: Match, cycle: boolean): void { this.focus(w, match, cycle); }
 
-  prepareWhippedRun(w: Wrestler, whipper: Wrestler, match: Match, corner: number | null, strongWhip = false): void {
+  prepareWhippedRun(w: Wrestler, whipper: Wrestler, match: Match, corner: number | null, strongWhip = false,
+    directCorner = false): void {
     const b = this.body(w);
-    // The release hands off at the cycle origin with its existing heading.
-    b.run.direction = heading(b.yaw);
+    const destination = directCorner && corner !== null ? this.geometry.corners[corner] : null;
+    const from = b.pelvis;
+    b.run.direction = destination
+      ? unit({ x: destination.x - from.x, z: destination.z - from.z })
+      : heading(b.yaw);
     b.run.corner = corner;
     b.run.bits = 0x20 | (corner === null ? 4 : 2 | 8);
     b.run.ropes = 0;
@@ -447,7 +454,7 @@ export class Locomotion {
     b.run.whipAMark = false;
     b.run.reboundsLeft = -1;
     b.run.startedAt = match.tick;
-    this.whips.set(w, { whipper, cornerChecked: false, ropeChecked: false });
+    this.whips.set(w, { whipper, directCorner, cornerChecked: false, ropeChecked: false });
   }
 
   // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D2.
@@ -460,6 +467,11 @@ export class Locomotion {
   }
 
   prepareWhipFollowThrough(w: Wrestler): void { this.finishingWhip.add(w); }
+
+  runStep(w: Wrestler): number {
+    const b = this.body(w);
+    return this.data.run[speedLevel(b.speed, b.leg, b.special)];
+  }
 
   /** Enter state 48 through the kneel-to-stand clip 12157. */
   prepareKneelRise(w: Wrestler): void { this.kneelRises.add(w); }
@@ -814,13 +826,17 @@ export class Locomotion {
   private enterPositionalStun(w: Wrestler): void {
     const b = this.body(w), lean = w.state === STATE.ROPE_LEAN;
     const fixture = this.positionalStuns.get(w)?.fixture;
-    const arrivedCorner = !lean && w.prevState === STATE.WHIP_CORNER_TURN && b.run.corner !== null
-      && (b.run.bits & 0x20) ? this.geometry.corners[b.run.corner] : undefined;
+    const directArrival = !lean && w.prevState === STATE.RUNNING && this.whips.get(w)?.directCorner;
+    const arrivedCorner = !lean && (directArrival || w.prevState === STATE.WHIP_CORNER_TURN) &&
+      b.run.corner !== null && (b.run.bits & 0x20) ? this.geometry.corners[b.run.corner] : undefined;
     // UNVERIFIED: Package H inc 1 corner anchor and code-7/code-8 selection.
     const alternate = !lean && w.lastEndCode === 8;
-    this.positionalStuns.set(w, { alternate, fixture, stagger: false });
-    this.options.startPositionalStun?.(w);
-    this.play(w, lean ? 12147 : arrivedCorner ? 12056 : alternate ? 12057 : 12052, Boolean(arrivedCorner) || alternate, lean, true);
+    this.positionalStuns.set(w, { alternate, fixture, cornerImpact: directArrival ? arrivedCorner : undefined, stagger: false });
+    const settled = Boolean(arrivedCorner && !directArrival) || alternate;
+    this.play(w, lean ? 12147 : settled ? (alternate ? 12057 : 12056) : 12052, settled, lean, true);
+    // Leave time for a standing grab to reach its first contact after the impact.
+    const minimum = directArrival ? b.animation!.clip.length + HOLD_UPDATES + grabTiming(true).end + 2 : 0;
+    this.options.startPositionalStun?.(w, minimum);
     if (lean) {
       const wall = this.geometry.walls.find(wall => wall.side === sideOf(b.position))!;
       const { point, normal } = fixture ?? { point: wall.a, normal: wall.normal };
@@ -834,16 +850,20 @@ export class Locomotion {
       if (fixture) this.constrainFixturePose(b, fixture);
     } else {
       const corner = arrivedCorner ?? this.geometry.corners.reduce((nearest, point) => distance(b.position, point) < distance(b.position, nearest) ? point : nearest);
-      const outward = unit(corner), radius = this.data.cornerRadii[1];
-      b.yaw = bearing(outward) + (alternate ? 0 : 180);
-      b.position.x = corner.x - outward.x * radius;
-      b.position.z = corner.z - outward.z * radius;
+      this.anchorCornerStun(b, corner, alternate);
     }
     if (fixture || arrivedCorner) {
       b.run.bits &= ~0x20;
       b.run.corner = null;
       this.whips.delete(w);
     }
+  }
+
+  private anchorCornerStun(body: Body, corner: Vec2, alternate: boolean): void {
+    const outward = unit(corner), radius = this.data.cornerRadii[1];
+    body.yaw = bearing(outward) + (alternate ? 0 : 180);
+    body.position.x = corner.x - outward.x * radius;
+    body.position.z = corner.z - outward.z * radius;
   }
 
   /** Damage is dispatched in the receiver's own turn, just like an ordinary strike reaction. */
@@ -881,7 +901,10 @@ export class Locomotion {
       // UNVERIFIED: Package H inc 1 uses a stagger-class hit for the 12060 branch.
       if (stun.alternate) b.yaw += 180;
       match.setState(w, STATE.STAGGERING, CORNER_STAGGER_STEP);
-    } else this.play(w, loop, true, false, true);
+    } else {
+      if (stun.cornerImpact && b.animation!.clip.file === 12052) this.anchorCornerStun(b, stun.cornerImpact, false);
+      this.play(w, loop, true, false, true);
+    }
   }
 
   private stopPressed(w: Wrestler, match: Match): boolean {
@@ -906,18 +929,22 @@ export class Locomotion {
       return;
     }
     b.yaw = bearing(b.run.direction);
-    const level = speedLevel(b.speed, b.leg, b.special);
-    let step = this.data.run[level];
+    let step = this.runStep(w);
     if (b.run.corner !== null) {
       if (this.whipCornerCounter(w, match, b.run.corner)) return;
       const corner = this.geometry.corners[b.run.corner];
+      if (this.whips.get(w)?.directCorner) {
+        // Follow the selected center even if an animated wall push shifted the runner off the release line.
+        b.run.direction = unit({ x: corner.x - b.position.x, z: corner.z - b.position.z });
+        b.yaw = bearing(b.run.direction);
+      }
       const fromCorner = distance(b.position, corner);
       const point = cornerApproach(this.geometry.corners[b.run.corner], this.minimumWallRadius);
       const remaining = b.run.bits & 0x20 ? Math.max(0, fromCorner - this.data.cornerRadii[1]) : distance(b.position, point);
       step = Math.min(step, remaining);
-      const arrived = b.run.bits & 0x20 ? remaining <= 1e-6 : remaining <= this.data.run[level];
+      const arrived = b.run.bits & 0x20 ? remaining <= 1e-6 : remaining <= step;
       if (arrived) {
-        if (this.startWhippedCornerTurn(w, match, b.run.corner)) return;
+        if (this.arriveAtWhippedCorner(w, match, b.run.corner)) return;
         if (!(b.run.bits & 0x20)) {
           b.position.x = point.x; b.position.z = point.z;
           if ((w.pad.down & BUTTON.C_DOWN) && this.positions.climb?.(w, match, b.run.corner)) return;
@@ -1034,9 +1061,14 @@ export class Locomotion {
     return true;
   }
 
-  private startWhippedCornerTurn(w: Wrestler, match: Match, corner: number): boolean {
+  private arriveAtWhippedCorner(w: Wrestler, match: Match, corner: number): boolean {
     if (!(this.body(w).run.bits & 0x20) || this.geometry.corners[corner].collision !== "turnbuckle") return false;
-    match.setState(w, STATE.WHIP_CORNER_TURN);
+    if (this.whips.get(w)?.directCorner) {
+      w.setEndPosture(7);
+      match.setState(w, STATE.CORNER_STUCK);
+    } else {
+      match.setState(w, STATE.WHIP_CORNER_TURN);
+    }
     return true;
   }
 
@@ -1289,7 +1321,7 @@ export class Locomotion {
       // the diagonal run, without a rebound or a collision animation.
       const sides=new Set(this.geometry.walls.filter(wall=>b.loc.touched.includes(wall.id)).map(wall=>wall.side));
       if (sides.has(b.run.corner) && sides.has((b.run.corner+1)%4)) {
-        if (this.startWhippedCornerTurn(w, match, b.run.corner)) return;
+        if (this.arriveAtWhippedCorner(w, match, b.run.corner)) return;
         if (!(b.run.bits & 0x20) && (w.pad.down & BUTTON.C_DOWN)
           && this.positions.climb?.(w, match, b.run.corner)) return;
         match.setState(w,1);

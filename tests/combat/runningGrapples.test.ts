@@ -126,10 +126,9 @@ function nextPelvis(w: Wrestler) {
 }
 
 describe("running grapple input", () => {
-  it("rejects a single fresh A press and stages once after A is held on two updates", async () => {
+  it("ignores a fresh A tap out of reach and stages the longer held approach after two updates", async () => {
     const fresh = host();
     fresh.pad.setInput("a", true);
-    fresh.match.update();
     fresh.pad.setInput("a", false);
     fresh.match.update();
     expect(fresh.actor.state).toBe(STATE.RUNNING);

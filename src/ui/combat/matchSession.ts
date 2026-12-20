@@ -463,7 +463,9 @@ export class MatchSession {
     if (this.screen === "running") {
       if (this.waiting && !run.runtime.loadingMove) {
         this.waiting = false;
-        this.rearm();
+        // Discard device edges accumulated during the load, then consume the accepted combat choice.
+        this.route.rearmControls();
+        for (const wrestler of run.match.wrestlers) wrestler.resetInput();
         this.updates.reset();
         this.changed();
       }

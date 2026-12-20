@@ -2,6 +2,7 @@ import type { Engagement } from "@/game/combat/Engagement";
 import { matApproach } from "@/game/combat/matSelectors";
 import type { GroundGrappleSetup, MatPlayback, MatReleasePlan, MatReleaseReason, PinCoverPlan, RolloverPlan } from "@/game/combat/mat";
 import type { PairPlacement } from "@/game/combat/pairedMoves";
+import { lyingPoseFile } from "@/game/combat/reactionRules";
 import { STATE } from "@/game/combat/types";
 import type { Wrestler } from "@/game/combat/Wrestler";
 import { clipDefinition } from "./animations";
@@ -29,7 +30,9 @@ function playbackPair(actorFile: number, loop: boolean, rootMotion: boolean) {
 /** The target stays in its current pose while the attacker kneels. */
 export function groundSetupPlayback(receiver: Wrestler): GroundGrappleSetup {
   const { sitting, faceDown } = receiver.posture;
-  const file = sitting ? (faceDown ? 12227 : 12202) : (faceDown ? 12521 : 12520);
+  const pose = receiver.body?.animation, currentFile = lyingPoseFile(receiver.lastEndCode ?? -1);
+  const fallback = sitting ? (faceDown ? 12227 : 12202) : (faceDown ? 12521 : 12520);
+  const file = pose?.loop && pose.clip.file === currentFile ? currentFile : fallback;
   return {
     actor: { file: 12168, loop: false, rootMotion: false },
     receiver: { file, loop: true, rootMotion: false },
@@ -37,10 +40,23 @@ export function groundSetupPlayback(receiver: Wrestler): GroundGrappleSetup {
 }
 
 export function rolloverPlayback(actor: Wrestler, receiver: Wrestler): RolloverPlan | null {
-  const base = receiver.posture.faceDown ? 12358 : 12366;
+  const { faceDown, sitting } = receiver.posture;
+  const base = faceDown ? 12358 : 12366;
   const file = base + 2 * (approach(actor, receiver) - 1);
   const placement = clipDefinition(file + 1).placement;
-  return placement ? { ...playbackPair(file, false, true), placement, anchorReceiver: true } : null;
+  if (!placement) return null;
+  return {
+    ...playbackPair(file, false, true),
+    placement,
+    anchorReceiver: true,
+    // The rollover pairs begin flat. The existing mat transitions lower either raised pose in place.
+    ...(sitting && {
+      entry: {
+        actor: { file: 12168, loop: false, rootMotion: false },
+        receiver: { file: faceDown ? 12229 : 12204, loop: false, rootMotion: true },
+      },
+    }),
+  };
 }
 
 /**

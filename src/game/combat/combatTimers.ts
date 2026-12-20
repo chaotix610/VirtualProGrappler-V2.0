@@ -38,8 +38,8 @@ export class CombatTimers {
     return Object.freeze({ stun: timers.stun.remaining, getUp: timers.getUp.remaining, knockdowns: timers.knockdowns });
   }
 
-  startStun(w: Wrestler, request: StunRequest): void {
-    this.for(w).stun.start(stunDuration(request, this.condition(w)));
+  startStun(w: Wrestler, request: StunRequest, minimumUpdates = 0): void {
+    this.for(w).stun.start(Math.max(minimumUpdates, stunDuration(request, this.condition(w))));
   }
 
   clearStun(w: Wrestler): void { this.for(w).stun.start(0); }

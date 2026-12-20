@@ -54,6 +54,8 @@ export interface MatchInputSession {
   setWriters(layout: WriterLayout): void;
   setPhase(phase: MatchInputPhase): void;
   reset(): void;
+  /** Clear device input while retaining writer decisions already accepted by the match. */
+  rearmControls(): void;
   prepareUpdate(): readonly WrestlerIndex[];
   setDebugInput(index: WrestlerIndex, input: VirtualInput, down: boolean, pointerId: number): void;
   releaseDebugPointer(pointerId: number): void;
@@ -189,6 +191,10 @@ class MatchRoute implements MatchInputSession {
     if (this.router.isActive(this)) this.router.rearm();
   }
 
+  rearmControls(): void {
+    if (!this.disposed && this.router.isActive(this)) this.router.rearm(this);
+  }
+
   prepareUpdate(): readonly WrestlerIndex[] {
     if (this.disposed) return [];
     this.layout = this.requested;
@@ -197,10 +203,12 @@ class MatchRoute implements MatchInputSession {
     return indices;
   }
 
-  clearSlot(slot: PlayerSlot): void {
-    for (let i = 0; i < this.layout.length; i++) {
-      if (writerSlot(this.layout[i]) === slot || writerSlot(this.requested[i]) === slot) {
-        this.invalidated.add(i as WrestlerIndex);
+  clearSlot(slot: PlayerSlot, invalidateWriter = true): void {
+    if (invalidateWriter) {
+      for (let i = 0; i < this.layout.length; i++) {
+        if (writerSlot(this.layout[i]) === slot || writerSlot(this.requested[i]) === slot) {
+          this.invalidated.add(i as WrestlerIndex);
+        }
       }
     }
     for (const [pointer, owner] of this.pointers) if (owner.slot === slot) this.pointers.delete(pointer);
@@ -375,7 +383,7 @@ export class InputRouter implements InputRouterApi {
     return this.foreground && this.isActive(route) && route.phase !== "paused" && this.slots[slot].state === "connected";
   }
 
-  invalidate(slot: PlayerSlot): void {
+  invalidate(slot: PlayerSlot, preserveWriters?: MatchRoute): void {
     this.deliveries[slot]++;
     this.pads[slot].clear();
     const current = this.slots[slot];
@@ -387,12 +395,14 @@ export class InputRouter implements InputRouterApi {
       for (const key of this.keys.keys()) this.keys.set(key, null);
       for (const pointer of this.pointers.values()) for (const key of pointer.keys()) pointer.set(key, null);
     }
-    for (const scope of this.scopes) if (scope.kind === "match") scope.route.clearSlot(slot);
+    for (const scope of this.scopes) {
+      if (scope.kind === "match") scope.route.clearSlot(slot, scope.route !== preserveWriters);
+    }
   }
 
-  rearm(): void {
+  rearm(preserveWriters?: MatchRoute): void {
     this.scopeGeneration++;
-    for (const slot of PLAYER_SLOTS) this.invalidate(slot);
+    for (const slot of PLAYER_SLOTS) this.invalidate(slot, preserveWriters);
   }
 
   private get active(): Scope | undefined { return this.scopes.at(-1); }

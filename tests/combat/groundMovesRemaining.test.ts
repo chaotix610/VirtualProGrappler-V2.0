@@ -71,8 +71,8 @@ const CLASS: Record<number, readonly [code: number, z: number]> = {
 };
 const SPECIAL_BASE: Record<number, number> = { 155: 236, 156: 238, 157: 240, 158: 242 };
 
-/** Kneel the actor at the receiver's head or feet for `slot`'s class, the receiver lying at `at` (facing +z). */
-function grab(h: Host, slot: number, { at = { x: 0, z: 0 }, special = slot < 236 } = {}): void {
+/** Put the actor at the receiver's head or feet for this slot, with the receiver facing +z. */
+function placeForGroundMove(h: Host, slot: number, { at = { x: 0, z: 0 }, special = slot < 236 } = {}): number {
   const [actor, receiver] = h.players;
   const base = SPECIAL_BASE[slot] ?? slot, [code, z] = CLASS[base];
   Object.assign(actor.body!.position, { x: at.x, y: 90, z: at.z + z });
@@ -84,6 +84,12 @@ function grab(h: Host, slot: number, { at = { x: 0, z: 0 }, special = slot < 236
   h.match.setState(receiver, 49);
   h.preview.timers.extendGetUp(receiver, 4000);
   if (special) h.preview.spirit.set(actor, { spirit: 100, mode: "special", timer: 600 });
+  return base;
+}
+
+function grab(h: Host, slot: number, options?: Parameters<typeof placeForGroundMove>[2]): void {
+  const base = placeForGroundMove(h, slot, options);
+  const [actor, receiver] = h.players;
   expect(h.preview.mat.requestGroundGrapple(actor, receiver, h.match)).toBe(true);
   // groundGrappleBaseSlot: 236 + 8 (sitting) + 4 (at the feet) + 2 (face down).
   expect(h.preview.mat.groundSnapshot(actor)?.atHead).toBe((base - 236) % 8 < 4);
@@ -362,14 +368,25 @@ describe("GROUND-MOVES-REMAINING-SPEC Character Creator parity (GM-D1, GM-D4, GM
     }
   }, 120_000);
 
-  it.each([
-    { name: "Sleeper Hold", slot: 236, master: 11620 },
-    { name: "Russian Neck Drop", slot: 156, master: 16750 },
-  ])("stops a created wrestler's $name with the named ground move gap", async ({ slot, master }) => {
-    const h = host(created({ [slot]: master }));
-    grab(h, slot);
-    await play(h, () => free(h));
-    expect(h.preview.handoffReason).toBe("Missing ground move");
-    expect(h.players.map(w => w.state)).toEqual([70, 71]);
+  it("declines an uncertified Sleeper Hold opener before pairing or requesting clips", () => {
+    const stage = vi.fn(clips.load);
+    const h = host(created({ 236: 11620 }), stage);
+    placeForGroundMove(h, 236);
+    const [actor, receiver] = h.players;
+    expect(h.preview.mat.requestGroundGrapple(actor, receiver, h.match)).toBe(false);
+    expect(h.players.map(w => w.state)).toEqual([1, 49]);
+    expect(h.match.engagements).toHaveLength(0);
+    expect(stage).not.toHaveBeenCalled();
+    expect(h.preview.handoffReason).toBeNull();
+  });
+
+  it("uses the certified face-down base opener when Russian Neck Drop is assigned in Special!", async () => {
+    const h = host(created({ 156: 16750 }));
+    grab(h, 156);
+    const changes = await play(h, () => h.players[0].state === 85);
+    const opener = availableAttack(austin.moveset, 238, combatCatalog)!;
+    expect(summary(changes)).toEqual([[[85, 86], [opener.master.actorFile, opener.master.receiverFile]]]);
+    expect(h.preview.activeMove(h.players[0])?.slot).toBe(238);
+    expect(h.preview.handoffReason).toBeNull();
   }, 60_000);
 });

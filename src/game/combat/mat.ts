@@ -19,12 +19,12 @@ import type { Vec2, Vec3, Wall } from "./geometry";
 import { BUTTON } from "./input/buttons";
 import { LOCATION } from "./location";
 import type { Match } from "./Match";
+import { isDownedMatContact } from "./matSelectors";
 import {
   canRopeBreakPin,
   canRopeBreakSubmission,
   chooseGroundGrapple,
   groundClassPlacement,
-  GROUND_GRAPPLE_RANGE,
   HOLD_WRENCH_INTERVAL,
   initialPinTimer,
   initialSubmissionEscapeTimer,
@@ -111,6 +111,7 @@ export interface RolloverPlan {
   readonly receiver: MatPlayback;
   readonly placement?: PairPlacement;
   readonly anchorReceiver?: boolean;
+  readonly entry?: { readonly actor: MatPlayback; readonly receiver: MatPlayback };
 }
 
 export type MatReleaseReason = "kickOut" | "escape" | "ropeBreak" | "release";
@@ -206,6 +207,7 @@ export interface MatOptions {
   readonly releasePlayback: (pair: Engagement, reason: MatReleaseReason, match: Match) => MatReleasePlan | null;
   readonly submissionCrawl?: (pair: Engagement, match: Match) => Vec2 | false | null;
   readonly groundSetup: (actor: Wrestler, receiver: Wrestler, atHead: boolean, match: Match) => GroundGrappleSetup | null;
+  readonly groundMoveAvailable?: (owner: Wrestler, attack: AttackMove) => boolean;
   readonly groundMoveResources?: (pair: Engagement, owner: Wrestler, attack: AttackMove) => "loading" | "missing" | null;
   /**
    * Called on the actor's 70 update while C-Left is held. A function keeps the
@@ -312,8 +314,7 @@ interface ActiveGroundGrapple {
   readonly complete: [boolean, boolean];
   kneelStart: { readonly position: Vec2; readonly yaw: number } | null;
   stealRequested: boolean;
-  /** UNVERIFIED: GROUND-MOVES-REMAINING-SPEC GM-D7. The Special! opener failed its wall fit; play the base slot. */
-  specialUnfit: boolean;
+  baseFallback: boolean;
   executing: boolean;
   finished: boolean;
   drag: ActiveDrag | null;
@@ -332,11 +333,12 @@ interface DragTransform {
 interface ActiveRollover {
   readonly actor: Wrestler;
   readonly receiver: Wrestler;
-  readonly actorClip: AnimationClip;
-  readonly receiverClip: AnimationClip;
+  readonly plan: RolloverPlan;
   readonly initialPosture: EndPosture;
   readonly lastTick: [number, number];
   readonly complete: [boolean, boolean];
+  readonly glide: EntryGlide | null;
+  entering: boolean;
   finished: boolean;
 }
 
@@ -898,30 +900,15 @@ export class Mat {
     );
   }
 
-  /** HFSM-BLUEPRINT §§6.1, 6.4: standing A within <100 of a lying opponent in the same area enters 70/71. */
+  /** HFSM-BLUEPRINT §§6.1, 6.4: standing A in contact with a lying opponent enters 70/71. */
   requestGroundGrapple(actor: Wrestler, target: Wrestler, match: Match): boolean {
-    if (
-      actor.state !== STATE.STANDING
-      || actor.engagement
-      || !actor.body
-      || !actor.moveset
-      || !target.body?.available
-      || target.engagement
-      || target.state !== STATE.LYING
-      || inTransition(target)
-      || !(actor.body.loc.bits & target.body.loc.bits)
-      || distance(actor.body.pelvis, target.body.pelvis) >= GROUND_GRAPPLE_RANGE
-    ) {
-      return false;
-    }
+    if (actor.state !== STATE.STANDING || actor.engagement || !actor.moveset || !isDownedMatContact(actor, target)) return false;
     const atHead = this.resolveAtHead(actor, target);
     const setup = this.options.groundSetup(actor, target, atHead, match);
     if (!setup || setup.actor.loop || !this.canPlayPair(setup.actor.file, setup.receiver.file, setup.placement)) {
       this.reportGap(actor, "ground setup", match);
       return true;
     }
-    this.clearPairGaps(actor, target);
-    if (setup.placement) this.alignReceiver(actor, target, setup.placement);
     const specialAtGrab = this.options.condition.snapshot(actor).special;
     const stealRequested = Boolean((actor.pad.down | actor.pad.pressed | actor.pad.recent) & BUTTON.B);
     const active: ActiveGroundGrapple = {
@@ -935,7 +922,7 @@ export class Mat {
       complete: [false, false],
       kneelStart: null,
       stealRequested,
-      specialUnfit: false,
+      baseFallback: false,
       executing: false,
       finished: false,
       drag: null,
@@ -943,6 +930,12 @@ export class Mat {
       dragPlanTick: -1,
       dragRearm: false,
     };
+    if (this.options.groundMoveAvailable) {
+      const choice = this.groundChoice(active);
+      if (!this.groundAttack(choice.owner, choice.slot) && !this.groundAttack(actor, choice.baseSlot)) return false;
+    }
+    this.clearPairGaps(actor, target);
+    if (setup.placement) this.alignReceiver(actor, target, setup.placement);
     this.grounds.set(actor, active);
     this.grounds.set(target, active);
     const pair = match.pair("ground", actor, STATE.GROUND_GRAPPLE_ACTOR, target, STATE.GROUND_GRAPPLE_RECEIVER);
@@ -953,41 +946,44 @@ export class Mat {
     return true;
   }
 
-  /** HFSM-BLUEPRINT §6.1: standing C-Left within <100 of a lying opponent in the same area enters rollover 54/55. */
+  /** HFSM-BLUEPRINT §6.1: standing C-Left in contact with a lying opponent enters rollover 54/55. */
   requestRollover(actor: Wrestler, match: Match): boolean {
     if (actor.state !== STATE.STANDING || actor.engagement || !actor.body) return false;
     const target = actor.body.focus;
-    if (
-      !target?.body?.available
-      || target.engagement
-      || target.state !== STATE.LYING
-      || inTransition(target)
-      || !(actor.body.loc.bits & target.body.loc.bits)
-      || distance(actor.body.pelvis, target.body.pelvis) >= GROUND_GRAPPLE_RANGE
-    ) {
-      return false;
-    }
+    if (!target || !isDownedMatContact(actor, target)) return false;
     const plan = this.options.rollover?.(actor, target, match) ?? null;
-    if (!plan || plan.actor.loop || plan.receiver.loop || !this.canPlayPair(plan.actor.file, plan.receiver.file, plan.placement)) {
+    const entry = plan?.entry;
+    if (!plan || plan.actor.loop || plan.receiver.loop || !this.canPlayPair(plan.actor.file, plan.receiver.file, plan.placement) ||
+      (entry && (entry.actor.loop || entry.receiver.loop || !this.canPlayPair(entry.actor.file, entry.receiver.file)))) {
       this.reportGap(actor, "rollover", match);
       return true;
     }
     this.clearPairGaps(actor, target);
-    if (plan.placement) this.alignPair(actor, target, plan.placement, plan.anchorReceiver);
+    const receiver = target.body!, receiverPelvis = receiver.pelvis;
+    const glide = entry && plan.placement && plan.anchorReceiver ? {
+      from: { ...actor.body.position, yaw: actor.body.yaw },
+      to: anchoredActorTransform(target, plan.placement),
+      updates: this.options.clips.get(entry.actor.file).length,
+      age: 0,
+    } : null;
+    if (!entry && plan.placement) this.alignPair(actor, target, plan.placement, plan.anchorReceiver);
     const active: ActiveRollover = {
       actor,
       receiver: target,
-      actorClip: this.options.clips.get(plan.actor.file),
-      receiverClip: this.options.clips.get(plan.receiver.file),
+      plan,
       initialPosture: Object.freeze({ ...target.posture }),
       lastTick: [-1, target.ranThisUpdate ? match.tick : -1],
       complete: [false, false],
+      glide,
+      entering: Boolean(entry),
       finished: false,
     };
     this.rollovers.set(actor, active);
     this.rollovers.set(target, active);
     const pair = match.pair("ground", actor, STATE.ROLLOVER_ACTOR, target, STATE.ROLLOVER_RECEIVER);
     pair.move = null;
+    if (entry) receiver.rebasePelvis(receiverPelvis);
+    else if (plan.anchorReceiver) this.rebaseRollover(active, receiverPelvis);
     if (actor.ranThisUpdate) this.updateRollover(actor, match);
     return true;
   }
@@ -1163,10 +1159,22 @@ export class Mat {
   private enterRollover(w: Wrestler): void {
     const active = this.rollovers.get(w);
     if (!active || !w.body) throw new Error("Enter states 54/55 through Mat.requestRollover");
-    const clip = w === active.actor ? active.actorClip : active.receiverClip;
-    w.body.animation = new AnimationPlayer(clip, false, true);
-    w.frame = 0;
+    const playback = active.entering ? active.plan.entry! : active.plan;
+    this.play(w, w === active.actor ? playback.actor : playback.receiver);
     w.body.commitPose(true);
+  }
+
+  private rebaseRollover(active: ActiveRollover, endpoint: Vec2): void {
+    const { x, z } = active.receiver.body!.pelvis;
+    // Preserve the receiver's world pelvis by shifting the pair's authored placement together.
+    for (const w of [active.actor, active.receiver]) {
+      const body = w.body!;
+      body.position.x += endpoint.x - x;
+      body.position.z += endpoint.z - z;
+      body.previousPosition = { ...body.position };
+      body.previousYaw = body.yaw;
+      body.commitPose(true);
+    }
   }
 
   private updatePin(w: Wrestler, match: Match): void {
@@ -1741,9 +1749,8 @@ export class Mat {
     });
   }
 
-  private executeGroundGrapple(pair: Engagement, active: ActiveGroundGrapple, match: Match): void {
-    active.executing = true;
-    const choice = chooseGroundGrapple({
+  private groundChoice(active: ActiveGroundGrapple) {
+    return chooseGroundGrapple({
       actor: active.actor,
       receiver: active.receiver,
       atHead: active.atHead,
@@ -1754,6 +1761,16 @@ export class Mat {
       receiverCompanion: this.options.spirit.isCompanion(active.receiver),
       catalog: this.options.catalog,
     });
+  }
+
+  private groundAttack(owner: Wrestler, slot: number): AttackMove | null {
+    const attack = owner.moveset && availableAttack(owner.moveset, slot, this.options.catalog);
+    return attack && (this.options.groundMoveAvailable?.(owner, attack) ?? true) ? attack : null;
+  }
+
+  private executeGroundGrapple(pair: Engagement, active: ActiveGroundGrapple, match: Match): void {
+    active.executing = true;
+    const choice = this.groundChoice(active);
 
     if (pair.reversal.reversed) {
       // VPG design: CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC CS-D6. Fetch the fixed reversal on demand.
@@ -1796,8 +1813,8 @@ export class Mat {
 
     // UNVERIFIED: GROUND-MOVES-REMAINING-SPEC GM-D7. A Special! opener (155-158) that does not fit falls back to
     // the actor's class base slot (236 / 238 / 240 / 242), as §11 Q3 does for reversals. Base slots play as before.
-    const { owner, slot } = active.specialUnfit ? { owner: active.actor, slot: choice.baseSlot } : choice;
-    const attack = owner.moveset && availableAttack(owner.moveset, slot, this.options.catalog);
+    const { owner, slot } = active.baseFallback ? { owner: active.actor, slot: choice.baseSlot } : choice;
+    const attack = this.groundAttack(owner, slot);
     const resources = attack && this.options.groundMoveResources?.(pair, owner, attack);
     if (resources === "loading") return;
     if (resources === "missing") {
@@ -1805,10 +1822,18 @@ export class Mat {
       return;
     }
     const anchorReceiver = Boolean(this.options.groundMoveResources);
-    if (attack && slot !== choice.baseSlot
-      && !this.groundMoveFits(active.actor, attack, anchorReceiver ? active.receiver : null)) {
-      active.specialUnfit = true;
+    if (slot !== choice.baseSlot &&
+      ((!attack && this.options.groundMoveAvailable) ||
+        attack && !this.groundMoveFits(active.actor, attack, anchorReceiver ? active.receiver : null))) {
+      active.baseFallback = true;
       this.executeGroundGrapple(pair, active, match);
+      return;
+    }
+    if (!attack && this.options.groundMoveAvailable) {
+      // A Special! steal or expiration can leave the current choice unavailable after the kneel.
+      active.finished = true;
+      const endpoints = [active.actor.body!.pelvis, active.receiver.body!.pelvis];
+      this.releaseGroundPair(pair, match, endpoints);
       return;
     }
     const startMove = this.tryPreparePairedMove(
@@ -1861,9 +1886,21 @@ export class Mat {
 
     if (!active.complete[index]) active.complete[index] = this.advanceOnce(w);
     else this.snapshotMotion(w);
+    if (active.entering && index === 0 && active.glide) this.stepGlide(w, active.glide);
     this.options.afterUpdate?.(w, match, "shared");
     if (active.complete[0] && active.complete[1] && active.lastTick.every(tick => tick === match.tick)) {
+      if (active.entering) {
+        const { actor, receiver, plan } = active, endpoint = receiver.body!.pelvis;
+        if (plan.placement) this.alignPair(actor, receiver, plan.placement, plan.anchorReceiver);
+        active.entering = false;
+        active.complete.fill(false);
+        this.enterRollover(actor);
+        this.enterRollover(receiver);
+        if (plan.anchorReceiver) this.rebaseRollover(active, endpoint);
+        return;
+      }
       active.finished = true;
+      const endpoints = [active.actor.body!.pelvis, active.receiver.body!.pelvis];
       this.applyEnding(active.actor);
       this.applyEnding(active.receiver);
       normalizeUnpairedPosture(active.actor, STATE.BACK_TO_STANCE);
@@ -1872,8 +1909,13 @@ export class Mat {
       if (!posture.lying || posture.faceDown !== faceDown || posture.sitting) {
         active.receiver.posture = Object.freeze({ lying: true, faceDown, sitting: false });
       }
-      match.release(pair, STATE.BACK_TO_STANCE, STATE.LYING);
+      this.releaseGroundPair(pair, match, endpoints);
     }
+  }
+
+  private releaseGroundPair(pair: Engagement, match: Match, endpoints: readonly Vec2[]): void {
+    match.release(pair, STATE.BACK_TO_STANCE, STATE.LYING);
+    this.rebaseReleasedPair(pair, endpoints);
   }
 
   private tryBeginRelease(

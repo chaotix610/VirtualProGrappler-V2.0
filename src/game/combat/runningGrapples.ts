@@ -1,8 +1,9 @@
 import type { AnimationTiming, ResolvedMoveset } from "../../data/combat/types";
 import { availableAttack } from "./attackSelection";
 import type { AttackCatalog, AttackMove } from "./attackSelection";
-import { isGrabTarget } from "./frontLockup";
-import { angleDifference, bearing } from "./geometry";
+import { BODY_RADIUS } from "./collision";
+import { grabContacts, GRAB_PELVIS_CAP, isGrabTarget } from "./frontLockup";
+import { angleDifference, bearing, distance, heading } from "./geometry";
 import type { RingGeometry, Vec2 } from "./geometry";
 import { LOCATION } from "./location";
 import { attackEnding } from "./moveEndings";
@@ -21,6 +22,7 @@ export interface RunningGrappleSelection {
 export interface RunningGrappleAttempt extends RunningGrappleSelection {
   readonly target: Wrestler;
   readonly timing: AnimationTiming;
+  readonly atContact: boolean;
   previous: ContactSample | null;
   contacted: boolean;
 }
@@ -31,6 +33,7 @@ export interface RunningGrappleOptions {
   readonly reviewedPlacement: (receiverFile: number) => PairPlacement | null;
   readonly stage: (actor: Wrestler, selection: RunningGrappleSelection, tick: number, complete: (ready: boolean) => void) => void;
   readonly clearRun: (w: Wrestler) => void;
+  readonly runStep: (w: Wrestler) => number;
   readonly endingReady: (files: readonly [number, number]) => boolean;
   readonly allowed?: RunningGrappleAllowed;
 }
@@ -66,6 +69,17 @@ export function isRunningGrappleTarget(actor: Wrestler, target: Wrestler): boole
     (body.loc.bits === LOCATION.FLOOR && (body.position.y !== 0 || other.position.y !== 0)) ||
     !isGrabTarget(target) || target.state === STATE.CORNER_STUCK) return false;
   return !(target.state === STATE.RUNNING || target.state === STATE.REBOUND) || (other.run.bits & 0x28) !== 0x28;
+}
+
+/** A press may catch current reach or the body contact from this update's run step. */
+export function runningGrappleContact(actor: Wrestler, target: Wrestler, step: number, geometry: RingGeometry): boolean {
+  const body = actor.body!, from = body.pelvis, to = target.body!.pelvis;
+  const offset = { x: to.x - from.x, z: to.z - from.z };
+  if (Math.abs(angleDifference(bearing(offset), body.yaw)) > 80 || distance(from, to) > GRAB_PELVIS_CAP) return false;
+  if (grabContacts(actor, [target], geometry)?.length) return true;
+  const forward = heading(body.yaw);
+  const travel = Math.max(0, Math.min(step, offset.x * forward.x + offset.z * forward.z));
+  return Math.hypot(offset.x - forward.x * travel, offset.z - forward.z * travel) <= 2 * BODY_RADIUS;
 }
 
 export function runningGrappleSelection(moveset: ResolvedMoveset, slot: 104 | 105, catalog: AttackCatalog): RunningGrappleSelection | null {

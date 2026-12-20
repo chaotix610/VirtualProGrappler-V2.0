@@ -5,7 +5,7 @@ import type { AttackCatalog, AttackMove } from "./attackSelection";
 import type { Engagement } from "./Engagement";
 import { bothOnFloor } from "./frontLockup";
 import { angleDifference, bearing, distance, rotate, turnToward, unit } from "./geometry";
-import type { RingGeometry, Wall } from "./geometry";
+import type { RingGeometry, Vec2, Wall } from "./geometry";
 import { lockupOptionAvailable } from "./grappleRules";
 import type { GrabContact, LockupOptionAction } from "./grapples";
 import { BUTTON } from "./input/buttons";
@@ -137,7 +137,7 @@ export class PositionPairs {
       return () => this.start(actor, receiver, match, [11, 12], [11991, 11992], pair, plan);
     }
     if (button === BUTTON.C_DOWN) {
-      const direction = dpadDirection(actor.pad.down), diagonal = diagonalCorner(direction);
+      const direction = this.whipInput(actor), diagonal = diagonalCorner(direction);
       const corner = floor ? null : diagonal;
       // FL-D2: Floor diagonals aim in world space. Only ring whips target corners.
       const floorWhipYaw = floor && diagonal !== null ? bearing(direction) : null;
@@ -159,7 +159,7 @@ export class PositionPairs {
   }
 
   private midRopeWhip(pair: Engagement, rope: Wall): PositionPairStart {
-    const input = dpadDirection(pair.actor.pad.down);
+    const input = this.whipInput(pair.actor);
     const { normal } = rope;
     const inwardYaw = bearing(normal);
     // MR-D1: The inward component identifies a far diagonal; cardinals and near diagonals go straight across.
@@ -168,6 +168,14 @@ export class PositionPairs {
     const target = this.options.geometry.corners[corner], pelvis = pair.receiver.body!.pelvis;
     const aim = bearing({ x: target.x - pelvis.x, z: target.z - pelvis.z });
     return { corner, ropeWhip: { wall: rope, yaw: turnToward(inwardYaw, aim, 45) } };
+  }
+
+  private whipInput(actor: Wrestler): Vec2 {
+    const { pad } = actor, previous = actor.input.history[1];
+    // The chooser also accepts C-Down's previous sample after the directional tap has been released.
+    const current = dpadDirection(pad.down | pad.pressed);
+    return current.x || current.z || pad.pressAge(BUTTON.C_DOWN) !== 1
+      ? current : dpadDirection(previous.down | previous.pressed);
   }
 
   private startWhip(actor: Wrestler, receiver: Wrestler, match: Match, pair: Engagement,
@@ -408,7 +416,8 @@ export class PositionPairs {
     // The shorter receiver half reaches its run loop while the whipper
     // finishes the remaining release frames on the way back to stance.
     this.options.motion.prepareWhipFollowThrough(actor);
-    this.options.motion.prepareWhippedRun(receiver, actor, match, action.corner, pair.hold.strong);
+    const directCorner = action.corner !== null && !pair.hold.turnbuckle;
+    this.options.motion.prepareWhippedRun(receiver, actor, match, action.corner, pair.hold.strong, directCorner);
     receiver.setEndPosture(12);
     this.active.delete(pair);
     match.release(pair, 48, 3);

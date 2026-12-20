@@ -10,8 +10,6 @@ import { BUTTON, DPAD, STICK_TILT } from "./input/buttons";
 import type { Guard } from "./guard";
 import type { Locomotion, LocomotionActions } from "./locomotion";
 import type { Match } from "./Match";
-import { humanRunningGrappleOnly, runningGrappleSlot } from "./runningGrapples";
-import type { RunningGrappleAllowed } from "./runningGrapples";
 import type { Strikes } from "./strikes";
 import { inTransition } from "./transitions";
 import type { Wrestler } from "./Wrestler";
@@ -65,7 +63,6 @@ export class StrikeInput {
     stepOver?:StepOverInputActions,
     private readonly specialCatch?:(w:Wrestler,match:Match)=>boolean,
     private readonly runningGrab?:(w:Wrestler,match:Match,held:boolean)=>boolean,
-    private readonly runningGrappleAllowed: RunningGrappleAllowed = humanRunningGrappleOnly,
     /** MISSING-1V1-PART1-SPEC M1-D9: true when a corner A started (or is staging) the second-rope dive 116. */
     private readonly secondRope?:(w:Wrestler,match:Match)=>boolean,
     private readonly ropeApronDives?:RopeApronDiveActions,
@@ -121,10 +118,7 @@ export class StrikeInput {
     if(w.pad.pressed&BUTTON.R && this.defense?.runningEvadeR?.(w,match))return true;
     if(w.pad.pressed&BUTTON.L && this.defense?.runningEvadeL?.(w,match))return true;
     if(this.ropeApronDives?.running(w,match))return true;
-    // RUNNING-GRAPPLE-SPEC RG-D2/RG-D11. A staged selection survives release of A.
-    if (w.hasWeapon || !this.runningGrab) return false;
-    const target = body.focus;
-    if (target?.body && !this.runningGrappleAllowed(w, runningGrappleSlot(w, target))) return false;
-    return this.runningGrab(w, match, Boolean(w.pad.down & w.pad.downLast & BUTTON.A));
+    // A staged selection survives release of A and retains its press-time slot.
+    return this.runningGrab?.(w, match, Boolean(w.pad.down & w.pad.downLast & BUTTON.A)) ?? false;
   }
 }

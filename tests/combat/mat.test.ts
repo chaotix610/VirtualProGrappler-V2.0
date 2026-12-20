@@ -1134,7 +1134,7 @@ describe("Milestone 8 — Ground grapples (70/71), Special! steal, type-0 revers
     expect(groundGrappleSpecialSlot(false, true)).toBe(158);
   });
 
-  it("enters 70/71 on standing A within <100 of a lying opponent, and falls back to 80 at >=100", () => {
+  it("enters 70/71 on standing A in reach, and falls back to 80 at 100 cm with no joint contact", () => {
     const h = createHarness();
     const [actor, target] = h.players;
     h.match.setState(target, 49);
@@ -1142,8 +1142,8 @@ describe("Milestone 8 — Ground grapples (70/71), Special! steal, type-0 revers
     h.timers.extendGetUp(target, 20);
     target.posture = { lying: true, faceDown: false, sitting: false };
 
-    // Distance = 100 (>= 100) -> ordinary grab 80, NOT 70/71!
-    actor.body!.position.z = 100;
+    // At 100 cm to the side, the actor cannot reach the head or either foot.
+    Object.assign(actor.body!.position, { x: 100, z: 0 });
     target.body!.position.z = 0;
     h.pads[0].setInput("a", true);
     h.pads[0].setInput("a", false);
@@ -1153,7 +1153,7 @@ describe("Milestone 8 — Ground grapples (70/71), Special! steal, type-0 revers
 
     // Distance = 60 (< 100) at head (+z relative to yaw=0 target) -> enters 70/71 -> plays 236 in 85/86!
     h.match.setState(actor, 1);
-    actor.body!.position.z = 60;
+    Object.assign(actor.body!.position, { x: 0, z: 60 });
     h.pads[0].setInput("a", true);
     h.pads[0].setInput("a", false);
     h.ticks(1);

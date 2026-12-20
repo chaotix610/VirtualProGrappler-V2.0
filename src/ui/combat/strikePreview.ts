@@ -228,7 +228,7 @@ export class StrikePreview {
       data:movementData,geometry,clips,
       injury:w=>this.condition.injury(w),
       standingUpdate:w=>this.timers.standingUpdate(w),
-      startPositionalStun:w=>this.timers.startStun(w,{type:2}),
+      startPositionalStun:(w,minimum)=>this.timers.startStun(w,{type:2},minimum),
       startWallCrashStun:w=>this.timers.startStun(w,{type:4}),
       healthRatio:w=>this.condition.healthRatio(w),
       positionalStunRemaining:w=>this.timers.snapshot(w).stun,
@@ -236,6 +236,7 @@ export class StrikePreview {
       // VPG design: GROUND-STRIKES-SPEC GS-D9.
       // VPG design: CHAINED-COUNTERS-TB-SPEC CT-D2.
       pushExempt:(w,other)=>this.grapples?.catchTarget(w)===other || this.grapples?.catchTarget(other)===w ||
+        this.grapples?.runningContactTarget(w)===other || this.grapples?.runningContactTarget(other)===w ||
         Boolean(this.combat?.groundStrikes.pushExempt(w,other)),
       // VPG design: ROLLAWAY-153-SPEC RA-D8.
       ignoredWall:w=>this.recovery?.ignoredWallId(w) ?? null,
@@ -324,7 +325,6 @@ export class StrikePreview {
       dazedStrike:(a,t,behind,m)=>this.reversals.dazedStrike(a,t,behind,m),
       grab:(w,m)=>this.grapples.request(w,m),
       runningGrab:(w,m,held)=>this.grapples.requestRunning(w,m,held),
-      runningGrappleAllowed: hooks.runningGrappleAllowed,
       specialCatch:(w,m)=>this.grapples.requestSpecialCatch(w,m),
       // VPG design: MISSING-1V1-PART1-SPEC M1-D9.
       secondRope:(w,m)=>this.turnbuckle.secondRope(w,m),
@@ -422,6 +422,7 @@ export class StrikePreview {
       // UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D7
       submissionCrawl:hooks.submissionCrawl ?? (()=>false),
       groundSetup:(_actor,receiver)=>groundSetupPlayback(receiver),
+      groundMoveAvailable:(owner,attack)=>Boolean(groundGrappleClips(owner.moveset!,attack,combatCatalog)),
       groundMoveResources:(pair,owner,attack)=>this.preflightGroundMove(pair,owner,attack),
       // UNVERIFIED: continuity-and-mat-gaps-packet MATREC-D1
       groundDrag:hooks.groundDrag ?? (pair=>groundDragPlayback(
@@ -486,6 +487,7 @@ export class StrikePreview {
         },
         stage: (w, selection, tick, complete) => this.stageRunningGrapple(w, selection, tick, complete),
         clearRun: w => this.motion.clearCaughtRun(w),
+        runStep: w => this.motion.runStep(w),
         allowed: hooks.runningGrappleAllowed,
         endingReady: files => {
           try {
