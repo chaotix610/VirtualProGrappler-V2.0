@@ -5,6 +5,8 @@ The shared Configuration Menus kit in `src/ui/configuration-menus/` gives the Se
 - [Arena Viewer](../../src/ui/ArenaViewer.vue) shows bundled and browser-saved arenas, then opens the selected arena for camera inspection.
 - [Arena Editor](../../src/ui/ArenaEditor.vue) lists arenas to edit or clone and hosts the live preview while editing a draft. The Save action writes to the active browser save. A repository save action is available when the Vite development endpoint reports that it can write.
 - [Controls](../../src/ui/ControlMapper.vue) pairs an interactive N64 diagram with the selected player’s device and bindings.
+- [Character Editor](../../src/ui/CharacterEditor.vue) uses shared menu controls
+  for profile, appearance, moves, fighting style, parameters, and relationships.
 - [Save Data](../../src/ui/SaveData.vue) uses the same frame and bars for local saves, Exhibition progress, portable backups and the image library.
 
 ---
@@ -93,7 +95,7 @@ Interactive screens register a mapped menu listener through [InputRouter](../../
 - **Arena Viewer** uses Up and Down to browse the arena list, A to open an arena and B to close the scene or return to the Settings menu. In the scene, the stick controls orbit and the C buttons control zoom. Mouse drag and scroll also control the camera.
 - **Arena Editor** adds Z to clone in the picker and save in the editing workspace. In the editor, D-pad inputs navigate controls and change values. The stick and C buttons control the camera. While typing, B leaves the field and ordinary keys go to the input. The picker suppresses pointer hover after a mapped move until the pointer moves.
 - **Controls** uses [spatial navigation](../../src/ui/spatialNavigation.ts) across the diagram and binding bars. Up from the first binding row reaches Assigned Device, then Player slot. Left and Right change either picker. Rebinding uses `inputRouter.openCapture(slot, handlers)` for the selected player and a separate menu scope for confirming conflicts.
-- **Save Data** uses [useMenuForm](../../src/ui/menuForm.ts) so keyboard, mouse and mapped controller inputs work with native fields. A uses a field, Left and Right change select choices, and B finishes typing, cancels a staged restore or goes back.
+- **Save Data** uses [useMenuForm](../../src/ui/menuForm.ts) so keyboard, mouse and mapped controller inputs work with native fields. The D-pad moves focus across enabled fields in two dimensions. Press A on a select to enter edit mode, then use the D-pad to step through enabled options. Press A or B to leave select editing. Outside an edit, B goes back or cancels the staged restore.
 - **Audio** goes through the Main Menu’s active lease and [menu cues](../../src/audio/menuAudio.ts).
 
 ---

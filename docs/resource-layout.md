@@ -1,10 +1,10 @@
 # Resource layout
 
-Reviewed **2026-10-26**. [Project handoff](HANDOFF.md) records the current engine
+Reviewed **2026-12-19**. [Project handoff](HANDOFF.md) records the current engine
 modules, data gaps and next implementation steps.
 
 `data/` and `assets/` share game domains. JSON describes resources; assets hold
-runtime media. Resource IDs and filenames remain unchanged during this migration.
+runtime media. Keep established resource IDs stable across moves and renames.
 
 ```text
 data/                            assets/
@@ -39,8 +39,11 @@ data/                            assets/
 ```
 
 Schemas stay centralized because they describe file types across domains.
-Empty domains use `.gitkeep` placeholders. The animation catalog lives
-at `data/animations/animations.json`; VPG character definitions remain future work.
+Empty domains use `.gitkeep` placeholders. The animation catalog is
+`data/animations/animations.json`. Authored wrestler profiles and their
+models use `data/characters/<id>.json` and `assets/characters/models/<id>.glb`.
+Singles roster membership is defined by
+[`singlesRoster.ts`](../src/data/combat/singlesRoster.ts).
 
 Arena models and textures currently serve multiple arena definitions, so they
 live under `assets/environments/arenas/shared/`. For exclusive arena resources,
@@ -48,35 +51,24 @@ use `assets/environments/arenas/<arena-id>/{models,textures,audio}/`. Keep reusa
 ring resources under `shared/ring/`. Existing model component directories such
 as `models/stage/` and `models/floor/` retain their names.
 
-For future wrestlers, use matching IDs in
-`data/characters/wrestlers/<id>.json` and
-`assets/characters/wrestlers/<id>/{models,textures}/`. Props follow the same
-pattern within `environments/props/`. Animation clips belong in
-`assets/animations/`, with their catalog at `data/animations/animations.json`.
+Match wrestler models use the Austin-compatible rig. Modular Character Editor
+parts live under `assets/characters/creator/`. Animation clips and their
+metadata belong in `assets/animations/` and `data/animations/`.
+[Animation guide](animations/README.md) ·
+[Skinned-renderer rig packet](characters/skinned-renderer-rig-packet.md)
 
-For the combat kickoff, the existing roster input is
-`data/reference/no-mercy/_all-wrestlers.json`: 64 wrestlers with 157 stored slots
-and 49 profile fields each, plus costume indices covering 256 reference entries.
-It replaces the missing minimized roster. Only `src/data/` may read this roster
-or the research CSVs; game systems receive normalized typed data. Keep the
-research inputs unchanged during milestones 1–3. Future migration/removal is
-defined in [HFSM-BLUEPRINT.md §9](combat/HFSM-BLUEPRINT.md#9-data-the-machine-reads).
+The 64-profile reference roster and research CSVs live in
+`data/reference/no-mercy/`. Runtime adapters under `src/data/combat/` normalize
+those inputs and compose them with authored and saved wrestler data. The
+simulation receives typed values. Keep source exports intact and record
+approved overrides in runtime data or adapters.
 
-Milestones 1–3 are implemented. The current adapters still read these research
-inputs, which remain unchanged; no migration/removal has taken place. The
-`data/characters/` domain is not the runtime source for the imported roster.
-
-Milestone 3 uses `data/animations/animation-file-map.json` and
-`data/schemas/animation-file-map.schema.json` for No Mercy file numbers → GLB ids.
-The explicit shared map now contains 319 file identities, including 63
-locomotion clips and eleven identities verified from embedded GLB source
-metadata: grabs 11892/11893, base lock-up 11905/11906, kneel 12168 and grapple
-defense/counter clips 11858/11859 and 11879–11882. Lock-up files 11905/11906
-still lack gameplay timing. Move record/role joins supply 3,126 more identities.
-`data/combat/reference-setup.json` holds the approved temporary fixed-master
-and continuation-parent lookups, with schema
-`data/schemas/reference-setup.schema.json`. The join, known gaps and implementation file plan
-are in [the combat implementation decisions](combat/IMPLEMENTATION-DECISIONS.md).
+The numeric clip loader joins move records to the catalog by record and role.
+It also reads **592** checked mappings from
+[`animation-file-map.json`](../data/animations/animation-file-map.json).
+[`reference-setup.json`](../data/combat/reference-setup.json) holds fixed
+master and continuation-parent lookups. The loader reports missing source
+data by identity. [Animation identities](animations/README.md#numeric-animation-file-identities)
 
 Current session status and next steps live in `docs/HANDOFF.md`; numeric runtime
 code is under `src/game/combat/`, reference adapters under `src/data/combat/`,
@@ -110,7 +102,7 @@ IndexedDB and portable `.vpg` Format v4 backups (Workspace v5,
 modular creator assets live under `assets/characters/creator/`. See
 [HANDOFF.md](HANDOFF.md#what-runs) for the current feature status.
 
-Run `npm test` for all catalog schemas, arena discovery and asset resolution,
-combat/animation references, animation GLB existence, and timing metadata checks. Run `npm run build` to check types and production asset bundling.
-It regenerates the committed `dist/`; see the
-[handoff's Git note](HANDOFF.md#validation-and-session-notes) before committing.
+Run `npx vitest run --maxWorkers=2` to validate catalog schemas, arena discovery,
+asset paths, and animation references and timing. Run `npm run typecheck` and
+`npx vite build --outDir <temporary-dir> --emptyOutDir` for production checks
+with isolated output. [Handoff validation](HANDOFF.md#validation-and-session-notes)

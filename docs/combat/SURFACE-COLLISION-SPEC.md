@@ -6,6 +6,15 @@ spec defines what happens when an Irish-whipped (or forced-running) wrestler
 hits an arena surface. Each surface carries a collision type, so new arena
 areas only need their surfaces tagged.
 
+**Direct diagonal arrival update (2026-12-20).** An ordinary in-ring whip
+tracks the selected corner from the released wrestler's position. On
+arrival, the defender enters state `24` with the `12052` back-first impact,
+then leans facing into the ring in `12056`. The protected impact gives way to
+the front turnbuckle move window. Blender measured a 2.7 cm impact-to-lean
+seam and 4.6 cm from the lean to receiver clip `11914`. The prior collision
+proposal below records its original route. Explicit stop-and-turn counters
+still play `12055`.
+
 ## 1. The user's rules
 
 - **The ring is the only special environment.** Inside the ring, only the

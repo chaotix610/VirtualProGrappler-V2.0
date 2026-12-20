@@ -64,7 +64,7 @@ CPU rig (packet §§5, 9).
 | Attacker ends lying (20 / 46) | 79 → **12153** → 12157 | ≤ 4.3 cm, ≤ 5.1°; 12519 is 53–55 cm away (§6) |
 | Attacker ends standing (1 / 13) | 48 → 12519 (today) | ≤ 2.9 cm (1), ~10 cm (13) |
 
-## Decisions (awaiting approval)
+## Design decisions
 
 - **GS-D1 Standing chooser (97).**
   - **Recommended:** in `StrikeInput.standing`, after the corner taunt, R and

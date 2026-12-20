@@ -7,7 +7,7 @@ left open: it recorded the four step-1 placements (decision 7) and found that
 steps 4 and 5 do not continue step 3. They do not need to: they are
 **branches**. The user **approved all four recommendations on 2026-11-25** and
 they were integrated the same day ([integration](#integration),
-[decision log §38](../combat/IMPLEMENTATION-DECISIONS.md#38-pick-up-5657--2026-11-25)).
+[Current Singles pick-up spec](../combat/PICKUP-AND-STEPOVER-SPEC.md)).
 
 ## Findings
 

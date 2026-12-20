@@ -70,7 +70,7 @@ Baseline startup union (`strikeClipFiles`): Austin/AKI Man = **512 files / 47,80
 
 ---
 
-## 2. Decisions awaiting approval (`CPU-D1..CPU-D8`)
+## 2. Design decisions (`CPU-D1..CPU-D8`)
 
 ### `CPU-D1` · Two-lock host opt-in gates & `CapabilityCertificate` extension
 - **Recommended:**

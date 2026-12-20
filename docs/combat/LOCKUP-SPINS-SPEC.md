@@ -31,7 +31,7 @@
 - **Reach.** The spins reach 0.53–0.74 m beyond the hold's footprint.
 - **Overlap.** Body overlap stays within the clinched-hold baselines.
 
-## Decisions (awaiting approval)
+## Design decisions
 
 - **SP-D1 Identity, catalog and timing.**
   - **Recommended:**

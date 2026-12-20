@@ -10,7 +10,7 @@
 | `136/137` | Slots 141/142 are standing grabs on a turnbuckle opponent. Three pairs cover all 23 wrestlers. Their first receiver poses fit VPG's perches. | Add a stable-perch route. Approve arena clearance separately for each pair. |
 | `208/209` | The setter is Run in `81` with mode check `0x8011C5AC == 2`. The named receiver sample is “Against the cage wall.” The mode mapping and specific take remain untraced. | Defer the cage-linked route to Item 2. Preserve current lock-up inputs. |
 
-## Decisions awaiting approval
+## Design decisions
 
 ### CT-D1 · Human standing whip catch selection
 

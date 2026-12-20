@@ -295,7 +295,7 @@ The replay check used a Vite transform supplied inline to Vitest, with no fixtur
 
 ### KC-D4 five-move BVH follow-up
 
-All five current receiver placements are `hypothesis` at `[-0.03, 0, 1.08]` m / 191°. The packet measured torso triangle intersections at this family transform using Austin's mesh. Capture Suplex has two reference owners and zero Singles owners. The packet records the prior placements for Manhattan Drop, Pushing Takedown and Counter Stunner. The spec's cost table calls those entries unplaced. [KC-D4 spec](KICK-CATCH-SPEC.md#decisions-awaiting-approval) · [Packet measurements](../animations/kick-catch-packet.md#7-exit-seams)
+All five current receiver placements are `hypothesis` at `[-0.03, 0, 1.08]` m / 191°. The packet measured torso triangle intersections at this family transform using Austin's mesh. Capture Suplex has two reference owners and zero Singles owners. The packet records the prior placements for Manhattan Drop, Pushing Takedown and Counter Stunner. The spec's cost table calls those entries unplaced. [KC-D4 spec](KICK-CATCH-SPEC.md#design-decisions) · [Packet measurements](../animations/kick-catch-packet.md#7-exit-seams)
 
 | Record | Master | Move | Slot (S/R) | Files | Updates A/R | Peak torso triangle pairs (sample) |
 | --- | --- | --- | --- | --- | --- | --- |

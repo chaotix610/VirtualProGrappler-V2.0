@@ -1,8 +1,7 @@
 # Skin-binding packet (DEV-04)
 
 Completed **2026-11-27** by Claude Opus 5.5 with Blender 5.0.1 over MCP.
-[Implementation plan](../IMPLEMENTATION-PLAN.md#the-queue) step 4;
-[decision log §45](../combat/IMPLEMENTATION-DECISIONS.md#45-skin-binding-evidence--2026-11-27).
+[Skinned-renderer integration](../combat/IMPLEMENTATION-DECISIONS.md#33-skinned-mesh-combat-renderer-and-aki-man-rig-rebuild--2026-11-28).
 
 This packet maps the simulation's state onto the skin of
 `assets/characters/models/steve_austin.glb` and `aki_man.glb`. Both use
@@ -71,7 +70,7 @@ Why each rule holds:
 [`verify_binding.mjs`](skin-binding-packet/scripts/verify_binding.mjs) loads
 the real `catalog`, `strikeClips`, `animations`, `AnimationPlayer`, `Body` and
 `rotate` through Vite SSR. It plays every clip the
-[DEV-01 fixture](../combat/match-dev-tool.md) loads (Austin's moveset for both
+[DEV-01 fixture](../combat/MATCH-DEV-TOOL-CONTRACT.md) loads (Austin's moveset for both
 participants: **477 files**), applying root motion as `PairedMoves.update`
 does, at headings 0°, 37.5°, 90°, 180°, 251° and 315°, with root motion on and
 off. The approved recovery, ground and lock-up clips are all in that set. Only
@@ -117,7 +116,7 @@ CHAR-02 computes hit sizes at the same 0.01 scale in `loadModelHitRadii`.
 Austin's pelvis radius is 41.6 cm at this scale and his 1.77 m model height
 is about 11 cm below his billed height. DEV-05 uses 0.01 for the visible
 meshes. The decision is recorded in
-[CHAR-02's checkpoint](../combat/IMPLEMENTATION-DECISIONS.md#46-char-02-model-hit-sizes--2026-11-27).
+[CHAR-02 integration](../combat/IMPLEMENTATION-DECISIONS.md#35-wave-2-char-02-normalized-hit-radii-m10-cpu-ai-match-director-dev-06-blending-and-ground-drag--2026-11-28).
 
 ## Contact sheets
 

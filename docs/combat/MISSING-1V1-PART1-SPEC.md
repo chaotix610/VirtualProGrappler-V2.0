@@ -20,7 +20,7 @@ Labels follow project convention: **Data** / **Measured** cite the packet and so
 
 ---
 
-## Decisions awaiting approval
+## Design decisions
 
 ### M1-D1 · Slot `217`: state-`79` trigger, latching, and exclusion of quick recovery `78`
 

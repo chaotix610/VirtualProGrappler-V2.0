@@ -52,7 +52,7 @@ Benoit's Diving Headbutt `1630` — slot `262`, Special — connects from `266` 
 | VPG flight vs cover | root lands 14–83 cm past the cover position; anchoring the target moves the diver 14–120 cm across a 24-point yaw sweep; a steered launch leaves 0 cm at the ideal yaw, ≤ 24 cm within ±30°, ≤ 92 cm worst | §§6.2–6.3 |
 | Apron dive 271 | VPG facing connects 0 / 6, reversed 6 / 6; clip-end pelvis 69–73 cm under the floor, 17–21 cm above it with the root kept on the apron | §8 |
 
-## Decisions (awaiting approval)
+## Design decisions
 
 - **DV-D1 Standing hit: a forced 45 knockdown with 12626 / 12627.**
   - **Recommended:**

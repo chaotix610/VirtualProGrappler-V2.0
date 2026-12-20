@@ -86,6 +86,12 @@ units × 0.01).
 - `AkiCharacterRig.facts().vertices` now counts the appended copies: about +42 per wrestler,
   for example 698 → 742 on the-rock.
 
+The December 19 hand-normal refinement preserves unit-normalized authored
+normals on hands and fingers in the runtime Preset A. Other parts still use
+the weighted-normal smooth fans. The numerical rows below are the original
+Stage 2B measurements.
+[Runtime preset](../../../src/data/characters/polishNormals.ts)
+
 ### Per-wrestler results (costume 1)
 
 | Wrestler | Triangles | Vertices (source → polished) | Merged | Hard edges (angle + seam) | Part seams | Boundary |

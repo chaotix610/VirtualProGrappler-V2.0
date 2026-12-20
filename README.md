@@ -30,6 +30,7 @@ yet.
    7. [Development Tools](#development-tools)
 6. [Development Commands](#development-commands)
 7. [Further Reading](#further-reading)
+8. [External Tools and Projects](#external-tools-and-projects)
 
 If you are reading the project to learn game development, start with the
 [code tour](docs/CODE-TOUR.md). It links the source comments to the input,
@@ -115,8 +116,6 @@ possible.
 │   ├── HANDOFF.md        Current status and next steps
 │   ├── IMPLEMENTATION-PLAN.md  Work packages, waves and backlog
 │   └── resource-layout.md      Where data and asset files go
-├── reference/            Archived standalone prototypes (excluded from Vite build)
-│   └── create-a-wrestler-poc/  Early Create-a-Wrestler prototype (superseded by Character Editor)
 ├── tests/                Vitest and Playwright test suites
 │   ├── audio/            Menu and match audio cue unit tests
 │   ├── browser/          Playwright production-build browser tests
@@ -150,8 +149,7 @@ possible.
 JSON. `assets/` contains the files those definitions reference, such as
 textures, audio, models, and animations. The app is built from `src/`, while
 `docs/` records the conventions and design work behind the data and systems.
-`reference/create-a-wrestler-poc/` is an archived standalone prototype excluded
-from the Vite bundle, whereas the live **Character Editor** is implemented in
+The live **Character Editor** is implemented in
 `src/ui/CharacterEditor.vue`, `src/data/characters/`, and
 `src/renderer/character/`. The combat engine under `src/game/combat/` is plain
 TypeScript with no Babylon.js, Vue, browser or CSV dependencies.
@@ -179,7 +177,8 @@ To add an asset:
    `assets/`, for example `"assets/environments/arenas/shared/textures/ring_steps.png"`.
 3. In code, turn that path into a URL with `resolveAsset()` or
    `requireAsset()` from [src/data/assets.ts](src/data/assets.ts).
-4. Run `npm test`. The catalog tests check that referenced assets exist.
+4. Run `npx vitest run --maxWorkers=2`. The catalog tests check that referenced
+   assets exist.
 
 | Asset | Folder |
 | --- | --- |
@@ -226,21 +225,12 @@ The [resource layout guide](docs/resource-layout.md) has the full conventions.
 
 ## Current State
 
-Reviewed **2026-12-14**. Start a working session with the
-[project handoff](docs/HANDOFF.md): milestone status, verified baseline, file
-map, known gaps and the next steps in order.
-
-Waves 1–5 and the Item-3 combat slices are integrated on `main`: Production
-Singles across all 23 bundled skinned wrestlers plus custom and edited wrestlers
-from the **Character Editor** (19-bone AKI modular rig, live preview and full
-moveset editor), shared configuration menus, per-save wrestler and Exhibition
-progress storage (Workspace v5 / `.vpg` Format v4), Packages A–K + `BLEND-D9`
-combat continuity, transition protection, surface collision types, mid-rope
-whips, Test of Strength, apron grapple `3/4` selectors, ring-post crash `22`,
-lock-up spins (`5/6/13`) + dazed spin (`151/152`), playable `89/90` carries, and
-a dev-only interactive **HFSM Editor**.
-[Decision log §50](docs/combat/IMPLEMENTATION-DECISIONS.md#50-item-3-combat-slices-integrated-apron-grapple-34-post-crash-22-lock-up-spins--dazed-spin-151152-and-handling-carries-8990--2026-12-14) ·
-[Wave 4 + Wave 5 integration checkpoint](docs/combat/IMPLEMENTATION-DECISIONS.md#41-wave-4--wave-5-release-integration--2026-12-09)
+Reviewed **2026-12-20**. Production Singles, the Character Editor, and
+local saves are integrated on `main`. The Singles runtime covers every playable
+one-on-one combat move type in the move-slot audit. Each wrestler's moveset,
+position, and approved animation routes determine which moves are available.
+[Latest integration checkpoint](docs/combat/IMPLEMENTATION-DECISIONS.md#57-remaining-1v1-move-types-closed-out-movesxlsx-audit-slots-217-218-225-265270-272275-278-m1-d1m1-d15--md-d1md-d11--2026-12-19) ·
+[Project handoff](docs/HANDOFF.md)
 
 ### Playable
 
@@ -262,46 +252,31 @@ a dev-only interactive **HFSM Editor**.
 
 ### Combat engine
 
-The engine runs on a fixed 30 Hz tick with a seeded random number generator
-and a hierarchical state machine (**90 registered leaves** across 214 total
-states, 759 edges and 32 pairs in the [state map](docs/combat/state-diagram.html);
-see the [combat guide](docs/combat/COMBAT.md) and
-[HFSM blueprint](docs/combat/HFSM-BLUEPRINT.md)). It covers:
+The engine advances at 30 Hz using seeded randomness and a hierarchical state
+machine. The [state map](docs/combat/state-diagram.html) shows **110 implemented
+states** out of **214**, with **846 edges** and **32 pairs**.
 
-- movement in the ring, on the apron and on the floor, including `C-Up`
-  ring/apron/floor transits, slide-ins, corner climbs/dives, and
-  over-the-top-rope falls;
-- weak, strong and running strikes, guarding and strike counters (including
-  `100/101` → `72/73` handoff and style-4 corner flurry reversal `15460/15461`,
-  [flurry packet](docs/animations/flurry-t0-5-packet.md));
-- front, back, corner, floor ([packet](docs/animations/floor-lockup-packet.md)),
-  and apron lock-ups with moves, reversals, grab counters (`107 → 108/109`),
-  option eligibility (`BH-D2`), front `C-Up` rope throw-out / floor roll-in
-  ([packet](docs/animations/rope-throw-roll-in-packet.md)), **Test of Strength**
-  (`1000–1005`, [spec](docs/combat/TEST-OF-STRENGTH-SPEC.md)), and **lock-up spins**
-  (`kinds 5/6/13` via VPG `1006/1007`) + **standing dazed spin** (`151/152`,
-  [spec](docs/combat/LOCKUP-SPINS-SPEC.md));
-- **Irish whips**, corners, mid-rope whips ([packet](docs/animations/mid-rope-whip-packet.md)),
-  turnbuckle climbs, dives, taunts, tree of woe, **surface collision types**
-  (`ropes` / `turnbuckle` / `fixture` / `brick` health roll / `"post"` ring-post
-  crash `22`; [surface spec](docs/combat/SURFACE-COLLISION-SPEC.md),
-  [post-22 & apron decisions](docs/combat/APRON-AND-POST22-DECISIONS.md)),
-  **floor→ring apron grapple selectors** (`134/135` kinds `3/4`), and playable
-  **`89/90` carries** (`188/190/206`, [handling spec](docs/combat/HANDLING-STATES-SPEC.md));
-- [transition protection](docs/combat/TRANSITION-PROTECTION-AUDIT.md) across
-  get-ups, rollovers, transits, climbs, spins, Test of Strength, carries, and
-  surface impacts;
-- damage, joints, Spirit and Special!, bleeding, KO, stuns and get-ups;
-- ground grapples, dragging (`groundDrag`), rollovers, pins (with kick-out turns
-  and timed-release pelvis rebase,
-  [kick-out packet](docs/animations/pin-kickout-turn-packet.md)) and submissions.
-
-Deferred or gated areas stay explicit rather than guessing: corner handling
-pairs `58/59` and `60/61` remain deferred pending source clips, and unassigned
-carry records (`158/335/727`), giant slot `159` (`17159`), apron kind `2`, and
-untraced dazed counters/ground/dive targets still report named gaps. The
-[handoff's milestone table](docs/HANDOFF.md#what-runs) lists what each combat
-area covers and what is still missing.
+- Wrestlers can move between the ring, apron and floor, climb turnbuckles,
+  slide in, and fall over the top rope. Human players can perform rope,
+  second-turnbuckle, apron and springboard dives as their movesets allow.
+  [Rope and apron dive spec](docs/combat/MISSING-1V1-DIVES-SPEC.md) ·
+  [Second-turnbuckle and apron attack spec](docs/combat/MISSING-1V1-PART1-SPEC.md)
+- Combat includes weak, strong, running and ground strikes, timed counters,
+  kick catches, and protection during get-ups and transits.
+  [Combat guide](docs/combat/COMBAT.md) ·
+  [Transition protection audit](docs/combat/TRANSITION-PROTECTION-AUDIT.md)
+- Front, rear, corner, floor, and apron lock-ups can lead into moves, reversals,
+  Irish whips, carries, throws through the ropes, and the Test of Strength.
+  Voluntary running grapples support approved front and rear routes, including
+  certified CPU routes. Human players can tap A at contact.
+  [Running grapple spec](docs/combat/RUNNING-GRAPPLE-SPEC.md) ·
+  [CPU opt-in and promotion spec](docs/combat/RUNNING-GRAPPLE-PROMOTION-SPEC.md) ·
+  [Test of Strength spec](docs/combat/TEST-OF-STRENGTH-SPEC.md)
+- Mat play includes ground grapples and rollovers from all four downed poses,
+  plus reversals, drag, pick-up, rope roll-out, pins, and submissions. Move
+  preflight checks clip placement, available space, and continuations.
+  [Ground move spec](docs/combat/GROUND-MOVES-REMAINING-SPEC.md) ·
+  [Handoff milestone table](docs/HANDOFF.md#what-runs)
 
 ### Menus, tools and saves
 
@@ -319,24 +294,24 @@ area covers and what is still missing.
   records and the last 50 match results.
 - Layered menu music and menu sound cues.
 
-### Not built yet
+### Planned modes and rules
 
-- Championship and Survival, and the other Multi Play modes (Royal Rumble,
-  Pay-Per-View, King of the Ring, Guest Referee, Ladder Match, Ironman Match).
-- Tag, triple threat, handicap and cage matches, and DQ and weapon rules.
-- The remaining combat slices listed in the
-  [handoff's next-work list](docs/HANDOFF.md#next-work-in-order).
+- Multi-man matches, including Tag, Triple Threat and Handicap.
+- Championship and Survival progression, with live unlockables.
+- Weapons, disqualifications, Cage and Ladder rules. The menus also list
+  Royal Rumble, Pay-Per-View, King of the Ring, Guest Referee and Ironman Match.
+- Remaining animation and arena polish is tracked in the
+  [handoff backlog](docs/HANDOFF.md#next-work-in-order).
 
 ### Last verified
 
-On **2026-12-14** (Item-3 integration closure, `828a3c97` / §50):
-`npm run typecheck`, a production build to a temporary folder (`9,567` modules,
-`6,203` manifest entries, zero dev-only chunks, tracked `dist/` untouched), and
-**1,465** unit tests across **77** files (including 110 M10-08 replays and 529
-Singles certificates) passed on `main`; **24/24** production Chromium/WebGL
-tests and **62/62** development combat/WebGL tests passed on the final Task-3
-merge tree (`223cf2e0` / `6874606f`). Details are in the
-[handoff's validation notes](docs/HANDOFF.md#validation-and-session-notes).
+The December 20 Singles combat checkpoint passed typecheck, a temporary Vite
+build, **2,050 Vitest tests in 92 files**, and **24 production Chromium/WebGL
+tests**. All **105 development combat Chromium/WebGL cases** passed across
+the full run and one isolated rerun. The Vitest suite includes 110
+deterministic M10-08 replay runs and 529 directed Singles capability
+certificates.
+[Validation notes](docs/HANDOFF.md#validation-and-session-notes)
 
 ## Menus and Tools
 
@@ -425,8 +400,7 @@ introducing bundled IDs that collide with existing user records.
 
 Settings > Character Editor builds and customizes playable wrestlers on the
 **19-bone AKI modular rig** (`assets/characters/creator/`,
-[skinned-renderer rig packet](docs/characters/skinned-renderer-rig-packet.md)),
-superseding the archived `reference/create-a-wrestler-poc/` prototype. It
+[skinned-renderer rig packet](docs/characters/skinned-renderer-rig-packet.md)). It
 provides six editor sections (`Profile`, `Appearance`, `Moves`,
 `Fighting Style`, `Parameter`, `Ally / Enemy`), including:
 
@@ -497,9 +471,11 @@ Three tools run only under `npm run dev` and are left out of production builds:
 | `npm run test:browser:combat` | Run the development-only combat input/WebGL tests in Chromium. |
 
 `dist/` is tracked in Git, so `npm run build` and `npm run test:browser`
-change tracked files. To check a build without touching `dist/`, run
+write there by default. To check a build without touching `dist/`, run
 `npx vite build --outDir <temporary folder> --emptyOutDir`. On machines with
 limited memory, run the full unit suite with `npx vitest run --maxWorkers=2`.
+To isolate the production build and browser suite, set `VPG_BUILD_DIR` to a
+temporary directory and make sure Playwright's preview port (4173) is free.
 `node_modules/` is ignored by Git, so test and dev-server caches there never
 show up as changes.
 
@@ -532,9 +508,9 @@ skinned-character alignment, HFSM Editor workflows and stops on missing data.
 - [HFSM blueprint](docs/combat/HFSM-BLUEPRINT.md) and
   [State map](docs/combat/state-diagram.html) (open in a browser; rebuild with
   `docs/combat/state-diagram/run_all.sh`): the 30 Hz state architecture and an
-  interactive map of all 214 engine states (90 implemented).
+  interactive map of all 214 engine states (110 implemented).
 - [Implementation decisions](docs/combat/IMPLEMENTATION-DECISIONS.md): settled
-  design rules, open questions, and dated checkpoints §§5–50.
+  design rules, open questions, and dated checkpoints §§5–58.
 - Core subsystem specs: [Move system](docs/combat/MOVE-SYSTEM.md),
   [Move-slot overview](docs/combat/move-slot-overview.md),
   [Movement](docs/combat/MOVEMENT.md),
@@ -542,7 +518,8 @@ skinned-character alignment, HFSM Editor workflows and stops on missing data.
   [Parameters](docs/combat/PARAMETERS.md), and
   [Reversals](docs/combat/REVERSALS.md).
 - Director & AI: [CPU spec](docs/combat/CPU-SPEC.md) (M10 perception,
-  legality certificates and policy) and
+  legality certificates and policy),
+  [CPU ground-move opt-in](docs/combat/CPU-BATCH34-OPTIN-SPEC.md), and
   [Match Director spec](docs/combat/MATCH-DIRECTOR-SPEC.md) (1v1 referee,
   clock, counts and win conditions).
 - Integrated Item-3 & safety specs:
@@ -560,6 +537,8 @@ skinned-character alignment, HFSM Editor workflows and stops on missing data.
   match setup, rules UI, pause/rejoin/recovery, and roster/arena loading.
 - [Configuration menus](docs/ui/configuration-menus.md): shared Retropix menu
   architecture and screen conventions.
+- Match UI: [Spirit Meter HUD](docs/ui/spirit-meter-hud.md) and
+  [HUD dialogs](docs/ui/hud-menus.md).
 - [Multiplayer controls contract](docs/settings/MULTIPLAYER-CONTROLS-CONTRACT.md):
   P1–P4 `InputRouter`, device routing, conflict checks and Control Mapper.
 - Persistence & backups: [Save-system plan](docs/settings/save-file-plan.md),
@@ -579,19 +558,26 @@ skinned-character alignment, HFSM Editor workflows and stops on missing data.
   [Character cleanup plan](docs/characters/character-cleanup-plan.md),
   [CHAR-02 hit radii audit](docs/combat/CHAR02-HIT-RADII-AUDIT.md), and
   [BLEND-D9 continuity triage](docs/combat/BLEND-D9-CONTINUITY-TRIAGE.md).
-- Arena & placement evidence:
-  [RAW arena alignment packet](docs/animations/raw-arena-alignment-packet.md),
-  [Multi-stage alignment packet](docs/animations/multi-stage-alignment-packet.md),
-  [Strike counter placement review](docs/animations/strike-counter-placement-review.md),
-  and recent evidence packets ([pin kick-out turns](docs/animations/pin-kickout-turn-packet.md),
-  [back-hold options](docs/animations/back-hold-run-option-packet.md),
-  [rope throw & roll-in](docs/animations/rope-throw-roll-in-packet.md),
-  [floor lock-ups](docs/animations/floor-lockup-packet.md),
-  [corner flurry t0=5](docs/animations/flurry-t0-5-packet.md),
-  [surface collisions](docs/animations/surface-collision-packet.md),
-  [mid-rope whip](docs/animations/mid-rope-whip-packet.md),
-  [Test of Strength](docs/animations/test-of-strength-packet.md),
-  [lock-up spins](docs/animations/lockup-spins-packet.md),
-  [handling states](docs/animations/handling-states-packet.md),
-  [apron grapples & post crash 22](docs/animations/apron-grapple-and-post-crash-packet.md),
-  [Item-3 contract audit](docs/combat/ITEM3-CONTRACT-AUDIT.md)).
+- [Wrestler shading and lighting](docs/characters/wrestler-shading-pilot/BABYLON-POLISH-REPORT.md):
+  Character Editor normal processing and match/preview lighting.
+- Arena and placement evidence:
+  [RAW arena alignment](docs/animations/raw-arena-alignment-packet.md),
+  [Multi-stage alignment](docs/animations/multi-stage-alignment-packet.md), and
+  the [animation evidence index](docs/animations/README.md#blender-501-source-evidence-packets).
+
+## External Tools and Projects
+
+These tools and resources have helped with Virtual Pro Grappler's development.
+
+- BVH motion-capture datasets for studying locomotion and stylized movement.
+  [Bandai Namco Research Motion Dataset](https://github.com/BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset)
+- A workbench for inspecting wrestlers, move data, and animations in AKI's
+  Nintendo 64 wrestling games. [AKI Anvil](https://martymonero.com/tools/aki-anvil)
+- Free 3D game assets, including rigged characters and animation packs.
+  [Quaternius](https://quaternius.com/)
+- A browser-based tool for previewing, editing, and exporting character
+  animations. [ActionForge](https://actionforge.app/)
+- The 3D creation suite used to build and rig assets, review animation
+  poses, and export glTF files. [Blender](https://www.blender.org/)
+- The web 3D engine that renders matches, arenas, and character previews.
+  [Babylon.js](https://www.babylonjs.com/)

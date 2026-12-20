@@ -39,7 +39,7 @@ Read these files in order:
 8. [`src/data/combat/catalog.ts`](../src/data/combat/catalog.ts) — how source
    research becomes typed lookup tables.
 9. [`src/renderer/CombatDebugScene.ts`](../src/renderer/CombatDebugScene.ts) —
-   the deliberately simple visual adapter used by the combat sandbox.
+   the sandbox render adapter, including skinned views and debug overlays.
 
 ## Source tree by responsibility
 
@@ -139,8 +139,11 @@ stores instead of reaching into Babylon internals.
 [`src/renderer/ArenaLoader.ts`](../src/renderer/ArenaLoader.ts) loads a GLB and
 applies arena texture/color choices. [`ArenaScene.ts`](../src/renderer/ArenaScene.ts)
 owns the Babylon engine, camera, and scene lifecycle. [`CombatDebugScene.ts`](../src/renderer/CombatDebugScene.ts)
-is a teaching renderer: it draws deterministic combat state as skeletons and
-labels so the simulation can be inspected without final character assets.
+renders the sandbox with skinned wrestler meshes, with skeleton, focus and hit
+bounds overlays for debugging. Production Singles and Match Dev Tool render
+on [`MatchArenaScene.ts`](../src/renderer/MatchArenaScene.ts). Both use the
+shared [`CombatCharacterRig.ts`](../src/renderer/CombatCharacterRig.ts) to
+apply numeric poses to Babylon skeletons.
 
 The Arena Editor follows a draft → validate → save flow. Its draft is local UI
 state; [`src/data/arenaStore.ts`](../src/data/arenaStore.ts) is the persistence
@@ -173,14 +176,15 @@ gameplay code should receive a known-good workspace.
 
 The state IDs in [`src/game/combat/types.ts`](../src/game/combat/types.ts) are
 historical No Mercy identities. [`stateRegistry.ts`](../src/game/combat/stateRegistry.ts)
-registers leaf states and named superstates. A normal update is conceptually:
+registers leaf states and named superstates. Browse the live
+[state map](combat/state-diagram.html) to see the handlers and their links.
+A normal update is conceptually:
 
 1. sample each pad into an input word;
 2. update input history and tap/hold phases;
-3. run timers and the current state handler;
+3. run timers and state handlers, which advance their animation players;
 4. resolve paired engagements and collision constraints;
-5. advance animation players by one simulation update; and
-6. publish a snapshot for UI and renderer adapters.
+5. publish a snapshot for UI and renderer adapters.
 
 Entering a state initializes a new action. Updating advances it. Exiting
 releases paired references and temporary resources. Keeping those phases
@@ -224,57 +228,25 @@ fixture setup demonstrates the minimum state required to exercise it.
   systems.
 - `tests/save/` demonstrates validation, migration, IndexedDB, images, and
   backup round trips.
-- `tests/browser/` proves build, WebGL, file-input, reload, and storage edges
-  that unit tests cannot observe.
+- `tests/browser/` covers the production UI, WebGL, file import, reload and
+  browser storage.
+- `tests/browser-combat/` drives real input through the development hosts.
+  `tests/combat/cpuIntegration.test.ts` checks deterministic M10-08 replays,
+  and `tests/combat/singlesRoster.test.ts` checks directed roster certificates.
 
 When adding a rule, add a focused unit test before wiring it into a larger
 state. When adding a browser-facing save or renderer path, add a browser test
 for the boundary behavior too.
 
-## The reference Create-A-Wrestler tool
+## Character Editor to match
 
-[`reference/create-a-wrestler-poc/js/main.js`](../reference/create-a-wrestler-poc/js/main.js)
-is the archived standalone prototype that preceded the live Vue Character Editor
-([`src/ui/CharacterEditor.vue`](../src/ui/CharacterEditor.vue),
-[`src/data/characters/`](../src/data/characters/), and
-[`src/renderer/character/`](../src/renderer/character/)). It is excluded from
-the Vite bundle and illustrates the prototype modular composer layout:
+[`CharacterEditor.vue`](../src/ui/CharacterEditor.vue) builds a modular look,
+a combat profile and a donor moveset with slot overrides. The save coordinator
+stores the draft and committed wrestler under the active save. Singles setup
+adds the saved wrestler to the bundled roster.
 
-- `data.js` owns roster records and browser storage;
-- `look.js` and `rom-look.js` turn a wrestler into an asset recipe;
-- `compose-core.js` performs texture/palette math without DOM dependencies;
-- `composer.js` loads images and paints the recipe into canvases;
-- `stage.js` builds the Babylon scene;
-- `views.js` renders editor panes; and
-- `main.js` coordinates the workflow.
-
-The same architectural pattern appears in combat: keep pure domain
-transformation separate from browser and renderer side effects.
-
-## Commenting conventions
-
-Comments should teach a reason, contract, invariant, or data boundary. Good
-comments answer questions such as:
-
-- What does this value mean in game units?
-- Why is this update ordered before another update?
-- Which source document or asset format does this field mirror?
-- What must be true before a paired state can transition?
-- Why is a missing selector reported instead of guessed?
-
-Comments should not narrate obvious syntax. Prefer a short module overview and
-focused comments beside invariants, formulas, coordinate conversions, state
-transitions, persistence boundaries, and browser workarounds.
-
-## Practical learning path
-
-1. Run `npm install`, then `npm run test` and `npm run typecheck`.
-2. Open the Combat Sandbox and use “single update” while watching the state
-   cards.
-3. Follow one B press through the standing-strike files above.
-4. Change the test seed and observe which outcomes remain reproducible.
-5. Read the mat tests to see how a multi-update interaction is modeled.
-6. Open the Arena Editor and follow a draft through validation and IndexedDB.
-7. Inspect the browser tests to see how the same contracts survive a build and
-   reload.
-
+[`AkiCharacterRig.ts`](../src/renderer/character/AkiCharacterRig.ts) shares the
+composition path for editor previews and match GLB generation. The look and
+moveset can therefore be validated and rebuilt when a saved wrestler is
+selected. [Wrestler storage contract](settings/save-storage.md#wrestlers) ·
+[Character shading and lighting](characters/wrestler-shading-pilot/BABYLON-POLISH-REPORT.md)

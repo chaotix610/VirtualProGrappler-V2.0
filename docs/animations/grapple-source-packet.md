@@ -6,7 +6,7 @@ package-B evidence for the first ordinary-grapple slice (package D). The user
 **approved all four recommended stand-ins on 2026-11-23**
 ([below](#decisions-approved-2026-11-23)); they are VPG stand-ins, not
 recovered rules. Package D integrated them the same day
-([decision log §26](../combat/IMPLEMENTATION-DECISIONS.md#26-first-ordinary-grapple-slice--2026-11-23));
+([Front lock-up checkpoint](../combat/IMPLEMENTATION-DECISIONS.md#26-package-d-front-lock-up-integration-and-package-e-recovery-packet--2026-11-27));
 back, turnbuckle and apron holds still report `lock-up setup` /
 `lock-up release`. See the [project handoff](../HANDOFF.md) and the
 [contract audit](../combat/GRAPPLE-CONTRACT-AUDIT.md).

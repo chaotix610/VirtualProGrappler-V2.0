@@ -2,6 +2,12 @@
 
 Stage 1 contract at `9c299baa`. The Director is the authority for a singles match's bell, officiating, clock and result. It uses the existing combat and Mat rules. The ruleset defaults, referee approach, count-out and adjudication policy here are **VPG design**. This contract adopts the documented 30-update pin cadence and the existing Mat count-three behavior. [Project handoff](../HANDOFF.md) · [Implementation plan](../IMPLEMENTATION-PLAN.md) · [HFSM scheduling](HFSM-BLUEPRINT.md#2-one-update) · [Pin rules](MOVE-SYSTEM.md#9-pins-confirmed)
 
+> **Runtime status.** Production Singles and Match Dev Tool use the Director.
+> The Director publishes results to the host. Exhibition results from eligible
+> human-participating matches use the save coordinator's idempotent write path.
+> [Production Singles](PRODUCTION-SINGLES-CONTRACT.md) ·
+> [Progress storage](../settings/save-storage.md#exhibition-progress-and-unlockables-s5-alpha)
+
 ## 1. Rules and ownership
 
 The Director module is plain TypeScript. A host creates one Director per run and wires `DirectorHooks`, the Mat rule and outcome hooks, read-only location/condition queries, and a named-gap query. The Director owns phase, counters, cues and results. Mat owns cover validity, animation, kick-out, wrench damage, escapes, tap-out and rope-break resolution. The host owns input leases, fixed-update delivery, resource waits, rendering, audio and navigation. CombatSandbox continues to use its manual probes and existing defaults; the shared bootstrap's Director wiring is opt-in. [Match hooks](../../src/game/combat/hooks.ts) · [Mat](../../src/game/combat/mat.ts) · [Match bootstrap](../../src/ui/combat/matchBootstrap.ts) · [Sandbox](../../src/ui/CombatSandbox.vue)

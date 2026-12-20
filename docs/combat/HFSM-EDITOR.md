@@ -2,7 +2,13 @@
 
 Virtual Pro Grappler V2 includes a development-only visual **Hierarchical Finite State Machine (HFSM) Editor** backed directly by structured JSON assets, static validation, a deterministic runtime interpreter, and a compiler bridge into the game's `StateRegistry`.
 
-## Single Source of Truth
+The editor opens the declarative sample and user-authored machines. The
+existing combat runtime uses its TypeScript handlers. The generated
+[live combat state map](state-diagram.html) shows that registry and includes
+110 implemented states. To regenerate it, run
+`bash docs/combat/state-diagram/run_all.sh`.
+
+## Structured HFSM model
 
 The structured JSON model (`data/hfsm/<id>.hfsm.json`, validated by `data/schemas/hfsm.schema.json`) is the single source of truth shared by:
 

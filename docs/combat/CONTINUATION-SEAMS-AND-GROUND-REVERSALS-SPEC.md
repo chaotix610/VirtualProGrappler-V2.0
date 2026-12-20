@@ -71,7 +71,7 @@ So the exact rules are:
 - `mat.ts`: `continueSameTake` accepts a parent listed in either map; `tryContinuationPlacement` takes the
   parent's actor file and prefers the per-edge override from the new map.
 
-## 3. Decisions (awaiting approval)
+## 3. Design decisions
 
 - **CS-D1 Start 23 more continuation edges on the opener's drawn pelvis.**
   - **Recommended:** add the 23 edges below (parent actor file → continuation actor file) to

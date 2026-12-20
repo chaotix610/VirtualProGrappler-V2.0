@@ -25,7 +25,7 @@ Labels:
 - **VPG design** marks a rule the source does not give. Its implementation carries
   `// UNVERIFIED: RUNNING-GRAPPLE-PROMOTION-SPEC RGP-Dn`.
 
-## Decisions awaiting approval
+## Design decisions
 
 ### RGP-D1 · Mesh-level verdict rule
 

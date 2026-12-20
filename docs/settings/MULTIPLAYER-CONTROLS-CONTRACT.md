@@ -2,6 +2,13 @@
 
 Stage 1 architecture audit at `910c58a7`. The recorded baseline is 720 Vitest tests in 43 files and 31 Chromium/WebGL combat tests. The Stage 2A specification below uses the recommendations in [User decisions](#user-decisions). Stage 2A owns input routing, mapping and save compatibility, and the Combat Sandbox integration. Stage 2B/2C use the same router for the Match Dev Tool. CPU behavior, match rules, production Multi Play and renderer changes are outside this milestone. [Project handoff](../HANDOFF.md)
 
+> **Runtime status.** Settings → Controls configures four slots and keeps
+> each slot's mappings across save switches. Production Singles uses two
+> participants, including optional CPU writers. Two- and four-player device
+> routing is available in the development combat sandbox.
+> [Production Singles contract](../combat/PRODUCTION-SINGLES-CONTRACT.md) ·
+> [Control Mapper](../../src/ui/ControlMapper.vue)
+
 ## 1. Slots, wrestlers and devices
 
 | Entity | Identity and responsibility |

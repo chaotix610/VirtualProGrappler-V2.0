@@ -6,7 +6,7 @@ that the slot-77 reversal links need, following the
 [grapple source packet](grapple-source-packet.md) (package B) for the front
 hold. The user **approved every recommended option on 2026-11-24**
 ([below](#decisions-requested)), and they were integrated the same day
-([decision log §30](../combat/IMPLEMENTATION-DECISIONS.md#30-back-grapple-slice--2026-11-24)).
+([Back and corner lock-up checkpoint](../combat/IMPLEMENTATION-DECISIONS.md#31-package-i-back-and-corner-lock-ups-and-108109-grab-counters--2026-11-27)).
 They are VPG stand-ins, marked `UNVERIFIED` in code, not recovered rules.
 
 **Outcome**

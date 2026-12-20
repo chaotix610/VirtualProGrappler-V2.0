@@ -26,7 +26,7 @@ marked `UNVERIFIED` (from measurement) or `VPG design` (a choice). No source evi
 
 ---
 
-## Decisions (awaiting approval)
+## Design decisions
 
 Each decision gives the recommended choice first, then its alternatives.
 

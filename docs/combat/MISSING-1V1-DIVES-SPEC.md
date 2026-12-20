@@ -29,7 +29,7 @@ This spec closes out the remaining **10** 1v1 rope, apron, ringside, and springb
 
 ---
 
-## Decisions awaiting approval
+## Design decisions
 
 ### MD-D1 · State IDs & `Turnbuckle` ownership (`113`, `114`, `115`, `118`, `119`, `120`)
 
@@ -250,10 +250,16 @@ npm run test:browser:combat
 
 ---
 
-## Open questions for user approval
+## Integration decisions
 
-1. **`MD-D6` (Empty `268` fallback):** approve recommended **(a)** no-op when slot `268` is empty (`0` catalog edits), or alternative **(b)** wire `unnamed-12104` (`61` samples, steps onto ropes to look out) as a cosmetic fallback using `proposed_data.optional_268_fallback_12104`?
-2. **`MD-D5` (Apron running for `272`):** approve recommended **(a)** enable 1D tangent running at `12.0 u/upd` along the apron (`±178 cm` stop / corner climb) so `A` down while running triggers `118`, or alternative **(b)** keep apron running disabled and trigger `272` from apron standing (`C-Down + A`)?
-3. **`MD-D7` (`117` rebase parity):** include integrated `117` (`271`, `1662/1663`) in the new dive-exit `rebasePelvis` fix (eliminating its `117–129 cm` landing jump) now, or restrict `rebasePelvis` to the six new states (`113–115, 118–120`)?
-4. **`MD-D9` (11 unused `assumed` ringside placements):** leave the 11 unused `moves/ringside/flying-attacks/*-target` rows untouched in `animations.json` (recommended, matching `dives-and-pins-packet`), or strip their unused `placement` objects?
-5. **`MD-D2` (`120` `278` trigger timing):** accept fresh `A` press within `≤ 120 cm` of the approached rope after rebound (recommended), or latch `A` during the rebounded run to fire strictly on rope contact?
+- An empty slot `268` leaves the wrestler in place (MD-D6a).
+- Apron running follows the tangent at 12 cm per update. Holding A while
+  running on the apron can launch slot `272` (MD-D5).
+- Dive-exit pelvis rebasing includes the existing state `117` apron dive
+  and the six added states (MD-D7).
+- The unused `assumed` placement metadata remains in the catalog (MD-D9).
+- A fresh A press near the approached ropes after a non-corner rebound can
+  trigger slot `278` (MD-D2).
+
+The integration checkpoint records the approved choices and merged gate.
+[Decision log §57](IMPLEMENTATION-DECISIONS.md#57-remaining-1v1-move-types-closed-out-movesxlsx-audit-slots-217-218-225-265270-272275-278-m1-d1m1-d15--md-d1md-d11--2026-12-19)

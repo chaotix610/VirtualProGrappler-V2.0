@@ -1,11 +1,21 @@
 # Implementation and agent delegation plan
 
-Prepared **2026-10-26** from the [handoff](HANDOFF.md),
-[Blueprint §10](combat/HFSM-BLUEPRINT.md#10-build-order-vpg-design),
-[settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions),
-open source contracts and the current uncommitted changes. This is a work
-allocation plan; future tasks and proposed rules below are not implemented or
-approved merely by appearing here.
+## Current plan (2026-12-20)
+
+Waves 1–5 and the one-on-one combat follow-ups are integrated. The current
+Singles runtime includes all playable 1v1 move types from the audit, plus the
+Character Editor, Match Director, pad-only CPU, and Exhibition progress.
+Use the [handoff](HANDOFF.md#next-work-in-order) for task order and
+[decision log §57](combat/IMPLEMENTATION-DECISIONS.md#57-remaining-1v1-move-types-closed-out-movesxlsx-audit-slots-217-218-225-265270-272275-278-m1-d1m1-d15--md-d1md-d11--2026-12-19) for the integration closeout.
+The corner whip, running A, and all four grounded A and C-Left routes have
+a follow-up in [§58](combat/IMPLEMENTATION-DECISIONS.md#58-singles-corner-whip-running-grapple-and-mat-inputs--2026-12-20).
+
+## Implementation history
+
+The original work allocation was prepared on **2026-10-26** from the
+[HFSM build order](combat/HFSM-BLUEPRINT.md#10-build-order-vpg-design) and
+[settled decisions](combat/IMPLEMENTATION-DECISIONS.md#1-settled-decisions).
+The dated entries below describe their respective checkpoints.
 
 **Status 2026-12-13 (floor lock-ups and flurry merged).** `ea1e431f`: **1,299/1,299
 Vitest tests in 70 files**, **24/24** production and **53/53** development combat Chromium/WebGL cases. Transition
@@ -159,7 +169,7 @@ Chromium test. Package C's audit/resource draft and seven tests are present in
 that baseline; C still needs integration review and has no production caller.
 Package B's source-backed contact/setup/release packet remains the blocker for D.
 
-## Recommendation
+## Model and evidence ownership
 
 For the Wave 5 regression gate and release integration, use **Codex
 gpt-6.2-sol**. The original package plan used **GPT-6.1 Sol Extra High** for
@@ -169,15 +179,10 @@ with Blender MCP** for animation identity, mesh contact, placement and
 continuation reviews. This assignment follows the work and tool access; it
 does not depend on a comparative model benchmark.
 
-Keep one coding owner and one animation-evidence owner. Run their independent
-work in parallel, then integrate one reviewed packet at a time. Preserve
-Blueprint order: review C while B produces the missing evidence, then make
-ordinary grappling and recovery usable before expanding the mat and ring
-positions.
-
-Claude's package-C draft is already in the shared worktree. Continue exchanging
-bounded review/evidence packets under the ownership rules below; package B
-still requires Blender-enabled animation review.
+Assign a coding owner and an evidence owner when a task needs reviewed
+animation work. Keep the evidence packet and runtime integration focused on
+the same agreed scope. Take current assignments and sequencing from the
+[project handoff](HANDOFF.md#next-work-in-order).
 
 ## Historical starting point (2026-10-26)
 
@@ -231,29 +236,25 @@ The live status above and dated decision-log checkpoints supersede it.
 |**DEV-06 & MATREC — Render Blending & Ground Drag**|**Complete**|Blender/Form L packet (`ecabe340`), 24-clip `groundDrag` data (`768f4447`), `Mat` drag machine (`ff836048`), N=3 render blending (`2a6d9701` + `86b24b57`), `391` startup clips & `MATREC-D7` `submissionCrawl = () => false` (`e8f3412d`); `153` stays explicit gap|Integrated 2026-11-28 ([§35](combat/IMPLEMENTATION-DECISIONS.md#35-wave-2-char-02-normalized-hit-radii-m10-cpu-ai-match-director-dev-06-blending-and-ground-drag--2026-11-28), [packet](animations/continuity-and-mat-gaps-packet.md))|
 |**Wave 3 — Production Singles, Multi-Stage Alignment & Persistence S5-alpha**|**Complete**|Contracts & Blender packet (`d6609f76`, `0fdbf2d2`, `36e590de`), S5-alpha Workspace v4 / Format v3 (`98911542`), stage-keyed `B2`/`B2-RR`/`B2-NITRO` + 23-wrestler roster & preview (`a60f1ca7`), shared `MatchSession` (`82e6c4fd`), Production Singles Setup/Match UI + DEV-gated dev tools (`033ae8f7`), and 22/22 production + 43/43 dev Chromium gates (`fa853888`)|Integrated 2026-11-29 ([§36](combat/IMPLEMENTATION-DECISIONS.md#36-wave-3-production-singles-mode-multi-stage-alignment-and-persistence-s5-alpha--2026-11-29), [singles contract](combat/PRODUCTION-SINGLES-CONTRACT.md), [multi-stage packet](animations/multi-stage-alignment-packet.md), [S4/S5 spec](settings/PERSISTENCE-S4-S5-SPEC.md))|
 
-The repeatable combat sandbox, P1–P4 local multiplayer, **Match Dev Tool (Austin vs. AKI Man in RAW is WAR)** with **CHAR-02** normalized hit radii, **M10 CPU AI**, **Match Director (initial 1v1 singles rules)**, **DEV-06** render-only cross-clip blending, and **`groundDrag`** are achieved (**902/902** Vitest, **43/43** combat WebGL, **15/15** production Chromium). Full playable game modes additionally need production Single Play / Multi Play match setup & launchers, Persistence S4–S5 (Create-a-Wrestler & progress/unlockables), multi-man/tag/DQ/weapon rules, and remaining source-evidence combat slices.
+The package table records its original integration checkpoints. Later releases
+and the current browser gate are tracked in the
+[handoff validation notes](HANDOFF.md#validation-and-session-notes).
 
 ## Follow-up backlog (post A–J, Skinned Renderer, MP & Match Dev Tool)
 
-1. Preserve the combined regression gate (**1,373** Vitest / **24** production
-   Chromium / **56** development combat Chromium, last verified 2026-12-13 at
-   TS merge `178353de`; MR-D1 merge `05a8a56b`, SC-D3b merge `02295031`, SC merge `f607141a`, TP merge `1f56d39f`, FX merge `ea1e431f`, RT merge `77733c01`, BH-D2 `d7ddfd6d` / merge `f80d18cf`, BLEND-D9-D3 `fb6184d8` and the
-   Wave 4 + Wave 5 merge `95fe2acb` before that).
-   [Current gate](HANDOFF.md#validation-and-session-notes)
-2. Specify Championship, Survival, full S5 progression/unlockables and
-   multi-man/tag/triple-threat/handicap/cage/DQ/weapon rules before implementation.
-3. Review unresolved combat and arena evidence. BLEND-D9-D3 is integrated
-   ([§42](combat/IMPLEMENTATION-DECISIONS.md#42-blend-d9-d3-pin-kick-out-turns-and-timed-mat-release-rebase--2026-12-12)).
-   The rear-corner whip is resolved (no whip from behind; the back options
-   `127/128` and `129/130` belong to the multi-man rules). Front `C-Up` is
-   integrated, and floor lock-ups are approved and in integration. The style-4 flurry `t0=5` and the mid-rope whip launch still
-   require evidence.
-   The positional backlog includes handling `58/59`, `60/61`, `89/90`, apron
-   grapple kinds `2/4/6`, skirt corners/step heights and post crash `22`.
-   Remaining move work includes lock-up spins, `dazedCounter`, `153` roll-away
-   travel, broader ground/dive targets, automatic pins and kick-catch clips.
-   Arena work includes RAW far barricade/announce table (`ARENA-D7`) and
-   Royal Rumble aisle walls/walkway. [Handoff order](HANDOFF.md#next-work-in-order)
+1. Preserve the current regression gate. It covers typecheck, an isolated
+   production build, **2,050** Vitest tests, **24** production Chromium tests
+   and **105** development combat Chromium tests. See the
+   [handoff gate](HANDOFF.md#validation-and-session-notes) for replay,
+   certificate, placement and build constraints.
+2. Specify and implement the next match and progression features in handoff
+   order. Item 2A covers multi-man match setup, targeting, tags and partner
+   moves. Item 2B covers Championship, Survival and full S5. Item 2C covers
+   Weapons, DQ, Cage and Ladder. [Handoff order](HANDOFF.md#next-work-in-order)
+3. Use the [handoff's evidence and polish backlog](HANDOFF.md#next-work-in-order)
+   for deferred arena work, post-match roll-away and gated position or move
+   variants. The approved 1v1 slices are recorded in
+   [decision log §§42–57](combat/IMPLEMENTATION-DECISIONS.md#42-blend-d9-d3-pin-kick-out-turns-and-timed-mat-release-rebase--2026-12-12).
 
 ## Evidence contract between agents
 
@@ -275,21 +276,19 @@ For each animation packet, deliver:
    hypotheses and unresolved questions. Every required selector must identify
    its source or the user approval needed before integration.
 
-For B specifically, the missing contract must address `GrappleOptions.contacts`
+Package B used this evidence contract for `GrappleOptions.contacts`
 (joint/radius/reach definitions, candidate order and target eligibility),
 `lockup` (numeric playbacks, variants and six-update positioning plan) and
 `release` (both playbacks and selection conditions). `null` means missing
-geometry; `[]` means a verified search with no contact. Blender contact fits
-cannot establish the gameplay search policy.
+geometry; `[]` means a verified search with no contact. The packet records both the fitted contact and the gameplay search policy.
 
 ## Decisions to request at their owning stage
 
 |Stage|Unresolved input|What the agents should present before asking|
 |---|---|---|
-|M5 grab / lock-up|Contact geometry/order, absent timing/variant selectors, setup and release rules|Exact missing hook fields, available source evidence and a narrowly scoped proposed stand-in only if recovery fails|
-|M5 recovery|79 versus 153, force-15 semantics, lying-entry type-7 success, tree-of-woe strength and blocker rules|Known clip facts separated from gameplay conditions; identify what condition/world owners already supply|
-|M8 mat|Strictly below-zero versus zero termination; submission-health wording versus formula; rope contact versus stated range; whether 79/153 remains ground-target eligible|Cross-spec citations, current behavior, concrete examples and test implications. Current implementation/tests are not approval|
-|Director / future features|Referee count, match results, mode lifecycle, CPU behavior and creation/progress contracts|Separate feature specification; never derive behavior from research filenames alone|
+|Future match rules|Multi-man participants, team targeting, tag and double-team routes, weapons, DQ, Cage and Ladder|Match lifecycle, rules arbitration, legal inputs and changes to referee behavior|
+|Progression|Championship, Survival and live unlock grants|Mode progression and saved records, migration and result eligibility|
+|Deferred animation routes|Missing carry clips, remaining perch and whip variants, arena fit and post-match roll-away|Required source clips, reviewed placement, travel and legal transitions|
 
 Batch related questions after source review. The accepted 15021/15023 placement,
 six full positioning updates, 150/210/90 pick clocks, input priority, approved
@@ -327,17 +326,17 @@ different scope.
 For any future integration candidate, run:
 
 ```sh
-npm test -- --maxWorkers=2
+npx vitest run --maxWorkers=2
 npm run typecheck
 npx vite build --outDir /tmp/vpg-integration-build --emptyOutDir
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$(ls -d ~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome | tail -n 1) npm run test:browser:combat
 ```
 
-For the production Chromium gate, point Playwright's preview command at the
-temporary build with `vite preview --outDir` and set `VPG_BUILD_DIR` to the
-same directory so the dev-chunk assertion reads the served build. If port
-4173 is occupied, use a free strict port for both the preview server and
-Playwright's base URL.
+For the production Chromium gate, set `VPG_BUILD_DIR` to a temporary
+directory and run `npm run test:browser` with port 4173 free. For a custom
+port, set the Playwright base URL and preview server together. Keep
+`VPG_BUILD_DIR` pointed at the served build so the dev-chunk assertion reads
+the correct files.
 
 Report the exact tested revision/worktree, checks run, evidence files,
 remaining named gaps and whether validation used fixtures, real clips, debug

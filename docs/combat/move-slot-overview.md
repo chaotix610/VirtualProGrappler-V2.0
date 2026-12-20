@@ -13,8 +13,8 @@ specification. Use `data/combat/move-slots.json` v3 and
 in [IMPLEMENTATION-DECISIONS.md](IMPLEMENTATION-DECISIONS.md).
 
 The running `evasion` entry below is **R → state 6 / slot 208**, the assigned
-Roll or Cartwheel. The separate user-approved **L running evade** has no numeric
-mapping yet; do not derive one from this outline's list positions.
+Roll or Cartwheel. The separate **L running evade** plays the
+`11850 → 11851` duck-around sequence. [Movement spec](MOVEMENT.md)
 
 1. Grappling
 	1. Front Grapple

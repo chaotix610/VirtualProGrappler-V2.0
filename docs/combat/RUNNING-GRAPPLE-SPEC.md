@@ -5,7 +5,17 @@ The [evidence packet](../animations/running-grapple-packet.md) contains the
 source selectors, clip identities, the attempt measurements, the Blender-verified
 receiver placements, seams, ring fit, the engine probe and the M10-08 replay
 scan. The [machine-readable evidence](../animations/running-grapple-packet/analysis.json)
-supplies the exact rows (`proposed_data`). Nothing here is implemented yet.
+supplies the exact rows (`proposed_data`). The table and decisions below record
+the original integration.
+
+**Contact input update (2026-12-20).** A human runner can tap A in current grab
+reach or on the run step that brings them into body contact. The attempt
+starts at the authored contact portion of the clip. Holding A on approach
+still plays the full start. Loading preserves the accepted move and rearms
+the physical controls. A pause, blur, or writer change invalidates the
+pending input through the normal host input boundary. Use
+[the promotion spec](RUNNING-GRAPPLE-PROMOTION-SPEC.md) for certified CPU
+behavior and current placements.
 
 | Area | Evidence at the baseline | Proposed Singles treatment |
 | --- | --- | --- |
@@ -23,7 +33,7 @@ Labels. **Data** and **Measured** cite the packet. **VPG design** marks an
 engine rule the source does not give. An implementation of a VPG-design stand-in
 carries `// UNVERIFIED: RUNNING-GRAPPLE-SPEC RG-Dn`.
 
-## Decisions awaiting approval
+## Design decisions
 
 ### RG-D1 · State machine: reuse `80` and `85/86`; leave 160/161 unallocated
 

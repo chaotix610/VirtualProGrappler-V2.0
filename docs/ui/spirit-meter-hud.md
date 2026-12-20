@@ -1,7 +1,13 @@
 
 # Spirit Meter HUD
 
-The in-match Heads-Up Display (HUD) consists of a Spirit Meter HUD for each character in the match.  
+Production Singles and Match Dev Tool show a Spirit Meter card for each
+participant. The UI projects Spirit, Spirit mode, and health from the match
+snapshot into the meter below. `1`–`4` identifies the assigned controller
+and `C` identifies the CPU. The display uses 29 levels and the `FINISHER`,
+`DANGER`, and `LOSING IT` flash states.
+[Display rules](../../src/ui/combat/spiritMeterHud.ts) ·
+[Participant HUD](../../src/ui/combat/MatchParticipantHud.vue)
 
 <svg xmlns="http://www.w3.org/2000/svg" id="spirit-meter-hud" viewBox="0 0 1024 256">
 	<path id="hudbg" d="M138.46 106.37h187.48l22.148-89.21h282.42v15.286h25.931l10.633-9.0683h118.91v-12.47h28.945v155.45h-10.988v56.277h-12.997v13.034h-32.84l-22.744-10.97h-160.08l-23.803 11.503h-367.37v9.439H43.275v-9.439h-14.12v-22.828l-15.711-4.365v-61.055h10.278v-53.499h100.38zm461.5 118.38h14.415l-9.156 11.748H590.39zm-20.021 0h14.411l-9.156 11.748h-14.825zm60.131 0h14.415l-9.156 11.748H630.5zm40.051 0h14.415l-9.156 11.748h-14.829zm40.051 0h14.414l-9.155 11.748h-14.829zm-100.18 0h14.415l-9.156 11.748h-14.77zm40.11 0h14.415l-9.156 11.748h-14.829zm40.051 0h14.415l-9.156 11.748h-14.77zM280.283 95.69h-17.897l11.401 10.656h18.43zm24.989 0h-17.957l11.402 10.656h18.488zm-74.901 0h-17.96l11.46 10.656h18.43zm-49.915 0h-17.961l11.461 10.656h18.43zm74.9 0H237.4l11.401 10.656h18.489zm-49.915 0h-17.957l11.402 10.656h18.43zm-49.916 0h-17.957l11.402 10.656h18.43zm-22.554 15.217 196.87.029h464.71v107.22h-12.997v12.975h-19.552l-22.743-10.912h-167.88l-23.808 11.444h-414.61c-.447-.185 0-120.75 0-120.75z" style="fill-rule:evenodd;fill:hsla(0, 0%, 100%, 1);stroke-width:1.0806"/>

@@ -10,6 +10,12 @@ References: [Save roadmap](save-file-plan.md) · [Implemented storage contract](
 
 ---
 
+> **Current implementation (2026-12-19).** S4 and S5-alpha ship together in
+> Workspace v5 and `.vpg` Format v4. The storage contract records the
+> implemented schema, restore rules, and active-save roster integration. The
+> stage diagrams below describe their design baselines. Full S5 still depends
+> on Championship and Survival mode specs. [Storage contract](save-storage.md)
+
 ## 1. Current Baseline & Versioning Strategy
 
 ### 1.1 Implemented S1–S3 Baseline (`9d116af6`)

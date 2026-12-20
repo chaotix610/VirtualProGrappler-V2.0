@@ -290,7 +290,7 @@ step 1), each continuing in the same frame; see the
 ## Decisions requested
 
 All four were approved as recommended on 2026-11-24
-([decision log §32](../combat/IMPLEMENTATION-DECISIONS.md#32-ground-placement-review--2026-11-24)).
+([Mat source packet checkpoint](../combat/IMPLEMENTATION-DECISIONS.md#27-package-e-recovery-integration-and-package-g-mat-source-packet--2026-11-27)).
 
 1. **Ground-move placements:** one placement per slot category as tabled (the
    reversals inverted), status `hypothesis`, applied to the preview's 26
@@ -335,7 +335,7 @@ Requested after the shared pairs; all three approved as recommended on 2026-11-2
 ## Integration
 
 Integrated on 2026-11-24 after the user approved all seven decisions
-([decision log §33](../combat/IMPLEMENTATION-DECISIONS.md#33-ground-grapple-and-rollover-integration--2026-11-24)).
+([Mat integration checkpoint](../combat/IMPLEMENTATION-DECISIONS.md#28-package-g-mat-integration-and-package-h-increment-1-ring-positions-packet--2026-11-27)).
 
 - **Data.** `src/data/combat/ground.ts` holds the eight category placements,
   the 12168 setup, the rollover pairs by posture and approach, and, recorded but

@@ -4,6 +4,13 @@ Planning draft, 2026-10-27. Austin's VPG `rosterIndex` is **0**, as requested.
 This document proposes the template and migration; it does not activate a new
 character catalog or rename assets.
 
+The live Character Editor now composes the modular 19-bone rig, stores edits
+per save, and makes those wrestlers selectable in Production Singles. The
+proposal below is a record of the earlier asset migration design. Bundled
+match models are still referenced by their existing filenames.
+[Current resource layout](../resource-layout.md) ·
+[Wrestler storage](../settings/save-storage.md#wrestlers)
+
 ## Scope and naming
 
 - Rename all 23 GLBs directly under `assets/characters/models/` from

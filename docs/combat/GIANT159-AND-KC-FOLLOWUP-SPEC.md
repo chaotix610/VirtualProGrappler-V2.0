@@ -38,7 +38,7 @@
 Placements are receiver placements relative to the actor (`translation_m`, `yaw_degrees`; MOVE-SYSTEM §6.2), rounded
 to 0.01 m / 0.5°, yaw written in (−180°, 180°] (so 186° is written −174°).
 
-## Decisions (awaiting approval)
+## Design decisions
 
 - **GP-D1 Giant 159 placement.**
   - **Recommended:** `17159` `[-0.02, 0, 0.75] / 177°`, `likely`. It is the lock-up continuity fit

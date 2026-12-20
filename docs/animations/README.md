@@ -1,30 +1,21 @@
 # Animations
 
-Implementation status reviewed **2026-11-28**. See the
-[project handoff](../HANDOFF.md) for current baseline, validation and remaining gaps.
+Reviewed **2026-12-19**. Animations are skinned GLB clips, listed in the
+animation catalog and referenced by move records. Paired moves normally
+provide one clip for each wrestler.
 
-Animations are stored as individual skinned GLB files, described by an animation
-catalog, and referenced by the combat move catalog. A two-wrestler move normally
-has separate clips for the **actor** performing it and the **target** receiving it.
+The catalog contains **4,035 clips** and the explicit numeric file map has
+**592 entries**. The typed loader also resolves move clips from the record
+and role. Singles, Match Dev Tool and the combat sandbox share numeric
+playback and skinned rendering. The renderer interpolates local poses and
+blends eligible cross-clip seams. The simulation owns root travel, yaw,
+placement and contact. [Combat continuity checkpoint](../combat/IMPLEMENTATION-DECISIONS.md#40-wave-5-package-k-and-blend-d9--2026-12-08)
 
-The catalog and assets exist today (**3,960** catalog entries, **431** explicit
-shared/mapped file identities, **3,544** resolved numeric animation files). The
-combat sandbox loads numeric GLB joint samples and Form L local channels, renders
-skinned 3D Austin-rig character meshes in Babylon.js with skeleton-exact
-`0.01 m/unit` normalization and optional `Debug skeleton` / `Hit bounds` /
-`Focus lines` overlays, and interpolates between simulation poses in local space
-(preserving bone lengths to `0.143 µm`). Its data inspector loads individual
-move clips on demand; front, back, corner, and apron grapples, reviewed ground
-grapples, and turnbuckle dives/taunts also load on demand. Cross-clip animation
-blending remains future work. Paired playback is
-implemented and Chromium-verified for reviewed strike counters, front
-(`11905–11908`), back (`11909–11912`), mat-side corner (`11913/11914` front,
-`11917–11920` back), and apron (`11921–11928`) lock-ups, standing front grab
-counters (`108/109`, `11858/11859`), reviewed ground moves, rollovers (`54/55`),
-manual pins (`68/69`), Irish whips (`11/12`), tree of woe (`62/63`), and
-reviewed apron grapples (`134/135`, `156/157`). Unreviewed placements
-(including unreviewed `"assumed"` ground targets and deferred elevated corner
-moves) and missing selectors are reported explicitly.
+Match Dev preloads **537** files. The bundled Singles roster has a
+**914-file** startup union across all directed matchups. Selected ground moves,
+running grapples and newer dives can stage additional clips on demand. A
+missing required placement or clip produces an explicit gap.
+[Handoff inventory](../HANDOFF.md#data-inventory-and-unresolved-sources)
 
 ## Files and directories
 
@@ -134,40 +125,21 @@ uses GLB ids. The data adapters join `animations[].moves[]` **record + role** to
 mappings in the inspected data. Detect masters' no-animation sentinel pair
 13090/13091 before trying to resolve it as real clips.
 
-Shared clips need a reviewed explicit mapping, not a runtime filename guess.
-There are 828 shared catalog clips, while `nm-engine-animations.csv` names only
-393 engine animations. Of those rows, 306 uniquely match normalized catalog
-names; 87 need reconciliation. Some master files also lack record-link mappings.
-Assets under `assets/animations/unidentified/` are not automatically entries in
-the current catalog; investigate their identities before using them.
-
-The implemented files are `data/animations/animation-file-map.json` and
-`data/schemas/animation-file-map.schema.json`. As of **2026-11-28** (Packages A–J
-complete), the explicit map contains **431** embedded-GLB-verified shared and
-special identities across locomotion (**129** files in `locomotionFiles`),
-front/back/corner/apron lock-ups (`11902–11903`, `11905–11914`, `11917–11928`),
-recovery (`12877–12900`, `12202`, `12227`, `12520–12521`, `12556–12559`,
-`12562–12563`, `12076`, `12081`, `12153`, `12157–12158`, `12220`, `12245`), mat
-rollover/pinning (`12358–12373`, `12256–12263`, `12266–12273`, `12276–12283`,
-`12286–12293`), ring transits, apron stance (`11745`), running-`L` duck-around
-(`11850/11851`), whipped wall crashes (`12003–12005`), over-the-top falls
-(`12143/12144`), corners (`12052`, `12055`), climbs (`12093`, `12095`), rebounds
-(`11955`), Irish whips (`11981–11984`), tree of woe (`12074/12075`), reviewed
-apron grapples (`11890/11891`, `13072/13073`, `12912/12913`, `16870/16871`), and
-standing grab blocks/counters (`11858/11859`, `11877–11882`).
-**70** of the 393 engine CSV rows still need reconciliation, and **19**
-master-used receiver files still lack GLB identities (file `17524` also lacks
-gameplay timing). The loader reports these gaps instead of guessing aliases.
+Shared clips use the [explicit file map](../../data/animations/animation-file-map.json),
+validated by [the file-map schema](../../data/schemas/animation-file-map.schema.json).
+The 393-row engine timing table covers only part of the shared catalog. The
+file map covers movement, lock-ups and releases, recovery, mat pairs, ring
+transfers, pick-ups, kick catches and other reviewed identities. Unidentified
+assets need a catalog identity and evidence before runtime use. The numeric
+loader reports missing files by identity.
 Engine CSV `end_turn_units` uses the opposite sign to glTF `+Y` yaw and is
 negated in `src/data/combat/animations.ts` (`cc155344`, re-confirmed across
 Packages E, H1, H2, I and J).
 
-Narrow schema exceptions in `data/schemas/animations.schema.json`
-(`shared_front_lockup`, `shared_mat_pair`, `shared_increment_2_pair`,
-`shared_package_i_pair`, `shared_package_j_pair`) allow explicitly reviewed
-`pair` and `placement` (`likely` or `hypothesis`, always forbidding `raw`)
-strictly on approved shared IDs while preserving strict rules for all other
-shared clips.
+The [animation schema](../../data/schemas/animations.schema.json) permits
+`pair` and `placement` on specific reviewed shared clip families. Use
+`likely` or `hypothesis` for inferred geometry. Reserve `raw` for recovered
+source values.
 
 ## Blender 5.0.1 source-evidence packets
 
@@ -182,6 +154,45 @@ measurement is recorded with reproducible scripts and Workbench contact sheets:
 - [Ring positions packet — Increment 2](ring-positions-inc2-packet.md) (Package H2: shared apron-grapple placement study, Irish whips `11/12`, rebounds `4`, `25/26`, turnbuckle climbs `10`/perch/dives/taunts, tree of woe `62/63`)
 - [Back & corner lock-ups + 108/109 grab counters packet](back-corner-counter-packet.md) (Package I: `11909–11912` back lock-up/release, `[0,0,0.16]` back-move disproof → `[0,0,0.39]`, `84/85/162` reversals, `11913/11914` & `11917–11920` corner lock-ups, ground-level corner moves & `t9` reversals, elevated corner-move deferral, and byte-identical `107/108/109` placement)
 - [Apron lock-ups & M9 gaps packet](apron-lockup-m9-packet.md) (Package J: `kind-8` `11921–11924` & `kind-4` `11925–11928` apron lock-ups/releases, apron attempts `11902/11903`, `145–152` moves/counters, state `21` wall crash `12003–12005`, state `112` over-the-top `12143/12144`, apron corner L-path, handling inventory `58/59`/`60/61`/`89/90`, and corner-climb discovery `12099–12102`)
+
+**Additional evidence packets**
+
+- [Apron grapples and ring-post crashes](apron-grapple-and-post-crash-packet.md)
+- [Rear grapple source review](back-grapple-source-packet.md)
+- [Rear lock-up partner options](back-hold-run-option-packet.md)
+- [Chained counters and turnbuckle grabs](chained-counters-tb-packet.md)
+- [Continuation seams](continuation-seams-packet.md)
+- [Continuity and mat gaps](continuity-and-mat-gaps-packet.md)
+- [Dazed counters and rear-strike dodge](dazed-counter-packet.md)
+- [Dives and pins](dives-and-pins-packet.md)
+- [Ground drag](drag-source-packet.md)
+- [Elevated corner whip](elevated-corner-whip-packet.md)
+- [Floor lock-ups](floor-lockup-packet.md)
+- [Corner flurry location code](flurry-t0-5-packet.md)
+- [Giant fallbacks and kick-catch follow-ups](giant159-kc-followup-packet.md)
+- [Grapple source](grapple-source-packet.md)
+- [Ground grapples](ground-grapples-packet.md)
+- [Remaining catalog ground moves](ground-moves-remaining-packet.md)
+- [Ground strikes](ground-strikes-packet.md)
+- [Handling states](handling-states-packet.md)
+- [Kick catches](kick-catch-packet.md)
+- [Lock-up and dazed spins](lockup-spins-packet.md)
+- [Mid-rope Irish whips](mid-rope-whip-packet.md)
+- [Rope, apron and springboard dives](missing-1v1-dives-packet.md)
+- [Recovering attacks, apron strikes and second-rope dives](missing-1v1-part1-packet.md)
+- [Multi-stage arena alignment](multi-stage-alignment-packet.md)
+- [Pick-up source review](pick-up-source-packet.md)
+- [Pick-up, step-over and run hurdle](pickup-stepover-packet.md)
+- [Pin kick-out turns](pin-kickout-turn-packet.md)
+- [RAW is WAR arena alignment](raw-arena-alignment-packet.md)
+- [Mat roll-away and rope roll-out](rollaway-153-packet.md)
+- [Rope throw-out and roll-in](rope-throw-roll-in-packet.md)
+- [Running grapples](running-grapple-packet.md)
+- [Running-grapple placements and CPU opt-in](running-grapple-promotion-packet.md)
+- [Skin binding](skin-binding-packet.md)
+- [Surface collision](surface-collision-packet.md)
+- [Test of Strength](test-of-strength-packet.md)
+- [Whip throws and perch grabs](whip-perch-polish-packet.md)
 
 Actual GLB samples govern joint/root motion even where the CSV travel summary
 differs. The user approved this precedence alongside CSV gameplay timing; see
@@ -308,13 +319,13 @@ excluded. Keep runtime animation files in the cataloged asset tree.
 4. Verify numeric file identity from record/role joins or reviewed explicit
    evidence, and gameplay timing from its source. Embedded GLB file IDs do not
    establish gameplay timing or a selector. Check paired placement in Blender
-   with full meshes; the in-app debug player currently renders skeletons only.
+   with full meshes in Blender and confirm runtime placement in the skinned preview.
 5. Run the existing validation commands below.
 
 ```sh
-npm test
+npx vitest run --maxWorkers=2
 npm run typecheck
-npm run build
+npx vite build --outDir "$(mktemp -d)" --emptyOutDir
 ```
 
 [Schema tests](../../tests/data.test.ts) validate the JSON structure.
@@ -332,10 +343,10 @@ The [combat move system](../combat/MOVE-SYSTEM.md),
 [HFSM blueprint](../combat/HFSM-BLUEPRINT.md) and
 [implementation decisions](../combat/IMPLEMENTATION-DECISIONS.md) define combat
 execution and the implemented numeric-file join. Use the animation JSON, its schema
-and this guide for the current storage format. Numeric clip loading, root-motion
-playback (`AnimationPlayer.continueWith` for shared-origin step chains), the
-file map, and Packages A–H (strikes/counters, front lock-ups, recovery, mat
-combat, and ring positions Increments 1 & 2) are implemented and Chromium-verified.
-Remaining unreviewed placements, director/referee integration, and skinned-mesh
-rendering remain open. Follow [the handoff](../HANDOFF.md) for current validation
-and next steps.
+and this guide for the current storage format. For gameplay, inspect [the numeric loader](../../src/data/combat/animations.ts)
+and [the clip player](../../src/game/combat/animation.ts).
+`AnimationPlayer.continueWith` preserves the root frame on shared-origin
+steps. Cross-take handoffs may require a reviewed rebase or placement. Match
+Director owns officiating, and Babylon renders the sampled poses.
+[Match Director spec](../combat/MATCH-DIRECTOR-SPEC.md) ·
+[Continuity seam spec](../combat/CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC.md)

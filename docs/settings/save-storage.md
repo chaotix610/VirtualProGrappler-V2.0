@@ -158,7 +158,7 @@ all renderable resources. It never registers the draft as a playable arena.
 
 ### Wrestlers
 
-Stage 1C stores one compact modular AKI look per wrestler with up to four
+The Character Editor stores one compact modular AKI look per wrestler with up to four
 costumes. Created records use a `caw_<uuid>` ID. Bundled edits use the creator
 roster slug and can be reverted to the bundled definition. Both record types
 carry an editable combat profile and a donor moveset with sparse overrides.
@@ -277,10 +277,12 @@ order, ownership, failed writes/restores, temporary sessions, hostile/corrupt
 archives, image headers, import processing, library rules,
 sharing/deduplication, deletion, quota failure, database upgrade, image backups,
 and S5-alpha Exhibition progress/unlockables validation, idempotent commits,
-ring-buffer/key pruning and format v3 round trips. `tests/browser/` uses a
+ring-buffer/key pruning, wrestler records and Format v3/v4 round trips.
+`tests/browser/` uses a
 production build and real Chromium IndexedDB/Web Locks/WebGL. Run
 `npm run test:browser` after installing Chromium with
-`npx playwright install chromium`; an existing browser can be selected with
+`npx playwright install chromium`. Set `VPG_BUILD_DIR` to a temporary directory
+to avoid rebuilding tracked `dist/`. Select an existing Chromium binary with
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
 
 Browser coverage includes arena save/reload and clean-profile restore, global
@@ -290,4 +292,7 @@ and explicit Exit. Image coverage renders an imported texture in WebGL after
 reload and after a clean-profile restore with no source file; checks orientation,
 metadata removal, downscaling, duplicates, invalid files and deletion rules;
 upgrades a real version 1 database; and records the near-limit memory above.
-Other browser engines and combat WebGL remain unverified.
+The production suite also exercises created/edited wrestler saves through
+Singles launch, reload and backup/restore. See the
+[handoff gate](../HANDOFF.md#validation-and-session-notes) for current
+development combat/WebGL and production results.

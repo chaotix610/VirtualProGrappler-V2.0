@@ -1,10 +1,10 @@
 # Save system implementation plan
 
-Updated **2026-10-26**. **Status: S1–S3 implemented and verified in Chromium.**
-IndexedDB settings/user arenas, draft recovery, imported texture images and
-portable backup/restore now run in production. S4–S5 remain future work. The
-[implemented storage contract](save-storage.md) records exact stores, versions,
-limits, ownership and verification; the sections below retain the overall design.
+Updated **2026-12-19**. S1–S4 and S5-alpha are implemented and verified in
+Chromium. IndexedDB keeps settings, arenas, imported images, created and edited
+wrestlers, and Exhibition results. The live versions are Workspace v5 and
+`.vpg` Format v4. Full S5 depends on the Championship and Survival mode specs.
+[Implemented storage contract](save-storage.md)
 
 Use the [project handoff](../HANDOFF.md#persistence-roadmap) for project-wide
 sequencing and [HFSM Blueprint §10](../combat/HFSM-BLUEPRINT.md#10-build-order-vpg-design)
@@ -22,8 +22,8 @@ do not generate ZIP files or download files repeatedly.
 |Controls, audio and display preferences|Global settings in IndexedDB; display fields follow their settings feature|S1–S2 for existing settings|
 |Custom arenas|Definitions and references in the selected local save|S2|
 |Imported texture images|Actual image bytes as Blobs, metadata and stable IDs; shared images can be reused|S3|
-|Created wrestlers|Appearance, attributes, movesets and image references in the selected save|S4, with Create-a-Wrestler|
-|Progress and unlockables|Records owned by the relevant game modes|S5, with those modes|
+|Created and edited wrestlers|Modular look, combat profile, and donor moveset with slot overrides in the selected save|S4|
+|Progress and unlockables|Exhibition results and a versioned unlockables scaffold|S5-alpha. Full progression follows the mode specs.|
 
 The application's shipped models, textures, arenas, animation catalogs and
 reference roster remain bundled resources. Player edits live in the user-data
@@ -138,23 +138,28 @@ scaled down); see the [storage contract](save-storage.md#imported-images).
 
 ### S4 — Create-a-Wrestler integration
 
-Full architecture and Track B implementation roadmap specified in
-[PERSISTENCE-S4-S5-SPEC.md](PERSISTENCE-S4-S5-SPEC.md#2-persistence-s4--created-wrestlers-create-a-wrestler-data--storage-contract)
-(`SAVE-D1`–`SAVE-D5`); code deferred until Create-a-Wrestler UI is prioritized.
+**Implemented and verified in Chromium.** The Character Editor stores
+`caw_<uuid>` creations and bundled wrestler edits with up to four modular
+costumes, an engine-validated combat profile and sparse moveset overrides.
 
-- [x] Define the editable wrestler schema with the creation feature contract (`caw_<uuid>`, 30-pt budget & engine-safe bounds, `donorId` + sparse `slotOverrides`, shared 64-image library). Distinguish runtime wrestler definitions from the unchanged No Mercy research roster.
-- [ ] Use the existing save coordinator for appearance, attributes, movesets,
-  imported-image references and recoverable drafts; do not add another storage
-  mechanism in the creation UI.
-- [ ] Extend backup component validation/migrations (`Workspace v5` / `Format v4`) and wire saved creations
-  into the roster/moveset setup adapters used by the game.
-- [ ] Verify edit/reload, gameplay setup, image references and backup/restore
-  together before calling created wrestlers persistent.
+- [x] Validate records and persist them through the existing save coordinator.
+- [x] Restore older backups and include wrestler records and recovery drafts
+  in Workspace v5 and `.vpg` Format v4.
+- [x] Use the active save's wrestler records in Singles setup and test creation,
+  export, match play, reload and backup/restore.
+
+Wrestler textures come from the bundled modular creator assets. The
+imported-image library serves the arena texture slots.
+
+[Wrestler storage contract](save-storage.md#wrestlers) ·
+[Character Editor browser tests](../../tests/browser/character-editor.spec.ts) ·
+[Wrestler restore browser tests](../../tests/browser/wrestlers.spec.ts)
 
 ### S5 — Progress and unlockables
 
 **S5-alpha (Exhibition Singles progress, W-L-D stats & unlockables scaffold) is
-implemented and verified in Chromium** (Workspace v4, `.vpg` Format v3,
+implemented and verified in Chromium** (introduced in Workspace v4 and
+`.vpg` Format v3, carried forward in Workspace v5 and Format v4 with
 `components.progress = 1` split into `state/progress.json` +
 `state/unlockables.json`; see [PERSISTENCE-S4-S5-SPEC.md](PERSISTENCE-S4-S5-SPEC.md#3-persistence-s5--progress-match-records--unlockables)
 and [storage contract](save-storage.md)). Full S5 (Championship, Survival, and
@@ -361,10 +366,9 @@ Verification belongs to every stage, rather than a final testing phase:
 |`data/schemas/`|Versioned save/manifest/component schemas; reuse domain schemas where valid|
 |`tests/save/` plus a browser test suite|Repository, migration, archive and real-browser verification|
 
-The S1–S3 modules and schemas are now present. Ajv is a runtime dependency;
-JSZip loads on demand. S4–S5 component schemas remain unimplemented. See the
-[storage contract](save-storage.md) for the current API boundaries and browser
-test command.
+Ajv validates the current workspace, archive and component schemas. JSZip
+loads on demand. See the [storage contract](save-storage.md) for the API
+boundaries, current versions and browser verification.
 
 ## 8. Decisions to close at the owning stage
 
@@ -373,8 +377,8 @@ test command.
 |S1 — settled|Two stores, versioned schemas, Web Lock plus revision checks, runtime Ajv and numeric archive limits; see the storage contract|
 |S2 — settled|Versioned recovery draft, explicit bundled-arena copy, mapped form navigation and production Playwright checks|
 |S3 — settled|PNG/JPEG; re-encode every import; 2048 px, 4 MP and 4 MiB per stored image; 64 images and 64 MiB per save; SHA-256 IDs with shared bytes; `user-image:<sha256>` texture references; deletion refused while used; JSZip kept at an 80 MiB archive after measurement|
-|S4|Approved wrestler creation fields, moveset/roster conversion and image usage rules|
-|S5|Approved mode progress/unlock conditions and result/director commit events|
+|S4 — settled|Validated modular records, roster/moveset adapters and per-save storage|
+|S5 — alpha settled|Exhibition result commits. Championship, Survival and live unlock rules need mode specs.|
 
 The decisions above refine the agreed architecture at the feature that owns
 them; they are not reasons to postpone S1 until all combat research is done.

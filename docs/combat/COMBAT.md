@@ -9,9 +9,11 @@ VPG changes. This guide explains how the system works and why. The
 [combat specs](#13-further-reading) hold the exact rules and numbers; where
 this guide and a spec disagree, the spec is right.
 
-> **Status.** This guide describes the intended design. Much of the engine is
-> built, but there are no complete playable matches yet. The
-> [project handoff](../HANDOFF.md) tracks what runs today.
+> **Playable now.** Start a 1v1 match through **Multi Play → Exhibition** or
+> **Single Play → Single Match**. The guide covers the core Singles rules.
+> Move availability depends on the wrestler's moveset, position, and reviewed
+> routes. [Production Singles contract](PRODUCTION-SINGLES-CONTRACT.md) ·
+> [Project handoff](../HANDOFF.md#what-runs)
 
 ## Contents
 
@@ -162,8 +164,7 @@ This section is a short summary. [MOVEMENT.md](MOVEMENT.md) has the full rules.
 - **Corners.** A diagonal run stops in the corner. Keep C-Down held to climb
   the turnbuckle instead (§9).
 - **Running defenses.** R plays the wrestler's Roll or Cartwheel (slot 208).
-  L ducks around behind the opponent; this is agreed but not yet mapped to an
-  animation.
+  L plays the duck-around evade using `11850 → 11851`.
 - **In and out of the ring.** Touch the ropes or apron edge with the D-pad
   pointing into it and press C-Up. Tap to stop on the apron; hold to go all
   the way to the floor (or from the floor into the ring). Pressing C-Up while
@@ -216,8 +217,8 @@ strike is.
   usually the right forearm, hand and fingers) against the target's **head and
   pelvis**. Hit sizes come from each character model, so bigger models reach,
   and are reached, from slightly farther away.
-- Standing and running strikes can't hit a lying wrestler. Ground strikes only
-  hit lying wrestlers.
+- Standing strikes look for upright targets. Ground strikes, including running
+  ground strikes, have separate posture and reach checks for downed opponents.
 - If the target is facing away, the hit counts as **from behind**: it plays a
   different reaction, and a guard can't stop it.
 
@@ -320,9 +321,10 @@ When the grab connects, the first matching rule wins:
 |the grabber is behind the target|**back** lock-up|
 |otherwise|**front** lock-up|
 
-**Running grapple.** Holding A while running plays slot **104**, or **105**
-from behind. It goes straight into the move: there's no lock-up and no
-reversal roll. Only a grapple block stops it.
+**Running grapple.** Tap **A** at contact during a run, or hold **A** on
+approach, to start the assigned move in slot **104**, or **105** from
+behind. A running grapple goes directly into the move and can be blocked
+from the front.
 
 ### 6.2 The lock-up
 
@@ -343,10 +345,10 @@ The attacker's options:
 |**A or B**, with or without a D-pad direction|a grapple move from the tables in §6.3|
 |**Control Stick**|a special (finisher): slot **70** from the front, **81** from behind. Needs Special! when the grab started, and a strong grab.|
 |**A+B together**|steal the defender's finisher: plays the **defender's** own 70 or 81. Same requirements as a special.|
-|**C-Down**|Irish whip (§6.5); a strong grab makes a strong whip. From behind, C-Down starts a separate back-hold option instead.|
+|**C-Down**|Irish whip (§6.5). A strong grab makes a strong whip. The rear restraint is reserved for partner play.|
 |**L** (front only)|the **corner hang**: hangs the opponent upside down in the corner, leaving them in the tree of woe|
-|**C-Up**|tag/partner options in tag matches; from behind, a **shoulder carry**. A carried wrestler can mash to escape.|
-|**C-Right**|a lock-up option whose effect hasn't been traced yet|
+|**C-Up**|From a front hold, throw the opponent outside near the ropes or roll them into the ring from the floor. The rear shoulder carry is reserved for partner play.|
+|**C-Right**|Start a Test of Strength from an eligible front hold, then mash for leverage and choose a finish.|
 |**R** alone|break off the hold; no move|
 |**D-pad held 7+ updates**|walk the opponent around the ring together (a stand-in until the original code is found)|
 |nothing before the clock runs out|both let go and return to neutral|
@@ -355,7 +357,8 @@ A quick D-pad press is part of a move choice; holding it for 7 updates or
 more walks the pair instead.
 
 If several inputs arrive together, the order is: finisher steal, then C-Down,
-L, C-Up, C-Right, A, B. So C-Down still whips while A is held down from the
+L, C-Up, C-Right, A, B. The chooser skips unavailable options. C-Down still
+wins over A when the whip is eligible and A is held from the
 grab.
 
 The pick reads a press from this update or the one before, so it is almost
@@ -468,13 +471,22 @@ Rikishi, Mark Henry, Viscera and Andre the Giant). Against a giant:
 
 **Grapple block.** Pressing L while standing, just before a grab connects
 (within 5 updates), counters the grab. It is a timed press, not a hold. It
-also stops running grapples, which can't be reversed any other way.
+also stops a front running grapple. Rear running grapples bypass this block.
+
+**Running grapples.** Tap **A** during a voluntary run when you reach an
+eligible standing opponent. The opponent's facing selects the assigned front
+or rear move. Holding A earlier in the run can start the move's longer
+approach. [Running-grapple spec](RUNNING-GRAPPLE-SPEC.md)
 
 ### 6.5 Irish whips
 
-Pressing **C-Down** in a lock-up whips the opponent into a forced run. A strong
-grab makes a **strong whip**. Which direction the whip sends them is not
-specified yet ([§12](#12-open-questions)).
+Press **C-Down** in a front lock-up to whip the opponent into a forced run. A
+strong grab makes a **strong whip**. Use a D-pad diagonal to send an opponent
+to the selected corner. Once the impact ends, they lean back against the
+turnbuckle facing the ring, where you can grab them for a front corner move.
+A front-corner whip aims at the opposite corner. From a
+mid-rope lean, aim across the ring or hold a far-corner diagonal.
+[Mid-rope whip packet](../animations/mid-rope-whip-packet.md)
 
 A whipped runner can't stop or steer. Instead, they get **whip counters**,
 rolled on the runner's Spirit:
@@ -503,8 +515,11 @@ Meeting the runner as they come back:
 |hold A|**88** after a normal whip, **92** after a strong whip|
 |Control Stick, in Special!|**94**|
 
-A catch flows straight into its throw, the next slot (87, 89, 91, 93 or 95).
-Slots 86 and 88 also work on a runner who wasn't whipped but is coming at you.
+An eligible catch flows into the next slot's throw (87, 89, 91, 93 or 95).
+A voluntary runner can also be caught with slot 86 or 88 when approaching
+head-on. Availability depends on the approved throw, placement, and continuation.
+[Chained counters spec](CHAINED-COUNTERS-TB-SPEC.md) ·
+[Whip-throw placements](WHIP-PERCH-POLISH-SPEC.md)
 
 ### 6.6 What happens when a move plays
 
@@ -574,15 +589,16 @@ timers**, also shortened by mashing.
 
 ### Ground grapples
 
-Press **A** near a lying opponent (within 1 m). The slot depends on their
-posture and which end you are at:
+Press **A** when standing in contact with a settled downed opponent. You can
+reach them at the head or feet. The move comes from your moveset and depends
+on their posture and which end you approach.
 
 |Opponent|At the head|At the feet|
 |---|---|---|
 |face up|236|240|
 |face down|238|242|
-|sitting|244|248|
-|sitting face-down|246|250|
+|sitting up|244|248|
+|kneeling on all fours|246|250|
 
 - In Special!, a lying (not sitting) opponent gets the **ground specials**
   155–158 instead, if filled. A+B together in Special! uses the
@@ -597,8 +613,9 @@ health bonus). Success plays the reversal for that posture: slot 237, 239 …
 every wrestler. No ground reversal is possible if the actor is in Special! and
 the wrestler on the mat isn't.
 
-Other ways to work on a downed opponent: **B** for a ground strike, **C-Left**
-to roll them over (face up ↔ face down), **R** to pick them up, or a dive (§9).
+Press **C-Left** in standing contact to roll a face-up or sitting opponent
+onto their front. A face-down opponent or one on all fours rolls onto their
+back. **B** starts a ground strike, and **R** can pick them up.
 
 ### Submissions
 
@@ -612,16 +629,20 @@ every 31 updates the hold **wrenches**, applying its repeating part.
 - **Escape:** mashing runs down an escape timer of
   `(300 + AttackerSpirit/2 − Spirit/4 − Health) / 2` updates (60 in Special!).
 - **Rope break:** with the rope-break rule on, a hold that allows it breaks at
-  the ropes. Pressing buttons also crawls the held wrestler toward the ropes.
+  the ropes. Escape presses shorten the timer. Submission crawl remains a
+  stand-in with no travel.
 
 Some submission details are still open questions in the
 [decision log](IMPLEMENTATION-DECISIONS.md#4-questions-still-open).
 
 ### Pins
 
-A pin comes from a move whose record ends in a pin, such as some dives. A
-**pin-type hold** pins and also deals damage every 31 updates. How a plain
-cover is chosen isn't settled yet (§12).
+A pin can follow a move whose record ends in a pin, including supported dives.
+A **pin-type hold** also deals damage every 31 updates. The combat sandbox
+lets you test a manual cover with **Sandbox cover focused opponent**. The engine
+picks among four approaches from the wrestlers' relative positions.
+[Pin outcomes](DIVES-AND-PINS-SPEC.md) ·
+[Match Director](MATCH-DIRECTOR-SPEC.md)
 
 The pinned wrestler gets a **kick-out timer**:
 
@@ -712,7 +733,7 @@ back down. The Control Stick plays the top-rope taunt (233).
 |standing outside or on the apron|**263**|
 |down outside|**264**|
 
-**Other aerial moves:**
+**Other aerial moves** depend on the assigned slot and launch position.
 
 |Input|Situation|Slot|
 |---|---|---|
@@ -720,10 +741,15 @@ back down. The Control Stick plays the top-rope taunt (233).
 |A at the ropes, D-pad toward them|opponent lying in the ring|**269** springboard|
 |A in a corner, D-pad into it|opponent lying in the ring|**270** second-rope attack|
 |A while running in the ring|opponent outside|**265** on the first leg of a no-D-pad run, **266** otherwise; **267** diving taunt if the wrestler has neither|
-|A while running in the ring after a rebound|—|**278** rebound flying attack|
+|fresh A after a non-corner rebound near the next ropes|opponent in the ring|**278** rebound flying attack|
 |A on the apron, D-pad toward the edge|opponent outside|**271**|
 |A while running along the apron|opponent outside|**272**|
 |A on the apron, D-pad toward the ring|opponent in the ring|**273** standing, **274** down, **275** in Special!|
+
+The recovering attack, apron-to-ring strike and second-rope dive route are
+covered by the [standing and apron move spec](MISSING-1V1-PART1-SPEC.md). The
+[rope and springboard dive spec](MISSING-1V1-DIVES-SPEC.md) covers launch
+priority, empty slots and the human-only routes.
 
 **Flight.** A dive aims at the focused opponent. Its reach depends on the move
 and the wrestler's dive-reach rating; an opponent out of reach makes the diver
@@ -813,31 +839,12 @@ else is built when the match loads.
 
 ## 12. Open questions
 
-These behaviors are not decided yet. Settle each one in the owning spec before
-it is implemented.
-
-- **Which way an Irish whip goes.** The specs say C-Down whips, but not which
-  direction. *Proposed:* with no D-pad, whip in the most likely direction;
-  with a D-pad direction, whip that way (a side direction toward those ropes,
-  a diagonal toward that corner).
-- **Switching between front and back holds.** *Proposed:* L in a lock-up
-  swaps between a front and a back hold. *Current spec:* L from the front is
-  the corner hang, and there is no swap button. A wrestler gets behind the
-  opponent through moves that link into a back grapple (§6.6).
-- **Throwing the opponent out of the ring.** *Proposed:* C-Up in a front
-  lock-up near the ropes throws the opponent outside, landing face up.
-  *Current spec:* C-Up in a lock-up is tag/partner options, or a shoulder
-  carry from behind. Opponents end up outside through moves whose animation
-  ends on the floor, or by going over the top rope after a heavy strike, a
-  stagger into the ropes, or a hit while leaning on them.
-- **The L running evade** is agreed, but it has no animation or slot mapping
-  yet.
-- **C-Right in a lock-up** starts an option whose effect hasn't been traced.
-- **When a whipped runner regains control** after rebounding.
-- **How a plain pin cover is chosen**, and the referee count's integration.
-
-The [decision log](IMPLEMENTATION-DECISIONS.md#4-questions-still-open) tracks
-the full list, including data gaps.
+The remaining rules work covers multi-man match formats and partner moves,
+weapons, disqualifications, Cage and Ladder. Some individual animation routes
+still need source evidence or placement work. The
+[handoff backlog](../HANDOFF.md#next-work-in-order) lists the current scope,
+and the [decision log](IMPLEMENTATION-DECISIONS.md#4-questions-still-open)
+records outstanding research questions.
 
 ---
 

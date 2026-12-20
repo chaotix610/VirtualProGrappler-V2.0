@@ -24,7 +24,7 @@ The Crippler Crossface's own continuation 3483 (15000) also promotes. The Choke 
 
 Startup preload changes by **+0** files under CT-D9. The startup set is built from the movesets, not from the allow-lists. All 93 in-scope files (catch actors, throw pairs, the six continuation pairs and the three perch pairs) are already in the Singles startup union, which stays at 914 files, and none has a clip gap. Strategy A on-demand loading would also add +0 at startup. Every route is human-only, so CPU behaviour and M10-08 are unaffected. The 529 Singles certificates keep their counts, but one certificate test asserts the CT rows and must move to this packet's rows (WP-D9).
 
-## Decisions awaiting approval
+## Design decisions
 
 ### WP-D1 · Whip-throw placement rule and the 14 placements
 

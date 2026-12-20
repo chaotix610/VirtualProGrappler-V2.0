@@ -2,28 +2,14 @@
 
 How a grapple is reversed, how strikes are guarded and countered, and every other counter a wrestler can make.
 
-**Implementation status, 2026-10-26:** guard 76/77, paired strike counters
-100/101, provisional kick catch 105/106, lock-up reversal rolls (`type 1`/`8`),
-`nm-reversal-variants.csv` variant selection, `t9` front/turnbuckle swaps,
-back/apron counters (`84/85/162/148/152`), chained grapple links (`73–80`,
-`108–123`) with automatic giant rolls, standing grapple defense `107 -> 108/109`
-(provisional `11878` on `107`, explicit selector/placement hook on `108/109`),
-simultaneous-grab role swap and voluntary running Roll/Cartwheel (`6`, slot `208`)
-are implemented. Milestone 8's mat module also implements ground-grapple
-Spirit-only (`type 0`) reversal checks and fixed posture reversal selection.
-Ground setup/playback still needs production selectors. Counter placement 15021 and paired
-`108/109` selector/placement remain missing; whip/carry reversals (`M9`),
-dazed-counter animations and the unmapped running `L` evade remain explicit
-hooks/future milestone slices. See the [project handoff](../HANDOFF.md) for
-validation and how to resume.
-
-**Package H Increment 2, 2026-11-27.** The front Irish whip, role swap,
-first-rope counter and corner counters 25/26 are implemented. The slot-219
-counter uses the reviewed kind-1 apron pair. Carry playback (`89/90`) and
-Batch-2 reversal updates (`dazedCounter` `50/51/53` / state `104` `11887`, plus
-kick-catch `11888/11889` looping playback and `record 856` → `slot 81`
-preloading; [decision log §§50–51](IMPLEMENTATION-DECISIONS.md#51-item-3-batch-2-combat-slices-integrated-dazed-counters-505153--104-state-153-roll-away-stage-a-and-kick-catch-clips-105106--100101--2026-12-16))
-are implemented.
+**Runtime status (2026-12-19).** The standing front grab counter
+`107 → 108/109`, running defenses, dazed counters and dodge (`50/51/53/104`),
+kick catches (`105/106 → 100/101`), and certified ground reversals are
+available. Reviewed whip catches and paired hold continuations check placement,
+contact and legal endings before entry. [Dazed counters](DAZED-COUNTER-SPEC.md) ·
+[Kick catch](KICK-CATCH-SPEC.md) ·
+[Chained counters](CHAINED-COUNTERS-TB-SPEC.md) ·
+[Ground reversals](CONTINUATION-SEAMS-AND-GROUND-REVERSALS-SPEC.md)
 
 > **Source.** Every rule here is **WWF No Mercy (USA) NTSC‑U v1.1** behaviour, as traced from the game's code and data. VPG follows No Mercy unless a rule is marked **VPG design**.
 >
@@ -36,9 +22,9 @@ are implemented.
 > **Chances** are out of 1000. A roll draws R from 0–999 and succeeds when **R ≤ P**, so P = 500 is a 50.1 % chance. P = 0 always fails without drawing.
 
 **Kickoff revision, 2026-10-21.** User-approved running defenses are
-**VPG design** (§7.5). R is the Roll/Cartwheel in state 6, slot 208; L has a
-separate running evade whose numeric mapping is still missing. The
-[implementation decisions](IMPLEMENTATION-DECISIONS.md) track that gap and the
+**VPG design** (§7.5). R is the Roll/Cartwheel in state 6, slot 208. L plays the
+running duck-around route `11850 → 11851`. The
+[implementation decisions](IMPLEMENTATION-DECISIONS.md) track the
 unresolved whip-control and chance-table questions. Research exports remain unchanged.
 
 ---

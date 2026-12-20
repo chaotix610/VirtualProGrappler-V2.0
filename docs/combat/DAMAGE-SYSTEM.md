@@ -4,17 +4,12 @@
 
 This document specifies how the engine will model wrestler health, joint stamina, move damage and the damage a hit deals.
 
-**Implementation status, 2026-10-26:** milestone 6 is implemented in
-`src/game/combat/{damageRules,condition,spirit,taunts}.ts` and wired into the
-combat preview. Health/max health, five-part joint stamina and held-limb hurt
-states, the 30-second damage log, consecutive state-1 regeneration, bleeding/KO
-rolls, Spirit/Special! regions and ring taunts (27/28, kneel 12168, mock taunt)
-are active and unit-tested. Profile field 5's bleeding Spirit adjustment uses an
-explicit `UNVERIFIED` mapping; states 46/47 still use the provisional file-12603
-selector. Milestone 8's `matRules.ts`/`mat.ts` now implement submission/pin
-timers, 31-update wrench damage, tap-out checks and defeat callbacks. Production
-mat selectors/referee integration and cross-spec review remain pending. See the [project handoff](../HANDOFF.md)
-for validation and ordered next steps.
+**Runtime status (2026-12-19).** Singles uses the engine's health, joint
+stamina, damage history, regeneration, bleeding, KO and Spirit/Special! rules.
+Mat handles pin and submission timers, wrench damage, escapes and release.
+Match Director owns officiating and the result. Field 5's bleeding Spirit
+adjustment and the file-12603 fall selector remain approved stand-ins.
+[Match Director](MATCH-DIRECTOR-SPEC.md) · [Project handoff](../HANDOFF.md)
 
 > **Source.** Every rule here is **WWF No Mercy (USA) NTSC‑U v1.1** behaviour, as traced from the game's code and data.
 >

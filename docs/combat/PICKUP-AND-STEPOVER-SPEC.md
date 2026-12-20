@@ -61,7 +61,7 @@ spec cites is in `analysis.json`; the rows to copy into data files are in
 | 11979 | 158 | 24 | start 2.8 cm from stance, 5–24 cm from idles and walks; end 1.4 cm from stance after the 180° turn |
 | 11980 | 159 | 17 | start 3.6 cm from run phase 6; end 4.2 cm from run phase 0 (styles 0–5), 21 cm (style 6) |
 
-## Decisions (awaiting approval)
+## Design decisions
 
 - **PS-D1 Scope and clip identities.**
   - **Recommended:** 56/57 use only the 64-file tree. 158 plays **11979**

@@ -2,6 +2,13 @@
 
 Stage 1 · DEV-01 · audit base `910c58a7` · Austin vs. AKI Man in RAW is WAR
 
+> **Current implementation (2026-12-19).** Match Dev Tool opens with Steve
+> Austin vs. idle AKI Man and 537 startup clips. It shares the current combat
+> registry, officiating, and Spirit HUD with Production Singles. Use the
+> [handoff](../HANDOFF.md#run-and-inspect) for launch and controls, and the
+> [HUD guide](../ui/hud-menus.md) for presentation. The original Stage 1
+> measurements and acceptance criteria follow.
+
 > **Wave 2 update (2026-11-28, [decision log §35](IMPLEMENTATION-DECISIONS.md#35-wave-2-char-02-normalized-hit-radii-m10-cpu-ai-match-director-dev-06-blending-and-ground-drag--2026-11-28)):** The historical Stage 1 contract below has been superseded in four areas now integrated on `chaotix610/coordinate-project-implementation` (`86b24b57`):
 > - **CHAR-02 (`8e27c2cd`):** `DEV-D2` shared legacy hit radii are replaced by explicit `0.01`-normalized per-model hit radii (`steve_austin.glb` and rebuilt `aki_man.glb`, `CombatModelResources` shared bytes/vectors, per-slot `setHitRadii`), with `legacy/aki_man_2x.glb` excluded from runtime globs and retained as test-only evidence ([CHAR02-HIT-RADII-AUDIT.md](CHAR02-HIT-RADII-AUDIT.md)).
 > - **Match Director & M10 CPU AI (`ff836048`, `e8f3412d`):** the dev-only `30/60/90` stand-in is replaced by authoritative `MatchDirector` (`STANDARD_SINGLES`, HUD clock + `1/2/3` pin & count-out warnings, typed `AudioLease` official cues, optional detached slot-`235` winner taunt off by default in Match Dev, [MATCH-DIRECTOR-SPEC.md](MATCH-DIRECTOR-SPEC.md)); Opponent Control **CPU** and session-only **Difficulty** (`Easy / Normal / Hard`, default `Normal`) are enabled after passing all 110 full 3600-update M10-08 replays ([CPU-SPEC.md](CPU-SPEC.md)).

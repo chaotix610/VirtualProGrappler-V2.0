@@ -1,8 +1,7 @@
 # AKI Man on Austin's rig (CHAR-01)
 
 Completed **2026-11-27** by Claude Opus 5.5 with Blender 5.0.1 over MCP.
-[Implementation plan](../IMPLEMENTATION-PLAN.md#the-queue) step 3;
-[decision log §44](../combat/IMPLEMENTATION-DECISIONS.md#44-aki-man-on-austins-rig--2026-11-27).
+[Rig rebuild and skinned-renderer checkpoint](../combat/IMPLEMENTATION-DECISIONS.md#33-skinned-mesh-combat-renderer-and-aki-man-rig-rebuild--2026-11-28).
 
 `assets/characters/models/aki_man.glb` was rebuilt on Steve Austin's rig, like
 the 21 roster models rebuilt on 2026-10-26. CHAR-01 temporarily kept the old

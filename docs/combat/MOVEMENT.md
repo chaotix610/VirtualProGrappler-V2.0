@@ -10,7 +10,12 @@ This page owns space: ring geometry, location, walking, running and rebounds, co
 >
 > **Naming.** States and slots by number, with a name beside them.
 >
-> **Package H status, 2026-11-27.** Increment 1 added ring, apron and floor transits (110, 111, 155), ringside obstacles, stuns 23/24 and the running L evade. Increment 2 adds the front Irish whip and its first-rope and corner counters, turnbuckle climbs and climb-downs, perch and apron dives, and the reviewed apron grapple and tree-of-woe playbacks. The over-the-top fall (112), apron corner traversal and whip crashes (21/22) remain open.
+> **Runtime status (2026-12-19).** Ring, apron and floor transits, apron
+> corners, whipped wall/post crashes, over-the-top falls and mid-rope whips
+> are playable. The newer dive specs describe the launch inputs, landing
+> surfaces and pelvis rebases for the remaining rope, apron and springboard
+> routes. [Surface collisions](SURFACE-COLLISION-SPEC.md) ·
+> [Rope and apron dive spec](MISSING-1V1-DIVES-SPEC.md)
 
 **Kickoff revision, 2026-10-21.** Rules marked **VPG design** incorporate the
 user's movement clarifications and override the exported No Mercy behavior.

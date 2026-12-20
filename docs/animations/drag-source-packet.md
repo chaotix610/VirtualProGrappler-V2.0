@@ -7,11 +7,11 @@ evidence for milestone 8's ground drag, which the
 anywhere in the catalog"). That search covered the catalog only. The
 **unidentified pool** (`assets/animations/unidentified/`, 1,835 GLBs outside
 `animations.json`) holds a complete drag set. It also gathers the evidence for
-the open push-out question ([decision log §§33–34](../combat/IMPLEMENTATION-DECISIONS.md#34-ground-grapple-browser-gate--2026-11-24)),
+the open push-out question ([Mat integration checkpoint](../combat/IMPLEMENTATION-DECISIONS.md#28-package-g-mat-integration-and-package-h-increment-1-ring-positions-packet--2026-11-27)),
 because a drag walks the pair toward the ropes.
 The user **approved all four recommendations on 2026-11-25** and they were
 integrated the same day ([integration](#integration),
-[decision log §37](../combat/IMPLEMENTATION-DECISIONS.md#37-ground-drag-and-paired-push-out--2026-11-25)).
+[Ground drag in Wave 2](../combat/IMPLEMENTATION-DECISIONS.md#35-wave-2-char-02-normalized-hit-radii-m10-cpu-ai-match-director-dev-06-blending-and-ground-drag--2026-11-28)).
 The 24 files used now live in `assets/animations/shared/ground/dragging/`.
 
 ## Findings
@@ -202,7 +202,7 @@ All four were approved as recommended on 2026-11-25.
 ## Integration
 
 Done on 2026-11-25
-([decision log §37](../combat/IMPLEMENTATION-DECISIONS.md#37-ground-drag-and-paired-push-out--2026-11-25)):
+([Ground drag in Wave 2](../combat/IMPLEMENTATION-DECISIONS.md#35-wave-2-char-02-normalized-hit-radii-m10-cpu-ai-match-director-dev-06-blending-and-ground-drag--2026-11-28)):
 
 - **Files:** the entry, loop and let-go pairs (24 files, bytes unchanged) moved
   from the pool to `assets/animations/shared/ground/dragging/` as

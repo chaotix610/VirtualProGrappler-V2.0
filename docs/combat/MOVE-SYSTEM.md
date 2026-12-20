@@ -10,8 +10,14 @@ This page owns the pieces no other document does: time, input, the slot and move
 >
 > **Naming.** States and slots by number, with a name beside them: "state 45 (hit by a strike)", "slot 205 (strike at a runner)".
 >
-> **Implementation status, 2026-10-26:** milestones 1–3, 6 and the milestone-7 reversal slice are implemented. Strike/reaction/guard/counter handlers, the grapple/timer/recovery core and lock-up/grapple reversals and running Roll/Cartwheel are built. Milestones 4–5 remain incomplete: the approved 15021/15023 placements need integration validation and browser review; contact/lock-up/recovery source inputs remain missing. Milestone 8 now has ground grapple/rollover/pin/submission handlers, hold playback, escape timers, wrench damage and defeat callbacks; missing production selectors/referee integration and cross-spec questions keep it incomplete. Paired 108/109 selector/placement, whip/carry reversals, running L evade and apron/top-rope/winner taunt triggers remain source/milestone-9/director work. See the [project handoff](../HANDOFF.md) for installed leaves, validation and next steps.
->
+> **Implementation status, 2026-12-19.** Production Singles includes reviewed
+> strike and grapple routes, ground moves, officiated pins and submissions,
+> running grapples, apron attacks, and rope/apron/springboard dives.
+> The handoff records installed states and verification. Use the later slice
+> specs for slot-specific additions and approved exceptions.
+> [Project handoff](../HANDOFF.md#what-runs) ·
+> [Current state map](state-diagram.html)
+
 > **Package H Increment 2, 2026-11-27.** Slot 154 uses the fixed record 746. The selected slot supplies the actor clip for corner counter 207, apron taunt 234, top-rope taunt 233 and positional dives. The taunt and dive resources load when selected. Top-rope taunt location code 4 returns to the perch.
 
 **Kickoff revision, 2026-10-21.** User-approved controls and implementation
@@ -278,7 +284,7 @@ Each animation has a block of timing bytes; `nm-move-timing.csv` lists them with
 - The actor (85) and receiver (86) each play their animation from frame 0, one half-frame per update.
 - **VPG scheduling:** each member advances only in his own CPU → input → state → regions turn. Each half advances at most once per tick; paired completion waits until both have fewer than two updates left, then releases both together (Blueprint §§2, 5.4).
 - The receiver is placed against the actor using the pair's placement (translation and turn, in `animations.json`).
-- **Strike-counter placement:** the first four roster profiles' 60 strike-counter assignments use 20 distinct receiver files. No source placement was recovered for them. The Blender review placed 19 entries; the user then approved **15021** at `[-0.1, 0, 0.8]` m / 180°, accepting its recorded lunge/clamp overlap, and derived **15023** at `[0.28, 0, -0.55]` m / 180°. These two `hypothesis` placements are in the catalog; their real-clip handoff passes headlessly, with browser review pending. At P2 the looping hold overlaps torso-to-torso without showing the arm grip, an accepted known limitation of the compromise. All 60 assignments now have placement, with no `raw`. This is a specific approved compromise; missing placement elsewhere must still be reported. See [the review](../animations/strike-counter-placement-review.md). Do not assume a universal grapple distance.
+- **Strike-counter placement:** the first four roster profiles' 60 strike-counter assignments use 20 distinct receiver files. No source placement was recovered for them. The Blender review placed 19 entries; the user then approved **15021** at `[-0.1, 0, 0.8]` m / 180°, accepting its recorded lunge/clamp overlap, and derived **15023** at `[0.28, 0, -0.55]` m / 180°. These two `hypothesis` placements are in the catalog; their real-clip handoff passes both headlessly and in the Chromium combat suite. At P2 the looping hold overlaps torso-to-torso without showing the arm grip, an accepted known limitation of the compromise. All 60 assignments now have placement, with no `raw`. This is a specific approved compromise; missing placement elsewhere must still be reported. See [the review](../animations/strike-counter-placement-review.md). Do not assume a universal grapple distance.
 - The move ends when **fewer than 2 half-frames** remain. Then:
     - the record's damage is applied (DAMAGE-SYSTEM.md);
     - the actor goes back to stance (state 48), unless the record is flagged `no_return_to_stance`, in which case his own end code applies;
@@ -714,10 +720,10 @@ moves.json v3                                    ▼
    rows do not cover the whole shared catalog. Do not guess at runtime or
    substitute an `identical_to` clip without a verified identity mapping.
 5. The explicit map is `data/animations/animation-file-map.json`, validated by
-   `data/schemas/animation-file-map.schema.json`. It currently contains 319
-   shared-file identities, including all 63 locomotion files. Runtime move
-   joins add 3,126 file identities; the remaining source gaps are reported by
-   the catalog. Resolve GLB filenames through catalog entries and
+   `data/schemas/animation-file-map.schema.json`. The map contains 592
+   explicit identities, including the 130-file locomotion preload. Move
+   records also resolve through the record/role join. The catalog reports
+   missing identities and timing. Resolve GLB filenames through catalog entries and
    `requireAsset('assets/animations/' + path)`. Convert metre-based placement
    and samples to game units when producing simulation data.
 
@@ -725,9 +731,8 @@ moves.json v3                                    ▼
    are verified from both `asset.extras.animation_file` and animation
    `extras.file` in their GLBs. Identity and gameplay timing are separate:
    attempts use the documented 22/34 clocks and approved missed-grab → 48
-   fallback, explicitly marked `UNVERIFIED`; the two base lock-up files still
-   reject gameplay loading until timing/placement/variant selectors are supplied
-   (Blueprint §§5.2–5.3).
+   fallback. Normal front lock-up uses the reviewed `11905–11908` route with
+   approved stand-in timing. [Current catalog coverage](../HANDOFF.md#data-inventory-and-unresolved-sources)
 
 ---
 

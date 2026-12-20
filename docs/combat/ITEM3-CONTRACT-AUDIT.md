@@ -42,7 +42,7 @@ The corner-pair candidates have no selector or approved placement. `12063` has a
 
 ## 3. Shared apron grapple kinds and selectors
 
-The runtime uses a floor actor for `134/135`; the source state table labels the family “grappling from the apron.” Keep the selector and surface roles evidence-driven. Shared `134/135` gameplay is distinct from ring-to-apron lock-ups (`80 → 81/82`, loop kinds 8 and 4, slots `145–152`), apron reversal slots `148/152`, and floor-to-apron fixed slot `154` (`156/157`). `PositionPairs` registers all four `134/135` and `156/157` leaves as paired under `Engaged.Apron`, with `update()` but no enter/exit hooks. Its `sharedApron()` is a playback entry given a kind, not a general standing or grab selector. [Position pairs](../../src/game/combat/positionPairs.ts) · [Apron evidence](../animations/ring-positions-inc2-packet.md#2-apron-grapples)
+The runtime uses a floor actor for `134/135`; the source state table labels the family “grappling from the apron.” Keep the selector and surface roles evidence-driven. Shared `134/135` gameplay is distinct from ring-to-apron lock-ups (`80 → 81/82`, loop kinds 8 and 4, slots `145–152`), apron reversal slots `148/152`, and floor-to-apron fixed slot `154` (`156/157`). `PositionPairs` registers all four `134/135` and `156/157` leaves as paired under `Engaged.Apron`, with `update()` but no enter/exit hooks. Its `sharedApron()` is a playback entry given a kind, not a general standing or grab selector. [Position pairs](../../src/game/combat/positionPairs.ts) · [Apron evidence](../animations/ring-positions-inc2-packet.md#2-shared-apron-grapple-placement-study-134135-156157)
 
 | Kind | Actor / receiver files | Baseline path and exit |
 | --- | --- | --- |

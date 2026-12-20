@@ -34,7 +34,7 @@ The full-roll chain is `12135 → 12139 → 12136 rev → 12158 → 12157`. Its
 handoffs are 4.3/13.5, 2.2/6.8, 2.3/5.2 and 10.1/12.4 cm (mean/max). The
 direct exit `12139 → 12158` that this replaces is **19.8/75.6 cm**.
 
-## Decisions (awaiting approval)
+## Design decisions
 
 - **RA-D1 Scope.**
   - **Recommended:** build 153 as a **player roll-away from 49** (VPG design)

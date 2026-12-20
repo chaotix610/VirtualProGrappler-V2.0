@@ -1,62 +1,16 @@
 # Combat implementation decisions
 
-Updated **2026-11-28**. All ten work packages (**A–J**), the **Skinned-Mesh
-Combat Renderer & AKI Man Austin-rig rebuild**, **Local Multiplayer (P1–P4
-Controllers)**, and the **Match Dev Tool (Austin vs. AKI Man in RAW is WAR)**
-of the [implementation plan](../IMPLEMENTATION-PLAN.md) are complete and
-integrated:
-the tick/input foundation (M1), ring locomotion (M2), reference data pipeline
-(M3), strikes/reactions/guards/counters with approved `15021`/`15023` placement
-(M4), front/back/mat-side-corner/apron lock-ups (`11905–11914`, `11917–11928`),
-apron attempts (`11902/11903`), re-based break-offs, and repeatable recovery
-(`49`, `50/51/52`, two-phase `79` get-up, CSV `end_turn` sign fix) (M5),
-condition/Spirit/ring+apron+top-rope taunts (M6), lock-up/back/corner/apron/
-whip reversals, front-only standing grab counters (`107 → 108/109`,
-`11858/11859`), state `21` type-3 wall-crash counter, and running `R`/`L`
-evades (M7), ground setup `12168` + 4 verified Austin/Rock ground moves +
-4-approach rollover `54/55` + 4-approach pins `68/69` + immediate submission
-release + M8 conflict resolutions C1–C4 (M8), and ring positions Increments 1–3
-(`C-Up` ring/apron/floor transits, inward-facing `11745` 1D apron track +
-L-path corner continuation, floor walls & slide-in `11853`, whipped wall crash
-`21`, over-the-top falls `112`, corners `23/24`, Irish whips `11/12` + rebounds
-+ corner counters `25/26`, turnbuckle climbs `10` / perch `12092` / climb-downs
-/ dives / taunts `233/234`, tree of woe `62/63 → 52`, apron lock-ups `145–152`,
-and apron grapples `134/135` & `156/157`) (M9). Explicit gaps remain for
-front-corner break-off, elevated corner climbs/moves (`12099–12102`,
-`123/128/134/136/138`), corner whip starts (`11991–11994`), lock-up spins
-(`kinds 5/6/13`), `dazedCounter` (`50/51/53`), `153` roll entry, `groundDrag`/
-`submissionCrawl`/director `refereeCount`, unreviewed ground/dive targets,
-apron kinds `2/4/6`, states `22`, `58/59`, `60/61` and `89/90`, skinned-mesh
-alignment, and the unauthored CPU/director specs.
+Updated **2026-12-20**. Waves 1–5 and every playable 1v1 move type from the
+move-slot audit are integrated. See [§57](#57-remaining-1v1-move-types-closed-out-movesxlsx-audit-slots-217-218-225-265270-272275-278-m1-d1m1-d15--md-d1md-d11--2026-12-19)
+for the closeout and the [handoff](../HANDOFF.md) for current validation and next
+work.
 
-For a new session, use [the project handoff](../HANDOFF.md) for the exact
-79-leaf preview registry, current validation, source-input checklist and
-ordered next steps. **Sections 1–4 describe current decisions/gaps; §§5–34 are
-dated checkpoints**, with test counts and module availability at that point in
-time. The current integrated baseline is **794 unit tests passed in 50 files**
-on 2026-11-28. Typecheck, a temporary-output production build, **40/40**
-headless Playwright Chromium/WebGL combat tests, and **15/15** production
-Chromium persistence/multiplayer tests pass.
-
-This records the kickoff decisions and the remaining questions. The owning specs
-contain the agreed rules: [HFSM-BLUEPRINT.md](HFSM-BLUEPRINT.md),
-[MOVE-SYSTEM.md](MOVE-SYSTEM.md), [MOVEMENT.md](MOVEMENT.md) and
-[REVERSALS.md](REVERSALS.md). User-approved VPG rules take precedence over the
-original No Mercy behavior. They are labeled **VPG design**, not **[Confirmed]**
-research findings. Research CSVs and catalog input prose still describe the
-exported No Mercy behavior; they are not executable chooser rules.
-
-**Current authorization:** implement the HFSM in Blueprint §10's build order.
-The match director and CPU remain hooks pending their specifications. Resolve
-unspecified behavior before implementing it.
-
-The separate [save-system plan](../settings/save-file-plan.md) and
-[handoff persistence roadmap](../HANDOFF.md#persistence-roadmap) schedule
-application tasks S1–S5. They preserve this combat order and do not authorize
-inventing future wrestler/progress/director behavior. Persistence **S1–S3 is
-implemented**; S4–S5 wait for their owning features. The
-[agent plan](../IMPLEMENTATION-PLAN.md) defines the next integration/evidence
-assignments without changing those boundaries.
+Sections 1–3 record the original engine decisions and data contracts. Later
+checkpoints in §§5–58 record the changes that followed. Apply the approved VPG
+rules from the owning specs and integration decisions. The exported reference
+input descriptions remain historical evidence.
+[HFSM blueprint](HFSM-BLUEPRINT.md) · [Move system](MOVE-SYSTEM.md) ·
+[Movement](MOVEMENT.md) · [Reversals](REVERSALS.md)
 
 ## 1. Settled decisions
 
@@ -207,22 +161,13 @@ runtime guess. Resolve URLs with `requireAsset('assets/animations/' + path)`
 through the existing asset registry, and convert metre-based samples/placement
 to game units at the data boundary.
 
-The explicit map (`data/animations/animation-file-map.json`) now has **431**
-identities: the initial 306 unique normalized name joins, reviewed shared
-mappings (`12519`, `12544`, `11892/11893`, `11905–11908`, `12168`,
-`11858/11859`, `11879–11882`), and the Blender-verified Package E/G/H1/H2/I/J
-recovery, mat, transit, apron, running-`L`, whip, climb/perch/dive, tree-of-woe,
-apron-grapple, back/corner/apron lock-up, and apron-attempt entries (including
-`16871` for `156/157`, `11902/11903`, `11921–11928`, and new catalog entry
-`front-turnbuckle-lock-up-actor-11913` for `11913`). `animations.json` holds
-**3,960** catalog entries (**834** `group: "shared"`), resolving **3,544**
-numeric animation files in `combatCatalog.animationFiles`. The shared preload
-subset (`locomotionFiles`) contains **129** files; front, back, corner, apron,
-and ground move clips load on demand via `frontGrappleClips.ts` and
-`groundGrappleClips.ts`. **70** of the 393 engine CSV rows still need
-reconciliation. The runtime reports **19** master-used receiver files with no
-verified identity (`16871` is resolved); file **17524** still lacks both
-identity and a timing row.
+The explicit map contains **592** identities and the animation catalog has
+**4,035** entries. The shared locomotion preload contains **130** files.
+Match hosts stage additional clips through the approved move routes and report
+missing numeric identity, timing or placement explicitly. File `17524` lacks
+both verified identity and gameplay timing.
+[Animation guide](../animations/README.md#numeric-animation-file-identities) ·
+[Live catalog inventory](../HANDOFF.md#data-inventory-and-unresolved-sources)
 
 The fixed/continuation lookups and 53 approved roster repairs live in
 `data/combat/reference-setup.json`. Empty continuation allocations are real:
@@ -232,33 +177,21 @@ production catalog loading never imports the resolved-results export.
 
 ## 4. Questions still open
 
-These remain visible rather than being resolved by assumption. Milestone 1's
-tick/input choices are settled; resolve a question before implementing the
-behavior it affects.
+See the [handoff backlog](../HANDOFF.md#next-work-in-order) for remaining mode
+work and optional animation/arena polish. Core Singles uses the approved routes
+from the dated checkpoints. Remaining source questions include:
 
-|When needed|Question or missing source|Owning section|
-|---|---|---|
-|Outside geometry|`nm-ring-geometry.csv` has 27 summary rows rather than all individual quads. Skirt corner-piece coordinates, steps' height bands, step/table transits and per-face flags remain missing. Floor outer walls and the 1D apron track (`265`, `±178`) are integrated in Package H1; the original minimum-radius states and body-overlap +20 case remain untraced (approved radius stand-in kept).|MOVEMENT §§2.6, 5.1–5.2, 10|
-|Data|**19** non-sentinel receiver file numbers used by masters lack a record-link mapping (`16871` was resolved in Package H2); several corresponding assets exist under `unidentified/`. File **17524** also has no move-timing row. **70** of 393 engine CSV rows remain unreconciled. Complete the shared-file map without guessing aliases.|MOVE-SYSTEM §13.3|
-|Data|Original category/index setup tables and legacy capability bit positions are absent. The approved reference lookup and numeric availability API cover milestone 3. Eight missing continuation family members remain explicit empty slots; do not invent their records.|MOVE-SYSTEM §4.2; PARAMETERS §6|
-|Profile styles|The full movement-style bit decoding in field 45 is not specified. Body setup accepts an explicit style 0–6; the sandbox currently selects style 0. Preserve the source profile fields without inventing their decoding.|PARAMETERS §6; MOVEMENT §3.4|
-|Paired-state source coverage|State 80 is solo until contact. Pairs 66/67, 151/152 and 160/161 remain absent from §5.1's list, and states `22`, `58/59`, `60/61` and `89/90` (carries) remain explicit gaps awaiting source evidence (`12061–12073` & Undertaker `35 → 297` documented in Package J).|Blueprint §§1.7, 4, 5.1–5.2; MOVE-SYSTEM §10|
-|Whips & dives (remaining M9 gaps)|Core whips (`11/12`), rebounds (`4`), corner counters (`25/26`), whipped floor wall crashes (`21`), over-the-top falls (`112`, `12143/12144`), tree of woe (`62/63`) and climbs/perch/dives (`10`/`12092`/`256–271`) are integrated (Packages H2 & J). Still open: post crash `22`, corner whip starts (`11991–11994`), alternate whip clips and `11957`, when a previously whipped runner regains voluntary stop after cleared `0x20`, state-`112` apron-landing / no-drop variants, broader dive-hit reactions and automatic dive pins.|MOVEMENT §§4.3–4.6, 6.3, 7.1–7.3; REVERSALS §7.3|
-|Apron & transits (remaining M9 gaps)|The 6 `C-Up` transits, inward-facing `11745` 1D apron track + L-path corner continuation, floor slide-in `11853`, running-`L` `11850 → 11851`, apron lock-ups (`145–152`) and apron grapples `134/135` (kinds `1/3/5`) / `156/157` (slot `154`) are integrated. Still open: apron grapple kinds `2/4/6` (and selectors for kinds `3/5`), held-Run table/step climbs, skirt corner pieces/step heights, and excluded/untraced transit selectors.|MOVEMENT §§2.6, 6.1–6.4|
-|Mat remaining hooks|M8 conflicts C1–C4 are settled (§1, §§27–28) and `12168` setup, 4-approach rollover `54/55`, 4-approach pins `68/69`, 4 verified Austin/Rock ground moves and immediate submission release are integrated. Still open: `groundDrag`, `submissionCrawl`, director-owned `refereeCount`, and Blender review of the remaining 142 ground-grapple targets.|Blueprint §§5.5, 6.4; MOVE-SYSTEM §9; DAMAGE-SYSTEM §7|
-|Recovery remaining hooks|Package E wired repeatable `49` lying, `50/51/52` stun chains and two-phase `79` get-up (§27). Still open: `153` roll-away selection/entry, lying-entry type-7 success action, force-15 flag semantics, and world blocker queries.|Blueprint §7.2|
-|Lock-up & grab-counter remaining hooks|Front (`11905–11908`), back (`11909–11912`), mat-side corner (`11913/11914`, `11917–11920`), and apron (`11921–11928`, attempts `11902/11903`, slots `145–152`) lock-ups, 76 back moves (`[0,0,0.39]`), back & apron reversals (`84/85/162`, `148/152`), 29 ground-level front-turnbuckle moves + `15706/15707` + flurry/`15700` `t9` reversals, and front-only `107 → 108/109` (`11858/11859`) are integrated (Packages D, I & J). Still open: front-corner release (no shared clip), elevated corner climbs (`12099–12102`) & moves/reversals (`123/128/134/136/138`), lock-up spins (`kinds 5/6/13`), `dazedCounter` (`50/51/53`), alternate block clips (`11879/11880`), `12438`, and slot `124` sentinel `13090/13091`.|Blueprint §§5.2–5.3; REVERSALS §§3–4, 7.2|
-|Move-end flags|The runtime `0x400` end flag is not exported separately. Record 828 has flags 0x2000 and link 188; supplied footage confirms that link executes. Do not gate every link on the move-record 0x400 bit. The current ending resolver follows Blueprint §8's nonzero-link dispatch, marked UNVERIFIED for the untraced runtime gate. Submission/pin record bits classify hold handoffs separately.|MOVE-SYSTEM §6.4; Blueprint §§5.4–5.5, 8|
-|Damage / reactions|The source dazed weak-strike row totals 900; the approved provisional row is 500/200/300. Type 6's formula is absent; use type 7's existing probability temporarily as approved. Engine damage-record numbering is separate from move-record numbering, and a complete engine-record table is still missing.|MOVE-SYSTEM §10.2; REVERSALS §8; DAMAGE-SYSTEM §5.2|
-|Knocked-flat reactions|The original selector remains untraced. The approved shared file-12603 fallback covers 46/47; retain its `UNVERIFIED` marker. Other mapped clips in 12611–12618 begin near the mat and cannot be assumed to be initial falls.|Blueprint §4; MOVE-SYSTEM §6.3; DAMAGE-SYSTEM §8|
-|Strike integration|Use approved provisional 0x8 for ordinary running strikes; retain initial target context during state 34's tap/hold decision. Both are implemented. The original per-slot 0x10 selector and the two unnamed excluded strike postures remain untraced.|MOVE-SYSTEM §§3.3, 10.1; Blueprint §6.1|
-|Counter & mesh validation|All 60 initial-profile counter assignments have placement across 20 receiver files (including user-approved `15021`/`15023`, §§21–24), and Package F passes 16/16 Chromium/WebGL combat tests on debug skeletons. Skinned-mesh alignment and other browser engines remain unverified. No generic contact-transform fallback is approved.|MOVE-SYSTEM §6.2; [placement review](../animations/strike-counter-placement-review.md)|
-|Kick-catch data|Shared catch GLBs exist without a verified numeric file/timing join. Timing rows 13577/13578 have catch names but join by record 170 to Powerbomb Pin 07 continuation assets. Do not alias those files to the shared catch clips. Use the approved contact-pose placeholder pending reconciliation.|MOVE-SYSTEM §13.3; REVERSALS §6|
+|Area|Open source questions or implementation bounds|
+|---|---|
+|Geometry|Skirt corner pieces, step height bands, step/table transits and original per-face flags. Retain the approved collision stand-ins. [Movement](MOVEMENT.md)|
+|Data|Some master-used receiver files still need a verified join or timing row. Keep unknown packed capabilities and empty continuation allocations explicit. [Inventory](../HANDOFF.md#data-inventory-and-unresolved-sources)|
+|Profiles|Field 45's full movement-style decoding and the roster-specific AI fields remain untraced. [Parameters](PARAMETERS.md) · [CPU spec](CPU-SPEC.md)|
+|Pairs and positioning|Source clips for `58/59` and `60/61`, alternate whip starts and `11957`, and the untraced apron options. The audited `102/103` route remains closed for Singles. [Handling spec](HANDLING-STATES-SPEC.md) · [Chained counters spec](CHAINED-COUNTERS-TB-SPEC.md)|
+|Mat and recovery|Submission crawl uses the approved escape-mash stand-in. Force-15 flags, the original lying-entry type-7 outcome and post-match roll-away still need evidence. [Mat continuity packet](../animations/continuity-and-mat-gaps-packet.md) · [Roll-away spec](ROLLAWAY-153-SPEC.md)|
+|Move ends and damage|The runtime link end flag is untraced. Preserve approved link dispatch and the existing provisional damage/reaction rules until the source tables are understood. [Move system](MOVE-SYSTEM.md) · [Damage system](DAMAGE-SYSTEM.md)|
+|Paired placements|Use move-specific reviewed placements. `15021/15023` retains the approved overlap, and unresolved families remain gated. [Counter placement review](../animations/strike-counter-placement-review.md) · [Whip and perch polish](WHIP-PERCH-POLISH-SPEC.md)|
 
-Other unverified behavior and scope questions remain in the owning specs. Keep
-their placeholders explicit and name the spec section in `// UNVERIFIED:`
-comments. This log does not approve new damage formulas, timers, states, slots,
-CPU logic or director behavior.
+Keep approved stand-ins marked `UNVERIFIED` with their owning spec references.
 
 ## 5. Documentation-pass validation
 
@@ -2645,3 +2578,38 @@ Auditing all `79` `(position, group)` move types in the user-supplied `moves.xls
 - **State map:** Rebuilt `docs/combat/state-diagram.html` with states `31, 37, 113–116, 118–120` and their links (`build.py`): **214 states (110 implemented), 846 edges, 32 pairs**. Coordinator verified `typecheck` (`0` errors) and `311/311` focused Vitest on merged `main`.
 
 **Next.** Every playable 1v1 combat move type in `moves.xlsx` is now implemented (**110** states). Continue with [Item 2](../HANDOFF.md#next-work-in-order): **Item 2A — Multi-Man / Tag / Triple-Threat / Handicap rules** (`127–133`, `148/149/168/169`, 4P CPU targeting, 5 double-team move types), **Item 2B — Championship / Survival modes & full Persistence S5**, or **Item 2C — Weapons / DQ / Cage (`208/209`, `194–206`) / Ladder (`170–189`)**.
+
+## 58. Singles corner whip, running grapple and mat inputs — 2026-12-20
+
+**Corner arrival.** Preserve the aimed D-pad diagonal when the lock-up picker
+consumes the previous input sample. An ordinary diagonal whip guides the
+defender to the selected corner and enters `24` with `12052` before the
+`12056` lean. The lean lasts long enough for a grab from contact. The existing
+stopped-and-turned counter and front-corner resisted paths retain their
+playback. Live Blender 5.0.1 measured 2.7 cm from the end of the impact to
+the lean and 4.6 cm from the lean to the start of front lock-up receiver
+`11914`. [Surface collisions](SURFACE-COLLISION-SPEC.md)
+
+**Running grapples.** A fresh human A press in contact starts the assigned
+front or rear route. The near-contact attempt begins at the authored contact
+window, with the existing move placement and ending checks. The longer
+approach and certified CPU choices retain their hold behavior. The
+Production Singles resource wait clears physical inputs without canceling the
+accepted match action. Pause, blur and writer changes still invalidate it.
+[Running grapples](RUNNING-GRAPPLE-SPEC.md)
+
+**Ground grapples and rollovers.** Standing A uses the downed target's posture
+and head/feet approach to choose the assigned move. The target keeps its
+authored lying animation during setup. The human contact check also accepts
+head or foot reach on a settled opponent when the pelvis is outside 100 cm.
+The original pelvis range still applies to CPU selection. C-Left flips
+face-up and sitting targets face-down and flips face-down and all-fours
+targets face-up. The sitting (`12204`) and all-fours (`12229`) bridges enter the
+existing paired roll from a flat pose, and the release stays at the drawn
+pelvis. The ground engagement still supports hold-to-drag.
+[Combat guide](COMBAT.md#7-on-the-mat)
+
+**Evidence.** Claude Opus 5.5 checked the corner and rollover poses using
+live Blender MCP. Codex gpt-6.2-sol implemented the runtime and tested the
+four routes through the Production Singles keyboard input path using bundled
+clips. [Validation and session notes](../HANDOFF.md#validation-and-session-notes)

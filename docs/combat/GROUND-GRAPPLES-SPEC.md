@@ -4,6 +4,14 @@ Status: integrated (`GG-D1..GG-D10` approved and merged 2026-12-17, `3aca580f` /
 [analysis.json](../animations/ground-grapples-packet/analysis.json) (`proposed_data`). Base: `ff237de7` (`157fa638` + Phase A).
 This spec records the approved ground-grapple contract integrated in Task C1 (`run_5ab3ce390e2b`).
 
+**Singles input update (2026-12-20).** Standing A selects the assigned
+ground move by the target's downed posture and the attacker's approach.
+The setup retains the target's authored state-49 pose while the attacker
+kneels. A human can also reach the head or feet of a settled target on the
+same surface outside the usual pelvis range. If the Special! opener is
+unavailable, use the certified base opener for that posture and approach.
+[Decision log §58](IMPLEMENTATION-DECISIONS.md#58-singles-corner-whip-running-grapple-and-mat-inputs--2026-12-20)
+
 ## 1. Context
 
 - Slots 155-158 and 236-251 give the 23 playable Singles wrestlers 49 ground-grapple masters: 41 openers, all 8

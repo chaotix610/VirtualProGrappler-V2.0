@@ -30,7 +30,7 @@
 | Exit at catalog placements | re-placed member jumps 9.3–38.7 cm; 10 receivers have no placement | §7 |
 | Exit at the family placement | re-placed member 0.85–2.42 cm at catch sample 14, ≤ 9.4 cm mid-loop (kicker hop) | §§5.3, 7 |
 
-## Decisions (awaiting approval)
+## Design decisions
 
 - **KC-D1 Identity, catalog and timing.**
   - **Recommended:**

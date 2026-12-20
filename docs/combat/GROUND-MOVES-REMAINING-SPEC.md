@@ -51,7 +51,7 @@ No change is needed in `mat.ts` (except GM-D7), `matRules.ts`, `groundGrappleCli
 certification all work for the new rows as they are, for the 23 bundled Singles wrestlers and for Character Creator
 movesets.
 
-## 2. Decisions (awaiting approval)
+## 2. Design decisions
 
 ### GM-D1 Write measured rows for the 71 receivers (60 `likely`, 11 `hypothesis`)
 

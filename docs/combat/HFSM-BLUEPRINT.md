@@ -15,9 +15,11 @@ The wrestler state machine for VPG: its states, how they're grouped, how two wre
 >
 > **Time** is in **updates** (30 per second). **Distance** is in game units (1 unit = 0.01 m), **angles** in degrees.
 >
-> **Implementation status, 2026-11-28:** Packages **A–J** and the **Skinned-Mesh Combat Renderer** are complete (**720** unit tests in 43 files, **31/31** Chromium/WebGL combat & alignment tests, **79 registered leaves**). Milestones 1–3, 6, 7 (core reversal slice + `107 → 108/109` front grab counters + back/corner/apron reversals), 5 (front/back/corner/apron lock-ups + Package E recovery), 8 (Package G mat playback + M8 conflict resolutions C1–C4), and 9 (Packages H1, H2 & J: ring/apron/floor transits, apron track + L-path corner continuation, running-`L`, whipped wall crashes `21`, over-the-top falls `112`, corners `23/24`, whips `11/12`, rebounds `4`, `25/26`, climbs `10`/perch/dives/taunts `233–234`, tree of woe `62/63 → 52`, apron lock-ups `145–152`, and reviewed apron grapples `134/135` & `156/157`) are integrated and browser-verified with skinned 3D meshes (`0.562 µm` max joint error) and optional debug overlays. The full tree below remains intended behavior, not an exhaustive list of installed handlers. See the [project handoff](../HANDOFF.md) for the exact installed leaves, validation and remaining explicit gaps.
-
-> **Package H Increment 2, 2026-11-27.** The installed positional leaves include 10, 11/12, 25/26, 32, 52, 62/63, 117, 121–123, 134/135 and 156/157. 58/59, 60/61, 89/90 and 112 have explicit playback gaps. The carry flags on a lock-up selection route to 89/90.
+> **Implementation status, 2026-12-19.** Singles uses 110 implemented states,
+> including the VPG Test of Strength and lock-up spin states `1000–1007`.
+> The [live state map](state-diagram.html) marks registrations, paired states,
+> and transition protection. The [handoff](../HANDOFF.md#what-runs) links the
+> current feature coverage and deferred work.
 
 **Kickoff revision, 2026-10-21.** The agreed input, focus, movement and transit
 changes are **VPG design** rules, not new No Mercy research claims. They take
@@ -442,12 +444,12 @@ D-pad/A inputs for the variant. No attack clip is selected while pending.
 |---|---|---|
 |**Run**|—|run (3); over a downed wrestler, step over (158)|
 |**R**|—|guard (76), pick up (56), out of the corner (58), or 64|
-|**A**|an opponent in state 49 within 100|ground grapple (70 / 71; §6.4)|
+|**A**|contact with an opponent in state 49|ground grapple (70 / 71; §6.4)|
 |**A**|otherwise|grapple attempt (80)|
 |**L**|no other L action applies|grapple block (107); one branch plays 9, a fallback that type 1 strikes always hit [Inferred purpose]|
 |**C‑Left**|opponent stuck in the corner, within 120|60 / 61|
 |**C‑Left**|opponent dazed (50), within 85|spin him: 151 / 152; he stays dazed|
-|**C‑Left**|opponent lying, within 100|roll him over: 54 / 55|
+|**C‑Left**|contact with an opponent in state 49|rollover (54 / 55)|
 |**C‑Up**|touching the ropes, the apron edge, the ring skirt, the steps or the table box, with the D‑pad into it|ring transit: 110 or 111 (MOVEMENT.md §6). This is C‑Up's main use in singles|
 |**C-Right**|free to act|cycle focus by horizontal opponent distance before movement and the other action choices (MOVEMENT.md §2.7); use the ordinary 30° turn|
 |**Stick**|—|taunt (27; MOVE-SYSTEM.md §8.4)|
@@ -496,7 +498,7 @@ running still uses states 3/4 with run flags; control after a whip rebound is op
 |B|opponent in the tree of woe|204|
 |B|opponent lying within 130|98 → 211 / 212 / 215 / 216|
 |B|opponent pinning or holding, or the referee kneeling, within 180|42 → 223|
-|A down 2 updates|has a running grapple|104, or 105 from behind|
+|A pressed at contact, or A down 2 updates on approach|voluntary runner with an eligible target and assigned move|104, or 105 from behind|
 |A down|in the ring, opponent outside|113 → **265** if run bit 2 is clear (first leg of a no-D‑pad run), **266** if it's set (after any rebound, or any D‑pad run); 267 (also on the stick) when he has neither. The dive starts when the ropes are 168–180 ahead, or 378–390 for a 265 / 266 record with flag `0x20` (MOVEMENT.md §4)|
 |A pressed|in the ring, after a rebound|120 → 278|
 |A down|running on the apron, opponent outside|118 → 272|
@@ -600,6 +602,13 @@ state reruns reuse input and do not tick the clocks again.
 - **C3.** Both pins and submissions use ring-rope wall contact for rope breaks.
 - **C4.** Ground grapple, rollover and manual cover entry require state 49 on
   the target. States 79 and 153 are ineligible.
+
+Standing ground grapples and rollovers accept the existing 100-unit pelvis
+range. A human can also reach the head or feet of an opponent settled into
+their authored pose. The ground slot uses the original downed posture.
+Rollover lowers sitting and all-fours targets with `12204` and `12229` before
+playing the flat rollover pair. The paired release preserves the final
+pelvis placement and puts the receiver in the opposite flat posture.
 
 ### 7.1 Stun Timers
 
@@ -827,15 +836,13 @@ function endMove(m: Match, e: Engagement) {
 **Milestone 3 join:** roster slot → authoritative master → record and numeric
 animation files → timing and GLB ids. Join move GLBs via
 `animations[].moves[].record` plus role; use a reviewed explicit map for shared
-clips. The implemented shared map/schema paths are
+clips. The explicit map and schema are
 `data/animations/animation-file-map.json` and
-`data/schemas/animation-file-map.schema.json`. There are 319 explicit shared
-identities, including the complete 63-file locomotion subset and eleven grab /
-lock-up / kneel / grapple-defense identities verified from embedded GLB source
-fields. Attempts 11892/11893 use §5.2's fallback timing; 11905/11906 remain
-identity-only with missing gameplay timing; 12168 and the six grapple-defense
-clips use their engine-timing rows (`11859`/`11882` still lack static placement).
-Twenty master-used receiver files remain unmapped; file 17524 also lacks timing.
+`data/schemas/animation-file-map.schema.json`. The loader uses 592 explicit
+numeric identities and the move record/role join. Missing clip identity,
+placement and gameplay timing remain separate diagnostics. The front lock-up
+uses the reviewed `11905–11908` sequence with approved stand-in timing.
+[Animation guide](../animations/README.md#numeric-animation-file-identities)
 `src/data/` alone imports/parses the CSVs, normalizes units and supplies typed
 simulation data. The resolved CSV remains the expected output, not a replacement
 for the stored roster input. See MOVE-SYSTEM.md §11 and the implementation
@@ -861,48 +868,17 @@ headless core tests pass; current status and next steps are in
 9. **Ring positions**: corners, ring transit 110–112 and 154 / 155, the turnbuckle and dives 113–125, apron and outside, whip crashes 21 / 22, carries.
 10. **CPU**: a controller that writes the virtual pad.
 
-**Application work alongside this combat order:** the
-[save-system plan](../settings/save-file-plan.md#2-implementation-sequencing)
-defines S1–S5. **S1–S3 are implemented** (IndexedDB foundation, existing
-settings/arena integration, portable backup/restore and imported texture
-images), without depending on combat milestones 4–5 or 8–10. Wrestler (S4) and
-progress (S5) persistence land with the corresponding creation and gameplay
-features. These tasks do not renumber this HFSM list or put
-database/archive I/O into the simulation. See the
-[handoff roadmap](../HANDOFF.md#persistence-roadmap) for release gates.
+**Application work alongside this combat order:** S1–S4 and S5-alpha are
+implemented. The browser stores created and edited wrestlers and Exhibition
+records in Workspace v5 and exports `.vpg` Format v4. Full S5 progression
+depends on the Championship and Survival mode specs. [Persistence roadmap](../HANDOFF.md#persistence-roadmap)
 
-The [milestones 1–3 file plan](IMPLEMENTATION-DECISIONS.md#2-milestones-13)
-keeps the engine under `src/game/combat/`, reference adapters under
-`src/data/combat/`, a development sandbox in `src/ui/` and visualization in
-`src/renderer/`. Each milestone needs tests of the spec's numbers and must pass
-**`npm test` and `npm run typecheck`** before being called complete. Director and
-CPU hooks remain unimplemented pending their specifications. The last full
-baseline is **431 passed (34 files)** on 2026-10-27, including the 367-test
-combat baseline, with typecheck and production build passing then.
-Checkpoints are in the decision log.
-Open the development combat sandbox with `?combat=1` to inspect
-four pads and the fixed tick. Input-only mode holds state 0; **Load ring
-locomotion** enables states 1, 2, 48, 3, 4 and 5 with animated skeletons.
-**Inspect combat data** exposes resolved slots, records, timing, clip samples
-and source gaps. **Load strike preview** installs milestones 4–8's available
-handlers with live health/max health/joints, Spirit/Special!, ring taunts (27/28), standing
-grapple defense (107), paired grab counters (108/109), lock-up reversal rolls /
-`t9` swaps and voluntary running Roll/Cartwheel (6, slot 208). It
-pauses at missing recovery selectors after any automatic linked strike resolves,
-or at missing mat/positional inputs. Milestone 5 registers **80 → 81/82 → 85/86**,
-with the numeric table, six-update positioning, full pick clocks, release and move-ending
-dispatch. Required contact/setup/release and recovery selectors still report
-missing source choices. Tap/hold A previews the grab until its first missing
-contact query; A+B during an ordinary grab follows the strike path. Milestone 5
-is not complete while those source inputs are absent. Milestone 8 registers
-**54/55, 68/69, 70/71, 72/73 and 74/75**. Standing A near an opponent in 49
-starts the kneeling ground setup, and C-Left requests a rollover. Package G
-plays four reviewed ground move openings, the Sitting Reverse Armbar and
-Mahistrol Cradle continuations, four rollover approaches and four manual
-cover approaches. Head Pound pauses at its unreviewed continuation.
-Submission escape and rope break release immediately to 48/49. Ground drag
-and submission crawl still need source inputs. Referee count remains a
-director hook, with an opt-in count in the sandbox.
+The match hosts share the state registry and fixed-update loop. Production
+Singles and Match Dev Tool use the Match Director for counts and results.
+The combat sandbox provides input-only, locomotion, data inspection and full
+strike preview modes. The Director and CPU specifications describe which
+hosts opt into their services. [Match Director](MATCH-DIRECTOR-SPEC.md) ·
+[CPU controller](CPU-SPEC.md) · [Run and inspect](../HANDOFF.md#run-and-inspect)
 
 ---
 
@@ -910,8 +886,8 @@ director hook, with an opt-in count in the sandbox.
 
 **[Unverified] behaviour**, to build as placeholders:
 
-- what C‑Right does in a lock-up, and the 208 / 209 option;
-- what the dazed counters and the pick-up reversal play;
+- the cage-only 208 / 209 option;
+- the original source details behind the approved dazed-counter and pick-up handling;
 - whether the whipped runner's A-mark does anything beyond the stop rule (REVERSALS.md);
 - the lying flags that force the get-up timer to 15, and what the type 7 roll does;
 - the original within-pair order and rerun setter; VPG's actor-first order and at-most-one extra state pass are already implemented (§2);
@@ -919,13 +895,13 @@ director hook, with an opt-in count in the sandbox.
 - open movement sources: original pair-walking code, exact transit/apron-corner clips, and the original choice of 53 or 1 after state 5 (MOVEMENT.md §9). Pair walking and state-5 recovery have explicit implemented stand-ins; corner-directed speed, voluntary run stopping, climb release/cancellation and the 150-update perch limit are settled VPG rules;
 - what resets the strike hit count (MOVE-SYSTEM.md, *Strikes*).
 
-**Covered by companion documents (to come)**: the match director (counts, results, run-ins, the guest referee) and the CPU controller.
+The [Match Director spec](MATCH-DIRECTOR-SPEC.md) covers Singles counts and
+results. The [CPU spec](CPU-SPEC.md) covers pad-only AI.
 
 **VPG decisions** still to make:
 
 - Weapons, tag, the referee as a wrestler, ladders and the cage: scope.
 - Voluntary control after a whip rebound. Initial focus is nearest; an unavailable focus falls back to nearest; C-Right runs before movement. A stopped voluntary run requires a new Run press. State 2 is explicitly entered with a supplied left/right turn, and state 48 provisionally plays file 12519 for one update before 1.
-- The new L running evade's numeric state/slot/clip, timing and displacement.
 - Shared processing within future paired handlers and the missing pairs in §5.1. The runtime's per-member scheduling follows §2; collision and strike-reaction ownership exceptions are approved in §1.7.
 - The sideways-away-speed and 45-update state-5 → 1 placeholders are approved; retain `UNVERIFIED` comments for their untraced research behavior. Corner-directed walking uses direction-weighted toward/away speeds (MOVEMENT.md §3.3).
 

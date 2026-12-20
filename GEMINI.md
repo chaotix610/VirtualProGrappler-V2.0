@@ -1,4 +1,4 @@
-# Virtual Pro Grappler V2: Gemini instructions
+# Virtual Pro Grappler V2: agent instructions
 
 Work only inside this project directory.
 
@@ -55,9 +55,9 @@ use Bun; do not migrate it to Bun.
 | `npm run test:browser:combat` | Run the development-server combat Chromium tests |
 
 `dist/` is tracked in Git, so `npm run build` and `npm run test:browser`
-change tracked files. Check a build with
-`npx vite build --outDir <temporary dir> --emptyOutDir` instead of writing to
-`dist/`. `node_modules/` is ignored and untracked since 2026-11-30: run
-`npm install` after cloning, and Vitest or dev-server caches there need no
-cleanup.
+write there by default. For a build check, use
+`npx vite build --outDir <temporary-dir> --emptyOutDir`. To run the production
+browser suite with isolated output, set `VPG_BUILD_DIR` to a temporary directory
+and make sure preview port 4173 is free. Run `npm install` after cloning.
+Git ignores `node_modules/`, including Vitest and Vite caches.
 See the Git note in [docs/HANDOFF.md](docs/HANDOFF.md#validation-and-session-notes).

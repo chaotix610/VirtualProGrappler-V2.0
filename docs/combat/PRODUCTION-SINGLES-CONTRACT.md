@@ -2,6 +2,16 @@
 
 Wave 3 Stage 1A, based on `9d116af6` (`chaotix610/coordinate-project-implementation`). This contract covers local Exhibition Singles, its Single Play entry, pre-match setup, and the production match lifecycle. The base records 902 Vitest passes across 55 files and 43 development combat Chromium passes. This audit reran the production Chromium suite against a fresh build of the base and passed all 15 tests. Stage 2 implements the recommendations after approval. [Wave 2 handoff](../HANDOFF.md) · [Match Director](MATCH-DIRECTOR-SPEC.md) · [CPU AI](CPU-SPEC.md) · [Match Dev Tool](MATCH-DEV-TOOL-CONTRACT.md)
 
+> **Current implementation (2026-12-20).** Singles is playable with all 23
+> bundled wrestlers and active-save creations and edits. The initial audit
+> below describes the Wave 3 base. The current bundle and combat gate use a
+> 914-clip startup union across 529 directed roster certificates, and more
+> moves stage on demand. The physical input rearm after a load preserves
+> accepted combat actions. See the
+> [project handoff](../HANDOFF.md#what-runs) and
+> [wrestler storage contract](../settings/save-storage.md#wrestlers).
+> [Singles input fixes](IMPLEMENTATION-DECISIONS.md#58-singles-corner-whip-running-grapple-and-mat-inputs--2026-12-20)
+
 ## Playable roster audit
 
 A Node 22 Vite SSR probe loaded the base modules read-only, with its configuration, cache and output under `/tmp/`. It enumerated the 23 top-level skinned GLBs, joined the basenames to exact authored or reference IDs, and ran `numericHitRadii` in normalized mode at root scale `0.01`. There are 64 reference wrestler rows, 22 with a corresponding top-level skinned model. AKI Man supplies the 23rd model and an authored profile. The excluded `legacy/` subtree supplies test assets. [Model directory](../../assets/characters/models/) · [Roster data](../../data/reference/no-mercy/_all-wrestlers.json) · [Radii audit](CHAR02-HIT-RADII-AUDIT.md)

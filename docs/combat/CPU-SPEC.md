@@ -2,6 +2,15 @@
 
 Stage 1 contract for the Packages A–J, 79-leaf combat runtime at `9c299baa`. The controller policy, eligibility restrictions and difficulty values in this document are **VPG design**. The referenced combat documents retain their own evidence labels for No Mercy rules. The CPU uses the same input and combat rules as a human-controlled wrestler. [Project handoff](../HANDOFF.md) · [Implementation plan](../IMPLEMENTATION-PLAN.md) · [Combat decisions](IMPLEMENTATION-DECISIONS.md) · [Match Director](MATCH-DIRECTOR-SPEC.md)
 
+> **Runtime extensions.** Production Singles adds certified ground strikes,
+> ground reversals, pick-ups and hurdles, plus pad-only running grapples on
+> approved routes. The extensions require both the host opt-in and a matching
+> capability certificate. Standing step-over and roll-away remain human
+> routes in Singles. The newer rope/apron dive inputs also remain human-only.
+> [Batch 3/4 opt-in](CPU-BATCH34-OPTIN-SPEC.md) ·
+> [Running-grapple opt-in](RUNNING-GRAPPLE-PROMOTION-SPEC.md) ·
+> [Current replay gate](../HANDOFF.md#validation-and-session-notes)
+
 ## M10-01 · One writer, one sample
 
 `Match` calls `ControlHooks.writePad` for CPU just before that wrestler's ordinary pad sample. Existing pairs run actor then receiver, and unpaired turn order rotates. A CPU receiver can observe the actor's completed turn. On a same-update rerun, reuse the sampled words and do not run or advance the planner again. State `163` suppresses the CPU hook in the current engine. The per-update CPU buffer starts neutral, so a suppressed hook cannot replay its previous word. A missing body, full combat runtime or focus produces neutral input, except that a CPU with a body and valid return route may return to the ring without a focus.

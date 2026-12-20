@@ -36,7 +36,7 @@ Every rule below that the sources do not fix is **VPG design** and is marked so.
   ropes/skirt/barricade/steps, with 17–25 cm of mesh past the wall line while pressed (§5).
 - **Floor dip.** The mesh dips 10 cm under the surface mid-roll, as 15320 does (§3).
 
-## Decisions (awaiting approval)
+## Design decisions
 
 - **DC-D1 Identity, catalog and timing of 11887.**
   - **Recommended:** catalog 11887 as **`roll-away-dodge-11887`** with its path unchanged and map
